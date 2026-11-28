@@ -1,0 +1,637 @@
+{
+  "version": "f1b3-investigation-c-preflight-v1",
+  "gold_sha256": "b3a0e4cdf21f2aa65c94a9f260394ee37944e6c551b56e89cfae0eda75517be5",
+  "pdf": "schneider-panel-drawing.pdf",
+  "pdf_page": 1,
+  "pdf_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+  "image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+  "provider_calls": 0,
+  "phase_a_order": [
+    "C1",
+    "C2",
+    "C2",
+    "C1"
+  ],
+  "requests": {
+    "C1": {
+      "body_sha256": "f609d6cbaf914a74a156ffdc114a7a8f75c1fc40ff68ff9105727b1752bb5b12",
+      "body_bytes": 480495,
+      "instructions": "Identify the supplied equipment shown on this page. List each distinct source occurrence and state its equipment type and its equipment tag if shown. Describe its position or source identifier briefly so another reader can tell which occurrence you mean. Exclude empty prepared spaces, unselected alternatives, generic legends, and equipment mentioned only for reference. Use engineering context when the type is not stated. Do not treat schedule positions or model numbers as equipment tags.\nReturn one equipment item per occurrence. Use null for an unavailable type or tag.\nFor type, use the exact key from the supported equipment catalog below. If none applies, use null.\nBUS | Bus | Bus or bus assembly representing a switchboard, panel, or switchgear section. Assembly tags and assembly ratings belong here, separately from branch devices.\nCABLE | Cable | Electrical cable or cable run described by its construction.\nCAPACITOR | Capacitor | Capacitor or capacitor bank used as power-system equipment.\nCT | CT | Current transformer for measurement or protection.\nDOUBLE_THROW_SWITCH | Double-Throw Switch | Switch selecting between two connected positions.\nFUSE | Fuse | Overcurrent protective device with a fusible element.\nHV_BREAKER | HV Breaker | Circuit breaker identified for medium- or high-voltage service.\nINDUCTION_MOTOR | Induction Motor | AC induction motor delivering mechanical shaft power.\nLUMPED_LOAD | Lumped Load | Aggregate representation of multiple loads at a common point.\nLV_BREAKER | LV Breaker | Circuit breaker explicitly identified for low-voltage service.\nOVERCURRENT_RELAY | Overcurrent Relay | Relay sensing overcurrent and issuing a protective trip.\nREACTOR | Reactor | Inductive reactor identified as power-system equipment.\nRECLOSER | Recloser | Protective interrupter that opens and automatically recloses.\nSINGLE_THROW_SWITCH | Single-Throw Switch | Switch with one available connected position per pole.\nSTATIC_LOAD | Static Load | Individual non-rotating electrical load or equivalent.\nSYNCHRONOUS_GENERATOR | Synchronous Generator | Synchronous rotating machine supplying power.\nTWO_WINDING_TRANSFORMER | 2-Winding Transformer | Transformer with primary and secondary windings.\nUPS | UPS | Uninterruptible power supply that maintains power during input loss.\nUTILITY_SOURCE | Utility Source | Utility supply or grid equivalent at the service point.\nVFD | VFD | Drive that varies electrical frequency to control an AC motor.",
+      "prompt_sha256": "16b0ae02c5246315c61ea0261eabadf52d9dc69480de398812068c0acb58e778",
+      "format": {
+        "type": "json_schema",
+        "name": "f1b3_recognition_a_v1",
+        "strict": true,
+        "schema": {
+          "$defs": {
+            "Equipment": {
+              "properties": {
+                "identification": {
+                  "title": "Identification",
+                  "type": "string"
+                },
+                "type": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Type"
+                },
+                "tag": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Tag"
+                }
+              },
+              "title": "Equipment",
+              "type": "object",
+              "required": [
+                "identification",
+                "type",
+                "tag"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "properties": {
+            "equipment": {
+              "items": {
+                "$ref": "#/$defs/Equipment"
+              },
+              "title": "Equipment",
+              "type": "array"
+            }
+          },
+          "title": "Reply",
+          "type": "object",
+          "required": [
+            "equipment"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "schema_sha256": "d6833e118d2897cb43071390170faa231e20febb759c320dd84df69471086969",
+      "source_projection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "phase": "C-A"
+    },
+    "C2": {
+      "body_sha256": "9153db0c5145e8ac39d4696b8cc7564bfba40d872de84e5e5fc2478c6798c836",
+      "body_bytes": 480786,
+      "instructions": "Identify each independent item of equipment supplied within the scope shown on this page. Read schedule rows, accessory entries, notes, quantity summaries and diagram symbols together before deciding what is supplied. A row may specify a device family, rating or poles for an empty provision. Include a device only when the combined source supports that the device itself is supplied. Exclude empty provisions, reference-only equipment, unselected alternatives and generic legends. Keep subordinate components and accessories with their parent equipment. Use the exact supported registry key for the type, using supported engineering inference; omit equipment that cannot be classified. Preserve the equipment tag exactly as shown, including capitalization. Use null if no tag is shown. Schedule positions and model numbers are not equipment tags. Return one row per occurrence. In identification, briefly identify the occurrence by its position or source identifier.\nBUS | Bus | Bus or bus assembly representing a switchboard, panel, or switchgear section. Assembly tags and assembly ratings belong here, separately from branch devices.\nCABLE | Cable | Electrical cable or cable run described by its construction.\nCAPACITOR | Capacitor | Capacitor or capacitor bank used as power-system equipment.\nCT | CT | Current transformer for measurement or protection.\nDOUBLE_THROW_SWITCH | Double-Throw Switch | Switch selecting between two connected positions.\nFUSE | Fuse | Overcurrent protective device with a fusible element.\nHV_BREAKER | HV Breaker | Circuit breaker identified for medium- or high-voltage service.\nINDUCTION_MOTOR | Induction Motor | AC induction motor delivering mechanical shaft power.\nLUMPED_LOAD | Lumped Load | Aggregate representation of multiple loads at a common point.\nLV_BREAKER | LV Breaker | Circuit breaker explicitly identified for low-voltage service.\nOVERCURRENT_RELAY | Overcurrent Relay | Relay sensing overcurrent and issuing a protective trip.\nREACTOR | Reactor | Inductive reactor identified as power-system equipment.\nRECLOSER | Recloser | Protective interrupter that opens and automatically recloses.\nSINGLE_THROW_SWITCH | Single-Throw Switch | Switch with one available connected position per pole.\nSTATIC_LOAD | Static Load | Individual non-rotating electrical load or equivalent.\nSYNCHRONOUS_GENERATOR | Synchronous Generator | Synchronous rotating machine supplying power.\nTWO_WINDING_TRANSFORMER | 2-Winding Transformer | Transformer with primary and secondary windings.\nUPS | UPS | Uninterruptible power supply that maintains power during input loss.\nUTILITY_SOURCE | Utility Source | Utility supply or grid equivalent at the service point.\nVFD | VFD | Drive that varies electrical frequency to control an AC motor.",
+      "prompt_sha256": "2a4f8810e366cad54214f80b75db980e7258e275db04cfaf9ea1b9f2cae79846",
+      "format": {
+        "type": "json_schema",
+        "name": "f1b3_recognition_a_v1",
+        "strict": true,
+        "schema": {
+          "$defs": {
+            "Equipment": {
+              "properties": {
+                "identification": {
+                  "title": "Identification",
+                  "type": "string"
+                },
+                "type": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Type"
+                },
+                "tag": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Tag"
+                }
+              },
+              "title": "Equipment",
+              "type": "object",
+              "required": [
+                "identification",
+                "type",
+                "tag"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "properties": {
+            "equipment": {
+              "items": {
+                "$ref": "#/$defs/Equipment"
+              },
+              "title": "Equipment",
+              "type": "array"
+            }
+          },
+          "title": "Reply",
+          "type": "object",
+          "required": [
+            "equipment"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "schema_sha256": "d6833e118d2897cb43071390170faa231e20febb759c320dd84df69471086969",
+      "source_projection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "phase": "C-A"
+    },
+    "C3": {
+      "body_sha256": "97562fa692434698e3c46fc563c6fd505f6acadd835147d9d04f7eab44b0ead4",
+      "body_bytes": 482799,
+      "instructions": "Identify each independent item of equipment supplied within the scope shown on this page. Read schedule rows, accessory entries, notes, quantity summaries and diagram symbols together before deciding what is supplied. A row may specify a device family, rating or poles for an empty provision. Include a device only when the combined source supports that the device itself is supplied. Exclude empty provisions, reference-only equipment, unselected alternatives and generic legends. Keep subordinate components and accessories with their parent equipment. Use the exact supported registry key for the type, using supported engineering inference; omit equipment that cannot be classified. Preserve the equipment tag exactly as shown, including capitalization. Use null if no tag is shown. Schedule positions and model numbers are not equipment tags. Return one row per occurrence. Give locations for the source that states the equipment type or supports its inference, and for the tag if present. Prefer occurrence-specific locations when available. Use decimal strings between 0 and 1 for approximate region coordinates x, y, width and height, with the origin at the top left of the page. Use a reading identifier only if supplied in the input. Use a whole-page reference only when the identification relies on distributed page context, and explain that basis briefly. Use an empty list when there is no support for a role. Do not quote the source or supply text offsets.\nBUS | Bus | Bus or bus assembly representing a switchboard, panel, or switchgear section. Assembly tags and assembly ratings belong here, separately from branch devices.\nCABLE | Cable | Electrical cable or cable run described by its construction.\nCAPACITOR | Capacitor | Capacitor or capacitor bank used as power-system equipment.\nCT | CT | Current transformer for measurement or protection.\nDOUBLE_THROW_SWITCH | Double-Throw Switch | Switch selecting between two connected positions.\nFUSE | Fuse | Overcurrent protective device with a fusible element.\nHV_BREAKER | HV Breaker | Circuit breaker identified for medium- or high-voltage service.\nINDUCTION_MOTOR | Induction Motor | AC induction motor delivering mechanical shaft power.\nLUMPED_LOAD | Lumped Load | Aggregate representation of multiple loads at a common point.\nLV_BREAKER | LV Breaker | Circuit breaker explicitly identified for low-voltage service.\nOVERCURRENT_RELAY | Overcurrent Relay | Relay sensing overcurrent and issuing a protective trip.\nREACTOR | Reactor | Inductive reactor identified as power-system equipment.\nRECLOSER | Recloser | Protective interrupter that opens and automatically recloses.\nSINGLE_THROW_SWITCH | Single-Throw Switch | Switch with one available connected position per pole.\nSTATIC_LOAD | Static Load | Individual non-rotating electrical load or equivalent.\nSYNCHRONOUS_GENERATOR | Synchronous Generator | Synchronous rotating machine supplying power.\nTWO_WINDING_TRANSFORMER | 2-Winding Transformer | Transformer with primary and secondary windings.\nUPS | UPS | Uninterruptible power supply that maintains power during input loss.\nUTILITY_SOURCE | Utility Source | Utility supply or grid equivalent at the service point.\nVFD | VFD | Drive that varies electrical frequency to control an AC motor.",
+      "prompt_sha256": "906b8ea8e093403431032a75235f165f6b245d5e2470d0a48076c61dcb6e5d83",
+      "format": {
+        "type": "json_schema",
+        "name": "f1b3_recognition_c_evidence_v1",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "equipment": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "BUS",
+                      "CABLE",
+                      "CAPACITOR",
+                      "CT",
+                      "DOUBLE_THROW_SWITCH",
+                      "FUSE",
+                      "HV_BREAKER",
+                      "INDUCTION_MOTOR",
+                      "LUMPED_LOAD",
+                      "LV_BREAKER",
+                      "OVERCURRENT_RELAY",
+                      "REACTOR",
+                      "RECLOSER",
+                      "SINGLE_THROW_SWITCH",
+                      "STATIC_LOAD",
+                      "SYNCHRONOUS_GENERATOR",
+                      "TWO_WINDING_TRANSFORMER",
+                      "UPS",
+                      "UTILITY_SOURCE",
+                      "VFD"
+                    ]
+                  },
+                  "tag": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "type_locations": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "REGION"
+                              ]
+                            },
+                            "region": {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "string"
+                                },
+                                "y": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "string"
+                                },
+                                "height": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "y",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "region"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "PAGE"
+                              ]
+                            },
+                            "basis": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "basis"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "READING"
+                              ]
+                            },
+                            "reading_ref": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "reading_ref"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  },
+                  "tag_locations": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "REGION"
+                              ]
+                            },
+                            "region": {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "string"
+                                },
+                                "y": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "string"
+                                },
+                                "height": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "y",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "region"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "PAGE"
+                              ]
+                            },
+                            "basis": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "basis"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "READING"
+                              ]
+                            },
+                            "reading_ref": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "reading_ref"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "tag",
+                  "type_locations",
+                  "tag_locations"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "equipment"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "schema_sha256": "bec92f038208989f8199c3a5d78fc7bcf2bf434c844d22784d909014433bb821",
+      "source_projection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "phase": "C-B conditional"
+    },
+    "C4": {
+      "body_sha256": "99d23acea8fdfdbbff42321933cc1d3643f9b2bf550e825bdcf5f2b876c7e351",
+      "body_bytes": 525241,
+      "instructions": "Identify each independent item of equipment supplied within the scope shown on this page. Read schedule rows, accessory entries, notes, quantity summaries and diagram symbols together before deciding what is supplied. A row may specify a device family, rating or poles for an empty provision. Include a device only when the combined source supports that the device itself is supplied. Exclude empty provisions, reference-only equipment, unselected alternatives and generic legends. Keep subordinate components and accessories with their parent equipment. Use the exact supported registry key for the type, using supported engineering inference; omit equipment that cannot be classified. Preserve the equipment tag exactly as shown, including capitalization. Use null if no tag is shown. Schedule positions and model numbers are not equipment tags. Return one row per occurrence. Give locations for the source that states the equipment type or supports its inference, and for the tag if present. Prefer occurrence-specific locations when available. Use decimal strings between 0 and 1 for approximate region coordinates x, y, width and height, with the origin at the top left of the page. Use a reading identifier only if supplied in the input. Use a whole-page reference only when the identification relies on distributed page context, and explain that basis briefly. Use an empty list when there is no support for a role. Do not quote the source or supply text offsets.\nBUS | Bus | Bus or bus assembly representing a switchboard, panel, or switchgear section. Assembly tags and assembly ratings belong here, separately from branch devices.\nCABLE | Cable | Electrical cable or cable run described by its construction.\nCAPACITOR | Capacitor | Capacitor or capacitor bank used as power-system equipment.\nCT | CT | Current transformer for measurement or protection.\nDOUBLE_THROW_SWITCH | Double-Throw Switch | Switch selecting between two connected positions.\nFUSE | Fuse | Overcurrent protective device with a fusible element.\nHV_BREAKER | HV Breaker | Circuit breaker identified for medium- or high-voltage service.\nINDUCTION_MOTOR | Induction Motor | AC induction motor delivering mechanical shaft power.\nLUMPED_LOAD | Lumped Load | Aggregate representation of multiple loads at a common point.\nLV_BREAKER | LV Breaker | Circuit breaker explicitly identified for low-voltage service.\nOVERCURRENT_RELAY | Overcurrent Relay | Relay sensing overcurrent and issuing a protective trip.\nREACTOR | Reactor | Inductive reactor identified as power-system equipment.\nRECLOSER | Recloser | Protective interrupter that opens and automatically recloses.\nSINGLE_THROW_SWITCH | Single-Throw Switch | Switch with one available connected position per pole.\nSTATIC_LOAD | Static Load | Individual non-rotating electrical load or equivalent.\nSYNCHRONOUS_GENERATOR | Synchronous Generator | Synchronous rotating machine supplying power.\nTWO_WINDING_TRANSFORMER | 2-Winding Transformer | Transformer with primary and secondary windings.\nUPS | UPS | Uninterruptible power supply that maintains power during input loss.\nUTILITY_SOURCE | Utility Source | Utility supply or grid equivalent at the service point.\nVFD | VFD | Drive that varies electrical frequency to control an AC motor.",
+      "prompt_sha256": "906b8ea8e093403431032a75235f165f6b245d5e2470d0a48076c61dcb6e5d83",
+      "format": {
+        "type": "json_schema",
+        "name": "f1b3_recognition_c_evidence_v1",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "equipment": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "BUS",
+                      "CABLE",
+                      "CAPACITOR",
+                      "CT",
+                      "DOUBLE_THROW_SWITCH",
+                      "FUSE",
+                      "HV_BREAKER",
+                      "INDUCTION_MOTOR",
+                      "LUMPED_LOAD",
+                      "LV_BREAKER",
+                      "OVERCURRENT_RELAY",
+                      "REACTOR",
+                      "RECLOSER",
+                      "SINGLE_THROW_SWITCH",
+                      "STATIC_LOAD",
+                      "SYNCHRONOUS_GENERATOR",
+                      "TWO_WINDING_TRANSFORMER",
+                      "UPS",
+                      "UTILITY_SOURCE",
+                      "VFD"
+                    ]
+                  },
+                  "tag": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "type_locations": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "REGION"
+                              ]
+                            },
+                            "region": {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "string"
+                                },
+                                "y": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "string"
+                                },
+                                "height": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "y",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "region"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "PAGE"
+                              ]
+                            },
+                            "basis": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "basis"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "READING"
+                              ]
+                            },
+                            "reading_ref": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "reading_ref"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  },
+                  "tag_locations": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "REGION"
+                              ]
+                            },
+                            "region": {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "string"
+                                },
+                                "y": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "string"
+                                },
+                                "height": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "y",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "region"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "PAGE"
+                              ]
+                            },
+                            "basis": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "basis"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "READING"
+                              ]
+                            },
+                            "reading_ref": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "reading_ref"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "tag",
+                  "type_locations",
+                  "tag_locations"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "equipment"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "schema_sha256": "bec92f038208989f8199c3a5d78fc7bcf2bf434c844d22784d909014433bb821",
+      "source_projection_sha256": "534523e8b1afc75e9a7b0b6198770aeaddd313f4aff56bd579dcdcd6099412b8",
+      "phase": "C-B conditional"
+    }
+  }
+}

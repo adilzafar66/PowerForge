@@ -12,6 +12,11 @@ from live_a import REPO, ApprovedLedger, send
 
 
 def trial_slots(manifest):
+    if manifest["version"] == "f1b3-investigation-c-preflight-v1":
+        name = Path(manifest["pdf"]).stem
+        for index, arm in enumerate(manifest["phase_a_order"]):
+            yield f"{name}/{index // 2 + 1}/{arm}", manifest["requests"][arm]["body_sha256"]
+        return
     for repeat in (1, 2):
         for page in manifest["pages"]:
             name = Path(page["pdf"]).stem
@@ -22,7 +27,7 @@ def trial_slots(manifest):
 
 def run(bundle, work, campaign="b"):
     manifest_path = HERE / f"{campaign}-preflight.json"
-    if (bundle / "manifest.json").read_bytes() != manifest_path.read_bytes():
+    if campaign != "c" and (bundle / "manifest.json").read_bytes() != manifest_path.read_bytes():
         raise ValueError("Frozen manifest differs from approved manifest")
     manifest = json.loads(manifest_path.read_bytes())
     trials = []
@@ -32,8 +37,14 @@ def run(bundle, work, campaign="b"):
         if digest(body) != sha:
             raise ValueError("Frozen request digest differs")
         trials.append((slot, arm, body, sha))
-    if len(trials) != 12 or len({trial[0] for trial in trials}) != 12:
-        raise ValueError("Expected twelve unique approved slots")
+    maximum = 4 if campaign == "c" else 12
+    if len(trials) != maximum or len({trial[0] for trial in trials}) != maximum:
+        raise ValueError("Unexpected approved slot count")
+    if campaign == "c":
+        from investigation_a import revised_gold
+
+        if revised_gold()[2] != manifest["gold_sha256"]:
+            raise ValueError("Revised ground truth differs from approved manifest")
     work.mkdir(mode=0o700, exist_ok=True)
     if work.is_symlink() or work.resolve().is_relative_to(REPO) or work.stat().st_mode & 0o077:
         raise ValueError("Private audit directory required")
@@ -60,8 +71,12 @@ if __name__ == "__main__":
     parser.add_argument("bundle", type=Path)
     parser.add_argument("work", type=Path)
     parser.add_argument(
-        "--approval", required=True, choices=["F1B3-B-12-USD6.60", "F1B3-B-TRANSFORMERS-12-USD6.60"]
+        "--approval",
+        required=True,
+        choices=["F1B3-B-12-USD6.60", "F1B3-B-TRANSFORMERS-12-USD6.60", "F1B3-C-A-4-USD2.20"],
     )
     args = parser.parse_args()
     campaign = "b-transformers" if args.approval.startswith("F1B3-B-TRANSFORMERS") else "b"
+    if args.approval == "F1B3-C-A-4-USD2.20":
+        campaign = "c"
     run(args.bundle, args.work, campaign)

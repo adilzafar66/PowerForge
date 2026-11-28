@@ -1,0 +1,194 @@
+{
+  "version": "f1b3-c-adjudication-v1",
+  "basis": "Reviewed each digest-bound structured observation against the pinned Schneider page using the revised occurrence anchors and scope exclusions.",
+  "slots": {
+    "schneider-panel-drawing/1/C1": {
+      "output_sha256": "3f94b6384673bd3eb7327e0196ff67c44e21315951e3af0ec4660d27e7e44774",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-7",
+          "semantic_classification": "NOT_APPLICABLE"
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-10",
+          "semantic_classification": "NOT_APPLICABLE"
+        }
+      ]
+    },
+    "schneider-panel-drawing/1/C2": {
+      "output_sha256": "60fa707605b7c1aafca405708311153d175e5c7bb4bea52410c0503be327c8d9",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT"
+        }
+      ]
+    },
+    "schneider-panel-drawing/2/C2": {
+      "output_sha256": "3b4dd0c1c65f4e8a85bb91a3ed6ff19e74b753f8d61be3805e709b562e1e8456",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-7",
+          "semantic_classification": "NOT_APPLICABLE"
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-10",
+          "semantic_classification": "NOT_APPLICABLE"
+        }
+      ]
+    },
+    "schneider-panel-drawing/2/C1": {
+      "output_sha256": "87d9ade3238d356e03da9fb82090b42e0fe83b427135bcfd4a49c4ff56ad03bf",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-7",
+          "semantic_classification": "NOT_APPLICABLE"
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-10",
+          "semantic_classification": "NOT_APPLICABLE"
+        }
+      ]
+    }
+  }
+}

@@ -70,7 +70,7 @@ def evaluate(raw, arm, review, supplied, exclusions, registry):
         tag = row["reported_tag"] if item is None else item.tag
         verdict = tag_verdict(anchor, tag, supplied)
         registry_verdict = None
-        if arm in {"A3", "B1", "B2", "B3"}:
+        if arm in {"A3", "B1", "B2", "B3", "C1", "C2"}:
             registry_verdict = (
                 "MISSING"
                 if item.type is None
@@ -128,7 +128,7 @@ def evaluate(raw, arm, review, supplied, exclusions, registry):
         tag is not None and key not in matched for key, (_, tag) in supplied.items()
     )
     result = {"quality": quality, "observation_verdicts": rows}
-    if arm in {"A3", "B1", "B2", "B3"}:
+    if arm in {"A3", "B1", "B2", "B3", "C1", "C2"}:
         result["registry_key_member_rows"] = sum(item.type in registry for item in structured)
         result["registry_type_correct_supplied"] = sum(
             row["primary_supplied_match"] and row["registry_classification"] == "CORRECT"
@@ -141,6 +141,10 @@ def summarize(work, campaign="a"):
     manifest = json.loads((HERE / f"{campaign}-preflight.json").read_bytes())
     if campaign == "a":
         approved_slots = {slot: (page, arm) for slot, page, arm in slots(manifest)}
+    elif campaign == "c":
+        approved_slots = {
+            slot: (manifest, slot.split("/")[-1]) for slot, _ in trial_slots(manifest)
+        }
     else:
         pages = {Path(page["pdf"]).stem: page for page in manifest["pages"]}
         approved_slots = {
@@ -148,6 +152,8 @@ def summarize(work, campaign="a"):
             for slot, _ in trial_slots(manifest)
         }
     gold, revised, gold_sha = revised_gold()
+    if gold_sha != manifest["gold_sha256"]:
+        raise ValueError("Revised ground truth differs from the campaign manifest")
     adjudication = json.loads((HERE / f"{campaign}-adjudication.json").read_bytes())["slots"]
     registry = {item.key for item in equipment_catalog()}
     attempts = []
@@ -208,7 +214,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audit_directory", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--campaign", choices=["a", "b", "b-transformers"], default="a")
+    parser.add_argument("--campaign", choices=["a", "b", "b-transformers", "c"], default="a")
     args = parser.parse_args()
     result = summarize(args.audit_directory.resolve(), args.campaign)
     args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
