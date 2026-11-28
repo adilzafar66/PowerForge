@@ -70,7 +70,7 @@ def evaluate(raw, arm, review, supplied, exclusions, registry):
         tag = row["reported_tag"] if item is None else item.tag
         verdict = tag_verdict(anchor, tag, supplied)
         registry_verdict = None
-        if arm in {"A3", "B1", "B2", "B3", "C1", "C2"}:
+        if arm in {"A3", "B1", "B2", "B3", "C1", "C2", "default", "medium"}:
             registry_verdict = (
                 "MISSING"
                 if item.type is None
@@ -128,7 +128,7 @@ def evaluate(raw, arm, review, supplied, exclusions, registry):
         tag is not None and key not in matched for key, (_, tag) in supplied.items()
     )
     result = {"quality": quality, "observation_verdicts": rows}
-    if arm in {"A3", "B1", "B2", "B3", "C1", "C2"}:
+    if arm in {"A3", "B1", "B2", "B3", "C1", "C2", "default", "medium"}:
         result["registry_key_member_rows"] = sum(item.type in registry for item in structured)
         result["registry_type_correct_supplied"] = sum(
             row["primary_supplied_match"] and row["registry_classification"] == "CORRECT"
@@ -141,7 +141,7 @@ def summarize(work, campaign="a"):
     manifest = json.loads((HERE / f"{campaign}-preflight.json").read_bytes())
     if campaign == "a":
         approved_slots = {slot: (page, arm) for slot, page, arm in slots(manifest)}
-    elif campaign == "c":
+    elif campaign in {"c", "d1"}:
         approved_slots = {
             slot: (manifest, slot.split("/")[-1]) for slot, _ in trial_slots(manifest)
         }
@@ -167,7 +167,12 @@ def summarize(work, campaign="a"):
         raise ValueError("Ledger does not contain every approved trial")
     for slot, unit, request_sha, reserved, result_json in rows:
         page, arm = approved_slots[slot]
-        if request_sha != page["requests"][arm]["body_sha256"]:
+        expected = (
+            page["arms"][arm]["request_sha256"]
+            if campaign == "d1"
+            else page["requests"][arm]["body_sha256"]
+        )
+        if request_sha != expected:
             raise ValueError("Audit request digest does not match the approved slot")
         result = json.loads(result_json) if result_json else {"state": "UNKNOWN_PROVIDER_OUTCOME"}
         document = next(doc for doc in gold.development if doc.pdf == page["pdf"])
@@ -178,7 +183,11 @@ def summarize(work, campaign="a"):
             "slot": slot,
             "work_unit": unit,
             "request_sha256": request_sha,
-            "body_bytes": page["requests"][arm]["body_bytes"],
+            "body_bytes": (
+                page["arms"][arm]["request_bytes"]
+                if campaign == "d1"
+                else page["requests"][arm]["body_bytes"]
+            ),
             "reserved_usd": f"{reserved / 100_000_000:.8f}",
             "usage_based_usd": estimate(result.get("usage")),
         }
@@ -214,7 +223,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audit_directory", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--campaign", choices=["a", "b", "b-transformers", "c"], default="a")
+    parser.add_argument("--campaign", choices=["a", "b", "b-transformers", "c", "d1"], default="a")
     args = parser.parse_args()
     result = summarize(args.audit_directory.resolve(), args.campaign)
     args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")

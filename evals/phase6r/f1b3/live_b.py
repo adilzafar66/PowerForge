@@ -17,6 +17,11 @@ def trial_slots(manifest):
         for index, arm in enumerate(manifest["phase_a_order"]):
             yield f"{name}/{index // 2 + 1}/{arm}", manifest["requests"][arm]["body_sha256"]
         return
+    if manifest["version"] == "f1b3-d1-preflight-v1":
+        name = Path(manifest["pdf"]).stem
+        for index, arm in enumerate(manifest["initial_order"]):
+            yield f"{name}/{index // 2 + 1}/{arm}", manifest["arms"][arm]["request_sha256"]
+        return
     for repeat in (1, 2):
         for page in manifest["pages"]:
             name = Path(page["pdf"]).stem
@@ -27,20 +32,24 @@ def trial_slots(manifest):
 
 def run(bundle, work, campaign="b"):
     manifest_path = HERE / f"{campaign}-preflight.json"
-    if campaign != "c" and (bundle / "manifest.json").read_bytes() != manifest_path.read_bytes():
+    if (
+        campaign not in {"c", "d1"}
+        and (bundle / "manifest.json").read_bytes() != manifest_path.read_bytes()
+    ):
         raise ValueError("Frozen manifest differs from approved manifest")
     manifest = json.loads(manifest_path.read_bytes())
     trials = []
     for slot, sha in trial_slots(manifest):
         name, _, arm = slot.split("/")
-        body = (bundle / f"{name}-{arm}.json").read_bytes()
+        filename = f"{arm}.json" if campaign == "d1" else f"{name}-{arm}.json"
+        body = (bundle / filename).read_bytes()
         if digest(body) != sha:
             raise ValueError("Frozen request digest differs")
         trials.append((slot, arm, body, sha))
-    maximum = 4 if campaign == "c" else 12
+    maximum = 4 if campaign in {"c", "d1"} else 12
     if len(trials) != maximum or len({trial[0] for trial in trials}) != maximum:
         raise ValueError("Unexpected approved slot count")
-    if campaign == "c":
+    if campaign in {"c", "d1"}:
         from investigation_a import revised_gold
 
         if revised_gold()[2] != manifest["gold_sha256"]:
@@ -73,10 +82,17 @@ if __name__ == "__main__":
     parser.add_argument(
         "--approval",
         required=True,
-        choices=["F1B3-B-12-USD6.60", "F1B3-B-TRANSFORMERS-12-USD6.60", "F1B3-C-A-4-USD2.20"],
+        choices=[
+            "F1B3-B-12-USD6.60",
+            "F1B3-B-TRANSFORMERS-12-USD6.60",
+            "F1B3-C-A-4-USD2.20",
+            "F1B3-D1-4-USD2.20",
+        ],
     )
     args = parser.parse_args()
     campaign = "b-transformers" if args.approval.startswith("F1B3-B-TRANSFORMERS") else "b"
     if args.approval == "F1B3-C-A-4-USD2.20":
         campaign = "c"
+    if args.approval == "F1B3-D1-4-USD2.20":
+        campaign = "d1"
     run(args.bundle, args.work, campaign)

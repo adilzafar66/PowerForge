@@ -1,0 +1,37 @@
+{
+  "version": "f1b3-d1-preflight-v1",
+  "c_manifest_sha256": "86664c4f27ec9145c7d8f471b9ac021f845139d35bc5d91b6cf1f677e1a9ba33",
+  "gold_sha256": "b3a0e4cdf21f2aa65c94a9f260394ee37944e6c551b56e89cfae0eda75517be5",
+  "pdf": "schneider-panel-drawing.pdf",
+  "pdf_page": 1,
+  "pdf_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+  "image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+  "prompt_sha256": "2a4f8810e366cad54214f80b75db980e7258e275db04cfaf9ea1b9f2cae79846",
+  "schema_sha256": "d6833e118d2897cb43071390170faa231e20febb759c320dd84df69471086969",
+  "model": "gpt-6-luna",
+  "timeout_seconds": 100,
+  "max_output_tokens": 16384,
+  "service_tier": "default",
+  "provider_calls": 0,
+  "initial_order": [
+    "default",
+    "medium",
+    "medium",
+    "default"
+  ],
+  "initial_max_calls": 4,
+  "retries": 0,
+  "initial_hard_cap_usd": "2.20",
+  "arms": {
+    "default": {
+      "request_sha256": "9153db0c5145e8ac39d4696b8cc7564bfba40d872de84e5e5fc2478c6798c836",
+      "request_bytes": 480786,
+      "reasoning_effort_requested": null
+    },
+    "medium": {
+      "request_sha256": "2a2a622e65cb060e58236691a3c37b4fc51dc0825a85e1a1290c6c5358c91a6e",
+      "request_bytes": 480818,
+      "reasoning_effort_requested": "medium"
+    }
+  }
+}

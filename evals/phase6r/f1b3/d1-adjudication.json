@@ -1,0 +1,186 @@
+{
+  "version": "f1b3-d1-adjudication-v1",
+  "basis": "Reviewed each digest-bound structured observation against the pinned Schneider page and revised occurrence anchors.",
+  "slots": {
+    "schneider-panel-drawing/1/default": {
+      "output_sha256": "6a5b46a79d960e194805c58d2ebd4c38eb704a85112e4e5e1df15c1ac2f561a2",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT"
+        }
+      ]
+    },
+    "schneider-panel-drawing/1/medium": {
+      "output_sha256": "1253b8775251bd3b57cfc8572ecc78fe0a043b9f703ef4ee3a00d10037c486d9",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-7",
+          "semantic_classification": "NOT_APPLICABLE"
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-10",
+          "semantic_classification": "NOT_APPLICABLE"
+        }
+      ]
+    },
+    "schneider-panel-drawing/2/medium": {
+      "output_sha256": "b26670b91d74740346c1cabeeb31f4d0b0ca9d78974bc76375717406dd53bfba",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-7",
+          "semantic_classification": "NOT_APPLICABLE"
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-10",
+          "semantic_classification": "NOT_APPLICABLE"
+        }
+      ]
+    },
+    "schneider-panel-drawing/2/default": {
+      "output_sha256": "9dfaf1d7ea97151c2e39dda3d87bd9ff6ea4825faba19229883a5ef5ab75b3fb",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT"
+        }
+      ]
+    }
+  }
+}
