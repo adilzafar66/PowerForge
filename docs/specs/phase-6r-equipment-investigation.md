@@ -1,6 +1,6 @@
 # PowerForge — Milestone F1-B3: Controlled Equipment Recognition Investigation
 
-> **F1-B4 planning note** · The [recognition redesign](phase-6r-equipment-recognition.md) defines the proposed successor Stage 1 contract and scoped transition. Recognition descriptions in this document record the prior design where they differ. Shared runtime and Stage 2 requirements continue to apply. Implementation requires review and approval.
+> **Historical investigation** · Use the experiment's pinned checkout to reproduce it. The [canonical recognition specification](phase-6r-equipment-recognition.md) governs production Stage 1.
 
 ## 1. Background
 

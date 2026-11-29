@@ -1,6 +1,6 @@
 # PowerForge · F1-B4 equipment recognition redesign
 
-**Status** · Architecture and implementation decisions approved after review of `375b474`. This is the single target specification for redesigned Stage 1 once approved. The branch is at the combined Milestones E and F review gate. The coordinated worker runs image-only recognition and the canonical Stage 2 handoff on the new database head. Documents and the Extraction Debugger use the canonical recognition and evidence contracts. [Implementation and F1-B5 validation plan](phase-6r-equipment-recognition-plan.md)
+**Status** · This specification governs production Stage 1. The coordinated runtime uses image-only recognition and the canonical Stage 2 handoff at `6r_0014n_recognition_persistence`. Milestone G is submitted for review. F1-B5 quality validation and a working-database transition require separate authorization. [Implementation, verification and F1-B5 plan](phase-6r-equipment-recognition-plan.md)
 
 ## 1. Recognition objective
 
@@ -117,6 +117,7 @@ F1-C owns Stage 2 source representation, prompt and output development, EXTRACTE
 | --- | --- |
 | Approved | Image-only recognition, C2 scope guidance with C3 evidence requirements, provider-default reasoning, one supported observation per physical occurrence and one page-local Stage 2 work unit operating on individual occurrences. Investigations B, C and D1 support the direction with the corpus limits above. |
 | Approved | Single canonical production Stage 1 and complete retirement of superseded behavior. Preserve current shared source, security, recovery, audit, publication and Stage 2 functionality. |
+| Verified offline | The register marks completed empty recognition and labels earlier published candidates with their own run. The debugger distinguishes admission from engineering review. Incompatible heads fail closed on direct retry as well as preview, admission, claim, dispatch and publication. |
 | Approved | E1 direction after Stage 2. Defer actual consolidation until coverage and identity decisions can be validated. |
 | Approved | Omit the impossible C3 reading branch and its sentence, exact local bounds, fatal identity admission with recoverable evidence, server ordinal IDs, flattened persisted evidence and the page-level evidence representation. |
 | Approved strategy, execution unauthorized | Scope-destructive extraction-only cutover with a final-head precheck, retaining unrelated data and usable source-enrichment state. No destructive operation is authorized. Exact target execution and any audit-object cleanup need separate authorization. |

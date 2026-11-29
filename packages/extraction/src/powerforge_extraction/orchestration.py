@@ -702,7 +702,15 @@ class ExtractionCoordinator:
         operations = lock_retry_operations(self.session, run_id)
         if run.execution_purpose != purpose:
             raise ExtractionNotFound("Run not found")
-        if run.status in ACTIVE:
+        active = run.status in ACTIVE
+        if purpose == "EXTRACTION":
+            from powerforge_extraction.stage_execution import require_recognition_schema
+
+            try:
+                require_recognition_schema(self.session)
+            except ValueError as exc:
+                raise ExtractionConflict(str(exc)) from None
+        elif active:
             return run
         if run.status in (RS.COMPLETED, RS.CANCELLED):
             raise ExtractionConflict(
@@ -715,6 +723,8 @@ class ExtractionCoordinator:
             raise ExtractionConflict(
                 "Pinned extraction resources are unavailable; review a new extraction"
             ) from None
+        if active:
+            return run
         from powerforge_extraction.extraction_profile import provider_available
 
         if not provider_available(self.settings, profile.provider):

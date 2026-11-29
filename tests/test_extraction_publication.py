@@ -251,6 +251,39 @@ def assertion(ref, **fields):
     )
 
 
+def test_recognition_location_is_context_only_for_an_uncited_attribute(pinned_source):
+    from powerforge_extraction.recognition_admission import admit_recognition
+    from powerforge_extraction.stage_contracts import (
+        ATTRIBUTE_VERSION,
+        AttributeResponse,
+        attribute_catalog,
+    )
+
+    page_hash = "0" * 64
+    payload = (
+        b'{"equipment":[{"type":"TWO_WINDING_TRANSFORMER","tag":null,'
+        b'"type_locations":[{"kind":"REGION","region":'
+        b'{"x":"0.1","y":"0.1","width":"0.5","height":"0.5"}}],"tag_locations":[]}]}'
+    )
+    upstream = admit_recognition(SimpleNamespace(page_context_hash=page_hash), payload).result
+    wire = SimpleNamespace(upstream=upstream, attribute_catalog=attribute_catalog(upstream))
+    result = AttributeResponse(
+        version=ATTRIBUTE_VERSION,
+        stage="ATTRIBUTE_EXTRACTION",
+        page_context_hash=page_hash,
+        upstream_hash="1" * 64,
+        attributes=(assertion("a1", equipment_ref="equipment-1", proposed_unit="V"),),
+        raw_unmapped=(),
+    )
+    (observation,) = build_publication(wire, result, pinned_source)
+    assert observation.fields["owner_ref"] == "equipment-1"
+    assert observation.fields["mapping_status"] == "UNMAPPED"
+    assert observation.fields["value_source_support"] == "UNVERIFIED"
+    assert observation.evidence == [
+        {"role": "VALUE", "localization": "UNRESOLVED", "reason_code": "NO_CITATION"}
+    ]
+
+
 def test_published_units_and_qualifiers(stage_inputs, pinned_source):
     header = (cite(pinned_source, "(V)", "HEADER"), cite(pinned_source, "600"))
     other_source = (cite(pinned_source, "TX-1", "HEADER"),)

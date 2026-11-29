@@ -7,6 +7,7 @@ import pytest
 
 from extraction_worker.tesseract import TesseractProvider, parse_tsv
 from powerforge_ai.ocr import OCRFailure, OCRFailureCode, OCRRequest
+from powerforge_shared.config import get_settings
 from test_enrichment_native import scan_png
 
 HEADER = (
@@ -15,8 +16,18 @@ HEADER = (
 )
 
 
-def test_actual_tesseract_recognizes_engineering_notation_and_returns_its_exact_identity():
-    provider = TesseractProvider()
+@pytest.fixture
+def local_tesseract():
+    settings = get_settings()
+    return TesseractProvider(
+        settings.enrichment_tesseract_binary, settings.enrichment_tessdata_directory
+    )
+
+
+def test_actual_tesseract_recognizes_engineering_notation_and_returns_its_exact_identity(
+    local_tesseract,
+):
+    provider = local_tesseract
     data = scan_png()
     request = OCRRequest(
         request_id=uuid4(),
@@ -73,12 +84,12 @@ def test_missing_engine_or_data_and_oversized_output_fail_safely(tmp_path):
     assert exc.value.code == OCRFailureCode.OUTPUT_LIMIT
 
 
-def test_timeout_terminates_the_owned_engine_process_group(monkeypatch):
+def test_timeout_terminates_the_owned_engine_process_group(monkeypatch, local_tesseract):
     import subprocess
     import sys
     import time
 
-    provider = TesseractProvider()
+    provider = local_tesseract
     real_popen = subprocess.Popen
 
     def slow_engine(args, **kwargs):
@@ -105,8 +116,8 @@ def test_timeout_terminates_the_owned_engine_process_group(monkeypatch):
     assert exc.value.code == OCRFailureCode.TIMEOUT and time.monotonic() - started < 4
 
 
-def test_corrupted_png_and_engine_identity_drift_never_reach_recognition():
-    provider = TesseractProvider()
+def test_corrupted_png_and_engine_identity_drift_never_reach_recognition(local_tesseract):
+    provider = local_tesseract
     data = b"not png"
     request = OCRRequest(
         request_id=uuid4(),

@@ -11,7 +11,7 @@ from extraction_worker.spatial_evaluation_scoring import raw_readings, score_lay
 from powerforge_extraction.enrichment_prepare import sha
 from powerforge_extraction.enrichment_profiles import preparation_profile
 from powerforge_provenance.spatial_sources import load_positioned_text
-from powerforge_shared.config import Settings
+from powerforge_shared.config import Settings, get_settings
 
 ROOT = Path(__file__).resolve().parents[1]
 EVALS = ROOT / "evals"
@@ -105,11 +105,14 @@ def test_source_digest_and_selection_fail_closed(tmp_path):
 
 def test_actual_sources_and_numeric_error_keep_independent_structure_and_text(tmp_path):
     artifacts = tmp_path / "artifacts"
+    settings = get_settings()
     report = evaluate(
         CORPUS,
         EVALS,
         selected=["positioned-6d", "scanned-schedule", "transformer-nameplate"],
         artifacts=artifacts,
+        binary=settings.enrichment_tesseract_binary,
+        data_directory=settings.enrichment_tessdata_directory,
     )
     assert report["live_openai_quality_measured"] is False
     assert report["provider_tokens"] is report["provider_cost_usd"] is None

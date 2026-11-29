@@ -10,6 +10,7 @@ export type RegisterRun = {
   processing_run_id: string;
   created_at: string;
   profile_key: string;
+  recognition_empty?: boolean;
 };
 export type ExtractionRuns = {
   latest_attempt: RegisterRun | null;
@@ -181,7 +182,8 @@ export function extractionCell(item?: ExtractionStatus): CellState {
   const earlier = run && run.processing_run_id !== item.processing_run_id;
   const resultType = result?.status === "PARTIALLY_COMPLETED" ? "partial result" : "result";
   const available = result && result.id !== run?.id ? ` (previous ${resultType} available)` : "";
-  const detail = earlier || available ? `${runState(run).label}${earlier ? " (earlier source)" : ""}${available}` : undefined;
+  const label = run?.recognition_empty ? "No equipment recognized" : runState(run).label;
+  const detail = earlier || available ? `${label}${earlier ? " (earlier source)" : ""}${available}` : undefined;
   if (item.pending_operation) {
     return {
       ...runStates[item.pending_operation.preparing ? "RUNNING" : "PENDING"],
@@ -189,7 +191,7 @@ export function extractionCell(item?: ExtractionStatus): CellState {
     };
   }
   if (earlier && run?.status === "COMPLETED") return { ...runStates.PARTIALLY_COMPLETED, detail };
-  return { ...runState(run), detail };
+  return { ...runState(run), label, detail };
 }
 
 function revisionPath(projectId: string, revisionId: string) {

@@ -1,6 +1,6 @@
 # PowerForge Phase 6R — AI-First Extraction Redesign
 
-> **F1-B4 planning note** · The [recognition redesign](phase-6r-equipment-recognition.md) defines the proposed successor Stage 1 contract and scoped transition. Recognition descriptions in this document record the prior design where they differ. Shared runtime and Stage 2 requirements continue to apply. Implementation requires review and approval.
+> **F1-B4 precedence** · The [canonical recognition specification](phase-6r-equipment-recognition.md) governs Stage 1 and its scoped database transition. Earlier recognition, handoff and rollout requirements in this document are historical where superseded.
 
 **Implementation Strategy and Architectural Specification**
 

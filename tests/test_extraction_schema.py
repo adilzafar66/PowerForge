@@ -1,5 +1,7 @@
 """Catalog checks for the clean Phase 6R Alembic installation."""
 
+import re
+
 import pytest
 from sqlalchemy import inspect, text
 
@@ -106,6 +108,35 @@ def test_phase6r_schema_exposes_only_unified_extraction(require_db):
         assert triggers["extraction_stage_results", "extraction_publication_complete"]
         for table in ("extraction_candidates", "extraction_evidence"):
             assert (table, "extraction_fence_guard") in triggers
+        definitions = conn.scalars(
+            text(
+                """
+                SELECT DISTINCT pg_get_functiondef(t.tgfoid)
+                FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+                WHERE NOT t.tgisinternal
+                  AND (c.relname LIKE 'extraction_%'
+                       OR c.relname = 'run_source_enrichment_bindings')
+                """
+            )
+        ).all()
+        definitions.extend(
+            row["sqltext"]
+            for table in (
+                "extraction_candidates",
+                "extraction_evidence",
+                "extraction_stage_results",
+            )
+            for row in catalog.get_check_constraints(table)
+        )
+        definitions.extend(
+            conn.scalars(
+                text("SELECT indexdef FROM pg_indexes WHERE tablename LIKE 'extraction_%'")
+            ).all()
+        )
+        obsolete = re.compile(
+            r"\b(source_description|tag_state|raw_qualification|qualification|LEGEND_ONLY)\b"
+        )
+        assert not [definition for definition in definitions if obsolete.search(definition)]
         owner_fk = next(
             key
             for key in catalog.get_foreign_keys("extraction_candidates")

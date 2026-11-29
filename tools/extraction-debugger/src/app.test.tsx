@@ -56,7 +56,7 @@ it("navigates to the original index and reveals raw only on request", async () =
   expect(document.querySelector("img")).toBeNull();
   fireEvent.change(screen.getByLabelText("Show"), { target: { value: "quarantined" } });
   expect(screen.queryByRole("button", { name: /attributes\[0\]/ })).toBeNull();
-  fireEvent.change(screen.getByLabelText("Validation"), { target: { value: "partial" } });
+  fireEvent.change(screen.getByLabelText("Admission"), { target: { value: "partial" } });
   expect(fetch.mock.calls.some(([url]) => url.includes("validation=partial"))).toBe(true);
 });
 
@@ -280,6 +280,8 @@ it("filters and inspects recognition without assertion metrics", async () => {
   expect(fetch.mock.calls.some(([url]) => url.includes("stage=EQUIPMENT_RECOGNITION"))).toBe(true);
   fireEvent.click(await screen.findByRole("button", { name: /Siemens fixture/ }));
   expect(await screen.findByText("Published equipment")).toBeTruthy();
+  expect(screen.getAllByText("Equipment admitted").length).toBeGreaterThan(0);
+  expect(screen.getByText("Admission checks the response contract. Reported locations remain evidence for review.")).toBeTruthy();
   expect(screen.queryByText("Quarantined")).toBeNull();
   expect(screen.queryByText("Stage 2 input")).toBeNull();
   expect(screen.getByText("35,000 ms")).toBeTruthy();

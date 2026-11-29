@@ -1,4 +1,4 @@
-// Phase 6R v1 API shapes. These definitions are contract design, outside the app bundle.
+// Phase 6R API design reference. The running API's OpenAPI document defines the full wire schema.
 export type Id = string;
 export type Sha256 = string;
 export type DecimalString = string;
@@ -110,6 +110,15 @@ export interface RunSummary {
   page_count: number;
   pages_completed: number;
   pages_failed: number;
+}
+
+export interface RegisterExtractionRun {
+  id: Id;
+  status: Status;
+  processing_run_id: Id;
+  profile_key: string;
+  created_at: string;
+  recognition_empty: boolean;
 }
 
 export interface PageBinding {
@@ -238,8 +247,7 @@ export type CandidateGroup = {
   matching_attribute_count: number;
   matching_identification_count: number;
 } & (
-  | { kind: "EQUIPMENT"; group_id: Id; label: string; tag: string | null; registry_type: string | null }
-  | { localization: "PAGE_REPORTED"; page_basis: string }
+  | { kind: "EQUIPMENT"; group_id: Id; label: string; tag: string | null; registry_type: string }
   | { kind: "UNASSIGNED"; group_id: "unassigned"; label: "Ungrouped observations"; tag: null; registry_type: null }
 );
 
@@ -296,6 +304,11 @@ export type Evidence =
       localization: "VISUAL_REPORTED";
       reported_text: string | null;
       region: Region;
+    })
+  | (EvidenceBase & {
+      localization: "PAGE_REPORTED";
+      role: "EQUIPMENT" | "TAG";
+      page_basis: string;
     })
   | (EvidenceBase & {
       localization: "UNRESOLVED";

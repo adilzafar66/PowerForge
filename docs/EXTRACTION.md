@@ -10,10 +10,15 @@ one extraction run and may share exact, verified source-preparation results.
 1. Prepare the page locally from the immutable original and analysis image. Keep
    native readings, request OCR when needed or forced, and derive bounded layout
    observations. Unresolved layout retains page context and source readings.
-2. Recognize source-local equipment on each page against the registry catalog.
-3. Extract attributes from the same pinned page using the exact successful
-   recognition result. A page with no eligible equipment records a skip.
-4. Localize individual citations against the pinned page. Validate applicable
+2. Recognize supplied equipment occurrences from one pinned high-detail page
+   image. The registry catalog is part of the instructions. Prepared readings
+   and layout stay internal to Stage 1. PowerForge assigns page-local occurrence
+   IDs and admits approximate region, reported whole-page and unresolved evidence.
+3. Extract attributes from the same pinned page using the exact committed
+   recognition result. Stage 2 receives the occurrence IDs, supported registry
+   types, tags and usable reported locations. A successfully admitted empty
+   recognition result records a zero-call Stage 2 skip.
+4. Localize Stage 2 citations against the pinned page. Validate applicable
    registry proposals and normalize supported values. Commit stage results,
    candidates and evidence under the worker's lease in one transaction.
 
@@ -27,6 +32,8 @@ source and prerequisite identities.
 
 The evidence browser opens one run at a time. Grouping uses equipment observation
 IDs and an unassigned bucket, with cursor pagination for groups and members.
+If the latest run recognized no equipment, the register marks that outcome and
+labels retained candidates with their earlier run.
 The run history shows both AI stages, page attempts, pinned source bindings,
 diagnostics, and measured usage. Cost requires measured usage and versioned pricing.
 
@@ -46,8 +53,10 @@ accessible with their original qualifiers and evidence.
 and engineering interpretation require independent review.
 
 Exact highlights come from pinned source coordinates. Model-reported regions use
-an approximate style. Unresolved citations can show the pinned page. Artifact URLs
-are short-lived and scoped to the included revision document.
+an approximate style. Reported pages and unresolved citations can show the pinned
+page without a fabricated highlight. Recognition locations give Stage 2 ownership
+context. Stage 2 evidence and source-value support are determined independently.
+Artifact URLs are short-lived and scoped to the included revision document.
 
 ## Local setup and evaluation
 
@@ -59,21 +68,28 @@ New runs pin the per-request OpenAI timeout from `EXTRACTION_TIMEOUT_SECONDS`,
 which defaults to 100 seconds.
 
 Use a disposable database and `alembic -c database/alembic.ini upgrade head`
-for development. The replacement chain is for clean installation. Follow the
-reviewed cutover runbook for an authorized deployment database reset.
+for a clean installation. Recognition requires `6r_0014n_recognition_persistence`.
+For an existing installation, follow the [reviewed extraction-only transition
+and recovery procedure](specs/phase-6r-equipment-recognition-plan.md#proposed-transition-and-recovery)
+with separate authorization for the target database. The procedure keeps unrelated
+application and source-enrichment data. Switch the API, extraction worker, control
+worker, scheduler, frontend and debugger together. Keep execution-profile settings
+consistent across admission, execution and reconciliation. Provider and audit-writer
+credentials belong on the extraction worker.
 
 The `powerforge-eval-spatial` command measures local native/OCR and layout behavior.
 The held-out extraction evaluation is documented separately.
 
-- [Extraction specification](specs/phase-6r-extraction-redesign.md)
-- [Publication and API contracts](specs/phase-6r-contracts-v1.md)
+- [Canonical recognition specification](specs/phase-6r-equipment-recognition.md)
+- [Phase 6R extraction specification and historical Stage 1 design](specs/phase-6r-extraction-redesign.md)
+- [Original Phase 6R publication and API design](specs/phase-6r-contracts-v1.md)
 - [Evaluation protocol](../evals/phase6r/README.md)
 
 ### Stage 2 output contract
 
-New runs default to `EXTRACTION_ATTRIBUTE_OUTPUT_VERSION=legacy-v7`. After applying
-migration `6r_0014l_server_owned_output`, set the same option on the API and
-extraction worker to `server-owned-assertions-v1` for a controlled comparison.
+New runs default to `EXTRACTION_ATTRIBUTE_OUTPUT_VERSION=legacy-v7`. Set
+`server-owned-assertions-v1` consistently on the API, extraction worker and control
+worker for a controlled comparison.
 `compact-assertions-v1` identifies the historical compact-output experiment. The
 output selection is independent of the input and prompt settings. A run and its
 retries retain the output contract selected at admission.

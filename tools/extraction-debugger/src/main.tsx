@@ -8,8 +8,18 @@ const validationNames: Record<string, string> = {
   validated: "Fully validated", partial: "Partially validated", fatal: "Fatal response",
   empty: "Valid empty response", all_quarantined: "All assertions quarantined",
 };
-const validationName = (attempt: Attempt) =>
-  attempt.validation ? validationNames[attempt.validation] : "Original not captured";
+const recognitionAdmissionNames: Record<string, string> = {
+  validated: "Equipment admitted",
+  partial: "Equipment admitted · locator issues",
+  fatal: "Recognition failed",
+  empty: "No equipment recognized",
+};
+const validationName = (attempt: Attempt) => {
+  if (!attempt.validation) return "Original not captured";
+  return attempt.stage === "EQUIPMENT_RECOGNITION"
+    ? recognitionAdmissionNames[attempt.validation]
+    : validationNames[attempt.validation];
+};
 const stageName = (row: Attempt) => row.stage === "EQUIPMENT_RECOGNITION" ? "Equipment recognition" : "Attribute extraction";
 const date = (value: string | null) => value ? new Date(value).toLocaleString() : "Unavailable";
 const retention = (row: Attempt) => row.retained === null ? "Not captured" :
@@ -94,7 +104,7 @@ function Workspace() {
           <option value="">Any</option><option value="EQUIPMENT_RECOGNITION">Equipment recognition</option>
           <option value="ATTRIBUTE_EXTRACTION">Attribute extraction</option>
         </select></label>
-        <label>Validation<select value={validation} onChange={event => { setValidation(event.target.value); setCursors([]); }}>
+        <label>Admission<select value={validation} onChange={event => { setValidation(event.target.value); setCursors([]); }}>
           <option value="">Any</option>{Object.entries(validationNames).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select></label>
         <label>Execution<select value={status} onChange={event => { setStatus(event.target.value); setCursors([]); }}>
@@ -227,6 +237,7 @@ function AttemptView({ id }: { id: string }) {
     </section>
     {recognition ? <section className="details">
       <h2>Equipment observations</h2>
+      <p className="muted">Admission checks the response contract. Reported locations remain evidence for review.</p>
       {detail.validated && Array.isArray(detail.validated.equipment) && detail.validated.equipment.length === 0 && <p>No equipment recognized.</p>}
       {Array.isArray(detail.validated?.equipment) && detail.validated.equipment.map((occurrence, ordinal) => {
         const admitted = object(occurrence);

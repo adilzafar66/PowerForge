@@ -2,7 +2,13 @@
 
 Accepted for Phase 6R on 2026-11-13. Supersedes ADR-008 for the 6R implementation. Baseline is `dea1ed3b9423dec9c1834672519e16c2853add49`.
 
-## Decision
+## F1-B4 amendment
+
+The [canonical recognition specification](../docs/specs/phase-6r-equipment-recognition.md) now governs Stage 1. The provider receives the pinned high-detail page image and the registry catalog in instructions. PowerForge admits equipment identities together, validates each locator separately, assigns response-ordinal occurrence IDs and publishes reported evidence. Stage 2 uses the exact committed occurrences and its existing source representations and evidence checks. An admitted empty page uses zero Stage 2 calls. Whole-page and approximate region evidence describe reported support.
+
+The [scoped extraction-only transition](../docs/specs/phase-6r-equipment-recognition-plan.md#proposed-transition-and-recovery) supersedes the original whole-database cutover. It preserves source preparation and unrelated application data. Installing the new head over incompatible extraction history requires a separately authorized transition and coordinated runtime switch.
+
+## Original Phase 6R decision
 
 Use one document-scoped extraction family with revision-scoped access and operation-based start. Each eligible page uses sequential equipment recognition and attribute extraction against the same immutable page projection. Native text, OCR, visual inputs and local table layout are shared source inputs. Attribute extraction receives the exact successful recognition result and an applicable registry projection. Record an explicit eligibility skip with zero calls when successful recognition finds no eligible type.
 

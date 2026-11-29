@@ -146,6 +146,11 @@ def register_status(
             run.created_at,
             PROFILE_KEY.label("profile_key"),
             run.execution_purpose,
+            and_(
+                run.execution_purpose == "EXTRACTION",
+                run.status == "COMPLETED",
+                ~exists().where(Candidate.run_id == run.id),
+            ).label("recognition_empty"),
             func.row_number()
             .over(partition_by=(run.document_id, run.execution_purpose), order_by=order)
             .label("attempt_rank"),

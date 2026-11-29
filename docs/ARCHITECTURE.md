@@ -352,6 +352,10 @@ The post-5G refinement retains the same revision aggregate and frozen registry-v
 ## AI engineering extraction
 
 Immutable source preparation, AI recognition and attribute extraction share page-scoped
-identities. Published observations retain the raw assertion, evidence fragments and
+identities. Recognition receives the pinned page image and registry equipment
+catalog. The server assigns occurrence IDs and publishes reported locations.
+Attribute extraction uses that committed occurrence list and its own source
+representation. Published attributes retain raw assertions, evidence fragments and
 independent mapping and association states. Review runs are separate from the canonical
-engineering model. See [Extraction](EXTRACTION.md) and the [approved decision](../decisions/ADR-009-phase-6r-unified-extraction.md).
+engineering model. See [Extraction](EXTRACTION.md), the [recognition specification](specs/phase-6r-equipment-recognition.md)
+and the [approved decision](../decisions/ADR-009-phase-6r-unified-extraction.md).

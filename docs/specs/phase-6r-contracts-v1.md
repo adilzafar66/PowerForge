@@ -1,6 +1,6 @@
 # Phase 6R v1 contracts and implementation handoff
 
-> **F1-B4 planning note** · The [recognition redesign](phase-6r-equipment-recognition.md) defines the proposed successor Stage 1 contract and scoped transition. Recognition descriptions in this document record the prior design where they differ. Shared runtime and Stage 2 requirements continue to apply. Implementation requires review and approval.
+> **F1-B4 precedence** · The [canonical recognition specification](phase-6r-equipment-recognition.md) governs Stage 1 and its scoped database transition. Earlier recognition, handoff and rollout requirements in this document are historical where superseded.
 
 Baseline `dea1ed3b9423dec9c1834672519e16c2853add49` on `codex/phase-6r-ai-first-redesign`. The [redesign specification](phase-6r-extraction-redesign.md) remains authoritative. The Python models in `powerforge_extraction.stage_contracts` define the structured wire shapes and envelope admission. The [TypeScript contract](phase-6r-api.ts) defines the API and Documents data boundary. The two provider response schemas are the corresponding Pydantic validation JSON Schemas. Provider-specific schema adaptation may remove unsupported constraint keywords from the submitted schema provided the original Pydantic parser enforces them on receipt.
 

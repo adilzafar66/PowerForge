@@ -129,6 +129,9 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
   page: number; highlighted: boolean;
 }) {
   const { key, runId, groupId, opened, status, statuses } = browser;
+  const lastRun = status?.extraction.latest_attempt;
+  const latestEmpty = lastRun?.recognition_empty === true;
+  const reviewingEarlier = !!(runId && lastRun && runId !== lastRun.id);
   const currentOnly = params.get("pageScope") === "current";
   const returnPage = Number(params.get("returnPage")) || page;
   const mapping = params.get("mapping");
@@ -185,12 +188,17 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
       ) : <h3 className="text-workspace-label font-bold text-ink">Source groups</h3>}
       {runId && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-workspace-caption text-muted">
-          <span title={runId}>Run {runId.slice(0, 8)}</span>
+          <span title={runId}>{reviewingEarlier ? "Previous run" : "Run"} {runId.slice(0, 8)}</span>
           {browser.explicitRun && <button type="button" className="text-accent hover:underline" onClick={() => update({
             extractionRun: null, equipmentGroup: null, candidate: null, fragment: null, groupCursor: null, memberCursor: null,
-          })}>View latest results</button>}
+          })}>View current results</button>}
         </div>
       )}
+      {latestEmpty && <PanelMessage>
+        {reviewingEarlier
+          ? "The latest run recognized no equipment. These candidates are from a previous run."
+          : "The latest run recognized no equipment."}
+      </PanelMessage>}
       {statuses.error && <PanelMessage error retry={() => void statuses.refetch()}>{apiErrorOf(statuses.error).detail}</PanelMessage>}
       {assertionCounts.quarantined > 0 && <PanelMessage>
         Partially validated. {assertionCounts.accepted} of {assertionCounts.received} assertions {assertionCounts.overflowed ? "were accepted" : "passed schema validation"}.
@@ -199,7 +207,7 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
       {assertionCounts.overflowed > 0 && <PanelMessage>
         {assertionCounts.overflowed} raw-unmapped {assertionCounts.overflowed === 1 ? "assertion" : "assertions"} exceeded the publication limit. See Run history for counts.
       </PanelMessage>}
-      {!runId && !statuses.isPending && <PanelMessage>No published candidates. Check run history for extraction progress.</PanelMessage>}
+      {!runId && !latestEmpty && !statuses.isPending && <PanelMessage>No published candidates. Check run history for extraction progress.</PanelMessage>}
       {runId && (
         <div className="grid grid-cols-2 gap-2">
           <GroupSearch key={runId} value={search} onCommit={(value) => filter({ search: value || null })} />

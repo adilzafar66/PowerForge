@@ -394,6 +394,31 @@ describe("DocumentViewer", () => {
     expect(nav.replace).toHaveBeenLastCalledWith(BASE, { scroll: false });
   });
 
+  it("identifies earlier published candidates when the latest recognition is empty", async () => {
+    const earlier = { id: "10000000-0000-4000-8000-000000000001", status: "COMPLETED" as const,
+      processing_run_id: "processing", profile_key: "recognition", created_at: "2026-01-20T12:00:00Z" };
+    const latest = { ...earlier, id: "20000000-0000-4000-8000-000000000002",
+      created_at: "2026-01-21T12:00:00Z", recognition_empty: true };
+    vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
+      revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
+      extraction: { latest_attempt: latest, effective_result: earlier }, enrichment: null,
+    } });
+    vi.mocked(getGroups).mockResolvedValue({
+      total: 1, next_cursor: null, previous_cursor: null, items: [{
+        group_id: "30000000-0000-4000-8000-000000000003", kind: "EQUIPMENT", label: "Earlier breaker",
+        tag: null, registry_type: "LV_BREAKER", page_numbers: [1],
+        matching_candidate_count: 1, matching_attribute_count: 0, matching_identification_count: 1,
+      }],
+    });
+    nav.search = "mode=evidence";
+    renderViewer();
+    const panel = within(screen.getByRole("complementary", { name: "Extraction evidence" }));
+    expect(await panel.findByText("Earlier breaker")).toBeVisible();
+    expect(panel.getByText("Previous run 10000000")).toBeVisible();
+    expect(panel.getByText("The latest run recognized no equipment. These candidates are from a previous run.")).toBeVisible();
+    expect(vi.mocked(getGroups).mock.calls.map(([, runId]) => runId)).toEqual([earlier.id]);
+  });
+
   it.each([
     { localization: "PAGE_REPORTED", label: "Printed schedule identifies this breaker.", support: "UNVERIFIED", inferred: false },
     { localization: "RESOLVED", label: "Matches cited text", support: "TEXT_MATCH", inferred: false },

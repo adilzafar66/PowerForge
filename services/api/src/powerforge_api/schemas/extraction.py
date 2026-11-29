@@ -169,6 +169,7 @@ class RegisterRun(ReadModel):
     processing_run_id: UUID
     created_at: datetime
     profile_key: str
+    recognition_empty: bool = False
 
 
 class ExtractionRuns(BaseModel):

@@ -12,7 +12,7 @@ from uuid import UUID, uuid4
 
 import pymupdf
 import pytest
-from sqlalchemy import inspect, select, text
+from sqlalchemy import create_engine, inspect, select, text
 from sqlalchemy.exc import DBAPIError
 
 from documents_support import client, make_project, make_revision
@@ -3356,7 +3356,7 @@ def _verify_attribute_evidence_limits(ctx, units, recognition, request):
             session.flush()
 
 
-def test_recognition_cutover_rehearsal(operation_context, monkeypatch):
+def test_recognition_cutover_rehearsal(operation_context, monkeypatch, tmp_path):
     """Opt-in rehearsal on a pristine disposable database at the previous head."""
     import os
     import subprocess
@@ -3537,30 +3537,60 @@ def test_recognition_cutover_rehearsal(operation_context, monkeypatch):
         "source_spatial_results",
     )
 
-    def snapshot():
-        with factory() as session:
-            scopes = {table: "true" for table in preserved}
-            scopes.update(
-                {
-                    "extraction_runs": "execution_purpose='SOURCE_ENRICHMENT'",
-                    "extraction_work_units": "run_id IN (SELECT id FROM extraction_runs "
-                    "WHERE execution_purpose='SOURCE_ENRICHMENT')",
-                }
-            )
-            return {
-                table: session.scalar(
-                    text(
-                        f"SELECT array_agg(to_jsonb(r)::text ORDER BY to_jsonb(r)::text) "
-                        f"FROM {table} r WHERE {where}"
-                    )
-                )
-                for table, where in scopes.items()
-            }
+    scopes = {
+        **dict.fromkeys(preserved, "true"),
+        "extraction_runs": "execution_purpose='SOURCE_ENRICHMENT'",
+        "extraction_work_units": "run_id IN (SELECT id FROM extraction_runs "
+        "WHERE execution_purpose='SOURCE_ENRICHMENT')",
+    }
 
-    before = snapshot()
+    def snapshot(database):
+        return {
+            table: database.scalar(
+                text(
+                    f"SELECT array_agg(to_jsonb(r)::text ORDER BY to_jsonb(r)::text) "
+                    f"FROM {table} r WHERE {where}"
+                )
+            )
+            for table, where in scopes.items()
+        }
+
+    with factory() as session:
+        before = snapshot(session)
     # Fresh preparation produces a result directly, without a reuse receipt.
     assert all(before[table] for table in preserved if table != "source_preparation_receipts")
     storage_before = dict(ctx["storage"].objects)
+    # Restore into a fresh disposable database before authorizing the rehearsal deletion.
+    recovery_database = f"recognition_cutover_restore_{uuid4().hex}"
+    pg_args = ["-h", url.host, "-p", str(url.port or 5432), "-U", url.username]
+    dump = tmp_path / "pre-cutover.dump"
+    subprocess.run(["pg_dump", *pg_args, "-Fc", "-f", str(dump), url.database], check=True)
+    subprocess.run(["createdb", *pg_args, recovery_database], check=True)
+    try:
+        subprocess.run(["pg_restore", *pg_args, "-d", recovery_database, str(dump)], check=True)
+        recovery = create_engine(url.set(database=recovery_database))
+        try:
+            with recovery.connect() as restored:
+                assert restored.scalar(text("SELECT version_num FROM alembic_version")) == (
+                    "6r_0014m_recognition_audit"
+                )
+                assert snapshot(restored) == before
+                for table, key, value in (
+                    ("extraction_runs", "id", run_id),
+                    ("extraction_stage_results", "work_unit_id", unit_id),
+                    ("extraction_response_audits", "work_unit_id", unit_id),
+                ):
+                    assert (
+                        restored.scalar(
+                            text(f"SELECT count(*) FROM {table} WHERE {key}=:value"),
+                            {"value": value},
+                        )
+                        == 1
+                    )
+        finally:
+            recovery.dispose()
+    finally:
+        subprocess.run(["dropdb", *pg_args, recovery_database], check=True)
     incomplete = subprocess.run(
         [arg if not arg.startswith("run_ids=") else "run_ids=" for arg in commands],
         capture_output=True,
@@ -3572,8 +3602,8 @@ def test_recognition_cutover_rehearsal(operation_context, monkeypatch):
     assert cleaned.returncode == 0, cleaned.stderr
     upgraded = upgrade()
     assert upgraded.returncode == 0, upgraded.stderr
-    assert snapshot() == before and ctx["storage"].objects == storage_before
     with factory.begin() as session:
+        assert snapshot(session) == before and ctx["storage"].objects == storage_before
         assert session.get(ExtractionRun, run_id) is None
         assert session.scalar(text("SELECT count(*) FROM extraction_candidates")) == 0
         assert session.scalar(text("SELECT count(*) FROM extraction_response_audits")) == 0
@@ -3584,3 +3614,210 @@ def test_recognition_cutover_rehearsal(operation_context, monkeypatch):
         assert not session.execute(
             text("SELECT tgname FROM pg_trigger WHERE NOT tgisinternal AND tgenabled='D'")
         ).all()
+
+
+def test_empty_reextraction_keeps_earlier_candidates_under_their_own_run(operation_context):
+    from powerforge_extraction.stage_execution import FakeExtractionProvider
+
+    ctx = operation_context
+    source = new_source(ctx, "successful-empty-reextract.pdf")
+    _, earlier, units = admitted_page(ctx, source)
+
+    def finish(ids, scenario):
+        for stage in ("EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"):
+            unit_id = ids[stage]
+            wait_for_availability(ctx, unit_id)
+            assert execute_unit(
+                unit_id,
+                ctx["factory"],
+                ctx["storage"],
+                ctx["settings"],
+                lambda _: FakeExtractionProvider(scenario),
+            )
+
+    finish(units, "success")
+    _, body = reviewed(ctx, [source], mode="reextract")
+    reply = start_operation(ctx, body)
+    assert reply.status_code == 202, reply.text
+    operation = reply.json()["id"]
+    advance(ctx, operation)
+    latest = UUID(detail_operation(ctx, operation)["items"][0]["extraction"]["run_id"])
+    assert latest != earlier
+    with ctx["factory"]() as session:
+        ids = {
+            unit.stage: unit.id
+            for unit in session.scalars(
+                select(ExtractionWorkUnit).where(ExtractionWorkUnit.run_id == latest)
+            )
+        }
+    finish(ids, "empty")
+    register = client.get(
+        ctx["operation_base"] + "/status",
+        params={"revision_document_ids": source["revision_document_id"]},
+    )
+    assert register.status_code == 200, register.text
+    (row,) = register.json()["items"]
+    assert row["extraction"]["latest_attempt"]["id"] == str(latest)
+    assert row["extraction"]["latest_attempt"]["recognition_empty"] is True
+    assert row["extraction"]["effective_result"]["id"] == str(earlier)
+    base = ctx["operation_base"].removesuffix("/extraction")
+    path = f"{base}/documents/{source['revision_document_id']}/extraction/runs"
+    latest_reply = client.get(f"{path}/{latest}")
+    assert latest_reply.status_code == 200
+    assert not latest_reply.json()["can_browse_candidates"]
+    assert {item["stage_outcome"] for item in latest_reply.json()["attempts"]} == {
+        "RESULT",
+        "NO_ELIGIBLE_ATTRIBUTES",
+    }
+    assert client.get(f"{path}/{latest}/candidates").json()["items"] == []
+    assert client.get(f"{path}/{earlier}/candidates").json()["total"] == 1
+
+
+@pytest.mark.parametrize("boundary", ["preview", "admission"])
+def test_recognition_cutover_rejects_incompatible_database_before_admission(
+    operation_context, boundary
+):
+    from powerforge_extraction.errors import ExtractionConflict
+    from powerforge_extraction.operation_plan import OperationSelection, preview_operation
+    from powerforge_extraction.operations import admit_operation
+
+    ctx = operation_context
+    source = new_source(ctx, "incompatible-database-head.pdf")
+    _, body = reviewed(ctx, [source])
+    selection = OperationSelection.model_validate(body["selection"])
+    scope = (UUID(ctx["project_id"]), UUID(ctx["revision_id"]))
+    with ctx["factory"]() as session:
+        session.execute(text("UPDATE alembic_version SET version_num='6r_0014m_recognition_audit'"))
+        with pytest.raises(ExtractionConflict, match="canonical recognition database head"):
+            if boundary == "preview":
+                preview_operation(session, ctx["settings"], *scope, selection)
+            else:
+                admit_operation(
+                    session,
+                    ctx["settings"],
+                    *scope,
+                    UUID(body["request_key"]),
+                    body["review_hash"],
+                    selection,
+                )
+        assert (
+            session.scalar(
+                select(ExtractionOperation.id).where(ExtractionOperation.revision_id == scope[1])
+            )
+            is None
+        )
+        session.rollback()
+
+
+def test_recognition_cutover_requires_a_new_preview_after_profile_change(
+    operation_context, monkeypatch
+):
+    from powerforge_extraction import extraction_profile
+
+    ctx = operation_context
+    source = new_source(ctx, "obsolete-recognition-preview.pdf")
+    with monkeypatch.context() as outdated:
+        outdated.setattr(extraction_profile, "OCCURRENCE_IDENTITY_POLICY", "retired-ordinal")
+        _, obsolete = reviewed(ctx, [source])
+    rejected = start_operation(ctx, obsolete)
+    assert rejected.status_code == 409, rejected.text
+    assert not ctx["delivery"].ids
+    _, current = reviewed(ctx, [source])
+    assert start_operation(ctx, current).status_code == 202
+
+
+@pytest.mark.parametrize("incompatible", ["head", "profile"])
+@pytest.mark.parametrize("boundary", ["claim", "retry", "retry_active", "dispatch", "publication"])
+def test_recognition_cutover_rejects_incompatible_execution(
+    operation_context, monkeypatch, incompatible, boundary
+):
+    from datetime import datetime
+
+    from powerforge_ai.extraction import ErrorCode, ExecutionUsage
+    from powerforge_document_processing.storage import InMemoryObjectStorage
+    from powerforge_extraction import extraction_profile
+    from powerforge_extraction.errors import ExtractionConflict
+    from powerforge_extraction.publication import build_publication
+    from powerforge_extraction.publication_records import Candidate
+    from powerforge_extraction.recognition_admission import admit_recognition
+    from powerforge_extraction.response_audit import ResponseAudit, retain_output
+    from powerforge_extraction.stage_execution import (
+        FakeExtractionProvider,
+        StageResult,
+        request_for,
+    )
+
+    ctx = operation_context
+    _, run_id, units = admitted_page(ctx, new_source(ctx, "incompatible-recognition.pdf"))
+    unit_id = units["EQUIPMENT_RECOGNITION"]
+    if boundary != "claim":
+        with ctx["factory"].begin() as session:
+            claim = ExtractionCoordinator(session, ctx["settings"]).claim(unit_id)
+            assert claim is not None
+    if boundary in {"dispatch", "publication"}:
+        wire, request, source = request_for(ctx["factory"], ctx["storage"], claim)
+        output = FakeExtractionProvider("success").execute(request)
+        admitted = admit_recognition(wire, output.output_text)
+        observations = build_publication(wire, admitted.result, source)
+    if boundary == "publication":
+        with ctx["factory"].begin() as session:
+            ExtractionCoordinator(session, ctx["settings"]).mark_provider_started(
+                unit_id, claim.token, request
+            )
+        retained = retain_output(
+            InMemoryObjectStorage(),
+            unit_id,
+            claim.profile.response_audit_retention_days,
+            output.output_text,
+            datetime.now(UTC),
+            wire.stage,
+        )
+        audit = (wire, retained, None, request)
+    if boundary == "retry":
+        with ctx["factory"].begin() as session:
+            ExtractionCoordinator(session, ctx["settings"]).fail(
+                unit_id, claim.token, ErrorCode.INVALID
+            )
+
+    with ctx["factory"]() as session:
+        if incompatible == "head":
+            session.execute(
+                text("UPDATE alembic_version SET version_num='6r_0014m_recognition_audit'")
+            )
+        else:
+            # Simulate a binary upgrade from the previously pinned resource identity.
+            monkeypatch.setattr(
+                extraction_profile, "OCCURRENCE_IDENTITY_POLICY", "successor-ordinal"
+            )
+        coordinator = ExtractionCoordinator(session, ctx["settings"])
+        expected = (
+            "canonical recognition database head"
+            if incompatible == "head"
+            else ("Pinned extraction resources")
+        )
+        if boundary == "claim":
+            assert coordinator.claim(unit_id) is None
+        elif boundary in {"retry", "retry_active"}:
+            with pytest.raises(ExtractionConflict, match=expected):
+                coordinator.retry(run_id)
+        elif boundary == "dispatch":
+            with pytest.raises(ValueError, match=expected):
+                coordinator.mark_provider_started(unit_id, claim.token, request)
+        else:
+            with pytest.raises(ValueError, match=expected):
+                coordinator.complete_stage(
+                    unit_id,
+                    claim.token,
+                    wire,
+                    admitted.result,
+                    ExecutionUsage(),
+                    observations,
+                    audit=audit,
+                    request=request,
+                )
+        assert session.get(StageResult, unit_id) is None
+        assert session.get(ResponseAudit, unit_id) is None
+        assert session.scalar(select(Candidate.id).where(Candidate.work_unit_id == unit_id)) is None
+        if boundary != "publication":
+            assert session.get(UnitExecution, unit_id).provider_started_at is None
+        session.rollback()

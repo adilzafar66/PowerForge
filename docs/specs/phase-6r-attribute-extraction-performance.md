@@ -411,6 +411,8 @@ Measured input/output tokens were **319,009 / 117,697** with two slots and **324
 
 ### Stage 1 server-owned response metadata
 
+> **Historical benchmark contract** · [Canonical F1-B4 recognition](phase-6r-equipment-recognition.md) supersedes its prompt, provider schema, source projection and persisted result. Use the pinned historical checkout to reproduce the results below.
+
 The new `server-owned-recognition-v1` profile uses `equipment_recognition_v4.txt` and an equipment-only provider response. The prompt drops the instruction to copy execution metadata. PowerForge verifies the pinned source and response-to-request binding, then constructs the existing internal recognition result with the server-owned version, stage and page-context hash. Publication compares the complete request digest to the dispatch receipt within the existing lease-fenced transaction. Equipment observations and their identifiers, Stage 2 prerequisite semantics and evidence handling retain their existing contracts.
 
 Previously pinned profiles fail validation when resumed under this implementation. Completed records retain their original identities and payloads. Raw Stage 1 output retention remains a separate decision. Verification for this correction is offline, and the four-slot live arm remains pending.

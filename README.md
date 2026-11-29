@@ -16,6 +16,9 @@ When you run Compose, uploads go from the browser to the API, so `CORS_ORIGINS` 
 
 ## Quick start
 
+For engineering extraction setup and the scoped transition to canonical
+image-only recognition on an existing database, see [Extraction](docs/EXTRACTION.md).
+
 **Docker Compose** (PostgreSQL, Redis, MinIO, API, workers, web):
 
 ```bash
