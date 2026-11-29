@@ -1,0 +1,2759 @@
+{
+  "version": "f1b3-e-wave2-replay-v1",
+  "gold_sha256": "b3a0e4cdf21f2aa65c94a9f260394ee37944e6c551b56e89cfae0eda75517be5",
+  "attempts": [
+    {
+      "slot": "eaton-panel-drawing/1/E1",
+      "work_unit": "333e8fcc-ba85-4214-870b-a72e2c38269b",
+      "request_sha256": "8a9551dcef7559a693c45a01c92118c0642ab22e2b46308c1b0e73a12ede9cb9",
+      "http_status": 200,
+      "provider_request_id": "req_5503d58e11e140b286b4e421113932f8",
+      "provider_seconds": 30.014,
+      "provider_response_id": "resp_0f1c2692dbf76720016b0b78772b3087d0adde30fa995c055c",
+      "model": "gpt-6-luna",
+      "service_tier": "default",
+      "provider_status": "completed",
+      "usage": {
+        "input_tokens": 6903,
+        "input_tokens_details": {
+          "cache_write_tokens": 6900,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 6900
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 5362,
+        "output_tokens_details": {
+          "reasoning_tokens": 2070
+        },
+        "total_tokens": 12265
+      },
+      "usage_based_usd": "0.0035438",
+      "audit": {
+        "sha256": "ff9bdb671262585ce4a924cbbeb8cd3cd07c609f6d605142992739cda9808a5c",
+        "size": 13275,
+        "expires_at": "2026-12-29T00:57:56.682247+00:00"
+      },
+      "state": "ADMITTED",
+      "elapsed_seconds": 30.016,
+      "validation": {
+        "attributes": [
+          {
+            "index": 0,
+            "primary": "o1",
+            "members": [
+              "o1"
+            ],
+            "key": "model",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "PRL2X"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 2
+            },
+            "citation_count": 2,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "TAG",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "primary": "o1",
+            "members": [
+              "o1"
+            ],
+            "key": "continuous_current_rating",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "NUMBER",
+              "normalized_unit": "A",
+              "value_number": "225"
+            },
+            "evidence_states": {
+              "RESOLVED": 1,
+              "UNRESOLVED": 2
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "LABEL",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "TAG",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "primary": "o1",
+            "members": [
+              "o1"
+            ],
+            "key": "short_circuit_current_rating",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "NUMBER",
+              "normalized_unit": "kA",
+              "value_number": "50"
+            },
+            "evidence_states": {
+              "RESOLVED": 2,
+              "UNRESOLVED": 2
+            },
+            "citation_count": 4,
+            "evidence_roles": [
+              {
+                "role": "LABEL",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "QUALIFIER",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "TAG",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "primary": "o2",
+            "members": [
+              "o2"
+            ],
+            "key": "model",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "GBH3020"
+            },
+            "evidence_states": {
+              "VISUAL_REPORTED": 1
+            },
+            "citation_count": 1,
+            "evidence_roles": [
+              {
+                "role": "EQUIPMENT",
+                "state": "VISUAL_REPORTED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "primary": "o2",
+            "members": [
+              "o2"
+            ],
+            "key": "pole_count",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 2,
+              "VISUAL_REPORTED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "EQUIPMENT",
+                "state": "VISUAL_REPORTED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "primary": "o2",
+            "members": [
+              "o2"
+            ],
+            "key": "trip_rating",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNIT_MISSING_OR_AMBIGUOUS",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 2,
+              "VISUAL_REPORTED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "EQUIPMENT",
+                "state": "VISUAL_REPORTED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "primary": "o2",
+            "members": [
+              "o2"
+            ],
+            "key": "frame_rating",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "NUMBER",
+              "normalized_unit": "A",
+              "value_number": "100"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 2,
+              "VISUAL_REPORTED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "EQUIPMENT",
+                "state": "VISUAL_REPORTED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "primary": "o2",
+            "members": [
+              "o2"
+            ],
+            "key": "interrupting_rating",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "NUMBER",
+              "normalized_unit": "kA",
+              "value_number": "50"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 2,
+              "VISUAL_REPORTED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "EQUIPMENT",
+                "state": "VISUAL_REPORTED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "primary": "o3",
+            "members": [
+              "o3"
+            ],
+            "key": "model",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "GBH3020"
+            },
+            "evidence_states": {
+              "VISUAL_REPORTED": 1
+            },
+            "citation_count": 1,
+            "evidence_roles": [
+              {
+                "role": "EQUIPMENT",
+                "state": "VISUAL_REPORTED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "primary": "o3",
+            "members": [
+              "o3"
+            ],
+            "key": "pole_count",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 2,
+              "VISUAL_REPORTED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "EQUIPMENT",
+                "state": "VISUAL_REPORTED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 10,
+            "primary": "o3",
+            "members": [
+              "o3"
+            ],
+            "key": "trip_rating",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNIT_MISSING_OR_AMBIGUOUS",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 2,
+              "VISUAL_REPORTED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "EQUIPMENT",
+                "state": "VISUAL_REPORTED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 11,
+            "primary": "o3",
+            "members": [
+              "o3"
+            ],
+            "key": "frame_rating",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "NUMBER",
+              "normalized_unit": "A",
+              "value_number": "100"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 2,
+              "VISUAL_REPORTED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "EQUIPMENT",
+                "state": "VISUAL_REPORTED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 12,
+            "primary": "o3",
+            "members": [
+              "o3"
+            ],
+            "key": "interrupting_rating",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "NUMBER",
+              "normalized_unit": "kA",
+              "value_number": "50"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 2,
+              "VISUAL_REPORTED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "EQUIPMENT",
+                "state": "VISUAL_REPORTED",
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "raw_unmapped_count": 0,
+        "raw_unmapped_invalid": 0,
+        "unresolved": [],
+        "unresolved_invalid": 0
+      }
+    },
+    {
+      "slot": "eaton-panel-drawing/1/E3",
+      "work_unit": "d53da745-adfe-40f2-b4a2-408a746071f9",
+      "request_sha256": "fb13f1afac993f25a968a58e601ef8dfafd0ea2253884e0b42b6f40eefacc277",
+      "http_status": 200,
+      "provider_request_id": "req_8fb1262809224de8b0f6b56fb4f05ace",
+      "provider_seconds": 23.054,
+      "provider_response_id": "resp_04f5ee06f241bd3d016b0b7894f67087d080e97a54379380b2",
+      "model": "gpt-6-luna",
+      "service_tier": "default",
+      "provider_status": "completed",
+      "usage": {
+        "input_tokens": 6910,
+        "input_tokens_details": {
+          "cache_write_tokens": 3815,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 3815
+          },
+          "cached_tokens": 3092
+        },
+        "output_tokens": 3708,
+        "output_tokens_details": {
+          "reasoning_tokens": 2524
+        },
+        "total_tokens": 10618
+      },
+      "usage_based_usd": "0.002362095",
+      "audit": {
+        "sha256": "e96737caf9c1d5329e248d3717e8f73e370abade8743706e5fb376e8c2d16205",
+        "size": 4355,
+        "expires_at": "2026-12-29T00:58:19.741871+00:00"
+      },
+      "state": "ADMITTED",
+      "elapsed_seconds": 23.056,
+      "validation": {
+        "attributes": [
+          {
+            "index": 0,
+            "primary": "o1",
+            "members": [
+              "o1"
+            ],
+            "key": "continuous_current_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "RESOLVED": 2
+            },
+            "citation_count": 2,
+            "evidence_roles": [
+              {
+                "role": "LABEL",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "VALUE",
+                "state": "RESOLVED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "primary": "o1",
+            "members": [
+              "o1"
+            ],
+            "key": "short_circuit_current_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "RESOLVED": 2
+            },
+            "citation_count": 2,
+            "evidence_roles": [
+              {
+                "role": "LABEL",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "VALUE",
+                "state": "RESOLVED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "primary": "o1",
+            "members": [
+              "o1"
+            ],
+            "key": "model",
+            "origin": "EXTRACTED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "CDP-6C"
+            },
+            "evidence_states": {
+              "RESOLVED": 2
+            },
+            "citation_count": 2,
+            "evidence_roles": [
+              {
+                "role": "LABEL",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "VALUE",
+                "state": "RESOLVED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "primary": "o2",
+            "members": [
+              "o2",
+              "o3"
+            ],
+            "key": "model",
+            "origin": "EXTRACTED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "GBH3020"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 2
+            },
+            "citation_count": 2,
+            "evidence_roles": [
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "primary": "o2",
+            "members": [
+              "o2",
+              "o3"
+            ],
+            "key": "frame_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNIT_MISSING_OR_AMBIGUOUS",
+            "normalized": {},
+            "evidence_states": {
+              "RESOLVED": 2,
+              "UNRESOLVED": 2
+            },
+            "citation_count": 4,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "primary": "o2",
+            "members": [
+              "o2",
+              "o3"
+            ],
+            "key": "interrupting_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNIT_INTERPRETATION_UNVERIFIED",
+            "normalized": {},
+            "evidence_states": {
+              "RESOLVED": 1,
+              "UNRESOLVED": 3
+            },
+            "citation_count": 4,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "primary": "o2",
+            "members": [
+              "o2",
+              "o3"
+            ],
+            "key": "pole_count",
+            "origin": "EXTRACTED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "INTEGER",
+              "normalized_unit": null,
+              "value_integer": 3
+            },
+            "evidence_states": {
+              "RESOLVED": 1,
+              "UNRESOLVED": 3
+            },
+            "citation_count": 4,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "primary": "o2",
+            "members": [
+              "o2",
+              "o3"
+            ],
+            "key": "trip_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNIT_MISSING_OR_AMBIGUOUS",
+            "normalized": {},
+            "evidence_states": {
+              "RESOLVED": 1,
+              "UNRESOLVED": 3
+            },
+            "citation_count": 4,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              }
+            ]
+          }
+        ],
+        "raw_unmapped_count": 1,
+        "raw_unmapped_invalid": 0,
+        "unresolved": [],
+        "unresolved_invalid": 0
+      }
+    },
+    {
+      "slot": "schneider-panel-drawing/1/E3",
+      "work_unit": "6d982084-5374-4720-9b26-6983602d6782",
+      "request_sha256": "a6a7240f8db3e16d6a7f340cf47c7b8d3c82ece85344d3154c9cbdd37682dfa2",
+      "http_status": 200,
+      "provider_request_id": "req_e16c889cb32944cdb08964396566c27b",
+      "provider_seconds": 45.619,
+      "provider_response_id": "resp_05a70d72f5b3c076016b0b78ac0f2087d0b2fba973fd93f3d6",
+      "model": "gpt-6-luna",
+      "service_tier": "default",
+      "provider_status": "completed",
+      "usage": {
+        "input_tokens": 7477,
+        "input_tokens_details": {
+          "cache_write_tokens": 4382,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 4382
+          },
+          "cached_tokens": 3092
+        },
+        "output_tokens": 8523,
+        "output_tokens_details": {
+          "reasoning_tokens": 2532
+        },
+        "total_tokens": 16000
+      },
+      "usage_based_usd": "0.00484047",
+      "audit": {
+        "sha256": "8fdb7f2cf999af8171b9548f20c0ac92eb4e3f64081fb9497dd6a0fc537a3b57",
+        "size": 23417,
+        "expires_at": "2026-12-29T00:59:05.367767+00:00"
+      },
+      "state": "ADMITTED",
+      "elapsed_seconds": 45.621,
+      "validation": {
+        "attributes": [
+          {
+            "index": 0,
+            "primary": "o1",
+            "members": [
+              "o1"
+            ],
+            "key": "continuous_current_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "NUMBER",
+              "normalized_unit": "A",
+              "value_number": "800"
+            },
+            "evidence_states": {
+              "RESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "LABEL",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "VALUE",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "EQUIPMENT",
+                "state": "RESOLVED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "primary": "o1",
+            "members": [
+              "o1"
+            ],
+            "key": "continuous_current_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "NUMBER",
+              "normalized_unit": "A",
+              "value_number": "800"
+            },
+            "evidence_states": {
+              "RESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "LABEL",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "VALUE",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "EQUIPMENT",
+                "state": "RESOLVED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "primary": "o1",
+            "members": [
+              "o1"
+            ],
+            "key": "short_circuit_current_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 2,
+              "RESOLVED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "EQUIPMENT",
+                "state": "RESOLVED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "primary": "o2",
+            "members": [
+              "o2"
+            ],
+            "key": "model",
+            "origin": "EXTRACTED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "BD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "primary": "o2",
+            "members": [
+              "o2"
+            ],
+            "key": "trip_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "INVALID",
+            "reason": "SOURCE_VALUE_MISMATCH",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 2,
+              "RESOLVED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "RESOLVED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "primary": "o2",
+            "members": [
+              "o2"
+            ],
+            "key": "pole_count",
+            "origin": "EXTRACTED",
+            "mapping_status": "INVALID",
+            "reason": "SOURCE_VALUE_MISMATCH",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 2,
+              "RESOLVED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "RESOLVED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "primary": "o3",
+            "members": [
+              "o3"
+            ],
+            "key": "model",
+            "origin": "EXTRACTED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "BD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "primary": "o3",
+            "members": [
+              "o3"
+            ],
+            "key": "trip_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "INVALID",
+            "reason": "SOURCE_VALUE_MISMATCH",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 2,
+              "RESOLVED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "RESOLVED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "primary": "o3",
+            "members": [
+              "o3"
+            ],
+            "key": "pole_count",
+            "origin": "EXTRACTED",
+            "mapping_status": "INVALID",
+            "reason": "SOURCE_VALUE_MISMATCH",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 2,
+              "RESOLVED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "RESOLVED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "primary": "o4",
+            "members": [
+              "o4"
+            ],
+            "key": "model",
+            "origin": "EXTRACTED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "QD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 10,
+            "primary": "o4",
+            "members": [
+              "o4"
+            ],
+            "key": "trip_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "INVALID",
+            "reason": "SOURCE_VALUE_MISMATCH",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 11,
+            "primary": "o4",
+            "members": [
+              "o4"
+            ],
+            "key": "pole_count",
+            "origin": "EXTRACTED",
+            "mapping_status": "INVALID",
+            "reason": "SOURCE_VALUE_MISMATCH",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 12,
+            "primary": "o5",
+            "members": [
+              "o5"
+            ],
+            "key": "model",
+            "origin": "EXTRACTED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "BD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 13,
+            "primary": "o5",
+            "members": [
+              "o5"
+            ],
+            "key": "trip_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "INVALID",
+            "reason": "SOURCE_VALUE_MISMATCH",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              }
+            ]
+          },
+          {
+            "index": 14,
+            "primary": "o5",
+            "members": [
+              "o5"
+            ],
+            "key": "pole_count",
+            "origin": "EXTRACTED",
+            "mapping_status": "INVALID",
+            "reason": "SOURCE_VALUE_MISMATCH",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              }
+            ]
+          },
+          {
+            "index": 15,
+            "primary": "o6",
+            "members": [
+              "o6"
+            ],
+            "key": "model",
+            "origin": "EXTRACTED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "QD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 16,
+            "primary": "o6",
+            "members": [
+              "o6"
+            ],
+            "key": "trip_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "INVALID",
+            "reason": "SOURCE_VALUE_MISMATCH",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 17,
+            "primary": "o6",
+            "members": [
+              "o6"
+            ],
+            "key": "pole_count",
+            "origin": "EXTRACTED",
+            "mapping_status": "INVALID",
+            "reason": "SOURCE_VALUE_MISMATCH",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 18,
+            "primary": "o7",
+            "members": [
+              "o7"
+            ],
+            "key": "model",
+            "origin": "EXTRACTED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "QD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 19,
+            "primary": "o7",
+            "members": [
+              "o7"
+            ],
+            "key": "trip_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "INVALID",
+            "reason": "SOURCE_VALUE_MISMATCH",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 20,
+            "primary": "o7",
+            "members": [
+              "o7"
+            ],
+            "key": "pole_count",
+            "origin": "EXTRACTED",
+            "mapping_status": "INVALID",
+            "reason": "SOURCE_VALUE_MISMATCH",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 21,
+            "primary": "o9",
+            "members": [
+              "o9"
+            ],
+            "key": "model",
+            "origin": "EXTRACTED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "QD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 22,
+            "primary": "o9",
+            "members": [
+              "o9"
+            ],
+            "key": "trip_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "INVALID",
+            "reason": "SOURCE_VALUE_MISMATCH",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              }
+            ]
+          },
+          {
+            "index": 23,
+            "primary": "o9",
+            "members": [
+              "o9"
+            ],
+            "key": "pole_count",
+            "origin": "EXTRACTED",
+            "mapping_status": "INVALID",
+            "reason": "SOURCE_VALUE_MISMATCH",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              }
+            ]
+          },
+          {
+            "index": 24,
+            "primary": "o8",
+            "members": [
+              "o8"
+            ],
+            "key": "model",
+            "origin": "EXTRACTED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "JD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 2,
+              "RESOLVED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "RESOLVED",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "index": 25,
+            "primary": "o8",
+            "members": [
+              "o8"
+            ],
+            "key": "trip_rating",
+            "origin": "EXTRACTED",
+            "mapping_status": "UNMAPPED",
+            "reason": "SOURCE_EXPRESSION_UNVERIFIED",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              }
+            ]
+          },
+          {
+            "index": 26,
+            "primary": "o8",
+            "members": [
+              "o8"
+            ],
+            "key": "pole_count",
+            "origin": "EXTRACTED",
+            "mapping_status": "UNMAPPED",
+            "reason": "SOURCE_EXPRESSION_UNVERIFIED",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "LABEL",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              }
+            ]
+          }
+        ],
+        "raw_unmapped_count": 1,
+        "raw_unmapped_invalid": 0,
+        "unresolved": [],
+        "unresolved_invalid": 0
+      }
+    },
+    {
+      "slot": "schneider-panel-drawing/1/E1",
+      "work_unit": "fac1b518-c0cf-45ba-93a3-90a65e02201c",
+      "request_sha256": "bd96e82f07d51984cc0ba6c8710beb2963ef27fd7220d529caa5fad2f7b115c6",
+      "http_status": 200,
+      "provider_request_id": "req_b052cc0030ff4444a32cb4da3911140b",
+      "provider_seconds": 48.506,
+      "provider_response_id": "resp_05e04fbe6da453ff016b0b78d9990c87d08b6e58dd5bdc073b",
+      "model": "gpt-6-luna",
+      "service_tier": "default",
+      "provider_status": "completed",
+      "usage": {
+        "input_tokens": 7463,
+        "input_tokens_details": {
+          "cache_write_tokens": 4368,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 4368
+          },
+          "cached_tokens": 3092
+        },
+        "output_tokens": 9003,
+        "output_tokens_details": {
+          "reasoning_tokens": 3603
+        },
+        "total_tokens": 16466
+      },
+      "usage_based_usd": "0.00507872",
+      "audit": {
+        "sha256": "654177c6d4f2eb1bcfbe0e322b2e52e8e7ab443a69d6bcb5aa804b45a472ad21",
+        "size": 22339,
+        "expires_at": "2026-12-29T00:59:53.879855+00:00"
+      },
+      "state": "ADMITTED",
+      "elapsed_seconds": 48.509,
+      "validation": {
+        "attributes": [
+          {
+            "index": 0,
+            "primary": "o1",
+            "members": [
+              "o1"
+            ],
+            "key": "continuous_current_rating",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "NUMBER",
+              "normalized_unit": "A",
+              "value_number": "800"
+            },
+            "evidence_states": {
+              "RESOLVED": 2,
+              "UNRESOLVED": 1
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "LABEL",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "CONTEXT",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "primary": "o1",
+            "members": [
+              "o1"
+            ],
+            "key": "short_circuit_current_rating",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "NUMBER",
+              "normalized_unit": "kA",
+              "value_number": "30"
+            },
+            "evidence_states": {
+              "RESOLVED": 1,
+              "UNRESOLVED": 1
+            },
+            "citation_count": 2,
+            "evidence_roles": [
+              {
+                "role": "LABEL",
+                "state": "RESOLVED",
+                "reason": null
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "primary": "o2",
+            "members": [
+              "o2"
+            ],
+            "key": "model",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "BD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "primary": "o2",
+            "members": [
+              "o2"
+            ],
+            "key": "trip_rating",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "primary": "o2",
+            "members": [
+              "o2"
+            ],
+            "key": "pole_count",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "primary": "o3",
+            "members": [
+              "o3"
+            ],
+            "key": "model",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "BD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "primary": "o3",
+            "members": [
+              "o3"
+            ],
+            "key": "trip_rating",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "primary": "o3",
+            "members": [
+              "o3"
+            ],
+            "key": "pole_count",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "primary": "o4",
+            "members": [
+              "o4"
+            ],
+            "key": "model",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "QD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "primary": "o4",
+            "members": [
+              "o4"
+            ],
+            "key": "trip_rating",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 10,
+            "primary": "o4",
+            "members": [
+              "o4"
+            ],
+            "key": "pole_count",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 11,
+            "primary": "o5",
+            "members": [
+              "o5"
+            ],
+            "key": "model",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "BD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 12,
+            "primary": "o5",
+            "members": [
+              "o5"
+            ],
+            "key": "trip_rating",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 13,
+            "primary": "o5",
+            "members": [
+              "o5"
+            ],
+            "key": "pole_count",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 14,
+            "primary": "o6",
+            "members": [
+              "o6"
+            ],
+            "key": "model",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "QD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 15,
+            "primary": "o6",
+            "members": [
+              "o6"
+            ],
+            "key": "trip_rating",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 16,
+            "primary": "o6",
+            "members": [
+              "o6"
+            ],
+            "key": "pole_count",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 17,
+            "primary": "o7",
+            "members": [
+              "o7"
+            ],
+            "key": "model",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "QD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 18,
+            "primary": "o7",
+            "members": [
+              "o7"
+            ],
+            "key": "trip_rating",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 19,
+            "primary": "o7",
+            "members": [
+              "o7"
+            ],
+            "key": "pole_count",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 20,
+            "primary": "o8",
+            "members": [
+              "o8"
+            ],
+            "key": "model",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "JD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 21,
+            "primary": "o8",
+            "members": [
+              "o8"
+            ],
+            "key": "trip_rating",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 4
+            },
+            "citation_count": 4,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 22,
+            "primary": "o8",
+            "members": [
+              "o8"
+            ],
+            "key": "pole_count",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 23,
+            "primary": "o9",
+            "members": [
+              "o9"
+            ],
+            "key": "model",
+            "origin": "INFERRED",
+            "mapping_status": "MAPPED",
+            "reason": null,
+            "normalized": {
+              "normalized_type": "TEXT",
+              "normalized_unit": null,
+              "value_text": "QD"
+            },
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 24,
+            "primary": "o9",
+            "members": [
+              "o9"
+            ],
+            "key": "trip_rating",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          },
+          {
+            "index": 25,
+            "primary": "o9",
+            "members": [
+              "o9"
+            ],
+            "key": "pole_count",
+            "origin": "INFERRED",
+            "mapping_status": "UNMAPPED",
+            "reason": "UNREPRESENTABLE_VALUE_FORM",
+            "normalized": {},
+            "evidence_states": {
+              "UNRESOLVED": 3
+            },
+            "citation_count": 3,
+            "evidence_roles": [
+              {
+                "role": "HEADER",
+                "state": "UNRESOLVED",
+                "reason": "QUOTE_MISMATCH"
+              },
+              {
+                "role": "VALUE",
+                "state": "UNRESOLVED",
+                "reason": "INFERRED_VALUE_CITATION"
+              },
+              {
+                "role": "CONTEXT",
+                "state": "UNRESOLVED",
+                "reason": "AMBIGUOUS_QUOTE"
+              }
+            ]
+          }
+        ],
+        "raw_unmapped_count": 0,
+        "raw_unmapped_invalid": 0,
+        "unresolved": [],
+        "unresolved_invalid": 0
+      }
+    }
+  ]
+}

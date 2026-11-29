@@ -36,6 +36,11 @@ def trial_slots(manifest):
         for page in manifest["pages"]:
             yield f"{Path(page['pdf']).stem}/1/GROUP", page["group_body_sha256"]
         return
+    if manifest["version"] == "f1b3-e-wave2-preflight-v1":
+        for index, arm in enumerate(manifest["order"]):
+            page = manifest["pages"][index // 2]
+            yield f"{Path(page['pdf']).stem}/1/{arm}", page["requests"][arm]["body_sha256"]
+        return
     for repeat in (1, 2):
         for page in manifest["pages"]:
             name = Path(page["pdf"]).stem
@@ -47,7 +52,7 @@ def trial_slots(manifest):
 def run(bundle, work, campaign="b"):
     manifest_path = HERE / f"{campaign}-preflight.json"
     if (
-        campaign not in {"c", "c-b", "c-c", "d1", "d1-high", "e-b-group"}
+        campaign not in {"c", "c-b", "c-c", "d1", "d1-high", "e-b-group", "e-wave2"}
         and (bundle / "manifest.json").read_bytes() != manifest_path.read_bytes()
     ):
         raise ValueError("Frozen manifest differs from approved manifest")
@@ -60,14 +65,18 @@ def run(bundle, work, campaign="b"):
             filename = f"{name}-{number}-{arm}.json"
         if campaign == "e-b-group":
             filename = f"{name}-group.json"
+        if campaign == "e-wave2":
+            filename = f"{name}-{arm}.json"
         body = (bundle / filename).read_bytes()
         if digest(body) != sha:
             raise ValueError("Frozen request digest differs")
         trials.append((slot, arm, body, sha))
-    maximum = {"c": 4, "c-b": 4, "c-c": 7, "d1": 4, "d1-high": 6, "e-b-group": 2}.get(campaign, 12)
+    maximum = {"c": 4, "c-b": 4, "c-c": 7, "d1": 4, "d1-high": 6, "e-b-group": 2, "e-wave2": 4}.get(
+        campaign, 12
+    )
     if len(trials) != maximum or len({trial[0] for trial in trials}) != maximum:
         raise ValueError("Unexpected approved slot count")
-    if campaign in {"c", "c-b", "c-c", "d1", "d1-high", "e-b-group"}:
+    if campaign in {"c", "c-b", "c-c", "d1", "d1-high", "e-b-group", "e-wave2"}:
         from investigation_a import revised_gold
 
         if revised_gold()[2] != manifest["gold_sha256"]:
@@ -107,6 +116,7 @@ if __name__ == "__main__":
             "F1B3-C-B-4-USD2.20",
             "F1B3-C-C-7-USD3.85",
             "F1B3-E-GROUP-2-USD1.10",
+            "F1B3-E-WAVE2-4-USD2.20",
             "F1B3-D1-4-USD2.20",
             "F1B3-D1-HIGH-6-USD3.30",
         ],
@@ -125,4 +135,6 @@ if __name__ == "__main__":
         campaign = "c-c"
     if args.approval == "F1B3-E-GROUP-2-USD1.10":
         campaign = "e-b-group"
+    if args.approval == "F1B3-E-WAVE2-4-USD2.20":
+        campaign = "e-wave2"
     run(args.bundle, args.work, campaign)

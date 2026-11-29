@@ -9,8 +9,6 @@ from pathlib import Path
 
 from equivalence_e import grouping_metrics
 from investigation_a import HERE, digest, revised_gold
-from live_a import estimate
-from live_b import trial_slots
 
 
 def proposal_groups(raw, occurrence_refs):
@@ -43,6 +41,9 @@ def proposal_groups(raw, occurrence_refs):
 
 
 def replay(bundle, audit):
+    from live_a import estimate
+    from live_b import trial_slots
+
     manifest = json.loads((HERE / "e-b-group-preflight.json").read_bytes())
     _, gold, gold_sha = revised_gold()
     if gold_sha != manifest["gold_sha256"]:
