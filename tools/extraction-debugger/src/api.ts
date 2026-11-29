@@ -26,6 +26,7 @@ type Performance = {
   recognition_occurrences?: number;
   recognition_missing_locations?: number;
   recognition_invalid_locations?: number;
+  recognition_ineligible_locations?: number;
   recognition_diagnostics_omitted?: number;
   queue_wait_ms?: number;
   source_load_ms?: number;

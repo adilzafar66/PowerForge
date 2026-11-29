@@ -45,6 +45,7 @@ def test_canonical_resources_match_the_approved_contract():
     assert manifest["request_digest_version"] == "responses-body-v1"
     assert manifest["occurrence_identity_policy"] == "response-ordinal-v1"
     assert manifest["admission_policy"] == "recognition-admission-v1"
+    assert manifest["publication_policy"] == "recognition-publication-v1"
 
 
 @pytest.mark.parametrize(

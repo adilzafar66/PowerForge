@@ -26,6 +26,7 @@ VERSION = "equipment-recognition-v1"
 INPUT_VERSION = "recognition-image-v1"
 OCCURRENCE_IDENTITY_POLICY = "response-ordinal-v1"
 ADMISSION_POLICY = "recognition-admission-v1"
+PUBLICATION_POLICY = "recognition-publication-v1"
 MAX_OCCURRENCES = 128
 MAX_LOCATORS = 12
 MAX_TAG_LENGTH = 128

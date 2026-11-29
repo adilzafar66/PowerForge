@@ -24,12 +24,8 @@ class Candidate(Base):
     reason_code: Mapped[str | None]
     conflict: Mapped[bool] = mapped_column(default=False)
     search_terms: Mapped[list[str]] = mapped_column(ARRAY(Text))
-    source_description: Mapped[str | None]
     registry_type: Mapped[str | None]
     tag: Mapped[str | None]
-    tag_state: Mapped[str | None]
-    qualification: Mapped[str | None]
-    raw_qualification: Mapped[str | None]
     equipment_id: Mapped[UUID | None]
     equipment_work_unit_id: Mapped[UUID | None]
     association: Mapped[str | None]
@@ -78,6 +74,7 @@ class Fragment(Base):
     regions: Mapped[list | None] = mapped_column(JSONB(none_as_null=True))
     source_issues: Mapped[list | None] = mapped_column(JSONB(none_as_null=True))
     region: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    page_basis: Mapped[str | None]
     reported_text: Mapped[str | None]
     reason_code: Mapped[str | None]
 
@@ -110,7 +107,6 @@ def publish(session, stage, page_image_id, observations):
         search_terms = [
             str(fields[key]).casefold()
             for key in (
-                "source_description",
                 "tag",
                 "proposed_attribute_key",
                 "raw_label",

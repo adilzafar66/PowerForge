@@ -17,6 +17,7 @@ from powerforge_api.schemas.extraction_publication import (
     MembersPage,
     NormalizedValue,
     PinnedRunPage,
+    ReportedPageEvidence,
     ResolvedEvidence,
     RunSources,
     SignedArtifact,
@@ -34,7 +35,7 @@ from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.pinned_sources import selected_snapshot
 from powerforge_extraction.publication_records import Candidate, Fragment
 from powerforge_extraction.response_audit import ResponseAudit
-from powerforge_extraction.stage_execution import StageResult
+from powerforge_extraction.stage_execution import StageResult, canonical_recognition_result
 
 UNASSIGNED_KEY = UUID(int=0)
 EQUIPMENT_NAMES = {e.key: e.display_name for e in list_equipment_definitions()}
@@ -62,8 +63,8 @@ def _equipment_order(run_id):
     )
 
 
-def _equipment_name(tag, tag_state, registry_type, occurrence):
-    if tag and tag_state == "PRESENT":
+def _equipment_name(tag, registry_type, occurrence):
+    if tag is not None:
         return tag
     return f"{EQUIPMENT_NAMES.get(registry_type, 'Unknown equipment')} {occurrence}"
 
@@ -81,13 +82,9 @@ def _candidate(row, equipment_type, evidence_ids, occurrence, assertion, redunda
     if row.kind == "EQUIPMENT":
         return EquipmentCandidate(
             **common,
-            source_description=row.source_description,
-            display_name=_equipment_name(row.tag, row.tag_state, row.registry_type, occurrence),
+            display_name=_equipment_name(row.tag, row.registry_type, occurrence),
             registry_type=row.registry_type,
             tag=row.tag,
-            tag_state=row.tag_state,
-            qualification=row.qualification,
-            raw_qualification=row.raw_qualification,
         )
     normalized = None
     if row.normalized_type:
@@ -133,9 +130,7 @@ def _candidate(row, equipment_type, evidence_ids, occurrence, assertion, redunda
 
 def _group(
     owner_id,
-    description,
     tag,
-    tag_state,
     registry_type,
     occurrence,
     page_numbers,
@@ -145,10 +140,9 @@ def _group(
     return Group(
         kind="EQUIPMENT" if owner_id else "UNASSIGNED",
         group_id=owner_id if owner_id else "unassigned",
-        label=_equipment_name(tag, tag_state, registry_type, occurrence)
+        label=_equipment_name(tag, registry_type, occurrence)
         if owner_id
         else "Ungrouped observations",
-        source_description=description,
         tag=tag,
         registry_type=registry_type,
         page_numbers=page_numbers,
@@ -177,9 +171,8 @@ def _candidate_rows(run_id, query, term):
         positions = _equipment_order(run_id)
         stmt = stmt.outerjoin(positions, positions.c.id == group_id)
         tag = func.coalesce(Candidate.tag, owner.tag)
-        tag_state = func.coalesce(Candidate.tag_state, owner.tag_state)
         display_name = case(
-            ((tag_state == "PRESENT") & tag.is_not(None), tag),
+            (tag.is_not(None), tag),
             else_=func.concat(
                 case(
                     EQUIPMENT_NAMES,
@@ -287,9 +280,7 @@ def candidates(reader, run_id, query):
         stmt = (
             select(
                 counts.c.group_id,
-                owner.source_description,
                 owner.tag,
-                owner.tag_state,
                 owner.registry_type,
                 positions.c.occurrence,
                 counts.c.pages,
@@ -306,7 +297,7 @@ def candidates(reader, run_id, query):
         )
         total = session.scalar(select(func.count()).select_from(counts))
         batch, cursors = _page(session, query, scope, limit, stmt)
-        return BrowserPage[Group](items=[_group(*row[:9]) for row in batch], total=total, **cursors)
+        return BrowserPage[Group](items=[_group(*row[:7]) for row in batch], total=total, **cursors)
 
     stmt = select(
         matching.c.candidate_id,
@@ -374,9 +365,7 @@ def candidates(reader, run_id, query):
     identification = _load_items(session, run_id, [owner.id])[0] if owner else None
     group = _group(
         owner.id if owner else None,
-        owner.source_description if owner else None,
         owner.tag if owner else None,
-        owner.tag_state if owner else None,
         owner.registry_type if owner else None,
         0,
         [page for page, _, _ in pages],
@@ -406,7 +395,11 @@ def _load_items(session, run_id, ids):
     }
     stage_ids = {row.work_unit_id for row, _, _ in rows.values()}
     stages = {
-        s.work_unit_id: s.payload
+        s.work_unit_id: (
+            canonical_recognition_result(s).model_dump(mode="json")
+            if s.stage == "EQUIPMENT_RECOGNITION"
+            else s.payload
+        )
         for s in session.scalars(select(StageResult).where(StageResult.work_unit_id.in_(stage_ids)))
     }
     duplicate_refs = {key: redundant_assertions(payload) for key, payload in stages.items()}
@@ -587,4 +580,6 @@ def evidence(reader, evidence_id, storage, expires):
         )
     if row.localization == "VISUAL_REPORTED":
         return VisualEvidence(**common, reported_text=row.reported_text, region=row.region)
+    if row.localization == "PAGE_REPORTED":
+        return ReportedPageEvidence(**common, page_basis=row.page_basis)
     return UnresolvedEvidence(**common, reason_code=row.reason_code)

@@ -33,6 +33,7 @@ class RecognitionAdmission:
     diagnostics: tuple[dict, ...] = ()
     missing_locations: int = 0
     invalid_locations: int = 0
+    ineligible_locations: int = 0
     omitted_diagnostics: int = 0
 
 
@@ -73,17 +74,17 @@ def admit_recognition(wire: ImageRecognitionRequest, raw: bytes) -> RecognitionA
 
     occurrences, diagnostics = [], []
     exact_rows = {}
-    missing = invalid = 0
+    missing = invalid = ineligible = 0
     for ordinal, identity in enumerate(payload.equipment):
         ref = f"equipment-{ordinal + 1}"
         evidence = []
-        invalid_before = invalid
+        invalid_before = invalid + ineligible
         for role, locations in (
             ("EQUIPMENT", identity.type_locations),
             ("TAG", identity.tag_locations),
         ):
             if role == "TAG" and identity.tag is None:
-                invalid += len(locations)
+                ineligible += len(locations)
                 diagnostics.extend(
                     dict(ref=ref, role=role, locator=index, code="INELIGIBLE_TAG_LOCATION")
                     for index in range(len(locations))
@@ -106,7 +107,9 @@ def admit_recognition(wire: ImageRecognitionRequest, raw: bytes) -> RecognitionA
 
         occurrence = RecognitionOccurrence.from_identity(ordinal, identity, evidence)
         occurrences.append(occurrence)
-        if invalid == invalid_before and (identity.type_locations or identity.tag_locations):
+        if invalid + ineligible == invalid_before and (
+            identity.type_locations or identity.tag_locations
+        ):
             key = canonical_json(identity.model_dump(mode="json"))
             earlier = exact_rows.setdefault(key, ref)
             if earlier != ref:
@@ -124,5 +127,6 @@ def admit_recognition(wire: ImageRecognitionRequest, raw: bytes) -> RecognitionA
         diagnostics=tuple(diagnostics),
         missing_locations=missing,
         invalid_locations=invalid,
+        ineligible_locations=ineligible,
         omitted_diagnostics=omitted,
     )

@@ -12,9 +12,7 @@ from powerforge_extraction.stage_contracts import (
     Association,
     AttributeOrigin,
     InferenceBasis,
-    Qualification,
     Role,
-    TagState,
 )
 from powerforge_provenance.locations import Region
 
@@ -49,13 +47,9 @@ class CandidateBase(BaseModel):
 
 class EquipmentCandidate(CandidateBase):
     kind: Literal["EQUIPMENT"] = "EQUIPMENT"
-    source_description: str
     display_name: str
-    registry_type: str | None
+    registry_type: str
     tag: str | None
-    tag_state: TagState
-    qualification: Qualification
-    raw_qualification: str | None
 
 
 class NormalizedValue(BaseModel):
@@ -102,7 +96,6 @@ class Group(BaseModel):
     matching_candidate_count: int
     matching_attribute_count: int
     matching_identification_count: int
-    source_description: str | None
 
 
 class BrowserPage[T](BaseModel):
@@ -176,11 +169,17 @@ class VisualEvidence(EvidenceBase):
     region: Region
 
 
+class ReportedPageEvidence(EvidenceBase):
+    localization: Literal["PAGE_REPORTED"] = "PAGE_REPORTED"
+    page_basis: str
+
+
 class UnresolvedEvidence(EvidenceBase):
     localization: Literal["UNRESOLVED"] = "UNRESOLVED"
     reason_code: str
 
 
 EvidenceItem = Annotated[
-    ResolvedEvidence | VisualEvidence | UnresolvedEvidence, Field(discriminator="localization")
+    ResolvedEvidence | VisualEvidence | ReportedPageEvidence | UnresolvedEvidence,
+    Field(discriminator="localization"),
 ]

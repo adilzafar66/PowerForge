@@ -88,6 +88,16 @@ def prerequisite_result(session, unit):
 
 def recognition_result(row):
     result = RecognitionResponse.model_validate_json(canonical_json(row.payload))
+    return _verify_result_identity(row, result)
+
+
+def canonical_recognition_result(row):
+    return _verify_result_identity(
+        row, ImageRecognitionResult.model_validate_json(canonical_json(row.payload))
+    )
+
+
+def _verify_result_identity(row, result):
     if (
         contract_hash(result) != row.result_hash
         or result.page_context_hash != row.page_context_hash

@@ -2,7 +2,7 @@
 
 import json
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
@@ -2969,3 +2969,623 @@ def test_recognition_admission_audit_uses_the_fenced_dispatch_receipt(operation_
         assert record.received is None and record.accepted is None and record.quarantined == 0
         assert session.get(ExtractionWorkUnit, unit_id).status == "FAILED"
         assert session.get(StageResult, unit_id) is None
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        None,
+        "empty",
+        "truncated",
+        "audit",
+        "audit_missing",
+        "audit_mismatch",
+        "stale",
+        "type",
+        "tag",
+        "reference",
+        "version",
+        "region",
+        "basis",
+        "two_missing",
+        "thirteen",
+        "tag_role",
+        "order",
+        "candidate",
+        "fragment",
+        "foreign_image",
+        "foreign_page",
+        "fragment_role",
+        "fragment_order",
+        "missing_candidate",
+        "missing_fragment",
+    ],
+)
+def test_canonical_recognition_persistence(operation_context, monkeypatch, mutation):
+    from contextlib import nullcontext
+    from time import perf_counter_ns
+
+    from powerforge_ai.extraction import ExecutionUsage
+    from powerforge_document_processing.storage import InMemoryObjectStorage
+    from powerforge_extraction.errors import LeaseLost
+    from powerforge_extraction.identities import identity_hash
+    from powerforge_extraction.performance import AttemptPerformance, active_performance
+    from powerforge_extraction.provider_body import dispatch_hash
+    from powerforge_extraction.publication import build_publication
+    from powerforge_extraction.publication_records import Candidate, Fragment, publish
+    from powerforge_extraction.recognition import ImageRecognitionResult
+    from powerforge_extraction.recognition_admission import admit_recognition
+    from powerforge_extraction.response_audit import ResponseAudit, record_audit, retain_output
+    from powerforge_extraction.stage_execution import StageResult, request_for
+
+    ctx = operation_context
+    if mutation in {"audit", "audit_missing", "audit_mismatch"}:
+        ctx["settings"].extraction_use_fake_provider = False
+    selected = new_source(ctx, "canonical-recognition.pdf")
+    _, run_id, units = admitted_page(ctx, selected)
+    unit_id = units["EQUIPMENT_RECOGNITION"]
+    with ctx["factory"].begin() as session:
+        claim = ExtractionCoordinator(session, ctx["settings"]).claim(unit_id)
+        assert claim is not None
+
+    wire, request, source = request_for(ctx["factory"], ctx["storage"], claim)
+    with ctx["factory"].begin() as session:
+        ExtractionCoordinator(session, ctx["settings"]).mark_provider_started(
+            unit_id, claim.token, request
+        )
+
+    box = {
+        "kind": "REGION",
+        "region": {
+            "x": "0.9999999999999999",
+            "y": "0",
+            "width": "0.0000000000000001",
+            "height": "1",
+        },
+    }
+    payload = {
+        "equipment": []
+        if mutation == "empty"
+        else [
+            {
+                "type": "LV_BREAKER",
+                "tag": "CB-01a",
+                "type_locations": [box, {"kind": "PAGE", "basis": "Printed equipment schedule"}]
+                + [None] * 10,
+                "tag_locations": [],
+            }
+        ]
+    }
+    if mutation == "truncated":
+        payload["equipment"] = [
+            {
+                "type": "LV_BREAKER",
+                "tag": None,
+                "type_locations": [None] if i % 2 else [],
+                "tag_locations": [box],
+            }
+            for i in range(128)
+        ]
+    raw = json.dumps(payload).encode()
+    admission = admit_recognition(wire, raw)
+    result = admission.result
+    expected = build_publication(wire, result, source)
+    store = InMemoryObjectStorage()
+    retained = retain_output(
+        store,
+        unit_id,
+        claim.profile.response_audit_retention_days,
+        raw,
+        datetime.now(UTC),
+        wire.stage,
+    )
+    audit = (wire, retained, None, request)
+    if mutation == "audit_mismatch":
+        audit = (wire, retained, None, request.model_copy(update={"instructions": "changed"}))
+
+    success = mutation in {None, "empty", "audit", "truncated"}
+    error = (
+        LeaseLost
+        if mutation == "stale"
+        else ValueError
+        if mutation == "audit_mismatch"
+        else DBAPIError
+    )
+    perf = AttemptPerformance(
+        recognition_occurrences=len(result.equipment),
+        recognition_missing_locations=admission.missing_locations,
+        recognition_invalid_locations=admission.invalid_locations,
+        recognition_ineligible_locations=admission.ineligible_locations,
+        recognition_diagnostics_omitted=admission.omitted_diagnostics,
+    )
+    token = active_performance.set(perf)
+    try:
+        with nullcontext() if success else pytest.raises(error), ctx["factory"].begin() as session:
+            coordinator = ExtractionCoordinator(session, ctx["settings"])
+            if mutation in {
+                None,
+                "empty",
+                "audit",
+                "truncated",
+                "audit_missing",
+                "audit_mismatch",
+                "stale",
+            }:
+                coordinator.complete_stage(
+                    unit_id,
+                    uuid4() if mutation == "stale" else claim.token,
+                    wire,
+                    result,
+                    ExecutionUsage(),
+                    expected,
+                    request=request,
+                    audit=audit if mutation in {"audit", "audit_mismatch"} else None,
+                    recognition_diagnostics=admission.diagnostics,
+                    attempt_start=perf_counter_ns(),
+                )
+            else:
+                # Bypass Python result validation to exercise PostgreSQL's own guards.
+                _, unit, _ = coordinator._authorized(unit_id, claim.token, action="publication")
+                record_audit(session, unit, *audit)
+                body = result.model_dump(mode="json")
+                item = body["equipment"][0]
+                fragments = item["evidence"]
+                if mutation == "type":
+                    item["registry_type"] = "UNSUPPORTED"
+                if mutation == "tag":
+                    item["tag"] = "\u2000CB-01a"
+                if mutation == "reference":
+                    item["local_ref"] = "equipment-2"
+                if mutation == "version":
+                    body["version"] = "phase-6r-v1"
+                if mutation == "region":
+                    fragments[0]["region"]["width"] = "0.00000000000000001"
+                if mutation == "basis":
+                    fragments[1]["basis"] = "\u2000"
+                if mutation == "two_missing":
+                    fragments[0] = {
+                        "kind": "UNRESOLVED",
+                        "role": "EQUIPMENT",
+                        "reason_code": "MISSING_TYPE_LOCATION",
+                    }
+                if mutation == "thirteen":
+                    fragments[-1]["reason_code"] = "INVALID_RECOGNITION_LOCATOR"
+                if mutation == "tag_role":
+                    item["tag"] = None
+                if mutation == "order":
+                    fragments.insert(0, fragments.pop())
+                stage = StageResult(
+                    work_unit_id=unit.id,
+                    run_id=run_id,
+                    document_page_id=uuid4()
+                    if mutation == "foreign_page"
+                    else wire.page.owner.document_page_id,
+                    stage=wire.stage,
+                    outcome="RESULT",
+                    page_context_hash=wire.page_context_hash,
+                    request_hash=dispatch_hash(request),
+                    result_hash=identity_hash(body),
+                    payload=body,
+                    diagnostics=[],
+                )
+                session.add(stage)
+                session.flush()
+                if mutation == "candidate":
+                    expected[0].fields["tag"] = "Wrong candidate tag"
+                if mutation == "fragment":
+                    expected[0].evidence[1]["page_basis"] = "Wrong evidence"
+                if mutation == "fragment_role":
+                    expected[0].evidence[0]["role"] = "TAG"
+                if mutation == "fragment_order":
+                    expected[0].evidence[0], expected[0].evidence[1] = (
+                        expected[0].evidence[1],
+                        expected[0].evidence[0],
+                    )
+                if mutation == "missing_fragment":
+                    expected[0].evidence.pop()
+                publish(
+                    session,
+                    stage,
+                    uuid4() if mutation == "foreign_image" else wire.page.page_image_id,
+                    [] if mutation == "missing_candidate" else expected,
+                )
+                unit.status, unit.finished_at = "COMPLETED", now(session)
+                session.flush()
+    finally:
+        active_performance.reset(token)
+
+    with ctx["factory"]() as session:
+        stage = session.get(StageResult, unit_id)
+        assert (stage is not None) == success
+        assert (session.get(ResponseAudit, unit_id) is not None) == (mutation == "audit")
+        candidates = list(
+            session.scalars(select(Candidate).where(Candidate.work_unit_id == unit_id))
+        )
+        fragments = list(
+            session.scalars(
+                select(Fragment).where(Fragment.work_unit_id == unit_id).order_by(Fragment.ordinal)
+            )
+        )
+        if mutation == "truncated":
+            assert len(candidates) == len(fragments) == 128
+            assert len(stage.diagnostics) == 128
+            assert stage.diagnostics[-1] == {"code": "DIAGNOSTIC_LIMIT", "omitted": 129}
+            counts = session.get(ExtractionWorkUnit, unit_id).performance
+            assert counts["recognition_missing_locations"] == 64
+            assert counts["recognition_invalid_locations"] == 64
+            assert counts["recognition_ineligible_locations"] == 128
+            return
+        assert len(candidates) == int(success and mutation != "empty")
+        assert len(fragments) == (13 if candidates else 0)
+        if success:
+            assert ImageRecognitionResult.model_validate_json(json.dumps(stage.payload)) == result
+        if candidates:
+            assert fragments[0].region == box["region"]
+            assert fragments[1].page_basis == "Printed equipment schedule"
+            assert fragments[12].reason_code == "MISSING_TAG_LOCATION"
+            assert all(f.candidate_id == candidates[0].id for f in fragments)
+            assert (
+                session.get(ExtractionWorkUnit, unit_id).performance[
+                    "recognition_invalid_locations"
+                ]
+                == 10
+            )
+
+    if mutation is None:
+        root = ctx["operation_base"].removesuffix("/extraction")
+        path = f"{root}/documents/{selected['revision_document_id']}/extraction"
+        groups = client.get(
+            f"{path}/runs/{run_id}/candidates", params={"view": "groups", "search": "cb-01a"}
+        )
+        assert groups.status_code == 200, groups.text
+        (group,) = groups.json()["items"]
+        assert group["tag"] == "CB-01a" and group["label"] == "CB-01a"
+        page_evidence = client.get(f"{path}/evidence/{fragments[1].id}")
+        assert page_evidence.status_code == 200, page_evidence.text
+        evidence = page_evidence.json()
+        assert evidence["localization"] == "PAGE_REPORTED"
+        assert evidence["page_basis"] == "Printed equipment schedule"
+        assert "region" not in evidence
+        _verify_attribute_evidence_limits(ctx, units, stage, request, monkeypatch)
+
+
+def _verify_attribute_evidence_limits(ctx, units, recognition, request, monkeypatch):
+    from contextlib import nullcontext
+
+    from powerforge_extraction import stage_contracts, stage_execution
+    from powerforge_extraction.identities import identity_hash
+    from powerforge_extraction.provider_body import dispatch_hash
+    from powerforge_extraction.publication import Observation
+    from powerforge_extraction.publication_records import Fragment, publish
+
+    # Isolate the SQL boundary from the Stage 2 handoff scheduled for E.
+    monkeypatch.setattr(stage_execution, "recognition_result", lambda _: recognition.payload)
+    monkeypatch.setattr(stage_contracts, "attribute_catalog", lambda _: ("eligible",))
+    unit_id = units["ATTRIBUTE_EXTRACTION"]
+    with ctx["factory"].begin() as session:
+        claim = ExtractionCoordinator(session, ctx["settings"]).claim(unit_id)
+        assert claim is not None
+
+    stage_name = "ATTRIBUTE_EXTRACTION"
+    attr_request = request.model_copy(
+        update={
+            "stage": stage_name,
+            "schema_version": stage_contracts.ATTRIBUTE_VERSION,
+            "work_unit_id": unit_id,
+            "unit_key": claim.unit_key,
+            "input_version": "compact-page-v1",
+            "response_model": claim.profile.response_model_for(stage_name),
+            "instructions": claim.profile.instructions_for(stage_name),
+            "request_digest_version": claim.profile.request_digest_for(stage_name),
+            "text": "{}",
+        }
+    )
+    with ctx["factory"].begin() as session:
+        ExtractionCoordinator(session, ctx["settings"]).mark_provider_started(
+            unit_id, claim.token, attr_request
+        )
+
+    for variant in ("page", "over-capacity", "allowed"):
+        limit = 13 if variant == "over-capacity" else 12
+        assertion = dict(
+            local_ref="attr-1",
+            origin="EXTRACTED",
+            raw_label="Nameplate",
+            raw_value="600",
+            raw_unit="V",
+            qualifiers=[],
+            value_form="SINGLE",
+            equipment_ref="equipment-1",
+            association="ASSERTED",
+            display_label=None,
+            evidence=[dict(kind="QUOTE", role="VALUE", quote="600")] * limit,
+        )
+        body = dict(
+            version=stage_contracts.ATTRIBUTE_VERSION,
+            stage=stage_name,
+            page_context_hash=recognition.page_context_hash,
+            upstream_hash=recognition.result_hash,
+            attributes=[],
+            raw_unmapped=[assertion],
+        )
+        fragment = dict(role="VALUE", localization="UNRESOLVED", reason_code="QUOTE_NOT_EXPOSED")
+        if variant == "page":
+            fragment = dict(
+                role="EQUIPMENT", localization="PAGE_REPORTED", page_basis="Bad override"
+            )
+        observation = Observation(
+            fields=dict(
+                kind="ATTRIBUTE",
+                local_ref="attr-1",
+                mapping_status="UNMAPPED",
+                reason_code="UNSUPPORTED_ATTRIBUTE",
+                owner_ref="equipment-1",
+                raw_unmapped=True,
+                claimed_owner_ref="equipment-1",
+                association="ASSERTED",
+                attribute_origin="EXTRACTED",
+                raw_label="Nameplate",
+                raw_value="600",
+                raw_unit="V",
+                qualifiers=[],
+                value_form="SINGLE",
+                value_source_support="UNVERIFIED",
+            ),
+            evidence=[fragment] * limit,
+        )
+        expected = (
+            nullcontext()
+            if variant == "allowed"
+            else pytest.raises(
+                DBAPIError, match="Attribute evidence cannot use recognition-only shapes"
+            )
+        )
+        with expected, ctx["factory"].begin() as session:
+            coordinator = ExtractionCoordinator(session, ctx["settings"])
+            _, unit, _ = coordinator._authorized(unit_id, claim.token)
+            stage = stage_execution.StageResult(
+                work_unit_id=unit_id,
+                run_id=recognition.run_id,
+                document_page_id=recognition.document_page_id,
+                stage=stage_name,
+                outcome="RESULT",
+                page_context_hash=recognition.page_context_hash,
+                upstream_work_unit_id=recognition.work_unit_id,
+                upstream_hash=recognition.result_hash,
+                request_hash=dispatch_hash(attr_request),
+                result_hash=identity_hash(body),
+                payload=body,
+                diagnostics=[],
+            )
+            session.add(stage)
+            session.flush()
+            image_id = session.scalar(
+                select(Fragment.page_image_id)
+                .where(Fragment.work_unit_id == recognition.work_unit_id)
+                .limit(1)
+            )
+            publish(session, stage, image_id, [observation])
+            unit.status, unit.finished_at = "COMPLETED", now(session)
+            session.flush()
+
+
+def test_recognition_cutover_rehearsal(operation_context):
+    """Opt-in rehearsal on a pristine disposable database at the previous head."""
+    import os
+    import subprocess
+    import sys
+
+    from powerforge_ai.extraction import ExecutionUsage
+    from powerforge_document_processing.storage import InMemoryObjectStorage
+    from powerforge_extraction.errors import LeaseLost
+    from powerforge_extraction.identities import identity_hash
+    from powerforge_extraction.provider_body import dispatch_hash
+    from powerforge_extraction.response_audit import record_audit, retain_output
+    from powerforge_extraction.stage_execution import StageResult, request_for
+
+    if os.environ.get("RUN_RECOGNITION_CUTOVER_REHEARSAL") != "1":
+        pytest.skip("Requires a pristine disposable recognition_cutover_* database at prior head")
+    ctx = operation_context
+    factory = ctx["factory"]
+    url = factory.kw["bind"].url
+    assert url.database.startswith("recognition_cutover_") and url.host in {
+        "127.0.0.1",
+        "localhost",
+    }
+    root = Path(__file__).resolve().parents[1]
+    with factory() as session:
+        assert session.scalar(text("SELECT version_num FROM alembic_version")) == (
+            "6r_0014m_recognition_audit"
+        )
+        assert session.scalar(text("SELECT count(*) FROM projects")) == 1
+
+    model_url = ctx["operation_base"].removesuffix("/extraction")
+    response = client.post(
+        model_url + "/equipment", json={"equipment_type": "BUS", "tag": "BUS-KEEP"}
+    )
+    assert response.status_code == 201, response.text
+    _, run_id, units = admitted_page(ctx, new_source(ctx, "legacy-extraction-and-source.pdf"))
+    unit_id = units["EQUIPMENT_RECOGNITION"]
+    with factory.begin() as session:
+        claim = ExtractionCoordinator(session, ctx["settings"]).claim(unit_id)
+    wire, request, _ = request_for(factory, ctx["storage"], claim)
+    with factory.begin() as session:
+        ExtractionCoordinator(session, ctx["settings"]).mark_provider_started(
+            unit_id, claim.token, request
+        )
+
+    def csv_ids(session, table, predicate="true"):
+        return ",".join(
+            str(i) for i in session.scalars(text(f"SELECT id FROM {table} WHERE {predicate}"))
+        )
+
+    with factory() as session:
+        commands = [
+            "psql",
+            url.set(drivername="postgresql").render_as_string(hide_password=False),
+            "-X",
+            "-f",
+            str(root / "database/maintenance/recognition_cutover.sql"),
+            "-v",
+            f"target_db={url.database}",
+            "-v",
+            f"run_ids={run_id}",
+            "-v",
+            f"operation_ids={csv_ids(session, 'extraction_operations')}",
+            "-v",
+            f"preview_ids={csv_ids(session, 'extraction_operation_previews')}",
+        ]
+
+    def upgrade():
+        return subprocess.run(
+            [sys.executable, "-m", "alembic", "-c", "database/alembic.ini", "upgrade", "head"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    refused = upgrade()
+    assert refused.returncode and "clear incompatible extraction history" in refused.stderr
+    active = subprocess.run(commands, capture_output=True, text=True, check=False)
+    assert active.returncode and "Drain active extraction" in active.stderr
+
+    # Write the legacy result and evidence at the previous head, with a retained
+    # audit, exact dispatch receipt and live lease. No compatibility writer ships.
+    old = dict(
+        local_ref="old-ai-ref",
+        registry_type="LV_BREAKER",
+        tag="OLD-CB",
+        tag_state="PRESENT",
+        source_description="Old breaker",
+        qualification="INSTALLED",
+        raw_qualification=None,
+        evidence=[],
+    )
+    body = dict(
+        version="phase-6r-v1",
+        stage=wire.stage,
+        page_context_hash=wire.page_context_hash,
+        equipment=[old],
+    )
+    retained = retain_output(
+        InMemoryObjectStorage(),
+        unit_id,
+        claim.profile.response_audit_retention_days,
+        json.dumps({"equipment": [old]}).encode(),
+        datetime.now(UTC),
+        wire.stage,
+    )
+    page = wire.page.owner.document_page_id
+    with factory.begin() as session:
+        coordinator = ExtractionCoordinator(session, ctx["settings"])
+        _, unit, _ = coordinator._authorized(unit_id, claim.token)
+        record_audit(session, unit, wire, retained, None, request)
+        session.add(
+            StageResult(
+                work_unit_id=unit_id,
+                run_id=run_id,
+                document_page_id=page,
+                stage=wire.stage,
+                outcome="RESULT",
+                page_context_hash=wire.page_context_hash,
+                request_hash=dispatch_hash(request),
+                result_hash=identity_hash(body),
+                payload=body,
+                diagnostics=[],
+            )
+        )
+        session.flush()
+        variables = dict(
+            candidate=uuid4(), run=run_id, unit=unit_id, page=page, image=wire.page.page_image_id
+        )
+        session.execute(
+            text("""
+            INSERT INTO extraction_candidates(id,run_id,document_page_id,work_unit_id,ordinal,
+                kind,local_ref,mapping_status,search_terms,registry_type,tag,tag_state,
+                qualification,source_description)
+            VALUES (:candidate,:run,:page,:unit,0,'EQUIPMENT','old-ai-ref','MAPPED',
+                ARRAY['old-cb'],'LV_BREAKER','OLD-CB','PRESENT','INSTALLED','Old breaker')
+        """),
+            variables,
+        )
+        session.execute(
+            text("""
+            INSERT INTO extraction_evidence(id,candidate_id,run_id,document_page_id,work_unit_id,
+                ordinal,page_image_id,role,localization,reason_code)
+            VALUES (gen_random_uuid(),:candidate,:run,:page,:unit,0,:image,'EQUIPMENT',
+                'UNRESOLVED','NO_CITATION')
+        """),
+            variables,
+        )
+        coordinator._telemetry(
+            unit, claim.profile, now(session), "SUCCEEDED", None, ExecutionUsage()
+        )
+        unit.status, unit.finished_at = "COMPLETED", now(session)
+        session.flush()
+        coordinator.cancel(run_id, purpose="EXTRACTION")
+        session.execute(text("UPDATE extraction_operations SET next_check_at=NULL"))
+
+    preserved = (
+        "projects",
+        "project_revisions",
+        "revision_documents",
+        "documents",
+        "document_pages",
+        "document_processing_runs",
+        "page_artifacts",
+        "equipment",
+        "equipment_lineages",
+        "source_enrichment_page_results",
+        "source_enrichment_artifacts",
+        "source_preparation_receipts",
+        "source_spatial_results",
+    )
+
+    def snapshot():
+        with factory() as session:
+            scopes = {table: "true" for table in preserved}
+            scopes.update(
+                {
+                    "extraction_runs": "execution_purpose='SOURCE_ENRICHMENT'",
+                    "extraction_work_units": "run_id IN (SELECT id FROM extraction_runs "
+                    "WHERE execution_purpose='SOURCE_ENRICHMENT')",
+                }
+            )
+            return {
+                table: session.scalar(
+                    text(
+                        f"SELECT array_agg(to_jsonb(r)::text ORDER BY to_jsonb(r)::text) "
+                        f"FROM {table} r WHERE {where}"
+                    )
+                )
+                for table, where in scopes.items()
+            }
+
+    before = snapshot()
+    # Fresh preparation produces a result directly, without a reuse receipt.
+    assert all(before[table] for table in preserved if table != "source_preparation_receipts")
+    storage_before = dict(ctx["storage"].objects)
+    incomplete = subprocess.run(
+        [arg if not arg.startswith("run_ids=") else "run_ids=" for arg in commands],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert incomplete.returncode and "allowlists differ" in incomplete.stderr
+    cleaned = subprocess.run(commands, capture_output=True, text=True, check=False)
+    assert cleaned.returncode == 0, cleaned.stderr
+    upgraded = upgrade()
+    assert upgraded.returncode == 0, upgraded.stderr
+    assert snapshot() == before and ctx["storage"].objects == storage_before
+    with factory.begin() as session:
+        assert session.get(ExtractionRun, run_id) is None
+        assert session.scalar(text("SELECT count(*) FROM extraction_candidates")) == 0
+        assert session.scalar(text("SELECT count(*) FROM extraction_response_audits")) == 0
+        with pytest.raises(LeaseLost):
+            ExtractionCoordinator(session, ctx["settings"]).mark_provider_started(
+                unit_id, claim.token, request
+            )
+        assert not session.execute(
+            text("SELECT tgname FROM pg_trigger WHERE NOT tgisinternal AND tgenabled='D'")
+        ).all()

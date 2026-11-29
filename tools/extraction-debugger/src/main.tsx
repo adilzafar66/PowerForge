@@ -347,7 +347,8 @@ function PerformanceSection({ detail }: { detail: Detail }) {
       ...(attempt.stage === "EQUIPMENT_RECOGNITION" ? {
         "Admitted equipment occurrences": performance?.recognition_occurrences,
         "Missing recognition locators": performance?.recognition_missing_locations,
-        "Invalid or ineligible recognition locators": performance?.recognition_invalid_locations,
+        "Invalid recognition locators": performance?.recognition_invalid_locations,
+        "Ineligible recognition locators": performance?.recognition_ineligible_locations,
         "Omitted recognition diagnostics": performance?.recognition_diagnostics_omitted,
         "Equipment registry definitions in instructions": request?.registry_definition_count,
       } : { "Registry definitions": request?.registry_definition_count }),

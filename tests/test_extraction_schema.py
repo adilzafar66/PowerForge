@@ -11,7 +11,7 @@ pytestmark = pytest.mark.integration
 def test_phase6r_schema_exposes_only_unified_extraction(require_db):
     with get_engine().connect() as conn:
         assert conn.execute(text("SELECT version_num FROM alembic_version")).scalars().all() == [
-            "6r_0014m_recognition_audit"
+            "6r_0014n_recognition_persistence"
         ]
         catalog = inspect(conn)
         assert {
@@ -20,6 +20,10 @@ def test_phase6r_schema_exposes_only_unified_extraction(require_db):
             "ck_extraction_candidate_alternates",
         } <= {check["name"] for check in catalog.get_check_constraints("extraction_candidates")}
         columns = {c["name"]: str(c["type"]) for c in catalog.get_columns("extraction_candidates")}
+        assert {"source_description", "tag_state", "qualification", "raw_qualification"}.isdisjoint(
+            columns
+        )
+        assert "page_basis" in {c["name"] for c in catalog.get_columns("extraction_evidence")}
         assert columns["proposed_value"] == columns["alternate_representations"] == "JSONB"
         assert {
             "extraction_runs",
@@ -95,6 +99,7 @@ def test_phase6r_schema_exposes_only_unified_extraction(require_db):
         }
         assert ("run_source_enrichment_bindings", "extraction_binding_guard") in triggers
         assert ("extraction_stage_results", "extraction_stage_guard") in triggers
+        assert ("extraction_stage_results", "extraction_recognition_result_guard") in triggers
         assert ("extraction_stage_results", "extraction_fence_guard") in triggers
         assert triggers["extraction_stage_results", "extraction_stage_terminal_guard"]
 
@@ -114,3 +119,41 @@ def test_phase6r_schema_exposes_only_unified_extraction(require_db):
             "owner_kind",
         ]
         assert owner_fk["referred_table"] == "extraction_candidates"
+
+
+def test_debugger_column_grants_still_fit_publication_head(require_db):
+    from pathlib import Path
+    from uuid import uuid4
+
+    role = f"recognition_grant_{uuid4().hex}"
+    with get_engine().connect() as conn:
+        transaction = conn.begin()
+        try:
+            conn.exec_driver_sql(f"CREATE ROLE {role}")
+            grants = (
+                (
+                    Path(__file__).resolve().parents[1]
+                    / "tools/extraction-debugger/grant-operator.sql"
+                )
+                .read_text()
+                .replace(
+                    ':"DBNAME"',
+                    conn.dialect.identifier_preparer.quote(
+                        conn.scalar(text("SELECT current_database()"))
+                    ),
+                )
+                .replace(':"debugger_operator"', role)
+            )
+            conn.exec_driver_sql(grants)
+            conn.exec_driver_sql(f"SET LOCAL ROLE {role}")
+            assert conn.scalar(
+                text("""
+                SELECT has_column_privilege('extraction_evidence', 'localization', 'SELECT')
+                    AND NOT has_column_privilege('extraction_evidence', 'page_basis', 'SELECT')
+                    AND NOT has_table_privilege('extraction_candidates', 'INSERT')
+                    AND has_column_privilege(
+                        'extraction_response_audit_reads', 'work_unit_id', 'INSERT')
+            """)
+            )
+        finally:
+            transaction.rollback()

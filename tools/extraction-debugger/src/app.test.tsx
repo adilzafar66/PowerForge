@@ -285,7 +285,7 @@ it("filters and inspects recognition without assertion metrics", async () => {
   expect(screen.queryByText("Input text SHA-256")).toBeNull();
   expect(screen.getByText("Equipment catalog bytes in instructions").parentElement?.textContent).toContain("5,573");
   expect(screen.getByText("Admitted equipment occurrences").parentElement?.textContent).toContain("4");
-  expect(screen.getByText("Invalid or ineligible recognition locators").parentElement?.textContent).toContain("1");
+  expect(screen.getByText("Invalid recognition locators").parentElement?.textContent).toContain("1");
   expect(screen.getByText("Queue wait").parentElement?.textContent).toContain("4,321 ms");
   fireEvent.click(screen.getByRole("button", { name: "Reveal original response" }));
   await screen.findByRole("button", { name: "Original response verified" });

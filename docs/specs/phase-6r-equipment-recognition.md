@@ -1,6 +1,6 @@
 # PowerForge · F1-B4 equipment recognition redesign
 
-**Status** · Architecture and implementation decisions approved after review of `375b474`. This is the single target specification for redesigned Stage 1 once approved. The branch is at the Milestone C review gate. Canonical image-only dispatch, admission, evidence projection and failed-attempt audit settlement have offline verification. The extraction worker blocks Stage 1 calls until the coordinated publication and Stage 2 handoff cutover. [Implementation and F1-B5 validation plan](phase-6r-equipment-recognition-plan.md)
+**Status** · Architecture and implementation decisions approved after review of `375b474`. This is the single target specification for redesigned Stage 1 once approved. The branch is at the Milestone D review gate. Canonical image-only dispatch, admission, evidence and audited publication have offline verification. The extraction worker blocks Stage 1 calls until the coordinated Stage 2 handoff and consumer cutover. [Implementation and F1-B5 validation plan](phase-6r-equipment-recognition-plan.md)
 
 ## 1. Recognition objective
 

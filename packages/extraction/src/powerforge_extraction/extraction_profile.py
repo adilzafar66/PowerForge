@@ -13,6 +13,7 @@ from powerforge_extraction.profiles import ExecutionProfile
 from powerforge_extraction.recognition import (
     ADMISSION_POLICY,
     OCCURRENCE_IDENTITY_POLICY,
+    PUBLICATION_POLICY,
     ImageRecognitionProviderResponse,
 )
 from powerforge_extraction.recognition import (
@@ -474,6 +475,7 @@ def image_recognition_manifest():
         "description_version": DESCRIPTION_VERSION,
         "occurrence_identity_policy": OCCURRENCE_IDENTITY_POLICY,
         "admission_policy": ADMISSION_POLICY,
+        "publication_policy": PUBLICATION_POLICY,
         "registry_hash": identity_hash(
             [item.model_dump(mode="json") for item in equipment_catalog()]
         ),
