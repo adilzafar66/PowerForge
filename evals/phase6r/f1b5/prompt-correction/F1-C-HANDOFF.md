@@ -1,6 +1,6 @@
 # F1-C investigation inputs
 
-This is a handoff for review. No Stage 2 behavior or production provider path was changed.
+This handoff records observations from the historical implementation. The [approved Stage 2 Attribute Extraction Objective](../../../../docs/specs/phase-6r-attribute-extraction-objective.md) governs how F1-C uses these findings. See the [roadmap](../F1-C-ROADMAP.md#current-implementation-differences-to-investigate) for the open questions on calculation provenance, retirement of raw-unmapped extraction, reviewable compound values, approximate evidence and uncertain ownership.
 
 ## Attribute quality and evidence
 
