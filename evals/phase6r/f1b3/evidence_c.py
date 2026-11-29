@@ -62,6 +62,35 @@ def location_kind(location, readings):
     return None
 
 
+class EvidenceAdmissionError(ValueError):
+    """A bounded provider-output failure. Audit and review errors use separate exceptions."""
+
+
+def admit_evidence(raw, registry):
+    try:
+        body = json.loads(raw)
+    except (ValueError, RecursionError):
+        raise EvidenceAdmissionError("INVALID_JSON") from None
+    if not isinstance(body, dict) or body.keys() != {"equipment"}:
+        raise EvidenceAdmissionError("INVALID_ENVELOPE")
+    items = body["equipment"]
+    if not isinstance(items, list) or len(items) > 128:
+        raise EvidenceAdmissionError("INVALID_OBSERVATION_COUNT")
+    for item in items:
+        if not isinstance(item, dict) or item.keys() != {"type", "tag", *ROLES}:
+            raise EvidenceAdmissionError("INVALID_OBSERVATION")
+        if not isinstance(item["type"], str) or item["type"] not in registry:
+            raise EvidenceAdmissionError("INVALID_REGISTRY_TYPE")
+        tag = item["tag"]
+        if tag is not None and (not isinstance(tag, str) or not tag.strip() or len(tag) > 128):
+            raise EvidenceAdmissionError("INVALID_TAG")
+        if any(
+            not isinstance(item[role], list) or len(item[role]) > MAX_LOCATIONS for role in ROLES
+        ):
+            raise EvidenceAdmissionError("INVALID_EVIDENCE_COLLECTION")
+    return items
+
+
 def evaluate_evidence(raw, review, supplied, exclusions, registry, readings, output_sha256, *, arm):
     """Score source support from digest-bound human verdicts, independently of semantics."""
     from summarize_a import evaluate
@@ -70,26 +99,17 @@ def evaluate_evidence(raw, review, supplied, exclusions, registry, readings, out
         raise ValueError("Evidence readings are outside the approved arm")
     if digest(raw) != output_sha256 or review["output_sha256"] != output_sha256:
         raise ValueError("Evidence review is bound to a different original response")
-    body = json.loads(raw)
-    if not isinstance(body, dict) or body.keys() != {"equipment"}:
-        raise ValueError("Invalid evidence response envelope")
-    items = body["equipment"]
+    items = admit_evidence(raw, registry)
     rows = review["observations"]
-    if not isinstance(items, list) or len(items) > 128 or len(items) != len(rows):
-        raise ValueError("Invalid observation count")
+    if len(items) != len(rows):
+        raise ValueError("Adjudication observation count differs from response")
     counts = {role: Counter() for role in ROLES}
     projected = []
+    role_reviews = []
     seen = set()
     for item, row in zip(items, rows, strict=True):
-        if not isinstance(item, dict) or item.keys() != {"type", "tag", *ROLES}:
-            raise ValueError("Invalid observation envelope")
-        if not isinstance(item["type"], str) or item["type"] not in registry:
-            raise ValueError("Observation type is outside the frozen registry")
-        # The projection is used only by the existing scorer, which aligns via adjudication.
-        tag = item["tag"]
-        if tag is not None and (not isinstance(tag, str) or not 0 < len(tag.strip()) <= 128):
-            raise ValueError("Invalid observation tag")
-        projected.append(SimpleNamespace(type=item["type"], tag=tag))
+        projected.append(SimpleNamespace(type=item["type"], tag=item["tag"]))
+        role_review = {}
         anchor = row["anchor"]
         primary = anchor in supplied and anchor not in seen
         if primary:
@@ -97,8 +117,6 @@ def evaluate_evidence(raw, review, supplied, exclusions, registry, readings, out
         for role in ROLES:
             locations = item[role]
             verdicts = row[role]
-            if not isinstance(locations, list) or len(locations) > MAX_LOCATIONS:
-                raise ValueError("Invalid evidence collection")
             if len(locations) != len(verdicts):
                 raise ValueError("Evidence review count differs from response")
             expected = primary and (role == "type_locations" or supplied[anchor][1] is not None)
@@ -133,15 +151,33 @@ def evaluate_evidence(raw, review, supplied, exclusions, registry, readings, out
                     counts[role][label] += 1
                 else:
                     counts[role][verdict.lower()] += 1
+            collective = row["collective"][role]
+            if collective not in (
+                {"SUFFICIENT", "INSUFFICIENT"} if expected else {"NOT_APPLICABLE"}
+            ):
+                raise ValueError("Invalid collective evidence verdict")
+            if collective == "SUFFICIENT" and not supports:
+                raise ValueError("Sufficient evidence requires an eligible supporting citation")
+            role_review[role] = {
+                "collective": collective,
+                "occurrence_specific_citation": specific,
+            }
             if expected:
                 counts[role]["supported_occurrences"] += int(supports)
                 counts[role]["occurrence_specific"] += int(specific)
+                counts[role]["collectively_sufficient"] += int(collective == "SUFFICIENT")
+                counts[role]["sufficient_and_occurrence_specific"] += int(
+                    collective == "SUFFICIENT" and specific
+                )
+        role_reviews.append(role_review)
     semantic = evaluate(b"", arm, review, supplied, exclusions, registry, structured=projected)
     for role, denominator in (
         ("type_locations", len(supplied)),
         ("tag_locations", sum(tag is not None for _, tag in supplied.values())),
     ):
         counts[role]["missed_occurrences"] = denominator - counts[role]["expected_occurrences"]
+    for row, role_review in zip(semantic["observation_verdicts"], role_reviews, strict=True):
+        row["evidence"] = role_review
     return semantic | {"evidence": {role: dict(counter) for role, counter in counts.items()}}
 
 

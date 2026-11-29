@@ -146,6 +146,20 @@ def summarize(work, campaign="a", *, bundle=None):
         approved_slots = {
             slot: (manifest, slot.split("/")[-1]) for slot, _ in trial_slots(manifest)
         }
+    elif campaign == "c-c":
+        pages = {
+            (Path(page["pdf"]).stem, str(page["pdf_page"])): page for page in manifest["pages"]
+        }
+        approved_slots = {
+            slot: (pages[tuple(slot.split("/")[:2])], "C3") for slot, _ in trial_slots(manifest)
+        }
+        if bundle is None:
+            raise ValueError("C-C replay requires the frozen private request bundle")
+        for slot, (page, _) in approved_slots.items():
+            name, number, arm = slot.split("/")
+            raw = (bundle / f"{name}-{number}-{arm}.json").read_bytes()
+            if digest(raw) != page["body_sha256"]:
+                raise ValueError("C-C request digest differs from the pinned manifest")
     else:
         pages = {Path(page["pdf"]).stem: page for page in manifest["pages"]}
         approved_slots = {
@@ -180,10 +194,11 @@ def summarize(work, campaign="a", *, bundle=None):
         raise ValueError("Ledger does not contain every approved trial")
     for slot, unit, request_sha, reserved, result_json in rows:
         page, arm = approved_slots[slot]
+        request = page if campaign == "c-c" else page.get("requests", {}).get(arm, {})
         expected = (
             page["arms"][arm]["request_sha256"]
             if campaign in {"d1", "d1-high"}
-            else page["requests"][arm]["body_sha256"]
+            else request["body_sha256"]
         )
         if request_sha != expected:
             raise ValueError("Audit request digest does not match the approved slot")
@@ -199,7 +214,7 @@ def summarize(work, campaign="a", *, bundle=None):
             "body_bytes": (
                 page["arms"][arm]["request_bytes"]
                 if campaign in {"d1", "d1-high"}
-                else page["requests"][arm]["body_bytes"]
+                else request["body_bytes"]
             ),
             "reserved_usd": f"{reserved / 100_000_000:.8f}",
             "usage_based_usd": estimate(result.get("usage")),
@@ -211,13 +226,31 @@ def summarize(work, campaign="a", *, bundle=None):
             raw = (work / f"{unit}.response").read_bytes()
             if (digest(raw), len(raw)) != (receipt["sha256"], receipt["size"]):
                 raise ValueError("Original provider output fails its audit receipt")
+            if campaign in {"c-b", "c-c"}:
+                from evidence_c import EvidenceAdmissionError, admit_evidence
+
+                try:
+                    admit_evidence(raw, registry)
+                except EvidenceAdmissionError as exc:
+                    if slot in adjudication:
+                        raise ValueError(
+                            "Adjudication exists for malformed provider output"
+                        ) from exc
+                    summary.update(
+                        state="ADMISSION_FAILED",
+                        admission_reason=str(exc),
+                        quality=None,
+                        expected_supplied=len(observations),
+                    )
+                    attempts.append(summary)
+                    continue
             review = adjudication[slot]
             if review["output_sha256"] != receipt["sha256"]:
                 raise ValueError("Adjudication is bound to a different original response")
             context = review.get("contextual_exclusions", {})
             if context.keys() & (observations.keys() | exclusions.keys()):
                 raise ValueError("Adjudication cannot override revised ground truth")
-            if campaign == "c-b":
+            if campaign in {"c-b", "c-c"}:
                 from evidence_c import evaluate_evidence
 
                 summary.update(
@@ -256,7 +289,9 @@ if __name__ == "__main__":
     parser.add_argument("audit_directory", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument(
-        "--campaign", choices=["a", "b", "b-transformers", "c", "c-b", "d1", "d1-high"], default="a"
+        "--campaign",
+        choices=["a", "b", "b-transformers", "c", "c-b", "c-c", "d1", "d1-high"],
+        default="a",
     )
     parser.add_argument("--bundle", type=Path)
     args = parser.parse_args()

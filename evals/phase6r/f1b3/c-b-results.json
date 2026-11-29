@@ -1,7 +1,7 @@
 {
   "version": "f1b3-investigation-c-b-results-v2",
   "gold_sha256": "b3a0e4cdf21f2aa65c94a9f260394ee37944e6c551b56e89cfae0eda75517be5",
-  "adjudication_sha256": "e3b8be957370e32d9fa2982695f4f74fe71f0c4a4e94d367936c7850a2575039",
+  "adjudication_sha256": "8f830629a07790786d3ecbfaa1877c6228db8ee95132ccf154025724d067499c",
   "pricing": "openai-gpt-6-luna-standard-2026-11-28",
   "attempts": [
     {
@@ -74,63 +74,153 @@
           "semantic_classification": "CORRECT",
           "tag_verdict": "EXACT",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": false
+            },
+            "tag_locations": {
+              "collective": "INSUFFICIENT",
+              "occurrence_specific_citation": true
+            }
+          }
         },
         {
           "anchor": "breaker-1",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-2",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-3",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-4",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-5",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-6",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-8",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-9",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         }
       ],
       "registry_key_member_rows": 9,
@@ -141,14 +231,18 @@
           "justified_page": 1,
           "supported_occurrences": 9,
           "occurrence_specific": 8,
+          "collectively_sufficient": 9,
+          "sufficient_and_occurrence_specific": 8,
           "region": 8,
           "missed_occurrences": 0
         },
         "tag_locations": {
           "expected_occurrences": 1,
-          "unsupported": 1,
-          "supported_occurrences": 0,
-          "occurrence_specific": 0,
+          "region": 1,
+          "supported_occurrences": 1,
+          "occurrence_specific": 1,
+          "collectively_sufficient": 0,
+          "sufficient_and_occurrence_specific": 0,
           "missed_occurrences": 0
         }
       },
@@ -225,77 +319,187 @@
           "semantic_classification": "CORRECT",
           "tag_verdict": "EXACT",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            }
+          }
         },
         {
           "anchor": "breaker-1",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-2",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-3",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-4",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-5",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-6",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "ps-7",
           "semantic_classification": "NOT_APPLICABLE",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "NOT_APPLICABLE",
-          "primary_supplied_match": false
+          "primary_supplied_match": false,
+          "evidence": {
+            "type_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-8",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-9",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "ps-10",
           "semantic_classification": "NOT_APPLICABLE",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "NOT_APPLICABLE",
-          "primary_supplied_match": false
+          "primary_supplied_match": false,
+          "evidence": {
+            "type_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         }
       ],
       "registry_key_member_rows": 11,
@@ -306,6 +510,8 @@
           "region": 9,
           "supported_occurrences": 9,
           "occurrence_specific": 9,
+          "collectively_sufficient": 9,
+          "sufficient_and_occurrence_specific": 9,
           "excluded_or_unmatched": 2,
           "missed_occurrences": 0
         },
@@ -314,6 +520,8 @@
           "region": 1,
           "supported_occurrences": 1,
           "occurrence_specific": 1,
+          "collectively_sufficient": 1,
+          "sufficient_and_occurrence_specific": 1,
           "missed_occurrences": 0
         }
       },
@@ -390,77 +598,187 @@
           "semantic_classification": "CORRECT",
           "tag_verdict": "EXACT",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            }
+          }
         },
         {
           "anchor": "breaker-1",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-2",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-3",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-4",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-5",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-6",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "ps-7",
           "semantic_classification": "NOT_APPLICABLE",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "NOT_APPLICABLE",
-          "primary_supplied_match": false
+          "primary_supplied_match": false,
+          "evidence": {
+            "type_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-8",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-9",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "ps-10",
           "semantic_classification": "NOT_APPLICABLE",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "NOT_APPLICABLE",
-          "primary_supplied_match": false
+          "primary_supplied_match": false,
+          "evidence": {
+            "type_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         }
       ],
       "registry_key_member_rows": 11,
@@ -471,6 +789,8 @@
           "reading": 43,
           "supported_occurrences": 9,
           "occurrence_specific": 9,
+          "collectively_sufficient": 9,
+          "sufficient_and_occurrence_specific": 9,
           "unsupported": 7,
           "excluded_or_unmatched": 16,
           "missed_occurrences": 0
@@ -480,6 +800,8 @@
           "reading": 2,
           "supported_occurrences": 1,
           "occurrence_specific": 1,
+          "collectively_sufficient": 1,
+          "sufficient_and_occurrence_specific": 1,
           "missed_occurrences": 0
         }
       },
@@ -556,77 +878,187 @@
           "semantic_classification": "CORRECT",
           "tag_verdict": "EXACT",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": false
+            },
+            "tag_locations": {
+              "collective": "INSUFFICIENT",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-1",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-2",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-3",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-4",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-5",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-6",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "ps-7",
           "semantic_classification": "NOT_APPLICABLE",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "NOT_APPLICABLE",
-          "primary_supplied_match": false
+          "primary_supplied_match": false,
+          "evidence": {
+            "type_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-8",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "breaker-9",
           "semantic_classification": "CORRECT",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "CORRECT",
-          "primary_supplied_match": true
+          "primary_supplied_match": true,
+          "evidence": {
+            "type_locations": {
+              "collective": "SUFFICIENT",
+              "occurrence_specific_citation": true
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         },
         {
           "anchor": "ps-10",
           "semantic_classification": "NOT_APPLICABLE",
           "tag_verdict": "ABSENT_AS_EXPECTED",
           "registry_classification": "NOT_APPLICABLE",
-          "primary_supplied_match": false
+          "primary_supplied_match": false,
+          "evidence": {
+            "type_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            },
+            "tag_locations": {
+              "collective": "NOT_APPLICABLE",
+              "occurrence_specific_citation": false
+            }
+          }
         }
       ],
       "registry_key_member_rows": 11,
@@ -637,6 +1069,8 @@
           "justified_page": 1,
           "supported_occurrences": 9,
           "occurrence_specific": 8,
+          "collectively_sufficient": 9,
+          "sufficient_and_occurrence_specific": 8,
           "region": 8,
           "excluded_or_unmatched": 2,
           "missed_occurrences": 0
@@ -646,6 +1080,8 @@
           "unsupported": 1,
           "supported_occurrences": 0,
           "occurrence_specific": 0,
+          "collectively_sufficient": 0,
+          "sufficient_and_occurrence_specific": 0,
           "missed_occurrences": 0
         }
       },

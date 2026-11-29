@@ -1,0 +1,329 @@
+{
+  "version": "f1b3-c-c-adjudication-v1",
+  "basis": "Reviewed exact evidence crops and distributed page citations against revised gold. Rows without description were associated by supported occurrence. Tag roles require the complete tag across eligible citations.",
+  "slots": {
+    "delta-transformer-drawing/1/C3": {
+      "output_sha256": "7b321a72c87acfd66494fe9aa40112ce23a6f9e495b64bb987a98dddd4579dd5",
+      "observations": [
+        {
+          "anchor": "transformer",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": [
+            "UNSUPPORTED"
+          ],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "INSUFFICIENT"
+          }
+        }
+      ],
+      "notes": [
+        "The reported tag is correct, but the box includes the label and clips the value."
+      ]
+    },
+    "eaton-panel-drawing/1/C3": {
+      "output_sha256": "bfedca519a323344f27867d30b74c70d3912d313dd97947f1a8f3fba442809da",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "CONTEXT",
+            "OCCURRENCE"
+          ],
+          "tag_locations": [
+            "UNSUPPORTED"
+          ],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        },
+        {
+          "anchor": "branch-1-3-5",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE",
+            "CONTEXT"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        },
+        {
+          "anchor": "branch-2-4-6",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE",
+            "CONTEXT"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        }
+      ],
+      "notes": [
+        "The proposed tag is the printed assembly designation. The revised fixture leaves the tag empty because the nameplate field is blank. The box clips the designation."
+      ]
+    },
+    "rex-transformer-drawing/1/C3": {
+      "output_sha256": "1d615ed131574b192a4796377efb508591160c40b190617a3ba4dc3873117d24",
+      "observations": [
+        {
+          "anchor": "transformer",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        }
+      ],
+      "notes": []
+    },
+    "schneider-panel-drawing/1/C3": {
+      "output_sha256": "988fa7d8c49e40599d65761818c9885af2793f37f72a9398d88dc422368ca592",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE",
+            "CONTEXT",
+            "CONTEXT"
+          ],
+          "tag_locations": [
+            "UNSUPPORTED"
+          ],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "INSUFFICIENT"
+          }
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE",
+            "CONTEXT"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE",
+            "CONTEXT"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE",
+            "CONTEXT"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE",
+            "CONTEXT"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE",
+            "CONTEXT"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE",
+            "CONTEXT"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE",
+            "CONTEXT"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE",
+            "CONTEXT"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        }
+      ],
+      "notes": [
+        "The tag box clips the designation vertically. The region for circuit 9 precedes the region for circuit 8."
+      ]
+    },
+    "siemens-panel-drawing/1/C3": {
+      "output_sha256": "db60bfe471482606d1042107d73566b67d31f01133a37c1cfc30a20163401e69",
+      "observations": [
+        {
+          "anchor": "lineup",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "CONTEXT"
+          ],
+          "tag_locations": [
+            "OCCURRENCE"
+          ],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "SUFFICIENT"
+          }
+        },
+        {
+          "anchor": "main-wl",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        },
+        {
+          "anchor": "branch-cmd6",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        },
+        {
+          "anchor": "branch-cnd6",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        },
+        {
+          "anchor": "fillers",
+          "semantic_classification": "NOT_APPLICABLE",
+          "type_locations": [
+            "UNSUPPORTED"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "NOT_APPLICABLE",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        }
+      ],
+      "notes": [
+        "The fourth row points to CND6. The final breaker claim points to filler specifications, and no row supports the CJD6 occurrence."
+      ]
+    },
+    "simson-generator-drawing/1/C3": {
+      "output_sha256": "0d41da048e18f9183c9b0c1bb2a89b91428871b65c82509b59530109c4759c48",
+      "observations": [
+        {
+          "anchor": "generator",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "CONTEXT"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        }
+      ],
+      "notes": []
+    },
+    "simson-generator-drawing/2/C3": {
+      "output_sha256": "84f90c6e3bf7858691d207443ccaf35199c29185dca46c8d63b5ff20d8fad8f0",
+      "observations": [
+        {
+          "anchor": "generator",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "CONTEXT"
+          ],
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
+        }
+      ],
+      "notes": []
+    }
+  }
+}

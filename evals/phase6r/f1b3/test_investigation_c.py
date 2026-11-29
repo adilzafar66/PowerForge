@@ -46,3 +46,17 @@ def test_c_b_dispatch_has_only_the_approved_evidence_slots():
     trials = list(trial_slots(manifest))
     assert len(dict(trials)) == manifest["max_calls"] == 4
     assert [slot.rsplit("/", 1)[-1] for slot, _ in trials] == ["C3", "C4", "C4", "C3"]
+
+
+def test_c_c_dispatch_pins_all_seven_pages_including_simson_continuation():
+    import json
+
+    from investigation_a import HERE
+    from live_b import trial_slots
+
+    manifest = json.loads((HERE / "c-c-preflight.json").read_bytes())
+    slots = dict(trial_slots(manifest))
+    assert len(slots) == manifest["max_calls"] == 7
+    assert slots["simson-generator-drawing/1/C3"] != slots["simson-generator-drawing/2/C3"]
+    previous = json.loads((HERE / "c-preflight.json").read_bytes())
+    assert slots["schneider-panel-drawing/1/C3"] == previous["requests"]["C3"]["body_sha256"]

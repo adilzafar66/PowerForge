@@ -1,6 +1,6 @@
 {
-  "version": "f1b3-c-b-adjudication-v1",
-  "basis": "Reviewed regions against the frozen raster and source anchors, and exact C4 reading content and positions against the same source. Tag boxes must support the complete printed tag. Complementary readings can jointly support a breaker row. Shared panel readings are contextual. Prepared-space citations receive no supplied-equipment credit.",
+  "version": "f1b3-c-b-adjudication-v2",
+  "basis": "Reviewed regions against the frozen raster and source anchors, and exact C4 reading content and positions against the same source. Tag boxes must support the complete printed tag. Complementary readings can jointly support a breaker row. Shared panel readings are contextual. Prepared-space citations receive no supplied-equipment credit. The first C3 tag box contains the beginning of the right tag and is a valid partial contributor. It is collectively insufficient.",
   "slots": {
     "schneider-panel-drawing/1/C3": {
       "output_sha256": "4ff897f3b37b63192ad9e9f4fa729bab218436232de61daebf86bca3e18abfa6",
@@ -12,8 +12,12 @@
             "CONTEXT"
           ],
           "tag_locations": [
-            "UNSUPPORTED"
-          ]
+            "OCCURRENCE"
+          ],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "INSUFFICIENT"
+          }
         },
         {
           "anchor": "breaker-1",
@@ -21,7 +25,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-2",
@@ -29,7 +37,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-3",
@@ -37,7 +49,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-4",
@@ -45,7 +61,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-5",
@@ -53,7 +73,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-6",
@@ -61,7 +85,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-8",
@@ -69,7 +97,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-9",
@@ -77,7 +109,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         }
       ]
     },
@@ -92,7 +128,11 @@
           ],
           "tag_locations": [
             "OCCURRENCE"
-          ]
+          ],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "SUFFICIENT"
+          }
         },
         {
           "anchor": "breaker-1",
@@ -100,7 +140,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-2",
@@ -108,7 +152,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-3",
@@ -116,7 +164,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-4",
@@ -124,7 +176,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-5",
@@ -132,7 +188,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-6",
@@ -140,7 +200,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "ps-7",
@@ -148,7 +212,11 @@
           "type_locations": [
             "UNSUPPORTED"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "NOT_APPLICABLE",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-8",
@@ -156,7 +224,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-9",
@@ -164,7 +236,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "ps-10",
@@ -172,7 +248,11 @@
           "type_locations": [
             "UNSUPPORTED"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "NOT_APPLICABLE",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         }
       ]
     },
@@ -191,7 +271,11 @@
           "tag_locations": [
             "OCCURRENCE",
             "OCCURRENCE"
-          ]
+          ],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "SUFFICIENT"
+          }
         },
         {
           "anchor": "breaker-1",
@@ -203,7 +287,11 @@
             "OCCURRENCE",
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-2",
@@ -215,7 +303,11 @@
             "OCCURRENCE",
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-3",
@@ -227,7 +319,11 @@
             "UNSUPPORTED",
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-4",
@@ -239,7 +335,11 @@
             "OCCURRENCE",
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-5",
@@ -251,7 +351,11 @@
             "UNSUPPORTED",
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-6",
@@ -263,7 +367,11 @@
             "UNSUPPORTED",
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "ps-7",
@@ -278,7 +386,11 @@
             "UNSUPPORTED",
             "UNSUPPORTED"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "NOT_APPLICABLE",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-8",
@@ -290,7 +402,11 @@
             "OCCURRENCE",
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-9",
@@ -308,7 +424,11 @@
             "UNSUPPORTED",
             "UNSUPPORTED"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "ps-10",
@@ -323,7 +443,11 @@
             "UNSUPPORTED",
             "UNSUPPORTED"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "NOT_APPLICABLE",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         }
       ]
     },
@@ -338,7 +462,11 @@
           ],
           "tag_locations": [
             "UNSUPPORTED"
-          ]
+          ],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "INSUFFICIENT"
+          }
         },
         {
           "anchor": "breaker-1",
@@ -346,7 +474,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-2",
@@ -354,7 +486,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-3",
@@ -362,7 +498,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-4",
@@ -370,7 +510,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-5",
@@ -378,7 +522,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-6",
@@ -386,7 +534,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "ps-7",
@@ -394,7 +546,11 @@
           "type_locations": [
             "UNSUPPORTED"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "NOT_APPLICABLE",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-8",
@@ -402,7 +558,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "breaker-9",
@@ -410,7 +570,11 @@
           "type_locations": [
             "OCCURRENCE"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "SUFFICIENT",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         },
         {
           "anchor": "ps-10",
@@ -418,7 +582,11 @@
           "type_locations": [
             "UNSUPPORTED"
           ],
-          "tag_locations": []
+          "tag_locations": [],
+          "collective": {
+            "type_locations": "NOT_APPLICABLE",
+            "tag_locations": "NOT_APPLICABLE"
+          }
         }
       ]
     }

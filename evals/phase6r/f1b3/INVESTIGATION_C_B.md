@@ -46,3 +46,7 @@ Use **C3 image-only** as the candidate for C-C, subject to review. It localized 
     cmp evals/phase6r/f1b3/c-b-results.json /tmp/f1b3-c-b-results.json
 
 The focused suite passed 52 tests. Ruff, whitespace and byte-for-byte replay checks passed. Raw requests and responses remain in restricted local storage.
+
+### Review replay · Collective evidence
+
+The corrected scorer distinguishes individual supporting citations from collective sufficiency for each observation and evidence role. The first C3 tag box covers the start of the correct tag and gets partial citation credit. C3 still has **0/2 collectively sufficient tag citations**, and C4 still has **2/2**. The two readings covering the C4 repeat's printed designation establish the tag as a set. Recognition metrics and occurrence-specific type findings are unchanged. All four retained responses replayed without new calls. A malformed provider response now exports as an admission failure for its own slot and retains its expected denominator. Digest mismatches and adjudication errors still abort export.
