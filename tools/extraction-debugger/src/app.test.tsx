@@ -264,7 +264,11 @@ it("filters and inspects recognition without assertion metrics", async () => {
     },
     rejections: [],
     validated: { equipment: [{ local_ref: "equipment-1" }] },
-    performance: { version: 2, source_projection: "recognition-page-v1", provider_call_ms: 35_000, queue_wait_ms: 4321 },
+    performance: {
+      version: 2, source_projection: "recognition-image-v1",
+      provider_call_ms: 35_000, queue_wait_ms: 4321,
+      request: { input_sha256: "a".repeat(64) },
+    },
   }, '{"equipment":[]}');
   render(<App />);
   await screen.findByRole("button", { name: /Siemens fixture.*Equipment recognition/ });
@@ -275,6 +279,8 @@ it("filters and inspects recognition without assertion metrics", async () => {
   expect(screen.queryByText("Quarantined")).toBeNull();
   expect(screen.queryByText("Stage 2 input")).toBeNull();
   expect(screen.getByText("35,000 ms")).toBeTruthy();
+  expect(screen.getByText("Request body SHA-256").parentElement?.textContent).toContain("a".repeat(64));
+  expect(screen.queryByText("Input text SHA-256")).toBeNull();
   expect(screen.getByText("Queue wait").parentElement?.textContent).toContain("4,321 ms");
   fireEvent.click(screen.getByRole("button", { name: "Reveal original response" }));
   await screen.findByRole("button", { name: "Original response verified" });

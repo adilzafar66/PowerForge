@@ -808,7 +808,7 @@ def test_worker_reverifies_pinned_layout_after_admission(operation_context, monk
     from powerforge_ai.extraction import ErrorCode
     from powerforge_extraction.controls import UnitExecution
     from powerforge_extraction.pinned_sources import bound_snapshot
-    from powerforge_extraction.stage_execution import FakeExtractionProvider, StageResult
+    from powerforge_extraction.stage_execution import StageResult, request_for
 
     ctx = operation_context
     _, run_id, units = admitted_page(ctx, new_source(ctx, "damaged-layout.pdf"))
@@ -861,18 +861,13 @@ def test_worker_reverifies_pinned_layout_after_admission(operation_context, monk
         retry_id = successor.id
 
     monkeypatch.undo()
-    for unit_id in (retry_id, units["ATTRIBUTE_EXTRACTION"]):
-        assert execute_unit(
-            unit_id,
-            ctx["factory"],
-            storage,
-            ctx["settings"],
-            lambda _: FakeExtractionProvider("success"),
-        )
-    with ctx["factory"]() as session:
-        assert session.get(StageResult, units["ATTRIBUTE_EXTRACTION"]).upstream_work_unit_id == (
-            retry_id
-        )
+    wait_for_availability(ctx, retry_id)
+    with ctx["factory"].begin() as session:
+        retry = ExtractionCoordinator(session, ctx["settings"]).claim(retry_id)
+        assert retry is not None
+    wire, request, pinned = request_for(ctx["factory"], storage, retry)
+    assert wire.page.layout == pinned.layout
+    assert request.image == pinned.image and request.text is None
 
 
 def test_concurrent_redelivery_cannot_start_another_call(operation_context):
@@ -2798,3 +2793,73 @@ def test_publication_near_and_past_coordinator_deadline(
             assert attempt.performance["queue_wait_ms"] == (
                 (attempt.started_at - expected_ready) // timedelta(milliseconds=1)
             )
+
+
+@pytest.mark.parametrize("dispatch_receipt", [False, True])
+def test_recognition_image_binding_at_the_milestone_b_cutover_gate(
+    operation_context, dispatch_receipt
+):
+    from powerforge_extraction.provider_body import dispatch_hash
+    from powerforge_extraction.recognition import ImageRecognitionResult
+    from powerforge_extraction.stage_execution import StageResult, request_for, store_result
+
+    ctx = operation_context
+    source = new_source(ctx, "recognition-image-binding.pdf")
+    preparation(ctx, source)
+    _, body = reviewed(ctx, [source])
+    reply = start_operation(ctx, body)
+    assert reply.status_code == 202, reply.text
+    operation_id = reply.json()["id"]
+    advance(ctx, operation_id)
+    run_id = UUID(detail_operation(ctx, operation_id)["items"][0]["extraction"]["run_id"])
+    with ctx["factory"].begin() as session:
+        unit_id = session.scalar(
+            select(ExtractionWorkUnit.id).where(
+                ExtractionWorkUnit.run_id == run_id,
+                ExtractionWorkUnit.stage == "EQUIPMENT_RECOGNITION",
+            )
+        )
+        if dispatch_receipt:
+            claim = ExtractionCoordinator(session, ctx["settings"]).claim(unit_id)
+            assert claim is not None
+
+    if not dispatch_receipt:
+        assert execute_unit(
+            unit_id,
+            ctx["factory"],
+            ctx["storage"],
+            ctx["settings"],
+            lambda _: pytest.fail("The incomplete cutover must not construct a provider"),
+        )
+        with ctx["factory"]() as session:
+            assert session.get(ExtractionWorkUnit, unit_id).status == "FAILED"
+            delivery = session.get(UnitExecution, unit_id)
+            assert delivery.provider_started_at is None
+            assert delivery.provider_request_hash is None
+            assert session.get(StageResult, unit_id) is None
+        return
+
+    wire, request, pinned = request_for(ctx["factory"], ctx["storage"], claim)
+    assert wire.page.readings and request.text is None
+    assert request.image == pinned.image
+    with ctx["factory"].begin() as session:
+        coordinator = ExtractionCoordinator(session, ctx["settings"])
+        coordinator.mark_provider_started(unit_id, claim.token, request)
+
+    with ctx["factory"].begin() as session:
+        unit = session.get(ExtractionWorkUnit, unit_id)
+        delivery = session.get(UnitExecution, unit_id)
+        assert delivery.provider_request_hash == dispatch_hash(request)
+        result = ImageRecognitionResult(page_context_hash=wire.page_context_hash, equipment=())
+        for update in ({"work_unit_id": uuid4()}, {"instructions": "altered prompt"}):
+            with pytest.raises(ValueError, match="Recognition"):
+                store_result(
+                    session,
+                    unit,
+                    pinned.snapshot,
+                    wire,
+                    result,
+                    (),
+                    request.model_copy(update=update),
+                )
+        assert session.get(StageResult, unit_id) is None

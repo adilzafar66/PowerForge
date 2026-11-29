@@ -40,6 +40,7 @@ def test_canonical_resources_match_the_approved_contract():
     assert manifest["transport_schema_hash"] == identity_hash(schema)
     assert manifest["input_version"] == INPUT_VERSION
     assert manifest["request_digest_version"] == "responses-body-v1"
+    assert manifest["occurrence_identity_policy"] == "response-ordinal-v1"
 
 
 @pytest.mark.parametrize(

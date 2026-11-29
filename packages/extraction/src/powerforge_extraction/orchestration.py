@@ -460,6 +460,9 @@ class ExtractionCoordinator:
             or request.unit_key != unit.unit_key
             or request.attempt_number != unit.attempt_number
             or request.stage != unit.stage
+            or request.model != profile.model
+            or request.timeout_seconds != profile.timeout_seconds
+            or request.max_output_tokens != profile.max_output_tokens
             or request.instructions != profile.instructions_for(unit.stage)
             or request.response_model is not profile.response_model_for(unit.stage)
             or request.schema_version != stage_schema_version(unit.stage)

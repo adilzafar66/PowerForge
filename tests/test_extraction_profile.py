@@ -46,7 +46,7 @@ def test_previous_publication_pin_cannot_be_loaded_for_execution(previous_versio
     assert profile.manifest["unit_interpretation_version"] == "source-unit-interpretation-v3"
     assert profile.schema_version == profile.manifest["version"] == "phase-6r-wire-v7"
     assert [stage["version"] for stage in profile.manifest["stages"]] == [
-        "phase-6r-v1",
+        "equipment-recognition-v1",
         "phase-6r-attributes-v7",
     ]
     previous = profile.model_copy(
@@ -218,8 +218,7 @@ def test_profiles_without_the_recognition_provider_contract_fail_closed():
     profile = extraction_profile(Settings(_env_file=None))
     pinned = profile.model_dump(mode="json")
     assert (
-        pinned["manifest"].pop("recognition_provider_version")
-        == "server-owned-recognition-audit-v1"
+        pinned["manifest"]["stages"][0].pop("occurrence_identity_policy") == "response-ordinal-v1"
     )
     with pytest.raises(ValueError, match="Pinned extraction resources"):
         read_profile(pinned)

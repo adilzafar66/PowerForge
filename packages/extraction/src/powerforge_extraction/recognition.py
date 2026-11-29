@@ -14,11 +14,17 @@ from pydantic import (
 from pydantic_core import PydanticCustomError
 
 from powerforge_engineering_model.enums import EquipmentType
-from powerforge_extraction.stage_contracts import Contract, Hash, equipment_catalog
+from powerforge_extraction.stage_contracts import (
+    Contract,
+    Hash,
+    PinnedPageContext,
+    equipment_catalog,
+)
 from powerforge_provenance.locations import Region
 
 VERSION = "equipment-recognition-v1"
 INPUT_VERSION = "recognition-image-v1"
+OCCURRENCE_IDENTITY_POLICY = "response-ordinal-v1"
 MAX_OCCURRENCES = 128
 MAX_LOCATORS = 12
 MAX_TAG_LENGTH = 128
@@ -104,6 +110,16 @@ class ImageRecognitionProviderResponse(Contract):
         Field(max_length=MAX_OCCURRENCES),
         WithJsonSchema(_EQUIPMENT_SCHEMA),
     ]
+
+
+class ImageRecognitionRequest(Contract):
+    """Server-only source binding for the image sent to recognition."""
+
+    version: Literal["equipment-recognition-v1"] = VERSION
+    stage: Literal["EQUIPMENT_RECOGNITION"] = "EQUIPMENT_RECOGNITION"
+    registry_version: str
+    page_context_hash: Hash
+    page: PinnedPageContext
 
 
 class RegionEvidence(Contract):

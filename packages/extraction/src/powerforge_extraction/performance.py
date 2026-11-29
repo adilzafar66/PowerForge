@@ -93,7 +93,7 @@ class AttemptPerformance(Metrics):
     input_configuration: AttributeInputVersion | None = None
     source_projection: (
         Literal[
-            "compact-page-v1", "compact-page-v2", "readable-page-v1", "recognition-page-v1", "none"
+            "compact-page-v1", "compact-page-v2", "readable-page-v1", "recognition-image-v1", "none"
         ]
         | None
     ) = None
@@ -147,56 +147,47 @@ def elapsed_ms(start: int) -> int:
 
 
 def request_metrics(
-    payload, *, body_bytes, encoded_image_bytes, image_detail, instructions, schema_bytes
+    payload,
+    *,
+    body_bytes,
+    encoded_image_bytes,
+    image_detail,
+    instructions,
+    schema_bytes,
+    image_only_digest=None,
 ):
+    if payload is None:
+        return RequestMetrics(
+            input_sha256=image_only_digest,
+            body_bytes=body_bytes,
+            encoded_image_bytes=encoded_image_bytes,
+            image_detail=image_detail,
+            image_sent=True,
+            native_sent=False,
+            ocr_sent=False,
+            native_readings=0,
+            ocr_readings=0,
+            reading_text_chars=0,
+            alternate_readings=0,
+            uncertain_readings=0,
+            table_count=0,
+            cell_count=0,
+            order_count=0,
+            overlap_count=0,
+            conflicting_overlap_count=0,
+            registry_definition_count=0,
+            catalog_bytes=0,
+            layout_bytes=0,
+            page_bytes=0,
+            instructions_bytes=len(instructions.encode()),
+            schema_bytes=schema_bytes,
+        )
     if payload.get("input_version") in EXPERIMENTAL_INPUTS:
         return _modality_metrics(
             payload, body_bytes, encoded_image_bytes, image_detail, instructions, schema_bytes
         )
     page = payload["page"]
     layout = page["layout"]
-    if "equipment_catalog" in payload:
-        readings = page["readings"]
-        native = sum(item["modality"] == "NATIVE_PDF" for item in readings)
-        ocr = sum(item["modality"] == "OCR" for item in readings)
-        representations = {
-            member["representation_ref"]
-            for item in layout["readings"]
-            for member in item["members"]
-        }
-        overlaps = layout["overlaps"]
-        catalog = payload["equipment_catalog"]
-        return RequestMetrics(
-            input_sha256=sha256(canonical_json(payload).encode()).hexdigest(),
-            body_bytes=body_bytes,
-            encoded_image_bytes=encoded_image_bytes,
-            image_detail=image_detail,
-            image_sent=True,
-            native_sent=bool(native or "native" in representations),
-            ocr_sent=bool(ocr or "ocr" in representations),
-            image_width=page["image_width"],
-            image_height=page["image_height"],
-            native_readings=native,
-            ocr_readings=ocr,
-            alternate_readings=sum(len(item["alternate_texts"]) for item in readings),
-            uncertain_readings=sum(bool(item.get("issues")) for item in layout["readings"]),
-            reading_text_chars=sum(
-                len(item["text"]) + sum(map(len, item["alternate_texts"])) for item in readings
-            ),
-            table_count=len(layout["tables"]),
-            cell_count=sum(len(table["cells"]) for table in layout["tables"]),
-            order_count=len(layout["order"]),
-            overlap_count=len(overlaps),
-            conflicting_overlap_count=sum(
-                item["kind"] in {"CONFLICT", "AMBIGUOUS"} for item in overlaps
-            ),
-            registry_definition_count=len(catalog),
-            catalog_bytes=len(canonical_json(catalog).encode()),
-            layout_bytes=len(canonical_json(layout).encode()),
-            page_bytes=len(canonical_json(page).encode()),
-            instructions_bytes=len(instructions.encode()),
-            schema_bytes=schema_bytes,
-        )
     projected_rows = page["readings"]["rows"]
     rows = list(reading_rows(page["readings"]))
     grouped = "member_columns" in page["readings"]

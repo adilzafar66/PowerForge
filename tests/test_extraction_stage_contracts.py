@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from uuid import uuid4
 
+import pymupdf
 import pytest
 
 from powerforge_document_processing.layout_readings import selected_readings
@@ -1410,3 +1411,75 @@ def test_reliability_preserves_literal_evidence_and_rejects_text_as_reading_id(
     assert admitted.result.raw_unmapped[0] == legacy.result.raw_unmapped[0].model_copy(
         update={"local_ref": "raw-0"}
     )
+
+
+def test_image_recognition_request_retains_prepared_readings_without_transmitting_them():
+    from types import SimpleNamespace
+
+    from powerforge_document_processing.layout_readings import selected_readings
+    from powerforge_extraction.extraction_profile import STAGES, extraction_profile
+    from powerforge_extraction.pinned_sources import PinnedSources
+    from powerforge_extraction.provider_body import dispatch_hash, responses_body
+    from powerforge_extraction.recognition import INPUT_VERSION
+    from powerforge_extraction.stage_execution import _build_request, publication_request_hash
+    from powerforge_shared.config import Settings
+
+    pdf = drawn_table()
+    prepared = prepare_pdf(pdf)
+    layout, _ = derive(prepared)
+    geometry, text = sources(prepared)
+    readings, bodies = selected_readings(prepared.manifest, geometry, text)
+    image = next(ref for ref in prepared.manifest.base_artifacts if ref.role == "ANALYSIS_IMAGE")
+    with pymupdf.open(stream=pdf, filetype="pdf") as doc:
+        image_bytes = doc[0].get_pixmap().tobytes("png")
+    unit = SimpleNamespace(
+        run_id=uuid4(),
+        id=uuid4(),
+        unit_key=f"{STAGES[0]}:1",
+        stage=STAGES[0],
+        attempt_number=1,
+    )
+    source = PinnedSources(
+        SimpleNamespace(prepared=prepared, layout=layout, image=image),
+        geometry,
+        text,
+        bodies,
+        tuple(readings),
+        image_bytes,
+        unit.run_id,
+        unit.id,
+        unit.unit_key,
+        unit.stage,
+    )
+    settings = Settings(_env_file=None, extraction_use_fake_provider=True)
+    profile = extraction_profile(settings)
+    claim = SimpleNamespace(
+        profile=profile, unit_id=unit.id, unit_key=unit.unit_key, attempt_number=unit.attempt_number
+    )
+    wire, request, _ = _build_request(unit, None, layout.owner, source, claim)
+    assert request.input_version == INPUT_VERSION and request.text is None
+    assert wire.page.owner == layout.owner and wire.page.readings
+    assert "TX-1" in {reading.text for reading in wire.page.readings}
+    content = responses_body(request, request.response_model)["input"][0]["content"]
+    assert [item["type"] for item in content] == ["input_image"]
+    assert publication_request_hash(unit, wire, request) == dispatch_hash(request)
+    for update in (
+        {"work_unit_id": uuid4()},
+        {"unit_key": "foreign"},
+        {"attempt_number": 2},
+        {"image": None},
+        {"image": image_bytes[:-1] + bytes([image_bytes[-1] ^ 1])},
+        {"text": ""},
+        {"text": "null"},
+        {"request_digest_version": None},
+    ):
+        with pytest.raises(ValueError):
+            publication_request_hash(unit, wire, request.model_copy(update=update))
+
+    with pytest.raises(ValueError, match="authorized binding"):
+        _build_request(
+            unit, None, layout.owner.model_copy(update={"document_page_id": uuid4()}), source, claim
+        )
+    claim.profile = profile.model_copy(update={"max_transport_bytes": 1})
+    with pytest.raises(ValueError, match="transport budget"):
+        _build_request(unit, None, layout.owner, source, claim)

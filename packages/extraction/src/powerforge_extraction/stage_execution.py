@@ -1,5 +1,6 @@
 """Build requests from exact source artifacts and persist immutable stage results."""
 
+from hashlib import sha256
 from typing import Literal
 from uuid import UUID
 
@@ -28,22 +29,21 @@ from powerforge_extraction.performance import active_performance, measure
 from powerforge_extraction.pinned_sources import bound_snapshot, load_bound
 from powerforge_extraction.provider_body import dispatch_hash, encoded_body, responses_body
 from powerforge_extraction.readable_context import readable_page
+from powerforge_extraction.recognition import INPUT_VERSION as RECOGNITION_INPUT_VERSION
+from powerforge_extraction.recognition import ImageRecognitionRequest
 from powerforge_extraction.run_planning import metadata
 from powerforge_extraction.stage_contracts import (
     ATTRIBUTE_INPUT_VERSION,
     ATTRIBUTE_NOTES_VERSION,
     ATTRIBUTE_VERSION,
-    LEGACY_ATTRIBUTE_INPUT_VERSION,
     AttributeRequest,
     NoEligibleAttributes,
     PinnedPageContext,
     ReadingText,
-    RecognitionRequest,
     RecognitionResponse,
     attribute_catalog,
     consolidated_catalog,
     contract_hash,
-    equipment_catalog,
     stage_schema_version,
     validate_request,
 )
@@ -152,9 +152,13 @@ def project_page(source):
     )
 
 
-def provider_input(wire: RecognitionRequest | AttributeRequest | NoEligibleAttributes) -> dict:
+def provider_input(wire: AttributeRequest | NoEligibleAttributes) -> dict:
     """Serialize the provider view of a validated request."""
-    if isinstance(wire, AttributeRequest) and wire.input_version in EXPERIMENTAL_INPUTS:
+    if isinstance(wire, NoEligibleAttributes):
+        return wire.model_dump(mode="json")
+    if not isinstance(wire, AttributeRequest):
+        raise ValueError("Only Stage 2 has a provider text projection")
+    if wire.input_version in EXPERIMENTAL_INPUTS:
         result = wire.model_dump(mode="json", include={"upstream", "attribute_catalog"})
         del result["upstream"]["page_context_hash"]
         result["input_version"] = wire.input_version
@@ -164,15 +168,6 @@ def provider_input(wire: RecognitionRequest | AttributeRequest | NoEligibleAttri
             result.update(consolidated_catalog(wire.attribute_catalog))
         return result
     payload = wire.model_dump(mode="json")
-    if isinstance(wire, RecognitionRequest):
-        for key in ("version", "stage", "page_context_hash"):
-            del payload[key]
-        for key in ("source_sha256", "image_sha256", "preparation_sha256", "layout_sha256"):
-            del payload["page"][key]
-        return payload
-    if not isinstance(wire, AttributeRequest):
-        return payload
-
     del payload["page_context_hash"], payload["upstream_hash"]
     del payload["upstream"]["page_context_hash"]
     if wire.attribute_description_version == ATTRIBUTE_NOTES_VERSION:
@@ -248,7 +243,7 @@ def request_for(factory, storage, claim):
                 "page_projection", performance.input_configuration
             )
         else:
-            performance.source_projection = "recognition-page-v1"
+            performance.source_projection = RECOGNITION_INPUT_VERSION
     with measure("source_load"):
         with factory() as session:
             unit = session.get(ExtractionWorkUnit, claim.unit_id)
@@ -286,11 +281,7 @@ def _build_request(unit, parent, owner, source, claim):
         registry_version=profile.manifest["registry_version"],
     )
     if unit.stage == STAGES[0]:
-        wire = RecognitionRequest(
-            **common,
-            description_version=profile.manifest["descriptions"],
-            equipment_catalog=equipment_catalog(),
-        )
+        wire = ImageRecognitionRequest(**common)
     else:
         if parent is None or parent.page_context_hash != context_hash:
             raise ValueError("Attribute stage requires exact successful recognition")
@@ -317,13 +308,14 @@ def _build_request(unit, parent, owner, source, claim):
             attribute_catalog=definitions,
         )
     validate_request(wire, expected_owner=owner)
-    version = getattr(wire, "input_version", LEGACY_ATTRIBUTE_INPUT_VERSION)
+    recognition = isinstance(wire, ImageRecognitionRequest)
+    version = RECOGNITION_INPUT_VERSION if recognition else wire.input_version
     send_image = version != "readable-text-v1"
     if not send_image and not any(
         r.text.strip() or any(t.strip() for t in r.alternate_texts) for r in page.readings
     ):
         raise ProviderFailure(ErrorCode.NO_TEXT)
-    payload = canonical_json(provider_input(wire))
+    payload = None if recognition else canonical_json(provider_input(wire))
     request = ExtractionRequest(
         work_unit_id=claim.unit_id,
         unit_key=claim.unit_key,
@@ -344,9 +336,14 @@ def _build_request(unit, parent, owner, source, claim):
         reasoning_effort=profile.reasoning_effort_for(unit.stage),
     )
 
+    if recognition:
+        _validate_recognition_binding(unit, wire, request)
+
     # Bound the actual encoded text and image envelope, including JSON escaping.
     if request.request_digest_version == BODY_DIGEST_VERSION:
-        encoded_size = len(encoded_body(responses_body(request, request.response_model)))
+        encoded_size = len(
+            encoded_body(responses_body(request, request.response_model), recognition=recognition)
+        )
     else:
         envelope = {
             "instructions": request.instructions,
@@ -361,20 +358,37 @@ def _build_request(unit, parent, owner, source, claim):
     return wire, request, source
 
 
+def _validate_recognition_binding(unit, wire, request):
+    if (
+        request is None
+        or request.work_unit_id != unit.id
+        or request.unit_key != unit.unit_key
+        or request.attempt_number != unit.attempt_number
+        or request.stage != unit.stage
+        or request.stage != wire.stage
+        or request.schema_version != wire.version
+        or request.image is None
+        or len(request.image) != wire.page.image_bytes
+        or sha256(request.image).hexdigest() != wire.page.image_sha256
+    ):
+        raise ValueError("Recognition request differs from its authorized attempt or image")
+
+
 def publication_request_hash(unit, wire, request):
+    if unit.stage == STAGES[0]:
+        if not isinstance(wire, ImageRecognitionRequest):
+            raise ValueError("Publication requires the canonical recognition binding")
+        _validate_recognition_binding(unit, wire, request)
+        return dispatch_hash(request)
     text = canonical_json(provider_input(wire))
-    if isinstance(wire, RecognitionRequest) or (
-        isinstance(wire, AttributeRequest)
-        and (
-            wire.input_version in EXPERIMENTAL_INPUTS
-            or unit.execution_metadata.get("request_digest_version") == BODY_DIGEST_VERSION
-        )
+    if isinstance(wire, AttributeRequest) and (
+        wire.input_version in EXPERIMENTAL_INPUTS
+        or unit.execution_metadata.get("request_digest_version") == BODY_DIGEST_VERSION
     ):
         if (
             request is None
             or request.work_unit_id != unit.id
-            or request.input_version
-            != getattr(wire, "input_version", LEGACY_ATTRIBUTE_INPUT_VERSION)
+            or request.input_version != wire.input_version
             or request.request_digest_version != BODY_DIGEST_VERSION
             or request.text != text
         ):
@@ -459,14 +473,10 @@ class FakeExtractionProvider:
         equipment = (
             [
                 dict(
-                    local_ref="equipment-1",
-                    source_description="Synthetic equipment",
-                    registry_type="TWO_WINDING_TRANSFORMER",
-                    tag_state="ABSENT",
+                    type="TWO_WINDING_TRANSFORMER",
                     tag=None,
-                    qualification="UNKNOWN",
-                    raw_qualification=None,
-                    evidence=[],
+                    type_locations=[],
+                    tag_locations=[],
                 )
             ]
             if self.scenario != "empty"

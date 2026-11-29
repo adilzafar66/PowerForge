@@ -351,7 +351,7 @@ function PerformanceSection({ detail }: { detail: Detail }) {
       "Instructions bytes": request?.instructions_bytes, "Output schema bytes": request?.schema_bytes,
       "Registry catalog bytes": request?.catalog_bytes,
       ...(attempt.stage !== "EQUIPMENT_RECOGNITION" && { "Recognized equipment bytes": request?.recognition_bytes }),
-      "Input text SHA-256": request?.input_sha256, "Profile SHA-256": performance?.profile_sha256,
+      [performance?.source_projection === "recognition-image-v1" ? "Request body SHA-256" : "Input text SHA-256"]: request?.input_sha256, "Profile SHA-256": performance?.profile_sha256,
       "Prompt SHA-256": performance?.prompt_sha256, "Transport schema SHA-256": performance?.schema_sha256,
     })}
     {!performance && <p className="muted">Detailed measurements are unavailable for this attempt.</p>}

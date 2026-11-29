@@ -141,17 +141,15 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
             from powerforge_extraction.stage_execution import provider_input, request_for
 
             wire, request, source = request_for(factory, storage, claim)
+            # B–F cut over together. Until canonical admission and persistence
+            # land, stop before a recognition attempt can debit a provider call.
+            if request is not None and request.stage == "EQUIPMENT_RECOGNITION":
+                raise ProviderFailure(ErrorCode.DISABLED)
             result = wire
             if request is not None:
                 provider = provider_factory(claim)
                 live = claim.profile.provider == "openai"
                 with measure("request_build"):
-                    if not isinstance(wire, AttributeRequest) and (
-                        request.image is None
-                        or sha256(request.image).hexdigest() != wire.page.image_sha256
-                        or request.text != canonical_json(provider_input(wire))
-                    ):
-                        raise ProviderFailure(ErrorCode.INPUT)
                     if isinstance(wire, AttributeRequest) and (
                         wire.attribute_description_version
                         != claim.profile.manifest["attribute_descriptions"]

@@ -10,6 +10,19 @@ from powerforge_extraction.compact_output import OUTPUT_VERSION, CompactAttribut
 from powerforge_extraction.errors import ExtractionDisabled
 from powerforge_extraction.identities import content_hash, identity_hash
 from powerforge_extraction.profiles import ExecutionProfile
+from powerforge_extraction.recognition import (
+    INPUT_VERSION as RECOGNITION_INPUT_VERSION,
+)
+from powerforge_extraction.recognition import (
+    OCCURRENCE_IDENTITY_POLICY,
+    ImageRecognitionProviderResponse,
+)
+from powerforge_extraction.recognition import (
+    VERSION as RECOGNITION_VERSION,
+)
+from powerforge_extraction.recognition import (
+    instructions as recognition_instructions,
+)
 from powerforge_extraction.server_owned_output import (
     SERVER_OWNED_OUTPUT_VERSION,
     ServerOwnedAttributeResponse,
@@ -20,7 +33,6 @@ from powerforge_extraction.stage_contracts import (
     MAX_IMAGE_BYTES,
     MAX_IMAGE_PIXELS,
     AttributeProviderResponse,
-    RecognitionProviderResponse,
     attribute_catalog_for_types,
     consolidated_catalog,
     equipment_catalog,
@@ -37,7 +49,9 @@ from powerforge_shared.config import (
 KEY = "phase-6r"
 PROFILE_VERSION = "phase-6r-profile-v1"
 STAGES = ("EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION")
-RESPONSES = dict(zip(STAGES, (RecognitionProviderResponse, AttributeProviderResponse), strict=True))
+RESPONSES = dict(
+    zip(STAGES, (ImageRecognitionProviderResponse, AttributeProviderResponse), strict=True)
+)
 SERVER_OWNED_RESPONSES = {
     OUTPUT_VERSION: (CompactAttributeResponse, "compact-expansion-v1"),
     SERVER_OWNED_OUTPUT_VERSION: (ServerOwnedAttributeResponse, "insert-assertion-identifier-v1"),
@@ -45,12 +59,10 @@ SERVER_OWNED_RESPONSES = {
 PROMPT_VERSION = "phase-6r-stages-v10"
 SCHEMA_VERSION = "phase-6r-wire-v7"
 PROMPTS = {
-    stage: files("powerforge_extraction")
-    .joinpath(f"prompts/{filename}")
-    .read_text(encoding="utf-8")
-    for stage, filename in zip(
-        STAGES, ("equipment_recognition_v4.txt", "attribute_extraction_v9.txt"), strict=True
-    )
+    STAGES[0]: recognition_instructions(),
+    STAGES[1]: files("powerforge_extraction")
+    .joinpath("prompts/attribute_extraction_v9.txt")
+    .read_text(encoding="utf-8"),
 }
 
 COMPACT_PROMPT_VERSION = "phase-6r-stages-v11"
@@ -233,7 +245,7 @@ class ExtractionProfile(ExecutionProfile):
         return (
             self.manifest.get("request_digest_version")
             if stage == STAGES[1]
-            else BODY_DIGEST_VERSION
+            else self.manifest["stages"][0]["request_digest_version"]
         )
 
     @property
@@ -293,7 +305,6 @@ def manifest(
     from powerforge_extraction.publication import VERSION as PUBLICATION_VERSION
     from powerforge_extraction.stage_contracts import (
         ATTRIBUTE_DESCRIPTION_VERSION,
-        DESCRIPTION_VERSION,
     )
     from powerforge_extraction.unit_notation import VERSION as UNIT_INTERPRETATION_VERSION
 
@@ -337,11 +348,9 @@ def manifest(
     return {
         "version": SCHEMA_VERSION,
         "registry_version": REGISTRY.registry_version,
-        "recognition_provider_version": "server-owned-recognition-audit-v1",
         "publication_version": PUBLICATION_VERSION,
         "unit_interpretation_version": UNIT_INTERPRETATION_VERSION,
         "consistency_version": CONSISTENCY_VERSION,
-        "descriptions": DESCRIPTION_VERSION,
         "attribute_descriptions": description_version,
         "attribute_input_version": input_version,
         **(
@@ -361,16 +370,16 @@ def manifest(
         ),
         "prompt_hash": identity_hash(prompts),
         "stages": [
+            {"stage": STAGES[0], **image_recognition_manifest()},
             {
-                "stage": stage,
-                "version": stage_schema_version(stage),
-                "prompt_hash": identity_hash(prompts[stage]),
-                "schema_hash": identity_hash(model.model_json_schema()),
+                "stage": STAGES[1],
+                "version": stage_schema_version(STAGES[1]),
+                "prompt_hash": identity_hash(prompts[STAGES[1]]),
+                "schema_hash": identity_hash(responses[STAGES[1]].model_json_schema()),
                 "transport_schema_hash": identity_hash(
-                    structured_schema(model.model_json_schema())
+                    structured_schema(responses[STAGES[1]].model_json_schema())
                 ),
-            }
-            for stage, model in responses.items()
+            },
         ],
     }
 
@@ -455,23 +464,19 @@ def provider_available(settings, provider):
 
 
 def image_recognition_manifest():
-    """Pin canonical recognition resources for the coordinated dispatch cutover."""
+    """Canonical resources pinned directly in the recognition stage identity."""
     from powerforge_engineering_model.extraction_descriptions import DESCRIPTION_VERSION
-    from powerforge_extraction.recognition import (
-        INPUT_VERSION,
-        VERSION,
-        ImageRecognitionProviderResponse,
-        instructions,
-    )
 
     return {
-        "version": VERSION,
-        "input_version": INPUT_VERSION,
+        "version": RECOGNITION_VERSION,
+        "input_version": RECOGNITION_INPUT_VERSION,
         "description_version": DESCRIPTION_VERSION,
+        "occurrence_identity_policy": OCCURRENCE_IDENTITY_POLICY,
         "registry_hash": identity_hash(
             [item.model_dump(mode="json") for item in equipment_catalog()]
         ),
-        "prompt_hash": content_hash(instructions()),
+        "prompt_hash": content_hash(PROMPTS[STAGES[0]]),
+        "schema_hash": identity_hash(ImageRecognitionProviderResponse.model_json_schema()),
         "transport_schema_hash": identity_hash(
             structured_schema(ImageRecognitionProviderResponse.model_json_schema())
         ),

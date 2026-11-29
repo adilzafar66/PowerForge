@@ -1,6 +1,6 @@
 """Wire contracts for page-scoped equipment recognition and attribute extraction."""
 
-from typing import Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal
 from uuid import UUID
 
 from pydantic import (
@@ -348,15 +348,23 @@ def consolidated_catalog(definitions: tuple[AttributeDefinitionView, ...]) -> di
 
 
 def stage_schema_version(stage: Stage) -> str:
-    return VERSION if stage == "EQUIPMENT_RECOGNITION" else ATTRIBUTE_VERSION
+    from powerforge_extraction.recognition import VERSION as RECOGNITION_VERSION
+
+    return RECOGNITION_VERSION if stage == "EQUIPMENT_RECOGNITION" else ATTRIBUTE_VERSION
 
 
 def contract_hash(value: Contract) -> str:
     return identity_hash(value.model_dump(mode="json"))
 
 
+if TYPE_CHECKING:
+    from powerforge_extraction.recognition import ImageRecognitionRequest
+
+
 def validate_request(
-    request: RecognitionRequest | AttributeRequest, *, expected_owner: PageOwner
+    request: "RecognitionRequest | AttributeRequest | ImageRecognitionRequest",
+    *,
+    expected_owner: PageOwner,
 ) -> None:
     """Compare request ownership with the coordinator's authorized run/page binding."""
     page = request.page
@@ -383,7 +391,7 @@ def validate_request(
             or request.description_version != DESCRIPTION_VERSION
         ):
             raise ValueError("Equipment catalog mismatch")
-    elif (
+    elif isinstance(request, AttributeRequest) and (
         request.upstream.page_context_hash != request.page_context_hash
         or contract_hash(request.upstream) != request.upstream_hash
         or not request.attribute_catalog

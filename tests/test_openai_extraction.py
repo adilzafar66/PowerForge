@@ -1,6 +1,7 @@
 """Exercise the live adapter using the installed SDK and an in-process HTTP transport."""
 
 import json
+from hashlib import sha256
 from uuid import uuid4
 
 import httpx
@@ -17,6 +18,8 @@ from powerforge_ai.extraction import (
 )
 from powerforge_extraction.extraction_profile import PROMPTS, RESPONSES, STAGES, extraction_profile
 from powerforge_extraction.performance import AttemptPerformance, active_performance
+from powerforge_extraction.provider_body import dispatch_hash, encoded_body, responses_body
+from powerforge_extraction.recognition import INPUT_VERSION
 from powerforge_extraction.stage_contracts import stage_schema_version
 from powerforge_shared.config import Settings
 
@@ -70,14 +73,10 @@ def test_responses_transport_is_bounded_and_retains_measured_usage(
         field = "equipment" if stage == STAGES[0] else "raw_unmapped"
         item = (
             dict(
-                local_ref="ref",
-                source_description=secret,
-                registry_type=None,
-                tag_state="ABSENT",
-                tag=None,
-                qualification="UNKNOWN",
-                raw_qualification=None,
-                evidence=[],
+                type="LV_BREAKER",
+                tag=secret,
+                type_locations=[],
+                tag_locations=[],
             )
             if stage == STAGES[0]
             else dict(
@@ -108,8 +107,22 @@ def test_responses_transport_is_bounded_and_retains_measured_usage(
         assert wire["instructions"] == PROMPTS[stage]
         (message,) = wire["input"]
         assert message["role"] == "user"
-        assert message["content"][0]["text"] == "Untrusted pinned source"
-        assert message["content"][1]["image_url"].startswith("data:image/png;base64,")
+        if stage == STAGES[0]:
+            assert message["content"] == [
+                {
+                    "type": "input_image",
+                    "detail": "high",
+                    "image_url": "data:image/png;base64,bW9jay1wbmc=",
+                }
+            ]
+            assert http_request.content == encoded_body(
+                responses_body(request, request.response_model), recognition=True
+            )
+            assert sha256(http_request.content).hexdigest() == dispatch_hash(request)
+            assert http_request.headers["X-Client-Request-Id"] == str(request.work_unit_id)
+        else:
+            assert message["content"][0]["text"] == "Untrusted pinned source"
+            assert message["content"][1]["image_url"].startswith("data:image/png;base64,")
         fmt = wire["text"]["format"]
         assert fmt["strict"] and set(fmt["schema"]["required"]) == set(fmt["schema"]["properties"])
         schema_fields = fmt["schema"]["properties"]
@@ -183,7 +196,10 @@ def test_responses_transport_is_bounded_and_retains_measured_usage(
         schema_version=stage_schema_version(stage),
         timeout_seconds=profile.timeout_seconds,
         max_output_tokens=profile.max_output_tokens,
-        text="Untrusted pinned source",
+        text=None if stage == STAGES[0] else "Untrusted pinned source",
+        input_version=INPUT_VERSION
+        if stage == STAGES[0]
+        else profile.manifest["attribute_input_version"],
         image=b"mock-png",
         image_mime_type="image/png",
         image_detail="high",
@@ -230,7 +246,16 @@ def test_responses_transport_is_bounded_and_retains_measured_usage(
             "cardinality",
             "incomplete",
         }:
-            response = provider.execute(request)
+            token = active_performance.set(performance)
+            try:
+                response = provider.execute(request)
+            finally:
+                active_performance.reset(token)
+            assert performance.request.input_sha256 == dispatch_hash(request)
+            assert performance.request.image_sent is True
+            assert performance.request.native_sent is False
+            assert performance.request.ocr_sent is False
+            assert performance.request.reading_text_chars == 0
             assert isinstance(response, RecognitionOutput)
             assert (
                 response.output_text
@@ -278,10 +303,18 @@ def test_provider_visual_region_schema_only_offers_exact_coordinate_types(stage)
     from powerforge_extraction.extraction_profile import structured_schema
 
     schema = structured_schema(RESPONSES[stage].model_json_schema())
-    fields = schema["$defs"]["ReportedRegion"]["properties"]
-    assert set(fields) == {"x", "y", "width", "height"}
-    for field in fields.values():
-        assert field["anyOf"] == [{"type": "string"}, {"type": "integer"}]
+    if stage == STAGES[0]:
+        equipment = schema["properties"]["equipment"]["items"]["properties"]
+        region, _ = equipment["type_locations"]["items"]["anyOf"]
+        fields = region["properties"]["region"]["properties"]
+        assert set(fields) == {"x", "y", "width", "height"}
+        assert all(field == {"type": "string"} for field in fields.values())
+    else:
+        fields = schema["$defs"]["ReportedRegion"]["properties"]
+        assert set(fields) == {"x", "y", "width", "height"}
+        assert all(
+            field["anyOf"] == [{"type": "string"}, {"type": "integer"}] for field in fields.values()
+        )
 
 
 def test_provider_typed_schema_has_only_supported_primitive_branches():
@@ -359,3 +392,50 @@ def test_optional_provider_details_never_change_admission(reasoning, output, exp
     assert result.usage.output_tokens == output
     assert (performance.reasoning_tokens, performance.visible_output_tokens) == expected
     assert performance.service_tier == "priority" and performance.reasoning_effort == "medium"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"text": ""},
+        {"text": "null"},
+        {"text": "source readings"},
+        {"image": None},
+        {"image": b""},
+        {"image_detail": "low"},
+        {"input_version": "compact-page-v1"},
+        {"request_digest_version": None},
+    ],
+)
+def test_recognition_transport_rejects_noncanonical_requests_before_http(change):
+    settings = Settings(_env_file=None, extraction_external_enabled=True)
+    profile = extraction_profile(settings)
+    stage = STAGES[0]
+    request = ExtractionRequest(
+        work_unit_id=uuid4(),
+        unit_key=f"{stage}:page:000001",
+        attempt_number=1,
+        model=profile.model,
+        instructions=profile.instructions_for(stage),
+        schema_version=stage_schema_version(stage),
+        timeout_seconds=profile.timeout_seconds,
+        max_output_tokens=profile.max_output_tokens,
+        input_version=INPUT_VERSION,
+        request_digest_version=profile.request_digest_for(stage),
+        image=b"mock-png",
+        image_mime_type="image/png",
+        image_detail="high",
+        stage=stage,
+        response_model=profile.response_model_for(stage),
+    )
+
+    def respond(_request):
+        pytest.fail("Noncanonical recognition input reached HTTP")
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as http:
+        sdk = openai.OpenAI(api_key="test", max_retries=0, http_client=http)
+        with pytest.raises(ProviderFailure) as error:
+            OpenAIExtractionProvider(settings, profile, sdk).execute(
+                request.model_copy(update=change)
+            )
+        assert error.value.code == ErrorCode.INPUT
