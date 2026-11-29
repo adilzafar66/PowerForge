@@ -295,13 +295,19 @@ def equipment_catalog() -> tuple[EquipmentDefinitionView, ...]:
 def attribute_catalog(
     upstream: RecognitionResponse, version: str = ATTRIBUTE_DESCRIPTION_VERSION
 ) -> tuple[AttributeDefinitionView, ...]:
-    if version not in (ATTRIBUTE_DESCRIPTION_VERSION, ATTRIBUTE_NOTES_VERSION):
-        raise ValueError("Unknown Stage 2 attribute guidance")
     types = {
         item.registry_type
         for item in upstream.equipment
         if item.registry_type is not None and item.qualification != "LEGEND_ONLY"
     }
+    return attribute_catalog_for_types(types, version)
+
+
+def attribute_catalog_for_types(
+    equipment_types: set[EquipmentType], version: str
+) -> tuple[AttributeDefinitionView, ...]:
+    if version not in (ATTRIBUTE_DESCRIPTION_VERSION, ATTRIBUTE_NOTES_VERSION):
+        raise ValueError("Unknown Stage 2 attribute guidance")
     return tuple(
         AttributeDefinitionView(
             equipment_type=key,
@@ -323,7 +329,7 @@ def attribute_catalog(
                 else None
             ),
         )
-        for key in sorted(types)
+        for key in sorted(equipment_types)
         for attribute in sorted(get_equipment_definition(key).attributes, key=lambda item: item.key)
     )
 

@@ -18,7 +18,7 @@ from uuid import uuid4
 
 import httpx
 from dotenv import dotenv_values
-from occurrence_eval import EVALS, check_corpus, digest, read_gold, score
+from occurrence_eval import EVALS, check_corpus, read_gold, score
 from openai import OpenAI
 from pydantic import ValidationError
 from stage1_preflight import ARMS, ExperimentOCR, Recipe, as_request, comparable, harness
@@ -238,6 +238,8 @@ def send_one(ledger, api_key, settings, profile, slot, gold, bundle, phase_cap):
 
 
 def run(source_dir, work, ocr, preflight, pair_limit, rasters=None, workers=1, phase="baseline"):
+    if phase != "baseline":
+        raise ValueError("Retired recognition variants require historical revision 6486aa0")
     gold = read_gold()
     check_corpus(gold, source_dir)
     if work.is_symlink() or work.resolve().is_relative_to(REPO):
@@ -250,43 +252,20 @@ def run(source_dir, work, ocr, preflight, pair_limit, rasters=None, workers=1, p
     if not api_key:
         raise ValueError("approved OpenAI key is unavailable")
     settings = Settings(_env_file=None, extraction_external_enabled=True, openai_api_key=api_key)
-    profiles = {
-        variant: extraction_profile(
-            harness.settings_for(ocr).model_copy(
-                update={"extraction_recognition_prompt_variant": variant}
-            )
-        )
-        for variant in ("legacy", CANDIDATE)
-    }
-    layouts = {
-        "baseline": [(arm, arm, "legacy") for arm in ARMS],
-        "development-candidate": [(CANDIDATE, "positioned_only", CANDIDATE)],
-        "holdout": [(variant, "positioned_only", variant) for variant in ("legacy", CANDIDATE)],
-    }[phase]
+    profile = extraction_profile(harness.settings_for(ocr))
+    layouts = [(arm, arm) for arm in ARMS]
     expected_input = {(r["source_sha256"], r["page"]): r for r in preflight}
     engines = {
         "native": ocr,
         "hybrid_300": ocr,
         "hybrid_300_line_removal": ExperimentOCR(ocr, Recipe(preprocess="remove_lines")),
     }
-    groups = {
-        "baseline": (
-            ("development", gold.development),
-            ("structural_control", gold.structural_control),
-        ),
-        "development-candidate": (("development", gold.development),),
-        "holdout": (("synthetic_holdout", gold.synthetic_holdout),),
-    }
-    if phase != "baseline":
-        with closing(ledger.connect()) as db:
-            settled = db.execute(
-                "SELECT count(*) FROM dispatches WHERE result IS NOT NULL "
-                "AND slot LIKE 'baseline/%'"
-            ).fetchone()[0]
-        if settled != PHASE_CAPS["baseline"]:
-            raise ValueError("baseline must settle before the controlled correction")
+    groups = (
+        ("development", gold.development),
+        ("structural_control", gold.structural_control),
+    )
     jobs = []
-    for split, docs in groups[phase]:
+    for split, docs in groups:
         for doc in docs:
             path = (source_dir if split == "development" else EVALS) / doc.pdf
             data = path.read_bytes()
@@ -299,7 +278,7 @@ def run(source_dir, work, ocr, preflight, pair_limit, rasters=None, workers=1, p
                     image = replace(image, analysis_png=pinned_png.read_bytes())
                 bundles = {}
                 controls = []
-                for label, arm, variant in layouts:
+                for label, arm in layouts:
                     bundle = as_request(
                         path,
                         data,
@@ -308,7 +287,6 @@ def run(source_dir, work, ocr, preflight, pair_limit, rasters=None, workers=1, p
                         page.preparation,
                         engines[page.preparation],
                         arm,
-                        recognition_variant=variant,
                     )
                     wire, request, pinned = bundle
                     pinned_expected = expected_input[(doc.sha256, page.pdf_page)]
@@ -321,7 +299,7 @@ def run(source_dir, work, ocr, preflight, pair_limit, rasters=None, workers=1, p
                     ):
                         raise ValueError(f"live benchmark differs from preflight: {doc.pdf}")
                     controls.append(comparable(wire))
-                    bundles[label] = bundle, profiles[variant]
+                    bundles[label] = bundle, profile
                 if any(control != controls[0] for control in controls[1:]):
                     raise ValueError("comparison changes more than the approved experimental axis")
                 jobs.append((split, doc, page, bundles))
@@ -383,17 +361,8 @@ def main():
     parser.add_argument("--pairs", type=int, choices=range(1, 9))
     parser.add_argument("--rasters", type=Path)
     parser.add_argument("--workers", type=int, choices=(1, 2, 3), default=1)
-    parser.add_argument("--phase", choices=tuple(PHASE_CAPS), default="baseline")
-    parser.add_argument("--approved-correction-sha256")
+    parser.add_argument("--phase", choices=["baseline"], default="baseline")
     args = parser.parse_args()
-    if args.phase != "baseline":
-        guide = (
-            REPO
-            / "packages/extraction/src/powerforge_extraction/prompts"
-            / "equipment_recognition_occurrence_evidence_v1.txt"
-        )
-        if args.approved_correction_sha256 != digest(guide.read_bytes()):
-            parser.error("the correction phase requires the separately approved prompt digest")
     os.umask(0o077)
     preflight = json.loads(Path(__file__).with_name("preflight.json").read_text())
     results = run(

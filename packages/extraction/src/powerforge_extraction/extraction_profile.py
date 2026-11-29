@@ -21,7 +21,7 @@ from powerforge_extraction.stage_contracts import (
     MAX_IMAGE_PIXELS,
     AttributeProviderResponse,
     RecognitionProviderResponse,
-    attribute_catalog,
+    attribute_catalog_for_types,
     consolidated_catalog,
     equipment_catalog,
     stage_schema_version,
@@ -79,22 +79,8 @@ def prompt_bundle(
     input_version: AttributeInputVersion,
     variant: AttributePromptVariant = "legacy",
     output_version: AttributeOutputVersion = "legacy-v7",
-    recognition_variant: str = "legacy",
 ):
-    version, prompts = _output_prompt_bundle(input_version, variant, output_version)
-    if recognition_variant == "legacy":
-        return version, prompts
-    if recognition_variant != "occurrence-evidence-v1":
-        raise ValueError("Unsupported pinned Stage 1 prompt variant")
-    guide = (
-        files("powerforge_extraction")
-        .joinpath("prompts/equipment_recognition_occurrence_evidence_v1.txt")
-        .read_text(encoding="utf-8")
-    )
-    return f"{version}+{recognition_variant}", {
-        **prompts,
-        STAGES[0]: prompts[STAGES[0]].rstrip() + "\n\n" + guide,
-    }
+    return _output_prompt_bundle(input_version, variant, output_version)
 
 
 def _output_prompt_bundle(
@@ -231,7 +217,6 @@ class ExtractionProfile(ExecutionProfile):
             self.manifest["attribute_input_version"],
             self.manifest.get("attribute_prompt_variant", "legacy"),
             self.attribute_output_version,
-            self.manifest.get("recognition_prompt_variant", "legacy"),
         )
         return prompts[stage]
 
@@ -297,7 +282,6 @@ def manifest(
     input_version: AttributeInputVersion = LEGACY_ATTRIBUTE_INPUT_VERSION,
     variant: AttributePromptVariant = "legacy",
     output_version: AttributeOutputVersion = "legacy-v7",
-    recognition_variant: str = "legacy",
 ):
     # The registry projection is pinned for both stages, including attribute definitions.
     from powerforge_engineering_model.extraction_descriptions import (
@@ -310,43 +294,21 @@ def manifest(
     from powerforge_extraction.stage_contracts import (
         ATTRIBUTE_DESCRIPTION_VERSION,
         DESCRIPTION_VERSION,
-        EquipmentObservation,
-        RecognitionResponse,
     )
     from powerforge_extraction.unit_notation import VERSION as UNIT_INTERPRETATION_VERSION
 
-    _, prompts = prompt_bundle(input_version, variant, output_version, recognition_variant)
+    _, prompts = prompt_bundle(input_version, variant, output_version)
     catalog = equipment_catalog()
-    sample = RecognitionResponse(
-        version=stage_schema_version(STAGES[0]),
-        stage=STAGES[0],
-        page_context_hash="0" * 64,
-        equipment=tuple(
-            EquipmentObservation(
-                local_ref=item.key.value,
-                registry_type=item.key,
-                source_description=item.name,
-                tag_state="ABSENT",
-                tag=None,
-                qualification="UNKNOWN",
-                raw_qualification=None,
-                evidence=(),
-            )
-            for item in catalog
-        ),
-    )
     description_version = (
         ATTRIBUTE_NOTES_VERSION if variant == "core-catalog-v1" else ATTRIBUTE_DESCRIPTION_VERSION
     )
-    definitions = attribute_catalog(sample, description_version)
+    definitions = attribute_catalog_for_types({item.key for item in catalog}, description_version)
     catalog_payload = (
         consolidated_catalog(definitions)
         if variant == "core-catalog-v1"
         else [item.model_dump(mode="json") for item in definitions]
     )
     prompt_resources = {}
-    if recognition_variant != "legacy":
-        prompt_resources["recognition_prompt_variant"] = recognition_variant
     if variant != "legacy":
         core, guide = core_resources(input_version)
         prompt_resources.update(
@@ -420,9 +382,8 @@ def extraction_profile(settings):
     input_version = settings.extraction_attribute_input_version
     variant = settings.extraction_attribute_prompt_variant
     output_version = settings.extraction_attribute_output_version
-    recognition_variant = settings.extraction_recognition_prompt_variant
-    record = manifest(input_version, variant, output_version, recognition_variant)
-    prompt_version, _ = prompt_bundle(input_version, variant, output_version, recognition_variant)
+    record = manifest(input_version, variant, output_version)
+    prompt_version, _ = prompt_bundle(input_version, variant, output_version)
     return ExtractionProfile(
         provider="fake" if fake else "openai",
         model="deterministic-phase-6r-v1" if fake else settings.extraction_model,
@@ -463,14 +424,9 @@ def require_profile(profile):
     }:
         raise ValueError("Pinned extraction resources do not match this installation")
     variant = profile.manifest.get("attribute_prompt_variant", "legacy")
-    recognition_variant = profile.manifest.get("recognition_prompt_variant", "legacy")
     try:
-        record = manifest(
-            input_version, variant, profile.attribute_output_version, recognition_variant
-        )
-        prompt_version, _ = prompt_bundle(
-            input_version, variant, profile.attribute_output_version, recognition_variant
-        )
+        record = manifest(input_version, variant, profile.attribute_output_version)
+        prompt_version, _ = prompt_bundle(input_version, variant, profile.attribute_output_version)
     except (ValueError, TypeError, FileNotFoundError) as exc:
         raise ValueError("Pinned extraction resources do not match this installation") from exc
     if (
@@ -496,3 +452,28 @@ def provider_available(settings, provider):
         and settings.extraction_external_enabled
         and not (settings.extraction_use_fake_provider or settings.enrichment_worker_only)
     )
+
+
+def image_recognition_manifest():
+    """Pin canonical recognition resources for the coordinated dispatch cutover."""
+    from powerforge_engineering_model.extraction_descriptions import DESCRIPTION_VERSION
+    from powerforge_extraction.recognition import (
+        INPUT_VERSION,
+        VERSION,
+        ImageRecognitionProviderResponse,
+        instructions,
+    )
+
+    return {
+        "version": VERSION,
+        "input_version": INPUT_VERSION,
+        "description_version": DESCRIPTION_VERSION,
+        "registry_hash": identity_hash(
+            [item.model_dump(mode="json") for item in equipment_catalog()]
+        ),
+        "prompt_hash": content_hash(instructions()),
+        "transport_schema_hash": identity_hash(
+            structured_schema(ImageRecognitionProviderResponse.model_json_schema())
+        ),
+        "request_digest_version": BODY_DIGEST_VERSION,
+    }

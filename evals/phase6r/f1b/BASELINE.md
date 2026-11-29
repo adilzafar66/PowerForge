@@ -1,5 +1,7 @@
 # F1-B Stage 1 baseline and correction review
 
+> The opt-in prompt and unsent candidate arms below are historical. Use the pinned `6486aa0` checkout for their resources. The current production profile has no variant selector.
+
 The approved baseline used both table-enabled and positioned-only preparation, with two attempts per arm for seven development pages plus the ruled synthetic control. The Stage 1 prompt, provider schema, model, timeout, output cap and exact rendered image were held fixed within each page comparison. The benchmark used the production OpenAI adapter, server-owned recognition admission and candidate/evidence projection, with audited outputs in a private filesystem ledger. This isolated benchmark did not execute transactional publication to the product database or exercise its scheduler and lease path.
 
 [Approved input plan](REVIEW.md) · [Sanitized results and occurrence records](baseline-results.json)
@@ -28,7 +30,7 @@ The opt-in **`occurrence-evidence-v1`** prompt adds a concise schedule check for
 
 The default config remains `EXTRACTION_RECOGNITION_PROMPT_VARIANT=legacy`. Selecting the candidate pins a separate Stage 1 prompt identity. Stage 1 schema, Stage 2 prompt and schema, recognition admission, evidence localization and publication logic retain their existing contracts. Offline tests verified identical source projections across the prompt variants and a distinct candidate profile identity.
 
-[Exact prompt supplement](../../../packages/extraction/src/powerforge_extraction/prompts/equipment_recognition_occurrence_evidence_v1.txt)
+The exact prompt supplement is preserved at its original path in commit `6486aa0`.
 
 ## Remaining approval and verification
 

@@ -125,8 +125,15 @@ Keep the earlier Alembic revisions traversable. Their transient DDL exists for m
 
 ## Approved decisions and remaining execution authorizations
 
-1. Approve the documented C3 delta, including removing reading references from the image-only provider schema, the canonical schema name and the exact local bounds.
-2. Approve fatal equipment-identity admission with recoverable locator diagnostics, server-owned ordinal IDs, normalized evidence placeholders, and page context as a distinct localization outcome.
-3. Approve the exact Stage 2 prerequisite projection and the treatment of approximate evidence as reported context. Include CJD6-like attribution in the F1-B5 ownership review.
-4. Approve the extraction-only transition strategy. Separately authorize exact target, scope, audit retention and backup/restore before any destructive execution. Require a verified head mismatch precheck in place of a compatibility path.
-5. Approve independent F1-B5 holdouts, protocol, numerical quality gates and any call budget separately. Defer registry coverage/equivalence, automated cross-page identity and Stage 2 redesign to F1-C.
+1. The documented C3 delta is approved, including removing reading references from the image-only provider schema, the canonical schema name and the exact local bounds.
+2. Fatal equipment-identity admission is approved with recoverable locator diagnostics, server-owned ordinal IDs, normalized evidence placeholders, and page context as a distinct localization outcome.
+3. The exact Stage 2 prerequisite projection and treatment of approximate evidence as reported context are approved. Include CJD6-like attribution in the F1-B5 ownership review.
+4. The extraction-only transition strategy is approved. Separately authorize exact target, scope, audit retention and backup/restore before any destructive execution. Require a verified head mismatch precheck in place of a compatibility path.
+5. Review the actual independent F1-B5 holdouts, protocol, numerical quality gates and call budget before live execution. Defer registry coverage/equivalence, automated cross-page identity and Stage 2 redesign to F1-C.
+
+
+### Milestone A review gate
+
+The approved prompt, provider schema, server result and occurrence models, and image-only profile resource pins are implemented and checked against the documentation snapshots. The provider schema advertises strict locator objects while the local identity parser preserves raw locator items. The Stage 2 profile's catalog is now built from registry types directly, without creating synthetic recognition rows. The unused v2 and opt-in prompts and the recognition selector were removed. The existing active prompt, dispatch path and persistence shape still serve the runtime until the coordinated cutover. The canonical resources are unselected at this review gate. No alternate runtime entry point was added.
+
+The focused contract, profile, transport, compact-context, publication and evaluation suites passed 460 tests. Review Milestone A before opening Milestone B.
