@@ -32,3 +32,35 @@ Replay with the private audit directory:
     cmp evals/phase6r/f1b3/d1-results.json /tmp/f1b3-d1-results.json
 
 All four receipts verified. The generated results reproduced byte-for-byte. The focused suite passed 42 tests. Production settings and prompts were unchanged.
+
+## Final bounded high-effort comparison
+
+Run three fresh provider-default and three explicit-high trials on Schneider PDF page 1. Use alternating pair order **default/high, high/default, default/high** to reduce position bias. Report cache reads and writes per call because the repeated page and prompt can still affect caching. The default body is byte-for-byte frozen C2. High adds only the reasoning override. The registry catalog, prompt, schema, image, transport and provider settings stay fixed. Historical default and explicit-medium trials remain separate secondary comparisons. [Exact request and source fingerprints](d1-high-preflight.json)
+
+The proposed budget is **six calls maximum, no automatic retries, and a US$3.30 hard cap**. At the prior conservative US$0.5332668 reservation per call, the six-call total is US$3.1996008. All six approved requests were sent with no retries.
+
+Apply the same corrected occurrence, scope, registry and tag scoring. Report input/output and reasoning tokens, latency, cache and usage-based cost. Recommend high for C-B only if **all three** high trials recover all nine supplied equipment occurrences, exclude both prepared spaces and produce no other recognition, registry or tag errors. If high remains inconsistent, end reasoning optimization and keep C-B as a separate diagnostic review. This single-page result cannot establish broader generalization even if all three high trials succeed.
+
+The frozen high manifest reproduced byte-for-byte. All 43 focused tests passed. No production changes were made.
+
+### High-effort results and final decision
+
+All six approved responses passed local schema admission, with no timeouts, refusals, throttling or retries. Each arm recovered **27/27 supplied occurrences**, classified every supplied item correctly, and returned the exact panel tag in **3/3** trials. Both arms also returned both prepared spaces as breakers in every trial, yielding **27/33 precision (81.8%)** and **six prepared-space false positives per arm**. Each high response explicitly included the PS accessory cue. No extra accessories or wrong tag owners were observed. [Per-attempt results](d1-high-results.json) · [Digest-bound adjudication](d1-high-adjudication.json)
+
+- **Provider default** · 543, 433 and 680 reasoning tokens. 10,635 input tokens and 2,698 output tokens total. Median provider latency 9.13 s. Estimated US$0.001456.
+- **Explicit high** · 668, 1,034 and 829 reasoning tokens. 10,635 input tokens and 3,599 output tokens total. Median provider latency 9.51 s. Estimated US$0.002314.
+
+The single full cache write was on the first high trial. The other five calls each read 3,542 cached tokens, including the first default call. Cache imbalance and three trials per arm limit latency and cost comparisons. Estimated campaign cost was **US$0.003770**. High used about **53% more reasoning tokens** in aggregate and produced the same recognition outcomes.
+
+The older default C2 responses excluded both spaces in three of four trials. The older explicit-medium responses excluded both in zero of two trials. The final matched comparison excluded both in zero of three trials per arm. The differing historical default results illustrate variation on the same pinned page. Across the final high arm, the failure persisted even when the model transcribed the PS text and used more reasoning tokens. These six calls do not establish what would happen on other drawings.
+
+**End reasoning optimization and keep the provider default for the proposed C-B diagnostic.** High failed the scope gate. C-B can test whether requiring useful occurrence-level evidence changes recognition under the same prompt and image controls. The known prepared-space errors remain in the denominator. C-B has not started, and no C-C conclusion follows from this test.
+
+Replay the final comparison with the private audit directory:
+
+    PYTHONPATH=evals/phase6r/f1a:evals/phase6r/f1b .venv/bin/python \
+      evals/phase6r/f1b3/summarize_a.py "$F1B3_D1_HIGH_AUDIT_DIRECTORY" \
+      /tmp/f1b3-d1-high-results.json --campaign d1-high
+    cmp evals/phase6r/f1b3/d1-high-results.json /tmp/f1b3-d1-high-results.json
+
+Both D1 comparisons reproduced byte-for-byte from the digest-verified audits. The focused suite passed 44 tests. Production settings and extraction code were unchanged.

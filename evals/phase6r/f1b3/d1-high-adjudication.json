@@ -1,0 +1,300 @@
+{
+  "version": "f1b3-d1-high-adjudication-v1",
+  "basis": "Reviewed each digest-bound structured observation against the pinned Schneider page and revised occurrence anchors.",
+  "slots": {
+    "schneider-panel-drawing/1/default": {
+      "output_sha256": "31e09ac28504805b07080b1c04077502796be2a232528cbc9512fbca22ba507f",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-7",
+          "semantic_classification": "NOT_APPLICABLE"
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-10",
+          "semantic_classification": "NOT_APPLICABLE"
+        }
+      ]
+    },
+    "schneider-panel-drawing/1/high": {
+      "output_sha256": "0734a7c63a981f8b940c7de751270e317fabebf98d4cdd3d65f6b9dcd0c9787f",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-7",
+          "semantic_classification": "NOT_APPLICABLE"
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-10",
+          "semantic_classification": "NOT_APPLICABLE"
+        }
+      ]
+    },
+    "schneider-panel-drawing/2/high": {
+      "output_sha256": "6db304dcda113799f489727c6585b5a537ed6ca8e2513690a216f9d72224c233",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-7",
+          "semantic_classification": "NOT_APPLICABLE"
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-10",
+          "semantic_classification": "NOT_APPLICABLE"
+        }
+      ]
+    },
+    "schneider-panel-drawing/2/default": {
+      "output_sha256": "22a7cb85a2cc9f37504fb808eaf6768a330bf063dd74dce170fd84478297862c",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-7",
+          "semantic_classification": "NOT_APPLICABLE"
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-10",
+          "semantic_classification": "NOT_APPLICABLE"
+        }
+      ]
+    },
+    "schneider-panel-drawing/3/default": {
+      "output_sha256": "1772062c81aac96946a6da38116f4df780325520a9c37f4c31f8d85a75e21b53",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-7",
+          "semantic_classification": "NOT_APPLICABLE"
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-10",
+          "semantic_classification": "NOT_APPLICABLE"
+        }
+      ]
+    },
+    "schneider-panel-drawing/3/high": {
+      "output_sha256": "80cb95cf6f0ceb44fe6b6fcf180cbbd414b557fa567783703dfe9daf2b206e1c",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-7",
+          "semantic_classification": "NOT_APPLICABLE"
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT"
+        },
+        {
+          "anchor": "ps-10",
+          "semantic_classification": "NOT_APPLICABLE"
+        }
+      ]
+    }
+  }
+}

@@ -8,7 +8,8 @@ from investigation_c import build
 from powerforge_extraction.provider_body import encoded_body
 
 
-def test_d1_preserves_c2_and_changes_only_reasoning(tmp_path, monkeypatch):
+@pytest.mark.parametrize("effort", ["medium", "high"])
+def test_d1_preserves_c2_and_changes_only_reasoning(tmp_path, monkeypatch, effort):
     c2 = build(build_body("A3", b"pinned"), "C2")
     raw = encoded_body(c2)
     manifest = {
@@ -28,22 +29,26 @@ def test_d1_preserves_c2_and_changes_only_reasoning(tmp_path, monkeypatch):
     (tmp_path / "c-preflight.json").write_text(json.dumps(manifest))
     monkeypatch.setattr(investigation_d1, "HERE", tmp_path)
     monkeypatch.setattr(investigation_d1, "revised_gold", lambda: (None, None, "gold"))
-    result = investigation_d1.prepare(raw, tmp_path)
+    result = investigation_d1.prepare(raw, tmp_path, effort=effort)
     assert (tmp_path / "default.json").read_bytes() == raw
-    explicit = json.loads((tmp_path / "medium.json").read_bytes())
-    assert explicit.pop("reasoning") == {"effort": "medium"}
+    explicit = json.loads((tmp_path / f"{effort}.json").read_bytes())
+    assert explicit.pop("reasoning") == {"effort": effort}
     assert explicit == c2
-    assert result["initial_order"] == ["default", "medium", "medium", "default"]
+    order = ["default", effort, effort, "default"]
+    if effort == "high":
+        order += ["default", effort]
+    assert result["initial_order"] == order
     with pytest.raises(ValueError, match="differs"):
         investigation_d1.prepare(raw + b" ", tmp_path)
 
 
-def test_d1_dispatch_has_only_four_unique_approved_slots():
+@pytest.mark.parametrize(("suffix", "count"), [("d1", 4), ("d1-high", 6)])
+def test_d1_dispatch_has_only_unique_approved_slots(suffix, count):
     from live_b import trial_slots
 
-    manifest = json.loads((investigation_d1.HERE / "d1-preflight.json").read_bytes())
+    manifest = json.loads((investigation_d1.HERE / f"{suffix}-preflight.json").read_bytes())
     slots = list(trial_slots(manifest))
-    assert len(dict(slots)) == 4
+    assert len(dict(slots)) == count
     assert [slot.rsplit("/", 1)[-1] for slot, _ in slots] == manifest["initial_order"]
     assert all(
         sha == manifest["arms"][slot.rsplit("/", 1)[-1]]["request_sha256"] for slot, sha in slots
