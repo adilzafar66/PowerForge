@@ -1,6 +1,6 @@
 # PowerForge · F1-B4 equipment recognition redesign
 
-**Status** · This specification governs production Stage 1. The coordinated runtime uses image-only recognition and the canonical Stage 2 handoff at `6r_0014n_recognition_persistence`. Milestone G is submitted for review. F1-B5 quality validation and a working-database transition require separate authorization. [Implementation, verification and F1-B5 plan](phase-6r-equipment-recognition-plan.md)
+**Status** · This specification governs production Stage 1. The coordinated runtime uses image-only recognition and the canonical Stage 2 handoff at `6r_0014n_recognition_persistence`. All F1-B4 milestones are approved. The [F1-B5 live preflight](../../evals/phase6r/f1b5/PREFLIGHT.md) is submitted for review. Live evaluation and a working-database transition require separate authorization. [Implementation and verification](phase-6r-equipment-recognition-plan.md)
 
 ## 1. Recognition objective
 

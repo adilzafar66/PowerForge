@@ -1,0 +1,168 @@
+{
+  "version": "f1b5-holdout-preflight-v1",
+  "private_annotations_sha256": "20cfaea4884ae6d5535fa374ee7d9b3bbdf17fa1c426b7c9ecd4489d33458e5b",
+  "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+  "production_render_profile_sha256": "db45c5e52262026bef6a8fc68e76a47a96440233c663ec984f8c15bbfc823e23",
+  "pages": [
+    {
+      "id": "H01",
+      "pdf": "LVTX Drawings.pdf",
+      "page": 6,
+      "pdf_sha256": "f3dac62685ac93c223e3b841d1553ac574a9fe5e96a6c240dd30980e96050382",
+      "image_sha256": "4b035e539d5055442b7d14ae37d2a511ef66c44d3f55352f818c85a084183f31",
+      "body_sha256": "8d88675d0c16c9ffda5b8705587fe1f44b9fbc59cb6be5d93fe1f1f56aceabda",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "body_bytes": 457398,
+      "representation": "raster nameplate with short native overlay",
+      "supplied_occurrences": 1,
+      "expected_tags": 0,
+      "occurrence_specific_opportunities": 1,
+      "ownership_probes": 1,
+      "trial_count": 2,
+      "external_processing_approved": false
+    },
+    {
+      "id": "H02",
+      "pdf": "LVTX Drawings.pdf",
+      "page": 7,
+      "pdf_sha256": "f3dac62685ac93c223e3b841d1553ac574a9fe5e96a6c240dd30980e96050382",
+      "image_sha256": "9edb96f6066b6e9d6e8d69f95fd79a2735fd672e46ef258ce7a8ddfcf37b951f",
+      "body_sha256": "97399f906360e75a5eb0010035235ff0642a1097a5f87cacb6539d5df5f779af",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "body_bytes": 280482,
+      "representation": "scan-only mechanical continuation",
+      "supplied_occurrences": 1,
+      "expected_tags": 0,
+      "occurrence_specific_opportunities": 0,
+      "ownership_probes": 1,
+      "trial_count": 2,
+      "external_processing_approved": false
+    },
+    {
+      "id": "H03",
+      "pdf": "LVTX Drawings.pdf",
+      "page": 9,
+      "pdf_sha256": "f3dac62685ac93c223e3b841d1553ac574a9fe5e96a6c240dd30980e96050382",
+      "image_sha256": "ca38ac6468f65d7ea644d45318ae1289d9d6dd364e1fe0e8e85f88bd303f2a86",
+      "body_sha256": "c0a9a7175a881aff75fa7650b45d503f4bc5b4072216ec0306a323edf1328eb0",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "body_bytes": 453970,
+      "representation": "raster nameplate with native multi-line tag markup",
+      "supplied_occurrences": 2,
+      "expected_tags": 2,
+      "occurrence_specific_opportunities": 2,
+      "ownership_probes": 2,
+      "trial_count": 2,
+      "external_processing_approved": false
+    },
+    {
+      "id": "H04",
+      "pdf": "LVTX Drawings.pdf",
+      "page": 12,
+      "pdf_sha256": "f3dac62685ac93c223e3b841d1553ac574a9fe5e96a6c240dd30980e96050382",
+      "image_sha256": "35d180c0a81f83aaff03d89eb971884ae49a75df754464443b585256b1becfdd",
+      "body_sha256": "0d72dee351c7a5b74ec3df8539b36106b600d136a34b1bb185cd828f9c45913c",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "body_bytes": 457046,
+      "representation": "raster nameplate with native unique tag markup",
+      "supplied_occurrences": 1,
+      "expected_tags": 1,
+      "occurrence_specific_opportunities": 1,
+      "ownership_probes": 1,
+      "trial_count": 2,
+      "external_processing_approved": false
+    },
+    {
+      "id": "H05",
+      "pdf": "UPS1.pdf",
+      "page": 4,
+      "pdf_sha256": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "image_sha256": "18053048cd8a01a7ed54e85f5427e0b176e3d49e607ab91a149c836b2a88d3b6",
+      "body_sha256": "4112115c7568519026ec958dd4ff4217203e6f141182e596d5dd0ca9e99f7cba",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "body_bytes": 782926,
+      "representation": "native bill of materials",
+      "supplied_occurrences": 1,
+      "expected_tags": 1,
+      "occurrence_specific_opportunities": 1,
+      "ownership_probes": 1,
+      "trial_count": 2,
+      "external_processing_approved": false
+    },
+    {
+      "id": "H06",
+      "pdf": "UPS1.pdf",
+      "page": 5,
+      "pdf_sha256": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "image_sha256": "82dec6672201ac6754bb32e33b0476272580ea27a92ec9bde238429b334fd711",
+      "body_sha256": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "body_bytes": 873182,
+      "representation": "native dense bill of materials continuation",
+      "supplied_occurrences": 8,
+      "expected_tags": 8,
+      "occurrence_specific_opportunities": 8,
+      "ownership_probes": 8,
+      "trial_count": 2,
+      "external_processing_approved": false
+    },
+    {
+      "id": "H07",
+      "pdf": "SD 11 Fire Pump Shop Drawings - review.pdf",
+      "page": 8,
+      "pdf_sha256": "4e4b1a033ddb43e7c52cfed46066cead566180920c88fdb408fdb71a266c5897",
+      "image_sha256": "ecbe260a1d3cb0e61e9b1d39d42b0e00c062b698a8214e1a4a1ad4e189d0f54d",
+      "body_sha256": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "body_bytes": 471358,
+      "representation": "native vendor scope sheet with revision clouds",
+      "supplied_occurrences": 3,
+      "expected_tags": 0,
+      "occurrence_specific_opportunities": 1,
+      "ownership_probes": 3,
+      "trial_count": 2,
+      "external_processing_approved": false
+    },
+    {
+      "id": "H08",
+      "pdf": "Elevator drawings.pdf",
+      "page": 12,
+      "pdf_sha256": "dd1a7ae7a06956c535ea423556b299bdd3a2d43c73629fca09aa3d199ecad4a2",
+      "image_sha256": "1f17dc81fe88fbdcb37fb257c1eeac1636c3dd12da11e4331a3a750dbe9213eb",
+      "body_sha256": "e0de9f98aee98c2ab696a65a6a32b31d9ecbd114da1e5b364cdd4a4d857ec7ad",
+      "dimensions": [
+        3400,
+        2200
+      ],
+      "body_bytes": 807918,
+      "representation": "drawing with raster/vector boundary details and interface schedule",
+      "supplied_occurrences": 0,
+      "expected_tags": 0,
+      "occurrence_specific_opportunities": 0,
+      "ownership_probes": 1,
+      "trial_count": 2,
+      "external_processing_approved": false
+    }
+  ]
+}

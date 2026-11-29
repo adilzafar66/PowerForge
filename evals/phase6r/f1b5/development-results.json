@@ -1,0 +1,386 @@
+{
+  "development_gold_sha256": "b3a0e4cdf21f2aa65c94a9f260394ee37944e6c551b56e89cfae0eda75517be5",
+  "recognition": {
+    "version": "equipment-recognition-v1",
+    "input_version": "recognition-image-v1",
+    "description_version": "equipment-descriptions-v2",
+    "occurrence_identity_policy": "response-ordinal-v1",
+    "admission_policy": "recognition-admission-v1",
+    "publication_policy": "recognition-publication-v1",
+    "registry_hash": "6b4dd47516e6b1eeb88cd93d8cc0864d32dbc209b5132f2479f282ba8cac8a76",
+    "prompt_hash": "9a7c5b3e50f0afaff0bb0ffb34eec14a3e0917593633fe33717b98830b987b3f",
+    "schema_hash": "831da81c13e680f2bf4f19e1499b12947a8058d082f9147662b43e8157a28ef0",
+    "transport_schema_hash": "831da81c13e680f2bf4f19e1499b12947a8058d082f9147662b43e8157a28ef0",
+    "request_digest_version": "responses-body-v1"
+  },
+  "offline_profile": {
+    "key": "phase-6r",
+    "version": "phase-6r-profile-v1",
+    "execution_kind": "UNIFIED_EXTRACTION",
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "stage": "EQUIPMENT_RECOGNITION",
+    "input_strategy": "PINNED_PAGE",
+    "prompt_version": "attribute-extraction-core-v1+server-owned-assertions-v1+recognition-handoff-v1",
+    "prompt_hash": "b99510c5120914c0d13b48bd0deba8249f9bf0091b5337ee1f815ff25c081dd1",
+    "schema_version": "phase-6r-wire-v7",
+    "schema_hash": "2d640c48a79555520fe3a7f963db5257dafb18aca04209561b19643872e68f6b",
+    "max_pages": 50,
+    "max_input_bytes": 2000000,
+    "max_image_pixels": 20000000,
+    "max_output_tokens": 16384,
+    "max_attempts": 1,
+    "max_calls": 150,
+    "max_concurrent": 2,
+    "timeout_seconds": 100,
+    "lease_seconds": 30,
+    "backoff_seconds": 0,
+    "fake_scenario": "success",
+    "pricing_basis": null,
+    "input_usd_per_million": null,
+    "output_usd_per_million": null,
+    "stages": [
+      "EQUIPMENT_RECOGNITION",
+      "ATTRIBUTE_EXTRACTION"
+    ],
+    "manifest": {
+      "version": "phase-6r-wire-v7",
+      "registry_version": "registry-v1",
+      "publication_version": "phase-6r-publication-v11",
+      "unit_interpretation_version": "source-unit-interpretation-v3",
+      "consistency_version": "assertion-consistency-v1",
+      "attribute_descriptions": "registry-attribute-notes-d0-v1",
+      "attribute_input_version": "compact-page-v1",
+      "attribute_prompt_variant": "core-catalog-v1",
+      "attribute_core_version": "attribute-extraction-core-v1",
+      "attribute_core_hash": "abf47c26d3a678e6b0bf6eaa6cff82d4f73b5997c38887e15e4671a915543f74",
+      "source_guidance_version": "stage2-source-guidance-v1",
+      "source_guidance_hash": "3665caec78ae85f80030823d50cc954aee9e54d55724c2fad6e93abd175ebb18",
+      "request_digest_version": "responses-body-v1",
+      "equipment_guidance_version": "equipment-extraction-guidance-v1",
+      "attribute_output_version": "server-owned-assertions-v1",
+      "assertion_identity_policy": "collection-index-zero-v1",
+      "attribute_admission_policy": "compact-admission-v1",
+      "attribute_expansion_policy": "insert-assertion-identifier-v1",
+      "catalog_hash": "4b659994ff39918c3cad642c5e1d744c0a22f955964cfcc35e67bc8fb1b62efb",
+      "prompt_hash": "b99510c5120914c0d13b48bd0deba8249f9bf0091b5337ee1f815ff25c081dd1",
+      "stages": [
+        {
+          "stage": "EQUIPMENT_RECOGNITION",
+          "version": "equipment-recognition-v1",
+          "input_version": "recognition-image-v1",
+          "description_version": "equipment-descriptions-v2",
+          "occurrence_identity_policy": "response-ordinal-v1",
+          "admission_policy": "recognition-admission-v1",
+          "publication_policy": "recognition-publication-v1",
+          "registry_hash": "6b4dd47516e6b1eeb88cd93d8cc0864d32dbc209b5132f2479f282ba8cac8a76",
+          "prompt_hash": "9a7c5b3e50f0afaff0bb0ffb34eec14a3e0917593633fe33717b98830b987b3f",
+          "schema_hash": "831da81c13e680f2bf4f19e1499b12947a8058d082f9147662b43e8157a28ef0",
+          "transport_schema_hash": "831da81c13e680f2bf4f19e1499b12947a8058d082f9147662b43e8157a28ef0",
+          "request_digest_version": "responses-body-v1"
+        },
+        {
+          "stage": "ATTRIBUTE_EXTRACTION",
+          "version": "phase-6r-attributes-v7",
+          "prompt_hash": "7f139e23307389240455ce87feca38a356468b9ccc9c4d4347063ecc9cabb0f5",
+          "schema_hash": "36482ddc5b7bf61ab25d5fab212e57f8f8530eb607a17d2758b31cf1f9fe44bf",
+          "transport_schema_hash": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e"
+        }
+      ]
+    },
+    "source_rules": "1e36f486c1234d927821a905979b15b3ec42f83dd030fe260df526633ab012eb",
+    "max_transport_bytes": 4194304,
+    "response_audit_retention_days": 30,
+    "attribute_reasoning": {
+      "version": "openai-stage2-effort-v1",
+      "effort": "medium"
+    }
+  },
+  "offline_profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+  "rows": [
+    {
+      "pdf": "delta-transformer-drawing.pdf",
+      "pdf_sha256": "4cad19142b1ef1042b7d3d2bf89e4b4ea25b66989643dfd7c9df600aaa941267",
+      "page": 1,
+      "scenario": "success",
+      "recognition_body_sha256": "d2b81be92766a56a0da7dd28dc31f8e0e7b096dd8d8739837d3df00b72129d6d",
+      "recognition_body_bytes": 427286,
+      "analysis_image_sha256": "8bb1f73c77cefdbf17edf15aa5572a73a53f344ac2a853443c29ac857023e4c0",
+      "archived_c3_image_sha256": "8bb1f73c77cefdbf17edf15aa5572a73a53f344ac2a853443c29ac857023e4c0",
+      "archived_c3_body_sha256": "312cadcce8f54346bd98fa217f45de3af628b169a93286967d72fccd71e2ccb2",
+      "image_matches_c3": true,
+      "stage2_provider_calls": 1,
+      "profile_hash": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+      "available_readings": 348,
+      "published_occurrences": 1,
+      "recognition_fragment_counts": {
+        "VISUAL_REPORTED": 1,
+        "PAGE_REPORTED": 1,
+        "UNRESOLVED": 0
+      },
+      "stage2_fixture_wire_sha256": "d6cf70ec654b211d45b0d9dbd3d2bfc1be14d0fb444481f6b1831fef74e9a82b",
+      "stage2_fixture_dispatch_sha256": "3b6443ade96210579ea9333df53f96fef3beeabcffdc7b895d63597190e4f532",
+      "stage2_fixture_counts": {
+        "linked": 1,
+        "unassigned": 1,
+        "quarantined": 1
+      }
+    },
+    {
+      "pdf": "delta-transformer-drawing.pdf",
+      "page": 1,
+      "scenario": "empty",
+      "recognition_body_sha256": "d2b81be92766a56a0da7dd28dc31f8e0e7b096dd8d8739837d3df00b72129d6d",
+      "recognition_body_bytes": 427286,
+      "analysis_image_sha256": "8bb1f73c77cefdbf17edf15aa5572a73a53f344ac2a853443c29ac857023e4c0",
+      "archived_c3_image_sha256": null,
+      "archived_c3_body_sha256": null,
+      "image_matches_c3": null,
+      "stage2_provider_calls": 0,
+      "profile_hash": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+      "available_readings": 348,
+      "published_occurrences": 0,
+      "recognition_fragment_counts": {
+        "VISUAL_REPORTED": 0,
+        "PAGE_REPORTED": 0,
+        "UNRESOLVED": 0
+      }
+    },
+    {
+      "pdf": "delta-transformer-drawing.pdf",
+      "page": 1,
+      "scenario": "malformed",
+      "recognition_body_sha256": "d2b81be92766a56a0da7dd28dc31f8e0e7b096dd8d8739837d3df00b72129d6d",
+      "recognition_body_bytes": 427286,
+      "analysis_image_sha256": "8bb1f73c77cefdbf17edf15aa5572a73a53f344ac2a853443c29ac857023e4c0",
+      "archived_c3_image_sha256": null,
+      "archived_c3_body_sha256": null,
+      "image_matches_c3": null,
+      "stage2_provider_calls": 0,
+      "profile_hash": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+      "available_readings": 348,
+      "published_occurrences": 0,
+      "recognition_fragment_counts": {
+        "VISUAL_REPORTED": 0,
+        "PAGE_REPORTED": 0,
+        "UNRESOLVED": 0
+      }
+    },
+    {
+      "pdf": "delta-transformer-drawing.pdf",
+      "page": 1,
+      "scenario": "deficient",
+      "recognition_body_sha256": "d2b81be92766a56a0da7dd28dc31f8e0e7b096dd8d8739837d3df00b72129d6d",
+      "recognition_body_bytes": 427286,
+      "analysis_image_sha256": "8bb1f73c77cefdbf17edf15aa5572a73a53f344ac2a853443c29ac857023e4c0",
+      "archived_c3_image_sha256": null,
+      "archived_c3_body_sha256": null,
+      "image_matches_c3": null,
+      "stage2_provider_calls": 1,
+      "profile_hash": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+      "available_readings": 348,
+      "published_occurrences": 1,
+      "recognition_fragment_counts": {
+        "VISUAL_REPORTED": 0,
+        "PAGE_REPORTED": 1,
+        "UNRESOLVED": 1
+      },
+      "stage2_fixture_wire_sha256": "27d1eb15ff7ca2adb4c9d153377b41d89c25de7b2bb2b7dec3df5d710f44fffb",
+      "stage2_fixture_dispatch_sha256": "4472d0a276b3c71e31624ab31a7c5efae9f74a403e32bfd53f33cb4e1ec6bad7",
+      "stage2_fixture_counts": {
+        "linked": 1,
+        "unassigned": 1,
+        "quarantined": 1
+      }
+    },
+    {
+      "pdf": "delta-transformer-drawing.pdf",
+      "page": 1,
+      "scenario": "recognition-only",
+      "recognition_body_sha256": "d2b81be92766a56a0da7dd28dc31f8e0e7b096dd8d8739837d3df00b72129d6d",
+      "recognition_body_bytes": 427286,
+      "analysis_image_sha256": "8bb1f73c77cefdbf17edf15aa5572a73a53f344ac2a853443c29ac857023e4c0",
+      "archived_c3_image_sha256": null,
+      "archived_c3_body_sha256": null,
+      "image_matches_c3": null,
+      "stage2_provider_calls": 0,
+      "profile_hash": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+      "available_readings": 348,
+      "published_occurrences": 1,
+      "recognition_fragment_counts": {
+        "VISUAL_REPORTED": 1,
+        "PAGE_REPORTED": 1,
+        "UNRESOLVED": 0
+      }
+    },
+    {
+      "pdf": "eaton-panel-drawing.pdf",
+      "pdf_sha256": "c75de25c8b64e06eac1a28396c807a2b0aadc5bfde33b9e9d83e223be15f38d0",
+      "page": 1,
+      "scenario": "success",
+      "recognition_body_sha256": "3f538b6cce37d1640840c19c53e0611504e1d4f496f2b97ffc2f3ca52939c8a5",
+      "recognition_body_bytes": 401642,
+      "analysis_image_sha256": "f96b94ed7ef79d12b9008c0192752097a388d9ca76739507730e53a6e6047100",
+      "archived_c3_image_sha256": "f96b94ed7ef79d12b9008c0192752097a388d9ca76739507730e53a6e6047100",
+      "archived_c3_body_sha256": "679a0d0a2c343e80a74cb50abacbfe0310fbcc982181ab797204d0f4022b10fd",
+      "image_matches_c3": true,
+      "stage2_provider_calls": 1,
+      "profile_hash": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+      "available_readings": 317,
+      "published_occurrences": 3,
+      "recognition_fragment_counts": {
+        "VISUAL_REPORTED": 3,
+        "PAGE_REPORTED": 0,
+        "UNRESOLVED": 0
+      },
+      "stage2_fixture_wire_sha256": "640780479c1a7d6cbe350f775e7e3bfef55397c7d3efb623d77fdfe77252ed6b",
+      "stage2_fixture_dispatch_sha256": "1a65f199b0239e37886c26de1d392e3100027693315f5940fd5c247c40e9b120",
+      "stage2_fixture_counts": {
+        "linked": 1,
+        "unassigned": 1,
+        "quarantined": 1
+      }
+    },
+    {
+      "pdf": "rex-transformer-drawing.pdf",
+      "pdf_sha256": "90485de2ae1a19245d198e3e060bd96feef9b2ae7e46866253b398dc5b0f2af5",
+      "page": 1,
+      "scenario": "success",
+      "recognition_body_sha256": "d3a6b22326e27c3794f4abfa46ceb3695d2ac83730e0e06a5ac27b811b0578ef",
+      "recognition_body_bytes": 930498,
+      "analysis_image_sha256": "6011e08dc32866c19aeb129e019193056f3b7144e323fd7c86b4d7cbe8fe4843",
+      "archived_c3_image_sha256": "6011e08dc32866c19aeb129e019193056f3b7144e323fd7c86b4d7cbe8fe4843",
+      "archived_c3_body_sha256": "d5a0b60bb5bb5f5a081b07e0e3915eeb2807abd4ef82e79974f4724b804d96e4",
+      "image_matches_c3": true,
+      "stage2_provider_calls": 1,
+      "profile_hash": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+      "available_readings": 304,
+      "published_occurrences": 1,
+      "recognition_fragment_counts": {
+        "VISUAL_REPORTED": 1,
+        "PAGE_REPORTED": 0,
+        "UNRESOLVED": 0
+      },
+      "stage2_fixture_wire_sha256": "7deb0a3e450d418a5e47cd2dbaaa95aa90b8744ea1cb012a5e610a198bc11317",
+      "stage2_fixture_dispatch_sha256": "f72d146255c35b8b893248ae61f5d8f14ff5808d05e633e408b583b8c1f54cb0",
+      "stage2_fixture_counts": {
+        "linked": 1,
+        "unassigned": 1,
+        "quarantined": 1
+      }
+    },
+    {
+      "pdf": "schneider-panel-drawing.pdf",
+      "pdf_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+      "page": 1,
+      "scenario": "success",
+      "recognition_body_sha256": "2f2da4d5478cba100d9c27918762ffba040e76e05e4755e794ffda47c92ff5ed",
+      "recognition_body_bytes": 482390,
+      "analysis_image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+      "archived_c3_image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+      "archived_c3_body_sha256": "97562fa692434698e3c46fc563c6fd505f6acadd835147d9d04f7eab44b0ead4",
+      "image_matches_c3": true,
+      "stage2_provider_calls": 1,
+      "profile_hash": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+      "available_readings": 123,
+      "published_occurrences": 9,
+      "recognition_fragment_counts": {
+        "VISUAL_REPORTED": 9,
+        "PAGE_REPORTED": 1,
+        "UNRESOLVED": 0
+      },
+      "stage2_fixture_wire_sha256": "99ac3d4278d5da53b01000d878081c6a3d6a201c7be13c55f4a70086e80fe022",
+      "stage2_fixture_dispatch_sha256": "f06e163f4451d395e4215455f5f6c56d3b384f6f61b84960daa6d83c608ba318",
+      "stage2_fixture_counts": {
+        "linked": 1,
+        "unassigned": 1,
+        "quarantined": 1
+      }
+    },
+    {
+      "pdf": "siemens-panel-drawing.pdf",
+      "pdf_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "page": 1,
+      "scenario": "success",
+      "recognition_body_sha256": "a7c4f1b0f106fd532b2a7be1b7b436cb3532efe3390f83230e3173a19acd7a5b",
+      "recognition_body_bytes": 387874,
+      "analysis_image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "archived_c3_image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "archived_c3_body_sha256": "76da37c233b582552db314181cc9ca3cdb47cb00062c507a4dc7dc7648ee743a",
+      "image_matches_c3": true,
+      "stage2_provider_calls": 1,
+      "profile_hash": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+      "available_readings": 252,
+      "published_occurrences": 5,
+      "recognition_fragment_counts": {
+        "VISUAL_REPORTED": 5,
+        "PAGE_REPORTED": 1,
+        "UNRESOLVED": 0
+      },
+      "stage2_fixture_wire_sha256": "d3785647362af9004dacbe31aea51fddf6737f4e1e1644cab2844a65dd929dbb",
+      "stage2_fixture_dispatch_sha256": "818837b2ceeaebaa53271e15bae7a72be20fac4bdbdded7b82a8aae8a7ff62b3",
+      "stage2_fixture_counts": {
+        "linked": 1,
+        "unassigned": 1,
+        "quarantined": 1
+      }
+    },
+    {
+      "pdf": "simson-generator-drawing.pdf",
+      "pdf_sha256": "ef79bd306d3fcdfbf20183a91845f13cbe5d9396528b49881666a5f95c35b534",
+      "page": 1,
+      "scenario": "success",
+      "recognition_body_sha256": "74c4b579df3c6a546743e15358524fa10613ba658a54f2f7d228c22e2a1bbdc4",
+      "recognition_body_bytes": 409482,
+      "analysis_image_sha256": "3d6be168908f322517027c385230ac4a242403d17f404d584a58de0af703ab63",
+      "archived_c3_image_sha256": "3d6be168908f322517027c385230ac4a242403d17f404d584a58de0af703ab63",
+      "archived_c3_body_sha256": "a42a33ee1e204931bf4d0cfe0f649791d651bfd47926b6b5d44405c33624d393",
+      "image_matches_c3": true,
+      "stage2_provider_calls": 1,
+      "profile_hash": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+      "available_readings": 207,
+      "published_occurrences": 1,
+      "recognition_fragment_counts": {
+        "VISUAL_REPORTED": 1,
+        "PAGE_REPORTED": 0,
+        "UNRESOLVED": 0
+      },
+      "stage2_fixture_wire_sha256": "874037474e8af511836bcbb6fe4d7a80054c356096a5e32ff99c2cf7ec09209a",
+      "stage2_fixture_dispatch_sha256": "cb36823a631fb0f365bea73e44196314e6537ebffd71aeece90c7c4f8e0fcf46",
+      "stage2_fixture_counts": {
+        "linked": 1,
+        "unassigned": 1,
+        "quarantined": 1
+      }
+    },
+    {
+      "pdf": "simson-generator-drawing.pdf",
+      "pdf_sha256": "ef79bd306d3fcdfbf20183a91845f13cbe5d9396528b49881666a5f95c35b534",
+      "page": 2,
+      "scenario": "success",
+      "recognition_body_sha256": "b54c13a5c3f1bcecde4f49c4bcd7e1b32da51b19b6d6a3449a52609b94b183bf",
+      "recognition_body_bytes": 400538,
+      "analysis_image_sha256": "d178c076f8de6156c8ba72717c7a7ccd1556111992232c5ecb744955b317754b",
+      "archived_c3_image_sha256": "d178c076f8de6156c8ba72717c7a7ccd1556111992232c5ecb744955b317754b",
+      "archived_c3_body_sha256": "a79885a933e4633e886694794d2814c6bb867b55777dcd4023766ea93a18c6df",
+      "image_matches_c3": true,
+      "stage2_provider_calls": 1,
+      "profile_hash": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+      "available_readings": 207,
+      "published_occurrences": 1,
+      "recognition_fragment_counts": {
+        "VISUAL_REPORTED": 1,
+        "PAGE_REPORTED": 0,
+        "UNRESOLVED": 0
+      },
+      "stage2_fixture_wire_sha256": "65bda8e4f33db90db5ee8bb694182c55901363dec92ebb98d89be7d26ff2e521",
+      "stage2_fixture_dispatch_sha256": "33d631ad8cd6bf4eb5f938fe13cdf76abb7b9dc56d5dab9f7968307982d78a35",
+      "stage2_fixture_counts": {
+        "linked": 1,
+        "unassigned": 1,
+        "quarantined": 1
+      }
+    }
+  ],
+  "paid_provider_calls": 0
+}

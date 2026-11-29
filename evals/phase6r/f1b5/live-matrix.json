@@ -1,0 +1,282 @@
+{
+  "version": "f1b5-live-preflight-v1",
+  "implementation_commit": "129e42e",
+  "selection_status": "AWAITING_EXPLICIT_SOURCE_RIGHTS_AND_COST_APPROVAL",
+  "manifest_sha256": {
+    "development-results.json": "491cc5f6b6879d3a876965ef8c6557fc0964fcf2b0fa2df37e7ad2440c017d61",
+    "holdout-preflight.json": "5a618a7f86d420507bfc61cf0fccfd99831594a798753477bbfc531e6d660e14"
+  },
+  "execution_profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+  "model": "gpt-6-luna",
+  "endpoint": "https://api.openai.com/v1/responses",
+  "service_tier": "default",
+  "store": false,
+  "timeout_seconds": 100,
+  "max_output_tokens_per_call": 16384,
+  "max_context_tokens_per_call": 1050000,
+  "reasoning": {
+    "EQUIPMENT_RECOGNITION": null,
+    "ATTRIBUTE_EXTRACTION": "medium"
+  },
+  "image_detail": "high",
+  "sdk_max_retries": 0,
+  "work_unit_max_attempts": 1,
+  "max_paid_admissions": 30,
+  "token_reservation": {
+    "input": 31500000,
+    "output_including_reasoning": 491520,
+    "total": 31991520
+  },
+  "tariff": {
+    "basis": "f1b5-luna-standard-2026-11-29-v1",
+    "official_documentation": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "standard_short_usd_per_million": {
+      "uncached": ".10",
+      "cache_read": ".01",
+      "cache_write": ".125",
+      "output": ".50"
+    },
+    "worst_case_reserved_usd_per_million": {
+      "input_including_cache_write": ".50",
+      "output": ".75"
+    },
+    "reserved_per_call_usd": "0.537288",
+    "max_reservation_usd": "16.118640",
+    "proposed_hard_cap_usd": "16.50"
+  },
+  "slots": [
+    {
+      "slot": "D01",
+      "source_pin": "4cad19142b1ef1042b7d3d2bf89e4b4ea25b66989643dfd7c9df600aaa941267",
+      "image_pin": "8bb1f73c77cefdbf17edf15aa5572a73a53f344ac2a853443c29ac857023e4c0",
+      "body_pin": "d2b81be92766a56a0da7dd28dc31f8e0e7b096dd8d8739837d3df00b72129d6d",
+      "trial": "single",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "D02",
+      "source_pin": "c75de25c8b64e06eac1a28396c807a2b0aadc5bfde33b9e9d83e223be15f38d0",
+      "image_pin": "f96b94ed7ef79d12b9008c0192752097a388d9ca76739507730e53a6e6047100",
+      "body_pin": "3f538b6cce37d1640840c19c53e0611504e1d4f496f2b97ffc2f3ca52939c8a5",
+      "trial": "single",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "D03",
+      "source_pin": "90485de2ae1a19245d198e3e060bd96feef9b2ae7e46866253b398dc5b0f2af5",
+      "image_pin": "6011e08dc32866c19aeb129e019193056f3b7144e323fd7c86b4d7cbe8fe4843",
+      "body_pin": "d3a6b22326e27c3794f4abfa46ceb3695d2ac83730e0e06a5ac27b811b0578ef",
+      "trial": "single",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "D04",
+      "source_pin": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+      "image_pin": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+      "body_pin": "2f2da4d5478cba100d9c27918762ffba040e76e05e4755e794ffda47c92ff5ed",
+      "trial": "single",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "D05",
+      "source_pin": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "image_pin": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "body_pin": "a7c4f1b0f106fd532b2a7be1b7b436cb3532efe3390f83230e3173a19acd7a5b",
+      "trial": "single",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "D06",
+      "source_pin": "ef79bd306d3fcdfbf20183a91845f13cbe5d9396528b49881666a5f95c35b534",
+      "image_pin": "3d6be168908f322517027c385230ac4a242403d17f404d584a58de0af703ab63",
+      "body_pin": "74c4b579df3c6a546743e15358524fa10613ba658a54f2f7d228c22e2a1bbdc4",
+      "trial": "single",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "D07",
+      "source_pin": "ef79bd306d3fcdfbf20183a91845f13cbe5d9396528b49881666a5f95c35b534",
+      "image_pin": "d178c076f8de6156c8ba72717c7a7ccd1556111992232c5ecb744955b317754b",
+      "body_pin": "b54c13a5c3f1bcecde4f49c4bcd7e1b32da51b19b6d6a3449a52609b94b183bf",
+      "trial": "single",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H01-A",
+      "source_pin": "f3dac62685ac93c223e3b841d1553ac574a9fe5e96a6c240dd30980e96050382",
+      "image_pin": "4b035e539d5055442b7d14ae37d2a511ef66c44d3f55352f818c85a084183f31",
+      "body_pin": "8d88675d0c16c9ffda5b8705587fe1f44b9fbc59cb6be5d93fe1f1f56aceabda",
+      "trial": "A",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H02-A",
+      "source_pin": "f3dac62685ac93c223e3b841d1553ac574a9fe5e96a6c240dd30980e96050382",
+      "image_pin": "9edb96f6066b6e9d6e8d69f95fd79a2735fd672e46ef258ce7a8ddfcf37b951f",
+      "body_pin": "97399f906360e75a5eb0010035235ff0642a1097a5f87cacb6539d5df5f779af",
+      "trial": "A",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H03-A",
+      "source_pin": "f3dac62685ac93c223e3b841d1553ac574a9fe5e96a6c240dd30980e96050382",
+      "image_pin": "ca38ac6468f65d7ea644d45318ae1289d9d6dd364e1fe0e8e85f88bd303f2a86",
+      "body_pin": "c0a9a7175a881aff75fa7650b45d503f4bc5b4072216ec0306a323edf1328eb0",
+      "trial": "A",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H04-A",
+      "source_pin": "f3dac62685ac93c223e3b841d1553ac574a9fe5e96a6c240dd30980e96050382",
+      "image_pin": "35d180c0a81f83aaff03d89eb971884ae49a75df754464443b585256b1becfdd",
+      "body_pin": "0d72dee351c7a5b74ec3df8539b36106b600d136a34b1bb185cd828f9c45913c",
+      "trial": "A",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H05-A",
+      "source_pin": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "image_pin": "18053048cd8a01a7ed54e85f5427e0b176e3d49e607ab91a149c836b2a88d3b6",
+      "body_pin": "4112115c7568519026ec958dd4ff4217203e6f141182e596d5dd0ca9e99f7cba",
+      "trial": "A",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H06-A",
+      "source_pin": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "image_pin": "82dec6672201ac6754bb32e33b0476272580ea27a92ec9bde238429b334fd711",
+      "body_pin": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35",
+      "trial": "A",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H07-A",
+      "source_pin": "4e4b1a033ddb43e7c52cfed46066cead566180920c88fdb408fdb71a266c5897",
+      "image_pin": "ecbe260a1d3cb0e61e9b1d39d42b0e00c062b698a8214e1a4a1ad4e189d0f54d",
+      "body_pin": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057",
+      "trial": "A",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H08-A",
+      "source_pin": "dd1a7ae7a06956c535ea423556b299bdd3a2d43c73629fca09aa3d199ecad4a2",
+      "image_pin": "1f17dc81fe88fbdcb37fb257c1eeac1636c3dd12da11e4331a3a750dbe9213eb",
+      "body_pin": "e0de9f98aee98c2ab696a65a6a32b31d9ecbd114da1e5b364cdd4a4d857ec7ad",
+      "trial": "A",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H08-B",
+      "source_pin": "dd1a7ae7a06956c535ea423556b299bdd3a2d43c73629fca09aa3d199ecad4a2",
+      "image_pin": "1f17dc81fe88fbdcb37fb257c1eeac1636c3dd12da11e4331a3a750dbe9213eb",
+      "body_pin": "e0de9f98aee98c2ab696a65a6a32b31d9ecbd114da1e5b364cdd4a4d857ec7ad",
+      "trial": "B",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H07-B",
+      "source_pin": "4e4b1a033ddb43e7c52cfed46066cead566180920c88fdb408fdb71a266c5897",
+      "image_pin": "ecbe260a1d3cb0e61e9b1d39d42b0e00c062b698a8214e1a4a1ad4e189d0f54d",
+      "body_pin": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057",
+      "trial": "B",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H06-B",
+      "source_pin": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "image_pin": "82dec6672201ac6754bb32e33b0476272580ea27a92ec9bde238429b334fd711",
+      "body_pin": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35",
+      "trial": "B",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H05-B",
+      "source_pin": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "image_pin": "18053048cd8a01a7ed54e85f5427e0b176e3d49e607ab91a149c836b2a88d3b6",
+      "body_pin": "4112115c7568519026ec958dd4ff4217203e6f141182e596d5dd0ca9e99f7cba",
+      "trial": "B",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H04-B",
+      "source_pin": "f3dac62685ac93c223e3b841d1553ac574a9fe5e96a6c240dd30980e96050382",
+      "image_pin": "35d180c0a81f83aaff03d89eb971884ae49a75df754464443b585256b1becfdd",
+      "body_pin": "0d72dee351c7a5b74ec3df8539b36106b600d136a34b1bb185cd828f9c45913c",
+      "trial": "B",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H03-B",
+      "source_pin": "f3dac62685ac93c223e3b841d1553ac574a9fe5e96a6c240dd30980e96050382",
+      "image_pin": "ca38ac6468f65d7ea644d45318ae1289d9d6dd364e1fe0e8e85f88bd303f2a86",
+      "body_pin": "c0a9a7175a881aff75fa7650b45d503f4bc5b4072216ec0306a323edf1328eb0",
+      "trial": "B",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H02-B",
+      "source_pin": "f3dac62685ac93c223e3b841d1553ac574a9fe5e96a6c240dd30980e96050382",
+      "image_pin": "9edb96f6066b6e9d6e8d69f95fd79a2735fd672e46ef258ce7a8ddfcf37b951f",
+      "body_pin": "97399f906360e75a5eb0010035235ff0642a1097a5f87cacb6539d5df5f779af",
+      "trial": "B",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "H01-B",
+      "source_pin": "f3dac62685ac93c223e3b841d1553ac574a9fe5e96a6c240dd30980e96050382",
+      "image_pin": "4b035e539d5055442b7d14ae37d2a511ef66c44d3f55352f818c85a084183f31",
+      "body_pin": "8d88675d0c16c9ffda5b8705587fe1f44b9fbc59cb6be5d93fe1f1f56aceabda",
+      "trial": "B",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "slot": "A01",
+      "prerequisite_slot": "D01",
+      "stage": "ATTRIBUTE_EXTRACTION",
+      "body_pin": "RESOLVE_AND_VERIFY_AFTER_COMMITTED_PREREQUISITE",
+      "ownership_opportunities": 2
+    },
+    {
+      "slot": "A02",
+      "prerequisite_slot": "D02",
+      "stage": "ATTRIBUTE_EXTRACTION",
+      "body_pin": "RESOLVE_AND_VERIFY_AFTER_COMMITTED_PREREQUISITE",
+      "ownership_opportunities": 3
+    },
+    {
+      "slot": "A03",
+      "prerequisite_slot": "D04",
+      "stage": "ATTRIBUTE_EXTRACTION",
+      "body_pin": "RESOLVE_AND_VERIFY_AFTER_COMMITTED_PREREQUISITE",
+      "ownership_opportunities": 8
+    },
+    {
+      "slot": "A04",
+      "prerequisite_slot": "D05",
+      "stage": "ATTRIBUTE_EXTRACTION",
+      "body_pin": "RESOLVE_AND_VERIFY_AFTER_COMMITTED_PREREQUISITE",
+      "ownership_opportunities": 4
+    },
+    {
+      "slot": "A05",
+      "prerequisite_slot": "H03-A",
+      "stage": "ATTRIBUTE_EXTRACTION",
+      "body_pin": "RESOLVE_AND_VERIFY_AFTER_COMMITTED_PREREQUISITE",
+      "ownership_opportunities": 2
+    },
+    {
+      "slot": "A06",
+      "prerequisite_slot": "H06-A",
+      "stage": "ATTRIBUTE_EXTRACTION",
+      "body_pin": "RESOLVE_AND_VERIFY_AFTER_COMMITTED_PREREQUISITE",
+      "ownership_opportunities": 8
+    },
+    {
+      "slot": "A07",
+      "prerequisite_slot": "H07-A",
+      "stage": "ATTRIBUTE_EXTRACTION",
+      "body_pin": "RESOLVE_AND_VERIFY_AFTER_COMMITTED_PREREQUISITE",
+      "ownership_opportunities": 3
+    }
+  ]
+}

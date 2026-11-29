@@ -1,6 +1,6 @@
 # PowerForge · F1-B4 implementation and F1-B5 validation plan
 
-**Status** · Milestones A–F were approved. Milestone G implementation and offline verification are submitted for review. Baseline was `543df4a` on `codex/phase-6r-extraction-performance`. The [recognition specification](phase-6r-equipment-recognition.md) governs Stage 1. Paid calls and a working-database cutover require separate authorization.
+**Status** · All F1-B4 milestones A–G were approved at `129e42e` on `codex/phase-6r-extraction-performance`. The [recognition specification](phase-6r-equipment-recognition.md) governs Stage 1. The [F1-B5 preflight](../../evals/phase6r/f1b5/PREFLIGHT.md) is submitted for review. Paid calls and a working-database cutover require separate authorization.
 
 ## Investigation findings
 
