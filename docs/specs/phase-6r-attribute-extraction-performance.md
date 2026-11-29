@@ -1,5 +1,7 @@
 # Phase 6R — Attribute Extraction Performance Optimization Specification
 
+> **F1-B4 planning note** · The [recognition redesign](phase-6r-equipment-recognition.md) defines the proposed successor Stage 1 contract and scoped transition. Recognition descriptions in this document record the prior design where they differ. Shared runtime and Stage 2 requirements continue to apply. Implementation requires review and approval.
+
 **Status:** Proposed implementation specification\
 **Prepared:** 2026-11-22\
 **Target repository:** `adilzafar66/PowerForge`\

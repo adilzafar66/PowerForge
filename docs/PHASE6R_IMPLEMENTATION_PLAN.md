@@ -1,5 +1,7 @@
 # Phase 6R implementation plan
 
+> **F1-B4 planning note** · The [recognition redesign](specs/phase-6r-equipment-recognition.md) defines the proposed successor Stage 1 contract and scoped transition. Recognition descriptions in this document record the prior design where they differ. Shared runtime and Stage 2 requirements continue to apply. Implementation requires review and approval.
+
 Status: **6R-A corrections ready for review. Begin 6R-B after review of the updated artifacts.**
 
 Prepared: 2026-11-13. Authority: `docs/specs/phase-6r-extraction-redesign.md`, including its Evidence Identification and Source Localization Contract. If this plan conflicts with that specification, the specification wins.

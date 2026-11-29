@@ -1,0 +1,192 @@
+{
+  "type": "json_schema",
+  "name": "equipment_recognition",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "equipment": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "BUS",
+                "CABLE",
+                "CAPACITOR",
+                "CT",
+                "DOUBLE_THROW_SWITCH",
+                "FUSE",
+                "HV_BREAKER",
+                "INDUCTION_MOTOR",
+                "LUMPED_LOAD",
+                "LV_BREAKER",
+                "OVERCURRENT_RELAY",
+                "REACTOR",
+                "RECLOSER",
+                "SINGLE_THROW_SWITCH",
+                "STATIC_LOAD",
+                "SYNCHRONOUS_GENERATOR",
+                "TWO_WINDING_TRANSFORMER",
+                "UPS",
+                "UTILITY_SOURCE",
+                "VFD"
+              ]
+            },
+            "tag": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type_locations": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "REGION"
+                        ]
+                      },
+                      "region": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "string"
+                          },
+                          "y": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "type": "string"
+                          },
+                          "height": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y",
+                          "width",
+                          "height"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "region"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "PAGE"
+                        ]
+                      },
+                      "basis": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "basis"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "tag_locations": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "REGION"
+                        ]
+                      },
+                      "region": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "string"
+                          },
+                          "y": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "type": "string"
+                          },
+                          "height": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y",
+                          "width",
+                          "height"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "region"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "PAGE"
+                        ]
+                      },
+                      "basis": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "basis"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "type",
+            "tag",
+            "type_locations",
+            "tag_locations"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "equipment"
+    ],
+    "additionalProperties": false
+  }
+}
