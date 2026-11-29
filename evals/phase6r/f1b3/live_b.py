@@ -22,6 +22,11 @@ def trial_slots(manifest):
         for index, arm in enumerate(manifest["initial_order"]):
             yield f"{name}/{index // 2 + 1}/{arm}", manifest["arms"][arm]["request_sha256"]
         return
+    if manifest["version"] == "f1b3-c-b-preflight-v1":
+        name = Path(manifest["pdf"]).stem
+        for index, arm in enumerate(manifest["order"]):
+            yield f"{name}/{index // 2 + 1}/{arm}", manifest["requests"][arm]["body_sha256"]
+        return
     for repeat in (1, 2):
         for page in manifest["pages"]:
             name = Path(page["pdf"]).stem
@@ -33,7 +38,7 @@ def trial_slots(manifest):
 def run(bundle, work, campaign="b"):
     manifest_path = HERE / f"{campaign}-preflight.json"
     if (
-        campaign not in {"c", "d1", "d1-high"}
+        campaign not in {"c", "c-b", "d1", "d1-high"}
         and (bundle / "manifest.json").read_bytes() != manifest_path.read_bytes()
     ):
         raise ValueError("Frozen manifest differs from approved manifest")
@@ -46,10 +51,10 @@ def run(bundle, work, campaign="b"):
         if digest(body) != sha:
             raise ValueError("Frozen request digest differs")
         trials.append((slot, arm, body, sha))
-    maximum = {"c": 4, "d1": 4, "d1-high": 6}.get(campaign, 12)
+    maximum = {"c": 4, "c-b": 4, "d1": 4, "d1-high": 6}.get(campaign, 12)
     if len(trials) != maximum or len({trial[0] for trial in trials}) != maximum:
         raise ValueError("Unexpected approved slot count")
-    if campaign in {"c", "d1", "d1-high"}:
+    if campaign in {"c", "c-b", "d1", "d1-high"}:
         from investigation_a import revised_gold
 
         if revised_gold()[2] != manifest["gold_sha256"]:
@@ -86,6 +91,7 @@ if __name__ == "__main__":
             "F1B3-B-12-USD6.60",
             "F1B3-B-TRANSFORMERS-12-USD6.60",
             "F1B3-C-A-4-USD2.20",
+            "F1B3-C-B-4-USD2.20",
             "F1B3-D1-4-USD2.20",
             "F1B3-D1-HIGH-6-USD3.30",
         ],
@@ -98,4 +104,6 @@ if __name__ == "__main__":
         campaign = "d1"
     if args.approval == "F1B3-D1-HIGH-6-USD3.30":
         campaign = "d1-high"
+    if args.approval == "F1B3-C-B-4-USD2.20":
+        campaign = "c-b"
     run(args.bundle, args.work, campaign)

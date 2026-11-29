@@ -1,0 +1,426 @@
+{
+  "version": "f1b3-c-b-adjudication-v1",
+  "basis": "Reviewed regions against the frozen raster and source anchors, and exact C4 reading content and positions against the same source. Tag boxes must support the complete printed tag. Complementary readings can jointly support a breaker row. Shared panel readings are contextual. Prepared-space citations receive no supplied-equipment credit.",
+  "slots": {
+    "schneider-panel-drawing/1/C3": {
+      "output_sha256": "4ff897f3b37b63192ad9e9f4fa729bab218436232de61daebf86bca3e18abfa6",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "CONTEXT"
+          ],
+          "tag_locations": [
+            "UNSUPPORTED"
+          ]
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        }
+      ]
+    },
+    "schneider-panel-drawing/1/C4": {
+      "output_sha256": "6e515ace9c587fdd2a5f5cea2e3c18b09a25fc83517363c0cadf916c0d8b0c7c",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": [
+            "OCCURRENCE"
+          ]
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "ps-7",
+          "semantic_classification": "NOT_APPLICABLE",
+          "type_locations": [
+            "UNSUPPORTED"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "ps-10",
+          "semantic_classification": "NOT_APPLICABLE",
+          "type_locations": [
+            "UNSUPPORTED"
+          ],
+          "tag_locations": []
+        }
+      ]
+    },
+    "schneider-panel-drawing/2/C4": {
+      "output_sha256": "d6cea5616a5332198d534a3121c4c147eec0d011db40cc55a2093d2d0c0e341f",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE",
+            "OCCURRENCE",
+            "OCCURRENCE",
+            "OCCURRENCE"
+          ],
+          "tag_locations": [
+            "OCCURRENCE",
+            "OCCURRENCE"
+          ]
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "CONTEXT",
+            "CONTEXT",
+            "OCCURRENCE",
+            "OCCURRENCE",
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "CONTEXT",
+            "CONTEXT",
+            "OCCURRENCE",
+            "OCCURRENCE",
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "CONTEXT",
+            "CONTEXT",
+            "OCCURRENCE",
+            "UNSUPPORTED",
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "CONTEXT",
+            "CONTEXT",
+            "OCCURRENCE",
+            "OCCURRENCE",
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "CONTEXT",
+            "CONTEXT",
+            "OCCURRENCE",
+            "UNSUPPORTED",
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "CONTEXT",
+            "CONTEXT",
+            "OCCURRENCE",
+            "UNSUPPORTED",
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "ps-7",
+          "semantic_classification": "NOT_APPLICABLE",
+          "type_locations": [
+            "UNSUPPORTED",
+            "UNSUPPORTED",
+            "UNSUPPORTED",
+            "UNSUPPORTED",
+            "UNSUPPORTED",
+            "UNSUPPORTED",
+            "UNSUPPORTED",
+            "UNSUPPORTED"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "CONTEXT",
+            "CONTEXT",
+            "OCCURRENCE",
+            "OCCURRENCE",
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "CONTEXT",
+            "CONTEXT",
+            "OCCURRENCE",
+            "UNSUPPORTED",
+            "OCCURRENCE",
+            "UNSUPPORTED",
+            "OCCURRENCE",
+            "OCCURRENCE",
+            "OCCURRENCE",
+            "UNSUPPORTED",
+            "UNSUPPORTED"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "ps-10",
+          "semantic_classification": "NOT_APPLICABLE",
+          "type_locations": [
+            "UNSUPPORTED",
+            "UNSUPPORTED",
+            "UNSUPPORTED",
+            "UNSUPPORTED",
+            "UNSUPPORTED",
+            "UNSUPPORTED",
+            "UNSUPPORTED",
+            "UNSUPPORTED"
+          ],
+          "tag_locations": []
+        }
+      ]
+    },
+    "schneider-panel-drawing/2/C3": {
+      "output_sha256": "92c7f2ef217df959c7cce8f0f4b6ecc67f5467185e7069acc7415605d5c2c85b",
+      "observations": [
+        {
+          "anchor": "panel",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "CONTEXT"
+          ],
+          "tag_locations": [
+            "UNSUPPORTED"
+          ]
+        },
+        {
+          "anchor": "breaker-1",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-2",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-3",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-4",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-5",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-6",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "ps-7",
+          "semantic_classification": "NOT_APPLICABLE",
+          "type_locations": [
+            "UNSUPPORTED"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-8",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "breaker-9",
+          "semantic_classification": "CORRECT",
+          "type_locations": [
+            "OCCURRENCE"
+          ],
+          "tag_locations": []
+        },
+        {
+          "anchor": "ps-10",
+          "semantic_classification": "NOT_APPLICABLE",
+          "type_locations": [
+            "UNSUPPORTED"
+          ],
+          "tag_locations": []
+        }
+      ]
+    }
+  }
+}

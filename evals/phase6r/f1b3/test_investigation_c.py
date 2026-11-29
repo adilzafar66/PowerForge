@@ -34,3 +34,15 @@ def test_only_four_prompt_comparison_slots_are_dispatchable():
     trials = list(trial_slots(manifest))
     assert [slot.rsplit("/", 1)[1] for slot, _ in trials] == ["C1", "C2", "C2", "C1"]
     assert len({slot for slot, _ in trials}) == 4
+
+
+def test_c_b_dispatch_has_only_the_approved_evidence_slots():
+    import json
+
+    from investigation_a import HERE
+    from live_b import trial_slots
+
+    manifest = json.loads((HERE / "c-b-preflight.json").read_bytes())
+    trials = list(trial_slots(manifest))
+    assert len(dict(trials)) == manifest["max_calls"] == 4
+    assert [slot.rsplit("/", 1)[-1] for slot, _ in trials] == ["C3", "C4", "C4", "C3"]

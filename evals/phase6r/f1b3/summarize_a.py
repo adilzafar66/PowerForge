@@ -50,9 +50,10 @@ def tag_verdict(anchor, reported, supplied):
     return "INVENTED" if expected is None else "INCORRECT"
 
 
-def evaluate(raw, arm, review, supplied, exclusions, registry):
+def evaluate(raw, arm, review, supplied, exclusions, registry, *, structured=None):
     adjudicated = review["observations"]
-    structured = Reply.model_validate_json(raw).equipment if arm != "A1" else None
+    if structured is None and arm != "A1":
+        structured = Reply.model_validate_json(raw).equipment
     if structured is not None and len(structured) != len(adjudicated):
         raise ValueError("Adjudication row count differs from structured output")
     rows = []
@@ -70,7 +71,7 @@ def evaluate(raw, arm, review, supplied, exclusions, registry):
         tag = row["reported_tag"] if item is None else item.tag
         verdict = tag_verdict(anchor, tag, supplied)
         registry_verdict = None
-        if arm in {"A3", "B1", "B2", "B3", "C1", "C2", "default", "medium", "high"}:
+        if arm in {"A3", "B1", "B2", "B3", "C1", "C2", "default", "medium", "high", "C3", "C4"}:
             registry_verdict = (
                 "MISSING"
                 if item.type is None
@@ -128,7 +129,7 @@ def evaluate(raw, arm, review, supplied, exclusions, registry):
         tag is not None and key not in matched for key, (_, tag) in supplied.items()
     )
     result = {"quality": quality, "observation_verdicts": rows}
-    if arm in {"A3", "B1", "B2", "B3", "C1", "C2", "default", "medium", "high"}:
+    if arm in {"A3", "B1", "B2", "B3", "C1", "C2", "default", "medium", "high", "C3", "C4"}:
         result["registry_key_member_rows"] = sum(item.type in registry for item in structured)
         result["registry_type_correct_supplied"] = sum(
             row["primary_supplied_match"] and row["registry_classification"] == "CORRECT"
@@ -137,11 +138,11 @@ def evaluate(raw, arm, review, supplied, exclusions, registry):
     return result
 
 
-def summarize(work, campaign="a"):
+def summarize(work, campaign="a", *, bundle=None):
     manifest = json.loads((HERE / f"{campaign}-preflight.json").read_bytes())
     if campaign == "a":
         approved_slots = {slot: (page, arm) for slot, page, arm in slots(manifest)}
-    elif campaign in {"c", "d1", "d1-high"}:
+    elif campaign in {"c", "c-b", "d1", "d1-high"}:
         approved_slots = {
             slot: (manifest, slot.split("/")[-1]) for slot, _ in trial_slots(manifest)
         }
@@ -154,6 +155,18 @@ def summarize(work, campaign="a"):
     gold, revised, gold_sha = revised_gold()
     if gold_sha != manifest["gold_sha256"]:
         raise ValueError("Revised ground truth differs from the campaign manifest")
+    readings = {}
+    if campaign == "c-b":
+        from evidence_c import exposed_readings, preflight
+
+        if bundle is None or json.loads(json.dumps(preflight(bundle))) != manifest:
+            raise ValueError("C-B replay requires the pinned private request bundle")
+        name = Path(manifest["pdf"]).stem
+        request = json.loads((bundle / f"{name}-C4.json").read_bytes())
+        readings = exposed_readings(
+            request["input"][0]["content"][0]["text"],
+            manifest["requests"]["C4"]["source_projection_sha256"],
+        )
     adjudication = json.loads((HERE / f"{campaign}-adjudication.json").read_bytes())["slots"]
     registry = {item.key for item in equipment_catalog()}
     attempts = []
@@ -191,7 +204,7 @@ def summarize(work, campaign="a"):
             "reserved_usd": f"{reserved / 100_000_000:.8f}",
             "usage_based_usd": estimate(result.get("usage")),
         }
-        if result["state"] == "ADMITTED":
+        if result["state"] in {"ADMITTED", "CAPTURED"}:
             receipt = result["audit"]
             if datetime.now(UTC) >= datetime.fromisoformat(receipt["expires_at"]):
                 raise ValueError("Provider output retention period expired")
@@ -204,7 +217,26 @@ def summarize(work, campaign="a"):
             context = review.get("contextual_exclusions", {})
             if context.keys() & (observations.keys() | exclusions.keys()):
                 raise ValueError("Adjudication cannot override revised ground truth")
-            summary.update(evaluate(raw, arm, review, observations, exclusions | context, registry))
+            if campaign == "c-b":
+                from evidence_c import evaluate_evidence
+
+                summary.update(
+                    evaluate_evidence(
+                        raw,
+                        review,
+                        observations,
+                        exclusions | context,
+                        registry,
+                        readings if arm == "C4" else {},
+                        receipt["sha256"],
+                        arm=arm,
+                    )
+                )
+                summary["state"] = "ADMITTED"
+            else:
+                summary.update(
+                    evaluate(raw, arm, review, observations, exclusions | context, registry)
+                )
             summary["notes"] = review.get("notes", [])
         else:
             summary["quality"] = None
@@ -224,8 +256,9 @@ if __name__ == "__main__":
     parser.add_argument("audit_directory", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument(
-        "--campaign", choices=["a", "b", "b-transformers", "c", "d1", "d1-high"], default="a"
+        "--campaign", choices=["a", "b", "b-transformers", "c", "c-b", "d1", "d1-high"], default="a"
     )
+    parser.add_argument("--bundle", type=Path)
     args = parser.parse_args()
-    result = summarize(args.audit_directory.resolve(), args.campaign)
+    result = summarize(args.audit_directory.resolve(), args.campaign, bundle=args.bundle)
     args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
