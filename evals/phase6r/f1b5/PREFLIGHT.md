@@ -1,6 +1,6 @@
 # F1-B5 offline validation and live evaluation preflight
 
-**Status · Ready for review. Paid admissions authorized or used in this milestone: zero.** This package pins F1-B4 at `129e42e` and applies the [canonical recognition specification](../../../docs/specs/phase-6r-equipment-recognition.md). The review must approve the exact page rights, numerical gates and spend cap. No production behavior or working database was changed.
+**Historical preflight · Approved and executed. See the [live evaluation report](LIVE_EVALUATION.md).** This package pins F1-B4 at `129e42e` and applies the [canonical recognition specification](../../../docs/specs/phase-6r-equipment-recognition.md). The review must approve the exact page rights, numerical gates and spend cap. No production behavior or working database was changed.
 
 ## Frozen implementation
 
@@ -105,3 +105,13 @@ python evals/phase6r/f1b5/freeze_holdout.py \
 ```
 
 The development replay passed on Linux in **41.93 s** and the host replay passed in **38.19 s** with the isolated Tesseract setup. The focused recognition, profile, transport, Stage 2 contracts, publication, schema and operation suites returned **542 passed, 1 deselected** against disposable PostgreSQL. The prior-head destructive-transition rehearsal was deliberately deselected in this preflight. Earlier replay attempts exposed harness assertions about terminal worker return values and reused active operations, a mount path and SDK HTTP-client mismatch. The successful runs verified persisted outcomes, reconciled each operation before starting another, and used the matching mock transport. No production corrections were needed.
+
+## Live execution readiness
+
+The operator approved the exact 15 pages, the seven conditional Stage 2 text-and-image projections, and the US$16.50 cap. The campaign uses a dedicated OpenAI project and private audit writer and reader. The application key is not a verified evaluation-project key. Confirm the billing basis and restricted audit readback before dispatch.
+
+The evaluation-only `live_driver.Campaign` binds the reviewed matrix and source manifests to its SQLite ledger. It checks the approved slot, first attempt, document digest, production execution-profile identity, image digest, canonical Stage 1 wire digest or Stage 2 dispatch receipt, and the selected committed prerequisite. It reserves each dispatch before the HTTP send and keeps an unknown outcome reserved. Live execution uses the production audit writer and requires a separate reader. No production flag or provider route was added. The isolated runner supplies admitted work-unit IDs and controls cancellation; the driver never starts background consumers.
+
+Mock-only coverage exercised real PostgreSQL publication and exact retained audit bytes for an approved Stage 1 and Stage 2 pair, including wrong-stage and premature-child rejection, digest mismatches, unknown-outcome fencing, duplicate slot handling and budget exhaustion. Seven tests passed. The public GPT-6 Luna Standard tariff was checked against OpenAI’s model documentation. The evaluation account and audit configuration were verified before dispatch. See the [live evaluation report](LIVE_EVALUATION.md) for final results.
+
+For live adjudication, report occurrence-specific **type** evidence separately from combined occurrence identification. A shared type region with distinct supported tags may identify two occurrences. It earns no occurrence-specific type-evidence credit. Preserve the archived C3 definition for the type-only comparison.

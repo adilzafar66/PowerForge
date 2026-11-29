@@ -1,0 +1,940 @@
+{
+  "version": "f1b5-live-evaluation-v1",
+  "paid_calls": 30,
+  "stage1_adjudication": {
+    "development": {
+      "D01": {
+        "expected": 1,
+        "claims": 1,
+        "supplied_matches": 1,
+        "tags_expected": 1,
+        "exact_tags": 1,
+        "type_sufficient": 1,
+        "tag_sufficient": 0,
+        "type_specific": 1,
+        "combined_specific": 1,
+        "registry_correct": 1
+      },
+      "D02": {
+        "expected": 3,
+        "claims": 3,
+        "supplied_matches": 3,
+        "tags_expected": 0,
+        "exact_tags": 0,
+        "type_sufficient": 3,
+        "tag_sufficient": 0,
+        "type_specific": 3,
+        "combined_specific": 3,
+        "registry_correct": 3
+      },
+      "D03": {
+        "expected": 1,
+        "claims": 1,
+        "supplied_matches": 1,
+        "tags_expected": 0,
+        "exact_tags": 0,
+        "type_sufficient": 1,
+        "tag_sufficient": 0,
+        "type_specific": 1,
+        "combined_specific": 1,
+        "registry_correct": 1
+      },
+      "D04": {
+        "expected": 9,
+        "claims": 9,
+        "supplied_matches": 9,
+        "tags_expected": 1,
+        "exact_tags": 1,
+        "type_sufficient": 9,
+        "tag_sufficient": 1,
+        "type_specific": 9,
+        "combined_specific": 9,
+        "registry_correct": 9
+      },
+      "D05": {
+        "expected": 5,
+        "claims": 5,
+        "supplied_matches": 4,
+        "tags_expected": 1,
+        "exact_tags": 1,
+        "type_sufficient": 4,
+        "tag_sufficient": 0,
+        "type_specific": 3,
+        "combined_specific": 3,
+        "registry_correct": 4
+      },
+      "D06": {
+        "expected": 1,
+        "claims": 1,
+        "supplied_matches": 1,
+        "tags_expected": 0,
+        "exact_tags": 0,
+        "type_sufficient": 1,
+        "tag_sufficient": 0,
+        "type_specific": 0,
+        "combined_specific": 0,
+        "registry_correct": 1
+      },
+      "D07": {
+        "expected": 1,
+        "claims": 1,
+        "supplied_matches": 1,
+        "tags_expected": 0,
+        "exact_tags": 0,
+        "type_sufficient": 1,
+        "tag_sufficient": 0,
+        "type_specific": 0,
+        "combined_specific": 0,
+        "registry_correct": 1
+      }
+    },
+    "holdout_a": {
+      "H01-A": {
+        "expected": 1,
+        "claims": 1,
+        "supplied_matches": 1,
+        "tags_expected": 0,
+        "exact_tags": 0,
+        "type_sufficient": 1,
+        "tag_sufficient": 0,
+        "type_specific": 1,
+        "combined_specific": 1,
+        "registry_correct": 1
+      },
+      "H02-A": {
+        "expected": 1,
+        "claims": 1,
+        "supplied_matches": 1,
+        "tags_expected": 0,
+        "exact_tags": 0,
+        "type_sufficient": 1,
+        "tag_sufficient": 0,
+        "type_specific": 0,
+        "combined_specific": 0,
+        "registry_correct": 1
+      },
+      "H03-A": {
+        "expected": 2,
+        "claims": 2,
+        "supplied_matches": 2,
+        "tags_expected": 2,
+        "exact_tags": 2,
+        "type_sufficient": 2,
+        "tag_sufficient": 2,
+        "type_specific": 0,
+        "combined_specific": 0,
+        "registry_correct": 2
+      },
+      "H04-A": {
+        "expected": 1,
+        "claims": 1,
+        "supplied_matches": 1,
+        "tags_expected": 1,
+        "exact_tags": 1,
+        "type_sufficient": 1,
+        "tag_sufficient": 1,
+        "type_specific": 1,
+        "combined_specific": 1,
+        "registry_correct": 1
+      },
+      "H05-A": {
+        "expected": 1,
+        "claims": 2,
+        "supplied_matches": 1,
+        "tags_expected": 1,
+        "exact_tags": 0,
+        "type_sufficient": 1,
+        "tag_sufficient": 0,
+        "type_specific": 1,
+        "combined_specific": 1,
+        "registry_correct": 1
+      },
+      "H06-A": {
+        "expected": 8,
+        "claims": 9,
+        "supplied_matches": 8,
+        "tags_expected": 8,
+        "exact_tags": 8,
+        "type_sufficient": 8,
+        "tag_sufficient": 2,
+        "type_specific": 8,
+        "combined_specific": 8,
+        "registry_correct": 8
+      },
+      "H07-A": {
+        "expected": 3,
+        "claims": 3,
+        "supplied_matches": 3,
+        "tags_expected": 0,
+        "exact_tags": 0,
+        "type_sufficient": 3,
+        "tag_sufficient": 0,
+        "type_specific": 1,
+        "combined_specific": 1,
+        "registry_correct": 3
+      },
+      "H08-A": {
+        "expected": 0,
+        "claims": 6,
+        "supplied_matches": 0,
+        "tags_expected": 0,
+        "exact_tags": 0,
+        "type_sufficient": 0,
+        "tag_sufficient": 0,
+        "type_specific": 0,
+        "combined_specific": 0,
+        "registry_correct": 0
+      }
+    },
+    "holdout_b": {
+      "H01-B": {
+        "expected": 1,
+        "claims": 1,
+        "supplied_matches": 1,
+        "tags_expected": 0,
+        "exact_tags": 0,
+        "type_sufficient": 1,
+        "tag_sufficient": 0,
+        "type_specific": 1,
+        "combined_specific": 1,
+        "registry_correct": 1
+      },
+      "H02-B": {
+        "expected": 1,
+        "claims": 1,
+        "supplied_matches": 1,
+        "tags_expected": 0,
+        "exact_tags": 0,
+        "type_sufficient": 1,
+        "tag_sufficient": 0,
+        "type_specific": 0,
+        "combined_specific": 0,
+        "registry_correct": 1
+      },
+      "H03-B": {
+        "expected": 2,
+        "claims": 2,
+        "supplied_matches": 2,
+        "tags_expected": 2,
+        "exact_tags": 2,
+        "type_sufficient": 2,
+        "tag_sufficient": 2,
+        "type_specific": 0,
+        "combined_specific": 0,
+        "registry_correct": 2
+      },
+      "H04-B": {
+        "expected": 1,
+        "claims": 1,
+        "supplied_matches": 1,
+        "tags_expected": 1,
+        "exact_tags": 1,
+        "type_sufficient": 1,
+        "tag_sufficient": 1,
+        "type_specific": 1,
+        "combined_specific": 1,
+        "registry_correct": 1
+      },
+      "H05-B": {
+        "expected": 1,
+        "claims": 2,
+        "supplied_matches": 1,
+        "tags_expected": 1,
+        "exact_tags": 1,
+        "type_sufficient": 1,
+        "tag_sufficient": 0,
+        "type_specific": 1,
+        "combined_specific": 1,
+        "registry_correct": 1
+      },
+      "H06-B": {
+        "expected": 8,
+        "claims": 1,
+        "supplied_matches": 0,
+        "tags_expected": 8,
+        "exact_tags": 0,
+        "type_sufficient": 0,
+        "tag_sufficient": 0,
+        "type_specific": 0,
+        "combined_specific": 0,
+        "registry_correct": 0
+      },
+      "H07-B": {
+        "expected": 3,
+        "claims": 5,
+        "supplied_matches": 3,
+        "tags_expected": 0,
+        "exact_tags": 0,
+        "type_sufficient": 3,
+        "tag_sufficient": 0,
+        "type_specific": 1,
+        "combined_specific": 1,
+        "registry_correct": 3
+      },
+      "H08-B": {
+        "expected": 0,
+        "claims": 12,
+        "supplied_matches": 0,
+        "tags_expected": 0,
+        "exact_tags": 0,
+        "type_sufficient": 0,
+        "tag_sufficient": 0,
+        "type_specific": 0,
+        "combined_specific": 0,
+        "registry_correct": 0
+      }
+    }
+  },
+  "stage2_adjudication": {
+    "A01": {
+      "expected": 2,
+      "owner_and_source_matches": 2,
+      "published": 23,
+      "mapping": {
+        "UNMAPPED": 21,
+        "MAPPED": 2
+      },
+      "association": {
+        "ASSERTED": 23
+      },
+      "inferred": 0,
+      "quarantined": 0,
+      "overflow": 0
+    },
+    "A02": {
+      "expected": 3,
+      "owner_and_source_matches": 3,
+      "published": 33,
+      "mapping": {
+        "MAPPED": 18,
+        "UNMAPPED": 14,
+        "INVALID": 1
+      },
+      "association": {
+        "ASSERTED": 33
+      },
+      "inferred": 8,
+      "quarantined": 0,
+      "overflow": 0
+    },
+    "A03": {
+      "expected": 8,
+      "owner_and_source_matches": 8,
+      "published": 41,
+      "mapping": {
+        "UNMAPPED": 12,
+        "MAPPED": 12,
+        "INVALID": 17
+      },
+      "association": {
+        "ASSERTED": 41
+      },
+      "inferred": 0,
+      "quarantined": 0,
+      "overflow": 0
+    },
+    "A04": {
+      "expected": 4,
+      "owner_and_source_matches": 2,
+      "published": 32,
+      "mapping": {
+        "MAPPED": 13,
+        "UNMAPPED": 19
+      },
+      "association": {
+        "ASSERTED": 32
+      },
+      "inferred": 2,
+      "quarantined": 0,
+      "overflow": 0
+    },
+    "A05": {
+      "expected": 2,
+      "owner_and_source_matches": 2,
+      "published": 20,
+      "mapping": {
+        "MAPPED": 6,
+        "UNMAPPED": 14
+      },
+      "association": {
+        "ASSERTED": 20
+      },
+      "inferred": 0,
+      "quarantined": 0,
+      "overflow": 0
+    },
+    "A06": {
+      "expected": 8,
+      "owner_and_source_matches": 8,
+      "published": 42,
+      "mapping": {
+        "UNMAPPED": 15,
+        "MAPPED": 25,
+        "INVALID": 2
+      },
+      "association": {
+        "ASSERTED": 42
+      },
+      "inferred": 0,
+      "quarantined": 0,
+      "overflow": 0
+    },
+    "A07": {
+      "expected": 3,
+      "owner_and_source_matches": 3,
+      "published": 17,
+      "mapping": {
+        "MAPPED": 13,
+        "UNMAPPED": 4
+      },
+      "association": {
+        "ASSERTED": 17
+      },
+      "inferred": 0,
+      "quarantined": 0,
+      "overflow": 0
+    }
+  },
+  "dispatch_accounting": [
+    {
+      "slot": "D01",
+      "state": "settled",
+      "request_sha256": "d2b81be92766a56a0da7dd28dc31f8e0e7b096dd8d8739837d3df00b72129d6d",
+      "wire_sha256": "d2b81be92766a56a0da7dd28dc31f8e0e7b096dd8d8739837d3df00b72129d6d",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 4805,
+        "input_tokens": 3848,
+        "cached_input_tokens": 0,
+        "output_tokens": 295,
+        "reasoning_tokens": "190",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "A01",
+      "state": "settled",
+      "request_sha256": "68a888442be9671ff3a1133f6b567b435d483014af651cb7c8d29f2936065804",
+      "wire_sha256": "3079df8bc08c41a840f0f08666734901e5c2ec7635864e8d05e1d3bbfa88aa74",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 39980,
+        "input_tokens": 24969,
+        "cached_input_tokens": 0,
+        "output_tokens": 6769,
+        "reasoning_tokens": "3386",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "D02",
+      "state": "settled",
+      "request_sha256": "3f538b6cce37d1640840c19c53e0611504e1d4f496f2b97ffc2f3ca52939c8a5",
+      "wire_sha256": "3f538b6cce37d1640840c19c53e0611504e1d4f496f2b97ffc2f3ca52939c8a5",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 8215,
+        "input_tokens": 3848,
+        "cached_input_tokens": 0,
+        "output_tokens": 916,
+        "reasoning_tokens": "618",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "A02",
+      "state": "settled",
+      "request_sha256": "993426e834a32c4a8ec669b3dbd2657eb6790f584efd904693bb4d6e2537aacc",
+      "wire_sha256": "eebf5e508727b87d7c0570450476fbed471d966da3e26761102bfd4630da0cf6",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 54562,
+        "input_tokens": 28484,
+        "cached_input_tokens": 2896,
+        "output_tokens": 9873,
+        "reasoning_tokens": "3476",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "D03",
+      "state": "settled",
+      "request_sha256": "d3a6b22326e27c3794f4abfa46ceb3695d2ac83730e0e06a5ac27b811b0578ef",
+      "wire_sha256": "d3a6b22326e27c3794f4abfa46ceb3695d2ac83730e0e06a5ac27b811b0578ef",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 4504,
+        "input_tokens": 3848,
+        "cached_input_tokens": 0,
+        "output_tokens": 319,
+        "reasoning_tokens": "248",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "D04",
+      "state": "settled",
+      "request_sha256": "2f2da4d5478cba100d9c27918762ffba040e76e05e4755e794ffda47c92ff5ed",
+      "wire_sha256": "2f2da4d5478cba100d9c27918762ffba040e76e05e4755e794ffda47c92ff5ed",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 14869,
+        "input_tokens": 3848,
+        "cached_input_tokens": 0,
+        "output_tokens": 2190,
+        "reasoning_tokens": "1620",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "A03",
+      "state": "settled",
+      "request_sha256": "9c0200468c6047da545e8ce11a829cd23b70e0812b9a216c12cc5743fdc2382b",
+      "wire_sha256": "0dd4dcd8f450acfd3d39e6a27737d113c5376f7574993ffff4c7f37d4dea231d",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 47566,
+        "input_tokens": 15859,
+        "cached_input_tokens": 2896,
+        "output_tokens": 8501,
+        "reasoning_tokens": "2831",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "D05",
+      "state": "settled",
+      "request_sha256": "a7c4f1b0f106fd532b2a7be1b7b436cb3532efe3390f83230e3173a19acd7a5b",
+      "wire_sha256": "a7c4f1b0f106fd532b2a7be1b7b436cb3532efe3390f83230e3173a19acd7a5b",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 7283,
+        "input_tokens": 3848,
+        "cached_input_tokens": 0,
+        "output_tokens": 948,
+        "reasoning_tokens": "645",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "A04",
+      "state": "settled",
+      "request_sha256": "aca646426e2762709c2573832b985fe92d7d0a2a54ac62c18e43ca26272129f8",
+      "wire_sha256": "0a6722b34769de6adc1356d52f16b944cde25af633484077b6deccfb32c6c680",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 46729,
+        "input_tokens": 22630,
+        "cached_input_tokens": 2896,
+        "output_tokens": 9018,
+        "reasoning_tokens": "2235",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "D06",
+      "state": "settled",
+      "request_sha256": "74c4b579df3c6a546743e15358524fa10613ba658a54f2f7d228c22e2a1bbdc4",
+      "wire_sha256": "74c4b579df3c6a546743e15358524fa10613ba658a54f2f7d228c22e2a1bbdc4",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 3055,
+        "input_tokens": 3932,
+        "cached_input_tokens": 0,
+        "output_tokens": 224,
+        "reasoning_tokens": "122",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "D07",
+      "state": "settled",
+      "request_sha256": "b54c13a5c3f1bcecde4f49c4bcd7e1b32da51b19b6d6a3449a52609b94b183bf",
+      "wire_sha256": "b54c13a5c3f1bcecde4f49c4bcd7e1b32da51b19b6d6a3449a52609b94b183bf",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 3414,
+        "input_tokens": 3932,
+        "cached_input_tokens": 0,
+        "output_tokens": 246,
+        "reasoning_tokens": "176",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H01-A",
+      "state": "settled",
+      "request_sha256": "8d88675d0c16c9ffda5b8705587fe1f44b9fbc59cb6be5d93fe1f1f56aceabda",
+      "wire_sha256": "8d88675d0c16c9ffda5b8705587fe1f44b9fbc59cb6be5d93fe1f1f56aceabda",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 3449,
+        "input_tokens": 3848,
+        "cached_input_tokens": 0,
+        "output_tokens": 281,
+        "reasoning_tokens": "210",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H02-A",
+      "state": "settled",
+      "request_sha256": "97399f906360e75a5eb0010035235ff0642a1097a5f87cacb6539d5df5f779af",
+      "wire_sha256": "97399f906360e75a5eb0010035235ff0642a1097a5f87cacb6539d5df5f779af",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 3807,
+        "input_tokens": 3848,
+        "cached_input_tokens": 0,
+        "output_tokens": 316,
+        "reasoning_tokens": "245",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H03-A",
+      "state": "settled",
+      "request_sha256": "c0a9a7175a881aff75fa7650b45d503f4bc5b4072216ec0306a323edf1328eb0",
+      "wire_sha256": "c0a9a7175a881aff75fa7650b45d503f4bc5b4072216ec0306a323edf1328eb0",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 5004,
+        "input_tokens": 3848,
+        "cached_input_tokens": 0,
+        "output_tokens": 535,
+        "reasoning_tokens": "336",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "A05",
+      "state": "settled",
+      "request_sha256": "cf63e79cd3890b3a7eb41413e6a596c98419c88f091e3ce2c9900240bc2d92bc",
+      "wire_sha256": "2776938c29016abea6a56782984c95e221ad00051b8954f5be7ce48244a217be",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 42515,
+        "input_tokens": 8516,
+        "cached_input_tokens": 2896,
+        "output_tokens": 7435,
+        "reasoning_tokens": "2846",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H04-A",
+      "state": "settled",
+      "request_sha256": "0d72dee351c7a5b74ec3df8539b36106b600d136a34b1bb185cd828f9c45913c",
+      "wire_sha256": "0d72dee351c7a5b74ec3df8539b36106b600d136a34b1bb185cd828f9c45913c",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 3868,
+        "input_tokens": 3848,
+        "cached_input_tokens": 0,
+        "output_tokens": 329,
+        "reasoning_tokens": "222",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H05-A",
+      "state": "settled",
+      "request_sha256": "4112115c7568519026ec958dd4ff4217203e6f141182e596d5dd0ca9e99f7cba",
+      "wire_sha256": "4112115c7568519026ec958dd4ff4217203e6f141182e596d5dd0ca9e99f7cba",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 12256,
+        "input_tokens": 3848,
+        "cached_input_tokens": 0,
+        "output_tokens": 952,
+        "reasoning_tokens": "739",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H06-A",
+      "state": "settled",
+      "request_sha256": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35",
+      "wire_sha256": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 13347,
+        "input_tokens": 3848,
+        "cached_input_tokens": 0,
+        "output_tokens": 2078,
+        "reasoning_tokens": "1266",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "A06",
+      "state": "settled",
+      "request_sha256": "6dcab69c0c765dc21f9b4cfc05d2a088844885531b7d5010a82f25408425a739",
+      "wire_sha256": "b6ff21f6a1e4e387b75e13e8564d28693a54cf3a45a968e94b69450239e004cf",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 49555,
+        "input_tokens": 33320,
+        "cached_input_tokens": 2896,
+        "output_tokens": 9048,
+        "reasoning_tokens": "2455",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H07-A",
+      "state": "settled",
+      "request_sha256": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057",
+      "wire_sha256": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 5246,
+        "input_tokens": 3848,
+        "cached_input_tokens": 0,
+        "output_tokens": 512,
+        "reasoning_tokens": "338",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "A07",
+      "state": "settled",
+      "request_sha256": "5d6ac6a31f3da3d501e7f4cbd87854d545d81b5e021c36315dfe4d97c7957529",
+      "wire_sha256": "51f78dc1fa6691d0393d361a70eb0566d8d3a316ea059083a1fe9d624411349f",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 26551,
+        "input_tokens": 24988,
+        "cached_input_tokens": 2896,
+        "output_tokens": 4441,
+        "reasoning_tokens": "2167",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H08-A",
+      "state": "settled",
+      "request_sha256": "e0de9f98aee98c2ab696a65a6a32b31d9ecbd114da1e5b364cdd4a4d857ec7ad",
+      "wire_sha256": "e0de9f98aee98c2ab696a65a6a32b31d9ecbd114da1e5b364cdd4a4d857ec7ad",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 9717,
+        "input_tokens": 3935,
+        "cached_input_tokens": 0,
+        "output_tokens": 1361,
+        "reasoning_tokens": "1034",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H08-B",
+      "state": "settled",
+      "request_sha256": "e0de9f98aee98c2ab696a65a6a32b31d9ecbd114da1e5b364cdd4a4d857ec7ad",
+      "wire_sha256": "e0de9f98aee98c2ab696a65a6a32b31d9ecbd114da1e5b364cdd4a4d857ec7ad",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 15798,
+        "input_tokens": 3935,
+        "cached_input_tokens": 3932,
+        "output_tokens": 2370,
+        "reasoning_tokens": "1731",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H07-B",
+      "state": "settled",
+      "request_sha256": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057",
+      "wire_sha256": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 8614,
+        "input_tokens": 3848,
+        "cached_input_tokens": 3845,
+        "output_tokens": 1187,
+        "reasoning_tokens": "911",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H06-B",
+      "state": "settled",
+      "request_sha256": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35",
+      "wire_sha256": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 6595,
+        "input_tokens": 3848,
+        "cached_input_tokens": 3845,
+        "output_tokens": 838,
+        "reasoning_tokens": "737",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H05-B",
+      "state": "settled",
+      "request_sha256": "4112115c7568519026ec958dd4ff4217203e6f141182e596d5dd0ca9e99f7cba",
+      "wire_sha256": "4112115c7568519026ec958dd4ff4217203e6f141182e596d5dd0ca9e99f7cba",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 8434,
+        "input_tokens": 3848,
+        "cached_input_tokens": 3845,
+        "output_tokens": 1113,
+        "reasoning_tokens": "963",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H04-B",
+      "state": "settled",
+      "request_sha256": "0d72dee351c7a5b74ec3df8539b36106b600d136a34b1bb185cd828f9c45913c",
+      "wire_sha256": "0d72dee351c7a5b74ec3df8539b36106b600d136a34b1bb185cd828f9c45913c",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 3545,
+        "input_tokens": 3848,
+        "cached_input_tokens": 3845,
+        "output_tokens": 341,
+        "reasoning_tokens": "234",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H03-B",
+      "state": "settled",
+      "request_sha256": "c0a9a7175a881aff75fa7650b45d503f4bc5b4072216ec0306a323edf1328eb0",
+      "wire_sha256": "c0a9a7175a881aff75fa7650b45d503f4bc5b4072216ec0306a323edf1328eb0",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 4826,
+        "input_tokens": 3848,
+        "cached_input_tokens": 3845,
+        "output_tokens": 580,
+        "reasoning_tokens": "381",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H02-B",
+      "state": "settled",
+      "request_sha256": "97399f906360e75a5eb0010035235ff0642a1097a5f87cacb6539d5df5f779af",
+      "wire_sha256": "97399f906360e75a5eb0010035235ff0642a1097a5f87cacb6539d5df5f779af",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 4700,
+        "input_tokens": 3848,
+        "cached_input_tokens": 3845,
+        "output_tokens": 484,
+        "reasoning_tokens": "381",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    },
+    {
+      "slot": "H01-B",
+      "state": "settled",
+      "request_sha256": "8d88675d0c16c9ffda5b8705587fe1f44b9fbc59cb6be5d93fe1f1f56aceabda",
+      "wire_sha256": "8d88675d0c16c9ffda5b8705587fe1f44b9fbc59cb6be5d93fe1f1f56aceabda",
+      "reserved_microusd": 537288,
+      "usage": {
+        "model": "gpt-6-luna",
+        "duration_ms": 4219,
+        "input_tokens": 3848,
+        "cached_input_tokens": 3845,
+        "output_tokens": 418,
+        "reasoning_tokens": "347",
+        "service_tier": "default",
+        "status": "COMPLETED",
+        "error_code": null
+      }
+    }
+  ]
+}
