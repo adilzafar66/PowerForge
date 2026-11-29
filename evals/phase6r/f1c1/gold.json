@@ -1,0 +1,1045 @@
+{
+  "version": "f1-c1-gold-v1",
+  "cohort": "retrospective",
+  "cases": [
+    {
+      "id": "delta",
+      "pdf": "delta-transformer-drawing.pdf",
+      "pdf_sha256": "4cad19142b1ef1042b7d3d2bf89e4b4ea25b66989643dfd7c9df600aaa941267",
+      "page": 1,
+      "registry_type": "TWO_WINDING_TRANSFORMER",
+      "owner": "80T1 nameplate",
+      "attributes": {
+        "manufacturer": {
+          "state": "DIRECT",
+          "raw": "DELTA",
+          "unit": null,
+          "locator": "nameplate logo",
+          "note": "Brand"
+        },
+        "model": {
+          "state": "DIRECT",
+          "raw": "E-CX6C2000 S028037-001",
+          "unit": null,
+          "locator": "GENERAL MOD. #",
+          "note": "Distinct model field is separate"
+        },
+        "rated_apparent_power": {
+          "state": "DIRECT",
+          "raw": "2000",
+          "unit": "kVA",
+          "locator": "ANN row",
+          "note": "At 150 \u00b0C rise"
+        },
+        "fan_cooled_apparent_power": {
+          "state": "DIRECT",
+          "raw": "PROV. 2667",
+          "unit": "kVA",
+          "locator": "AFN row",
+          "note": "Provisional at 150 \u00b0C rise"
+        },
+        "primary_voltage": {
+          "state": "COMPOUND",
+          "raw": "12470 X 24940",
+          "unit": "V",
+          "locator": "PRI and two tap headers",
+          "note": "Retain both configurations"
+        },
+        "secondary_voltage": {
+          "state": "COMPOUND",
+          "raw": "600Y/346",
+          "unit": "V",
+          "locator": "SEC and tap table",
+          "note": "Retain line and neutral roles"
+        },
+        "positive_sequence_impedance": {
+          "state": "AMBIGUOUS",
+          "raw": "6.70",
+          "unit": "%",
+          "locator": "IZ at 170 \u00b0C and 2000 kVA",
+          "note": "Estimated per note. Sequence unspecified"
+        },
+        "zero_sequence_impedance": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "positive_sequence_x_r": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "zero_sequence_x_r": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "primary_connection": {
+          "state": "INFERABLE",
+          "raw": "DELTA",
+          "unit": null,
+          "locator": "primary triangle symbol",
+          "note": "Closed triangular winding topology"
+        },
+        "secondary_connection": {
+          "state": "INFERABLE",
+          "raw": "WYE",
+          "unit": null,
+          "locator": "secondary star symbol",
+          "note": "Three branches with common X0"
+        },
+        "vector_group": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "cooling_class": {
+          "state": "COMPOUND",
+          "raw": "ANN / AFN",
+          "unit": null,
+          "locator": "kVA rating rows",
+          "note": "Conditions differ by rating"
+        },
+        "temperature_rise": {
+          "state": "DIRECT",
+          "raw": "150",
+          "unit": "\u00b0C",
+          "locator": "ANN and AFN temperature-rise column",
+          "note": "Separate from class and impedance condition"
+        },
+        "inrush_current_multiplier": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "inrush_current_duration": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "primary_grounding_configuration": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "primary_grounding_resistance": {
+          "state": "NOT_APPLICABLE",
+          "raw": null,
+          "unit": null,
+          "locator": "primary triangle symbol",
+          "note": "No primary winding neutral for neutral grounding resistance"
+        },
+        "primary_grounding_reactance": {
+          "state": "NOT_APPLICABLE",
+          "raw": null,
+          "unit": null,
+          "locator": "primary triangle symbol",
+          "note": "No primary winding neutral for neutral grounding reactance"
+        },
+        "secondary_grounding_configuration": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "secondary_grounding_resistance": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "secondary_grounding_reactance": {
+          "state": "NOT_ESTABLISHED"
+        }
+      },
+      "stage2": "A01",
+      "parent": "D01"
+    },
+    {
+      "id": "panel",
+      "pdf": "schneider-panel-drawing.pdf",
+      "pdf_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+      "page": 1,
+      "registry_type": "BUS",
+      "owner": "800a MDB panel",
+      "attributes": {
+        "manufacturer": {
+          "state": "DIRECT",
+          "raw": "SQUARE D",
+          "unit": null,
+          "locator": "bottom title block mark",
+          "note": "Brand; do not transfer branch branding"
+        },
+        "model": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "bus_type": {
+          "state": "DIRECT",
+          "raw": "PANELBOARD",
+          "unit": null,
+          "locator": "EQUIPMENT TYPE identifies I\u2013Line PANEL",
+          "note": "Registry semantic classification"
+        },
+        "nominal_voltage": {
+          "state": "COMPOUND",
+          "raw": "208Y/120",
+          "unit": "V",
+          "locator": "ELECTRICAL DATA SYSTEM",
+          "note": "Line-to-line and line-to-neutral"
+        },
+        "continuous_current_rating": {
+          "state": "DIRECT",
+          "raw": "800",
+          "unit": "A",
+          "locator": "BUSSING and System Ampacity",
+          "note": "Same panel rating"
+        },
+        "phase_count": {
+          "state": "DIRECT",
+          "raw": "3",
+          "unit": null,
+          "locator": "SYSTEM 3Ph",
+          "note": ""
+        },
+        "short_circuit_current_rating": {
+          "state": "DIRECT",
+          "raw": "30",
+          "unit": "kA",
+          "locator": "30kA SYMS. SCCR",
+          "note": "Symmetrical"
+        },
+        "short_time_withstand_current": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "short_time_withstand_duration": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "peak_withstand_current": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "series_rating_applicable": {
+          "state": "DIRECT",
+          "raw": "Series Rated w/ PG",
+          "unit": null,
+          "locator": "ELECTRICAL DATA",
+          "note": "Affirmative conditional series rating"
+        },
+        "main_protective_device_isolated": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "electrode_configuration": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "electrode_gap": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "enclosure_type": {
+          "state": "DIRECT",
+          "raw": "Type 2",
+          "unit": null,
+          "locator": "PHYSICAL DATA ENCLOSURE",
+          "note": ""
+        },
+        "enclosure_height": {
+          "state": "DIRECT",
+          "raw": "73\u201d(1854mm)",
+          "unit": "in / mm",
+          "locator": "DIMENSIONS H",
+          "note": "Retain both printed representations without making them exactly equivalent"
+        },
+        "enclosure_width": {
+          "state": "DIRECT",
+          "raw": "32\u201d(813mm)",
+          "unit": "in / mm",
+          "locator": "DIMENSIONS W",
+          "note": "Retain printed rounded metric representation"
+        },
+        "enclosure_depth": {
+          "state": "DIRECT",
+          "raw": "9.5\u201d(241mm)",
+          "unit": "in / mm",
+          "locator": "DIMENSIONS D",
+          "note": "Retain printed rounded metric representation"
+        },
+        "bus_material": {
+          "state": "DIRECT",
+          "raw": "COPPER",
+          "unit": null,
+          "locator": "BUSSING",
+          "note": "Tin plated"
+        },
+        "working_distance": {
+          "state": "NOT_ESTABLISHED"
+        }
+      },
+      "stage2": "A03",
+      "parent": "D04"
+    },
+    {
+      "id": "panel-branch-1",
+      "pdf": "schneider-panel-drawing.pdf",
+      "pdf_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+      "page": 1,
+      "registry_type": "LV_BREAKER",
+      "owner": "circuit 1 installed row",
+      "attributes": {
+        "standard": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "manufacturer": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "model": {
+          "state": "DIRECT",
+          "raw": "BD",
+          "unit": null,
+          "locator": "circuit 1, TYPE",
+          "note": "Printed family, no full catalog number"
+        },
+        "catalog_number": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "breaker_type": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "pole_count": {
+          "state": "DIRECT",
+          "raw": "100/3",
+          "unit": null,
+          "locator": "circuit 1, RATING AMP/P",
+          "note": "Explicit pole component",
+          "expected_value": 3
+        },
+        "rated_voltage": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "frame_rating": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "sensor_rating": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "rating_plug": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "trip_rating": {
+          "state": "AMBIGUOUS",
+          "raw": "100/3",
+          "unit": "A",
+          "locator": "circuit 1, RATING AMP/P",
+          "note": "Header establishes current and poles. Frame, trip or setting semantics are not distinguished."
+        },
+        "long_time_pickup": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "interrupting_rating": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "trip_unit_type": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "trip_unit_model": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "normally_closed": {
+          "state": "NOT_ESTABLISHED"
+        }
+      },
+      "stage2": "A03",
+      "parent": "D04"
+    },
+    {
+      "id": "panel-branch-2",
+      "pdf": "schneider-panel-drawing.pdf",
+      "pdf_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+      "page": 1,
+      "registry_type": "LV_BREAKER",
+      "owner": "circuit 2 installed row",
+      "attributes": {
+        "standard": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "manufacturer": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "model": {
+          "state": "DIRECT",
+          "raw": "BD",
+          "unit": null,
+          "locator": "circuit 2, TYPE",
+          "note": "Printed family, no full catalog number"
+        },
+        "catalog_number": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "breaker_type": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "pole_count": {
+          "state": "DIRECT",
+          "raw": "100/3",
+          "unit": null,
+          "locator": "circuit 2, RATING AMP/P",
+          "note": "Explicit pole component",
+          "expected_value": 3
+        },
+        "rated_voltage": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "frame_rating": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "sensor_rating": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "rating_plug": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "trip_rating": {
+          "state": "AMBIGUOUS",
+          "raw": "100/3",
+          "unit": "A",
+          "locator": "circuit 2, RATING AMP/P",
+          "note": "Header establishes current and poles. Frame, trip or setting semantics are not distinguished."
+        },
+        "long_time_pickup": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "interrupting_rating": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "trip_unit_type": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "trip_unit_model": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "normally_closed": {
+          "state": "NOT_ESTABLISHED"
+        }
+      },
+      "stage2": "A03",
+      "parent": "D04"
+    },
+    {
+      "id": "siemens-main",
+      "pdf": "siemens-panel-drawing.pdf",
+      "pdf_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "page": 1,
+      "registry_type": "LV_BREAKER",
+      "owner": "Section 1 main WL",
+      "attributes": {
+        "standard": {
+          "state": "COMPOUND",
+          "raw": "CSA 22.2 #5 (UL489)",
+          "unit": null,
+          "locator": "Section 1 main device",
+          "note": "Two standards; preserve both"
+        },
+        "manufacturer": {
+          "state": "INFERABLE",
+          "raw": "SIEMENS",
+          "unit": null,
+          "locator": "footer and main WL description",
+          "note": "Vendor BOM and family support inference, not a device label"
+        },
+        "model": {
+          "state": "DIRECT",
+          "raw": "WL",
+          "unit": null,
+          "locator": "Main device WL Breaker",
+          "note": ""
+        },
+        "catalog_number": {
+          "state": "DIRECT",
+          "raw": "L3F340ZGXXXXXXN",
+          "unit": null,
+          "locator": "WL Breaker Catalog Number",
+          "note": ""
+        },
+        "breaker_type": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "pole_count": {
+          "state": "DIRECT",
+          "raw": "3",
+          "unit": null,
+          "locator": "Main device 3 Pole",
+          "note": ""
+        },
+        "rated_voltage": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "frame_rating": {
+          "state": "AMBIGUOUS",
+          "raw": "4000",
+          "unit": "A",
+          "locator": "Main device 4000A",
+          "note": "Frame versus general device rating not explicitly distinguished"
+        },
+        "sensor_rating": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "rating_plug": {
+          "state": "DIRECT",
+          "raw": "4000",
+          "unit": "A",
+          "locator": "Rating Plug",
+          "note": "Separate from adjacent breaker current"
+        },
+        "trip_rating": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "long_time_pickup": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "interrupting_rating": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "trip_unit_type": {
+          "state": "INFERABLE",
+          "raw": "ELECTRONIC",
+          "unit": null,
+          "locator": "Trip Unit ETU745 LSIG",
+          "note": "Named ETU and electronic functions; do not infer protective settings"
+        },
+        "trip_unit_model": {
+          "state": "DIRECT",
+          "raw": "ETU745",
+          "unit": null,
+          "locator": "Trip Unit",
+          "note": "LSIG and neutral sensor are context"
+        },
+        "normally_closed": {
+          "state": "NOT_ESTABLISHED"
+        }
+      },
+      "stage2": "A04",
+      "parent": "D05"
+    },
+    {
+      "id": "siemens-missed",
+      "pdf": "siemens-panel-drawing.pdf",
+      "pdf_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "page": 1,
+      "registry_type": "LV_BREAKER",
+      "owner": "Section 2 CJD6 branch",
+      "attributes": {
+        "standard": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "manufacturer": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "model": {
+          "state": "DIRECT",
+          "raw": "CJD6",
+          "unit": null,
+          "locator": "Section 2 middle branch row",
+          "note": ""
+        },
+        "catalog_number": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "breaker_type": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "pole_count": {
+          "state": "DIRECT",
+          "raw": "3",
+          "unit": null,
+          "locator": "CJD6 3 Pole",
+          "note": ""
+        },
+        "rated_voltage": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "frame_rating": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "sensor_rating": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "rating_plug": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "trip_rating": {
+          "state": "AMBIGUOUS",
+          "raw": "400",
+          "unit": "A",
+          "locator": "CJD6 3 Pole 400A",
+          "note": "Unqualified current; frame/trip distinction not printed"
+        },
+        "long_time_pickup": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "interrupting_rating": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "trip_unit_type": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "trip_unit_model": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "normally_closed": {
+          "state": "NOT_ESTABLISHED"
+        }
+      },
+      "stage2": "A04",
+      "parent": "D05"
+    },
+    {
+      "id": "generator",
+      "pdf": "simson-generator-drawing.pdf",
+      "pdf_sha256": "ef79bd306d3fcdfbf20183a91845f13cbe5d9396528b49881666a5f95c35b534",
+      "page": 1,
+      "registry_type": "SYNCHRONOUS_GENERATOR",
+      "owner": "STAMFORD p1 electrical data",
+      "attributes": {
+        "manufacturer": {
+          "state": "DIRECT",
+          "raw": "STAMFORD",
+          "unit": null,
+          "locator": "brand heading",
+          "note": ""
+        },
+        "model": {
+          "state": "DIRECT",
+          "raw": "S7L1D-G4 Wdg.07",
+          "unit": null,
+          "locator": "model heading",
+          "note": "Preserve winding suffix"
+        },
+        "phase_count": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "rated_apparent_power": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "rated_voltage": {
+          "state": "DIRECT",
+          "raw": "600",
+          "unit": "V",
+          "locator": "Voltage Star (V) at 60 Hz",
+          "note": "Star only; parallel-star and delta have dashes"
+        },
+        "rated_power_factor": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "rated_speed": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "pole_count": {
+          "state": "DIRECT",
+          "raw": "4",
+          "unit": null,
+          "locator": "Number of Poles",
+          "note": ""
+        },
+        "reactance_base_power": {
+          "state": "DIRECT",
+          "raw": "2600",
+          "unit": "kVA",
+          "locator": "kVA Base Rating for Reactance Values",
+          "note": "Not a separately stated operating rating"
+        },
+        "reactance_base_voltage": {
+          "state": "INFERABLE",
+          "raw": "600",
+          "unit": "V",
+          "locator": "Voltage Star and reactance headers",
+          "note": "Only listed star voltage for this 60 Hz specimen; review context"
+        },
+        "xd": {
+          "state": "COMPOUND",
+          "raw": "2.82 / 3.38",
+          "unit": "pu",
+          "locator": "corresponding saturated and unsaturated reactance rows",
+          "note": "Preserve both conditions"
+        },
+        "xq": {
+          "state": "COMPOUND",
+          "raw": "1.94 / 2.00",
+          "unit": "pu",
+          "locator": "corresponding saturated and unsaturated reactance rows",
+          "note": "Preserve both conditions"
+        },
+        "xd_transient": {
+          "state": "COMPOUND",
+          "raw": "0.19 / 0.22",
+          "unit": "pu",
+          "locator": "corresponding saturated and unsaturated reactance rows",
+          "note": "Preserve both conditions"
+        },
+        "xq_transient": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "xd_subtransient": {
+          "state": "COMPOUND",
+          "raw": "0.14 / 0.16",
+          "unit": "pu",
+          "locator": "corresponding saturated and unsaturated reactance rows",
+          "note": "Preserve both conditions"
+        },
+        "xq_subtransient": {
+          "state": "COMPOUND",
+          "raw": "0.22 / 0.26",
+          "unit": "pu",
+          "locator": "corresponding saturated and unsaturated reactance rows",
+          "note": "Preserve both conditions"
+        },
+        "negative_sequence_reactance": {
+          "state": "COMPOUND",
+          "raw": "0.16 / 0.19",
+          "unit": "pu",
+          "locator": "corresponding saturated and unsaturated reactance rows",
+          "note": "Preserve both conditions"
+        },
+        "zero_sequence_reactance": {
+          "state": "COMPOUND",
+          "raw": "0.03 / 0.04",
+          "unit": "pu",
+          "locator": "corresponding saturated and unsaturated reactance rows",
+          "note": "Preserve both conditions"
+        },
+        "tdo_transient": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "tdo_subtransient": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "tqo_transient": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "tqo_subtransient": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "armature_time_constant": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "armature_resistance": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "negative_sequence_resistance": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "zero_sequence_resistance": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "grounding_configuration": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "grounding_resistance": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "grounding_reactance": {
+          "state": "NOT_ESTABLISHED"
+        }
+      },
+      "stage2": null,
+      "parent": "D06"
+    },
+    {
+      "id": "motor-1",
+      "pdf": "SD 11 Fire Pump Shop Drawings - review.pdf",
+      "pdf_sha256": "4e4b1a033ddb43e7c52cfed46066cead566180920c88fdb408fdb71a266c5897",
+      "page": 8,
+      "registry_type": "INDUCTION_MOTOR",
+      "owner": "first anonymous main driver, shared quantity-two Motor detail",
+      "attributes": {
+        "manufacturer": {
+          "state": "DIRECT",
+          "raw": "WEG",
+          "unit": null,
+          "locator": "quantity-two Motor detail",
+          "note": "Do not use controller make"
+        },
+        "model": {
+          "state": "DIRECT",
+          "raw": "12536OP3HFP404TS-W40",
+          "unit": null,
+          "locator": "quantity-two Motor detail",
+          "note": "404TS adjacent frame"
+        },
+        "rated_active_power": {
+          "state": "DIRECT",
+          "raw": "125",
+          "unit": "hp",
+          "locator": "quantity-two Motor detail",
+          "note": "Mechanical output; no controller current"
+        },
+        "rated_voltage": {
+          "state": "DIRECT",
+          "raw": "575",
+          "unit": "V",
+          "locator": "Motor voltage and quantity-two Motor detail",
+          "note": "Distinct from controller voltage"
+        },
+        "full_load_current": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "rated_speed": {
+          "state": "AMBIGUOUS",
+          "raw": "3600",
+          "unit": "rpm",
+          "locator": "quantity-two Motor detail",
+          "note": "Printed speed may be nominal synchronous speed, no loaded speed qualifier"
+        },
+        "rated_slip": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "phase_count": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "pole_count": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "efficiency": {
+          "state": "AMBIGUOUS",
+          "raw": "IE2",
+          "unit": null,
+          "locator": "quantity-two Motor detail",
+          "note": "Efficiency class is not numerical efficiency"
+        },
+        "power_factor": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "service_factor": {
+          "state": "AMBIGUOUS",
+          "raw": "1.15",
+          "unit": null,
+          "locator": "end of quantity-two Motor detail",
+          "note": "Plausible service factor but trailing number is unlabeled"
+        },
+        "starting_time": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "locked_rotor_current": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "locked_rotor_power_factor": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "subtransient_reactance": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "subtransient_x_r": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "subtransient_time_constant": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "negative_sequence_reactance": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "zero_sequence_reactance": {
+          "state": "NOT_ESTABLISHED"
+        }
+      },
+      "stage2": "A07",
+      "parent": "H07-A"
+    },
+    {
+      "id": "motor-2",
+      "pdf": "SD 11 Fire Pump Shop Drawings - review.pdf",
+      "pdf_sha256": "4e4b1a033ddb43e7c52cfed46066cead566180920c88fdb408fdb71a266c5897",
+      "page": 8,
+      "registry_type": "INDUCTION_MOTOR",
+      "owner": "second anonymous main driver, shared quantity-two Motor detail",
+      "attributes": {
+        "manufacturer": {
+          "state": "DIRECT",
+          "raw": "WEG",
+          "unit": null,
+          "locator": "quantity-two Motor detail",
+          "note": "Do not use controller make"
+        },
+        "model": {
+          "state": "DIRECT",
+          "raw": "12536OP3HFP404TS-W40",
+          "unit": null,
+          "locator": "quantity-two Motor detail",
+          "note": "404TS adjacent frame"
+        },
+        "rated_active_power": {
+          "state": "DIRECT",
+          "raw": "125",
+          "unit": "hp",
+          "locator": "quantity-two Motor detail",
+          "note": "Mechanical output; no controller current"
+        },
+        "rated_voltage": {
+          "state": "DIRECT",
+          "raw": "575",
+          "unit": "V",
+          "locator": "Motor voltage and quantity-two Motor detail",
+          "note": "Distinct from controller voltage"
+        },
+        "full_load_current": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "rated_speed": {
+          "state": "AMBIGUOUS",
+          "raw": "3600",
+          "unit": "rpm",
+          "locator": "quantity-two Motor detail",
+          "note": "Printed speed may be nominal synchronous speed, no loaded speed qualifier"
+        },
+        "rated_slip": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "phase_count": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "pole_count": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "efficiency": {
+          "state": "AMBIGUOUS",
+          "raw": "IE2",
+          "unit": null,
+          "locator": "quantity-two Motor detail",
+          "note": "Efficiency class is not numerical efficiency"
+        },
+        "power_factor": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "service_factor": {
+          "state": "AMBIGUOUS",
+          "raw": "1.15",
+          "unit": null,
+          "locator": "end of quantity-two Motor detail",
+          "note": "Plausible service factor but trailing number is unlabeled"
+        },
+        "starting_time": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "locked_rotor_current": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "locked_rotor_power_factor": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "subtransient_reactance": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "subtransient_x_r": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "subtransient_time_constant": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "negative_sequence_reactance": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "zero_sequence_reactance": {
+          "state": "NOT_ESTABLISHED"
+        }
+      },
+      "stage2": "A07",
+      "parent": "H07-A"
+    },
+    {
+      "id": "ups",
+      "pdf": "UPS1.pdf",
+      "pdf_sha256": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "page": 4,
+      "registry_type": "UPS",
+      "owner": "quantity-one UPS module",
+      "attributes": {
+        "manufacturer": {
+          "state": "DIRECT",
+          "raw": "Mitsubishi Electric Power Product, Inc.",
+          "unit": null,
+          "locator": "quantity-one row first line",
+          "note": ""
+        },
+        "model": {
+          "state": "DIRECT",
+          "raw": "M1100B-50-208-208-N",
+          "unit": null,
+          "locator": "Model line",
+          "note": "Adjacent Type is separate"
+        },
+        "ups_topology": {
+          "state": "INFERABLE",
+          "raw": "DOUBLE_CONVERSION",
+          "unit": null,
+          "locator": "Converter/Rectifier Input, DC Bus and AC Output",
+          "note": "Provisional topology inference; confirm registry enum and rationale before scoring"
+        },
+        "rated_input_voltage": {
+          "state": "DIRECT",
+          "raw": "208",
+          "unit": "V",
+          "locator": "Converter/Rectifier Input",
+          "note": "Bypass input is a separate source"
+        },
+        "rated_output_voltage": {
+          "state": "COMPOUND",
+          "raw": "120/208",
+          "unit": "V",
+          "locator": "AC Output",
+          "note": "Preserve roles"
+        },
+        "input_phase_count": {
+          "state": "DIRECT",
+          "raw": "3",
+          "unit": null,
+          "locator": "Converter/Rectifier Input",
+          "note": ""
+        },
+        "output_phase_count": {
+          "state": "DIRECT",
+          "raw": "3",
+          "unit": null,
+          "locator": "AC Output",
+          "note": ""
+        },
+        "rated_output_apparent_power": {
+          "state": "DIRECT",
+          "raw": "50",
+          "unit": "kVA",
+          "locator": "Programmed & Rated",
+          "note": "45 kW paired; upgrades are alternate capacities"
+        },
+        "rated_input_current": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "maximum_input_current": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "rated_output_current": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "input_short_circuit_current_rating": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "output_short_circuit_current": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "output_short_circuit_duration": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "output_short_circuit_trip_time": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "upstream_short_circuit_contribution": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "static_bypass_available": {
+          "state": "DIRECT",
+          "raw": "Built in",
+          "unit": null,
+          "locator": "Static Bypass (STS)",
+          "note": ""
+        },
+        "separate_bypass_input": {
+          "state": "AMBIGUOUS",
+          "raw": "208/120V",
+          "unit": null,
+          "locator": "Bypass Input",
+          "note": "Separate rating line does not establish the wiring option"
+        },
+        "rated_bypass_current": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "bypass_short_circuit_current_rating": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "bypass_short_time_withstand_current": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "bypass_short_time_withstand_duration": {
+          "state": "NOT_ESTABLISHED"
+        },
+        "fault_transfer_to_bypass_time": {
+          "state": "NOT_ESTABLISHED"
+        }
+      },
+      "stage2": null,
+      "parent": "H05-A"
+    }
+  ]
+}

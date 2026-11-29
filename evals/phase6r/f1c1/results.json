@@ -1,0 +1,1502 @@
+{
+  "version": "f1-c1-replay-v1",
+  "fixture_sha256": {
+    "gold.json": "e98c4780ab3bec838bd942e02063dbfeaa4315ceb08eacfad1033b23094535de",
+    "adjudication.json": "5bc8d72abab166330ee49b57093c7b17823421a98ff7e27f2738d13e4a540c3a"
+  },
+  "groups": {
+    "historical_end_to_end": {
+      "opportunities": 44,
+      "direct_or_compound": 40,
+      "inference_opportunities": 4,
+      "emitted": 40,
+      "correct": 36,
+      "faithful": 33,
+      "supported": 22,
+      "located": 25,
+      "inferred": 1,
+      "normalized": 18
+    },
+    "conditional_recognition": {
+      "opportunities": 42,
+      "direct_or_compound": 38,
+      "inference_opportunities": 4,
+      "emitted": 40,
+      "correct": 36,
+      "faithful": 33,
+      "supported": 22,
+      "located": 25,
+      "inferred": 1,
+      "normalized": 18
+    }
+  },
+  "cases": {
+    "delta": {
+      "stage2": "A01",
+      "recognition": "CORRECT",
+      "opportunities": [
+        "cooling_class",
+        "fan_cooled_apparent_power",
+        "manufacturer",
+        "model",
+        "primary_connection",
+        "primary_voltage",
+        "rated_apparent_power",
+        "secondary_connection",
+        "secondary_voltage",
+        "temperature_rise"
+      ],
+      "assertions": [
+        {
+          "original_index": 0,
+          "registry_key": "rated_apparent_power",
+          "literal": "MATCH",
+          "engineering": "PARTIAL",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-0",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "UNREPRESENTABLE_VALUE_FORM",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 3
+          }
+        },
+        {
+          "original_index": 1,
+          "registry_key": "fan_cooled_apparent_power",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-1",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "UNREPRESENTABLE_VALUE_FORM",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 4
+          }
+        },
+        {
+          "original_index": 2,
+          "registry_key": "temperature_rise",
+          "literal": "MISMATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-2",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "UNREPRESENTABLE_VALUE_FORM",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 6
+          }
+        },
+        {
+          "original_index": 3,
+          "registry_key": "temperature_rise",
+          "literal": "MISMATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-3",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "UNREPRESENTABLE_VALUE_FORM",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 7
+          }
+        },
+        {
+          "original_index": 4,
+          "registry_key": "primary_voltage",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCALAR",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-4",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "PROPOSAL_TYPE_MISMATCH",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 5
+          }
+        },
+        {
+          "original_index": 5,
+          "registry_key": "secondary_voltage",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCALAR",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-5",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "PROPOSAL_TYPE_MISMATCH",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 3
+          }
+        },
+        {
+          "original_index": 6,
+          "registry_key": "positive_sequence_impedance",
+          "literal": "MATCH",
+          "engineering": "UNCERTAIN",
+          "owner": "YES",
+          "evidence_support": "PARTIAL",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCORED",
+          "registry_verdict": "UNCERTAIN",
+          "ref": "attr-6",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "UNREPRESENTABLE_VALUE_FORM",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 3,
+            "UNRESOLVED": 1
+          }
+        },
+        {
+          "original_index": 7,
+          "registry_key": "model",
+          "literal": "MISMATCH",
+          "engineering": "WRONG",
+          "owner": "YES",
+          "evidence_support": "NO",
+          "evidence_localization": "NO",
+          "normalization": "WRONG",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-7",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 4
+          }
+        },
+        {
+          "original_index": 8,
+          "registry_key": "manufacturer",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "NO",
+          "evidence_localization": "NO",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-8",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "UNRESOLVED": 1
+          }
+        },
+        {
+          "original_index": 9,
+          "registry_key": "cooling_class",
+          "literal": "PARTIAL",
+          "engineering": "PARTIAL",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCALAR",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-9",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "UNREPRESENTABLE_VALUE_FORM",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 3
+          }
+        },
+        {
+          "original_index": 10,
+          "registry_key": "cooling_class",
+          "literal": "PARTIAL",
+          "engineering": "PARTIAL",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCALAR",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-10",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "UNREPRESENTABLE_VALUE_FORM",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 4
+          }
+        },
+        {
+          "original_index": 11,
+          "registry_key": "primary_connection",
+          "literal": "MISMATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "PARTIAL",
+          "evidence_localization": "UNCERTAIN",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-11",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "SOURCE_EXPRESSION_UNVERIFIED",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 1
+          }
+        },
+        {
+          "original_index": 12,
+          "registry_key": "secondary_connection",
+          "literal": "MISMATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "PARTIAL",
+          "evidence_localization": "UNCERTAIN",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-12",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "SOURCE_EXPRESSION_UNVERIFIED",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 1
+          }
+        }
+      ],
+      "counts": {
+        "opportunities": 10,
+        "direct_or_compound": 8,
+        "inference_opportunities": 2,
+        "emitted": 10,
+        "correct": 7,
+        "faithful": 5,
+        "supported": 4,
+        "located": 4,
+        "inferred": 0,
+        "normalized": 1
+      },
+      "claim_counts": {
+        "registry": {
+          "CORRECT": 12,
+          "UNCERTAIN": 1
+        },
+        "reviewed": 13,
+        "wrong_owner": 0,
+        "repeated_key_claims": 2
+      }
+    },
+    "panel": {
+      "stage2": "A03",
+      "recognition": "CORRECT",
+      "opportunities": [
+        "bus_material",
+        "bus_type",
+        "continuous_current_rating",
+        "enclosure_depth",
+        "enclosure_height",
+        "enclosure_type",
+        "enclosure_width",
+        "manufacturer",
+        "nominal_voltage",
+        "phase_count",
+        "series_rating_applicable",
+        "short_circuit_current_rating"
+      ],
+      "assertions": [
+        {
+          "original_index": 0,
+          "registry_key": "bus_material",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "PARTIAL",
+          "evidence_localization": "YES",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-0",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "SOURCE_EXPRESSION_UNVERIFIED",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 2
+          }
+        },
+        {
+          "original_index": 1,
+          "registry_key": "bus_type",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "NO",
+          "evidence_localization": "NO",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-1",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "SOURCE_EXPRESSION_UNVERIFIED",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 2
+          }
+        },
+        {
+          "original_index": 2,
+          "registry_key": "continuous_current_rating",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "NO",
+          "evidence_localization": "NO",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-2",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "UNIT_MISSING_OR_AMBIGUOUS",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 2
+          }
+        },
+        {
+          "original_index": 3,
+          "registry_key": "enclosure_type",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "UNCERTAIN",
+          "evidence_localization": "UNCERTAIN",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-3",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 1
+          }
+        },
+        {
+          "original_index": 4,
+          "registry_key": "enclosure_height",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "NO",
+          "evidence_localization": "NO",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-4",
+          "association": "ASSERTED",
+          "mapping_status": "INVALID",
+          "reason": "SOURCE_VALUE_MISMATCH",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 2
+          }
+        },
+        {
+          "original_index": 5,
+          "registry_key": "enclosure_width",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "NO",
+          "evidence_localization": "NO",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-5",
+          "association": "ASSERTED",
+          "mapping_status": "INVALID",
+          "reason": "SOURCE_VALUE_MISMATCH",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 2
+          }
+        },
+        {
+          "original_index": 6,
+          "registry_key": "enclosure_depth",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "NO",
+          "evidence_localization": "NO",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-6",
+          "association": "ASSERTED",
+          "mapping_status": "INVALID",
+          "reason": "SOURCE_VALUE_MISMATCH",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 2
+          }
+        },
+        {
+          "original_index": 7,
+          "registry_key": "nominal_voltage",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCALAR",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-7",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "PROPOSAL_TYPE_MISMATCH",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 2
+          }
+        },
+        {
+          "original_index": 8,
+          "registry_key": "phase_count",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-8",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 1
+          }
+        },
+        {
+          "original_index": 9,
+          "registry_key": "short_circuit_current_rating",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-9",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "UNREPRESENTABLE_VALUE_FORM",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 2
+          }
+        },
+        {
+          "original_index": 10,
+          "registry_key": "series_rating_applicable",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "PARTIAL",
+          "evidence_localization": "YES",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-10",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "UNREPRESENTABLE_VALUE_FORM",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 1
+          }
+        },
+        {
+          "original_index": 11,
+          "registry_key": "model",
+          "literal": "MATCH",
+          "engineering": "WRONG",
+          "owner": "NO",
+          "evidence_support": "NO",
+          "evidence_localization": "NO",
+          "normalization": "WRONG",
+          "registry_verdict": "WRONG",
+          "ref": "attr-11",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 1
+          }
+        },
+        {
+          "original_index": 12,
+          "registry_key": "model",
+          "literal": "MATCH",
+          "engineering": "WRONG",
+          "owner": "NO",
+          "evidence_support": "NO",
+          "evidence_localization": "NO",
+          "normalization": "WRONG",
+          "registry_verdict": "WRONG",
+          "ref": "attr-12",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 1
+          }
+        },
+        {
+          "original_index": 13,
+          "registry_key": "manufacturer",
+          "literal": "PARTIAL",
+          "engineering": "UNCERTAIN",
+          "owner": "YES",
+          "evidence_support": "UNCERTAIN",
+          "evidence_localization": "UNCERTAIN",
+          "normalization": "NOT_SCORED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-13",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "SOURCE_EXPRESSION_UNVERIFIED",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 1
+          }
+        }
+      ],
+      "counts": {
+        "opportunities": 12,
+        "direct_or_compound": 12,
+        "inference_opportunities": 0,
+        "emitted": 12,
+        "correct": 11,
+        "faithful": 11,
+        "supported": 3,
+        "located": 5,
+        "inferred": 0,
+        "normalized": 2
+      },
+      "claim_counts": {
+        "registry": {
+          "CORRECT": 12,
+          "WRONG": 2
+        },
+        "reviewed": 14,
+        "wrong_owner": 2,
+        "repeated_key_claims": 1
+      }
+    },
+    "panel-branch-1": {
+      "stage2": "A03",
+      "recognition": "CORRECT",
+      "opportunities": [
+        "model",
+        "pole_count"
+      ],
+      "assertions": [
+        {
+          "original_index": 14,
+          "registry_key": "frame_rating",
+          "literal": "MATCH",
+          "engineering": "UNCERTAIN",
+          "owner": "YES",
+          "evidence_support": "PARTIAL",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCORED",
+          "registry_verdict": "UNCERTAIN",
+          "ref": "attr-14",
+          "association": "ASSERTED",
+          "mapping_status": "INVALID",
+          "reason": "SOURCE_VALUE_MISMATCH",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 2
+          }
+        },
+        {
+          "original_index": 15,
+          "registry_key": "pole_count",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-15",
+          "association": "ASSERTED",
+          "mapping_status": "INVALID",
+          "reason": "SOURCE_VALUE_MISMATCH",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 1
+          }
+        },
+        {
+          "original_index": 16,
+          "registry_key": "model",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-16",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 2
+          }
+        }
+      ],
+      "counts": {
+        "opportunities": 2,
+        "direct_or_compound": 2,
+        "inference_opportunities": 0,
+        "emitted": 2,
+        "correct": 2,
+        "faithful": 2,
+        "supported": 2,
+        "located": 2,
+        "inferred": 0,
+        "normalized": 1
+      },
+      "claim_counts": {
+        "registry": {
+          "UNCERTAIN": 1,
+          "CORRECT": 2
+        },
+        "reviewed": 3,
+        "wrong_owner": 0,
+        "repeated_key_claims": 0
+      }
+    },
+    "panel-branch-2": {
+      "stage2": "A03",
+      "recognition": "CORRECT",
+      "opportunities": [
+        "model",
+        "pole_count"
+      ],
+      "assertions": [
+        {
+          "original_index": 17,
+          "registry_key": "frame_rating",
+          "literal": "MATCH",
+          "engineering": "UNCERTAIN",
+          "owner": "YES",
+          "evidence_support": "PARTIAL",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCORED",
+          "registry_verdict": "UNCERTAIN",
+          "ref": "attr-17",
+          "association": "ASSERTED",
+          "mapping_status": "INVALID",
+          "reason": "SOURCE_VALUE_MISMATCH",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 2
+          }
+        },
+        {
+          "original_index": 18,
+          "registry_key": "pole_count",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "PARTIAL",
+          "evidence_localization": "YES",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-18",
+          "association": "ASSERTED",
+          "mapping_status": "INVALID",
+          "reason": "SOURCE_VALUE_MISMATCH",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 1
+          }
+        },
+        {
+          "original_index": 19,
+          "registry_key": "model",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "NO",
+          "evidence_localization": "NO",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-19",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "VISUAL_REPORTED": 1
+          }
+        }
+      ],
+      "counts": {
+        "opportunities": 2,
+        "direct_or_compound": 2,
+        "inference_opportunities": 0,
+        "emitted": 2,
+        "correct": 2,
+        "faithful": 2,
+        "supported": 0,
+        "located": 1,
+        "inferred": 0,
+        "normalized": 1
+      },
+      "claim_counts": {
+        "registry": {
+          "UNCERTAIN": 1,
+          "CORRECT": 2
+        },
+        "reviewed": 3,
+        "wrong_owner": 0,
+        "repeated_key_claims": 0
+      }
+    },
+    "siemens-main": {
+      "stage2": "A04",
+      "recognition": "CORRECT",
+      "opportunities": [
+        "catalog_number",
+        "manufacturer",
+        "model",
+        "pole_count",
+        "rating_plug",
+        "standard",
+        "trip_unit_model",
+        "trip_unit_type"
+      ],
+      "assertions": [
+        {
+          "original_index": 13,
+          "registry_key": "frame_rating",
+          "literal": "MATCH",
+          "engineering": "UNCERTAIN",
+          "owner": "YES",
+          "evidence_support": "UNCERTAIN",
+          "evidence_localization": "UNCERTAIN",
+          "normalization": "NOT_SCORED",
+          "registry_verdict": "UNCERTAIN",
+          "ref": "attr-13",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "UNREPRESENTABLE_VALUE_FORM",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 5
+          }
+        },
+        {
+          "original_index": 14,
+          "registry_key": "pole_count",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-14",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "UNREPRESENTABLE_VALUE_FORM",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 3
+          }
+        },
+        {
+          "original_index": 15,
+          "registry_key": "rating_plug",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-15",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "TEXT_MATCH",
+          "published_evidence": {
+            "RESOLVED": 3
+          }
+        },
+        {
+          "original_index": 16,
+          "registry_key": "trip_unit_model",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-16",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "TEXT_MATCH",
+          "published_evidence": {
+            "RESOLVED": 3
+          }
+        },
+        {
+          "original_index": 17,
+          "registry_key": "catalog_number",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-17",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "TEXT_MATCH",
+          "published_evidence": {
+            "RESOLVED": 3
+          }
+        },
+        {
+          "original_index": 18,
+          "registry_key": "model",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-18",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "TEXT_MATCH",
+          "published_evidence": {
+            "RESOLVED": 2
+          }
+        },
+        {
+          "original_index": 19,
+          "registry_key": "breaker_type",
+          "literal": "NA",
+          "engineering": "UNCERTAIN",
+          "owner": "YES",
+          "evidence_support": "UNCERTAIN",
+          "evidence_localization": "UNCERTAIN",
+          "normalization": "NOT_SCORED",
+          "registry_verdict": "UNCERTAIN",
+          "ref": "attr-19",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 2
+          }
+        },
+        {
+          "original_index": 20,
+          "registry_key": "trip_unit_type",
+          "literal": "NA",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "PARTIAL",
+          "evidence_localization": "NA",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-20",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "UNRESOLVED": 1
+          }
+        }
+      ],
+      "counts": {
+        "opportunities": 8,
+        "direct_or_compound": 6,
+        "inference_opportunities": 2,
+        "emitted": 6,
+        "correct": 6,
+        "faithful": 5,
+        "supported": 5,
+        "located": 5,
+        "inferred": 1,
+        "normalized": 5
+      },
+      "claim_counts": {
+        "registry": {
+          "UNCERTAIN": 2,
+          "CORRECT": 6
+        },
+        "reviewed": 8,
+        "wrong_owner": 0,
+        "repeated_key_claims": 0
+      }
+    },
+    "siemens-missed": {
+      "stage2": "A04",
+      "recognition": "MISSING",
+      "opportunities": [
+        "model",
+        "pole_count"
+      ],
+      "assertions": [
+        {
+          "original_index": 26,
+          "registry_key": "model",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "NO",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-26",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "TEXT_MATCH",
+          "published_evidence": {
+            "RESOLVED": 1
+          }
+        },
+        {
+          "original_index": 24,
+          "registry_key": "pole_count",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "NO",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "BLOCKED",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-24",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "UNREPRESENTABLE_VALUE_FORM",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 2
+          }
+        },
+        {
+          "original_index": 25,
+          "registry_key": "frame_rating",
+          "literal": "MATCH",
+          "engineering": "UNCERTAIN",
+          "owner": "NO",
+          "evidence_support": "PARTIAL",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCORED",
+          "registry_verdict": "UNCERTAIN",
+          "ref": "attr-25",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "UNREPRESENTABLE_VALUE_FORM",
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 2
+          }
+        }
+      ],
+      "counts": {
+        "opportunities": 2,
+        "direct_or_compound": 2,
+        "inference_opportunities": 0,
+        "emitted": 0,
+        "correct": 0,
+        "faithful": 0,
+        "supported": 0,
+        "located": 0,
+        "inferred": 0,
+        "normalized": 0
+      },
+      "claim_counts": {
+        "registry": {
+          "CORRECT": 2,
+          "UNCERTAIN": 1
+        },
+        "reviewed": 3,
+        "wrong_owner": 3,
+        "repeated_key_claims": 0
+      }
+    },
+    "generator": {
+      "stage2": null,
+      "recognition": "CORRECT",
+      "opportunities": [
+        "manufacturer",
+        "model",
+        "negative_sequence_reactance",
+        "pole_count",
+        "rated_voltage",
+        "reactance_base_power",
+        "reactance_base_voltage",
+        "xd",
+        "xd_subtransient",
+        "xd_transient",
+        "xq",
+        "xq_subtransient",
+        "zero_sequence_reactance"
+      ],
+      "assertions": [],
+      "coverage": "STAGE2_NOT_RUN"
+    },
+    "motor-1": {
+      "stage2": "A07",
+      "recognition": "SHARED_QUANTITY",
+      "opportunities": [
+        "manufacturer",
+        "model",
+        "rated_active_power",
+        "rated_voltage"
+      ],
+      "assertions": [
+        {
+          "original_index": 0,
+          "registry_key": "model",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-0",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 2
+          }
+        },
+        {
+          "original_index": 1,
+          "registry_key": "rated_active_power",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-1",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 2
+          }
+        },
+        {
+          "original_index": 2,
+          "registry_key": "rated_voltage",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-2",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 4
+          }
+        },
+        {
+          "original_index": 3,
+          "registry_key": "rated_speed",
+          "literal": "MATCH",
+          "engineering": "UNCERTAIN",
+          "owner": "YES",
+          "evidence_support": "PARTIAL",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCORED",
+          "registry_verdict": "UNCERTAIN",
+          "ref": "attr-3",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 3
+          }
+        },
+        {
+          "original_index": 4,
+          "registry_key": "service_factor",
+          "literal": "MATCH",
+          "engineering": "UNCERTAIN",
+          "owner": "YES",
+          "evidence_support": "PARTIAL",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCORED",
+          "registry_verdict": "UNCERTAIN",
+          "ref": "attr-4",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "TEXT_MATCH",
+          "published_evidence": {
+            "RESOLVED": 2
+          }
+        },
+        {
+          "original_index": 5,
+          "registry_key": "efficiency",
+          "literal": "MATCH",
+          "engineering": "UNCERTAIN",
+          "owner": "YES",
+          "evidence_support": "NO",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCORED",
+          "registry_verdict": "UNCERTAIN",
+          "ref": "attr-5",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "NO_VALUE_PROPOSAL",
+          "value_source_support": "TEXT_MATCH",
+          "published_evidence": {
+            "RESOLVED": 3
+          }
+        },
+        {
+          "original_index": 6,
+          "registry_key": "manufacturer",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-6",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 2
+          }
+        }
+      ],
+      "counts": {
+        "opportunities": 4,
+        "direct_or_compound": 4,
+        "inference_opportunities": 0,
+        "emitted": 4,
+        "correct": 4,
+        "faithful": 4,
+        "supported": 4,
+        "located": 4,
+        "inferred": 0,
+        "normalized": 4
+      },
+      "claim_counts": {
+        "registry": {
+          "CORRECT": 4,
+          "UNCERTAIN": 3
+        },
+        "reviewed": 7,
+        "wrong_owner": 0,
+        "repeated_key_claims": 0
+      }
+    },
+    "motor-2": {
+      "stage2": "A07",
+      "recognition": "SHARED_QUANTITY",
+      "opportunities": [
+        "manufacturer",
+        "model",
+        "rated_active_power",
+        "rated_voltage"
+      ],
+      "assertions": [
+        {
+          "original_index": 7,
+          "registry_key": "model",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-7",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 2
+          }
+        },
+        {
+          "original_index": 8,
+          "registry_key": "rated_active_power",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-8",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 2
+          }
+        },
+        {
+          "original_index": 9,
+          "registry_key": "rated_voltage",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-9",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 4
+          }
+        },
+        {
+          "original_index": 10,
+          "registry_key": "rated_speed",
+          "literal": "MATCH",
+          "engineering": "UNCERTAIN",
+          "owner": "YES",
+          "evidence_support": "PARTIAL",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCORED",
+          "registry_verdict": "UNCERTAIN",
+          "ref": "attr-10",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 3
+          }
+        },
+        {
+          "original_index": 11,
+          "registry_key": "service_factor",
+          "literal": "MATCH",
+          "engineering": "UNCERTAIN",
+          "owner": "YES",
+          "evidence_support": "PARTIAL",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCORED",
+          "registry_verdict": "UNCERTAIN",
+          "ref": "attr-11",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "TEXT_MATCH",
+          "published_evidence": {
+            "RESOLVED": 2
+          }
+        },
+        {
+          "original_index": 12,
+          "registry_key": "efficiency",
+          "literal": "MATCH",
+          "engineering": "UNCERTAIN",
+          "owner": "YES",
+          "evidence_support": "NO",
+          "evidence_localization": "YES",
+          "normalization": "NOT_SCORED",
+          "registry_verdict": "UNCERTAIN",
+          "ref": "attr-12",
+          "association": "ASSERTED",
+          "mapping_status": "UNMAPPED",
+          "reason": "NO_VALUE_PROPOSAL",
+          "value_source_support": "TEXT_MATCH",
+          "published_evidence": {
+            "RESOLVED": 3
+          }
+        },
+        {
+          "original_index": 13,
+          "registry_key": "manufacturer",
+          "literal": "MATCH",
+          "engineering": "MATCH",
+          "owner": "YES",
+          "evidence_support": "YES",
+          "evidence_localization": "YES",
+          "normalization": "CORRECT",
+          "registry_verdict": "CORRECT",
+          "ref": "attr-13",
+          "association": "ASSERTED",
+          "mapping_status": "MAPPED",
+          "reason": null,
+          "value_source_support": "UNVERIFIED",
+          "published_evidence": {
+            "RESOLVED": 2
+          }
+        }
+      ],
+      "counts": {
+        "opportunities": 4,
+        "direct_or_compound": 4,
+        "inference_opportunities": 0,
+        "emitted": 4,
+        "correct": 4,
+        "faithful": 4,
+        "supported": 4,
+        "located": 4,
+        "inferred": 0,
+        "normalized": 4
+      },
+      "claim_counts": {
+        "registry": {
+          "CORRECT": 4,
+          "UNCERTAIN": 3
+        },
+        "reviewed": 7,
+        "wrong_owner": 0,
+        "repeated_key_claims": 0
+      }
+    },
+    "ups": {
+      "stage2": null,
+      "recognition": "CORRECT",
+      "opportunities": [
+        "input_phase_count",
+        "manufacturer",
+        "model",
+        "output_phase_count",
+        "rated_input_voltage",
+        "rated_output_apparent_power",
+        "rated_output_voltage",
+        "static_bypass_available",
+        "ups_topology"
+      ],
+      "assertions": [],
+      "coverage": "STAGE2_NOT_RUN"
+    }
+  },
+  "page_admission": {
+    "A01": {
+      "original": 23,
+      "published": 23,
+      "quarantined": 0,
+      "reasons": {
+        "UNREPRESENTABLE_VALUE_FORM": 7,
+        "SOURCE_EXPRESSION_UNVERIFIED": 2,
+        "PROPOSAL_TYPE_MISMATCH": 2,
+        "MAPPED": 2,
+        "UNSUPPORTED_ATTRIBUTE": 10
+      }
+    },
+    "A03": {
+      "original": 41,
+      "published": 41,
+      "quarantined": 0,
+      "reasons": {
+        "SOURCE_EXPRESSION_UNVERIFIED": 6,
+        "UNREPRESENTABLE_VALUE_FORM": 3,
+        "MAPPED": 12,
+        "SOURCE_VALUE_MISMATCH": 17,
+        "UNIT_MISSING_OR_AMBIGUOUS": 1,
+        "PROPOSAL_TYPE_MISMATCH": 1,
+        "UNSUPPORTED_ATTRIBUTE": 1
+      }
+    },
+    "A04": {
+      "original": 32,
+      "published": 32,
+      "quarantined": 0,
+      "reasons": {
+        "MAPPED": 13,
+        "UNREPRESENTABLE_VALUE_FORM": 17,
+        "NO_VALUE_PROPOSAL": 1,
+        "UNSUPPORTED_ATTRIBUTE": 1
+      }
+    },
+    "A07": {
+      "original": 17,
+      "published": 17,
+      "quarantined": 0,
+      "reasons": {
+        "MAPPED": 13,
+        "NO_VALUE_PROPOSAL": 2,
+        "SOURCE_EXPRESSION_UNVERIFIED": 1,
+        "UNIT_MISSING_OR_AMBIGUOUS": 1
+      }
+    }
+  }
+}
