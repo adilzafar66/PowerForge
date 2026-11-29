@@ -17,7 +17,7 @@ from powerforge_document_processing.models import (
 )
 from powerforge_extraction.enrichment_models import SourceEnrichmentPageResult
 from powerforge_extraction.enrichment_service import preparation_identity, source_snapshot
-from powerforge_extraction.errors import ExtractionError
+from powerforge_extraction.errors import ExtractionConflict, ExtractionError
 from powerforge_extraction.extraction_profile import extraction_profile, provider_available
 from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.layout_models import SourceSpatialResult
@@ -305,6 +305,12 @@ def plan_document(session, source, selection, layout, profile):
 
 
 def preview_operation(session, settings, project_id, revision_id, selection):
+    from powerforge_extraction.stage_execution import require_recognition_schema
+
+    try:
+        require_recognition_schema(session)
+    except ValueError as exc:
+        raise ExtractionConflict(str(exc)) from None
     ids = [doc.revision_document_id for doc in selection.documents]
     sources = scoped_sources(session, project_id, revision_id, ids)
     errors = []

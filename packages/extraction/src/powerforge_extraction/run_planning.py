@@ -44,6 +44,12 @@ def metadata(profile, stage, page, binding):
 
 def plan_extraction_run(coordinator, document_id, revision_document_id, pages, mode, selections):
     session, settings = coordinator.session, coordinator.settings
+    from powerforge_extraction.stage_execution import require_recognition_schema
+
+    try:
+        require_recognition_schema(session)
+    except ValueError as exc:
+        raise ExtractionDisabled(str(exc)) from None
     profile = extraction_profile(settings)
     if not provider_available(settings, profile.provider):
         raise ExtractionDisabled("Extraction provider is disabled")

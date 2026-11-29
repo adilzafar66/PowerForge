@@ -395,6 +395,7 @@ describe("DocumentViewer", () => {
   });
 
   it.each([
+    { localization: "PAGE_REPORTED", label: "Printed schedule identifies this breaker.", support: "UNVERIFIED", inferred: false },
     { localization: "RESOLVED", label: "Matches cited text", support: "TEXT_MATCH", inferred: false },
     { localization: "VISUAL_REPORTED", label: "Cited value differs", support: "TEXT_MISMATCH", inferred: false },
     { localization: "UNRESOLVED", label: "Not verified", support: "UNVERIFIED", inferred: false },
@@ -410,7 +411,11 @@ describe("DocumentViewer", () => {
       revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
       extraction: { latest_attempt: run, effective_result: run }, enrichment: null,
     };
-    const candidate: Candidate = {
+    const candidate: Candidate = localization === "PAGE_REPORTED" ? {
+      id: candidateId, page_id: "page-two", attempt_id: "attempt", kind: "EQUIPMENT",
+      display_name: "TX-009", registry_display_name: "LV Breaker", registry_type: "LV_BREAKER",
+      tag: "TX-009", mapping_status: "MAPPED", conflict: false, reason_code: null, evidence_ids: [evidenceId],
+    } : {
       id: candidateId, page_id: "page-two", attempt_id: "attempt", kind: "ATTRIBUTE",
       equipment_id: groupId, association: "UNCERTAIN", raw_unmapped: false,
       origin: "EXTRACTED", attribute_display_name: "Percent Impedance",
@@ -427,7 +432,9 @@ describe("DocumentViewer", () => {
         inference_basis: "EQUIPMENT_CHARACTERISTICS",
       } : {}),
     };
-    const region = { x: "0.25", y: "0.3", width: "0.15", height: "0.02" };
+    const region = localization === "VISUAL_REPORTED"
+      ? { x: "0.9999999999999999", y: "0.3", width: "0.0000000000000001", height: "0.02" }
+      : { x: "0.25", y: "0.3", width: "0.15", height: "0.02" };
     const detail: EvidenceDetail = {
       id: evidenceId, candidate_id: candidateId, page_id: "page-two", page_image_id: "pinned-image",
       role: "VALUE", candidate_value_source_support: support, page_image_width: 1200, page_image_height: 800,
@@ -436,15 +443,17 @@ describe("DocumentViewer", () => {
         ? { localization, modality: "NATIVE_PDF", quote: "5.750 %", source_issues: [], regions: [region, { ...region, x: "0.5" }] }
         : localization === "VISUAL_REPORTED"
           ? { localization, region, reported_text: "5.750" }
-          : { localization, reason_code: "NO_CITATION" }),
+          : localization === "PAGE_REPORTED"
+            ? { localization, page_basis: label, role: "EQUIPMENT", candidate_value_source_support: null }
+            : { localization, reason_code: "NO_CITATION" }),
     };
     const group = { group_id: groupId, kind: "EQUIPMENT" as const, label: "TX-009", tag: "TX-009",
       registry_type: null, page_numbers: [2], matching_candidate_count: 1,
-      matching_attribute_count: 1, matching_identification_count: 0, source_description: "Transformer" };
+      matching_attribute_count: candidate.kind === "ATTRIBUTE" ? 1 : 0, matching_identification_count: candidate.kind === "EQUIPMENT" ? 1 : 0 };
     const paging = { total: 1, next_cursor: null, previous_cursor: null };
     vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": status });
     vi.mocked(getGroups).mockResolvedValue({ ...paging, items: [group] });
-    vi.mocked(getGroupCandidates).mockResolvedValue({ ...paging, items: [candidate], group, identification: null });
+    vi.mocked(getGroupCandidates).mockResolvedValue({ ...paging, items: [candidate], group, identification: candidate.kind === "EQUIPMENT" ? candidate : null });
     vi.mocked(getRunSources).mockResolvedValue({ items: [{
       page_id: "page-two", page_number: 2, page_image_id: "pinned-image", prepared_result_id: "prep",
       spatial_result_id: "layout", layout_producer_run_id: "producer", prepared_manifest_hash: "hash", spatial_manifest_hash: "hash", page_context_hash: "page-hash",
@@ -460,7 +469,7 @@ describe("DocumentViewer", () => {
     expect(getGroups).toHaveBeenCalledWith(expect.anything(), runId, expect.objectContaining({ search: "TX-009" }), null, expect.anything());
     followLastPush();
     const valueLabel = inferred ? /Percent Impedance.*5.75 %.*Inferred/ : /Percent Impedance.*5.75 %.*Extracted/;
-    await user.click(await screen.findByRole("button", { name: valueLabel }));
+    await user.click(await screen.findByRole("button", { name: localization === "PAGE_REPORTED" ? /TX-009/ : valueLabel }));
     followLastPush();
     if (inferred) {
       expect(await screen.findByText("Example proposal from equipment context.")).toBeVisible();
@@ -468,6 +477,14 @@ describe("DocumentViewer", () => {
       expect(screen.queryByText("Original PDF label")).toBeNull();
       expect(screen.queryByRole("list", { name: "Inference context references" })).toBeNull();
       expect(getEvidence).not.toHaveBeenCalled();
+      return;
+    }
+    if (localization === "PAGE_REPORTED") {
+      expect(await screen.findByText(label)).toBeVisible();
+      const pinned = await screen.findByRole("img", { name: "Pinned source page 2" });
+      fireEvent.load(pinned);
+      expect(screen.queryByRole("img", { name: "Grounded source region" })).toBeNull();
+      expect(screen.queryByRole("img", { name: "Approximate visual region" })).toBeNull();
       return;
     }
     expect(await screen.findByText("Original PDF label")).toHaveTextContent("Original PDF label Z");
@@ -527,7 +544,7 @@ describe("DocumentViewer", () => {
       evidence_ids: [],
     };
     const group = { group_id: groupId, kind: "EQUIPMENT" as const, label: "Assembly",
-      source_description: "Assembly", tag: null, registry_type: "BUS", page_numbers: [2],
+      tag: null, registry_type: "BUS", page_numbers: [2],
       matching_candidate_count: 1, matching_attribute_count: 1, matching_identification_count: 0 };
     vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
       revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
@@ -567,9 +584,9 @@ describe("DocumentViewer", () => {
     const common = { page_id: "page-two", attempt_id: "attempt", mapping_status: "MAPPED" as const,
       conflict: false, reason_code: null, evidence_ids: [] };
     const equipment: Extract<Candidate, { kind: "EQUIPMENT" }> = {
-      ...common, id: groupId, kind: "EQUIPMENT", display_name: "LV Breaker 1",
-      source_description: "A complete original device description", registry_type: "LV_BREAKER",
-      tag: null, tag_state: "ABSENT", qualification: "INSTALLED", raw_qualification: null,
+      ...common, id: groupId, kind: "EQUIPMENT", display_name: "LV Breaker 1", registry_display_name: "LV Breaker",
+      registry_type: "LV_BREAKER",
+      tag: null,
     };
     const value: Extract<Candidate, { kind: "ATTRIBUTE" }> = {
       ...common, id: valueId, kind: "ATTRIBUTE", equipment_id: groupId, association: "ASSERTED",
@@ -589,7 +606,7 @@ describe("DocumentViewer", () => {
       attribute_display_name: null, proposed_attribute_key: null, raw_value: "600A",
       raw_unit: "A", mapping_status: "UNMAPPED", normalized: null, reason_code: "UNSUPPORTED_ATTRIBUTE" };
     const group = { group_id: groupId, kind: "EQUIPMENT" as const, label: equipment.display_name,
-      source_description: equipment.source_description, tag: null, registry_type: "LV_BREAKER",
+      tag: null, registry_type: "LV_BREAKER",
       page_numbers: [2], matching_candidate_count: 4, matching_attribute_count: 3,
       matching_identification_count: 1 };
     vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
@@ -666,7 +683,15 @@ describe("DocumentViewer", () => {
           state: "PARTIALLY_VALIDATED", counts: { received: 2 + overflowed, accepted: 1, quarantined: 1, overflowed },
           rejections: [{ category: "FIELD_CONSTRAINT", error_type: "string_too_short", path: ["attributes", 0, "raw_value"] }],
         },
-      }], coverage: { required_units: 1, completed_required_units: 1 },
+      }, ...([
+        { id: "empty", status: "COMPLETED", stage_outcome: "RESULT", output_counts: { candidates: 0 } },
+        { id: "partial", status: "COMPLETED", stage_outcome: "RESULT", output_counts: { candidates: 1, recognition_ineligible_locations: 1 } },
+        { id: "failed", status: "FAILED", stage_outcome: null, output_counts: {} },
+      ] as const).map(item => ({
+        stage: "EQUIPMENT_RECOGNITION", page_numbers: [1], attempt_number: 1, retryable: false,
+        error_code: null, provider_calls: 1, latency_ms: 100, result_sha256: null, usage: null,
+        estimated_cost: null, validation_diagnostics: [], stage_diagnostics: [], ...item,
+      }))], coverage: { required_units: 1, completed_required_units: 1 },
       can_browse_candidates: false, can_retry: false, can_cancel: false, execution: null,
     });
     vi.mocked(getRunSources).mockResolvedValue({ items: [] });
@@ -678,6 +703,9 @@ describe("DocumentViewer", () => {
     expect(await screen.findByRole("region", { name: "Selected extraction run" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Browse candidates" })).toBeNull();
     expect(screen.getByText("Partially validated")).toBeVisible();
+    expect(screen.getByText("No equipment recognized.")).toBeVisible();
+    expect(screen.getByText(/Recognition completed with incomplete evidence.*1 ineligible/)).toBeVisible();
+    expect(screen.getByText("Recognition failed.")).toBeVisible();
     expect(screen.getByText(overflowed
       ? "3 received · 1 accepted · 1 quarantined · 1 above the raw-unmapped limit"
       : "2 received · 1 schema-valid · 1 quarantined")).toBeVisible();

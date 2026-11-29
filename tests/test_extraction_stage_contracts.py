@@ -12,17 +12,15 @@ from powerforge_document_processing.layout_readings import selected_readings
 from powerforge_engineering_model.enums import EquipmentType
 from powerforge_engineering_model.registry_v1 import REGISTRY
 from powerforge_extraction.compact_context import expand_compact_page
-from powerforge_extraction.recognition import ImageRecognitionRequest
 from powerforge_extraction.stage_contracts import (
     ATTRIBUTE_DESCRIPTION_VERSION,
     ATTRIBUTE_VERSION,
     LEGACY_ATTRIBUTE_INPUT_VERSION,
     MAX_REQUEST_BYTES,
     MAX_RESPONSE_BYTES,
-    VERSION,
     AttributeRequest,
+    ImageRecognitionRequest,
     PinnedPageContext,
-    RecognitionResponse,
     attribute_catalog,
     contract_hash,
     equipment_catalog,
@@ -86,39 +84,17 @@ def recognition_request(request):
 def recognition_envelope():
     return {
         "equipment": [
-            {
-                "local_ref": f"equipment-{index}",
-                "source_description": "Transformer" if index == 0 else "Unknown assembly",
-                "registry_type": "TWO_WINDING_TRANSFORMER" if index == 0 else None,
-                "tag_state": state,
-                "tag": tag,
-                "qualification": role,
-                "raw_qualification": None,
-                "evidence": [],
-            }
-            for index, (state, tag, role) in enumerate(
-                (
-                    ("PRESENT", "TX-1", "INSTALLED"),
-                    ("ABSENT", None, "UNKNOWN"),
-                    ("UNREADABLE", None, "SPARE"),
-                    ("AMBIGUOUS", "TX-?", "REFERENCE"),
-                )
-            )
-        ],
+            dict(type="TWO_WINDING_TRANSFORMER", tag="TX-1", type_locations=[], tag_locations=[])
+        ]
     }
 
 
 def committed_prerequisite(request, payload):
-    return RecognitionResponse.model_validate_json(
-        json.dumps(
-            {
-                **payload,
-                "version": VERSION,
-                "stage": request.stage,
-                "page_context_hash": request.page_context_hash,
-            }
-        )
-    )
+    from powerforge_extraction.recognition_admission import admit_recognition
+
+    result = admit_recognition(request, json.dumps(payload).encode())
+    assert result.result is not None and not result.fatal
+    return result.result
 
 
 @pytest.fixture
@@ -145,7 +121,7 @@ def attribute_envelope(attribute_request):
     example = {
         "origin": "EXTRACTED",
         "local_ref": "a1",
-        "equipment_ref": "equipment-0",
+        "equipment_ref": "equipment-1",
         "association": "ASSERTED",
         "raw_label": "Primary connection",
         "raw_value": "Star",
@@ -227,7 +203,17 @@ def test_compact_schedule_keeps_readings_coordinates_and_layout(attribute_reques
     assert compact["input_version"] == LEGACY_ATTRIBUTE_INPUT_VERSION
     assert {"upstream_hash", "page_context_hash"}.isdisjoint(compact)
     assert "page_context_hash" not in compact["upstream"]
-    assert compact["upstream"]["equipment"] == original["upstream"]["equipment"]
+    assert compact["upstream"] == {
+        "equipment": [
+            {
+                "local_ref": "equipment-1",
+                "registry_type": "TWO_WINDING_TRANSFORMER",
+                "tag": "TX-1",
+                "type_locations": [],
+                "tag_locations": [],
+            }
+        ]
+    }
     for key in original.keys() - {"page", "upstream", "upstream_hash", "page_context_hash"}:
         assert compact[key] == original[key]
     for key in full_page.keys() - {"readings", "layout"}:
@@ -335,7 +321,7 @@ def test_inference_wire_has_no_transcription_and_allows_empty_evidence(
     inference = {
         "local_ref": "proposal",
         "origin": "INFERRED",
-        "equipment_ref": "equipment-0",
+        "equipment_ref": "equipment-1",
         "association": "ASSERTED",
         "attribute_key": "primary_connection",
         "proposed_value": "WYE",
@@ -360,13 +346,8 @@ def test_inference_wire_has_no_transcription_and_allows_empty_evidence(
             parse_response(attribute_request, json.dumps(attribute_envelope).encode())
 
 
-def test_legend_only_and_unmapped_equipment_leave_no_eligible_catalog(recognition_request):
-    request = recognition_request
-    envelope = recognition_envelope()
-    envelope["equipment"][0]["qualification"] = "LEGEND_ONLY"
-    upstream = committed_prerequisite(request, envelope)
-    assert attribute_catalog(upstream) == ()
-    assert len(upstream.equipment) == 4
+def test_empty_recognition_leaves_no_eligible_catalog(recognition_request):
+    assert attribute_catalog(committed_prerequisite(recognition_request, {"equipment": []})) == ()
 
 
 @pytest.mark.parametrize("stage_fixture", ["recognition_request", "attribute_request"])
@@ -475,7 +456,6 @@ def test_gold_schedule_replays_v6_against_pinned_native_source():
 
     from powerforge_extraction.attribute_admission import admit_attributes
     from powerforge_extraction.publication import build_publication
-    from powerforge_extraction.stage_contracts import RecognitionResponse
 
     case = json.loads(Path("evals/phase6r/positioned-schedule.gold.json").read_text())
     assert case["source"] == FIXTURE.as_posix()
@@ -507,28 +487,22 @@ def test_gold_schedule_replays_v6_against_pinned_native_source():
         ]
 
     gold_equipment = page["equipment"]
-    upstream = RecognitionResponse.model_validate_json(
-        json.dumps(
-            {
-                "version": VERSION,
-                "stage": "EQUIPMENT_RECOGNITION",
-                "page_context_hash": layout.identity_hash,
-                "equipment": [
-                    dict(
-                        local_ref=item["id"],
-                        source_description=item["description"],
-                        registry_type=item["registry_type"],
-                        tag=item["tag"],
-                        tag_state=item["tag_state"],
-                        qualification=item["qualification"],
-                        raw_qualification=None,
-                        evidence=citations(item["evidence"]),
-                    )
-                    for item in gold_equipment
-                ],
-            }
-        )
+    recognition = ImageRecognitionRequest.model_construct(page_context_hash=layout.identity_hash)
+    upstream = committed_prerequisite(
+        recognition,
+        {
+            "equipment": [
+                dict(
+                    type=item["registry_type"], tag=item["tag"], type_locations=[], tag_locations=[]
+                )
+                for item in gold_equipment
+            ]
+        },
     )
+    owner_refs = {
+        item["id"]: occurrence.local_ref
+        for item, occurrence in zip(gold_equipment, upstream.equipment, strict=True)
+    }
     inputs = SimpleNamespace(
         page_context_hash=upstream.page_context_hash,
         upstream_hash=contract_hash(upstream),
@@ -545,7 +519,7 @@ def test_gold_schedule_replays_v6_against_pinned_native_source():
                     if key not in {"id", "equipment_id", "mapping_status", "normalized", "evidence"}
                 },
                 "local_ref": item["id"],
-                "equipment_ref": item["equipment_id"],
+                "equipment_ref": owner_refs[item["equipment_id"]],
                 "association": "ASSERTED",
                 "evidence": citations(item["evidence"]),
             }
@@ -562,7 +536,7 @@ def test_gold_schedule_replays_v6_against_pinned_native_source():
         for alias, body in bodies.items()
     }
     for observation, expected in zip(published, page["attributes"], strict=True):
-        assert observation.fields["owner_ref"] == expected["equipment_id"]
+        assert observation.fields["owner_ref"] == owner_refs[expected["equipment_id"]]
         assert observation.fields["mapping_status"] == expected["mapping_status"]
         for field in ("raw_value", "raw_unit", "proposed_value", "proposed_unit"):
             assert observation.fields[field] == expected[field]
@@ -633,8 +607,8 @@ def test_registry_guidance_explains_distinct_ratings_and_retains_registry_keys(r
     from powerforge_shared.config import Settings
 
     envelope = recognition_envelope()
-    envelope["equipment"][0]["registry_type"] = "BUS"
-    envelope["equipment"][1]["registry_type"] = "LV_BREAKER"
+    envelope["equipment"][0]["type"] = "BUS"
+    envelope["equipment"].append(envelope["equipment"][0] | {"type": "LV_BREAKER"})
     upstream = committed_prerequisite(recognition_request, envelope)
     catalog = attribute_catalog(upstream)
     for equipment_type in ("BUS", "LV_BREAKER"):
@@ -860,7 +834,7 @@ def test_inferred_proposals_are_strict_primitives(attribute_request, attribute_e
     inferred = dict(
         origin="INFERRED",
         local_ref="inferred",
-        equipment_ref="equipment-0",
+        equipment_ref="equipment-1",
         association="ASSERTED",
         attribute_key="primary_connection",
         proposed_value=proposal,
@@ -986,6 +960,8 @@ def test_text_only_no_source_refuses_before_dispatch(attribute_request, monkeypa
     parent_hash = contract_hash(page)
     parent = attribute_request.upstream.model_copy(update={"page_context_hash": parent_hash})
     row = SimpleNamespace(
+        stage=parent.stage,
+        outcome="RESULT",
         result_hash=contract_hash(parent),
         payload=parent.model_dump(mode="json"),
         page_context_hash=parent_hash,
@@ -1014,17 +990,7 @@ def test_d0_catalog_uses_one_guidance_entry_per_eligible_type(attribute_request)
     known = upstream.equipment[0]
     upstream = upstream.model_copy(
         update={
-            "equipment": (
-                *upstream.equipment,
-                known.model_copy(update={"local_ref": "second-transformer"}),
-                known.model_copy(
-                    update={
-                        "local_ref": "legend-bus",
-                        "registry_type": EquipmentType.BUS,
-                        "qualification": "LEGEND_ONLY",
-                    }
-                ),
-            )
+            "equipment": (known, known.model_copy(update={"local_ref": "equipment-2"})),
         }
     )
     legacy = attribute_catalog(upstream)
@@ -1139,7 +1105,7 @@ def test_compact_expands_typed_values_inference_and_citations(
         dict(
             local_ref="inference",
             origin="INFERRED",
-            equipment_ref="equipment-0",
+            equipment_ref="equipment-1",
             association="UNCERTAIN",
             attribute_key="frequency",
             proposed_value=60,

@@ -16,7 +16,7 @@ from powerforge_ai.extraction import (
     ProviderFailure,
     RecognitionOutput,
 )
-from powerforge_extraction.extraction_profile import PROMPTS, RESPONSES, STAGES, extraction_profile
+from powerforge_extraction.extraction_profile import RESPONSES, STAGES, extraction_profile
 from powerforge_extraction.performance import AttemptPerformance, active_performance
 from powerforge_extraction.provider_body import dispatch_hash, encoded_body, responses_body
 from powerforge_extraction.recognition import INPUT_VERSION, recognition_catalog_text
@@ -104,7 +104,7 @@ def test_responses_transport_is_bounded_and_retains_measured_usage(
             assert wire["reasoning"] == {"effort": "medium"}
         else:
             assert "reasoning" not in wire
-        assert wire["instructions"] == PROMPTS[stage]
+        assert wire["instructions"] == profile.instructions_for(stage)
         (message,) = wire["input"]
         assert message["role"] == "user"
         if stage == STAGES[0]:
@@ -192,7 +192,7 @@ def test_responses_transport_is_bounded_and_retains_measured_usage(
         unit_key=f"{stage}:page:000001",
         attempt_number=1,
         model=profile.model,
-        instructions=PROMPTS[stage],
+        instructions=profile.instructions_for(stage),
         schema_version=stage_schema_version(stage),
         timeout_seconds=profile.timeout_seconds,
         max_output_tokens=profile.max_output_tokens,

@@ -13,7 +13,12 @@ import pymupdf
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from powerforge_engineering_model.enums import EquipmentType
-from powerforge_extraction.stage_contracts import Qualification, TagState
+
+# Historical adjudication vocabulary, independent of production recognition.
+TagState = Literal["PRESENT", "ABSENT", "UNREADABLE", "AMBIGUOUS"]
+Qualification = Literal[
+    "INSTALLED", "PROPOSED", "FUTURE", "SPARE", "REFERENCE", "LEGEND_ONLY", "UNKNOWN"
+]
 
 HERE = Path(__file__).resolve().parent
 EVALS = HERE.parents[1]

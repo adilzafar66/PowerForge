@@ -12,7 +12,7 @@ export type Attempt = {
 };
 export type Rejection = { collection: Collection; index: number; issues: Issue[] };
 export type PublishedCandidate = {
-  ordinal: number; local_ref: string; mapping_status: string; reason_code: string | null;
+  ordinal: number; registry_type?: string | null; tag?: string | null; local_ref: string; mapping_status: string; reason_code: string | null;
   proposed_value: string | number | boolean | null;
   alternate_representations: { value: string; unit: string }[] | null;
   normalized_type: string | null; normalized_value: string | null; normalized_unit: string | null;
@@ -56,6 +56,7 @@ export type Detail = {
   attempt: Attempt; request_sha256: string | null; result_sha256: string | null;
   upstream_sha256: string | null; schema_version: string | null; prompt_version: string | null;
   rejections: Rejection[]; overflow_indices?: number[]; fatal: Issue[];
+  recognition_diagnostics?: { ref?: string; related_ref?: string; code: string; role?: string; locator?: number; omitted?: number }[];
   validated: Record<string, unknown> | null; candidates: PublishedCandidate[];
 };
 

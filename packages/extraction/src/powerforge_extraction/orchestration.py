@@ -454,6 +454,9 @@ class ExtractionCoordinator:
                 raise ProviderFailure(ErrorCode.DISABLED)
         from powerforge_extraction.provider_body import dispatch_hash
         from powerforge_extraction.stage_contracts import stage_schema_version
+        from powerforge_extraction.stage_execution import require_recognition_schema
+
+        require_recognition_schema(self.session)
 
         if request is None or (
             request.work_unit_id != unit.id

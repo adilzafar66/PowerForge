@@ -13,7 +13,7 @@ def test_profile_round_trips_and_rejects_pinned_manifest_drift():
     settings = Settings(_env_file=None, extraction_use_fake_provider=True)
     profile = resolve_profile(KEY, settings)
     assert profile.provider == "fake"
-    assert profile.prompt_version == "phase-6r-stages-v10"
+    assert profile.prompt_version == "phase-6r-stages-v10+recognition-handoff-v1"
     assert profile.stages == STAGES
     assert read_profile(json.loads(profile.model_dump_json())) == profile
     stored = profile.model_dump(mode="json")
@@ -158,7 +158,7 @@ def test_compact_v2_profile_pins_its_prompt_and_keeps_v1_runnable():
     )
     assert baseline.manifest["attribute_input_version"] == "compact-page-v1"
     assert candidate.manifest["attribute_input_version"] == "compact-page-v2"
-    assert candidate.prompt_version == "phase-6r-stages-v11"
+    assert candidate.prompt_version == "phase-6r-stages-v11+recognition-handoff-v1"
     assert candidate.identity_hash != baseline.identity_hash
     assert candidate.instructions_for(STAGES[0]) == baseline.instructions_for(STAGES[0])
     assert candidate.instructions_for(STAGES[1]) != baseline.instructions_for(STAGES[1])

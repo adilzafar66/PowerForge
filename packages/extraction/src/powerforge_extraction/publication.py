@@ -7,13 +7,13 @@ from typing import Literal
 
 from powerforge_extraction.evidence_localization import EvidenceLocalizer
 from powerforge_extraction.recognition import (
-    ImageRecognitionRequest,
     ImageRecognitionResult,
     PageEvidence,
     RegionEvidence,
 )
 from powerforge_extraction.stage_contracts import (
     AttributeResponse,
+    ImageRecognitionRequest,
     InferredAssertion,
     NoEligibleAttributes,
     RegistryAssertion,
@@ -146,12 +146,7 @@ def build_publication(wire, result, source):
             not in {"READING_NOT_EXPOSED", "QUOTE_NOT_EXPOSED", "IMAGE_NOT_EXPOSED"}
         ]
         owner = owners.get(item.equipment_ref)
-        if (
-            item.association == "UNASSIGNED"
-            or owner is None
-            or owner.registry_type is None
-            or owner.qualification == "LEGEND_ONLY"
-        ):
+        if item.association == "UNASSIGNED" or owner is None:
             owner = None
         issues = ()
         if owner is None and (item.association != "UNASSIGNED" or item.equipment_ref is not None):

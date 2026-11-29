@@ -4,7 +4,7 @@ from hashlib import sha256
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -30,17 +30,17 @@ from powerforge_extraction.pinned_sources import bound_snapshot, load_bound
 from powerforge_extraction.provider_body import dispatch_hash, encoded_body, responses_body
 from powerforge_extraction.readable_context import readable_page
 from powerforge_extraction.recognition import INPUT_VERSION as RECOGNITION_INPUT_VERSION
-from powerforge_extraction.recognition import ImageRecognitionRequest, ImageRecognitionResult
+from powerforge_extraction.recognition import ImageRecognitionResult
 from powerforge_extraction.run_planning import metadata
 from powerforge_extraction.stage_contracts import (
     ATTRIBUTE_INPUT_VERSION,
     ATTRIBUTE_NOTES_VERSION,
     ATTRIBUTE_VERSION,
     AttributeRequest,
+    ImageRecognitionRequest,
     NoEligibleAttributes,
     PinnedPageContext,
     ReadingText,
-    RecognitionResponse,
     attribute_catalog,
     consolidated_catalog,
     contract_hash,
@@ -87,17 +87,9 @@ def prerequisite_result(session, unit):
 
 
 def recognition_result(row):
-    result = RecognitionResponse.model_validate_json(canonical_json(row.payload))
-    return _verify_result_identity(row, result)
-
-
-def canonical_recognition_result(row):
-    return _verify_result_identity(
-        row, ImageRecognitionResult.model_validate_json(canonical_json(row.payload))
-    )
-
-
-def _verify_result_identity(row, result):
+    result = ImageRecognitionResult.model_validate_json(canonical_json(row.payload))
+    if row.stage != result.stage or row.outcome != "RESULT":
+        raise ValueError("Stored recognition is not a successful recognition result")
     if (
         contract_hash(result) != row.result_hash
         or result.page_context_hash != row.page_context_hash
@@ -106,9 +98,16 @@ def _verify_result_identity(row, result):
     return result
 
 
+def require_recognition_schema(session):
+    versions = session.scalars(text("SELECT version_num FROM alembic_version")).all()
+    if versions != ["6r_0014n_recognition_persistence"]:
+        raise ValueError("Extraction requires the canonical recognition database head")
+
+
 def validate_plan(session, unit, profile):
     from powerforge_extraction.enrichment_models import RunSourceEnrichmentBinding
 
+    require_recognition_schema(session)
     snapshot = bound_snapshot(session, unit)
     owner = snapshot.layout.owner
     binding = session.scalar(
@@ -168,9 +167,29 @@ def provider_input(wire: AttributeRequest | NoEligibleAttributes) -> dict:
         return wire.model_dump(mode="json")
     if not isinstance(wire, AttributeRequest):
         raise ValueError("Only Stage 2 has a provider text projection")
+    upstream = {
+        "equipment": [
+            {
+                "local_ref": occurrence.local_ref,
+                "registry_type": occurrence.registry_type.value,
+                "tag": occurrence.tag,
+                "type_locations": [
+                    item.model_dump(mode="json", exclude={"role"})
+                    for item in occurrence.evidence
+                    if item.role == "EQUIPMENT" and item.kind != "UNRESOLVED"
+                ],
+                "tag_locations": [
+                    item.model_dump(mode="json", exclude={"role"})
+                    for item in occurrence.evidence
+                    if item.role == "TAG" and item.kind != "UNRESOLVED"
+                ],
+            }
+            for occurrence in wire.upstream.equipment
+        ]
+    }
     if wire.input_version in EXPERIMENTAL_INPUTS:
-        result = wire.model_dump(mode="json", include={"upstream", "attribute_catalog"})
-        del result["upstream"]["page_context_hash"]
+        result = wire.model_dump(mode="json", include={"attribute_catalog"})
+        result["upstream"] = upstream
         result["input_version"] = wire.input_version
         if wire.input_version != "image-only-v1":
             result["page"] = readable_page(wire.page)
@@ -179,7 +198,7 @@ def provider_input(wire: AttributeRequest | NoEligibleAttributes) -> dict:
         return result
     payload = wire.model_dump(mode="json")
     del payload["page_context_hash"], payload["upstream_hash"]
-    del payload["upstream"]["page_context_hash"]
+    payload["upstream"] = upstream
     if wire.attribute_description_version == ATTRIBUTE_NOTES_VERSION:
         del payload["attribute_description_version"]
         payload.update(consolidated_catalog(wire.attribute_catalog))
@@ -468,7 +487,24 @@ def store_result(
     session.flush()
     if not skip:
         publish(session, stage, wire.page.page_image_id, observations)
-    return {"candidates": len(observations), "evidence": sum(len(o.evidence) for o in observations)}
+    counts = {
+        "candidates": len(observations),
+        "evidence": sum(len(o.evidence) for o in observations),
+    }
+    if unit.stage == STAGES[0] and (metrics := active_performance.get()) is not None:
+        counts.update(
+            {
+                key: value
+                for key in (
+                    "recognition_missing_locations",
+                    "recognition_invalid_locations",
+                    "recognition_ineligible_locations",
+                    "recognition_diagnostics_omitted",
+                )
+                if (value := getattr(metrics, key)) is not None
+            }
+        )
+    return counts
 
 
 class FakeExtractionProvider:

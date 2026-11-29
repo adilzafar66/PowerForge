@@ -11,12 +11,12 @@ GRANT SELECT (id, run_id, execution_metadata, attempt_number, finished_at, statu
 GRANT SELECT (work_unit_id, duration_ms, input_tokens, output_tokens, cached_input_tokens,
     estimated_cost_usd, pricing_basis, schema_version, prompt_version, validation_diagnostics)
     ON public.extraction_ai_calls TO :"debugger_operator";
-GRANT SELECT (work_unit_id, request_hash, result_hash, upstream_hash, payload)
+GRANT SELECT (work_unit_id, request_hash, result_hash, upstream_hash, payload, diagnostics)
     ON public.extraction_stage_results TO :"debugger_operator";
 GRANT SELECT (id, ordinal, local_ref, mapping_status, reason_code, normalized_type,
     normalized_unit, value_number, value_integer, value_text, value_boolean, work_unit_id, kind,
-    proposed_value, alternate_representations)
+    proposed_value, alternate_representations, registry_type, tag)
     ON public.extraction_candidates TO :"debugger_operator";
-GRANT SELECT (candidate_id, role, localization, reason_code, ordinal) ON public.extraction_evidence
+GRANT SELECT (candidate_id, role, localization, reason_code, ordinal, region, page_basis) ON public.extraction_evidence
     TO :"debugger_operator";
 GRANT SELECT (work_unit_id, provider_request_hash) ON public.extraction_unit_execution TO :"debugger_operator";

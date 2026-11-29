@@ -193,33 +193,23 @@ def stage_inputs(pinned_source):
     from powerforge_extraction.stage_contracts import (
         ATTRIBUTE_VERSION,
         AttributeResponse,
-        EquipmentObservation,
-        RecognitionResponse,
         attribute_catalog,
-        contract_hash,
     )
 
-    def equipment(ref, type_, qualification="INSTALLED"):
-        return EquipmentObservation(
+    def equipment(ref, type_):
+        return SimpleNamespace(
             local_ref=ref,
             registry_type=type_,
-            source_description=ref,
-            tag_state="ABSENT",
             tag=None,
-            qualification=qualification,
-            raw_qualification=None,
             evidence=(),
         )
 
-    upstream = RecognitionResponse(
-        version="phase-6r-v1",
+    upstream = SimpleNamespace(
         stage="EQUIPMENT_RECOGNITION",
         page_context_hash="0" * 64,
         equipment=(
             equipment("owner", EquipmentType.TWO_WINDING_TRANSFORMER),
             equipment("bus", EquipmentType.BUS),
-            equipment("legend", EquipmentType.TWO_WINDING_TRANSFORMER, "LEGEND_ONLY"),
-            equipment("unknown", None),
         ),
     )
     wire = SimpleNamespace(upstream=upstream, attribute_catalog=attribute_catalog(upstream))
@@ -230,7 +220,7 @@ def stage_inputs(pinned_source):
             version=ATTRIBUTE_VERSION,
             stage="ATTRIBUTE_EXTRACTION",
             page_context_hash="0" * 64,
-            upstream_hash=contract_hash(upstream),
+            upstream_hash="1" * 64,
             attributes=attributes,
             raw_unmapped=raw_unmapped,
         )
@@ -508,25 +498,18 @@ def test_owner_and_enum_are_independent_of_evidence(stage_inputs):
 
 def test_boolean_and_integer_lexical_policy():
     from powerforge_extraction.stage_contracts import (
-        EquipmentObservation,
-        RecognitionResponse,
         attribute_catalog,
     )
     from powerforge_extraction.value_proposal import normalize_proposal
 
-    sample = RecognitionResponse(
-        version="phase-6r-v1",
+    sample = SimpleNamespace(
         stage="EQUIPMENT_RECOGNITION",
         page_context_hash="0" * 64,
         equipment=tuple(
-            EquipmentObservation(
+            SimpleNamespace(
                 local_ref=item.value,
                 registry_type=item,
-                source_description=item.value,
-                tag_state="ABSENT",
                 tag=None,
-                qualification="UNKNOWN",
-                raw_qualification=None,
                 evidence=(),
             )
             for item in EquipmentType
@@ -569,13 +552,9 @@ def test_boolean_and_integer_lexical_policy():
 def test_siemens_style_inline_models_and_reviewable_inference():
     from powerforge_extraction.stage_contracts import (
         ATTRIBUTE_VERSION,
-        VERSION,
         AttributeResponse,
-        EquipmentObservation,
         InferredAssertion,
-        RecognitionResponse,
         attribute_catalog,
-        contract_hash,
     )
 
     models = ("CMD6", "CJD6", "CND6", "WL")
@@ -590,19 +569,14 @@ def test_siemens_style_inline_models_and_reviewable_inference():
             )
         )
     )
-    upstream = RecognitionResponse(
-        version=VERSION,
+    upstream = SimpleNamespace(
         stage="EQUIPMENT_RECOGNITION",
         page_context_hash="0" * 64,
         equipment=tuple(
-            EquipmentObservation(
+            SimpleNamespace(
                 local_ref=model,
-                source_description=model,
                 registry_type=EquipmentType.LV_BREAKER,
-                tag_state="ABSENT",
                 tag=None,
-                qualification="INSTALLED",
-                raw_qualification=None,
                 evidence=(),
             )
             for model in models
@@ -628,7 +602,7 @@ def test_siemens_style_inline_models_and_reviewable_inference():
         version=ATTRIBUTE_VERSION,
         stage="ATTRIBUTE_EXTRACTION",
         page_context_hash=upstream.page_context_hash,
-        upstream_hash=contract_hash(upstream),
+        upstream_hash="1" * 64,
         attributes=(
             *(
                 assertion(
@@ -899,15 +873,11 @@ def test_corrected_semantic_fixture_preserves_source_facts_and_inference():
     from powerforge_extraction.attribute_admission import admit_attributes
     from powerforge_extraction.stage_contracts import (
         ATTRIBUTE_VERSION,
-        VERSION,
         AlternateRepresentation,
         AttributeResponse,
-        EquipmentObservation,
         InferredAssertion,
         RawUnmappedAssertion,
-        RecognitionResponse,
         attribute_catalog,
-        contract_hash,
     )
 
     source = fixture_source(
@@ -926,19 +896,14 @@ def test_corrected_semantic_fixture_preserves_source_facts_and_inference():
             )
         )
     )
-    upstream = RecognitionResponse(
-        version=VERSION,
+    upstream = SimpleNamespace(
         stage="EQUIPMENT_RECOGNITION",
         page_context_hash="0" * 64,
         equipment=tuple(
-            EquipmentObservation(
+            SimpleNamespace(
                 local_ref=ref,
-                source_description="Synthetic assembly" if ref == "bus" else "Synthetic breaker",
                 registry_type=kind,
-                tag_state="PRESENT" if ref == "bus" else "ABSENT",
                 tag="BOARD-1" if ref == "bus" else None,
-                qualification="INSTALLED",
-                raw_qualification=None,
                 evidence=(),
             )
             for ref, kind in (("breaker", EquipmentType.LV_BREAKER), ("bus", EquipmentType.BUS))
@@ -1059,7 +1024,7 @@ def test_corrected_semantic_fixture_preserves_source_facts_and_inference():
         version=ATTRIBUTE_VERSION,
         stage="ATTRIBUTE_EXTRACTION",
         page_context_hash="0" * 64,
-        upstream_hash=contract_hash(upstream),
+        upstream_hash="1" * 64,
         attributes=attributes,
         raw_unmapped=raw,
     )
@@ -1067,7 +1032,7 @@ def test_corrected_semantic_fixture_preserves_source_facts_and_inference():
         upstream=upstream,
         attribute_catalog=attribute_catalog(upstream),
         page_context_hash=upstream.page_context_hash,
-        upstream_hash=contract_hash(upstream),
+        upstream_hash="1" * 64,
         output_version="legacy-v7",
     )
     admitted = admit_attributes(

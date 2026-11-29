@@ -51,16 +51,25 @@ class ProviderFixture:
         self.lock = Lock()
 
     def handle(self, body, unit_id):
-        wire = json.loads(body["input"][0]["content"][0]["text"])
-        owner = wire["page"]["owner"]
-        page = owner["page_number"]
+        from powerforge_api.db import get_session_factory
+
         stage = body["text"]["format"]["name"].upper()
+        with get_session_factory()() as db:
+            unit = db.get(ExtractionWorkUnit, UUID(unit_id))
+            (page,) = unit.page_numbers
+            document_id = str(unit.document_id)
+        content = body["input"][0]["content"]
+        if stage == RECOGNITION:
+            assert [item["type"] for item in content] == ["input_image"]
+        else:
+            wire = json.loads(content[0]["text"])
+            assert wire["page"]["owner"]["document_id"] == document_id
         with self.lock:
             call = {
                 "id": unit_id,
                 "stage": stage,
                 "page": page,
-                "document": owner["document_id"],
+                "document": document_id,
                 "start": monotonic(),
             }
             self.calls.append(call)
@@ -70,26 +79,22 @@ class ProviderFixture:
                 output = {
                     "equipment": [
                         {
-                            "local_ref": f"equipment-{page}",
-                            "source_description": f"Transformer page {page}",
-                            "registry_type": "TWO_WINDING_TRANSFORMER",
-                            "tag_state": "ABSENT",
+                            "type": "TWO_WINDING_TRANSFORMER",
                             "tag": None,
-                            "qualification": "UNKNOWN",
-                            "raw_qualification": None,
-                            "evidence": [],
+                            "type_locations": [],
+                            "tag_locations": [],
                         }
                     ],
                 }
             else:
                 assert [item["local_ref"] for item in wire["upstream"]["equipment"]] == [
-                    f"equipment-{page}"
+                    "equipment-1"
                 ]
                 output = {
                     "attributes": [
                         {
                             "origin": "EXTRACTED",
-                            "equipment_ref": f"equipment-{page}",
+                            "equipment_ref": "equipment-1",
                             "association": "ASSERTED",
                             "attribute_key": "primary_voltage",
                             "raw_label": "Primary voltage",

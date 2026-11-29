@@ -34,7 +34,6 @@ export type EvidenceGroup = {
   matching_candidate_count: number;
   matching_attribute_count: number;
   matching_identification_count: number;
-  source_description: string | null;
 };
 export type Region = { x: string; y: string; width: string; height: string };
 export type ValueSourceSupport = "TEXT_MATCH" | "TEXT_MISMATCH" | "UNVERIFIED";
@@ -58,6 +57,7 @@ export type EvidenceDetail = {
 } & (
   | { localization: "RESOLVED"; modality: "NATIVE_PDF" | "OCR"; quote: string; regions: Region[]; source_issues: string[] }
   | { localization: "VISUAL_REPORTED"; region: Region; reported_text: string | null }
+  | { localization: "PAGE_REPORTED"; page_basis: string }
   | { localization: "UNRESOLVED"; reason_code: string }
 );
 type CandidateBase = {
@@ -71,8 +71,8 @@ type CandidateBase = {
 };
 export type Candidate = CandidateBase & (
   | {
-      kind: "EQUIPMENT"; display_name: string; source_description: string; registry_type: string | null;
-      tag: string | null; tag_state: string; qualification: string; raw_qualification: string | null;
+      kind: "EQUIPMENT"; display_name: string; registry_display_name: string; registry_type: string;
+      tag: string | null;
     }
   | {
       kind: "ATTRIBUTE"; equipment_id: string | null; association: "ASSERTED" | "UNCERTAIN" | "UNASSIGNED";
@@ -101,6 +101,7 @@ export type HistoryRun = Omit<RegisterRun, "profile_key"> & {
 export type RunAttempt = {
   id: string; stage: string; status: RunStatus; page_numbers: number[]; attempt_number: number;
   retryable: boolean; error_code: string | null; provider_calls: number; latency_ms: number | null;
+  output_counts?: Record<string, number>;
   stage_outcome: "RESULT" | "NO_ELIGIBLE_ATTRIBUTES" | null;
   result_sha256: string | null;
   usage: { input_tokens: number; output_tokens: number } | null;

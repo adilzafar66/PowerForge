@@ -32,7 +32,12 @@ from powerforge_extraction.extraction_profile import STAGES, extraction_profile
 from powerforge_extraction.layout_sources import PreparedSnapshot
 from powerforge_extraction.pinned_sources import load_bound
 from powerforge_extraction.provider_body import encoded_body, responses_body
-from powerforge_extraction.stage_contracts import VERSION, RecognitionResponse, contract_hash
+from powerforge_extraction.recognition import (
+    ImageRecognitionResult,
+    RecognitionOccurrence,
+    UnresolvedEvidence,
+)
+from powerforge_extraction.stage_contracts import contract_hash
 from powerforge_extraction.stage_execution import _build_request, project_page
 from powerforge_provenance.spatial_base import POLICY, canonical_json
 from powerforge_provenance.spatial_sources import PreparedPage, load_positioned_text
@@ -125,24 +130,24 @@ def packed_page(source, profile):
     # source and request size while excluding equipment-recognition variation.
     context = project_page(source)
     page_hash = contract_hash(context)
-    recognition = RecognitionResponse(
-        version=VERSION,
-        stage=STAGES[0],
+    recognition = ImageRecognitionResult(
         page_context_hash=page_hash,
         equipment=(
-            {
-                "local_ref": "size-control",
-                "source_description": "Benchmark control",
-                "registry_type": EquipmentType.BUS,
-                "tag_state": "ABSENT",
-                "tag": None,
-                "qualification": "UNKNOWN",
-                "raw_qualification": None,
-                "evidence": (),
-            },
+            RecognitionOccurrence(
+                local_ref="equipment-1",
+                registry_type=EquipmentType.BUS,
+                tag=None,
+                evidence=(
+                    UnresolvedEvidence(
+                        kind="UNRESOLVED", role="EQUIPMENT", reason_code="MISSING_TYPE_LOCATION"
+                    ),
+                ),
+            ),
         ),
     )
     parent = SimpleNamespace(
+        stage=STAGES[0],
+        outcome="RESULT",
         page_context_hash=page_hash,
         result_hash=contract_hash(recognition),
         payload=recognition.model_dump(mode="json"),

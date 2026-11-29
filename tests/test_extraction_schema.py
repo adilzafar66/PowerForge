@@ -149,7 +149,8 @@ def test_debugger_column_grants_still_fit_publication_head(require_db):
             assert conn.scalar(
                 text("""
                 SELECT has_column_privilege('extraction_evidence', 'localization', 'SELECT')
-                    AND NOT has_column_privilege('extraction_evidence', 'page_basis', 'SELECT')
+                    AND has_column_privilege('extraction_evidence', 'page_basis', 'SELECT')
+                    AND NOT has_column_privilege('extraction_evidence', 'quote', 'SELECT')
                     AND NOT has_table_privilege('extraction_candidates', 'INSERT')
                     AND has_column_privilege(
                         'extraction_response_audit_reads', 'work_unit_id', 'INSERT')

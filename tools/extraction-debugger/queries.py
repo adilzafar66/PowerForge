@@ -54,6 +54,8 @@ class AttemptPage(BaseModel):
 
 class PublishedCandidate(BaseModel):
     ordinal: int
+    registry_type: str | None = None
+    tag: str | None = None
     local_ref: str
     mapping_status: str
     reason_code: str | None
@@ -75,6 +77,7 @@ class AttemptDetail(BaseModel):
     rejections: list[dict]
     overflow_indices: list[int] = Field(default_factory=list)
     fatal: list[dict]
+    recognition_diagnostics: list[dict] = Field(default_factory=list)
     validated: dict | None
     candidates: list[PublishedCandidate]
     performance: AttemptPerformance | None = None
@@ -85,11 +88,17 @@ _FIELDS = """
 u.id AS attempt_id, u.run_id, u.stage, d.original_filename AS document,
 p.page_number AS page, u.attempt_number, u.finished_at, u.status::text AS status,
 r.provider, r.model, CASE
+    WHEN u.stage='EQUIPMENT_RECOGNITION' AND u.status='COMPLETED' THEN
+        CASE WHEN (u.output_counts->>'candidates')::int = 0 THEN 'empty'
+             WHEN COALESCE((u.output_counts->>'recognition_missing_locations')::int,0)
+                + COALESCE((u.output_counts->>'recognition_invalid_locations')::int,0)
+                + COALESCE((u.output_counts->>'recognition_ineligible_locations')::int,0)>0
+             THEN 'partial' ELSE 'validated' END
+    WHEN u.stage='EQUIPMENT_RECOGNITION' AND u.status='FAILED' THEN 'fatal'
     WHEN a.work_unit_id IS NULL THEN NULL
     WHEN a.received > 0 AND a.received = a.quarantined THEN 'all_quarantined'
     WHEN jsonb_array_length(a.fatal_diagnostics) > 0 THEN 'fatal'
     WHEN a.quarantined > 0 OR cardinality(a.overflow_indices) > 0 THEN 'partial'
-    WHEN u.stage='EQUIPMENT_RECOGNITION' AND u.status='FAILED' THEN 'fatal'
     WHEN a.received = 0 THEN 'empty'
     ELSE 'validated' END AS validation,
 a.received, a.accepted, a.quarantined, cardinality(a.overflow_indices) AS overflowed,
@@ -153,6 +162,8 @@ def attempt_detail(engine, attempt_id):
     coalesce(a.request_hash,s.request_hash,e.provider_request_hash) AS request_sha256,
     s.result_hash AS result_sha256, s.upstream_hash AS upstream_sha256,
     c.schema_version, c.prompt_version, s.payload AS validated, u.performance,
+    CASE WHEN u.stage='EQUIPMENT_RECOGNITION' THEN coalesce(s.diagnostics,'[]'::jsonb)
+        ELSE '[]'::jsonb END AS recognition_diagnostics,
     coalesce(a.attribute_reasoning_effort, u.execution_metadata->>'attribute_reasoning_effort')
         AS requested_reasoning_effort,
     coalesce(a.overflow_indices,ARRAY[]::integer[]) AS overflow_indices,
@@ -170,16 +181,19 @@ def attempt_detail(engine, attempt_id):
         candidates = (
             conn.execute(
                 text("""
-            SELECT ordinal, local_ref, mapping_status, reason_code,
+            SELECT ordinal, local_ref, mapping_status, reason_code, registry_type, tag,
               proposed_value, alternate_representations,
               normalized_type, normalized_unit,
               coalesce(value_number::text, value_integer::text, value_text,
                        value_boolean::text) AS normalized_value,
               coalesce((SELECT jsonb_agg(jsonb_build_object(
                 'role', e.role, 'localization', e.localization, 'reason_code', e.reason_code
-              ) ORDER BY e.ordinal) FROM extraction_evidence e WHERE e.candidate_id=c.id),
+              ) || CASE WHEN c.kind='EQUIPMENT' THEN jsonb_build_object(
+                'region', e.region, 'page_basis', e.page_basis
+              ) ELSE '{}'::jsonb END
+              ORDER BY e.ordinal) FROM extraction_evidence e WHERE e.candidate_id=c.id),
                 '[]'::jsonb) AS evidence
-            FROM extraction_candidates c WHERE c.work_unit_id=:id AND kind='ATTRIBUTE'
+            FROM extraction_candidates c WHERE c.work_unit_id=:id
             ORDER BY ordinal LIMIT 528
         """),
                 {"id": attempt_id},
@@ -197,6 +211,7 @@ def attempt_detail(engine, attempt_id):
         schema_version=row["schema_version"],
         prompt_version=row["prompt_version"],
         fatal=row["fatal"],
+        recognition_diagnostics=row["recognition_diagnostics"],
         overflow_indices=row["overflow_indices"],
         rejections=[
             {k: item[k] for k in ("collection", "index", "issues")} for item in row["rejections"]

@@ -7,8 +7,6 @@ export type Status = "PENDING" | "RUNNING" | "COMPLETED" | "PARTIALLY_COMPLETED"
 export type MappingStatus = "MAPPED" | "UNMAPPED" | "INVALID";
 export type ValueSourceSupport = "TEXT_MATCH" | "TEXT_MISMATCH" | "UNVERIFIED";
 export type Association = "ASSERTED" | "UNCERTAIN" | "UNASSIGNED";
-export type TagState = "PRESENT" | "ABSENT" | "UNREADABLE" | "AMBIGUOUS";
-export type Qualification = "INSTALLED" | "PROPOSED" | "FUTURE" | "SPARE" | "REFERENCE" | "LEGEND_ONLY" | "UNKNOWN";
 export type EvidenceRole = "EQUIPMENT" | "TAG" | "LABEL" | "HEADER" | "VALUE" | "UNIT" | "QUALIFIER" | "CONTEXT";
 
 export interface DocumentSelection {
@@ -88,7 +86,6 @@ export interface Attempt {
   attempt_number: number;
   stage: AIStage;
   status: Status;
-  outcome: "RESULT" | "NO_ELIGIBLE_ATTRIBUTES" | null;
   error_code: string | null;
   retryable: boolean;
   provider_calls: number;
@@ -101,6 +98,9 @@ export interface Attempt {
     counts: AssertionCounts | null;
     rejections: { category: string; error_type: string; path: (string | number)[] }[];
   } | null;
+  stage_outcome: "RESULT" | "NO_ELIGIBLE_ATTRIBUTES" | null;
+  output_counts: Record<string, number>;
+  stage_diagnostics: { code: string; ref?: string; role?: string; locator?: number; omitted?: number }[];
 }
 
 export interface RunSummary {
@@ -175,13 +175,10 @@ export interface CandidateBase {
 
 export interface EquipmentCandidate extends CandidateBase {
   kind: "EQUIPMENT";
-  source_description: string;
   display_name: string;
-  registry_type: string | null;
+  registry_display_name: string;
+  registry_type: string;
   tag: string | null;
-  tag_state: TagState;
-  qualification: Qualification;
-  raw_qualification: string | null;
 }
 
 export type NormalizedValue =
@@ -240,9 +237,9 @@ export type CandidateGroup = {
   matching_candidate_count: number;
   matching_attribute_count: number;
   matching_identification_count: number;
-  source_description: string | null;
 } & (
   | { kind: "EQUIPMENT"; group_id: Id; label: string; tag: string | null; registry_type: string | null }
+  | { localization: "PAGE_REPORTED"; page_basis: string }
   | { kind: "UNASSIGNED"; group_id: "unassigned"; label: "Ungrouped observations"; tag: null; registry_type: null }
 );
 

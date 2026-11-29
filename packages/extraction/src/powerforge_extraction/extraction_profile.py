@@ -94,7 +94,17 @@ def prompt_bundle(
     variant: AttributePromptVariant = "legacy",
     output_version: AttributeOutputVersion = "legacy-v7",
 ):
-    return _output_prompt_bundle(input_version, variant, output_version)
+    version, prompts = _output_prompt_bundle(input_version, variant, output_version)
+    handoff = (
+        "Each upstream equipment occurrence has a PowerForge local_ref, registry_type, "
+        "nullable tag, and separate type_locations and tag_locations. Match attributes to "
+        "the exact occurrence reference. These approximate regions and reported page locations "
+        "are context only. Cite attribute evidence independently."
+    )
+    return f"{version}+recognition-handoff-v1", {
+        **prompts,
+        STAGES[1]: prompts[STAGES[1]].rstrip() + "\n\n" + handoff,
+    }
 
 
 def _output_prompt_bundle(

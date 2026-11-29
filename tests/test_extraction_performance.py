@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from extraction_worker.openai_extraction import OpenAIExtractionProvider
 from powerforge_ai.extraction import ExtractionRequest, ProviderFailure
 from powerforge_extraction import performance
-from powerforge_extraction.extraction_profile import PROMPTS, RESPONSES, extraction_profile
+from powerforge_extraction.extraction_profile import RESPONSES, extraction_profile
 from powerforge_extraction.identities import canonical_json
 from powerforge_extraction.stage_contracts import stage_schema_version
 from powerforge_shared.config import Settings
@@ -65,7 +65,7 @@ def test_request_metrics_match_http_body_and_exclude_content(status, effort):
         unit_key="ATTRIBUTE_EXTRACTION:page:000001",
         attempt_number=1,
         model=profile.model,
-        instructions=PROMPTS[stage],
+        instructions=profile.instructions_for(stage),
         schema_version=stage_schema_version(stage),
         timeout_seconds=profile.timeout_seconds,
         max_output_tokens=profile.max_output_tokens,

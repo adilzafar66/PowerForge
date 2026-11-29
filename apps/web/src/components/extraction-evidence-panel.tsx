@@ -237,7 +237,6 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
             <span className="block text-workspace-caption text-muted">
               Page {group.page_numbers.join(", ")} · {group.matching_attribute_count} attributes
             </span>
-            {group.source_description && <span className="block truncate text-workspace-caption text-muted" title={group.source_description}>{group.source_description}</span>}
           </span>
           <ChevronRight aria-hidden className="size-4 shrink-0 text-muted" />
         </button>
@@ -330,6 +329,8 @@ function CandidateCard({ candidate, expanded, browser, highlighted, onSelect, on
         className="flex w-full items-start justify-between gap-2 p-3 text-left text-workspace-label text-ink hover:bg-soft">
         <span className="min-w-0 break-words">
           <strong className="block">{title}</strong>
+          {candidate.kind === "EQUIPMENT" && candidate.tag !== null &&
+            <span className="block text-workspace-caption text-muted">{candidate.registry_display_name}</span>}
           {attribute && <span className="block text-workspace-caption text-muted">
             {displayedValue != null && `${String(displayedValue)}${displayedUnit ? ` ${displayedUnit}` : ""} · `}
             {inferred ? "Inferred" : "Extracted"}
@@ -339,11 +340,6 @@ function CandidateCard({ candidate, expanded, browser, highlighted, onSelect, on
       </button>
       {expanded && (
         <div className="space-y-2 border-t border-border p-3 text-workspace-caption text-muted">
-          {candidate.kind === "EQUIPMENT" && <>
-            <p className="break-words text-ink">{candidate.source_description}</p>
-            <p>{candidate.registry_type ? readableKey(candidate.registry_type) : "Unknown equipment type"} · {readableKey(candidate.qualification)}</p>
-            <p>Tag {readableKey(candidate.tag_state).toLowerCase()}{candidate.raw_qualification && ` · ${candidate.raw_qualification}`}</p>
-          </>}
           {attribute && <>
             {inferred ? <>
               <p className="break-words text-ink">Proposed value <strong className="whitespace-pre-wrap">{attribute.proposed_value != null ? String(attribute.proposed_value) : "Unavailable"}</strong></p>
@@ -404,6 +400,7 @@ function EvidenceFragment({ fragment, active, highlighted, locate }: {
   fragment: EvidenceDetail; active: boolean; highlighted: boolean; locate: () => void;
 }) {
   const label = fragment.localization === "VISUAL_REPORTED" ? "Approximate visual region"
+    : fragment.localization === "PAGE_REPORTED" ? "Reported page context"
     : fragment.localization === "UNRESOLVED" ? "Unresolved · page context"
     : fragment.regions.length ? `${readableKey(fragment.modality)} · source coordinates` : "Source text · no coordinates";
   return (
@@ -414,7 +411,12 @@ function EvidenceFragment({ fragment, active, highlighted, locate }: {
         {fragment.source_issues.length > 0 && <p>{fragment.source_issues.map(readableKey).join(" · ")}</p>}
       </>}
       {fragment.localization === "VISUAL_REPORTED" && fragment.reported_text && <p>{fragment.reported_text}</p>}
-      {fragment.localization === "UNRESOLVED" && <p>{readableKey(fragment.reason_code)}</p>}
+      {fragment.localization === "PAGE_REPORTED" && <p className="break-words">{fragment.page_basis}</p>}
+      {fragment.localization === "UNRESOLVED" && <p>{({
+        MISSING_TYPE_LOCATION: "No equipment type location was reported.",
+        MISSING_TAG_LOCATION: "No tag location was reported.",
+        INVALID_RECOGNITION_LOCATOR: "The reported location could not be used.",
+      } as Record<string, string>)[fragment.reason_code] ?? readableKey(fragment.reason_code)}</p>}
       <button type="button" aria-pressed={active} onClick={locate} className={docButtonClass("ghost", "tiny")}>
         {active && highlighted ? "Showing source region" : "Show on pinned page"}
       </button>

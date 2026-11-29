@@ -493,10 +493,10 @@ def test_unified_operation_finishes_with_immutable_page_results(operation_contex
                 from dataclasses import replace
 
                 payload = json.loads(result.output_text)
-                payload["equipment"][0]["registry_type"] = None
+                payload["equipment"] = []
                 result = replace(result, output_text=json.dumps(payload).encode())
             elif scenario == "empty":
-                pytest.fail("An unknown equipment observation must not start Call 2")
+                pytest.fail("Empty recognition must not start Call 2")
             return result
 
     def execute(unit):
@@ -529,8 +529,7 @@ def test_unified_operation_finishes_with_immutable_page_results(operation_contex
             )
             assert row.outcome == ("NO_ELIGIBLE_ATTRIBUTES" if scenario == "empty" else "RESULT")
             if scenario == "empty":
-                (unknown,) = parent.payload["equipment"]
-                assert unknown["registry_type"] is None
+                assert parent.payload["equipment"] == []
         tables = set(inspect(session.connection()).get_table_names())
         assert "extraction_stage_results" in tables
         assert "extracted_tables" not in tables
@@ -545,7 +544,7 @@ def test_unified_operation_finishes_with_immutable_page_results(operation_contex
         f"{root}/documents/{source['revision_document_id']}/extraction/runs/{run_id}"
     )
     assert reply.status_code == 200, reply.text
-    assert reply.json()["can_browse_candidates"]
+    assert reply.json()["can_browse_candidates"] is (scenario != "empty")
     for attempt in reply.json()["attempts"]:
         assert attempt["result_sha256"]
         assert attempt["provider_calls"] == int(attempt["stage_outcome"] == "RESULT")
@@ -560,7 +559,8 @@ def test_unified_operation_finishes_with_immutable_page_results(operation_contex
     assert register.status_code == 200, register.text
     (status,) = register.json()["items"]
     assert status["extraction"]["latest_attempt"]["id"] == str(run_id)
-    assert status["extraction"]["effective_result"]["id"] == str(run_id)
+    effective = status["extraction"]["effective_result"]
+    assert effective is None if scenario == "empty" else effective["id"] == str(run_id)
 
 
 @pytest.mark.parametrize(
@@ -1058,7 +1058,7 @@ def test_provider_projection_preserves_pinned_prose_and_schedule_readings(operat
         def execute(self, request):
             assert request.image_mime_type == "image/png"
             assert request.image.startswith(b"\x89PNG")
-            calls.append(json.loads(request.text))
+            calls.append(json.loads(request.text) if request.text is not None else None)
             return FakeExtractionProvider("success").execute(request)
 
     calls = []
@@ -1072,8 +1072,7 @@ def test_provider_projection_preserves_pinned_prose_and_schedule_readings(operat
         )
     first, second = calls
     assert {"upstream_hash", "page_context_hash"}.isdisjoint(second)
-    assert first["page"]["owner"] == second["page"]["owner"]
-    assert "layout_sha256" not in first["page"]
+    assert first is None
     page = second["page"]
     table_refs = {
         ref
@@ -1083,7 +1082,6 @@ def test_provider_projection_preserves_pinned_prose_and_schedule_readings(operat
     }
     assert table_refs
     readings = {row[0]: row[1] for row in page["readings"]["rows"]}
-    assert readings == {item["reading_ref"]: item["text"] for item in first["page"]["readings"]}
     assert table_refs <= readings.keys()
     assert "600" in {readings[ref] for ref in table_refs}
     assert any("Unrelated" in text for ref, text in readings.items() if ref not in table_refs)
@@ -1151,9 +1149,29 @@ def test_mocked_live_operation_persists_both_stages_and_recoverable_diagnostics(
     originals = []
     audit_storage = InMemoryObjectStorage()
 
+    type_locator = {
+        "kind": "REGION",
+        "region": {
+            "x": "0.9999999999999999",
+            "y": "0",
+            "width": "0.0000000000000001",
+            "height": "1",
+        },
+    }
+    tag_locator = {"kind": "PAGE", "basis": "Printed TX-1 designation"}
+
     class Responses:
+        @property
+        def responses(self):
+            return self
+
+        def post(self, path, *, cast_to, content, options):
+            assert path == "/responses"
+            return self.create(**json.loads(content))
+
         def create(self, **kwargs):
-            wire = json.loads(kwargs["input"][0]["content"][0]["text"])
+            item = kwargs["input"][0]["content"][0]
+            wire = json.loads(item["text"]) if item["type"] == "input_text" else None
             calls.append(wire)
             bodies.append(
                 {k: v for k, v in kwargs.items() if k not in ("timeout", "extra_headers")}
@@ -1161,28 +1179,22 @@ def test_mocked_live_operation_persists_both_stages_and_recoverable_diagnostics(
             payload = {}
             if kwargs["text"]["format"]["name"] == "equipment_recognition":
                 assert "reasoning" not in kwargs
+                assert wire is None
+                assert len(kwargs["input"][0]["content"]) == 1
                 payload["equipment"] = [
                     {
-                        "local_ref": "local-1",
-                        "source_description": "Transformer",
-                        "registry_type": "TWO_WINDING_TRANSFORMER",
-                        "tag_state": "ABSENT",
-                        "tag": None,
-                        "qualification": "UNKNOWN",
-                        "raw_qualification": None,
-                        "evidence": [
-                            {
-                                "kind": "READING",
-                                "role": "EQUIPMENT",
-                                "reading_ref": "unavailable-reading",
-                                "quote": None,
-                            }
+                        "type": "TWO_WINDING_TRANSFORMER",
+                        "tag": "TX-1",
+                        "type_locations": [
+                            {"kind": "READING", "reading_ref": "unavailable"},
+                            type_locator,
                         ],
+                        "tag_locations": [tag_locator],
                     }
                 ]
             else:
                 assert kwargs["reasoning"] == {"effort": "medium"}
-                assert wire["upstream"]["equipment"][0]["local_ref"] == "local-1"
+                assert wire["upstream"]["equipment"][0]["local_ref"] == "equipment-1"
                 assert {item["equipment_type"] for item in wire["attribute_catalog"]} == {
                     "TWO_WINDING_TRANSFORMER"
                 }
@@ -1299,9 +1311,7 @@ def test_mocked_live_operation_persists_both_stages_and_recoverable_diagnostics(
             ctx["factory"],
             ctx["storage"],
             ctx["settings"],
-            lambda claim: OpenAIExtractionProvider(
-                ctx["settings"], claim.profile, SimpleNamespace(responses=Responses())
-            ),
+            lambda claim: OpenAIExtractionProvider(ctx["settings"], claim.profile, Responses()),
             audit_storage=audit_storage,
         )
     assert len(calls) == 2
@@ -1311,14 +1321,19 @@ def test_mocked_live_operation_persists_both_stages_and_recoverable_diagnostics(
         recognition = session.get(StageResult, units["EQUIPMENT_RECOGNITION"])
         attribute = session.get(StageResult, units["ATTRIBUTE_EXTRACTION"])
         assert calls[1]["upstream"] == {
-            key: value for key, value in recognition.payload.items() if key != "page_context_hash"
+            "equipment": [
+                {
+                    "local_ref": "equipment-1",
+                    "registry_type": "TWO_WINDING_TRANSFORMER",
+                    "tag": "TX-1",
+                    "type_locations": [type_locator],
+                    "tag_locations": [tag_locator],
+                }
+            ]
         }
         assert attribute.page_context_hash == recognition.page_context_hash
         assert attribute.upstream_hash == recognition.result_hash
-        assert {"version", "stage", "page_context_hash"}.isdisjoint(calls[0])
-        assert {"source_sha256", "image_sha256", "preparation_sha256", "layout_sha256"}.isdisjoint(
-            calls[0]["page"]
-        )
+        assert calls[0] is None
         assert recognition.request_hash == identity_hash(bodies[0])
         assert (
             session.get(ExtractionWorkUnit, recognition.work_unit_id).performance["request"][
@@ -1335,7 +1350,7 @@ def test_mocked_live_operation_persists_both_stages_and_recoverable_diagnostics(
         )
         assert attribute.request_hash == expected_digest
         assert attribute.request_hash != identity_hash(calls[1])
-        assert recognition.diagnostics[0]["code"] == "UNKNOWN_READING"
+        assert recognition.diagnostics[0]["code"] == "INVALID_RECOGNITION_LOCATOR"
         assert any(item["code"] == "INVALID_OWNER_REFERENCE" for item in attribute.diagnostics)
         assert attribute.payload["raw_unmapped"][0]["equipment_ref"] == "foreign-owner"
         fragments = session.scalars(
@@ -1470,14 +1485,10 @@ def test_invalid_response_audit_is_fenced_and_redacted(operation_context, caplog
     def create(**kwargs):
         payload = {}
         item = dict(
-            local_ref="valid-ref",
-            source_description=private,
-            registry_type=None,
-            tag_state="ABSENT",
-            tag=private,
-            qualification="UNKNOWN",
-            raw_qualification=None,
-            evidence=[],
+            type="LV_BREAKER",
+            tag=private if malformed != "tag" else " " + private,
+            type_locations=[],
+            tag_locations=[],
         )
         if malformed == "schema":
             item[private] = private
@@ -1503,17 +1514,17 @@ def test_invalid_response_audit_is_fenced_and_redacted(operation_context, caplog
         lambda claim: OpenAIExtractionProvider(
             ctx["settings"],
             claim.profile,
-            SimpleNamespace(responses=SimpleNamespace(create=create)),
+            SimpleNamespace(post=lambda *_args, **_params: create()),
         ),
         audit_storage=audit_storage,
     )
     diagnostic = {
-        "category": "SCHEMA" if malformed == "schema" else "CROSS_FIELD",
-        "error_type": "extra_forbidden" if malformed == "schema" else "invalid_tag_state",
+        "category": "SCHEMA" if malformed == "schema" else "FIELD_CONSTRAINT",
+        "error_type": "extra_forbidden" if malformed == "schema" else "invalid_equipment_tag",
         "path": ["equipment", 0, "*" if malformed == "schema" else "tag"],
     }
     if malformed == "json":
-        diagnostic = dict(category="JSON", error_type="json_invalid", path=[])
+        diagnostic = dict(category="JSON", error_type="invalid_json_structure", path=[])
     if malformed == "incomplete":
         diagnostic = dict(category="INCOMPLETE", error_type="max_output_tokens", path=["status"])
     with ctx["factory"]() as session:
@@ -1592,33 +1603,25 @@ def test_publication_browser_scoped_evidence_and_raw_values(operation_context):
 
     class SourceProvider:
         def execute(self, request):
-            wire = json.loads(request.text)
-            readings = wire["page"]["readings"]
-            if request.stage == "ATTRIBUTE_EXTRACTION":
-                readings = [
-                    dict(zip(readings["columns"], row, strict=True)) for row in readings["rows"]
-                ]
-            label = next(item["reading_ref"] for item in readings if item["text"] == "TX-1")
-            header = next(item["reading_ref"] for item in readings if item["text"] == "(KV)")
-            value = next(item["reading_ref"] for item in readings if item["text"] == "600")
             response = {}
             if request.stage == "EQUIPMENT_RECOGNITION":
                 response["equipment"] = [
                     dict(
-                        local_ref=f"e{index}",
-                        source_description="Straße transformer",
-                        registry_type="TWO_WINDING_TRANSFORMER",
-                        tag_state="PRESENT",
+                        type="TWO_WINDING_TRANSFORMER",
                         tag="TX-1",
-                        qualification="INSTALLED",
-                        raw_qualification=None,
-                        evidence=[
-                            dict(kind="READING", role="TAG", reading_ref=label, quote="TX-1")
-                        ],
+                        type_locations=[],
+                        tag_locations=[{"kind": "PAGE", "basis": "Printed TX-1 designation"}],
                     )
-                    for index in range(2)
+                    for _ in range(2)
                 ]
             else:
+                wire = json.loads(request.text)
+                readings = wire["page"]["readings"]
+                readings = [
+                    dict(zip(readings["columns"], row, strict=True)) for row in readings["rows"]
+                ]
+                header = next(item["reading_ref"] for item in readings if item["text"] == "(KV)")
+                value = next(item["reading_ref"] for item in readings if item["text"] == "600")
                 attribute = dict(
                     origin="EXTRACTED",
                     local_ref="rating",
@@ -1626,7 +1629,7 @@ def test_publication_browser_scoped_evidence_and_raw_values(operation_context):
                     proposed_value="600",
                     alternate_representations=[],
                     proposed_unit="kV",
-                    equipment_ref="e0",
+                    equipment_ref="equipment-1",
                     association="UNCERTAIN",
                     raw_label="Secondary",
                     raw_value="600",
@@ -1657,7 +1660,7 @@ def test_publication_browser_scoped_evidence_and_raw_values(operation_context):
                 inference = dict(
                     origin="INFERRED",
                     local_ref="inferred-rating",
-                    equipment_ref="e0",
+                    equipment_ref="equipment-1",
                     association="UNCERTAIN",
                     attribute_key="secondary_voltage",
                     proposed_value="0.7",
@@ -1754,7 +1757,7 @@ def test_publication_browser_scoped_evidence_and_raw_values(operation_context):
         ).status_code
         == 404
     )
-    assert browse(view="groups", search="  STRASSE ", kind="ATTRIBUTE")["total"] == 1
+    assert browse(view="groups", search="  TX-1 ", kind="ATTRIBUTE")["total"] == 1
     assert browse(view="groups", search="%")["total"] == 1
     (match,) = browse(view="groups", search="noise_100%", mapping_status="UNMAPPED")["items"]
     group = match["group_id"]
@@ -2098,7 +2101,9 @@ def test_stage_publication_rolls_back_atomically(operation_context, monkeypatch,
 
         real_store = stage_execution.store_result
 
-        def store_old_version(session, unit, snapshot, wire, result, observations, request):
+        def store_old_version(
+            session, unit, snapshot, wire, result, observations, request, **kwargs
+        ):
             old = {"version": "phase-6r-attributes-v4"}
             return real_store(
                 session,
@@ -2116,7 +2121,9 @@ def test_stage_publication_rolls_back_atomically(operation_context, monkeypatch,
         real_store = stage_execution.store_result
         real_projection = stage_execution.provider_input
 
-        def store_wrong_binding(session, unit, snapshot, wire, result, observations, request):
+        def store_wrong_binding(
+            session, unit, snapshot, wire, result, observations, request, **kwargs
+        ):
             if breakage == "wrong-upstream-binding":
                 result = result.model_copy(update={"upstream_hash": "f" * 64})
             else:
@@ -2126,7 +2133,9 @@ def test_stage_publication_rolls_back_atomically(operation_context, monkeypatch,
                     lambda value: {**real_projection(value), "foreign_input": True},
                 )
             try:
-                return real_store(session, unit, snapshot, wire, result, observations, request)
+                return real_store(
+                    session, unit, snapshot, wire, result, observations, request, **kwargs
+                )
             finally:
                 monkeypatch.setattr(stage_execution, "provider_input", real_projection)
 
@@ -2272,7 +2281,7 @@ def test_equipment_names_are_stable_across_pages_filters_and_pagination(operatio
         browse(page_id=str(units[1].execution_metadata["source_page_id"]))["items"]
         == second["items"]
     )
-    assert browse(search="Synthetic equipment", mapping_status="MAPPED")["items"] == before["items"]
+    assert browse(search=display_type, mapping_status="MAPPED")["items"] == before["items"]
     group_id = second["items"][0]["group_id"]
     members = client.get(url, params={"view": "members", "group_id": group_id, "kind": "ATTRIBUTE"})
     assert members.status_code == 200
@@ -2387,12 +2396,12 @@ def test_typed_proposals_survive_publication_read_and_search(operation_context):
     source = new_source(ctx, "typed-proposals.pdf", drawn_table(rows=[("Width", width)]))
     _, run_id, units = admitted_page(ctx, source)
     cases = (
-        ("bus", "enclosure_width", width, "20", "in", "20"),
-        ("breaker", "pole_count", "37 Pole", 37, None, "37"),
-        ("breaker", "normally_closed", "No", False, None, "false"),
-        ("breaker", "model", "Model: UNIT-MODEL-98", "UNIT-MODEL-98", None, "unit-model-98"),
-        ("transformer", "primary_connection", "Star", "WYE", None, "wye"),
-        ("breaker", "manufacturer", "Unknown", None, None, None),
+        ("equipment-1", "enclosure_width", width, "20", "in", "20"),
+        ("equipment-2", "pole_count", "37 Pole", 37, None, "37"),
+        ("equipment-2", "normally_closed", "No", False, None, "false"),
+        ("equipment-2", "model", "Model: UNIT-MODEL-98", "UNIT-MODEL-98", None, "unit-model-98"),
+        ("equipment-3", "primary_connection", "Star", "WYE", None, "wye"),
+        ("equipment-2", "manufacturer", "Unknown", None, None, None),
     )
 
     class Provider:
@@ -2402,12 +2411,8 @@ def test_typed_proposals_survive_publication_read_and_search(operation_context):
                 payload = json.loads(response.output_text)
                 prototype = payload["equipment"][0]
                 payload["equipment"] = [
-                    {**prototype, "local_ref": ref, "registry_type": kind}
-                    for ref, kind in (
-                        ("bus", "BUS"),
-                        ("breaker", "LV_BREAKER"),
-                        ("transformer", "TWO_WINDING_TRANSFORMER"),
-                    )
+                    {**prototype, "type": kind}
+                    for kind in ("BUS", "LV_BREAKER", "TWO_WINDING_TRANSFORMER")
                 ]
             else:
                 payload = {}
@@ -2763,8 +2768,8 @@ def test_publication_near_and_past_coordinator_deadline(
                 )
             else:
                 payload = json.loads(result.output_text)
-                payload["equipment"][0]["evidence"] = [
-                    {"kind": "QUOTE", "role": "EQUIPMENT", "quote": "TX-1"}
+                payload["equipment"][0]["type_locations"] = [
+                    {"kind": "PAGE", "basis": "Printed equipment schedule"}
                 ]
                 result = replace(result, output_text=json.dumps(payload).encode())
             return result
@@ -2783,7 +2788,9 @@ def test_publication_near_and_past_coordinator_deadline(
         fragment = session.scalar(select(Fragment).where(Fragment.work_unit_id == unit_id))
         assert (fragment is not None) is not late
         if not late:
-            assert fragment.localization == "RESOLVED"
+            assert fragment.localization == (
+                "PAGE_REPORTED" if stage == "EQUIPMENT_RECOGNITION" else "RESOLVED"
+            )
             assert attempt.finished_at < delivery.hard_deadline_at
             assert attempt.output_counts["candidates"] == 1
             expected_ready = delivery.available_at
@@ -2795,10 +2802,7 @@ def test_publication_near_and_past_coordinator_deadline(
             )
 
 
-@pytest.mark.parametrize("dispatch_receipt", [False, True])
-def test_recognition_image_binding_at_the_milestone_b_cutover_gate(
-    operation_context, dispatch_receipt
-):
+def test_recognition_image_binding_rejects_foreign_dispatch(operation_context):
     from powerforge_extraction.provider_body import dispatch_hash
     from powerforge_extraction.recognition import ImageRecognitionResult
     from powerforge_extraction.stage_execution import StageResult, request_for, store_result
@@ -2819,25 +2823,8 @@ def test_recognition_image_binding_at_the_milestone_b_cutover_gate(
                 ExtractionWorkUnit.stage == "EQUIPMENT_RECOGNITION",
             )
         )
-        if dispatch_receipt:
-            claim = ExtractionCoordinator(session, ctx["settings"]).claim(unit_id)
-            assert claim is not None
-
-    if not dispatch_receipt:
-        assert execute_unit(
-            unit_id,
-            ctx["factory"],
-            ctx["storage"],
-            ctx["settings"],
-            lambda _: pytest.fail("The incomplete cutover must not construct a provider"),
-        )
-        with ctx["factory"]() as session:
-            assert session.get(ExtractionWorkUnit, unit_id).status == "FAILED"
-            delivery = session.get(UnitExecution, unit_id)
-            assert delivery.provider_started_at is None
-            assert delivery.provider_request_hash is None
-            assert session.get(StageResult, unit_id) is None
-        return
+        claim = ExtractionCoordinator(session, ctx["settings"]).claim(unit_id)
+        assert claim is not None
 
     wire, request, pinned = request_for(ctx["factory"], ctx["storage"], claim)
     assert wire.page.readings and request.text is None
@@ -3001,7 +2988,7 @@ def test_recognition_admission_audit_uses_the_fenced_dispatch_receipt(operation_
         "missing_fragment",
     ],
 )
-def test_canonical_recognition_persistence(operation_context, monkeypatch, mutation):
+def test_canonical_recognition_persistence(operation_context, mutation):
     from contextlib import nullcontext
     from time import perf_counter_ns
 
@@ -3246,10 +3233,13 @@ def test_canonical_recognition_persistence(operation_context, monkeypatch, mutat
         assert evidence["localization"] == "PAGE_REPORTED"
         assert evidence["page_basis"] == "Printed equipment schedule"
         assert "region" not in evidence
-        _verify_attribute_evidence_limits(ctx, units, stage, request, monkeypatch)
+        region_evidence = client.get(f"{path}/evidence/{fragments[0].id}")
+        assert region_evidence.status_code == 200, region_evidence.text
+        assert region_evidence.json()["region"] == box["region"]
+        _verify_attribute_evidence_limits(ctx, units, stage, request)
 
 
-def _verify_attribute_evidence_limits(ctx, units, recognition, request, monkeypatch):
+def _verify_attribute_evidence_limits(ctx, units, recognition, request):
     from contextlib import nullcontext
 
     from powerforge_extraction import stage_contracts, stage_execution
@@ -3258,9 +3248,6 @@ def _verify_attribute_evidence_limits(ctx, units, recognition, request, monkeypa
     from powerforge_extraction.publication import Observation
     from powerforge_extraction.publication_records import Fragment, publish
 
-    # Isolate the SQL boundary from the Stage 2 handoff scheduled for E.
-    monkeypatch.setattr(stage_execution, "recognition_result", lambda _: recognition.payload)
-    monkeypatch.setattr(stage_contracts, "attribute_catalog", lambda _: ("eligible",))
     unit_id = units["ATTRIBUTE_EXTRACTION"]
     with ctx["factory"].begin() as session:
         claim = ExtractionCoordinator(session, ctx["settings"]).claim(unit_id)
@@ -3369,7 +3356,7 @@ def _verify_attribute_evidence_limits(ctx, units, recognition, request, monkeypa
             session.flush()
 
 
-def test_recognition_cutover_rehearsal(operation_context):
+def test_recognition_cutover_rehearsal(operation_context, monkeypatch):
     """Opt-in rehearsal on a pristine disposable database at the previous head."""
     import os
     import subprocess
@@ -3398,6 +3385,14 @@ def test_recognition_cutover_rehearsal(operation_context):
             "6r_0014m_recognition_audit"
         )
         assert session.scalar(text("SELECT count(*) FROM projects")) == 1
+
+    from powerforge_extraction import stage_execution
+
+    with ctx["factory"]() as session:
+        with pytest.raises(ValueError, match="canonical recognition database head"):
+            stage_execution.require_recognition_schema(session)
+
+    monkeypatch.setattr(stage_execution, "require_recognition_schema", lambda _: None)
 
     model_url = ctx["operation_base"].removesuffix("/extraction")
     response = client.post(

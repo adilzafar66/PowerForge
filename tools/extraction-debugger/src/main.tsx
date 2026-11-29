@@ -227,7 +227,23 @@ function AttemptView({ id }: { id: string }) {
     </section>
     {recognition ? <section className="details">
       <h2>Equipment observations</h2>
-      {detail.validated && <JsonTree value={detail.validated.equipment} name="Validated equipment" />}
+      {detail.validated && Array.isArray(detail.validated.equipment) && detail.validated.equipment.length === 0 && <p>No equipment recognized.</p>}
+      {Array.isArray(detail.validated?.equipment) && detail.validated.equipment.map((occurrence, ordinal) => {
+        const admitted = object(occurrence);
+        const positions = object(parsed)?.equipment;
+        const original = Array.isArray(positions) ? positions[ordinal] : undefined;
+        const published = detail.candidates.find(candidate => candidate.ordinal === ordinal && candidate.local_ref === admitted?.local_ref);
+        return <details key={ordinal}>
+          <summary>{`Provider position ${ordinal + 1} · ${String(admitted?.local_ref)} · ${String(admitted?.registry_type)}`}{typeof admitted?.tag === "string" && ` · ${admitted.tag}`}</summary>
+          <div className="comparison">
+            <section>{original === undefined ? <p>Original occurrence unavailable.</p>
+              : <JsonTree value={original} name="Original provider occurrence" />}</section>
+            <section><JsonTree value={occurrence} name="Admitted occurrence and evidence" />
+              {published && <JsonTree value={published} name="Published equipment and evidence" />}</section>
+          </div>
+        </details>;
+      })}
+      {!!detail.recognition_diagnostics?.length && <JsonTree value={detail.recognition_diagnostics} name="Recognition locator diagnostics" />}
       {raw !== undefined && (parsed === undefined ? <pre>{raw}</pre> : <JsonTree value={parsed} name="Original response" />)}
     </section> : <>
     <section className="assertion-list">

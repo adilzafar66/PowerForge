@@ -15,12 +15,7 @@ from pydantic import (
 from pydantic_core import PydanticCustomError
 
 from powerforge_engineering_model.enums import EquipmentType
-from powerforge_extraction.stage_contracts import (
-    Contract,
-    Hash,
-    PinnedPageContext,
-    equipment_catalog,
-)
+from powerforge_extraction.contract_base import Contract, Hash
 
 VERSION = "equipment-recognition-v1"
 INPUT_VERSION = "recognition-image-v1"
@@ -114,16 +109,6 @@ class ImageRecognitionProviderResponse(Contract):
         Field(max_length=MAX_OCCURRENCES),
         WithJsonSchema(_EQUIPMENT_SCHEMA),
     ]
-
-
-class ImageRecognitionRequest(Contract):
-    """Server-only source binding for the image sent to recognition."""
-
-    version: Literal["equipment-recognition-v1"] = VERSION
-    stage: Literal["EQUIPMENT_RECOGNITION"] = "EQUIPMENT_RECOGNITION"
-    registry_version: str
-    page_context_hash: Hash
-    page: PinnedPageContext
 
 
 Coordinate = Annotated[str, StringConstraints(pattern=r"^(?:0|1)(?:\.[0-9]{1,16})?$")]
@@ -260,6 +245,8 @@ class ImageRecognitionResult(Contract):
 
 
 def recognition_catalog_text() -> str:
+    from powerforge_extraction.stage_contracts import equipment_catalog
+
     return "\n".join(
         f"{item.key.value} | {item.name} | {item.description}" for item in equipment_catalog()
     )

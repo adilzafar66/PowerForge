@@ -14,7 +14,7 @@ const groups = Array.from({ length: 30 }, (_, index) => ({
   tag: index === 3 ? null : `TX-${String(index + 1).padStart(3, "0")}`,
   registry_type: index === 3 ? null : "TWO_WINDING_TRANSFORMER",
   page_numbers: [index === 3 ? 2 : 1], matching_candidate_count: index === 3 ? 1 : 2,
-  matching_attribute_count: 1, matching_identification_count: index === 3 ? 0 : 1, source_description: "Transformer",
+  matching_attribute_count: 1, matching_identification_count: index === 3 ? 0 : 1,
 }));
 const numberOf = (group) => group.group_id === "unassigned" ? 4 : Number(group.group_id.slice(-12));
 const candidateFor = (group) => {
@@ -97,9 +97,9 @@ export function extractionResponse(url, tail) {
     if (!group) return { __status: 404, detail: "Group unavailable" };
     return { ...page(match.includes(group) ? [candidateFor(group)] : [], params, 20), group, identification: group.kind === "UNASSIGNED" ? null : {
       id: group.group_id, page_id: candidateFor(group).page_id, attempt_id: id(8, 0),
-      kind: "EQUIPMENT", display_name: group.label, source_description: "Synthetic transformer source description",
-      registry_type: group.registry_type, tag: group.tag, tag_state: "PRESENT", qualification: "INSTALLED",
-      raw_qualification: null, mapping_status: "MAPPED", reason_code: null, conflict: false, evidence_ids: [],
+      kind: "EQUIPMENT", display_name: group.label, registry_display_name: "Transformer",
+      registry_type: group.registry_type, tag: group.tag,
+      mapping_status: "MAPPED", reason_code: null, conflict: false, evidence_ids: [],
     } };
   }
   return {

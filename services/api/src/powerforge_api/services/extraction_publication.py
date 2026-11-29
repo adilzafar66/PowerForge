@@ -35,7 +35,8 @@ from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.pinned_sources import selected_snapshot
 from powerforge_extraction.publication_records import Candidate, Fragment
 from powerforge_extraction.response_audit import ResponseAudit
-from powerforge_extraction.stage_execution import StageResult, canonical_recognition_result
+from powerforge_extraction.stage_execution import StageResult, recognition_result
+from powerforge_provenance.locations import Region
 
 UNASSIGNED_KEY = UUID(int=0)
 EQUIPMENT_NAMES = {e.key: e.display_name for e in list_equipment_definitions()}
@@ -66,7 +67,7 @@ def _equipment_order(run_id):
 def _equipment_name(tag, registry_type, occurrence):
     if tag is not None:
         return tag
-    return f"{EQUIPMENT_NAMES.get(registry_type, 'Unknown equipment')} {occurrence}"
+    return f"{EQUIPMENT_NAMES[registry_type]} {occurrence}"
 
 
 def _candidate(row, equipment_type, evidence_ids, occurrence, assertion, redundant_id):
@@ -84,6 +85,7 @@ def _candidate(row, equipment_type, evidence_ids, occurrence, assertion, redunda
             **common,
             display_name=_equipment_name(row.tag, row.registry_type, occurrence),
             registry_type=row.registry_type,
+            registry_display_name=EQUIPMENT_NAMES[row.registry_type],
             tag=row.tag,
         )
     normalized = None
@@ -136,11 +138,13 @@ def _group(
     page_numbers,
     total,
     attribute_count,
+    *,
+    identification_label=None,
 ):
     return Group(
         kind="EQUIPMENT" if owner_id else "UNASSIGNED",
         group_id=owner_id if owner_id else "unassigned",
-        label=_equipment_name(tag, registry_type, occurrence)
+        label=(identification_label or _equipment_name(tag, registry_type, occurrence))
         if owner_id
         else "Ungrouped observations",
         tag=tag,
@@ -177,7 +181,7 @@ def _candidate_rows(run_id, query, term):
                 case(
                     EQUIPMENT_NAMES,
                     value=func.coalesce(Candidate.registry_type, owner.registry_type),
-                    else_="Unknown equipment",
+                    else_="",
                 ),
                 " ",
                 positions.c.occurrence,
@@ -367,13 +371,12 @@ def candidates(reader, run_id, query):
         owner.id if owner else None,
         owner.tag if owner else None,
         owner.registry_type if owner else None,
-        0,
+        None,
         [page for page, _, _ in pages],
         sum(count for _, count, _ in pages),
         sum(count for _, _, count in pages),
+        identification_label=identification.display_name if identification else None,
     )
-    if identification:
-        group.label = identification.display_name
     return MembersPage(
         items=items, group=group, identification=identification, total=total, **cursors
     )
@@ -396,7 +399,7 @@ def _load_items(session, run_id, ids):
     stage_ids = {row.work_unit_id for row, _, _ in rows.values()}
     stages = {
         s.work_unit_id: (
-            canonical_recognition_result(s).model_dump(mode="json")
+            recognition_result(s).model_dump(mode="json")
             if s.stage == "EQUIPMENT_RECOGNITION"
             else s.payload
         )
@@ -579,7 +582,14 @@ def evidence(reader, evidence_id, storage, expires):
             source_issues=row.source_issues,
         )
     if row.localization == "VISUAL_REPORTED":
-        return VisualEvidence(**common, reported_text=row.reported_text, region=row.region)
+        from powerforge_extraction.recognition import RecognitionRegion
+
+        region = (
+            RecognitionRegion.model_validate(row.region)
+            if kind == "EQUIPMENT"
+            else Region.model_validate(row.region)
+        )
+        return VisualEvidence(**common, reported_text=row.reported_text, region=region)
     if row.localization == "PAGE_REPORTED":
         return ReportedPageEvidence(**common, page_basis=row.page_basis)
     return UnresolvedEvidence(**common, reason_code=row.reason_code)

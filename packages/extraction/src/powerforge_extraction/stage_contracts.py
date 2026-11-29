@@ -1,11 +1,9 @@
 """Wire contracts for page-scoped equipment recognition and attribute extraction."""
 
-from typing import TYPE_CHECKING, Annotated, Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import (
-    BaseModel,
-    ConfigDict,
     Field,
     StringConstraints,
     ValidationInfo,
@@ -30,14 +28,16 @@ from powerforge_engineering_model.registry import (
     supported_input_units,
 )
 from powerforge_engineering_model.registry_v1 import REGISTRY
+from powerforge_extraction.contract_base import Contract, Hash
 from powerforge_extraction.identities import canonical_json, identity_hash
+from powerforge_extraction.recognition import VERSION as RECOGNITION_VERSION
+from powerforge_extraction.recognition import ImageRecognitionResult
 from powerforge_extraction.unit_notation import SCALAR
 from powerforge_provenance.layout_observations import SpatialLayout
 from powerforge_provenance.spatial_base import ExactDecimal
 from powerforge_provenance.spatial_sources import PageOwner
 from powerforge_shared.config import AttributeInputVersion, AttributeOutputVersion
 
-VERSION = "phase-6r-v1"
 ATTRIBUTE_VERSION = "phase-6r-attributes-v7"
 LEGACY_ATTRIBUTE_INPUT_VERSION = "compact-page-v1"
 ATTRIBUTE_INPUT_VERSION = "compact-page-v2"
@@ -51,16 +51,11 @@ MAX_ATTRIBUTE_ASSERTIONS = 512
 MAX_RAW_ASSERTIONS = 16
 
 Stage = Literal["EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"]
-TagState = Literal["PRESENT", "ABSENT", "UNREADABLE", "AMBIGUOUS"]
-Qualification = Literal[
-    "INSTALLED", "PROPOSED", "FUTURE", "SPARE", "REFERENCE", "LEGEND_ONLY", "UNKNOWN"
-]
 Role = Literal["EQUIPMENT", "TAG", "LABEL", "HEADER", "VALUE", "UNIT", "QUALIFIER", "CONTEXT"]
 Association = Literal["ASSERTED", "UNCERTAIN", "UNASSIGNED"]
 AttributeOrigin = Literal["EXTRACTED", "INFERRED"]
 InferenceBasis = Literal["DOCUMENT_CONTEXT", "EQUIPMENT_CHARACTERISTICS", "ENGINEERING_KNOWLEDGE"]
 Ref = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,96}$")]
-Hash = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 Raw = Annotated[str, StringConstraints(min_length=1, max_length=2048)]
 AssertionValue = Annotated[str, StringConstraints(min_length=1, max_length=2048, pattern=r"\S")]
 ProposedValue = AssertionValue | int | bool
@@ -73,10 +68,6 @@ ReportedCoordinate = Annotated[
     ExactDecimal,
     WithJsonSchema({"anyOf": [{"type": "string"}, {"type": "integer"}]}, mode="validation"),
 ]
-
-
-class Contract(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True, frozen=True, allow_inf_nan=False)
 
 
 class ReadingCitation(Contract):
@@ -109,17 +100,6 @@ class VisualCitation(Contract):
 Citations = Annotated[
     tuple[ReadingCitation | QuoteCitation | VisualCitation, ...], Field(max_length=MAX_CITATIONS)
 ]
-
-
-class EquipmentObservation(Contract):
-    local_ref: Ref
-    source_description: Raw
-    registry_type: EquipmentType | None
-    tag_state: TagState
-    tag: Short | None
-    qualification: Qualification
-    raw_qualification: Short | None
-    evidence: Citations
 
 
 class AttributeAssertion(Contract):
@@ -182,15 +162,6 @@ class RawUnmappedAssertion(AttributeAssertion):
     display_label: Short | None
 
 
-class RecognitionResponse(Contract):
-    """Committed prerequisite shape used by the existing Stage 2 handoff until cutover."""
-
-    equipment: Annotated[tuple[EquipmentObservation, ...], Field(max_length=128)]
-    version: Literal["phase-6r-v1"]
-    stage: Literal["EQUIPMENT_RECOGNITION"]
-    page_context_hash: Hash
-
-
 class AttributeProviderResponse(Contract):
     attributes: Annotated[
         tuple[RegistryAssertion | InferredAssertion, ...],
@@ -246,6 +217,16 @@ class AttributeDefinitionView(Contract):
     extraction_guidance: Raw | None
 
 
+class ImageRecognitionRequest(Contract):
+    """Server-only source binding for the image sent to recognition."""
+
+    version: Literal[RECOGNITION_VERSION] = RECOGNITION_VERSION
+    stage: Literal["EQUIPMENT_RECOGNITION"] = "EQUIPMENT_RECOGNITION"
+    registry_version: str
+    page_context_hash: Hash
+    page: PinnedPageContext
+
+
 class AttributeRequest(Contract):
     output_version: AttributeOutputVersion = Field(default="legacy-v7", exclude=True)
     input_version: AttributeInputVersion = Field(
@@ -258,7 +239,7 @@ class AttributeRequest(Contract):
     registry_version: str
     attribute_description_version: str
     upstream_hash: Hash
-    upstream: RecognitionResponse
+    upstream: ImageRecognitionResult
     attribute_catalog: tuple[AttributeDefinitionView, ...]
 
 
@@ -281,14 +262,9 @@ def equipment_catalog() -> tuple[EquipmentDefinitionView, ...]:
 
 
 def attribute_catalog(
-    upstream: RecognitionResponse, version: str = ATTRIBUTE_DESCRIPTION_VERSION
+    upstream: ImageRecognitionResult, version: str = ATTRIBUTE_DESCRIPTION_VERSION
 ) -> tuple[AttributeDefinitionView, ...]:
-    types = {
-        item.registry_type
-        for item in upstream.equipment
-        if item.registry_type is not None and item.qualification != "LEGEND_ONLY"
-    }
-    return attribute_catalog_for_types(types, version)
+    return attribute_catalog_for_types({item.registry_type for item in upstream.equipment}, version)
 
 
 def attribute_catalog_for_types(
@@ -336,17 +312,11 @@ def consolidated_catalog(definitions: tuple[AttributeDefinitionView, ...]) -> di
 
 
 def stage_schema_version(stage: Stage) -> str:
-    from powerforge_extraction.recognition import VERSION as RECOGNITION_VERSION
-
     return RECOGNITION_VERSION if stage == "EQUIPMENT_RECOGNITION" else ATTRIBUTE_VERSION
 
 
 def contract_hash(value: Contract) -> str:
     return identity_hash(value.model_dump(mode="json"))
-
-
-if TYPE_CHECKING:
-    from powerforge_extraction.recognition import ImageRecognitionRequest
 
 
 def validate_request(

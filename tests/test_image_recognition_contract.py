@@ -11,12 +11,11 @@ from powerforge_extraction.publication import build_publication
 from powerforge_extraction.recognition import (
     INPUT_VERSION,
     ImageRecognitionProviderResponse,
-    ImageRecognitionRequest,
     ImageRecognitionResult,
     instructions,
 )
 from powerforge_extraction.recognition_admission import admit_recognition
-from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES
+from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES, ImageRecognitionRequest
 
 DOCS = Path(__file__).resolve().parents[1] / "docs" / "specs"
 OBSERVATION = {

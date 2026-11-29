@@ -191,10 +191,6 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
             from powerforge_extraction.stage_execution import provider_input, request_for
 
             wire, request, source = request_for(factory, storage, claim)
-            # Keep the coordinated cutover closed until the canonical database
-            # writer and Stage 2 handoff are ready.
-            if request is not None and request.stage == "EQUIPMENT_RECOGNITION":
-                raise ProviderFailure(ErrorCode.DISABLED)
             result = wire
             recognition_diagnostics = ()
             if request is not None:

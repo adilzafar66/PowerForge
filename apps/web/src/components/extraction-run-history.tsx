@@ -180,6 +180,15 @@ function Attempt({ attempt }: { attempt: RunAttempt }) {
     <li className="rounded-md border border-border p-2">
       <strong>{label(attempt.stage)}</strong>
       <p>Page {pageRanges(attempt.page_numbers)} · Attempt {attempt.attempt_number} · {runState(attempt).label}</p>
+      {attempt.stage === "EQUIPMENT_RECOGNITION" && attempt.status === "FAILED" && <p>Recognition failed.</p>}
+      {attempt.stage === "EQUIPMENT_RECOGNITION" && attempt.stage_outcome === "RESULT" && (
+        attempt.output_counts?.candidates === 0 ? <p>No equipment recognized.</p>
+        : (attempt.output_counts?.recognition_missing_locations ?? 0)
+          + (attempt.output_counts?.recognition_invalid_locations ?? 0)
+          + (attempt.output_counts?.recognition_ineligible_locations ?? 0) > 0
+          ? <p>Recognition completed with incomplete evidence. {attempt.output_counts?.recognition_missing_locations ?? 0} missing, {attempt.output_counts?.recognition_invalid_locations ?? 0} invalid, {attempt.output_counts?.recognition_ineligible_locations ?? 0} ineligible.</p>
+          : null
+      )}
       {attempt.stage_outcome === "NO_ELIGIBLE_ATTRIBUTES" && <p>Skipped: no recognized equipment eligible for attributes.</p>}
       {attempt.error_code && <p className="text-warning">{readableKey(attempt.error_code)}</p>}
       {validation?.state === "PARTIALLY_VALIDATED" && <p className="text-warning">Partially validated</p>}

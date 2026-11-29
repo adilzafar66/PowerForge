@@ -75,6 +75,12 @@ def admit_operation(
     session, settings, project_id, revision_id, request_key, review_hash, selection
 ):
     """Called with the revision write lock. One transaction binds consent and its inputs."""
+    from powerforge_extraction.stage_execution import require_recognition_schema
+
+    try:
+        require_recognition_schema(session)
+    except ValueError as exc:
+        raise ExtractionConflict(str(exc)) from None
     request_hash = identity_hash(
         {"selection": selection.model_dump(mode="json"), "review": review_hash}
     )

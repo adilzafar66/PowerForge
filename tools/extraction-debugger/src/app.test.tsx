@@ -263,7 +263,9 @@ it("filters and inspects recognition without assertion metrics", async () => {
       received: null, accepted: null, quarantined: 0,
     },
     rejections: [],
-    validated: { equipment: [{ local_ref: "equipment-1" }] },
+    validated: { equipment: [{ local_ref: "equipment-1", registry_type: "LV_BREAKER", tag: "CB-01", evidence: [] }] },
+    recognition_diagnostics: [{ ref: "equipment-1", code: "MISSING_TYPE_LOCATION" }],
+    candidates: [{ ...detail.candidates[0], local_ref: "equipment-1", ordinal: 0, registry_type: "LV_BREAKER", tag: "CB-01" }],
     performance: {
       version: 2, source_projection: "recognition-image-v1",
       provider_call_ms: 35_000, queue_wait_ms: 4321,
@@ -271,7 +273,7 @@ it("filters and inspects recognition without assertion metrics", async () => {
       recognition_invalid_locations: 1, recognition_diagnostics_omitted: 0,
       request: { input_sha256: "a".repeat(64), registry_definition_count: 20, catalog_bytes: 5573 },
     },
-  }, '{"equipment":[]}');
+  }, '{"equipment":[{"type":"LV_BREAKER","tag":"CB-01","type_locations":[],"tag_locations":[]}]}');
   render(<App />);
   await screen.findByRole("button", { name: /Siemens fixture.*Equipment recognition/ });
   fireEvent.change(screen.getByLabelText("Stage"), { target: { value: "EQUIPMENT_RECOGNITION" } });
@@ -290,4 +292,8 @@ it("filters and inspects recognition without assertion metrics", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Reveal original response" }));
   await screen.findByRole("button", { name: "Original response verified" });
   expect(screen.getByText("Original response")).toBeTruthy();
+  fireEvent.click(screen.getByText("Provider position 1 · equipment-1 · LV_BREAKER · CB-01"));
+  expect(screen.getByText("Original provider occurrence")).toBeTruthy();
+  expect(screen.getByText("Published equipment and evidence")).toBeTruthy();
+  expect(screen.getByText("Recognition locator diagnostics")).toBeTruthy();
 });

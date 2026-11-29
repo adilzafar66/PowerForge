@@ -9,7 +9,6 @@ from powerforge_extraction.identities import canonical_json
 from powerforge_extraction.recognition import (
     MISSING_LOCATIONS,
     ImageRecognitionProviderResponse,
-    ImageRecognitionRequest,
     ImageRecognitionResult,
     RecognitionEvidence,
     RecognitionOccurrence,
@@ -20,7 +19,7 @@ from powerforge_extraction.response_diagnostics import (
     read_response_json,
     validation_issues,
 )
-from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES
+from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES, ImageRecognitionRequest
 
 _LOCATOR = TypeAdapter(RecognitionEvidence)
 MAX_RECOGNITION_DIAGNOSTICS = 128

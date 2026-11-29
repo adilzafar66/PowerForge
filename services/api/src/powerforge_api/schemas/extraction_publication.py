@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, StrictBool, StrictInt, StrictStr
 
 from powerforge_api.schemas.extraction import AssertionCounts
 from powerforge_extraction.publication import ValueSourceSupport
+from powerforge_extraction.recognition import RecognitionRegion
 from powerforge_extraction.stage_contracts import (
     AlternateRepresentation,
     Association,
@@ -48,6 +49,7 @@ class CandidateBase(BaseModel):
 class EquipmentCandidate(CandidateBase):
     kind: Literal["EQUIPMENT"] = "EQUIPMENT"
     display_name: str
+    registry_display_name: str
     registry_type: str
     tag: str | None
 
@@ -166,7 +168,7 @@ class ResolvedEvidence(EvidenceBase):
 class VisualEvidence(EvidenceBase):
     localization: Literal["VISUAL_REPORTED"] = "VISUAL_REPORTED"
     reported_text: str | None
-    region: Region
+    region: RecognitionRegion | Region
 
 
 class ReportedPageEvidence(EvidenceBase):
