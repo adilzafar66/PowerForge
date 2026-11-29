@@ -17,3 +17,14 @@ The revised objective is to recognize supplied equipment using the registry, ret
 - [Publication](../../../packages/extraction/src/powerforge_extraction/publication.py) uses recognition fields in display metadata, evidence localization and attribute-owner eligibility. Offline scoring leaves publication behavior intact.
 - The [execution profile](../../../packages/extraction/src/powerforge_extraction/extraction_profile.py), [provider body](../../../packages/extraction/src/powerforge_extraction/provider_body.py), [worker audit capture](../../../services/extraction-worker/src/extraction_worker/openai_extraction.py) and [F1-B ledger](../f1b/live_baseline.py) provide patterns for approved dispatch, recovery and exact output custody. A bodies contain no internal stage envelope and stay outside production admission.
 - The [layout ablation dependency review](../f1a/TABLE_ABLATION_REPORT.md#dependency-inventory) covers the role of native geometry, positioned readings and table context in both stages. The A arms use the same canonical analysis raster and exclude supplemental source projections.
+
+## F1-B5-E closeout decisions
+
+The boundaries above describe the investigation baseline. The canonical Stage 1 resources and behavior are specified by the [approved recognition architecture](../../../docs/specs/phase-6r-equipment-recognition.md) and the [F1-B5 freeze](../f1b5/PREFLIGHT.md).
+
+- **D15 · Production recognition.** Retain the canonical image-only prompt, registry, provider schema, individual occurrences, server-owned IDs, approximate evidence, lease-fenced admission and publication, existing audit and Stage 2 prerequisite projection.
+- **D16 · Candidate disposition.** Reject the F1-B5-D candidate under the frozen gates. Preserve its prompt and comparison artifacts in evaluation. Close the proposed fresh independent candidate validation. No new recognition optimization is authorized.
+- **D17 · Quality status.** Architecture and operational validation are complete. Development achieved C3 parity on principal measures. Independent holdout quality failed. Acceptance of the remaining scope, completeness, quantity and localization limitations is pending review.
+- **D18 · F1-C boundary.** Retain individual recognition and Stage 2 processing. Document-level equivalent-configuration consolidation and same-subject cross-page reconciliation are separate offline investigations. Preserve provenance. No production mechanism is approved.
+
+[Closeout and acceptance proposal](../f1b5/RECOGNITION_CLOSEOUT.md) · [F1-C investigation roadmap](../f1b5/F1-C-ROADMAP.md)
