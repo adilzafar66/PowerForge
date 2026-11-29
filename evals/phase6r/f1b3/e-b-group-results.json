@@ -1,0 +1,110 @@
+{
+  "version": "f1b3-e-b-group-results-v1",
+  "gold_sha256": "b3a0e4cdf21f2aa65c94a9f260394ee37944e6c551b56e89cfae0eda75517be5",
+  "attempts": [
+    {
+      "slot": "eaton-panel-drawing/1/GROUP",
+      "work_unit": "319a0e40-c36c-49d0-83aa-83a6223bb32e",
+      "request_sha256": "e9baf5ef0256f5c5982263a0bcb7e433a5af5085539bf1585d78d963b4f8a784",
+      "http_status": 200,
+      "provider_request_id": "req_94a3447bd47d4a0fac8dc21c24f325a9",
+      "provider_seconds": 3.252,
+      "provider_response_id": "resp_0351210e620d2f3b016b0b769892e887d0aabbc9000216bf97",
+      "model": "gpt-6-luna",
+      "service_tier": "default",
+      "provider_status": "completed",
+      "usage": {
+        "input_tokens": 3390,
+        "input_tokens_details": {
+          "cache_write_tokens": 3387,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 3387
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 193,
+        "output_tokens_details": {
+          "reasoning_tokens": 109
+        },
+        "total_tokens": 3583
+      },
+      "usage_based_usd": "0.000520175",
+      "audit": {
+        "sha256": "5dbaf862498c030cfbfb4302ed93e7c3ce61f54a717b8e0cf9f72321e472898d",
+        "size": 218,
+        "expires_at": "2026-12-29T00:49:30.947569+00:00"
+      },
+      "state": "ADMITTED",
+      "elapsed_seconds": 3.253,
+      "request_bytes": 398870,
+      "metrics": {
+        "established_pairs_recovered": 1,
+        "missed_established_pairs": 0,
+        "incorrect_merge_pairs": 0,
+        "unresolved_merge_pairs": 0
+      },
+      "proposed_groups": [
+        [
+          "1/branch-1-3-5",
+          "1/branch-2-4-6"
+        ]
+      ],
+      "retained_occurrences": 3
+    },
+    {
+      "slot": "schneider-panel-drawing/1/GROUP",
+      "work_unit": "44b516e6-e976-4c7c-ae00-d61c5ec005c3",
+      "request_sha256": "b76b2585c0c691c1d44dc282b9bf9841ac50cc0aeb6e3cc11e4528c96198c59f",
+      "http_status": 200,
+      "provider_request_id": "req_480a74d9839f4f5294c3e94c634d89a8",
+      "provider_seconds": 6.564,
+      "provider_response_id": "resp_045164be9e2a8920016b0b769b2e1087d088003f6d49575899",
+      "model": "gpt-6-luna",
+      "service_tier": "default",
+      "provider_status": "completed",
+      "usage": {
+        "input_tokens": 3950,
+        "input_tokens_details": {
+          "cache_write_tokens": 3947,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 3947
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 794,
+        "output_tokens_details": {
+          "reasoning_tokens": 698
+        },
+        "total_tokens": 4744
+      },
+      "usage_based_usd": "0.000890675",
+      "audit": {
+        "sha256": "f51d955d62bf648678660c2dd75167e8024e3f3200d8062d805d021ada75855c",
+        "size": 294,
+        "expires_at": "2026-12-29T00:49:37.515953+00:00"
+      },
+      "state": "ADMITTED",
+      "elapsed_seconds": 6.565,
+      "request_bytes": 481954,
+      "metrics": {
+        "established_pairs_recovered": 0,
+        "missed_established_pairs": 0,
+        "incorrect_merge_pairs": 0,
+        "unresolved_merge_pairs": 2
+      },
+      "proposed_groups": [
+        [
+          "1/breaker-1",
+          "1/breaker-2"
+        ],
+        [
+          "1/breaker-3",
+          "1/breaker-5"
+        ]
+      ],
+      "retained_occurrences": 9
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "version": "f1b3-e-b-group-preflight-v1",
+  "gold_sha256": "b3a0e4cdf21f2aa65c94a9f260394ee37944e6c551b56e89cfae0eda75517be5",
+  "cc_manifest_sha256": "e852ba07afecbc38f8a80c31616225f95995eeceb45d513ceb3e5886b7e09c9e",
+  "instructions": "Review the supplied page and its already identified equipment occurrences. Propose a non-overlapping group of existing occurrences only when the drawing provides affirmative evidence that they share the same supported equipment type, exact equipment tag or no tag, and the same configuration. Similar family names or equal ratings alone are insufficient. Consider differences in schedule rows, shared schedule specifications and notes. Leave uncertain or distinct members ungrouped. Do not invent occurrence IDs, remove occurrences, copy attributes to other occurrences, or group across equipment types. For each proposed group, give its member IDs and a concise source basis. Return an empty groups array if none can be proposed.",
+  "format": {
+    "type": "json_schema",
+    "name": "f1b3_e_group_proposals_v1",
+    "strict": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "members": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "source_basis": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "members",
+              "source_basis"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "groups"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "model": "gpt-6-luna",
+  "service_tier": "default",
+  "max_output_tokens": 16384,
+  "timeout_seconds": 100,
+  "max_calls": 2,
+  "retries": 0,
+  "hard_cap_usd": "1.10",
+  "provider_calls": 0,
+  "pages": [
+    {
+      "pdf": "eaton-panel-drawing.pdf",
+      "pdf_page": 1,
+      "pdf_sha256": "c75de25c8b64e06eac1a28396c807a2b0aadc5bfde33b9e9d83e223be15f38d0",
+      "image_sha256": "f96b94ed7ef79d12b9008c0192752097a388d9ca76739507730e53a6e6047100",
+      "body_sha256": "679a0d0a2c343e80a74cb50abacbfe0310fbcc982181ab797204d0f4022b10fd",
+      "body_bytes": 402051,
+      "group_body_sha256": "e9baf5ef0256f5c5982263a0bcb7e433a5af5085539bf1585d78d963b4f8a784",
+      "group_body_bytes": 398870,
+      "recognition_response_sha256": "bfedca519a323344f27867d30b74c70d3912d313dd97947f1a8f3fba442809da",
+      "occurrence_count": 3
+    },
+    {
+      "pdf": "schneider-panel-drawing.pdf",
+      "pdf_page": 1,
+      "pdf_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+      "image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+      "body_sha256": "97562fa692434698e3c46fc563c6fd505f6acadd835147d9d04f7eab44b0ead4",
+      "body_bytes": 482799,
+      "group_body_sha256": "b76b2585c0c691c1d44dc282b9bf9841ac50cc0aeb6e3cc11e4528c96198c59f",
+      "group_body_bytes": 481954,
+      "recognition_response_sha256": "988fa7d8c49e40599d65761818c9885af2793f37f72a9398d88dc422368ca592",
+      "occurrence_count": 9
+    }
+  ]
+}

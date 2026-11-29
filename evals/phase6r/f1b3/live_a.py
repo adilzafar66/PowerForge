@@ -122,8 +122,8 @@ def review_envelope(body, arm, ledger, unit):
         }
     if len(texts) != 1 or not texts[0].strip():
         return result | {"state": "ADMISSION_FAILED", "diagnostic": "EXPECTED_ONE_OUTPUT_TEXT"}
-    if arm in {"C3", "C4"}:
-        # Preserve the evidence response for role-specific offline admission and review.
+    if arm in {"C3", "C4", "GROUP"}:
+        # Preserve the experimental response for offline admission and review.
         return result | {"state": "CAPTURED"}
     if arm != "A1":
         try:
