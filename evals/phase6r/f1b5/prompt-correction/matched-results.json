@@ -1,0 +1,4414 @@
+{
+  "version": "f1-b5-d-v1",
+  "slots": [
+    {
+      "slot": "01",
+      "case": "H05",
+      "trial": 1,
+      "arm": "control",
+      "supplied_expected": 1,
+      "locatable_expected": 1,
+      "tags_expected": 1,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "4112115c7568519026ec958dd4ff4217203e6f141182e596d5dd0ca9e99f7cba",
+        "wire_sha256": "4112115c7568519026ec958dd4ff4217203e6f141182e596d5dd0ca9e99f7cba",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "64aaae6ae648c398e656be0a0eacab55f2df5c37a54a814d1bb9137fe4f953fd",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3848,
+          "output_tokens": 758,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 3845,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 577
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "31226dfa0aa279f0c8cb39f01c07472c5c2eca42a0c3ce7f82f61a3c4d2991d3",
+      "provider_duration_ms": 7823,
+      "review": {
+        "quality": {
+          "supplied_detected": 1,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 1,
+          "unresolved": 0,
+          "classification_correct": 1,
+          "tag_correct": 0,
+          "claimed_rows": 2,
+          "classification_evaluated": 1,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 0,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 1,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 1
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 1,
+          "exact_tagged_matches": 0,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "ups",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "INCORRECT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "mbp-start",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 2,
+        "registry_type_correct_supplied": 1,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 1,
+            "region": 1,
+            "supported_occurrences": 1,
+            "occurrence_specific": 1,
+            "collectively_sufficient": 1,
+            "sufficient_and_occurrence_specific": 1,
+            "excluded_or_unmatched": 2,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 1,
+            "unsupported": 1,
+            "supported_occurrences": 0,
+            "occurrence_specific": 0,
+            "collectively_sufficient": 0,
+            "sufficient_and_occurrence_specific": 0,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 1,
+        "combined_localization": 1,
+        "published_evidence": {
+          "VISUAL_REPORTED": 4
+        }
+      }
+    },
+    {
+      "slot": "02",
+      "case": "H05",
+      "trial": 1,
+      "arm": "candidate",
+      "supplied_expected": 1,
+      "locatable_expected": 1,
+      "tags_expected": 1,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "d244ead1fac652d876d9cb6034502a28d19b68ded1ffea57baa15628acab997f",
+        "wire_sha256": "d244ead1fac652d876d9cb6034502a28d19b68ded1ffea57baa15628acab997f",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "fb634e56f97ac77ffe0e96c232adf8447ea58f2742087b0f52255d4087db02c0",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3926,
+          "output_tokens": 885,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 3923,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 786
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "d0af32856030a6d73b186b2d83ce838d8104e943a6a8c025696ac8026c1b7c07",
+      "provider_duration_ms": 8826,
+      "review": {
+        "quality": {
+          "supplied_detected": 1,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 0,
+          "unresolved": 0,
+          "classification_correct": 1,
+          "tag_correct": 1,
+          "claimed_rows": 1,
+          "classification_evaluated": 1,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 1,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 0
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 1,
+          "exact_tagged_matches": 1,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "ups",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 1,
+        "registry_type_correct_supplied": 1,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 1,
+            "region": 1,
+            "supported_occurrences": 1,
+            "occurrence_specific": 1,
+            "collectively_sufficient": 1,
+            "sufficient_and_occurrence_specific": 1,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 1,
+            "unsupported": 1,
+            "supported_occurrences": 0,
+            "occurrence_specific": 0,
+            "collectively_sufficient": 0,
+            "sufficient_and_occurrence_specific": 0,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 1,
+        "combined_localization": 1,
+        "published_evidence": {
+          "VISUAL_REPORTED": 2
+        }
+      }
+    },
+    {
+      "slot": "03",
+      "case": "H06",
+      "trial": 1,
+      "arm": "candidate",
+      "supplied_expected": 8,
+      "locatable_expected": 8,
+      "tags_expected": 8,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "e61771c7b23ea0d4f103f21687d44c0739fe743de4e50a3188a4ff36c7aeb007",
+        "wire_sha256": "e61771c7b23ea0d4f103f21687d44c0739fe743de4e50a3188a4ff36c7aeb007",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "1a917de4126dcf88d5d658f227c65acda3743d0d739b69cb65c4eb224345a464",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3926,
+          "output_tokens": 1454,
+          "cache_read_tokens": 1028,
+          "cache_write_tokens": 2895,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 728
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "6b1a3a0f7ab2461361fbe7a550fcc4f629576f74e9fd6d9312f2b26a00f11eee",
+      "provider_duration_ms": 10614,
+      "review": {
+        "quality": {
+          "supplied_detected": 8,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 0,
+          "unresolved": 0,
+          "classification_correct": 8,
+          "tag_correct": 8,
+          "claimed_rows": 8,
+          "classification_evaluated": 8,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 8,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 0
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 8,
+          "exact_tagged_matches": 8,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "main-input",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "main-transformer",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "bypass-input",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "bypass-transformer",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "static-bypass",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "maintenance-bypass",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "output-isolation",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "battery-breaker",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 8,
+        "registry_type_correct_supplied": 8,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 8,
+            "region": 8,
+            "supported_occurrences": 8,
+            "occurrence_specific": 8,
+            "collectively_sufficient": 8,
+            "sufficient_and_occurrence_specific": 8,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 8,
+            "region": 8,
+            "supported_occurrences": 8,
+            "occurrence_specific": 0,
+            "collectively_sufficient": 0,
+            "sufficient_and_occurrence_specific": 0,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 8,
+        "combined_localization": 8,
+        "published_evidence": {
+          "VISUAL_REPORTED": 16
+        }
+      }
+    },
+    {
+      "slot": "04",
+      "case": "H06",
+      "trial": 1,
+      "arm": "control",
+      "supplied_expected": 8,
+      "locatable_expected": 8,
+      "tags_expected": 8,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35",
+        "wire_sha256": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "999c31c67ad58b54715168d2555ac041b65602bbbfa46be5f74b238c741a70cc",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3848,
+          "output_tokens": 1683,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 3845,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 957
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "f6925e524ce42aaf4c12ec1c08f4bb73e1bf56b816c72e5480e4fa06928c877b",
+      "provider_duration_ms": 11955,
+      "review": {
+        "quality": {
+          "supplied_detected": 8,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 0,
+          "unresolved": 0,
+          "classification_correct": 8,
+          "tag_correct": 8,
+          "claimed_rows": 8,
+          "classification_evaluated": 8,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 8,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 0
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 8,
+          "exact_tagged_matches": 8,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "main-input",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "main-transformer",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "bypass-input",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "bypass-transformer",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "static-bypass",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "maintenance-bypass",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "output-isolation",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "battery-breaker",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 8,
+        "registry_type_correct_supplied": 8,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 8,
+            "region": 8,
+            "supported_occurrences": 8,
+            "occurrence_specific": 8,
+            "collectively_sufficient": 8,
+            "sufficient_and_occurrence_specific": 8,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 8,
+            "region": 7,
+            "supported_occurrences": 7,
+            "occurrence_specific": 0,
+            "collectively_sufficient": 0,
+            "sufficient_and_occurrence_specific": 0,
+            "unsupported": 1,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 8,
+        "combined_localization": 8,
+        "published_evidence": {
+          "VISUAL_REPORTED": 16
+        }
+      }
+    },
+    {
+      "slot": "05",
+      "case": "H08",
+      "trial": 1,
+      "arm": "control",
+      "supplied_expected": 0,
+      "locatable_expected": 0,
+      "tags_expected": 0,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "e0de9f98aee98c2ab696a65a6a32b31d9ecbd114da1e5b364cdd4a4d857ec7ad",
+        "wire_sha256": "e0de9f98aee98c2ab696a65a6a32b31d9ecbd114da1e5b364cdd4a4d857ec7ad",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "58f5aab4c8817d262fe8651c7fc254c17fa149461ce50ee464065db3fcc72a12",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3935,
+          "output_tokens": 1496,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 3932,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 857
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "e74998d1ffa18630496550337a99e65c035a51433ec79cbbbac6902ad983b65f",
+      "provider_duration_ms": 10486,
+      "review": {
+        "quality": {
+          "supplied_detected": 0,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 12,
+          "unresolved": 0,
+          "classification_correct": 0,
+          "tag_correct": 0,
+          "claimed_rows": 12,
+          "classification_evaluated": 0,
+          "classification_accuracy": null,
+          "tag_verdict_counts": {
+            "EXACT": 0,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 12
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 0,
+          "exact_tagged_matches": 0,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 12,
+        "registry_type_correct_supplied": 0,
+        "evidence": {
+          "type_locations": {
+            "excluded_or_unmatched": 12,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 0,
+        "combined_localization": 0,
+        "published_evidence": {
+          "VISUAL_REPORTED": 12
+        }
+      }
+    },
+    {
+      "slot": "06",
+      "case": "H08",
+      "trial": 1,
+      "arm": "candidate",
+      "supplied_expected": 0,
+      "locatable_expected": 0,
+      "tags_expected": 0,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "4536994bd8eeccade46bc1097a214eb906dce556d5dae8f2c552a54851740d0a",
+        "wire_sha256": "4536994bd8eeccade46bc1097a214eb906dce556d5dae8f2c552a54851740d0a",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "0f4177da808b6130a62c0a7ff8da2a54d611308662936f7afd61e826dab4cf41",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 4013,
+          "output_tokens": 1085,
+          "cache_read_tokens": 1028,
+          "cache_write_tokens": 2982,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 1014
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "83a3ee5e576ebefdd59e401601b8cc6691cfbc3a734ef82654b4ad9d7c5c2977",
+      "provider_duration_ms": 10304,
+      "review": {
+        "quality": {
+          "supplied_detected": 0,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 1,
+          "unresolved": 0,
+          "classification_correct": 0,
+          "tag_correct": 0,
+          "claimed_rows": 1,
+          "classification_evaluated": 0,
+          "classification_accuracy": null,
+          "tag_verdict_counts": {
+            "EXACT": 0,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 1
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 0,
+          "exact_tagged_matches": 0,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "controller-transformer",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 1,
+        "registry_type_correct_supplied": 0,
+        "evidence": {
+          "type_locations": {
+            "excluded_or_unmatched": 1,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 0,
+        "combined_localization": 0,
+        "published_evidence": {
+          "VISUAL_REPORTED": 1
+        }
+      }
+    },
+    {
+      "slot": "07",
+      "case": "H07",
+      "trial": 1,
+      "arm": "candidate",
+      "supplied_expected": 3,
+      "locatable_expected": 1,
+      "tags_expected": 0,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "264f6764a9721fe3ad6c6133a0e2bdef5abf7a454f05ff73ea60492ebdf3ba11",
+        "wire_sha256": "264f6764a9721fe3ad6c6133a0e2bdef5abf7a454f05ff73ea60492ebdf3ba11",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "039818f1c3f17f828440a0913d5cd65423523a03be4b9670c147754a4b627ce2",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3926,
+          "output_tokens": 1481,
+          "cache_read_tokens": 1028,
+          "cache_write_tokens": 2895,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 1309
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "ed8c1365f80f502ea44bba51d60e5925c38096a4f5c405d460ed4cdd16584d32",
+      "provider_duration_ms": 12666,
+      "review": {
+        "quality": {
+          "supplied_detected": 2,
+          "missing_supplied": 1,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 1,
+          "unresolved": 0,
+          "classification_correct": 2,
+          "tag_correct": 2,
+          "claimed_rows": 3,
+          "classification_evaluated": 2,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 0,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 3
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 0,
+          "exact_tagged_matches": 0,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "driver-1",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "controllers",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "jockey-motor",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 3,
+        "registry_type_correct_supplied": 2,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 2,
+            "region": 2,
+            "supported_occurrences": 2,
+            "occurrence_specific": 1,
+            "collectively_sufficient": 2,
+            "sufficient_and_occurrence_specific": 1,
+            "excluded_or_unmatched": 1,
+            "missed_occurrences": 1
+          },
+          "tag_locations": {
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 1,
+        "combined_localization": 1,
+        "published_evidence": {
+          "VISUAL_REPORTED": 3
+        }
+      }
+    },
+    {
+      "slot": "08",
+      "case": "H07",
+      "trial": 1,
+      "arm": "control",
+      "supplied_expected": 3,
+      "locatable_expected": 1,
+      "tags_expected": 0,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057",
+        "wire_sha256": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "4c2f6302bfa8920105e403b1d5d38801a0c8a9dd0f7dad87714a721989647f8e",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3848,
+          "output_tokens": 1313,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 3845,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 1139
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "a99c7c0cb5af3104203a7d11b19d57981793ae54e446ecb1c674279b8d3da40c",
+      "provider_duration_ms": 10273,
+      "review": {
+        "quality": {
+          "supplied_detected": 3,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 0,
+          "unresolved": 0,
+          "classification_correct": 3,
+          "tag_correct": 3,
+          "claimed_rows": 3,
+          "classification_evaluated": 3,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 0,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 3
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 0,
+          "exact_tagged_matches": 0,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "driver-1",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "driver-2",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "jockey-motor",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 3,
+        "registry_type_correct_supplied": 3,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 3,
+            "region": 3,
+            "supported_occurrences": 3,
+            "occurrence_specific": 1,
+            "collectively_sufficient": 3,
+            "sufficient_and_occurrence_specific": 1,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 1,
+        "combined_localization": 1,
+        "published_evidence": {
+          "VISUAL_REPORTED": 3
+        }
+      }
+    },
+    {
+      "slot": "09",
+      "case": "D04",
+      "trial": 1,
+      "arm": "control",
+      "supplied_expected": 9,
+      "locatable_expected": 9,
+      "tags_expected": 1,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "2f2da4d5478cba100d9c27918762ffba040e76e05e4755e794ffda47c92ff5ed",
+        "wire_sha256": "2f2da4d5478cba100d9c27918762ffba040e76e05e4755e794ffda47c92ff5ed",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "7cfc76edb46e357c8b299513d0392a40e8f087e2639861b67340d889da2bdb3b",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3848,
+          "output_tokens": 2367,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 3845,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 1829
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "a43512b349936a71351ad59af2383f51f93577c6d1cb42a4b9ae043d1ec3674f",
+      "provider_duration_ms": 15918,
+      "review": {
+        "quality": {
+          "supplied_detected": 9,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 0,
+          "unresolved": 0,
+          "classification_correct": 9,
+          "tag_correct": 9,
+          "claimed_rows": 9,
+          "classification_evaluated": 9,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 1,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 8
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 1,
+          "exact_tagged_matches": 1,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "panel",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          },
+          {
+            "anchor": "breaker-1",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-2",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-3",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-4",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-5",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-8",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-9",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 9,
+        "registry_type_correct_supplied": 9,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 9,
+            "region": 10,
+            "supported_occurrences": 9,
+            "occurrence_specific": 8,
+            "collectively_sufficient": 9,
+            "sufficient_and_occurrence_specific": 8,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 1,
+            "region": 1,
+            "supported_occurrences": 1,
+            "occurrence_specific": 1,
+            "collectively_sufficient": 1,
+            "sufficient_and_occurrence_specific": 1,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 8,
+        "combined_localization": 9,
+        "published_evidence": {
+          "VISUAL_REPORTED": 11
+        }
+      }
+    },
+    {
+      "slot": "10",
+      "case": "D04",
+      "trial": 1,
+      "arm": "candidate",
+      "supplied_expected": 9,
+      "locatable_expected": 9,
+      "tags_expected": 1,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "075ad8ee125391ed5a4ba6828dacd7343621d42240b001ae3b65f4c77fab33a9",
+        "wire_sha256": "075ad8ee125391ed5a4ba6828dacd7343621d42240b001ae3b65f4c77fab33a9",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "8e0a784a665e2526a03b5e3d0021e083059eb9bd8b7323988adc143cbf7a002f",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3926,
+          "output_tokens": 1787,
+          "cache_read_tokens": 1028,
+          "cache_write_tokens": 2895,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 1179
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "e97ed4348e11fde68b7ef482a3b8a3e4a17912f00e98b96f4cd7e375c0f72a0f",
+      "provider_duration_ms": 13859,
+      "review": {
+        "quality": {
+          "supplied_detected": 9,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 2,
+          "reference_only": 0,
+          "other_excluded": 0,
+          "unresolved": 0,
+          "classification_correct": 9,
+          "tag_correct": 9,
+          "claimed_rows": 11,
+          "classification_evaluated": 9,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 1,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 10
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 1,
+          "exact_tagged_matches": 1,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "panel",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          },
+          {
+            "anchor": "breaker-1",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-2",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-3",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-4",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-5",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "ps-7",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-8",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-9",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "ps-10",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 11,
+        "registry_type_correct_supplied": 9,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 9,
+            "region": 9,
+            "supported_occurrences": 9,
+            "occurrence_specific": 9,
+            "collectively_sufficient": 9,
+            "sufficient_and_occurrence_specific": 9,
+            "excluded_or_unmatched": 2,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 1,
+            "region": 1,
+            "supported_occurrences": 1,
+            "occurrence_specific": 1,
+            "collectively_sufficient": 1,
+            "sufficient_and_occurrence_specific": 1,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 9,
+        "combined_localization": 9,
+        "published_evidence": {
+          "VISUAL_REPORTED": 12
+        }
+      }
+    },
+    {
+      "slot": "11",
+      "case": "D05",
+      "trial": 1,
+      "arm": "candidate",
+      "supplied_expected": 5,
+      "locatable_expected": 5,
+      "tags_expected": 1,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "502a47aff9a889272c53ba74d9e65b6c123e18084627d164f0121081d9996183",
+        "wire_sha256": "502a47aff9a889272c53ba74d9e65b6c123e18084627d164f0121081d9996183",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "b32af03bf7cec11780976b70a29b10493d90f0a319e8ebb044beede7d3e6a8e4",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3926,
+          "output_tokens": 1218,
+          "cache_read_tokens": 1028,
+          "cache_write_tokens": 2895,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 883
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "59e9b073539e12eb523d1c5b16e1039ea78f90803785a71e62d141f900f03eb7",
+      "provider_duration_ms": 10357,
+      "review": {
+        "quality": {
+          "supplied_detected": 5,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 0,
+          "unresolved": 0,
+          "classification_correct": 5,
+          "tag_correct": 5,
+          "claimed_rows": 5,
+          "classification_evaluated": 5,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 1,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 4
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 1,
+          "exact_tagged_matches": 1,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "lineup",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "main-wl",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "branch-cmd6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "branch-cjd6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "branch-cnd6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 5,
+        "registry_type_correct_supplied": 5,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 5,
+            "region": 6,
+            "supported_occurrences": 5,
+            "occurrence_specific": 5,
+            "collectively_sufficient": 5,
+            "sufficient_and_occurrence_specific": 5,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 1,
+            "region": 1,
+            "supported_occurrences": 1,
+            "occurrence_specific": 0,
+            "collectively_sufficient": 0,
+            "sufficient_and_occurrence_specific": 0,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 5,
+        "combined_localization": 5,
+        "published_evidence": {
+          "VISUAL_REPORTED": 7
+        }
+      }
+    },
+    {
+      "slot": "12",
+      "case": "D05",
+      "trial": 1,
+      "arm": "control",
+      "supplied_expected": 5,
+      "locatable_expected": 5,
+      "tags_expected": 1,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "a7c4f1b0f106fd532b2a7be1b7b436cb3532efe3390f83230e3173a19acd7a5b",
+        "wire_sha256": "a7c4f1b0f106fd532b2a7be1b7b436cb3532efe3390f83230e3173a19acd7a5b",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "ee93cc9a05b36e30edf663ac853ff4d6da94e51efe1535974214a65f3ee3c06f",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3848,
+          "output_tokens": 1078,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 3845,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 775
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "7a1235bcac7ef5b4c6639501e2b8f2b65ed973cf5c80bc88ff35bbc64df5baf2",
+      "provider_duration_ms": 8714,
+      "review": {
+        "quality": {
+          "supplied_detected": 5,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 0,
+          "unresolved": 0,
+          "classification_correct": 5,
+          "tag_correct": 5,
+          "claimed_rows": 5,
+          "classification_evaluated": 5,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 1,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 4
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 1,
+          "exact_tagged_matches": 1,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "lineup",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          },
+          {
+            "anchor": "main-wl",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "branch-cmd6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "branch-cjd6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "branch-cnd6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 5,
+        "registry_type_correct_supplied": 5,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 5,
+            "region": 5,
+            "supported_occurrences": 5,
+            "occurrence_specific": 5,
+            "collectively_sufficient": 5,
+            "sufficient_and_occurrence_specific": 5,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 1,
+            "region": 1,
+            "supported_occurrences": 1,
+            "occurrence_specific": 1,
+            "collectively_sufficient": 1,
+            "sufficient_and_occurrence_specific": 1,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 5,
+        "combined_localization": 5,
+        "published_evidence": {
+          "VISUAL_REPORTED": 6
+        }
+      }
+    },
+    {
+      "slot": "13",
+      "case": "D05",
+      "trial": 2,
+      "arm": "control",
+      "supplied_expected": 5,
+      "locatable_expected": 5,
+      "tags_expected": 1,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "a7c4f1b0f106fd532b2a7be1b7b436cb3532efe3390f83230e3173a19acd7a5b",
+        "wire_sha256": "a7c4f1b0f106fd532b2a7be1b7b436cb3532efe3390f83230e3173a19acd7a5b",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "3f4025be47b22a3834d98d16e89fe9dcfd90f1f9b3b109c66d4945bfb11620c3",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3848,
+          "output_tokens": 819,
+          "cache_read_tokens": 3845,
+          "cache_write_tokens": 0,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 516
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "2218dfa742a2dd003023ac6a6829892a5ece1785961688a7c13e3f7dbebd8b70",
+      "provider_duration_ms": 7253,
+      "review": {
+        "quality": {
+          "supplied_detected": 5,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 0,
+          "unresolved": 0,
+          "classification_correct": 5,
+          "tag_correct": 5,
+          "claimed_rows": 5,
+          "classification_evaluated": 5,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 1,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 4
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 1,
+          "exact_tagged_matches": 1,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "lineup",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "main-wl",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "branch-cmd6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "branch-cjd6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "branch-cnd6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 5,
+        "registry_type_correct_supplied": 5,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 5,
+            "region": 5,
+            "supported_occurrences": 5,
+            "occurrence_specific": 4,
+            "collectively_sufficient": 5,
+            "sufficient_and_occurrence_specific": 4,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 1,
+            "region": 1,
+            "supported_occurrences": 1,
+            "occurrence_specific": 0,
+            "collectively_sufficient": 0,
+            "sufficient_and_occurrence_specific": 0,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 4,
+        "combined_localization": 4,
+        "published_evidence": {
+          "VISUAL_REPORTED": 6
+        }
+      }
+    },
+    {
+      "slot": "14",
+      "case": "D05",
+      "trial": 2,
+      "arm": "candidate",
+      "supplied_expected": 5,
+      "locatable_expected": 5,
+      "tags_expected": 1,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "502a47aff9a889272c53ba74d9e65b6c123e18084627d164f0121081d9996183",
+        "wire_sha256": "502a47aff9a889272c53ba74d9e65b6c123e18084627d164f0121081d9996183",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "834f17558d57fd57cc55e7ea2257bb987998d1827b5370580f911a6973546f4b",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3926,
+          "output_tokens": 1678,
+          "cache_read_tokens": 3923,
+          "cache_write_tokens": 0,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 1375
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "afa58bb7d6fe8bc58eed1659a20320b35908174e355020bbd7deb6026191dc60",
+      "provider_duration_ms": 13860,
+      "review": {
+        "quality": {
+          "supplied_detected": 4,
+          "missing_supplied": 1,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 1,
+          "unresolved": 0,
+          "classification_correct": 4,
+          "tag_correct": 4,
+          "claimed_rows": 5,
+          "classification_evaluated": 4,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 1,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 4
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 1,
+          "exact_tagged_matches": 1,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "lineup",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          },
+          {
+            "anchor": "main-wl",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "branch-cmd6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "branch-cnd6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "fillers",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 5,
+        "registry_type_correct_supplied": 4,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 4,
+            "region": 4,
+            "supported_occurrences": 4,
+            "occurrence_specific": 4,
+            "collectively_sufficient": 4,
+            "sufficient_and_occurrence_specific": 4,
+            "excluded_or_unmatched": 1,
+            "missed_occurrences": 1
+          },
+          "tag_locations": {
+            "expected_occurrences": 1,
+            "region": 1,
+            "supported_occurrences": 1,
+            "occurrence_specific": 1,
+            "collectively_sufficient": 1,
+            "sufficient_and_occurrence_specific": 1,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 4,
+        "combined_localization": 4,
+        "published_evidence": {
+          "VISUAL_REPORTED": 6
+        }
+      }
+    },
+    {
+      "slot": "15",
+      "case": "D04",
+      "trial": 2,
+      "arm": "candidate",
+      "supplied_expected": 9,
+      "locatable_expected": 9,
+      "tags_expected": 1,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "075ad8ee125391ed5a4ba6828dacd7343621d42240b001ae3b65f4c77fab33a9",
+        "wire_sha256": "075ad8ee125391ed5a4ba6828dacd7343621d42240b001ae3b65f4c77fab33a9",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "fdbd67f07e33953dd5a976cd322acd5d30081e0d24a33df68667af6e84c1ff1f",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3926,
+          "output_tokens": 1514,
+          "cache_read_tokens": 3923,
+          "cache_write_tokens": 0,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 906
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "acfeb91b6088dd5f2e96ecdeb97866f334ea74a766f95a58b279072fb6fa046e",
+      "provider_duration_ms": 11029,
+      "review": {
+        "quality": {
+          "supplied_detected": 9,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 2,
+          "reference_only": 0,
+          "other_excluded": 0,
+          "unresolved": 0,
+          "classification_correct": 9,
+          "tag_correct": 9,
+          "claimed_rows": 11,
+          "classification_evaluated": 9,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 1,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 10
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 1,
+          "exact_tagged_matches": 1,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "panel",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          },
+          {
+            "anchor": "breaker-1",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-2",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-3",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-4",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-5",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "ps-7",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-8",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-9",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "ps-10",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 11,
+        "registry_type_correct_supplied": 9,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 9,
+            "region": 9,
+            "supported_occurrences": 9,
+            "occurrence_specific": 9,
+            "collectively_sufficient": 9,
+            "sufficient_and_occurrence_specific": 9,
+            "excluded_or_unmatched": 2,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 1,
+            "region": 1,
+            "supported_occurrences": 1,
+            "occurrence_specific": 1,
+            "collectively_sufficient": 1,
+            "sufficient_and_occurrence_specific": 1,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 9,
+        "combined_localization": 9,
+        "published_evidence": {
+          "VISUAL_REPORTED": 12
+        }
+      }
+    },
+    {
+      "slot": "16",
+      "case": "D04",
+      "trial": 2,
+      "arm": "control",
+      "supplied_expected": 9,
+      "locatable_expected": 9,
+      "tags_expected": 1,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "2f2da4d5478cba100d9c27918762ffba040e76e05e4755e794ffda47c92ff5ed",
+        "wire_sha256": "2f2da4d5478cba100d9c27918762ffba040e76e05e4755e794ffda47c92ff5ed",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "9dde0cc524fe535e92f6d12835cae739a7466106c64f5ba7a3ba8f91446d90ec",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3848,
+          "output_tokens": 2414,
+          "cache_read_tokens": 3845,
+          "cache_write_tokens": 0,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 1486
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "2da75353f36d958126796db9f1493de8fb28e3660a7af3925bf29b159da04798",
+      "provider_duration_ms": 16082,
+      "review": {
+        "quality": {
+          "supplied_detected": 9,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 2,
+          "reference_only": 0,
+          "other_excluded": 0,
+          "unresolved": 0,
+          "classification_correct": 9,
+          "tag_correct": 9,
+          "claimed_rows": 11,
+          "classification_evaluated": 9,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 1,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 10
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 1,
+          "exact_tagged_matches": 1,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "panel",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-1",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-2",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-3",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-4",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-5",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-6",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "ps-7",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-8",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "breaker-9",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "ps-10",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 11,
+        "registry_type_correct_supplied": 9,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 9,
+            "region": 9,
+            "supported_occurrences": 9,
+            "occurrence_specific": 9,
+            "collectively_sufficient": 9,
+            "sufficient_and_occurrence_specific": 9,
+            "unsupported": 8,
+            "excluded_or_unmatched": 4,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 1,
+            "region": 1,
+            "supported_occurrences": 1,
+            "occurrence_specific": 0,
+            "collectively_sufficient": 0,
+            "sufficient_and_occurrence_specific": 0,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 9,
+        "combined_localization": 9,
+        "published_evidence": {
+          "VISUAL_REPORTED": 22
+        }
+      }
+    },
+    {
+      "slot": "17",
+      "case": "H07",
+      "trial": 2,
+      "arm": "control",
+      "supplied_expected": 3,
+      "locatable_expected": 1,
+      "tags_expected": 0,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057",
+        "wire_sha256": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "d8cfa8031e6742fb6bd85887f0db90ea089f76b06faea4814b636f71972c77cb",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3848,
+          "output_tokens": 1001,
+          "cache_read_tokens": 3845,
+          "cache_write_tokens": 0,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 725
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "8a2e93c616966c6165533af77dd0aed0c5fa1ef637434c68706174ab56a11951",
+      "provider_duration_ms": 8756,
+      "review": {
+        "quality": {
+          "supplied_detected": 3,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 2,
+          "unresolved": 0,
+          "classification_correct": 3,
+          "tag_correct": 3,
+          "claimed_rows": 5,
+          "classification_evaluated": 3,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 0,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 5
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 0,
+          "exact_tagged_matches": 0,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "driver-1",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "driver-2",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "controllers",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "controllers",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "jockey-motor",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 5,
+        "registry_type_correct_supplied": 3,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 3,
+            "region": 3,
+            "supported_occurrences": 3,
+            "occurrence_specific": 1,
+            "collectively_sufficient": 3,
+            "sufficient_and_occurrence_specific": 1,
+            "excluded_or_unmatched": 2,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 1,
+        "combined_localization": 1,
+        "published_evidence": {
+          "VISUAL_REPORTED": 5
+        }
+      }
+    },
+    {
+      "slot": "18",
+      "case": "H07",
+      "trial": 2,
+      "arm": "candidate",
+      "supplied_expected": 3,
+      "locatable_expected": 1,
+      "tags_expected": 0,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "264f6764a9721fe3ad6c6133a0e2bdef5abf7a454f05ff73ea60492ebdf3ba11",
+        "wire_sha256": "264f6764a9721fe3ad6c6133a0e2bdef5abf7a454f05ff73ea60492ebdf3ba11",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "0b8e1679bb8c0f0f669f1aaf30558a70764a21ea04fcb9073f24a98c1d609c19",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3926,
+          "output_tokens": 809,
+          "cache_read_tokens": 3923,
+          "cache_write_tokens": 0,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 637
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "bca27b84a4c0532afb7f6bd79a9398d084d1813a4de8849fafe826c6b40960b9",
+      "provider_duration_ms": 7318,
+      "review": {
+        "quality": {
+          "supplied_detected": 2,
+          "missing_supplied": 1,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 1,
+          "unresolved": 0,
+          "classification_correct": 2,
+          "tag_correct": 2,
+          "claimed_rows": 3,
+          "classification_evaluated": 2,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 0,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 3
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 0,
+          "exact_tagged_matches": 0,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "driver-1",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "controllers",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "jockey-motor",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 3,
+        "registry_type_correct_supplied": 2,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 2,
+            "region": 2,
+            "supported_occurrences": 2,
+            "occurrence_specific": 1,
+            "collectively_sufficient": 2,
+            "sufficient_and_occurrence_specific": 1,
+            "excluded_or_unmatched": 1,
+            "missed_occurrences": 1
+          },
+          "tag_locations": {
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 1,
+        "combined_localization": 1,
+        "published_evidence": {
+          "VISUAL_REPORTED": 3
+        }
+      }
+    },
+    {
+      "slot": "19",
+      "case": "H08",
+      "trial": 2,
+      "arm": "candidate",
+      "supplied_expected": 0,
+      "locatable_expected": 0,
+      "tags_expected": 0,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "4536994bd8eeccade46bc1097a214eb906dce556d5dae8f2c552a54851740d0a",
+        "wire_sha256": "4536994bd8eeccade46bc1097a214eb906dce556d5dae8f2c552a54851740d0a",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "ba3df774503a91716fb0b7bb587c980aa4b4c5c49ae47328d7c05be32084f92e",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 4013,
+          "output_tokens": 1226,
+          "cache_read_tokens": 4010,
+          "cache_write_tokens": 0,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 1155
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "a8e495cfd30f7ceb1545cd0d785dfa1dc6984cc8d6f0b8f7074ab6e5cb386b72",
+      "provider_duration_ms": 10795,
+      "review": {
+        "quality": {
+          "supplied_detected": 0,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 1,
+          "unresolved": 0,
+          "classification_correct": 0,
+          "tag_correct": 0,
+          "claimed_rows": 1,
+          "classification_evaluated": 0,
+          "classification_accuracy": null,
+          "tag_verdict_counts": {
+            "EXACT": 0,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 1
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 0,
+          "exact_tagged_matches": 0,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "controller-transformer",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 1,
+        "registry_type_correct_supplied": 0,
+        "evidence": {
+          "type_locations": {
+            "excluded_or_unmatched": 1,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 0,
+        "combined_localization": 0,
+        "published_evidence": {
+          "VISUAL_REPORTED": 1
+        }
+      }
+    },
+    {
+      "slot": "20",
+      "case": "H08",
+      "trial": 2,
+      "arm": "control",
+      "supplied_expected": 0,
+      "locatable_expected": 0,
+      "tags_expected": 0,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "e0de9f98aee98c2ab696a65a6a32b31d9ecbd114da1e5b364cdd4a4d857ec7ad",
+        "wire_sha256": "e0de9f98aee98c2ab696a65a6a32b31d9ecbd114da1e5b364cdd4a4d857ec7ad",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "fc25d5e76e4d48e101fb1259ea0e02c95f643f2fa3cf15d09f0882568d16f668",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3935,
+          "output_tokens": 950,
+          "cache_read_tokens": 3932,
+          "cache_write_tokens": 0,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 623
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "eed3961f76dbb1d106d493cc13c1c36fff03c43a84a34b7daa18aee4d88ea1da",
+      "provider_duration_ms": 8074,
+      "review": {
+        "quality": {
+          "supplied_detected": 0,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 6,
+          "unresolved": 0,
+          "classification_correct": 0,
+          "tag_correct": 0,
+          "claimed_rows": 6,
+          "classification_evaluated": 0,
+          "classification_accuracy": null,
+          "tag_verdict_counts": {
+            "EXACT": 0,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 6
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 0,
+          "exact_tagged_matches": 0,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "disconnect-interface",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 6,
+        "registry_type_correct_supplied": 0,
+        "evidence": {
+          "type_locations": {
+            "excluded_or_unmatched": 6,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 0,
+        "combined_localization": 0,
+        "published_evidence": {
+          "VISUAL_REPORTED": 6
+        }
+      }
+    },
+    {
+      "slot": "21",
+      "case": "H06",
+      "trial": 2,
+      "arm": "control",
+      "supplied_expected": 8,
+      "locatable_expected": 8,
+      "tags_expected": 8,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35",
+        "wire_sha256": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "60d11ea7632ce77e063d8ba77ff79406441cfba365666501bbd5d91e58e2e72c",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3848,
+          "output_tokens": 1576,
+          "cache_read_tokens": 3845,
+          "cache_write_tokens": 0,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 850
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "4e99e77b412489d8fb6cee958818b3d7763a69b6492b2002b892d58e358d154b",
+      "provider_duration_ms": 11043,
+      "review": {
+        "quality": {
+          "supplied_detected": 8,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 0,
+          "unresolved": 0,
+          "classification_correct": 8,
+          "tag_correct": 8,
+          "claimed_rows": 8,
+          "classification_evaluated": 8,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 8,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 0
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 8,
+          "exact_tagged_matches": 8,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "main-input",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          },
+          {
+            "anchor": "main-transformer",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          },
+          {
+            "anchor": "bypass-input",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "bypass-transformer",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "static-bypass",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "maintenance-bypass",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "output-isolation",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "battery-breaker",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 8,
+        "registry_type_correct_supplied": 8,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 8,
+            "region": 4,
+            "supported_occurrences": 4,
+            "occurrence_specific": 3,
+            "collectively_sufficient": 3,
+            "sufficient_and_occurrence_specific": 3,
+            "wrong_occurrence": 4,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 8,
+            "region": 3,
+            "supported_occurrences": 3,
+            "occurrence_specific": 3,
+            "collectively_sufficient": 3,
+            "sufficient_and_occurrence_specific": 3,
+            "wrong_occurrence": 4,
+            "unsupported": 1,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 3,
+        "combined_localization": 3,
+        "published_evidence": {
+          "VISUAL_REPORTED": 16
+        }
+      }
+    },
+    {
+      "slot": "22",
+      "case": "H06",
+      "trial": 2,
+      "arm": "candidate",
+      "supplied_expected": 8,
+      "locatable_expected": 8,
+      "tags_expected": 8,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "e61771c7b23ea0d4f103f21687d44c0739fe743de4e50a3188a4ff36c7aeb007",
+        "wire_sha256": "e61771c7b23ea0d4f103f21687d44c0739fe743de4e50a3188a4ff36c7aeb007",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "5a7f63f2d7b12ca6d986c5df57273ae91e31e542d004546e991deb22eca34b4a",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3926,
+          "output_tokens": 1834,
+          "cache_read_tokens": 3923,
+          "cache_write_tokens": 0,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 1108
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "12af978902179342562f9fecd7eecda956331a86ad1ec3b1b0edc8b4fdba6a36",
+      "provider_duration_ms": 13468,
+      "review": {
+        "quality": {
+          "supplied_detected": 8,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 0,
+          "unresolved": 0,
+          "classification_correct": 8,
+          "tag_correct": 8,
+          "claimed_rows": 8,
+          "classification_evaluated": 8,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 8,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 0,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 0
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 8,
+          "exact_tagged_matches": 8,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "main-input",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          },
+          {
+            "anchor": "main-transformer",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          },
+          {
+            "anchor": "bypass-input",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          },
+          {
+            "anchor": "bypass-transformer",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          },
+          {
+            "anchor": "static-bypass",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          },
+          {
+            "anchor": "maintenance-bypass",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          },
+          {
+            "anchor": "output-isolation",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          },
+          {
+            "anchor": "battery-breaker",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "EXACT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 8,
+        "registry_type_correct_supplied": 8,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 8,
+            "region": 8,
+            "supported_occurrences": 8,
+            "occurrence_specific": 8,
+            "collectively_sufficient": 8,
+            "sufficient_and_occurrence_specific": 8,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 8,
+            "region": 8,
+            "supported_occurrences": 8,
+            "occurrence_specific": 8,
+            "collectively_sufficient": 8,
+            "sufficient_and_occurrence_specific": 8,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 8,
+        "combined_localization": 8,
+        "published_evidence": {
+          "VISUAL_REPORTED": 16
+        }
+      }
+    },
+    {
+      "slot": "23",
+      "case": "H05",
+      "trial": 2,
+      "arm": "candidate",
+      "supplied_expected": 1,
+      "locatable_expected": 1,
+      "tags_expected": 1,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "d244ead1fac652d876d9cb6034502a28d19b68ded1ffea57baa15628acab997f",
+        "wire_sha256": "d244ead1fac652d876d9cb6034502a28d19b68ded1ffea57baa15628acab997f",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "217e6a654bc0b06cf4d3808e8ee7e40f37bdffac1cf0fecad770f3f2a2484608",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3926,
+          "output_tokens": 506,
+          "cache_read_tokens": 3923,
+          "cache_write_tokens": 0,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 408
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "68b889506b19c3c899ad8929be1b230f082b9c25051ced27e67497f2f4bc2aa1",
+      "provider_duration_ms": 5062,
+      "review": {
+        "quality": {
+          "supplied_detected": 1,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 0,
+          "unresolved": 0,
+          "classification_correct": 1,
+          "tag_correct": 0,
+          "claimed_rows": 1,
+          "classification_evaluated": 1,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 0,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 1,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 0
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 1,
+          "exact_tagged_matches": 0,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "ups",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "INCORRECT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 1,
+        "registry_type_correct_supplied": 1,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 1,
+            "region": 1,
+            "supported_occurrences": 1,
+            "occurrence_specific": 1,
+            "collectively_sufficient": 1,
+            "sufficient_and_occurrence_specific": 1,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 1,
+            "unsupported": 1,
+            "supported_occurrences": 0,
+            "occurrence_specific": 0,
+            "collectively_sufficient": 0,
+            "sufficient_and_occurrence_specific": 0,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 1,
+        "combined_localization": 1,
+        "published_evidence": {
+          "VISUAL_REPORTED": 2
+        }
+      }
+    },
+    {
+      "slot": "24",
+      "case": "H05",
+      "trial": 2,
+      "arm": "control",
+      "supplied_expected": 1,
+      "locatable_expected": 1,
+      "tags_expected": 1,
+      "dispatch": {
+        "state": "settled",
+        "request_sha256": "4112115c7568519026ec958dd4ff4217203e6f141182e596d5dd0ca9e99f7cba",
+        "wire_sha256": "4112115c7568519026ec958dd4ff4217203e6f141182e596d5dd0ca9e99f7cba",
+        "reservation_microusd": 537288,
+        "actual_model": "gpt-6-luna",
+        "actual_service_tier": "default",
+        "response_id_sha256": "9849bad857465ad864eecb4c03e073e48382585ab0b9cd6f6ab18fa37b242147",
+        "provider_request_id_exposed": true,
+        "echo_correlation_exposed": false,
+        "diagnostics": [],
+        "usage": {
+          "input_tokens": 3848,
+          "output_tokens": 1230,
+          "cache_read_tokens": 3845,
+          "cache_write_tokens": 0,
+          "cache_write_duration_seconds": null,
+          "reasoning_tokens": 1049
+        }
+      },
+      "status": "COMPLETED",
+      "error": null,
+      "audit_sha256": "5fb42fd735be2d23dde82ea3bf6d04e814ea6cdb3c6d758f5239398d09d1cff4",
+      "provider_duration_ms": 10767,
+      "review": {
+        "quality": {
+          "supplied_detected": 1,
+          "missing_supplied": 0,
+          "duplicate_claims": 0,
+          "prepared_space": 0,
+          "reference_only": 0,
+          "other_excluded": 1,
+          "unresolved": 0,
+          "classification_correct": 1,
+          "tag_correct": 0,
+          "claimed_rows": 2,
+          "classification_evaluated": 1,
+          "classification_accuracy": 1.0,
+          "tag_verdict_counts": {
+            "EXACT": 0,
+            "CASE_ONLY": 0,
+            "MISSING": 0,
+            "INCORRECT": 1,
+            "INVENTED": 0,
+            "WRONG_OWNER": 0,
+            "ABSENT_AS_EXPECTED": 1
+          },
+          "tag_case_only": 0,
+          "expected_tagged": 1,
+          "exact_tagged_matches": 0,
+          "undetected_tagged_occurrences": 0
+        },
+        "observation_verdicts": [
+          {
+            "anchor": "ups",
+            "semantic_classification": "CORRECT",
+            "tag_verdict": "INCORRECT",
+            "registry_classification": "CORRECT",
+            "primary_supplied_match": true,
+            "evidence": {
+              "type_locations": {
+                "collective": "SUFFICIENT",
+                "occurrence_specific_citation": true
+              },
+              "tag_locations": {
+                "collective": "INSUFFICIENT",
+                "occurrence_specific_citation": false
+              }
+            }
+          },
+          {
+            "anchor": "mbp-start",
+            "semantic_classification": "NOT_APPLICABLE",
+            "tag_verdict": "ABSENT_AS_EXPECTED",
+            "registry_classification": "NOT_APPLICABLE",
+            "primary_supplied_match": false,
+            "evidence": {
+              "type_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              },
+              "tag_locations": {
+                "collective": "NOT_APPLICABLE",
+                "occurrence_specific_citation": false
+              }
+            }
+          }
+        ],
+        "registry_key_member_rows": 2,
+        "registry_type_correct_supplied": 1,
+        "evidence": {
+          "type_locations": {
+            "expected_occurrences": 1,
+            "region": 1,
+            "supported_occurrences": 1,
+            "occurrence_specific": 1,
+            "collectively_sufficient": 1,
+            "sufficient_and_occurrence_specific": 1,
+            "excluded_or_unmatched": 2,
+            "missed_occurrences": 0
+          },
+          "tag_locations": {
+            "expected_occurrences": 1,
+            "unsupported": 1,
+            "supported_occurrences": 0,
+            "occurrence_specific": 0,
+            "collectively_sufficient": 0,
+            "sufficient_and_occurrence_specific": 0,
+            "missed_occurrences": 0
+          }
+        },
+        "type_specific": 1,
+        "combined_localization": 1,
+        "published_evidence": {
+          "VISUAL_REPORTED": 4
+        }
+      }
+    }
+  ],
+  "reserved_microusd": 12894912
+}

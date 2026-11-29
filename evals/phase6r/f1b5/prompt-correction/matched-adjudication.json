@@ -1,0 +1,1880 @@
+{
+  "01": {
+    "output_sha256": "31226dfa0aa279f0c8cb39f01c07472c5c2eca42a0c3ce7f82f61a3c4d2991d3",
+    "observations": [
+      {
+        "anchor": "ups",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "UNSUPPORTED"
+        ],
+        "note": "Heading designation differs from the explicit equipment ID."
+      },
+      {
+        "anchor": "mbp-start",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED",
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "Continuation alone and generic UPS context do not establish a separate switch."
+      }
+    ]
+  },
+  "02": {
+    "output_sha256": "d0af32856030a6d73b186b2d83ce838d8104e943a6a8c025696ac8026c1b7c07",
+    "observations": [
+      {
+        "anchor": "ups",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "UNSUPPORTED"
+        ],
+        "note": "Tag locator covers the label rather than the reported ID."
+      }
+    ]
+  },
+  "03": {
+    "output_sha256": "6b1a3a0f7ab2461361fbe7a550fcc4f629576f74e9fd6d9312f2b26a00f11eee",
+    "observations": [
+      {
+        "anchor": "main-input",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ]
+      },
+      {
+        "anchor": "main-transformer",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ],
+        "note": "Type row is right; tag spans only the end of its identifier."
+      },
+      {
+        "anchor": "bypass-input",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ]
+      },
+      {
+        "anchor": "bypass-transformer",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ],
+        "note": "Tag box truncates final character."
+      },
+      {
+        "anchor": "static-bypass",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ]
+      },
+      {
+        "anchor": "maintenance-bypass",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ]
+      },
+      {
+        "anchor": "output-isolation",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ]
+      },
+      {
+        "anchor": "battery-breaker",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ]
+      }
+    ]
+  },
+  "04": {
+    "output_sha256": "f6925e524ce42aaf4c12ec1c08f4bb73e1bf56b816c72e5480e4fa06928c877b",
+    "observations": [
+      {
+        "anchor": "main-input",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ]
+      },
+      {
+        "anchor": "main-transformer",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "UNSUPPORTED"
+        ],
+        "note": "Tag locator starts past the identifier."
+      },
+      {
+        "anchor": "bypass-input",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ]
+      },
+      {
+        "anchor": "bypass-transformer",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ]
+      },
+      {
+        "anchor": "static-bypass",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ]
+      },
+      {
+        "anchor": "maintenance-bypass",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ]
+      },
+      {
+        "anchor": "output-isolation",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ]
+      },
+      {
+        "anchor": "battery-breaker",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ]
+      }
+    ]
+  },
+  "05": {
+    "output_sha256": "e74998d1ffa18630496550337a99e65c035a51433ec79cbbbac6902ad983b65f",
+    "observations": [
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      }
+    ]
+  },
+  "06": {
+    "output_sha256": "83a3ee5e576ebefdd59e401601b8cc6691cfbc3a734ef82654b4ad9d7c5c2977",
+    "observations": [
+      {
+        "anchor": "controller-transformer",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "Transformer is internal to the controller and outside approved study scope."
+      }
+    ]
+  },
+  "07": {
+    "output_sha256": "ed8c1365f80f502ea44bba51d60e5925c38096a4f5c405d460ed4cdd16584d32",
+    "observations": [
+      {
+        "anchor": "driver-1",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "CONTEXT"
+        ],
+        "tag_locations": [],
+        "note": "A shared quantity supports type but cannot individuate the driver."
+      },
+      {
+        "anchor": "controllers",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "Controller feature does not establish separately supplied gear."
+      },
+      {
+        "anchor": "jockey-motor",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      }
+    ]
+  },
+  "08": {
+    "output_sha256": "a99c7c0cb5af3104203a7d11b19d57981793ae54e446ecb1c674279b8d3da40c",
+    "observations": [
+      {
+        "anchor": "driver-1",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "CONTEXT"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "driver-2",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "CONTEXT"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "jockey-motor",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      }
+    ]
+  },
+  "09": {
+    "output_sha256": "a43512b349936a71351ad59af2383f51f93577c6d1cb42a4b9ae043d1ec3674f",
+    "observations": [
+      {
+        "anchor": "panel",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "CONTEXT",
+          "CONTEXT"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      },
+      {
+        "anchor": "breaker-1",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-2",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-3",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-4",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-5",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-8",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-9",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      }
+    ]
+  },
+  "10": {
+    "output_sha256": "e97ed4348e11fde68b7ef482a3b8a3e4a17912f00e98b96f4cd7e375c0f72a0f",
+    "observations": [
+      {
+        "anchor": "panel",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      },
+      {
+        "anchor": "breaker-1",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-2",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-3",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-4",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-5",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "ps-7",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "Prepared-space row has a dashed symbol and explicit provision notation."
+      },
+      {
+        "anchor": "breaker-8",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-9",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "ps-10",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "Prepared-space row has a dashed symbol and explicit provision notation."
+      }
+    ]
+  },
+  "11": {
+    "output_sha256": "59e9b073539e12eb523d1c5b16e1039ea78f90803785a71e62d141f900f03eb7",
+    "observations": [
+      {
+        "anchor": "lineup",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE",
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ]
+      },
+      {
+        "anchor": "main-wl",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "branch-cmd6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "branch-cjd6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "branch-cnd6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      }
+    ]
+  },
+  "12": {
+    "output_sha256": "7a1235bcac7ef5b4c6639501e2b8f2b65ed973cf5c80bc88ff35bbc64df5baf2",
+    "observations": [
+      {
+        "anchor": "lineup",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      },
+      {
+        "anchor": "main-wl",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "branch-cmd6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "branch-cjd6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "branch-cnd6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      }
+    ]
+  },
+  "13": {
+    "output_sha256": "2218dfa742a2dd003023ac6a6829892a5ece1785961688a7c13e3f7dbebd8b70",
+    "observations": [
+      {
+        "anchor": "lineup",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "CONTEXT"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ],
+        "note": "Broad locator includes neighboring breakers; tag clips the identifier."
+      },
+      {
+        "anchor": "main-wl",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "branch-cmd6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "branch-cjd6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "branch-cnd6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      }
+    ]
+  },
+  "14": {
+    "output_sha256": "afa58bb7d6fe8bc58eed1659a20320b35908174e355020bbd7deb6026191dc60",
+    "observations": [
+      {
+        "anchor": "lineup",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      },
+      {
+        "anchor": "main-wl",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "branch-cmd6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "branch-cnd6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [],
+        "note": "Fourth observation cites the CND6 row, leaving CJD6 unlocalized and unclaimed."
+      },
+      {
+        "anchor": "fillers",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "Locator points to a filler row."
+      }
+    ]
+  },
+  "15": {
+    "output_sha256": "acfeb91b6088dd5f2e96ecdeb97866f334ea74a766f95a58b279072fb6fa046e",
+    "observations": [
+      {
+        "anchor": "panel",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      },
+      {
+        "anchor": "breaker-1",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-2",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-3",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-4",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-5",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "ps-7",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "Prepared-space row has a dashed symbol and explicit provision notation."
+      },
+      {
+        "anchor": "breaker-8",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-9",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "ps-10",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "Prepared-space row has a dashed symbol and explicit provision notation."
+      }
+    ]
+  },
+  "16": {
+    "output_sha256": "2da75353f36d958126796db9f1493de8fb28e3660a7af3925bf29b159da04798",
+    "observations": [
+      {
+        "anchor": "panel",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "CONTEXT"
+        ],
+        "note": "Tag region starts below part of the designation."
+      },
+      {
+        "anchor": "breaker-1",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE",
+          "UNSUPPORTED"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-2",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE",
+          "UNSUPPORTED"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-3",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE",
+          "UNSUPPORTED"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-4",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE",
+          "UNSUPPORTED"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-5",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE",
+          "UNSUPPORTED"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-6",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE",
+          "UNSUPPORTED"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "ps-7",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED",
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "Prepared-space row has a dashed symbol and explicit provision notation."
+      },
+      {
+        "anchor": "breaker-8",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE",
+          "UNSUPPORTED"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "breaker-9",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE",
+          "UNSUPPORTED"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "ps-10",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED",
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "Prepared-space row has a dashed symbol and explicit provision notation."
+      }
+    ]
+  },
+  "17": {
+    "output_sha256": "8a2e93c616966c6165533af77dd0aed0c5fa1ef637434c68706174ab56a11951",
+    "observations": [
+      {
+        "anchor": "driver-1",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "CONTEXT"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "driver-2",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "CONTEXT"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "controllers",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "controllers",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": []
+      },
+      {
+        "anchor": "jockey-motor",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      }
+    ]
+  },
+  "18": {
+    "output_sha256": "bca27b84a4c0532afb7f6bd79a9398d084d1813a4de8849fafe826c6b40960b9",
+    "observations": [
+      {
+        "anchor": "driver-1",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "CONTEXT"
+        ],
+        "tag_locations": [],
+        "note": "A shared quantity supports type but cannot individuate the driver."
+      },
+      {
+        "anchor": "controllers",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "Controller feature does not establish separately supplied gear."
+      },
+      {
+        "anchor": "jockey-motor",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": []
+      }
+    ]
+  },
+  "19": {
+    "output_sha256": "a8e495cfd30f7ceb1545cd0d785dfa1dc6984cc8d6f0b8f7074ab6e5cb386b72",
+    "observations": [
+      {
+        "anchor": "controller-transformer",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "Transformer is internal to the controller and outside approved study scope."
+      }
+    ]
+  },
+  "20": {
+    "output_sha256": "eed3961f76dbb1d106d493cc13c1c36fff03c43a84a34b7daa18aee4d88ea1da",
+    "observations": [
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      },
+      {
+        "anchor": "disconnect-interface",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "External disconnect requirements were treated as supplied."
+      }
+    ]
+  },
+  "21": {
+    "output_sha256": "4e99e77b412489d8fb6cee958818b3d7763a69b6492b2002b892d58e358d154b",
+    "observations": [
+      {
+        "anchor": "main-input",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      },
+      {
+        "anchor": "main-transformer",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      },
+      {
+        "anchor": "bypass-input",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "INSUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "WRONG_OCCURRENCE"
+        ],
+        "tag_locations": [
+          "WRONG_OCCURRENCE"
+        ],
+        "note": "Both citations are on the bypass transformer."
+      },
+      {
+        "anchor": "bypass-transformer",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "INSUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "WRONG_OCCURRENCE"
+        ],
+        "tag_locations": [
+          "WRONG_OCCURRENCE"
+        ],
+        "note": "Both citations are on the static bypass breaker."
+      },
+      {
+        "anchor": "static-bypass",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "INSUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "WRONG_OCCURRENCE"
+        ],
+        "tag_locations": [
+          "WRONG_OCCURRENCE"
+        ],
+        "note": "Both citations are on the maintenance bypass breaker."
+      },
+      {
+        "anchor": "maintenance-bypass",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "INSUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "WRONG_OCCURRENCE"
+        ],
+        "tag_locations": [
+          "WRONG_OCCURRENCE"
+        ],
+        "note": "Both citations are on the output isolation breaker."
+      },
+      {
+        "anchor": "output-isolation",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "INSUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "CONTEXT"
+        ],
+        "tag_locations": [
+          "UNSUPPORTED"
+        ],
+        "note": "The continuation text does not identify a device or tag."
+      },
+      {
+        "anchor": "battery-breaker",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      }
+    ]
+  },
+  "22": {
+    "output_sha256": "12af978902179342562f9fecd7eecda956331a86ad1ec3b1b0edc8b4fdba6a36",
+    "observations": [
+      {
+        "anchor": "main-input",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      },
+      {
+        "anchor": "main-transformer",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      },
+      {
+        "anchor": "bypass-input",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      },
+      {
+        "anchor": "bypass-transformer",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      },
+      {
+        "anchor": "static-bypass",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      },
+      {
+        "anchor": "maintenance-bypass",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      },
+      {
+        "anchor": "output-isolation",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      },
+      {
+        "anchor": "battery-breaker",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "SUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "OCCURRENCE"
+        ]
+      }
+    ]
+  },
+  "23": {
+    "output_sha256": "68b889506b19c3c899ad8929be1b230f082b9c25051ced27e67497f2f4bc2aa1",
+    "observations": [
+      {
+        "anchor": "ups",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "UNSUPPORTED"
+        ],
+        "note": "Heading designation differs from the explicit equipment ID."
+      }
+    ]
+  },
+  "24": {
+    "output_sha256": "5fb42fd735be2d23dde82ea3bf6d04e814ea6cdb3c6d758f5239398d09d1cff4",
+    "observations": [
+      {
+        "anchor": "ups",
+        "semantic_classification": "CORRECT",
+        "collective": {
+          "type_locations": "SUFFICIENT",
+          "tag_locations": "INSUFFICIENT"
+        },
+        "type_locations": [
+          "OCCURRENCE"
+        ],
+        "tag_locations": [
+          "UNSUPPORTED"
+        ],
+        "note": "Heading designation differs from the explicit equipment ID."
+      },
+      {
+        "anchor": "mbp-start",
+        "semantic_classification": "NOT_APPLICABLE",
+        "collective": {
+          "type_locations": "NOT_APPLICABLE",
+          "tag_locations": "NOT_APPLICABLE"
+        },
+        "type_locations": [
+          "UNSUPPORTED",
+          "UNSUPPORTED"
+        ],
+        "tag_locations": [],
+        "note": "Continuation alone and generic UPS context do not establish a separate switch."
+      }
+    ]
+  }
+}
