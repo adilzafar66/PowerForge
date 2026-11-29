@@ -61,6 +61,8 @@ The fixed-probe ownership result was 93.3%, meeting the 27/30 threshold. All 30 
 
 ## Accounting and latency
 
+The [F1-B5-C accounting reconciliation](prompt-correction/F1-C-HANDOFF.md#campaign-cost-reconciliation) distinguishes the 30-minute cache-write estimate from the higher-tier sensitivity below. The historical figures are retained.
+
 All 30 paid admissions were sent once and settled as completed with retained audits, with no retries or unknown outcomes. The driver ran eligible Stage 2 calls immediately after their fixed Stage 1 prerequisites so the repeat could use a fresh operation. All calls used the requested GPT-6 Luna Standard profile. Total runner elapsed time was **556.61 seconds**, including preparation, admission, sequential provider calls and readback.
 
 | Cohort | Calls | Input tokens | Cached input | Output tokens | Reasoning tokens included in output | Provider median / max |

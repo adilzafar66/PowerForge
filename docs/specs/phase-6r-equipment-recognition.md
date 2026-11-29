@@ -113,6 +113,8 @@ F1-C owns Stage 2 source representation, prompt and output development, EXTRACTE
 
 ## 9. Architectural decision register
 
+The [F1-B5-C decision register update](../../evals/phase6r/f1b5/prompt-correction/REPORT.md#decision-register-update) records the reviewed inclusion criteria and proposes a prompt-only regression comparison. The candidate has no production effect.
+
 | Status | Decision and rationale |
 | --- | --- |
 | Approved | Image-only recognition, C2 scope guidance with C3 evidence requirements, provider-default reasoning, one supported observation per physical occurrence and one page-local Stage 2 work unit operating on individual occurrences. Investigations B, C and D1 support the direction with the corpus limits above. |

@@ -1,0 +1,289 @@
+{
+  "status": "PROPOSED_NO_LIVE_AUTHORIZATION",
+  "baseline": "537bd34",
+  "model": "gpt-6-luna",
+  "service_tier": "default",
+  "reasoning_field": "omitted",
+  "detail": "high",
+  "store": false,
+  "provider_timeout_seconds": 100,
+  "max_output_tokens_per_call": 16384,
+  "automatic_retries": 0,
+  "max_paid_calls": 24,
+  "input_token_reservation": 25200000,
+  "output_token_reservation": 393216,
+  "reserved_usd_per_call": "0.537288",
+  "reservation_usd": "12.894912",
+  "proposed_hard_cap_usd": "13.00",
+  "canonical_recognition_manifest": {
+    "version": "equipment-recognition-v1",
+    "input_version": "recognition-image-v1",
+    "description_version": "equipment-descriptions-v2",
+    "occurrence_identity_policy": "response-ordinal-v1",
+    "admission_policy": "recognition-admission-v1",
+    "publication_policy": "recognition-publication-v1",
+    "registry_hash": "6b4dd47516e6b1eeb88cd93d8cc0864d32dbc209b5132f2479f282ba8cac8a76",
+    "prompt_hash": "9a7c5b3e50f0afaff0bb0ffb34eec14a3e0917593633fe33717b98830b987b3f",
+    "schema_hash": "831da81c13e680f2bf4f19e1499b12947a8058d082f9147662b43e8157a28ef0",
+    "transport_schema_hash": "831da81c13e680f2bf4f19e1499b12947a8058d082f9147662b43e8157a28ef0",
+    "request_digest_version": "responses-body-v1"
+  },
+  "control_full_instructions_sha256": "9a7c5b3e50f0afaff0bb0ffb34eec14a3e0917593633fe33717b98830b987b3f",
+  "candidate_full_instructions_sha256": "9ed6c98ef2a16bfa3fdf53eb46718feb18c5d5cd61593acfa77947e7d9c46a36",
+  "source_pins": {
+    "H05": {
+      "pdf": "UPS1.pdf",
+      "page": 4,
+      "pdf_sha256": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "image_sha256": "18053048cd8a01a7ed54e85f5427e0b176e3d49e607ab91a149c836b2a88d3b6",
+      "control": {
+        "body_sha256": "4112115c7568519026ec958dd4ff4217203e6f141182e596d5dd0ca9e99f7cba",
+        "body_bytes": 782926
+      },
+      "candidate": {
+        "body_sha256": "d244ead1fac652d876d9cb6034502a28d19b68ded1ffea57baa15628acab997f",
+        "body_bytes": 783443
+      }
+    },
+    "H06": {
+      "pdf": "UPS1.pdf",
+      "page": 5,
+      "pdf_sha256": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "image_sha256": "82dec6672201ac6754bb32e33b0476272580ea27a92ec9bde238429b334fd711",
+      "control": {
+        "body_sha256": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35",
+        "body_bytes": 873182
+      },
+      "candidate": {
+        "body_sha256": "e61771c7b23ea0d4f103f21687d44c0739fe743de4e50a3188a4ff36c7aeb007",
+        "body_bytes": 873699
+      }
+    },
+    "H08": {
+      "pdf": "Elevator drawings.pdf",
+      "page": 12,
+      "pdf_sha256": "dd1a7ae7a06956c535ea423556b299bdd3a2d43c73629fca09aa3d199ecad4a2",
+      "image_sha256": "1f17dc81fe88fbdcb37fb257c1eeac1636c3dd12da11e4331a3a750dbe9213eb",
+      "control": {
+        "body_sha256": "e0de9f98aee98c2ab696a65a6a32b31d9ecbd114da1e5b364cdd4a4d857ec7ad",
+        "body_bytes": 807918
+      },
+      "candidate": {
+        "body_sha256": "4536994bd8eeccade46bc1097a214eb906dce556d5dae8f2c552a54851740d0a",
+        "body_bytes": 808435
+      }
+    },
+    "H07": {
+      "pdf": "SD 11 Fire Pump Shop Drawings - review.pdf",
+      "page": 8,
+      "pdf_sha256": "4e4b1a033ddb43e7c52cfed46066cead566180920c88fdb408fdb71a266c5897",
+      "image_sha256": "ecbe260a1d3cb0e61e9b1d39d42b0e00c062b698a8214e1a4a1ad4e189d0f54d",
+      "control": {
+        "body_sha256": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057",
+        "body_bytes": 471358
+      },
+      "candidate": {
+        "body_sha256": "264f6764a9721fe3ad6c6133a0e2bdef5abf7a454f05ff73ea60492ebdf3ba11",
+        "body_bytes": 471875
+      }
+    },
+    "D04": {
+      "pdf": "schneider-panel-drawing.pdf",
+      "page": 1,
+      "pdf_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+      "image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+      "control": {
+        "body_sha256": "2f2da4d5478cba100d9c27918762ffba040e76e05e4755e794ffda47c92ff5ed",
+        "body_bytes": 482390
+      },
+      "candidate": {
+        "body_sha256": "075ad8ee125391ed5a4ba6828dacd7343621d42240b001ae3b65f4c77fab33a9",
+        "body_bytes": 482907
+      }
+    },
+    "D05": {
+      "pdf": "siemens-panel-drawing.pdf",
+      "page": 1,
+      "pdf_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "control": {
+        "body_sha256": "a7c4f1b0f106fd532b2a7be1b7b436cb3532efe3390f83230e3173a19acd7a5b",
+        "body_bytes": 387874
+      },
+      "candidate": {
+        "body_sha256": "502a47aff9a889272c53ba74d9e65b6c123e18084627d164f0121081d9996183",
+        "body_bytes": 388391
+      }
+    }
+  },
+  "slots_in_order": [
+    {
+      "slot": 1,
+      "case": "H05",
+      "trial": 1,
+      "arm": "control",
+      "body_sha256": "4112115c7568519026ec958dd4ff4217203e6f141182e596d5dd0ca9e99f7cba"
+    },
+    {
+      "slot": 2,
+      "case": "H05",
+      "trial": 1,
+      "arm": "candidate",
+      "body_sha256": "d244ead1fac652d876d9cb6034502a28d19b68ded1ffea57baa15628acab997f"
+    },
+    {
+      "slot": 3,
+      "case": "H06",
+      "trial": 1,
+      "arm": "candidate",
+      "body_sha256": "e61771c7b23ea0d4f103f21687d44c0739fe743de4e50a3188a4ff36c7aeb007"
+    },
+    {
+      "slot": 4,
+      "case": "H06",
+      "trial": 1,
+      "arm": "control",
+      "body_sha256": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35"
+    },
+    {
+      "slot": 5,
+      "case": "H08",
+      "trial": 1,
+      "arm": "control",
+      "body_sha256": "e0de9f98aee98c2ab696a65a6a32b31d9ecbd114da1e5b364cdd4a4d857ec7ad"
+    },
+    {
+      "slot": 6,
+      "case": "H08",
+      "trial": 1,
+      "arm": "candidate",
+      "body_sha256": "4536994bd8eeccade46bc1097a214eb906dce556d5dae8f2c552a54851740d0a"
+    },
+    {
+      "slot": 7,
+      "case": "H07",
+      "trial": 1,
+      "arm": "candidate",
+      "body_sha256": "264f6764a9721fe3ad6c6133a0e2bdef5abf7a454f05ff73ea60492ebdf3ba11"
+    },
+    {
+      "slot": 8,
+      "case": "H07",
+      "trial": 1,
+      "arm": "control",
+      "body_sha256": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057"
+    },
+    {
+      "slot": 9,
+      "case": "D04",
+      "trial": 1,
+      "arm": "control",
+      "body_sha256": "2f2da4d5478cba100d9c27918762ffba040e76e05e4755e794ffda47c92ff5ed"
+    },
+    {
+      "slot": 10,
+      "case": "D04",
+      "trial": 1,
+      "arm": "candidate",
+      "body_sha256": "075ad8ee125391ed5a4ba6828dacd7343621d42240b001ae3b65f4c77fab33a9"
+    },
+    {
+      "slot": 11,
+      "case": "D05",
+      "trial": 1,
+      "arm": "candidate",
+      "body_sha256": "502a47aff9a889272c53ba74d9e65b6c123e18084627d164f0121081d9996183"
+    },
+    {
+      "slot": 12,
+      "case": "D05",
+      "trial": 1,
+      "arm": "control",
+      "body_sha256": "a7c4f1b0f106fd532b2a7be1b7b436cb3532efe3390f83230e3173a19acd7a5b"
+    },
+    {
+      "slot": 13,
+      "case": "D05",
+      "trial": 2,
+      "arm": "control",
+      "body_sha256": "a7c4f1b0f106fd532b2a7be1b7b436cb3532efe3390f83230e3173a19acd7a5b"
+    },
+    {
+      "slot": 14,
+      "case": "D05",
+      "trial": 2,
+      "arm": "candidate",
+      "body_sha256": "502a47aff9a889272c53ba74d9e65b6c123e18084627d164f0121081d9996183"
+    },
+    {
+      "slot": 15,
+      "case": "D04",
+      "trial": 2,
+      "arm": "candidate",
+      "body_sha256": "075ad8ee125391ed5a4ba6828dacd7343621d42240b001ae3b65f4c77fab33a9"
+    },
+    {
+      "slot": 16,
+      "case": "D04",
+      "trial": 2,
+      "arm": "control",
+      "body_sha256": "2f2da4d5478cba100d9c27918762ffba040e76e05e4755e794ffda47c92ff5ed"
+    },
+    {
+      "slot": 17,
+      "case": "H07",
+      "trial": 2,
+      "arm": "control",
+      "body_sha256": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057"
+    },
+    {
+      "slot": 18,
+      "case": "H07",
+      "trial": 2,
+      "arm": "candidate",
+      "body_sha256": "264f6764a9721fe3ad6c6133a0e2bdef5abf7a454f05ff73ea60492ebdf3ba11"
+    },
+    {
+      "slot": 19,
+      "case": "H08",
+      "trial": 2,
+      "arm": "candidate",
+      "body_sha256": "4536994bd8eeccade46bc1097a214eb906dce556d5dae8f2c552a54851740d0a"
+    },
+    {
+      "slot": 20,
+      "case": "H08",
+      "trial": 2,
+      "arm": "control",
+      "body_sha256": "e0de9f98aee98c2ab696a65a6a32b31d9ecbd114da1e5b364cdd4a4d857ec7ad"
+    },
+    {
+      "slot": 21,
+      "case": "H06",
+      "trial": 2,
+      "arm": "control",
+      "body_sha256": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35"
+    },
+    {
+      "slot": 22,
+      "case": "H06",
+      "trial": 2,
+      "arm": "candidate",
+      "body_sha256": "e61771c7b23ea0d4f103f21687d44c0739fe743de4e50a3188a4ff36c7aeb007"
+    },
+    {
+      "slot": 23,
+      "case": "H05",
+      "trial": 2,
+      "arm": "candidate",
+      "body_sha256": "d244ead1fac652d876d9cb6034502a28d19b68ded1ffea57baa15628acab997f"
+    },
+    {
+      "slot": 24,
+      "case": "H05",
+      "trial": 2,
+      "arm": "control",
+      "body_sha256": "4112115c7568519026ec958dd4ff4217203e6f141182e596d5dd0ca9e99f7cba"
+    }
+  ]
+}

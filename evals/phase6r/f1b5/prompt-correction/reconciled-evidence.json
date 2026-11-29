@@ -1,0 +1,72 @@
+{
+  "H05-A": {
+    "audited_output_sha256": "a283679d1c1558c23120b5c3e252a763a0569aff8eb83548ce43088f42ad6e95",
+    "raw_admitted_published_count": 2,
+    "published_evidence": {
+      "VISUAL_REPORTED": 5
+    }
+  },
+  "H05-B": {
+    "audited_output_sha256": "f11ccde382f864c8b650c4d081577b8e38ff3a7a0eee6f4de7d989925c225be7",
+    "raw_admitted_published_count": 2,
+    "published_evidence": {
+      "VISUAL_REPORTED": 3
+    }
+  },
+  "H06-A": {
+    "audited_output_sha256": "731e7e025e5f28aea1a57d197ee0a18323e24bd7ffe13226372155f1132f47f2",
+    "raw_admitted_published_count": 9,
+    "published_evidence": {
+      "VISUAL_REPORTED": 18
+    }
+  },
+  "H06-B": {
+    "audited_output_sha256": "9a1a0908df54ffef06a5c3158873b225f50ccaf0f2434ccfa5051654c96f3527",
+    "raw_admitted_published_count": 1,
+    "published_evidence": {
+      "VISUAL_REPORTED": 2
+    }
+  },
+  "H07-B": {
+    "audited_output_sha256": "0e6426b1c1cf3689b042fb15cb4e5825e0f17618903cf1c7799e68104e68f447",
+    "raw_admitted_published_count": 5,
+    "published_evidence": {
+      "VISUAL_REPORTED": 5
+    }
+  },
+  "H08-A": {
+    "audited_output_sha256": "f491c74828d1d76b4464c5524f0abf9e3bd5b711efd6e22638c31f7c889e5212",
+    "raw_admitted_published_count": 6,
+    "published_evidence": {
+      "VISUAL_REPORTED": 6
+    }
+  },
+  "H08-B": {
+    "audited_output_sha256": "242c9d49d5b171a4a83605e56484280ecb9a092f843b360d6475cd9eda330977",
+    "raw_admitted_published_count": 12,
+    "published_evidence": {
+      "VISUAL_REPORTED": 12
+    }
+  },
+  "H03-A": {
+    "audited_output_sha256": "e97e01c7b6e5b95606b464fb7c9ee4e0f760a25dc895daf1ee9e1c215bbd6d10",
+    "raw_admitted_published_count": 2,
+    "published_evidence": {
+      "VISUAL_REPORTED": 4
+    }
+  },
+  "H03-B": {
+    "audited_output_sha256": "648473c9e4c6a6dd7e6b16c70bc393ecf3332b90ee0a5e81ab502dd3a77c2dfd",
+    "raw_admitted_published_count": 2,
+    "published_evidence": {
+      "VISUAL_REPORTED": 4
+    }
+  },
+  "D05": {
+    "audited_output_sha256": "98c29861ef3bfddf222acfcfb60419f38344a23dba753c1c5fe9d1d6ec69892f",
+    "raw_admitted_published_count": 5,
+    "published_evidence": {
+      "VISUAL_REPORTED": 6
+    }
+  }
+}

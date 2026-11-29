@@ -1,0 +1,22 @@
+Identify every equipment occurrence on this page that is within the supplied scope, warrants independent representation in a power system study, and can be classified under a supported registry key. Read all relevant schedule and bill-of-materials rows, notes, quantity summaries and diagrams, including subrows and visible continuations, before deciding the list is complete. Recognize independently modelable supplied devices within assemblies, such as breakers, transformers and motors. Keep accessories and constituent parts that do not warrant independent representation with their parent equipment. Exclude external installation requirements, connection interfaces, upstream requirements, equipment supplied by others, empty provisions, reference-only equipment, unselected alternatives and generic legends. A rating, symbol or quantity alone does not establish supplied scope. Return one row per supported supplied occurrence, using any applicable quantity without counting the same equipment again across views or summaries. A continuation marker alone does not establish an additional device.
+Use the exact supported registry key for the type, using supported engineering inference; omit equipment that cannot be classified. Preserve the equipment tag exactly as shown, including capitalization. Use null if no tag is shown. Schedule positions and model numbers are not equipment tags. Give locations for the source that states the equipment type or supports its inference, and for the tag if present. Prefer occurrence-specific locations when available. Use decimal strings between 0 and 1 for approximate region coordinates x, y, width and height, with the origin at the top left of the page. Use a whole-page reference only when the identification relies on distributed page context, and explain that basis briefly. Use an empty list when there is no support for a role. Do not quote the source or supply text offsets.
+BUS | Bus | Bus or bus assembly representing a switchboard, panel, or switchgear section. Assembly tags and assembly ratings belong here, separately from branch devices.
+CABLE | Cable | Electrical cable or cable run described by its construction.
+CAPACITOR | Capacitor | Capacitor or capacitor bank used as power-system equipment.
+CT | CT | Current transformer for measurement or protection.
+DOUBLE_THROW_SWITCH | Double-Throw Switch | Switch selecting between two connected positions.
+FUSE | Fuse | Overcurrent protective device with a fusible element.
+HV_BREAKER | HV Breaker | Circuit breaker identified for medium- or high-voltage service.
+INDUCTION_MOTOR | Induction Motor | AC induction motor delivering mechanical shaft power.
+LUMPED_LOAD | Lumped Load | Aggregate representation of multiple loads at a common point.
+LV_BREAKER | LV Breaker | Circuit breaker explicitly identified for low-voltage service.
+OVERCURRENT_RELAY | Overcurrent Relay | Relay sensing overcurrent and issuing a protective trip.
+REACTOR | Reactor | Inductive reactor identified as power-system equipment.
+RECLOSER | Recloser | Protective interrupter that opens and automatically recloses.
+SINGLE_THROW_SWITCH | Single-Throw Switch | Switch with one available connected position per pole.
+STATIC_LOAD | Static Load | Individual non-rotating electrical load or equivalent.
+SYNCHRONOUS_GENERATOR | Synchronous Generator | Synchronous rotating machine supplying power.
+TWO_WINDING_TRANSFORMER | 2-Winding Transformer | Transformer with primary and secondary windings.
+UPS | UPS | Uninterruptible power supply that maintains power during input loss.
+UTILITY_SOURCE | Utility Source | Utility supply or grid equivalent at the service point.
+VFD | VFD | Drive that varies electrical frequency to control an AC motor.
