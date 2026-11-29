@@ -1,5 +1,6 @@
 """The image-only recognition contract, independent of transport and publication."""
 
+from fractions import Fraction
 from importlib.resources import files
 from typing import Annotated, Literal
 
@@ -20,11 +21,11 @@ from powerforge_extraction.stage_contracts import (
     PinnedPageContext,
     equipment_catalog,
 )
-from powerforge_provenance.locations import Region
 
 VERSION = "equipment-recognition-v1"
 INPUT_VERSION = "recognition-image-v1"
 OCCURRENCE_IDENTITY_POLICY = "response-ordinal-v1"
+ADMISSION_POLICY = "recognition-admission-v1"
 MAX_OCCURRENCES = 128
 MAX_LOCATORS = 12
 MAX_TAG_LENGTH = 128
@@ -67,6 +68,18 @@ _EQUIPMENT_SCHEMA = {
 }
 
 
+def _validate_tag(value):
+    if value is not None and (
+        value != value.strip() or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value)
+    ):
+        raise PydanticCustomError(
+            "invalid_equipment_tag", "Equipment tag is padded or contains controls"
+        )
+    if value is not None:
+        value.encode("utf-8")
+    return value
+
+
 class RecognitionIdentity(Contract):
     """Admit an equipment identity and locator arrays, leaving locator items untouched."""
 
@@ -75,17 +88,7 @@ class RecognitionIdentity(Contract):
     type_locations: tuple[object, ...]
     tag_locations: tuple[object, ...]
 
-    @field_validator("tag")
-    @classmethod
-    def exact_tag(cls, value):
-        if value is not None and (
-            value != value.strip()
-            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value)
-        ):
-            raise PydanticCustomError(
-                "invalid_equipment_tag", "Equipment tag is padded or contains controls"
-            )
-        return value
+    _exact_tag = field_validator("tag")(_validate_tag)
 
     @model_validator(mode="after")
     def locator_capacity(self):
@@ -122,22 +125,63 @@ class ImageRecognitionRequest(Contract):
     page: PinnedPageContext
 
 
+Coordinate = Annotated[str, StringConstraints(pattern=r"^(?:0|1)(?:\.[0-9]{1,16})?$")]
+
+
+class RecognitionRegion(Contract):
+    model_config = ConfigDict(revalidate_instances="always")
+
+    x: Coordinate
+    y: Coordinate
+    width: Coordinate
+    height: Coordinate
+
+    @model_validator(mode="after")
+    def inside_page(self):
+        x, y, width, height = map(Fraction, (self.x, self.y, self.width, self.height))
+        if width <= 0 or height <= 0 or x + width > 1 or y + height > 1:
+            raise ValueError("Recognition region must fit inside the upright page")
+        return self
+
+
 class RegionEvidence(Contract):
+    model_config = ConfigDict(revalidate_instances="always")
+
     kind: Literal["REGION"]
     role: Role
-    region: Region
+    region: RecognitionRegion
 
 
 class PageEvidence(Contract):
+    model_config = ConfigDict(revalidate_instances="always")
+
     kind: Literal["PAGE"]
     role: Role
     basis: Annotated[str, StringConstraints(min_length=1, max_length=MAX_PAGE_BASIS_LENGTH)]
 
+    @field_validator("basis")
+    @classmethod
+    def valid_basis(cls, value):
+        if not value.strip() or "\x00" in value:
+            raise ValueError("Recognition page evidence requires a nonblank basis")
+        value.encode("utf-8")
+        return value
+
+
+MISSING_LOCATIONS = {"EQUIPMENT": "MISSING_TYPE_LOCATION", "TAG": "MISSING_TAG_LOCATION"}
+UnresolvedReason = Literal[
+    "MISSING_TYPE_LOCATION",
+    "MISSING_TAG_LOCATION",
+    "INVALID_RECOGNITION_LOCATOR",
+]
+
 
 class UnresolvedEvidence(Contract):
+    model_config = ConfigDict(revalidate_instances="always")
+
     kind: Literal["UNRESOLVED"]
     role: Role
-    reason_code: Annotated[str, StringConstraints(pattern=r"^[A-Z][A-Z0-9_]{0,63}$")]
+    reason_code: UnresolvedReason
 
 
 RecognitionEvidence = Annotated[
@@ -146,10 +190,44 @@ RecognitionEvidence = Annotated[
 
 
 class RecognitionOccurrence(Contract):
+    model_config = ConfigDict(revalidate_instances="always")
+
     local_ref: Annotated[str, StringConstraints(pattern=r"^equipment-[1-9][0-9]{0,2}$")]
     registry_type: EquipmentType
     tag: Tag | None
     evidence: Annotated[tuple[RecognitionEvidence, ...], Field(max_length=MAX_LOCATORS + 1)]
+
+    _exact_tag = field_validator("tag")(_validate_tag)
+
+    @model_validator(mode="after")
+    def require_role_evidence(self):
+        by_role = {
+            role: tuple(item for item in self.evidence if item.role == role)
+            for role in MISSING_LOCATIONS
+        }
+        if self.evidence != by_role["EQUIPMENT"] + by_role["TAG"]:
+            raise ValueError("Recognition evidence must follow type and tag role order")
+        supplied = len(self.evidence)
+        for role, fragments in by_role.items():
+            if role == "TAG" and self.tag is None:
+                if fragments:
+                    raise ValueError("An absent tag cannot have canonical tag evidence")
+                continue
+            if not fragments:
+                raise ValueError("Required recognition evidence role lacks a decision")
+            placeholders = [
+                item
+                for item in fragments
+                if isinstance(item, UnresolvedEvidence)
+                and item.reason_code in MISSING_LOCATIONS.values()
+            ]
+            if placeholders:
+                if len(fragments) != 1 or placeholders[0].reason_code != MISSING_LOCATIONS[role]:
+                    raise ValueError("Invalid recognition missing-role placeholder")
+                supplied -= 1
+        if supplied > MAX_LOCATORS:
+            raise ValueError("Recognition evidence exceeds locator capacity")
+        return self
 
     @classmethod
     def from_identity(cls, ordinal: int, identity: RecognitionIdentity, evidence):
@@ -164,6 +242,8 @@ class RecognitionOccurrence(Contract):
 
 
 class ImageRecognitionResult(Contract):
+    model_config = ConfigDict(revalidate_instances="always")
+
     version: Literal["equipment-recognition-v1"] = VERSION
     stage: Literal["EQUIPMENT_RECOGNITION"] = "EQUIPMENT_RECOGNITION"
     page_context_hash: Hash
@@ -178,9 +258,12 @@ class ImageRecognitionResult(Contract):
         return self
 
 
-def instructions() -> str:
-    prompt = files("powerforge_extraction").joinpath("prompts/equipment_recognition.txt")
-    catalog = "\n".join(
+def recognition_catalog_text() -> str:
+    return "\n".join(
         f"{item.key.value} | {item.name} | {item.description}" for item in equipment_catalog()
     )
-    return f"{prompt.read_text(encoding='utf-8').rstrip()}\n{catalog}"
+
+
+def instructions() -> str:
+    prompt = files("powerforge_extraction").joinpath("prompts/equipment_recognition.txt")
+    return f"{prompt.read_text(encoding='utf-8').rstrip()}\n{recognition_catalog_text()}"

@@ -11,11 +11,12 @@ from powerforge_extraction.errors import ExtractionDisabled
 from powerforge_extraction.identities import content_hash, identity_hash
 from powerforge_extraction.profiles import ExecutionProfile
 from powerforge_extraction.recognition import (
-    INPUT_VERSION as RECOGNITION_INPUT_VERSION,
-)
-from powerforge_extraction.recognition import (
+    ADMISSION_POLICY,
     OCCURRENCE_IDENTITY_POLICY,
     ImageRecognitionProviderResponse,
+)
+from powerforge_extraction.recognition import (
+    INPUT_VERSION as RECOGNITION_INPUT_VERSION,
 )
 from powerforge_extraction.recognition import (
     VERSION as RECOGNITION_VERSION,
@@ -472,6 +473,7 @@ def image_recognition_manifest():
         "input_version": RECOGNITION_INPUT_VERSION,
         "description_version": DESCRIPTION_VERSION,
         "occurrence_identity_policy": OCCURRENCE_IDENTITY_POLICY,
+        "admission_policy": ADMISSION_POLICY,
         "registry_hash": identity_hash(
             [item.model_dump(mode="json") for item in equipment_catalog()]
         ),

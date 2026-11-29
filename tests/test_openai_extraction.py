@@ -19,7 +19,7 @@ from powerforge_ai.extraction import (
 from powerforge_extraction.extraction_profile import PROMPTS, RESPONSES, STAGES, extraction_profile
 from powerforge_extraction.performance import AttemptPerformance, active_performance
 from powerforge_extraction.provider_body import dispatch_hash, encoded_body, responses_body
-from powerforge_extraction.recognition import INPUT_VERSION
+from powerforge_extraction.recognition import INPUT_VERSION, recognition_catalog_text
 from powerforge_extraction.stage_contracts import stage_schema_version
 from powerforge_shared.config import Settings
 
@@ -256,6 +256,10 @@ def test_responses_transport_is_bounded_and_retains_measured_usage(
             assert performance.request.native_sent is False
             assert performance.request.ocr_sent is False
             assert performance.request.reading_text_chars == 0
+            catalog = recognition_catalog_text()
+            assert request.instructions.endswith("\n" + catalog)
+            assert performance.request.registry_definition_count == len(catalog.splitlines()) > 0
+            assert performance.request.catalog_bytes == len(catalog.encode()) > 0
             assert isinstance(response, RecognitionOutput)
             assert (
                 response.output_text

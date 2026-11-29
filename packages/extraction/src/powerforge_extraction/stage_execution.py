@@ -30,7 +30,7 @@ from powerforge_extraction.pinned_sources import bound_snapshot, load_bound
 from powerforge_extraction.provider_body import dispatch_hash, encoded_body, responses_body
 from powerforge_extraction.readable_context import readable_page
 from powerforge_extraction.recognition import INPUT_VERSION as RECOGNITION_INPUT_VERSION
-from powerforge_extraction.recognition import ImageRecognitionRequest
+from powerforge_extraction.recognition import ImageRecognitionRequest, ImageRecognitionResult
 from powerforge_extraction.run_planning import metadata
 from powerforge_extraction.stage_contracts import (
     ATTRIBUTE_INPUT_VERSION,
@@ -397,13 +397,17 @@ def publication_request_hash(unit, wire, request):
     return stage_request_hash(text, unit.execution_metadata.get("attribute_reasoning_effort"))
 
 
-def store_result(session, unit, snapshot, wire, result, observations, request=None):
+def store_result(
+    session, unit, snapshot, wire, result, observations, request=None, *, recognition_diagnostics=()
+):
     from powerforge_extraction.assertion_consistency import redundant_assertions
     from powerforge_extraction.publication import publication_diagnostics
     from powerforge_extraction.publication_records import publish
 
     parent = prerequisite_result(session, unit)
     skip = isinstance(result, NoEligibleAttributes)
+    if unit.stage == STAGES[0]:
+        result = ImageRecognitionResult.model_validate(result)
     if (
         result.stage != unit.stage
         or result.version != wire.version
@@ -444,7 +448,9 @@ def store_result(session, unit, snapshot, wire, result, observations, request=No
         request_hash=request_hash,
         result_hash=contract_hash(result),
         payload=result.model_dump(mode="json"),
-        diagnostics=publication_diagnostics(
+        diagnostics=list(recognition_diagnostics)
+        if unit.stage == STAGES[0]
+        else publication_diagnostics(
             observations, redundant_assertions(result.model_dump(mode="json"))
         ),
     )

@@ -23,6 +23,10 @@ type Performance = {
   input_configuration?: string;
   source_projection?: string;
   available_readings?: number;
+  recognition_occurrences?: number;
+  recognition_missing_locations?: number;
+  recognition_invalid_locations?: number;
+  recognition_diagnostics_omitted?: number;
   queue_wait_ms?: number;
   source_load_ms?: number;
   request_build_ms?: number;

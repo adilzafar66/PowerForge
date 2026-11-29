@@ -14,7 +14,7 @@ from powerforge_extraction.compact_output import (
     CompactUnmapped,
     expand_assertion,
 )
-from powerforge_extraction.response_diagnostics import validation_issues
+from powerforge_extraction.response_diagnostics import read_response_json, validation_issues
 from powerforge_extraction.server_owned_output import (
     RAW_RECEIVE_LIMIT,
     SERVER_OWNED_OUTPUT_VERSION,
@@ -69,31 +69,6 @@ class AttributeAdmission:
         return (len(self.result.attributes) + len(self.result.raw_unmapped)) if self.result else 0
 
 
-def _unique_object(pairs):
-    obj = {}
-    for key, value in pairs:
-        if key in obj:
-            raise ValueError("Duplicate JSON object member")
-        obj[key] = value
-    return obj
-
-
-def _reject_constant(_):
-    raise ValueError("Non-finite JSON constant")
-
-
-def _bounded_tree(value):
-    pending = [(value, 0)]
-    while pending:
-        item, depth = pending.pop()
-        if depth > 24:
-            raise ValueError("Response nesting exceeds the contract")
-        if isinstance(item, dict):
-            pending.extend((child, depth + 1) for child in item.values())
-        elif isinstance(item, list):
-            pending.extend((child, depth + 1) for child in item)
-
-
 def _validate_persistable_strings(value):
     """Reject strings that cannot be inserted into PostgreSQL JSONB."""
     if isinstance(value, str):
@@ -114,10 +89,7 @@ def admit_attributes(request: AttributeRequest, raw: bytes) -> AttributeAdmissio
             fatal=(ValidationIssue(category="CAPACITY", error_type="response_byte_limit"),)
         )
     try:
-        value = json.loads(
-            raw.decode("utf-8"), object_pairs_hook=_unique_object, parse_constant=_reject_constant
-        )
-        _bounded_tree(value)
+        value = read_response_json(raw)
     except (ValueError, RecursionError):
         return AttributeAdmission(
             fatal=(ValidationIssue(category="JSON", error_type="invalid_json_structure"),)

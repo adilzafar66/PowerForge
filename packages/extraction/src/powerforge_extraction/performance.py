@@ -12,6 +12,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from powerforge_extraction.compact_context import reading_rows
 from powerforge_extraction.identities import canonical_json
 from powerforge_extraction.readable_context import reading_blocks
+from powerforge_extraction.recognition import recognition_catalog_text
+from powerforge_extraction.stage_contracts import equipment_catalog
 from powerforge_shared.config import (
     EXPERIMENTAL_INPUTS,
     AttributeInputVersion,
@@ -98,6 +100,10 @@ class AttemptPerformance(Metrics):
         | None
     ) = None
     available_readings: Count | None = None
+    recognition_occurrences: Count | None = None
+    recognition_missing_locations: Count | None = None
+    recognition_invalid_locations: Count | None = None
+    recognition_diagnostics_omitted: Count | None = None
     queue_wait_ms: Count | None = None
     source_load_ms: Count | None = None
     request_build_ms: Count | None = None
@@ -157,6 +163,7 @@ def request_metrics(
     image_only_digest=None,
 ):
     if payload is None:
+        catalog = recognition_catalog_text()
         return RequestMetrics(
             input_sha256=image_only_digest,
             body_bytes=body_bytes,
@@ -175,8 +182,8 @@ def request_metrics(
             order_count=0,
             overlap_count=0,
             conflicting_overlap_count=0,
-            registry_definition_count=0,
-            catalog_bytes=0,
+            registry_definition_count=len(equipment_catalog()),
+            catalog_bytes=len(catalog.encode()),
             layout_bytes=0,
             page_bytes=0,
             instructions_bytes=len(instructions.encode()),

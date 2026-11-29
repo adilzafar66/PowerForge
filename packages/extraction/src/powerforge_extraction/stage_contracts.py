@@ -20,7 +20,6 @@ from powerforge_engineering_model.extraction_descriptions import (
     ATTRIBUTE_DESCRIPTION_VERSION,
     ATTRIBUTE_DESCRIPTIONS,
     ATTRIBUTE_NOTES_VERSION,
-    DESCRIPTION_VERSION,
     EQUIPMENT_DESCRIPTIONS,
     EQUIPMENT_EXTRACTION_GUIDANCE,
 )
@@ -183,11 +182,10 @@ class RawUnmappedAssertion(AttributeAssertion):
     display_label: Short | None
 
 
-class RecognitionProviderResponse(Contract):
+class RecognitionResponse(Contract):
+    """Committed prerequisite shape used by the existing Stage 2 handoff until cutover."""
+
     equipment: Annotated[tuple[EquipmentObservation, ...], Field(max_length=128)]
-
-
-class RecognitionResponse(RecognitionProviderResponse):
     version: Literal["phase-6r-v1"]
     stage: Literal["EQUIPMENT_RECOGNITION"]
     page_context_hash: Hash
@@ -246,16 +244,6 @@ class AttributeDefinitionView(Contract):
     allowed_values: tuple[Short, ...]
     notes: Raw | None
     extraction_guidance: Raw | None
-
-
-class RecognitionRequest(Contract):
-    version: Literal["phase-6r-v1"]
-    stage: Literal["EQUIPMENT_RECOGNITION"]
-    page_context_hash: Hash
-    page: PinnedPageContext
-    registry_version: str
-    description_version: str
-    equipment_catalog: tuple[EquipmentDefinitionView, ...]
 
 
 class AttributeRequest(Contract):
@@ -362,7 +350,7 @@ if TYPE_CHECKING:
 
 
 def validate_request(
-    request: "RecognitionRequest | AttributeRequest | ImageRecognitionRequest",
+    request: "AttributeRequest | ImageRecognitionRequest",
     *,
     expected_owner: PageOwner,
 ) -> None:
@@ -385,13 +373,7 @@ def validate_request(
         or len(canonical_json(request.model_dump(mode="json")).encode()) > MAX_REQUEST_BYTES
     ):
         raise ValueError("Page projection, registry identity or request capacity mismatch")
-    if isinstance(request, RecognitionRequest):
-        if (
-            request.equipment_catalog != equipment_catalog()
-            or request.description_version != DESCRIPTION_VERSION
-        ):
-            raise ValueError("Equipment catalog mismatch")
-    elif isinstance(request, AttributeRequest) and (
+    if isinstance(request, AttributeRequest) and (
         request.upstream.page_context_hash != request.page_context_hash
         or contract_hash(request.upstream) != request.upstream_hash
         or not request.attribute_catalog
@@ -401,50 +383,23 @@ def validate_request(
         raise ValueError("Attribute prerequisite or catalog mismatch")
 
 
-def parse_response(
-    request: RecognitionRequest | AttributeRequest, payload: bytes
-) -> RecognitionResponse | AttributeResponse:
+def parse_response(request: AttributeRequest, payload: bytes) -> AttributeResponse:
     """Reject a malformed complete envelope. Worker checks provider finish status first."""
     if len(payload) > MAX_RESPONSE_BYTES:
         raise ResponseValidationFailure(
             ValidationIssue(category="CAPACITY", error_type="response_byte_limit"),
             "Response capacity exceeded",
         )
-    if isinstance(request, RecognitionRequest):
-        observations = RecognitionProviderResponse.model_validate_json(payload)
-        result = RecognitionResponse(
-            version=request.version,
-            stage=request.stage,
-            page_context_hash=request.page_context_hash,
-            equipment=observations.equipment,
-        )
-        collections = (("equipment", result.equipment),)
-        for index, item in enumerate(result.equipment):
-            if (
-                item.tag_state == "PRESENT"
-                and not (item.tag or "").strip()
-                or item.tag_state in ("ABSENT", "UNREADABLE")
-                and item.tag is not None
-            ):
-                raise ResponseValidationFailure(
-                    ValidationIssue(
-                        category="CROSS_FIELD",
-                        error_type="invalid_tag_state",
-                        path=("equipment", index, "tag"),
-                    ),
-                    "Inconsistent equipment tag state",
-                )
-    else:
-        assertions = AttributeProviderResponse.model_validate_json(payload)
-        result = AttributeResponse(
-            version=ATTRIBUTE_VERSION,
-            stage=request.stage,
-            page_context_hash=request.page_context_hash,
-            upstream_hash=request.upstream_hash,
-            attributes=assertions.attributes,
-            raw_unmapped=assertions.raw_unmapped,
-        )
-        collections = (("attributes", result.attributes), ("raw_unmapped", result.raw_unmapped))
+    assertions = AttributeProviderResponse.model_validate_json(payload)
+    result = AttributeResponse(
+        version=ATTRIBUTE_VERSION,
+        stage=request.stage,
+        page_context_hash=request.page_context_hash,
+        upstream_hash=request.upstream_hash,
+        attributes=assertions.attributes,
+        raw_unmapped=assertions.raw_unmapped,
+    )
+    collections = (("attributes", result.attributes), ("raw_unmapped", result.raw_unmapped))
     if result.page_context_hash != request.page_context_hash:
         raise ResponseValidationFailure(
             ValidationIssue(

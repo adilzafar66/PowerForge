@@ -737,7 +737,7 @@ def test_expired_recognition_lease_is_fenced_and_reconciled(operation_context):
         assert retry.stage == "EQUIPMENT_RECOGNITION"
         retry_id = retry.id
 
-    from powerforge_extraction.stage_contracts import parse_response
+    from powerforge_extraction.recognition_admission import admit_recognition
 
     response = FakeExtractionProvider("success").execute(request)
     with pytest.raises(LeaseLost), ctx["factory"].begin() as session:
@@ -745,7 +745,7 @@ def test_expired_recognition_lease_is_fenced_and_reconciled(operation_context):
             recognition,
             claim.token,
             wire,
-            parse_response(wire, response.output_text),
+            admit_recognition(wire, response.output_text).result,
             response.usage,
         )
     for unit_id in (retry_id, attributes):
@@ -2862,4 +2862,110 @@ def test_recognition_image_binding_at_the_milestone_b_cutover_gate(
                     (),
                     request.model_copy(update=update),
                 )
+        assert session.get(StageResult, unit_id) is None
+
+
+@pytest.mark.parametrize("case", ["malformed", "incomplete", "foreign", "expired", "storage"])
+def test_recognition_admission_audit_uses_the_fenced_dispatch_receipt(operation_context, case):
+    from hashlib import sha256
+
+    from powerforge_ai.extraction import (
+        ErrorCode,
+        ExecutionUsage,
+        ProviderFailure,
+        RecognitionOutput,
+        ValidationIssue,
+    )
+    from powerforge_document_processing.storage import InMemoryObjectStorage
+    from powerforge_extraction.errors import LeaseLost
+    from powerforge_extraction.execution import _admit_recognition_output
+    from powerforge_extraction.provider_body import dispatch_hash
+    from powerforge_extraction.response_audit import ResponseAudit
+    from powerforge_extraction.stage_execution import StageResult, request_for
+
+    ctx = operation_context
+    _, _, units = admitted_page(ctx, new_source(ctx, "recognition-admission-audit.pdf"))
+    unit_id = units["EQUIPMENT_RECOGNITION"]
+    with ctx["factory"].begin() as session:
+        claim = ExtractionCoordinator(session, ctx["settings"]).claim(unit_id)
+        assert claim is not None
+
+    wire, request, _ = request_for(ctx["factory"], ctx["storage"], claim)
+    with ctx["factory"].begin() as session:
+        ExtractionCoordinator(session, ctx["settings"]).mark_provider_started(
+            unit_id, claim.token, request
+        )
+
+    store = InMemoryObjectStorage()
+    usage = ExecutionUsage(input_tokens=99, output_tokens=4)
+    raw = b'{"equipment":[{"type":"private manufacturer identifier"}]}'
+    if case == "incomplete":
+        raw = b'{"equipment":[]}'
+    failure = (
+        ProviderFailure(
+            ErrorCode.INVALID,
+            usage,
+            diagnostics=(ValidationIssue(category="INCOMPLETE", error_type="max_output_tokens"),),
+        )
+        if case == "incomplete"
+        else None
+    )
+    supplied = (
+        request.model_copy(update={"work_unit_id": uuid4()}) if case == "foreign" else request
+    )
+    output = RecognitionOutput(raw, usage, supplied, failure)
+
+    if case == "storage":
+        store.fail_on("put")
+    if case in {"foreign", "storage"}:
+        with pytest.raises(ProviderFailure) as raised:
+            _admit_recognition_output(wire, request, output, usage, store, claim)
+        assert raised.value.code == (ErrorCode.INVALID if case == "foreign" else ErrorCode.AUDIT)
+        assert store.objects == {}
+        with ctx["factory"]() as session:
+            assert session.get(ResponseAudit, unit_id) is None
+            assert session.get(StageResult, unit_id) is None
+        return
+
+    admission, audit = _admit_recognition_output(wire, request, output, usage, store, claim)
+    assert admission.result is None and admission.fatal
+    assert all("private" not in issue.model_dump_json() for issue in admission.fatal)
+    (key,) = store.objects
+    assert store.objects[key].data == raw
+    assert key.startswith(f"stage1/{claim.profile.response_audit_retention_days}d/{unit_id}/")
+
+    if case == "expired":
+        with ctx["factory"].begin() as session:
+            session.get(ExtractionWorkUnit, unit_id).lease_expires_at = now(session) - timedelta(
+                seconds=1
+            )
+        with pytest.raises(LeaseLost), ctx["factory"].begin() as session:
+            ExtractionCoordinator(session, ctx["settings"]).fail(
+                unit_id, claim.token, ErrorCode.INVALID, usage, audit=audit
+            )
+        with ctx["factory"]() as session:
+            assert session.get(ResponseAudit, unit_id) is None
+            assert session.get(StageResult, unit_id) is None
+        return
+
+    # A body replacement after transport cannot bind a failed audit either.
+    with pytest.raises(ValueError, match="dispatched request"), ctx["factory"].begin() as session:
+        altered = (wire, audit[1], None, request.model_copy(update={"instructions": "changed"}))
+        ExtractionCoordinator(session, ctx["settings"]).fail(
+            unit_id, claim.token, ErrorCode.INVALID, usage, audit=altered
+        )
+    with ctx["factory"].begin() as session:
+        ExtractionCoordinator(session, ctx["settings"]).fail(
+            unit_id, claim.token, ErrorCode.INVALID, usage, diagnostics=admission.fatal, audit=audit
+        )
+    with ctx["factory"]() as session:
+        record = session.get(ResponseAudit, unit_id)
+        assert record.request_hash == dispatch_hash(request)
+        assert record.object_key == key
+        assert (record.output_sha256, record.output_bytes) == (sha256(raw).hexdigest(), len(raw))
+        assert record.fatal_diagnostics == [
+            issue.model_dump(mode="json") for issue in admission.fatal
+        ]
+        assert record.received is None and record.accepted is None and record.quarantined == 0
+        assert session.get(ExtractionWorkUnit, unit_id).status == "FAILED"
         assert session.get(StageResult, unit_id) is None

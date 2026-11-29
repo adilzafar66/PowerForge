@@ -19,7 +19,6 @@ from powerforge_ai.extraction import (
     ExtractionProvider,
     ProviderFailure,
     RecognitionOutput,
-    ResponseValidationFailure,
     ValidationIssue,
 )
 from powerforge_document_processing.storage.base import (
@@ -30,7 +29,6 @@ from powerforge_document_processing.storage.base import (
 from powerforge_extraction.errors import LeaseLost
 from powerforge_extraction.orchestration import Claim, ExtractionCoordinator
 from powerforge_extraction.performance import AttemptPerformance, active_performance, measure
-from powerforge_extraction.response_diagnostics import validation_issues
 from powerforge_shared.config import Settings
 
 logger = logging.getLogger(__name__)
@@ -123,6 +121,57 @@ def execute_unit(
         active_performance.reset(token)
 
 
+def _admit_recognition_output(wire, request, response, usage, audit_storage, claim):
+    from powerforge_extraction.recognition_admission import RecognitionAdmission, admit_recognition
+    from powerforge_extraction.response_audit import retain_output
+    from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES
+
+    if (
+        request.work_unit_id != claim.unit_id
+        or request.stage != wire.stage
+        or not isinstance(response, RecognitionOutput)
+        or response.request is not request
+    ):
+        raise ProviderFailure(
+            ErrorCode.INVALID,
+            usage,
+            diagnostics=(
+                ValidationIssue(category="ENVELOPE", error_type="request_binding_mismatch"),
+            ),
+        )
+    raw = response.output_text
+    retained = None
+    if audit_storage is not None and len(raw) <= MAX_RESPONSE_BYTES:
+        with measure("audit_store"):
+            retained = retain_output(
+                audit_storage,
+                claim.unit_id,
+                claim.profile.response_audit_retention_days,
+                raw,
+                datetime.now(UTC),
+                request.stage,
+            )
+    with measure("admission"):
+        if response.failure is not None:
+            admission = RecognitionAdmission(
+                fatal=response.failure.diagnostics
+                or (ValidationIssue(category="ENVELOPE", error_type="invalid_envelope"),)
+            )
+        elif usage.output_tokens is not None and usage.output_tokens > request.max_output_tokens:
+            admission = RecognitionAdmission(
+                fatal=(ValidationIssue(category="CAPACITY", error_type="output_token_limit"),)
+            )
+        else:
+            admission = admit_recognition(wire, raw)
+        if admission.result is not None and (performance := active_performance.get()) is not None:
+            performance.recognition_occurrences = len(admission.result.equipment)
+            performance.recognition_missing_locations = admission.missing_locations
+            performance.recognition_invalid_locations = admission.invalid_locations
+            performance.recognition_diagnostics_omitted = admission.omitted_diagnostics
+    audit = (wire, retained, None, request, admission.fatal) if retained is not None else None
+    return admission, audit
+
+
 def _execute_claim(claim, factory, storage, settings, provider_factory, audit_storage):
     unit_id = claim.unit_id
     attempt_start = perf_counter_ns()
@@ -137,15 +186,16 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
             from powerforge_extraction.identities import canonical_json
             from powerforge_extraction.publication import build_publication
             from powerforge_extraction.response_audit import response_audit_writer, retain_output
-            from powerforge_extraction.stage_contracts import AttributeRequest, parse_response
+            from powerforge_extraction.stage_contracts import AttributeRequest
             from powerforge_extraction.stage_execution import provider_input, request_for
 
             wire, request, source = request_for(factory, storage, claim)
-            # B–F cut over together. Until canonical admission and persistence
-            # land, stop before a recognition attempt can debit a provider call.
+            # Keep the coordinated cutover closed until the canonical database
+            # writer and Stage 2 handoff are ready.
             if request is not None and request.stage == "EQUIPMENT_RECOGNITION":
                 raise ProviderFailure(ErrorCode.DISABLED)
             result = wire
+            recognition_diagnostics = ()
             if request is not None:
                 provider = provider_factory(claim)
                 live = claim.profile.provider == "openai"
@@ -224,52 +274,13 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
                             )
                         result = admission.result
                 else:
-                    if (
-                        not isinstance(response, RecognitionOutput)
-                        or response.request is not request
-                    ):
-                        raise ProviderFailure(
-                            ErrorCode.INVALID,
-                            usage,
-                            diagnostics=(
-                                ValidationIssue(
-                                    category="ENVELOPE", error_type="request_binding_mismatch"
-                                ),
-                            ),
-                        )
-                    raw = response.output_text
-                    if live and audit_storage is not None:
-                        with measure("audit_store"):
-                            retained = retain_output(
-                                audit_storage,
-                                claim.unit_id,
-                                claim.profile.response_audit_retention_days,
-                                raw,
-                                datetime.now(UTC),
-                                request.stage,
-                            )
-                        audit = (wire, retained, None, request)
-                    try:
-                        with measure("admission"):
-                            if response.failure:
-                                raise response.failure
-                            if over_budget:
-                                raise ProviderFailure(
-                                    ErrorCode.INVALID, usage, diagnostics=(budget_issue,)
-                                )
-                            result = parse_response(wire, raw)
-                    except (ResponseValidationFailure, ValidationError, ProviderFailure) as exc:
-                        if isinstance(exc, ProviderFailure):
-                            details = exc.diagnostics
-                        elif isinstance(exc, ResponseValidationFailure):
-                            details = (exc.issue,)
-                        else:
-                            details = validation_issues(exc)
-                        if audit is not None:
-                            audit = (*audit, details)
-                        raise ProviderFailure(
-                            ErrorCode.INVALID, usage, diagnostics=details
-                        ) from None
+                    admission, audit = _admit_recognition_output(
+                        wire, request, response, usage, audit_storage if live else None, claim
+                    )
+                    if admission.fatal:
+                        raise ProviderFailure(ErrorCode.INVALID, usage, diagnostics=admission.fatal)
+                    recognition_diagnostics = admission.diagnostics
+                    result = admission.result
             with measure("localization_normalization"):
                 publication = build_publication(wire, result, source)
             try:
@@ -283,6 +294,7 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
                         publication,
                         audit=audit,
                         request=request,
+                        recognition_diagnostics=recognition_diagnostics,
                         attempt_start=attempt_start,
                     )
             except Exception:

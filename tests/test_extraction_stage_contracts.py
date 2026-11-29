@@ -10,9 +10,9 @@ import pytest
 
 from powerforge_document_processing.layout_readings import selected_readings
 from powerforge_engineering_model.enums import EquipmentType
-from powerforge_engineering_model.extraction_descriptions import DESCRIPTION_VERSION
 from powerforge_engineering_model.registry_v1 import REGISTRY
 from powerforge_extraction.compact_context import expand_compact_page
+from powerforge_extraction.recognition import ImageRecognitionRequest
 from powerforge_extraction.stage_contracts import (
     ATTRIBUTE_DESCRIPTION_VERSION,
     ATTRIBUTE_VERSION,
@@ -22,7 +22,7 @@ from powerforge_extraction.stage_contracts import (
     VERSION,
     AttributeRequest,
     PinnedPageContext,
-    RecognitionRequest,
+    RecognitionResponse,
     attribute_catalog,
     contract_hash,
     equipment_catalog,
@@ -76,14 +76,10 @@ def recognition_request(request):
         ),
     )
     assert projection["tables"]
-    return RecognitionRequest(
-        version=VERSION,
-        stage="EQUIPMENT_RECOGNITION",
+    return ImageRecognitionRequest(
         page_context_hash=contract_hash(page),
         page=page,
         registry_version=REGISTRY.registry_version,
-        description_version=DESCRIPTION_VERSION,
-        equipment_catalog=equipment_catalog(),
     )
 
 
@@ -112,10 +108,23 @@ def recognition_envelope():
     }
 
 
+def committed_prerequisite(request, payload):
+    return RecognitionResponse.model_validate_json(
+        json.dumps(
+            {
+                **payload,
+                "version": VERSION,
+                "stage": request.stage,
+                "page_context_hash": request.page_context_hash,
+            }
+        )
+    )
+
+
 @pytest.fixture
 def attribute_request(recognition_request):
     request = recognition_request
-    upstream = parse_response(request, json.dumps(recognition_envelope()).encode())
+    upstream = committed_prerequisite(request, recognition_envelope())
     return AttributeRequest(
         version=ATTRIBUTE_VERSION,
         stage="ATTRIBUTE_EXTRACTION",
@@ -188,7 +197,7 @@ def test_unified_projection_and_exact_prerequisite(
 ):
     request = recognition_request
     validate_request(request, expected_owner=request.page.layout.owner)
-    assert set(item.key for item in request.equipment_catalog) == set(EquipmentType)
+    assert set(item.key for item in equipment_catalog()) == set(EquipmentType)
     assert len(request.model_dump_json().encode()) < MAX_REQUEST_BYTES
     attributes = attribute_request
     validate_request(attributes, expected_owner=request.page.layout.owner)
@@ -351,77 +360,13 @@ def test_inference_wire_has_no_transcription_and_allows_empty_evidence(
             parse_response(attribute_request, json.dumps(attribute_envelope).encode())
 
 
-@pytest.mark.parametrize(
-    "violation", ["duplicate", "page", "reference", "tag", "truncated", "capacity"]
-)
-def test_bad_envelopes_fail_closed(recognition_request, violation):
-    request = recognition_request
-    envelope = recognition_envelope()
-    if violation == "duplicate":
-        envelope["equipment"].append(envelope["equipment"][0])
-    elif violation == "page":
-        envelope["page_context_hash"] = "8" * 64
-    elif violation == "reference":
-        envelope["equipment"][0]["local_ref"] = "bad reference"
-    elif violation == "tag":
-        envelope["equipment"][0]["tag"] = None
-    payload = json.dumps(envelope).encode()
-    if violation == "truncated":
-        payload = payload[:-1]
-    elif violation == "capacity":
-        payload = b" " * (MAX_RESPONSE_BYTES + 1)
-    with pytest.raises(ValueError) as error:
-        parse_response(request, payload)
-    if violation == "page":
-        assert error.value.errors()[0]["type"] == "extra_forbidden"
-    elif violation == "reference":
-        assert error.value.errors()[0]["loc"] == ("equipment", 0, "local_ref")
-    elif violation != "truncated":
-        assert (
-            error.value.issue.error_type
-            == {
-                "duplicate": "duplicate_reference",
-                "tag": "invalid_tag_state",
-                "capacity": "response_byte_limit",
-            }[violation]
-        )
-
-
-def test_recognition_adds_server_metadata_without_changing_equipment(recognition_request):
-    request = recognition_request
-    envelope = recognition_envelope()
-    result = parse_response(request, json.dumps(envelope).encode())
-    assert result.model_dump(mode="json") == {
-        **envelope,
-        "version": request.version,
-        "stage": request.stage,
-        "page_context_hash": request.page_context_hash,
-    }
-
-
 def test_legend_only_and_unmapped_equipment_leave_no_eligible_catalog(recognition_request):
     request = recognition_request
     envelope = recognition_envelope()
     envelope["equipment"][0]["qualification"] = "LEGEND_ONLY"
-    upstream = parse_response(request, json.dumps(envelope).encode())
+    upstream = committed_prerequisite(request, envelope)
     assert attribute_catalog(upstream) == ()
     assert len(upstream.equipment) == 4
-
-
-def test_invalid_visual_bounds_are_recoverable_at_localization(recognition_request):
-    request = recognition_request
-    envelope = recognition_envelope()
-    envelope["equipment"][0]["evidence"] = [
-        {
-            "kind": "VISUAL",
-            "role": "EQUIPMENT",
-            "region": {"x": "0.9", "y": "0.1", "width": "0.2", "height": "0.2"},
-            "reported_text": "TX-1",
-        }
-    ]
-    result = parse_response(request, json.dumps(envelope).encode())
-    assert result.equipment[0].local_ref == "equipment-0"
-    assert result.equipment[0].evidence[0].kind == "VISUAL"
 
 
 @pytest.mark.parametrize("stage_fixture", ["recognition_request", "attribute_request"])
@@ -480,13 +425,6 @@ def test_duplicate_attribute_refs_reject_entire_response(
     ]
     with pytest.raises(ValueError, match="duplicate observation reference"):
         parse_response(attribute_request, json.dumps(attribute_envelope).encode())
-
-
-def test_unsupported_equipment_type_rejects_enum_outside_catalog(recognition_request):
-    envelope = recognition_envelope()
-    envelope["equipment"][0]["registry_type"] = "UNSUPPORTED_ASSEMBLY"
-    with pytest.raises(ValueError, match="registry_type"):
-        parse_response(recognition_request, json.dumps(envelope).encode())
 
 
 def test_admission_preserves_assertions_for_deferred_publication_checks(
@@ -638,37 +576,6 @@ def test_gold_schedule_replays_v6_against_pinned_native_source():
             assert [actual["start"], actual["end"]] == gold["span"]
 
 
-def test_validation_diagnostics_bound_and_redact_nested_errors(recognition_request):
-    from pydantic import ValidationError
-
-    from powerforge_extraction.response_diagnostics import validation_issues
-
-    private = "PRIVATE-PANEL-IDENTIFIER"
-    payload = recognition_envelope()
-    payload["equipment"][0].update(
-        source_description=private * 256,
-        registry_type=private,
-        evidence=[
-            {
-                "kind": "READING",
-                "role": "TAG",
-                "reading_ref": private,
-                "quote": None,
-                private: private,
-            }
-        ],
-    )
-    payload.update({f"{private}-{index}": private for index in range(20)})
-    with pytest.raises(ValidationError) as error:
-        parse_response(recognition_request, json.dumps(payload).encode())
-    issues = validation_issues(error.value)
-    assert 0 < len(issues) <= 8
-    assert any(issue.error_type == "string_too_long" for issue in issues)
-    assert any(issue.error_type == "enum" for issue in issues)
-    assert any(issue.error_type == "extra_forbidden" for issue in issues)
-    assert all(private not in issue.model_dump_json() for issue in issues)
-
-
 def test_attribute_evidence_limit_accepts_twelve_and_diagnoses_thirteen(
     attribute_request, attribute_envelope
 ):
@@ -716,24 +623,6 @@ def test_visual_coordinates_keep_exact_wire_validation(attribute_request, attrib
     assert any(issue.path[-2:] == ("region", "y") for issue in validation_issues(raised.value))
 
 
-def test_assembly_tag_response_preserves_distinct_device_ownership(recognition_request):
-    envelope = recognition_envelope()
-    envelope["equipment"][0].update(
-        local_ref="assembly",
-        registry_type="BUS",
-        tag_state="PRESENT",
-        tag="DMR-MAIN",
-        evidence=[{"kind": "QUOTE", "role": "TAG", "quote": "TAG(S):[DMR-MAIN]"}],
-    )
-    envelope["equipment"][1].update(
-        local_ref="branch", registry_type="LV_BREAKER", tag_state="ABSENT", tag=None
-    )
-    result = parse_response(recognition_request, json.dumps(envelope).encode())
-    assert result.equipment[0].tag == "DMR-MAIN"
-    assert result.equipment[0].evidence[0].quote == "TAG(S):[DMR-MAIN]"
-    assert result.equipment[1].tag is None
-
-
 def test_registry_guidance_explains_distinct_ratings_and_retains_registry_keys(recognition_request):
     from powerforge_engineering_model.extraction_descriptions import (
         ATTRIBUTE_DESCRIPTION_VERSION,
@@ -746,7 +635,7 @@ def test_registry_guidance_explains_distinct_ratings_and_retains_registry_keys(r
     envelope = recognition_envelope()
     envelope["equipment"][0]["registry_type"] = "BUS"
     envelope["equipment"][1]["registry_type"] = "LV_BREAKER"
-    upstream = parse_response(recognition_request, json.dumps(envelope).encode())
+    upstream = committed_prerequisite(recognition_request, envelope)
     catalog = attribute_catalog(upstream)
     for equipment_type in ("BUS", "LV_BREAKER"):
         supplied = {a.key: a for a in catalog if a.equipment_type == equipment_type}

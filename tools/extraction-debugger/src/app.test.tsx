@@ -267,7 +267,9 @@ it("filters and inspects recognition without assertion metrics", async () => {
     performance: {
       version: 2, source_projection: "recognition-image-v1",
       provider_call_ms: 35_000, queue_wait_ms: 4321,
-      request: { input_sha256: "a".repeat(64) },
+      recognition_occurrences: 4, recognition_missing_locations: 2,
+      recognition_invalid_locations: 1, recognition_diagnostics_omitted: 0,
+      request: { input_sha256: "a".repeat(64), registry_definition_count: 20, catalog_bytes: 5573 },
     },
   }, '{"equipment":[]}');
   render(<App />);
@@ -281,6 +283,9 @@ it("filters and inspects recognition without assertion metrics", async () => {
   expect(screen.getByText("35,000 ms")).toBeTruthy();
   expect(screen.getByText("Request body SHA-256").parentElement?.textContent).toContain("a".repeat(64));
   expect(screen.queryByText("Input text SHA-256")).toBeNull();
+  expect(screen.getByText("Equipment catalog bytes in instructions").parentElement?.textContent).toContain("5,573");
+  expect(screen.getByText("Admitted equipment occurrences").parentElement?.textContent).toContain("4");
+  expect(screen.getByText("Invalid or ineligible recognition locators").parentElement?.textContent).toContain("1");
   expect(screen.getByText("Queue wait").parentElement?.textContent).toContain("4,321 ms");
   fireEvent.click(screen.getByRole("button", { name: "Reveal original response" }));
   await screen.findByRole("button", { name: "Original response verified" });

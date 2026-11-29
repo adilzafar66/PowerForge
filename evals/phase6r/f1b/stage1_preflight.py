@@ -34,7 +34,8 @@ def normalized_region(value):
 def observations_from_output(source, wire, raw, *, dispatched_digest, request):
     """Use only the verified request and an externally audit-bound output body."""
     if (
-        dispatched_digest != dispatch_hash(request)
+        request.text is None
+        or dispatched_digest != dispatch_hash(request)
         or request.work_unit_id != source.unit_id
         or request.stage != STAGES[0]
         or request.image != source.image
@@ -125,6 +126,8 @@ def as_request(path, data, rendered, number, selection, engine, arm):
 
 
 def comparable(wire):
+    if not hasattr(wire, "equipment_catalog"):
+        raise ValueError("Reproduce this historical Stage 1 projection at commit 6eaf34d")
     page = wire.page
     return dict(
         source=page.source_sha256,

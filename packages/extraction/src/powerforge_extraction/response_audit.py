@@ -111,6 +111,13 @@ def record_audit(
 ):
     from powerforge_extraction.stage_execution import publication_request_hash
 
+    request_hash = publication_request_hash(unit, wire, request)
+    if unit.stage == "EQUIPMENT_RECOGNITION":
+        from powerforge_extraction.controls import UnitExecution
+
+        delivery = session.get(UnitExecution, unit.id)
+        if delivery is None or delivery.provider_request_hash != request_hash:
+            raise ValueError("Recognition audit differs from the dispatched request")
     effort = unit.execution_metadata.get("attribute_reasoning_effort")
     session.add(
         ResponseAudit(
@@ -118,7 +125,7 @@ def record_audit(
             run_id=unit.run_id,
             document_page_id=wire.page.owner.document_page_id,
             stage=unit.stage,
-            request_hash=publication_request_hash(unit, wire, request),
+            request_hash=request_hash,
             attribute_reasoning_effort=effort,
             output_version=unit.execution_metadata.get("attribute_output_version"),
             overflow_indices=list(admission.overflow_indices) if admission else [],

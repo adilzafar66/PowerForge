@@ -6,6 +6,12 @@ from decimal import Decimal, DecimalException
 from typing import Literal
 
 from powerforge_extraction.evidence_localization import EvidenceLocalizer
+from powerforge_extraction.recognition import (
+    ImageRecognitionRequest,
+    ImageRecognitionResult,
+    PageEvidence,
+    RegionEvidence,
+)
 from powerforge_extraction.stage_contracts import (
     AttributeResponse,
     InferredAssertion,
@@ -63,33 +69,55 @@ def _value_source_support(item, definition, evidence, localizer) -> ValueSourceS
     return "UNVERIFIED"
 
 
+def _recognition_fragment(evidence):
+    if isinstance(evidence, RegionEvidence):
+        return {
+            "role": evidence.role,
+            "localization": "VISUAL_REPORTED",
+            "region": evidence.region.model_dump(mode="json"),
+        }
+    if isinstance(evidence, PageEvidence):
+        return {
+            "role": evidence.role,
+            "localization": "PAGE_REPORTED",
+            "page_basis": evidence.basis,
+        }
+    return {
+        "role": evidence.role,
+        "localization": "UNRESOLVED",
+        "reason_code": evidence.reason_code,
+    }
+
+
 def build_publication(wire, result, source):
     if isinstance(result, NoEligibleAttributes):
         return []
-    localizer = EvidenceLocalizer(
-        source, getattr(wire, "input_version", None), getattr(wire, "page", None)
-    )
-    if not isinstance(result, AttributeResponse):
+    if isinstance(result, ImageRecognitionResult):
+        result = ImageRecognitionResult.model_validate(result)
+        if (
+            not isinstance(wire, ImageRecognitionRequest)
+            or result.page_context_hash != wire.page_context_hash
+        ):
+            raise ValueError("Recognition result differs from the pinned page")
         return [
             Observation(
                 {
                     "kind": "EQUIPMENT",
                     "local_ref": item.local_ref,
-                    "mapping_status": "MAPPED" if item.registry_type is not None else "UNMAPPED",
-                    "reason_code": None
-                    if item.registry_type is not None
-                    else "UNKNOWN_EQUIPMENT_TYPE",
-                    "source_description": item.source_description,
+                    "mapping_status": "MAPPED",
+                    "reason_code": None,
                     "registry_type": item.registry_type,
                     "tag": item.tag,
-                    "tag_state": item.tag_state,
-                    "qualification": item.qualification,
-                    "raw_qualification": item.raw_qualification,
                 },
-                localizer.locate(item.evidence, "EQUIPMENT"),
+                [_recognition_fragment(fragment) for fragment in item.evidence],
             )
             for item in result.equipment
         ]
+    if not isinstance(result, AttributeResponse):
+        raise ValueError("Publication requires an admitted extraction result")
+    localizer = EvidenceLocalizer(
+        source, getattr(wire, "input_version", None), getattr(wire, "page", None)
+    )
 
     owners = {item.local_ref: item for item in wire.upstream.equipment}
     definitions = {(item.equipment_type, item.key): item for item in wire.attribute_catalog}

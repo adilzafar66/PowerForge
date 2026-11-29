@@ -548,6 +548,7 @@ class ExtractionCoordinator:
         *,
         audit=None,
         request=None,
+        recognition_diagnostics=(),
         attempt_start=None,
     ):
         from powerforge_extraction.response_audit import record_audit
@@ -567,7 +568,14 @@ class ExtractionCoordinator:
             if audit is not None:
                 record_audit(self.session, unit, *audit)
             unit.output_counts = store_result(
-                self.session, unit, snapshot, wire, result, publication, request
+                self.session,
+                unit,
+                snapshot,
+                wire,
+                result,
+                publication,
+                request,
+                recognition_diagnostics=recognition_diagnostics,
             )
         self._telemetry(unit, profile, self.now(), "SUCCEEDED", None, usage)
         self._save_performance(unit, attempt_start)
