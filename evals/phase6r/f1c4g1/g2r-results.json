@@ -1,0 +1,57 @@
+{
+  "version": "f1-c4-g2-results-v1",
+  "matrix_sha256": "f076839a067aaa27ca4c56944447bef7a2eeba5144c63242908e7c3df7bfaaef",
+  "known_cost_usd": "0.00883205",
+  "slots": [
+    {
+      "slot": "Schneider-package:global:revised-prompt",
+      "document": "Schneider-package",
+      "arm": "global",
+      "pages": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17"
+      ],
+      "body_bytes": 7863198,
+      "state": "settled",
+      "body_sha256": "d605a673c7cede9b0ac623897856b82b4fdf22e9e7038bc923a6e28bd0f49201",
+      "reserved_microusd": 537288,
+      "http_status": 200,
+      "seconds": 38.743167,
+      "envelope_sha256": "40751f32f618e92b8447c388a9e6410816ff322677d75febc596102d7f335578",
+      "output_sha256": "1b7112b9bdf9405df1948b552767022a7f5d6209943f657e07c811f24dc8540c",
+      "response_id_sha256": "334065aa4333b9c3ddefa5beb70ccf58758cea14d224420429465d2d9fad2401",
+      "issue": null,
+      "usage": {
+        "cache_read_tokens": 0,
+        "cache_write_duration_seconds": null,
+        "cache_write_tokens": 51354,
+        "input_tokens": 51357,
+        "output_tokens": 4825,
+        "reasoning_tokens": 3503
+      },
+      "estimated_cost_usd": "0.00883205",
+      "result_sha256": "caf51da559c5813982b15e8bc60151c1af6fe4ad59b2abf490fcb68b48ad3adb",
+      "admitted": true,
+      "equipment": 19,
+      "edges": 26,
+      "no_usable_type_locator": 0,
+      "tagged_no_usable_tag_locator": 0,
+      "locator_diagnostics": 0
+    }
+  ]
+}

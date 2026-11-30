@@ -12,8 +12,7 @@ from preflight import digest, encoded, read
 from powerforge_extraction.response_diagnostics import read_response_json
 
 
-def export(directory):
-    path = HERE / "g2_preflight.json"
+def export(directory, path=HERE / "g2_preflight.json"):
     matrix = read(path)
     ledger = directory / "ledger.sqlite"
     with sqlite3.connect(f"{ledger.as_uri()}?mode=ro", uri=True) as db:

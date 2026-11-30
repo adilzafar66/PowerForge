@@ -1,0 +1,273 @@
+{
+  "version": "f1-c4-g2-r-v1",
+  "endpoint": "https://api.openai.com/v1/responses",
+  "model": "gpt-6-luna",
+  "service_tier": "default",
+  "reasoning_effort": "medium",
+  "max_output_tokens_per_call": 16384,
+  "max_context_tokens_per_call": 1050000,
+  "timeout_seconds": 180,
+  "retries": 0,
+  "max_paid_admissions": 1,
+  "strict_order": true,
+  "full_package_renderer": {
+    "engine": "MuPDF",
+    "python_binding": "1.28.2",
+    "renderer_version": "1.28.2",
+    "long_edge": 2200,
+    "colorspace": "RGB",
+    "annotations": true
+  },
+  "manifest_sha256": {
+    "g2_gold.json": "b7053c6c19c6405bd031ff5f2f9086b95554aab75dcd675c89751455950d52f6",
+    "g2_preflight.json": "1344dbdf262dbce592f2e19978630f75be019dd1b90a21389933ca2b9f394560",
+    "g2r-prompt.txt": "46fedbeebc480baeffdcfdd9e9d306c146a5ccb05fe480ccf45f16a9280e64a4"
+  },
+  "old_gold_sha256": "242d32e42505d032478445a72e2fe8da7dc0bf3f0c8a8e4d65265e7a088b6e32",
+  "tariff": {
+    "basis": "GPT-6 Luna Standard, no regional surcharge; verify again before live",
+    "reserved_per_call_usd": "0.537288",
+    "proposed_hard_cap_usd": "0.60"
+  },
+  "documents": {
+    "Schneider-package": {
+      "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+      "pages": [
+        {
+          "id": "S01",
+          "pdf": "schneider-drawings.pdf",
+          "page": 1,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "a9f0c1ed440a0ce584ffcaf67f231a9dff55431aa39d7ab4a342aae45b402979",
+          "image_bytes": 359745,
+          "pixels": [
+            1700,
+            2200
+          ]
+        },
+        {
+          "id": "S02",
+          "pdf": "schneider-drawings.pdf",
+          "page": 2,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "103f51d03e5291f1caba5946c236c7ef12cd6e20c3b7e65fa31850855321cff4",
+          "image_bytes": 511782,
+          "pixels": [
+            1700,
+            2200
+          ]
+        },
+        {
+          "id": "S03",
+          "pdf": "schneider-drawings.pdf",
+          "page": 3,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "eb307d3e10a3192cc92bd86daf90f78939388d087cdb9de990e42aecd6e283cb",
+          "image_bytes": 330293,
+          "pixels": [
+            2200,
+            1424
+          ]
+        },
+        {
+          "id": "S04",
+          "pdf": "schneider-drawings.pdf",
+          "page": 4,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "d50891abd02471514d8121403e1a20033113b0ee026734d425a31a9cfd21c263",
+          "image_bytes": 156239,
+          "pixels": [
+            2200,
+            1424
+          ]
+        },
+        {
+          "id": "S05",
+          "pdf": "schneider-drawings.pdf",
+          "page": 5,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "8cf8aa0fee604cb7d5aeb77710a0cfcfc2edd1dca308475f649c164fdd32eca7",
+          "image_bytes": 257942,
+          "pixels": [
+            2200,
+            1424
+          ]
+        },
+        {
+          "id": "S06",
+          "pdf": "schneider-drawings.pdf",
+          "page": 6,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "b78f27ed64ef852bdb5a4df625e801a1b4d613976efc70044123d3ba3f1bd190",
+          "image_bytes": 101321,
+          "pixels": [
+            2200,
+            1424
+          ]
+        },
+        {
+          "id": "S07",
+          "pdf": "schneider-drawings.pdf",
+          "page": 7,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "385f947c1959b57b4e20a359665d09873f8154bb7c14422098164665baf1c672",
+          "image_bytes": 110212,
+          "pixels": [
+            2200,
+            1424
+          ]
+        },
+        {
+          "id": "S08",
+          "pdf": "schneider-drawings.pdf",
+          "page": 8,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "75bd07e6ab147192e664707afe593245e7b3fcf0b2f988489a0fba9f15e7b526",
+          "image_bytes": 358386,
+          "pixels": [
+            1700,
+            2200
+          ]
+        },
+        {
+          "id": "S09",
+          "pdf": "schneider-drawings.pdf",
+          "page": 9,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "846f5236ddb8e9eedee1be61390278c633763b41aedab30dd85b1143886a93d1",
+          "image_bytes": 303435,
+          "pixels": [
+            1700,
+            2200
+          ]
+        },
+        {
+          "id": "S10",
+          "pdf": "schneider-drawings.pdf",
+          "page": 10,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "83817537a496d483a7b0be0b691a5d72e192d531ea04e8bcfe35e3d16fca8426",
+          "image_bytes": 539526,
+          "pixels": [
+            1700,
+            2200
+          ]
+        },
+        {
+          "id": "S11",
+          "pdf": "schneider-drawings.pdf",
+          "page": 11,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "987669a7cecf39913212ff87cd3baf7d80e7d8d9b8ea69e4173d75de8c840b0c",
+          "image_bytes": 105631,
+          "pixels": [
+            1700,
+            2200
+          ]
+        },
+        {
+          "id": "S12",
+          "pdf": "schneider-drawings.pdf",
+          "page": 12,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "16e8b7b529676e8af734fd24ad8c43c61ee08e4fc7afad528ec34328cd5b98a7",
+          "image_bytes": 417293,
+          "pixels": [
+            1700,
+            2200
+          ]
+        },
+        {
+          "id": "S13",
+          "pdf": "schneider-drawings.pdf",
+          "page": 13,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "9b3d60dc4291e1cd2900c6770a787ec4782c596b1df789d1c00e4ff4be8d4b05",
+          "image_bytes": 433101,
+          "pixels": [
+            1700,
+            2200
+          ]
+        },
+        {
+          "id": "S14",
+          "pdf": "schneider-drawings.pdf",
+          "page": 14,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "37458a347cbff57e6fe0eb03c72e05207cd805b7774eeef580b7db09c2278700",
+          "image_bytes": 430802,
+          "pixels": [
+            1700,
+            2200
+          ]
+        },
+        {
+          "id": "S15",
+          "pdf": "schneider-drawings.pdf",
+          "page": 15,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "e519ff25b3217464c00883a2469f61c068e0535bc7ba514f48de2f8f88448e32",
+          "image_bytes": 408338,
+          "pixels": [
+            1700,
+            2200
+          ]
+        },
+        {
+          "id": "S16",
+          "pdf": "schneider-drawings.pdf",
+          "page": 16,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "21ac307bf66d79cbd524bf502997b23329f03ab38ff695527400e74e4152ede4",
+          "image_bytes": 404037,
+          "pixels": [
+            1700,
+            2200
+          ]
+        },
+        {
+          "id": "S17",
+          "pdf": "schneider-drawings.pdf",
+          "page": 17,
+          "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+          "image_sha256": "81eabb49c592f6cc6df68cc52b9165da5cfb4866ba3a345ca7061d97829eb6e8",
+          "image_bytes": 660700,
+          "pixels": [
+            1700,
+            2200
+          ]
+        }
+      ]
+    }
+  },
+  "slots": [
+    {
+      "slot": "Schneider-package:global:revised-prompt",
+      "document": "Schneider-package",
+      "arm": "global",
+      "pages": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17"
+      ],
+      "manifest_sha256": "24d246968dc972d75d42575795cad132402c3646c0905aa0ef6bc24ccedf905b",
+      "body_sha256": "d605a673c7cede9b0ac623897856b82b4fdf22e9e7038bc923a6e28bd0f49201",
+      "body_bytes": 7863198
+    }
+  ],
+  "original_body_sha256": "f71f9d244530a69600d03b130865c2f94d138d1c5cddb0c8b0cebe15640ded5c"
+}

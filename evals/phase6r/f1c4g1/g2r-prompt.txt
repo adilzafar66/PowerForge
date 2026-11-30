@@ -1,0 +1,90 @@
+# Equipment Recognition Objective
+
+Identify every individual physical instance of supplied equipment within the entire provided document using the supported equipment registry.
+
+The objective is to establish a complete document-wide equipment inventory, not a summary of the major equipment assemblies.
+
+Perform equipment recognition and identification only. Detailed engineering attribute extraction will be performed separately.
+
+## 1. Page-by-page equipment recognition
+
+Examine every supplied page individually and thoroughly.
+
+Read equipment schedules, individual schedule rows, quantity summaries, diagrams, symbols, notes, equipment descriptions and surrounding context together to determine what equipment is supplied.
+
+Recognize individual supplied devices within larger equipment assemblies. Recognizing a switchboard, panelboard or switchgear assembly does not eliminate the requirement to recognize its independently supplied circuit breakers and other eligible equipment.
+
+Preserve every distinct physical equipment instance, including repeated untagged devices and devices with identical models, ratings or configurations.
+
+A row may specify a device family, rating or poles for an empty provision. Include a device only when the combined source supports that the device itself is supplied.
+
+Exclude empty provisions, reference-only equipment, unselected alternatives and generic legends. Keep subordinate components and accessories with their parent equipment.
+
+Use the exact supported registry key for each equipment type, using supported engineering inference where necessary. Omit equipment that cannot be classified within the registry.
+
+Preserve equipment tags exactly as shown, including capitalization and meaningful formatting. Use null when no equipment tag is established. Schedule positions and model numbers are not equipment tags.
+
+## 2. Document-wide physical equipment identity
+
+After examining the individual pages, reconcile observations that describe the same physical equipment.
+
+Return one inventory entry per distinct physical equipment instance across the entire document.
+
+Use equipment designations, document continuity, drawing references, assembly relationships, schedule positions and other source-supported context to establish physical identity.
+
+Do not assume that equipment instances are the same physical device merely because they have identical types, tags, models or specifications.
+
+Do not consolidate distinct physical equipment based on configuration equivalence.
+
+When physical identity cannot be established sufficiently, preserve the observations separately rather than merging potentially distinct equipment.
+
+## 3. Relevant page associations
+
+For every equipment instance, identify all supplied pages containing information applicable to that specific equipment.
+
+Relevant pages may contain:
+
+- Equipment identification or depiction.
+- Individual equipment specifications.
+- Complementary technical information.
+- Shared specifications applicable to that equipment.
+- Continuation schedules or other applicable engineering data.
+
+Equipment does not need to be explicitly depicted or tagged on every relevant page.
+
+Include all pages with reasonably supported applicability to the equipment. Do not associate unrelated pages merely because they belong to the same document or submittal package.
+
+A page may be associated with multiple equipment instances where its information applies to each instance.
+
+Use only the supplied page identifiers.
+
+## 4. Equipment identification evidence
+
+Provide page-specific approximate locations supporting equipment type identification and, where applicable, tag identification.
+
+Prefer occurrence-specific regions wherever the source permits, particularly when multiple equipment instances of the same type appear on one page.
+
+Locations should help distinguish individual physical equipment instances from nearby or identical devices.
+
+Use decimal strings between 0 and 1 for normalized region coordinates x, y, width and height, with the origin at the top-left corner of the corresponding page.
+
+Use whole-page evidence only when identification relies on distributed page context. Explain the basis briefly.
+
+Use an empty location list when no suitable evidence is available for a role. Do not fabricate locations.
+
+A relevant page does not necessarily require equipment identification evidence if it provides complementary or shared information rather than identifying the equipment itself.
+
+## 5. Completeness review
+
+Before returning the final inventory, review every supplied page again for omitted equipment, particularly individual devices within assemblies, repeated schedule rows and equipment without tags.
+
+Ensure that:
+
+- Every identifiable supplied physical equipment instance is represented.
+- Distinct physical instances have not been incorrectly merged.
+- Repeated observations of the same established physical equipment have been reconciled.
+- Relevant page associations are complete and supported by the source.
+- Recognition locations distinguish individual equipment wherever possible.
+- Empty provisions, accessories and reference-only equipment have not been incorrectly included.
+
+Return only the final global equipment inventory in the required response schema.

@@ -1,0 +1,284 @@
+{
+  "version": "f1-c4-g2-r-adjudication-v1",
+  "target_opportunities": [
+    {
+      "subject": "main-switchboard",
+      "ordinal": 1,
+      "type_correct": true,
+      "exact_required_tag": true,
+      "no_established_tag_retained": null,
+      "correct_edges": [
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "missed_edges": [],
+      "missed_edge_cause": null,
+      "incorrect_edges": [],
+      "type_region_sufficient": false,
+      "tag_region_sufficient": false
+    },
+    {
+      "subject": "main-m1",
+      "ordinal": 2,
+      "type_correct": true,
+      "exact_required_tag": true,
+      "no_established_tag_retained": null,
+      "correct_edges": [
+        "S06",
+        "S07"
+      ],
+      "missed_edges": [],
+      "missed_edge_cause": null,
+      "incorrect_edges": [],
+      "type_region_sufficient": false,
+      "tag_region_sufficient": false
+    },
+    {
+      "subject": "main-mdb",
+      "ordinal": 3,
+      "type_correct": true,
+      "exact_required_tag": true,
+      "no_established_tag_retained": null,
+      "correct_edges": [
+        "S08"
+      ],
+      "missed_edges": [],
+      "missed_edge_cause": null,
+      "incorrect_edges": [],
+      "type_region_sufficient": false,
+      "tag_region_sufficient": false
+    },
+    {
+      "subject": "main-mdb-1",
+      "ordinal": null,
+      "type_correct": null,
+      "exact_required_tag": null,
+      "no_established_tag_retained": null,
+      "correct_edges": [],
+      "missed_edges": [
+        "S08"
+      ],
+      "missed_edge_cause": "MISSED_SUBJECT",
+      "incorrect_edges": [],
+      "type_region_sufficient": null,
+      "tag_region_sufficient": null
+    },
+    {
+      "subject": "main-mdb-2",
+      "ordinal": null,
+      "type_correct": null,
+      "exact_required_tag": null,
+      "no_established_tag_retained": null,
+      "correct_edges": [],
+      "missed_edges": [
+        "S08"
+      ],
+      "missed_edge_cause": "MISSED_SUBJECT",
+      "incorrect_edges": [],
+      "type_region_sufficient": null,
+      "tag_region_sufficient": null
+    },
+    {
+      "subject": "main-mdb-3",
+      "ordinal": null,
+      "type_correct": null,
+      "exact_required_tag": null,
+      "no_established_tag_retained": null,
+      "correct_edges": [],
+      "missed_edges": [
+        "S08"
+      ],
+      "missed_edge_cause": "MISSED_SUBJECT",
+      "incorrect_edges": [],
+      "type_region_sufficient": null,
+      "tag_region_sufficient": null
+    },
+    {
+      "subject": "main-mdb-4",
+      "ordinal": null,
+      "type_correct": null,
+      "exact_required_tag": null,
+      "no_established_tag_retained": null,
+      "correct_edges": [],
+      "missed_edges": [
+        "S08"
+      ],
+      "missed_edge_cause": "MISSED_SUBJECT",
+      "incorrect_edges": [],
+      "type_region_sufficient": null,
+      "tag_region_sufficient": null
+    },
+    {
+      "subject": "main-mdb-5",
+      "ordinal": null,
+      "type_correct": null,
+      "exact_required_tag": null,
+      "no_established_tag_retained": null,
+      "correct_edges": [],
+      "missed_edges": [
+        "S08"
+      ],
+      "missed_edge_cause": "MISSED_SUBJECT",
+      "incorrect_edges": [],
+      "type_region_sufficient": null,
+      "tag_region_sufficient": null
+    },
+    {
+      "subject": "main-mdb-6",
+      "ordinal": null,
+      "type_correct": null,
+      "exact_required_tag": null,
+      "no_established_tag_retained": null,
+      "correct_edges": [],
+      "missed_edges": [
+        "S08"
+      ],
+      "missed_edge_cause": "MISSED_SUBJECT",
+      "incorrect_edges": [],
+      "type_region_sufficient": null,
+      "tag_region_sufficient": null
+    },
+    {
+      "subject": "main-mdb-8",
+      "ordinal": null,
+      "type_correct": null,
+      "exact_required_tag": null,
+      "no_established_tag_retained": null,
+      "correct_edges": [],
+      "missed_edges": [
+        "S08"
+      ],
+      "missed_edge_cause": "MISSED_SUBJECT",
+      "incorrect_edges": [],
+      "type_region_sufficient": null,
+      "tag_region_sufficient": null
+    },
+    {
+      "subject": "main-mdb-9",
+      "ordinal": null,
+      "type_correct": null,
+      "exact_required_tag": null,
+      "no_established_tag_retained": null,
+      "correct_edges": [],
+      "missed_edges": [
+        "S08"
+      ],
+      "missed_edge_cause": "MISSED_SUBJECT",
+      "incorrect_edges": [],
+      "type_region_sufficient": null,
+      "tag_region_sufficient": null
+    },
+    {
+      "subject": "gen-mdb",
+      "ordinal": 5,
+      "type_correct": true,
+      "exact_required_tag": true,
+      "no_established_tag_retained": null,
+      "correct_edges": [
+        "S09"
+      ],
+      "missed_edges": [],
+      "missed_edge_cause": null,
+      "incorrect_edges": [],
+      "type_region_sufficient": false,
+      "tag_region_sufficient": false
+    },
+    {
+      "subject": "gen-mdb-1",
+      "ordinal": 6,
+      "type_correct": true,
+      "exact_required_tag": null,
+      "no_established_tag_retained": false,
+      "correct_edges": [
+        "S09"
+      ],
+      "missed_edges": [],
+      "missed_edge_cause": null,
+      "incorrect_edges": [],
+      "type_region_sufficient": false,
+      "tag_region_sufficient": null
+    },
+    {
+      "subject": "gen-mdb-2",
+      "ordinal": 7,
+      "type_correct": true,
+      "exact_required_tag": null,
+      "no_established_tag_retained": true,
+      "correct_edges": [
+        "S09"
+      ],
+      "missed_edges": [],
+      "missed_edge_cause": null,
+      "incorrect_edges": [],
+      "type_region_sufficient": false,
+      "tag_region_sufficient": null
+    },
+    {
+      "subject": "panel-a",
+      "ordinal": 8,
+      "type_correct": true,
+      "exact_required_tag": true,
+      "no_established_tag_retained": null,
+      "correct_edges": [
+        "S10",
+        "S11"
+      ],
+      "missed_edges": [],
+      "missed_edge_cause": null,
+      "incorrect_edges": [],
+      "type_region_sufficient": false,
+      "tag_region_sufficient": false
+    },
+    {
+      "subject": "panel-a-18",
+      "ordinal": null,
+      "type_correct": null,
+      "exact_required_tag": null,
+      "no_established_tag_retained": null,
+      "correct_edges": [],
+      "missed_edges": [
+        "S10",
+        "S11"
+      ],
+      "missed_edge_cause": "MISSED_SUBJECT",
+      "incorrect_edges": [],
+      "type_region_sufficient": null,
+      "tag_region_sufficient": null
+    },
+    {
+      "subject": "panel-a-20",
+      "ordinal": null,
+      "type_correct": null,
+      "exact_required_tag": null,
+      "no_established_tag_retained": null,
+      "correct_edges": [],
+      "missed_edges": [
+        "S10",
+        "S11"
+      ],
+      "missed_edge_cause": "MISSED_SUBJECT",
+      "incorrect_edges": [],
+      "type_region_sufficient": null,
+      "tag_region_sufficient": null
+    }
+  ],
+  "other_confirmed_supplied_ordinals": [
+    10,
+    12,
+    14,
+    16,
+    18
+  ],
+  "non_individuated_equipment_ordinals": [
+    4,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19
+  ]
+}
