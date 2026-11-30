@@ -42,3 +42,8 @@ The boundaries above describe the investigation baseline. The canonical Stage 1 
 - **D24 · Evidence and verification.** Use region-first evidence with specific whole-page context when needed. Preserve original binding and internal source provenance. Manual engineering review establishes correctness. Supplement with inexpensive reliable checks and keep mechanically intact review candidates.
 - **D25 · Origins and owners.** Retain EXTRACTED, CALCULATED and INFERRED with explicit-value precedence and independent uncertainty. Keep one assertion for any owner mode. INDIVIDUAL and SHARED require support. UNCERTAIN and UNASSIGNED do not establish owner values. Check definition compatibility separately from numeric equality. Carry document-wide precedence and complementary cross-page source observations into F1-C4.
 - **D26 · Evaluation boundary.** Contract direction is closed for investigation. Concrete provider encoding, storage, review surfaces and any paired source experiment remain separate approvals. [Refined Stage 2 proposal](../f1c3/PROPOSAL.md)
+
+## F1-C4-P1 architecture screening
+
+- **D27 · Scope before reconciliation.** Compare page versus document scope and two-stage versus combined execution under the same engineering objective. Retain distinct physical subjects, provenance and source binding in all arms. Configuration equivalence remains downstream.
+- **D28 · Review gates.** P1 freezes offline inputs only. P2 paid screening, P3 independent validation and P4 selection each require separate review. No current production decision is reopened until the screen and selection justify it. [Feasibility and authorization proposal](../f1c4p1/REPORT.md)

@@ -50,6 +50,15 @@ Use offline fixtures for slash-delimited pole/current, split frame and trip role
 
 **F1-C3-E closeout:** The [refined proposal](../f1c3/PROPOSAL.md) closes the investigation on optional scalar proposals, meaningful registry-associated literal review, region-first evidence, lightweight verification and independent review outcomes. Structured compound carriers, mandatory provider text grounding and raw-unmapped extraction are outside the initial design. Conditions remain concise text and separate from source disposition. Treat the questions above as historical inputs. The open C4/C5 questions are listed below and in the proposal.
 
+### F1-C4-P · Extraction architecture selection
+
+- **P1** freezes the offline four-arm feasibility and approval package. [Report and preflight](../f1c4p1/REPORT.md)
+- **P2** screens page/document and separate/combined extraction with one source modality, subject to separate review and explicit source and budget approval.
+- **P3** validates promising approaches on independent sources and realistic scalability workloads, subject to separate review.
+- **P4** selects the production direction for specification and determines which reconciliation responsibilities remain, subject to separate review.
+
+Resume the original reconciliation and configuration-equivalence investigation after P4. Begin C5 specification only after those dependencies are resolved.
+
 ### F1-C4 · Equivalence and cross-page reconciliation study
 
 **Dependency:** C1 occurrence/attribute review and C3 diagnosis of established values. Build offline positive, negative and unknown pairs. For configuration equivalence compare registry type, exact nullable tag and applicable established registry values with faithful unit normalization. Include same tag with conflicting values, different tags, both absent tags, default versus explicit options, calculated or inferred values, uncertain or unassigned claims, missing discriminating values and positive inapplicability. An absent discriminator or empty set cannot establish identity. Evaluate coverage without requiring every optional field or consulting manual adjudication at production runtime. Test whether existing registry applicability and source evidence suffice before proposing new metadata. Different tags, unresolved applicability that matters, conflicting values or insufficient evidence keep occurrences separate.

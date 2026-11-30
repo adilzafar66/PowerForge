@@ -1,0 +1,602 @@
+{
+  "version": "f1-c4-p1-preflight-v1",
+  "model": "gpt-6-luna",
+  "golden_sha256": "242d32e42505d032478445a72e2fe8da7dc0bf3f0c8a8e4d65265e7a088b6e32",
+  "timeout_seconds": 180,
+  "max_calls": 30,
+  "retries": 0,
+  "hard_cap_usd": "17.00",
+  "total_reserved_microusd": 16192368,
+  "source_pins": {
+    "D04": {
+      "pdf": "schneider-panel-drawing.pdf",
+      "page": 1,
+      "pdf_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+      "image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+      "image_bytes": 357872,
+      "pixels": [
+        1700,
+        2200
+      ]
+    },
+    "D05": {
+      "pdf": "siemens-panel-drawing.pdf",
+      "page": 1,
+      "pdf_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "image_bytes": 286986,
+      "pixels": [
+        1700,
+        2200
+      ]
+    },
+    "D06": {
+      "pdf": "simson-generator-drawing.pdf",
+      "page": 1,
+      "pdf_sha256": "ef79bd306d3fcdfbf20183a91845f13cbe5d9396528b49881666a5f95c35b534",
+      "image_sha256": "3d6be168908f322517027c385230ac4a242403d17f404d584a58de0af703ab63",
+      "image_bytes": 303192,
+      "pixels": [
+        1653,
+        2339
+      ]
+    },
+    "D07": {
+      "pdf": "simson-generator-drawing.pdf",
+      "page": 2,
+      "pdf_sha256": "ef79bd306d3fcdfbf20183a91845f13cbe5d9396528b49881666a5f95c35b534",
+      "image_sha256": "d178c076f8de6156c8ba72717c7a7ccd1556111992232c5ecb744955b317754b",
+      "image_bytes": 296483,
+      "pixels": [
+        1653,
+        2339
+      ]
+    },
+    "H05": {
+      "pdf": "UPS1.pdf",
+      "page": 4,
+      "pdf_sha256": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "image_sha256": "18053048cd8a01a7ed54e85f5427e0b176e3d49e607ab91a149c836b2a88d3b6",
+      "image_bytes": 583273,
+      "pixels": [
+        1700,
+        2200
+      ]
+    },
+    "H06": {
+      "pdf": "UPS1.pdf",
+      "page": 5,
+      "pdf_sha256": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "image_sha256": "82dec6672201ac6754bb32e33b0476272580ea27a92ec9bde238429b334fd711",
+      "image_bytes": 650966,
+      "pixels": [
+        1700,
+        2200
+      ]
+    }
+  },
+  "counts_by_arm": {
+    "A": 12,
+    "B": 6,
+    "C": 8,
+    "D": 4
+  },
+  "slots": [
+    {
+      "slot": 1,
+      "workload": "Simson",
+      "arm": "A",
+      "pages": [
+        "D06"
+      ],
+      "task": "recognition",
+      "binding": "EXACT",
+      "body_sha256": "cb32d058266a79ecbeb5f39140852b49725f4bdaf3830994eb6fdeece4e887ca",
+      "body_bytes": 408529,
+      "output_fixture_bytes": 162,
+      "input_token_proxy": 5063,
+      "output_fixture_token_proxy": 40,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 2,
+      "workload": "Simson",
+      "arm": "A",
+      "pages": [
+        "D06"
+      ],
+      "task": "attributes",
+      "binding": "CONDITIONAL_SAMPLE",
+      "body_sha256": "a6ddb77676306bc5ce9a5eafc983644f54b84e5b15bf1697dc7c1b0e745dc07e",
+      "body_bytes": 416956,
+      "output_fixture_bytes": 1897,
+      "input_token_proxy": 7170,
+      "output_fixture_token_proxy": 474,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 3,
+      "workload": "Simson",
+      "arm": "A",
+      "pages": [
+        "D07"
+      ],
+      "task": "recognition",
+      "binding": "EXACT",
+      "body_sha256": "e2aeac020fa33e0049a28b64fe42d807048e130e56d999da7340b33a3638d056",
+      "body_bytes": 399585,
+      "output_fixture_bytes": 162,
+      "input_token_proxy": 5063,
+      "output_fixture_token_proxy": 40,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 4,
+      "workload": "Simson",
+      "arm": "A",
+      "pages": [
+        "D07"
+      ],
+      "task": "attributes",
+      "binding": "CONDITIONAL_SAMPLE",
+      "body_sha256": "b3bb3e50fb913b5e4d562c6c1f224fd874e631aa3d09a4a28b11077e0810faea",
+      "body_bytes": 408012,
+      "output_fixture_bytes": 437,
+      "input_token_proxy": 7170,
+      "output_fixture_token_proxy": 109,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 5,
+      "workload": "Simson",
+      "arm": "B",
+      "pages": [
+        "D06"
+      ],
+      "task": "combined",
+      "binding": "EXACT",
+      "body_sha256": "6c011d9e3830c884e6ae6bcc0d294a1bfafd88f03666c57b77f6629a2eb50579",
+      "body_bytes": 492139,
+      "output_fixture_bytes": 2072,
+      "input_token_proxy": 25965,
+      "output_fixture_token_proxy": 518,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 6,
+      "workload": "Simson",
+      "arm": "B",
+      "pages": [
+        "D07"
+      ],
+      "task": "combined",
+      "binding": "EXACT",
+      "body_sha256": "1c662924f9357216f6fe47b1f9e2429b2647b8cd837e7f37a3ad514fdf88f317",
+      "body_bytes": 483195,
+      "output_fixture_bytes": 612,
+      "input_token_proxy": 25965,
+      "output_fixture_token_proxy": 153,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 7,
+      "workload": "Simson",
+      "arm": "C",
+      "pages": [
+        "D06",
+        "D07"
+      ],
+      "task": "recognition",
+      "binding": "EXACT",
+      "body_sha256": "cf0e79028aef97325bebdb172f838101c7629692b058a3b00115f3a230897bd6",
+      "body_bytes": 804066,
+      "output_fixture_bytes": 227,
+      "input_token_proxy": 9114,
+      "output_fixture_token_proxy": 57,
+      "max_output_tokens": 32768,
+      "reservation_microusd": 549576
+    },
+    {
+      "slot": 8,
+      "workload": "Simson",
+      "arm": "C",
+      "pages": [
+        "D06",
+        "D07"
+      ],
+      "task": "attributes",
+      "binding": "CONDITIONAL_SAMPLE",
+      "body_sha256": "0c0e5b7b11a3ca50f48dbc62b81515823a071bb5df85eaa93f8f80e5ba68e07b",
+      "body_bytes": 812474,
+      "output_fixture_bytes": 2318,
+      "input_token_proxy": 11216,
+      "output_fixture_token_proxy": 580,
+      "max_output_tokens": 32768,
+      "reservation_microusd": 549576
+    },
+    {
+      "slot": 9,
+      "workload": "Simson",
+      "arm": "D",
+      "pages": [
+        "D06",
+        "D07"
+      ],
+      "task": "combined",
+      "binding": "EXACT",
+      "body_sha256": "84d81d3dea8192baa02459a994b353c35ccd1eecf24b7ffad71a4db3665ab378",
+      "body_bytes": 887688,
+      "output_fixture_bytes": 2558,
+      "input_token_proxy": 30019,
+      "output_fixture_token_proxy": 640,
+      "max_output_tokens": 32768,
+      "reservation_microusd": 549576
+    },
+    {
+      "slot": 10,
+      "workload": "UPS",
+      "arm": "B",
+      "pages": [
+        "H05"
+      ],
+      "task": "combined",
+      "binding": "EXACT",
+      "body_sha256": "e4384af1bf4f1626470a3eb30f62dfadee3167dd145a87ad1973fbc24a86dc29",
+      "body_bytes": 865583,
+      "output_fixture_bytes": 1870,
+      "input_token_proxy": 25965,
+      "output_fixture_token_proxy": 468,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 11,
+      "workload": "UPS",
+      "arm": "B",
+      "pages": [
+        "H06"
+      ],
+      "task": "combined",
+      "binding": "EXACT",
+      "body_sha256": "cd335958181c69e83b6ab3753adcf29e9b20eba3c595cfc6943d0fe7f08cbccd",
+      "body_bytes": 955839,
+      "output_fixture_bytes": 2108,
+      "input_token_proxy": 25965,
+      "output_fixture_token_proxy": 527,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 12,
+      "workload": "UPS",
+      "arm": "D",
+      "pages": [
+        "H05",
+        "H06"
+      ],
+      "task": "combined",
+      "binding": "EXACT",
+      "body_sha256": "e0c9e306c7c4173bcecbe4130119cddf7c0ab319c7ec5ba0a0ced9cf008acb84",
+      "body_bytes": 1733776,
+      "output_fixture_bytes": 3948,
+      "input_token_proxy": 30019,
+      "output_fixture_token_proxy": 987,
+      "max_output_tokens": 32768,
+      "reservation_microusd": 549576
+    },
+    {
+      "slot": 13,
+      "workload": "UPS",
+      "arm": "A",
+      "pages": [
+        "H05"
+      ],
+      "task": "recognition",
+      "binding": "EXACT",
+      "body_sha256": "d8e82960be29310ffedfc8ca62cb2db60ec93874deea71666dd3a98e52cdfb2b",
+      "body_bytes": 781973,
+      "output_fixture_bytes": 149,
+      "input_token_proxy": 5063,
+      "output_fixture_token_proxy": 37,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 14,
+      "workload": "UPS",
+      "arm": "A",
+      "pages": [
+        "H05"
+      ],
+      "task": "attributes",
+      "binding": "CONDITIONAL_SAMPLE",
+      "body_sha256": "e633a975b5fe0357d3e045a3a668422d174a321dddd07732882e912875facd1c",
+      "body_bytes": 787750,
+      "output_fixture_bytes": 1708,
+      "input_token_proxy": 6507,
+      "output_fixture_token_proxy": 427,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 15,
+      "workload": "UPS",
+      "arm": "A",
+      "pages": [
+        "H06"
+      ],
+      "task": "recognition",
+      "binding": "EXACT",
+      "body_sha256": "0a39566de37cde001a5ca439c189e24bba8b70b627df152636f6dbc75192063e",
+      "body_bytes": 872229,
+      "output_fixture_bytes": 1197,
+      "input_token_proxy": 5063,
+      "output_fixture_token_proxy": 299,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 16,
+      "workload": "UPS",
+      "arm": "A",
+      "pages": [
+        "H06"
+      ],
+      "task": "attributes",
+      "binding": "CONDITIONAL_SAMPLE",
+      "body_sha256": "e021378ec59896fd530e51460f060d8d59751d7e1b6c07e01c27d7affe97b68b",
+      "body_bytes": 884319,
+      "output_fixture_bytes": 800,
+      "input_token_proxy": 8085,
+      "output_fixture_token_proxy": 200,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 17,
+      "workload": "UPS",
+      "arm": "C",
+      "pages": [
+        "H05",
+        "H06"
+      ],
+      "task": "recognition",
+      "binding": "EXACT",
+      "body_sha256": "306f85ecf1149f6c8b7d6e192aa442c52daf1cf3c25dc2c6bc9a6fa482ee2593",
+      "body_bytes": 1650154,
+      "output_fixture_bytes": 1331,
+      "input_token_proxy": 9114,
+      "output_fixture_token_proxy": 333,
+      "max_output_tokens": 32768,
+      "reservation_microusd": 549576
+    },
+    {
+      "slot": 18,
+      "workload": "UPS",
+      "arm": "C",
+      "pages": [
+        "H05",
+        "H06"
+      ],
+      "task": "attributes",
+      "binding": "CONDITIONAL_SAMPLE",
+      "body_sha256": "080db208c18fa47b9ca85f405bec94b45283bfb0ccb7ba4e974f37174ab5d7db",
+      "body_bytes": 1668112,
+      "output_fixture_bytes": 2492,
+      "input_token_proxy": 13603,
+      "output_fixture_token_proxy": 623,
+      "max_output_tokens": 32768,
+      "reservation_microusd": 549576
+    },
+    {
+      "slot": 19,
+      "workload": "Schneider",
+      "arm": "C",
+      "pages": [
+        "D04"
+      ],
+      "task": "recognition",
+      "binding": "EXACT",
+      "body_sha256": "47404aff8dec5a48e8d1e874e09a20e342c71c84c9abd9b033ca51af30332343",
+      "body_bytes": 481437,
+      "output_fixture_bytes": 1238,
+      "input_token_proxy": 5063,
+      "output_fixture_token_proxy": 310,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 20,
+      "workload": "Schneider",
+      "arm": "C",
+      "pages": [
+        "D04"
+      ],
+      "task": "attributes",
+      "binding": "CONDITIONAL_SAMPLE",
+      "body_sha256": "d41348c60c908da987df86505ba0cd366699ff0b4d63d803ebe74505bf82ac49",
+      "body_bytes": 492762,
+      "output_fixture_bytes": 1934,
+      "input_token_proxy": 7894,
+      "output_fixture_token_proxy": 484,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 21,
+      "workload": "Schneider",
+      "arm": "A",
+      "pages": [
+        "D04"
+      ],
+      "task": "recognition",
+      "binding": "EXACT",
+      "body_sha256": "47404aff8dec5a48e8d1e874e09a20e342c71c84c9abd9b033ca51af30332343",
+      "body_bytes": 481437,
+      "output_fixture_bytes": 1238,
+      "input_token_proxy": 5063,
+      "output_fixture_token_proxy": 310,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 22,
+      "workload": "Schneider",
+      "arm": "A",
+      "pages": [
+        "D04"
+      ],
+      "task": "attributes",
+      "binding": "CONDITIONAL_SAMPLE",
+      "body_sha256": "d41348c60c908da987df86505ba0cd366699ff0b4d63d803ebe74505bf82ac49",
+      "body_bytes": 492762,
+      "output_fixture_bytes": 1934,
+      "input_token_proxy": 7894,
+      "output_fixture_token_proxy": 484,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 23,
+      "workload": "Schneider",
+      "arm": "D",
+      "pages": [
+        "D04"
+      ],
+      "task": "combined",
+      "binding": "EXACT",
+      "body_sha256": "90a9b1e9592de76069fb1ebf51cd5f61cc4a3165eaa054ba2cb7b3416183a5e8",
+      "body_bytes": 565047,
+      "output_fixture_bytes": 3297,
+      "input_token_proxy": 25965,
+      "output_fixture_token_proxy": 824,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 24,
+      "workload": "Schneider",
+      "arm": "B",
+      "pages": [
+        "D04"
+      ],
+      "task": "combined",
+      "binding": "EXACT",
+      "body_sha256": "90a9b1e9592de76069fb1ebf51cd5f61cc4a3165eaa054ba2cb7b3416183a5e8",
+      "body_bytes": 565047,
+      "output_fixture_bytes": 3297,
+      "input_token_proxy": 25965,
+      "output_fixture_token_proxy": 824,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 25,
+      "workload": "Siemens",
+      "arm": "D",
+      "pages": [
+        "D05"
+      ],
+      "task": "combined",
+      "binding": "EXACT",
+      "body_sha256": "d11f8d886b5b42b4809592e9f7d7f83c3170da12b0b1bc3e4af0b93cb6b66e44",
+      "body_bytes": 470531,
+      "output_fixture_bytes": 2757,
+      "input_token_proxy": 25965,
+      "output_fixture_token_proxy": 689,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 26,
+      "workload": "Siemens",
+      "arm": "C",
+      "pages": [
+        "D05"
+      ],
+      "task": "recognition",
+      "binding": "EXACT",
+      "body_sha256": "16deb54a5238577d3a33fc34f0678dbc00e47a2626289cfd8e29930780e56c77",
+      "body_bytes": 386921,
+      "output_fixture_bytes": 694,
+      "input_token_proxy": 5063,
+      "output_fixture_token_proxy": 174,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 27,
+      "workload": "Siemens",
+      "arm": "C",
+      "pages": [
+        "D05"
+      ],
+      "task": "attributes",
+      "binding": "CONDITIONAL_SAMPLE",
+      "body_sha256": "a1ec874f9af42e6e79bb48c48f3f7583b077eeefa2f1ba01a4b2c9d8fde0d345",
+      "body_bytes": 397550,
+      "output_fixture_bytes": 1994,
+      "input_token_proxy": 7720,
+      "output_fixture_token_proxy": 498,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 28,
+      "workload": "Siemens",
+      "arm": "B",
+      "pages": [
+        "D05"
+      ],
+      "task": "combined",
+      "binding": "EXACT",
+      "body_sha256": "d11f8d886b5b42b4809592e9f7d7f83c3170da12b0b1bc3e4af0b93cb6b66e44",
+      "body_bytes": 470531,
+      "output_fixture_bytes": 2757,
+      "input_token_proxy": 25965,
+      "output_fixture_token_proxy": 689,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 29,
+      "workload": "Siemens",
+      "arm": "A",
+      "pages": [
+        "D05"
+      ],
+      "task": "recognition",
+      "binding": "EXACT",
+      "body_sha256": "16deb54a5238577d3a33fc34f0678dbc00e47a2626289cfd8e29930780e56c77",
+      "body_bytes": 386921,
+      "output_fixture_bytes": 694,
+      "input_token_proxy": 5063,
+      "output_fixture_token_proxy": 174,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    },
+    {
+      "slot": 30,
+      "workload": "Siemens",
+      "arm": "A",
+      "pages": [
+        "D05"
+      ],
+      "task": "attributes",
+      "binding": "CONDITIONAL_SAMPLE",
+      "body_sha256": "a1ec874f9af42e6e79bb48c48f3f7583b077eeefa2f1ba01a4b2c9d8fde0d345",
+      "body_bytes": 397550,
+      "output_fixture_bytes": 1994,
+      "input_token_proxy": 7720,
+      "output_fixture_token_proxy": 498,
+      "max_output_tokens": 16384,
+      "reservation_microusd": 537288
+    }
+  ]
+}

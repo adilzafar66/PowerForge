@@ -1,0 +1,77 @@
+{
+  "version": "f1-c4-p1-gold-v1",
+  "cohort": "retrospective screening, all pages previously reviewed",
+  "private_holdout_gold_sha256": "20cfaea4884ae6d5535fa374ee7d9b3bbdf17fa1c426b7c9ecd4489d33458e5b",
+  "workloads": {
+    "Simson": {
+      "pages": ["D06", "D07"], "coverage": "Complete supplied two-page PDF",
+      "subjects": [["generator", "SYNCHRONOUS_GENERATOR", null, ["D06", "D07"]]],
+      "identity_basis": "Same precise model and winding suffix, adjacent pages of one electrical/mechanical data sheet. The repeated heading is one subject.",
+      "probes": [
+        ["generator", "model", "S7L1D-G4 Wdg.07", null, "D06", "EXTRACTED", "Model header"],
+        ["generator", "pole_count", 4, null, "D06", "EXTRACTED", "Electrical Data Number of Poles"],
+        ["generator", "xd", "2.82", "p.u.", "D06", "EXTRACTED", "Saturated at stated base"],
+        ["generator", "xd", "3.38", "p.u.", "D06", "EXTRACTED", "Unsaturated at stated base"],
+        ["generator", "rated_speed", "1800", "rpm", "D06", "CALCULATED", "60 Hz and four poles; D07 overspeed is a different limit"],
+        ["generator", "armature_resistance", "0.00131", "Ω", "D07", "EXTRACTED", "Ra per phase, series connected at 22 °C"]
+      ]
+    },
+    "UPS": {
+      "pages": ["H05", "H06"], "coverage": "Bounded original PDF pp4–5, first two BOM sections; other pages excluded from both input and gold",
+      "subjects": [
+        ["ups", "UPS", "@H05/ups", ["H05"]],
+        ["main-input", "LV_BREAKER", "@H06/main-input", ["H06"]],
+        ["bypass-input", "LV_BREAKER", "@H06/bypass-input", ["H06"]],
+        ["static-bypass", "LV_BREAKER", "@H06/static-bypass", ["H06"]],
+        ["maintenance-bypass", "LV_BREAKER", "@H06/maintenance-bypass", ["H06"]],
+        ["output-isolation", "LV_BREAKER", "@H06/output-isolation", ["H06"]],
+        ["battery-breaker", "LV_BREAKER", "@H06/battery-breaker", ["H06"]],
+        ["main-transformer", "TWO_WINDING_TRANSFORMER", "@H06/main-transformer", ["H06"]],
+        ["bypass-transformer", "TWO_WINDING_TRANSFORMER", "@H06/bypass-transformer", ["H06"]]
+      ],
+      "identity_basis": "Continuation marker on p4 adds no supported occurrence. P5 supplies distinct tagged children, including transformer rows with identical ratings. The other BOM pages may describe additional equipment, outside this screen.",
+      "probes": [
+        ["ups", "rated_output_apparent_power", "50", "kVA", "H05", "EXTRACTED", "Programmed and rated"],
+        ["ups", "rated_output_apparent_power", "70", "kVA", "H05", "EXTRACTED", "Upgradeable n+1, alternative"],
+        ["ups", "rated_output_apparent_power", "80", "kVA", "H05", "EXTRACTED", "Upgradeable capacity, alternative"],
+        ["ups", "rated_output_voltage", null, null, "H05", "EXTRACTED", "Literal 120/208 volt at AC Output. Scalar role not established by UPS registry definition."],
+        ["main-transformer", "rated_apparent_power", "55", "kVA", "H06", "EXTRACTED", "Main input transformer row"],
+        ["bypass-transformer", "rated_apparent_power", "55", "kVA", "H06", "EXTRACTED", "Bypass input transformer row"],
+        ["main-input", "pole_count", null, null, "H06", "ABSTAIN", "600V and 70A do not specify pole count on this row"]
+      ]
+    },
+    "Schneider": {
+      "pages": ["D04"], "coverage": "Complete supplied one-page PDF",
+      "subjects": [
+        ["panel","BUS","800a MDB",["D04"]],
+        ["breaker-1","LV_BREAKER",null,["D04"]],["breaker-2","LV_BREAKER",null,["D04"]],
+        ["breaker-3","LV_BREAKER",null,["D04"]],["breaker-4","LV_BREAKER",null,["D04"]],
+        ["breaker-5","LV_BREAKER",null,["D04"]],["breaker-6","LV_BREAKER",null,["D04"]],
+        ["breaker-8","LV_BREAKER",null,["D04"]],["breaker-9","LV_BREAKER",null,["D04"]]
+      ],
+      "identity_basis": "Repeated family/rating pairs identify different supplied physical rows. Prepared spaces 7 and 10 and repeated schedule summaries are excluded.",
+      "probes": [
+        ["panel","nominal_voltage","208","V","D04","EXTRACTED","System 208Y/120V 3Ph, registry line-to-line"],
+        ["breaker-1","pole_count",3,null,"D04","EXTRACTED","Left row 100/3 plus AMP/P header"],
+        ["breaker-2","pole_count",3,null,"D04","EXTRACTED","Right row 100/3 plus AMP/P header"],
+        ["breaker-9","sensor_rating","250","A","D04","EXTRACTED","Circuit 9 250AS"],
+        ["breaker-9","trip_rating","200","A","D04","EXTRACTED","Circuit 9 200AT/3"]
+      ]
+    },
+    "Siemens": {
+      "pages": ["D05"], "coverage": "Complete supplied one-page extract of the Siemens BOM; printed page 2 of 25, remaining package unavailable",
+      "subjects": [
+        ["lineup","BUS","DMR-MAIN",["D05"]],["main-wl","LV_BREAKER",null,["D05"]],
+        ["branch-cmd6","LV_BREAKER",null,["D05"]],["branch-cjd6","LV_BREAKER",null,["D05"]],["branch-cnd6","LV_BREAKER",null,["D05"]]
+      ],
+      "identity_basis": "Three neighboring installed branch rows and one main breaker are distinct. Fillers and utility provisions are excluded.",
+      "probes": [
+        ["main-wl","rating_plug","4000","A","D05","EXTRACTED","Explicit rating plug line, takes precedence over derived alternatives"],
+        ["main-wl","trip_unit_type","ELECTRONIC",null,"D05","INFERRED","ETU745 and the specified WL product context"],
+        ["branch-cmd6","model","CMD6",null,"D05","EXTRACTED","First installed branch row"],
+        ["branch-cjd6","model","CJD6",null,"D05","EXTRACTED","Middle installed branch row"],
+        ["branch-cnd6","model","CND6",null,"D05","EXTRACTED","Last installed branch row"]
+      ]
+    }
+  }
+}
