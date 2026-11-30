@@ -1,0 +1,117 @@
+{
+  "benchmark_sha256": "242d32e42505d032478445a72e2fe8da7dc0bf3f0c8a8e4d65265e7a088b6e32",
+  "workloads": {
+    "Simson": {
+      "pages": {
+        "D06": {
+          "pdf": "simson-generator-drawing.pdf",
+          "page": 1,
+          "pdf_sha256": "ef79bd306d3fcdfbf20183a91845f13cbe5d9396528b49881666a5f95c35b534",
+          "image_sha256": "3d6be168908f322517027c385230ac4a242403d17f404d584a58de0af703ab63",
+          "image_bytes": 303192,
+          "pixels": [
+            1653,
+            2339
+          ]
+        },
+        "D07": {
+          "pdf": "simson-generator-drawing.pdf",
+          "page": 2,
+          "pdf_sha256": "ef79bd306d3fcdfbf20183a91845f13cbe5d9396528b49881666a5f95c35b534",
+          "image_sha256": "d178c076f8de6156c8ba72717c7a7ccd1556111992232c5ecb744955b317754b",
+          "image_bytes": 296483,
+          "pixels": [
+            1653,
+            2339
+          ]
+        }
+      },
+      "global_stage1": {
+        "bytes": 804519,
+        "body_sha256": "2a5785e14bbf125cb0ac4037ff0d52577b81a7443396545c01652c0e65798b96"
+      },
+      "page_stage1": {
+        "D06": {
+          "bytes": 408529,
+          "body_sha256": "cb32d058266a79ecbeb5f39140852b49725f4bdaf3830994eb6fdeece4e887ca"
+        },
+        "D07": {
+          "bytes": 399585,
+          "body_sha256": "e2aeac020fa33e0049a28b64fe42d807048e130e56d999da7340b33a3638d056"
+        }
+      },
+      "stage2_sizing_only": {
+        "D06": {
+          "bytes": 416888,
+          "body_sha256": "c3318e540e91e9930f1edfc3a5a85b615dde54af55bca9cc05083cc3f74fe9d0"
+        },
+        "D07": {
+          "bytes": 407944,
+          "body_sha256": "baca649c0bdb27d02461ffb24099583a13e272ec312bc10249e55e122f6cf0eb"
+        }
+      }
+    },
+    "Schneider": {
+      "pages": {
+        "D04": {
+          "pdf": "schneider-panel-drawing.pdf",
+          "page": 1,
+          "pdf_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+          "image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+          "image_bytes": 357872,
+          "pixels": [
+            1700,
+            2200
+          ]
+        }
+      },
+      "global_stage1": {
+        "bytes": 481884,
+        "body_sha256": "ed4d81d715670abd02db8c7ceb1c184dd7f1b9dc9fb2cb7b7b382bc5165761d6"
+      },
+      "page_stage1": {
+        "D04": {
+          "bytes": 481437,
+          "body_sha256": "47404aff8dec5a48e8d1e874e09a20e342c71c84c9abd9b033ca51af30332343"
+        }
+      },
+      "stage2_sizing_only": {
+        "D04": {
+          "bytes": 492150,
+          "body_sha256": "2230f52b9b1127dafbf19a9a4c9d9b1d3f5c04e7bd11f34dff50d79090f2d2f9"
+        }
+      }
+    },
+    "Siemens": {
+      "pages": {
+        "D05": {
+          "pdf": "siemens-panel-drawing.pdf",
+          "page": 1,
+          "pdf_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+          "image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+          "image_bytes": 286986,
+          "pixels": [
+            1700,
+            2200
+          ]
+        }
+      },
+      "global_stage1": {
+        "bytes": 387368,
+        "body_sha256": "7b82b1235ba0e62c62bca2f35f90bb8de5c1882f5409ac38c8cf3086666b3e1f"
+      },
+      "page_stage1": {
+        "D05": {
+          "bytes": 386921,
+          "body_sha256": "16deb54a5238577d3a33fc34f0678dbc00e47a2626289cfd8e29930780e56c77"
+        }
+      },
+      "stage2_sizing_only": {
+        "D05": {
+          "bytes": 397210,
+          "body_sha256": "b33720fa83f13915f5bf72e62776722527cdaa023c92b6de475f4c05f95e45a8"
+        }
+      }
+    }
+  }
+}

@@ -47,3 +47,10 @@ The boundaries above describe the investigation baseline. The canonical Stage 1 
 
 - **D27 · Scope before reconciliation.** Compare page versus document scope and two-stage versus combined execution under the same engineering objective. Retain distinct physical subjects, provenance and source binding in all arms. Configuration equivalence remains downstream.
 - **D28 · Review gates.** P1 freezes offline inputs only. P2 paid screening, P3 independent validation and P4 selection each require separate review. No current production decision is reopened until the screen and selection justify it. [Feasibility and authorization proposal](../f1c4p1/REPORT.md)
+
+
+## F1-C4-G1 architecture direction
+
+- **Global identity.** Keep one recognition request and separate page-level attribute requests in the candidate. Stage 1 interprets the entire admitted document and returns one occurrence per supplied physical subject and a strict list of relevant pages. Preserve distinct subjects with equivalent configurations. This evaluation direction supersedes the historical page-scope assumption in D13–D14 and the reconciliation investigation in D18. Production behavior stays in force until an adoption decision.
+- **Handoff and safeguards.** Server-owned ordinal identities are scoped to the committed inventory. A page sees only its associated equipment and local recognition evidence. Invalid locators remain diagnosable and ineligible. Accept exact JSON integers for NUMBER through registry validation without changing the original proposal. Preserve the F1-C3-E review dimensions, claim history, owner checks and explicit-value precedence.
+- **Gate.** G1 is offline. G2 measures recognition and page associations before G3 measures page-level attribute ownership and availability. G4 measures independent and larger documents and resilience. Production adoption requires a recorded decision based on both quality and operational gates. [Feasibility report and evaluation proposal](../f1c4g1/REPORT.md)
