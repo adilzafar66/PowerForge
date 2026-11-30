@@ -1,0 +1,264 @@
+{
+  "version": "f1-c4-autonomous-baseline-v1",
+  "results": {
+    "identity": {
+      "cases": [
+        {
+          "id": "simson-untagged",
+          "basis": "retained",
+          "gold": "SAME",
+          "decisions": {
+            "exact_tag": "ABSTAIN",
+            "bounded_source": "ABSTAIN"
+          }
+        },
+        {
+          "id": "schneider-m1",
+          "basis": "retained",
+          "gold": "SAME",
+          "decisions": {
+            "exact_tag": "SAME",
+            "bounded_source": "ABSTAIN"
+          }
+        },
+        {
+          "id": "schneider-main-case-variation",
+          "basis": "retained",
+          "gold": "SAME",
+          "decisions": {
+            "exact_tag": "ABSTAIN",
+            "bounded_source": "ABSTAIN"
+          }
+        },
+        {
+          "id": "schneider-panel-a",
+          "basis": "retained",
+          "gold": "SAME",
+          "decisions": {
+            "exact_tag": "SAME",
+            "bounded_source": "ABSTAIN"
+          }
+        },
+        {
+          "id": "schneider-distinct-circuits",
+          "basis": "retained",
+          "gold": "DISTINCT",
+          "decisions": {
+            "exact_tag": "ABSTAIN",
+            "bounded_source": "ABSTAIN"
+          }
+        },
+        {
+          "id": "reused-tag-other-assembly",
+          "basis": "synthetic",
+          "gold": "DISTINCT",
+          "decisions": {
+            "exact_tag": "SAME",
+            "bounded_source": "ABSTAIN"
+          }
+        },
+        {
+          "id": "literal-sheet-item-reference",
+          "basis": "synthetic",
+          "gold": "SAME",
+          "decisions": {
+            "exact_tag": "SAME",
+            "bounded_source": "SAME"
+          }
+        },
+        {
+          "id": "ambiguous-reference-target",
+          "basis": "synthetic",
+          "gold": "ABSTAIN",
+          "decisions": {
+            "exact_tag": "SAME",
+            "bounded_source": "ABSTAIN"
+          }
+        },
+        {
+          "id": "foreign-document",
+          "basis": "synthetic",
+          "gold": "DISTINCT",
+          "decisions": {
+            "exact_tag": "DISTINCT",
+            "bounded_source": "DISTINCT"
+          }
+        }
+      ],
+      "outcomes": {
+        "exact_tag": {
+          "missed_decision": 3,
+          "correct_decision": 4,
+          "incorrect_decision": 2
+        },
+        "bounded_source": {
+          "missed_decision": 6,
+          "correct_decision": 2,
+          "correct_abstention": 1
+        }
+      }
+    },
+    "condition": {
+      "cases": [
+        {
+          "id": "same-bound-header",
+          "basis": "synthetic",
+          "gold": "COMPARABLE",
+          "decisions": {
+            "bounded_source": "COMPARABLE"
+          }
+        },
+        {
+          "id": "same-condition-with-different-wording",
+          "basis": "synthetic",
+          "gold": "COMPARABLE",
+          "decisions": {
+            "bounded_source": "ABSTAIN"
+          }
+        },
+        {
+          "id": "same-words-different-bases",
+          "basis": "synthetic",
+          "gold": "ABSTAIN",
+          "decisions": {
+            "bounded_source": "ABSTAIN"
+          }
+        },
+        {
+          "id": "no-context",
+          "basis": "synthetic",
+          "gold": "ABSTAIN",
+          "decisions": {
+            "bounded_source": "ABSTAIN"
+          }
+        }
+      ],
+      "outcomes": {
+        "bounded_source": {
+          "correct_decision": 1,
+          "missed_decision": 1,
+          "correct_abstention": 2
+        }
+      }
+    },
+    "precedence": {
+      "cases": [
+        {
+          "id": "explicit-wins",
+          "basis": "synthetic",
+          "gold": "EXPLICIT",
+          "decisions": {
+            "bounded_source": "EXPLICIT"
+          }
+        },
+        {
+          "id": "explicit-conflict",
+          "basis": "synthetic",
+          "gold": "CONFLICT",
+          "decisions": {
+            "bounded_source": "CONFLICT"
+          }
+        },
+        {
+          "id": "exact-unit-equivalence",
+          "basis": "synthetic",
+          "gold": "CONSISTENT",
+          "decisions": {
+            "bounded_source": "CONSISTENT"
+          }
+        },
+        {
+          "id": "unresolved-owner",
+          "basis": "synthetic",
+          "gold": "ABSTAIN",
+          "decisions": {
+            "bounded_source": "ABSTAIN"
+          }
+        },
+        {
+          "id": "real-competing-conditions",
+          "basis": "retained",
+          "gold": "ABSTAIN",
+          "decisions": {
+            "bounded_source": "ABSTAIN"
+          }
+        }
+      ],
+      "outcomes": {
+        "bounded_source": {
+          "correct_decision": 3,
+          "correct_abstention": 2
+        }
+      }
+    },
+    "configuration": {
+      "cases": [
+        {
+          "id": "closed-exact-match",
+          "basis": "synthetic",
+          "gold": "EQUIVALENT",
+          "decisions": {
+            "required_only": "EQUIVALENT",
+            "full_registry": "EQUIVALENT"
+          }
+        },
+        {
+          "id": "optional-rating-conflict",
+          "basis": "synthetic",
+          "gold": "DISTINCT",
+          "decisions": {
+            "required_only": "EQUIVALENT",
+            "full_registry": "DISTINCT"
+          }
+        },
+        {
+          "id": "optional-ratings-unobserved",
+          "basis": "synthetic",
+          "gold": "ABSTAIN",
+          "decisions": {
+            "required_only": "EQUIVALENT",
+            "full_registry": "ABSTAIN"
+          }
+        },
+        {
+          "id": "same-sparse-overlap",
+          "basis": "synthetic",
+          "gold": "ABSTAIN",
+          "decisions": {
+            "required_only": "ABSTAIN",
+            "full_registry": "ABSTAIN"
+          }
+        },
+        {
+          "id": "different-exact-tags",
+          "basis": "synthetic",
+          "gold": "DISTINCT",
+          "decisions": {
+            "required_only": "DISTINCT",
+            "full_registry": "DISTINCT"
+          }
+        },
+        {
+          "id": "no-scalar-with-meaningful-literal",
+          "basis": "synthetic",
+          "gold": "ABSTAIN",
+          "decisions": {
+            "required_only": "EQUIVALENT",
+            "full_registry": "ABSTAIN"
+          }
+        }
+      ],
+      "outcomes": {
+        "required_only": {
+          "correct_decision": 2,
+          "incorrect_decision": 3,
+          "correct_abstention": 1
+        },
+        "full_registry": {
+          "correct_decision": 3,
+          "correct_abstention": 3
+        }
+      }
+    }
+  }
+}

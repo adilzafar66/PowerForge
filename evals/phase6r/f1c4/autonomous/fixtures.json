@@ -1,0 +1,1064 @@
+{
+  "identity": [
+    {
+      "id": "simson-untagged",
+      "basis": "retained",
+      "gold": "SAME",
+      "archive": [
+        [
+          "p2",
+          1,
+          1
+        ],
+        [
+          "p2",
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "schneider-m1",
+      "basis": "retained",
+      "gold": "SAME",
+      "archive": [
+        [
+          "g2",
+          14,
+          2
+        ],
+        [
+          "g2",
+          15,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "schneider-main-case-variation",
+      "basis": "retained",
+      "gold": "SAME",
+      "archive": [
+        [
+          "g2",
+          14,
+          1
+        ],
+        [
+          "g2",
+          15,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "schneider-panel-a",
+      "basis": "retained",
+      "gold": "SAME",
+      "archive": [
+        [
+          "g2",
+          18,
+          1
+        ],
+        [
+          "g2",
+          19,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "schneider-distinct-circuits",
+      "basis": "retained",
+      "gold": "DISTINCT",
+      "archive": [
+        [
+          "g2",
+          16,
+          2
+        ],
+        [
+          "g2",
+          16,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "reused-tag-other-assembly",
+      "basis": "synthetic",
+      "gold": "DISTINCT",
+      "pair": [
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": "M1",
+          "page": "S06",
+          "assembly": "A"
+        },
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": "M1",
+          "page": "S07",
+          "assembly": "B"
+        }
+      ]
+    },
+    {
+      "id": "literal-sheet-item-reference",
+      "basis": "synthetic",
+      "gold": "SAME",
+      "pair": [
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": "M1",
+          "page": "S06",
+          "bound_text": [
+            "See sheet S07, equipment M1."
+          ]
+        },
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": "M1",
+          "page": "S07",
+          "printed_ids": [
+            "M1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-reference-target",
+      "basis": "synthetic",
+      "gold": "ABSTAIN",
+      "pair": [
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": "M1",
+          "page": "S06",
+          "bound_text": [
+            "See sheet S07, equipment M1."
+          ]
+        },
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": "M1",
+          "page": "S07",
+          "printed_ids": [
+            "M1",
+            "M1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "foreign-document",
+      "basis": "synthetic",
+      "gold": "DISTINCT",
+      "pair": [
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": "M1",
+          "page": "S06"
+        },
+        {
+          "document": "E",
+          "type": "LV_BREAKER",
+          "tag": "M1",
+          "page": "S06"
+        }
+      ]
+    }
+  ],
+  "condition": [
+    {
+      "id": "same-bound-header",
+      "basis": "synthetic",
+      "gold": "COMPARABLE",
+      "pair": [
+        {
+          "anchor": "table-header-1",
+          "condition": "At 22 \u00b0C",
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          }
+        },
+        {
+          "anchor": "table-header-1",
+          "condition": "At 22 \u00b0C",
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-condition-with-different-wording",
+      "basis": "synthetic",
+      "gold": "COMPARABLE",
+      "pair": [
+        {
+          "anchor": "table-header-1",
+          "condition": "No load",
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          }
+        },
+        {
+          "anchor": "table-header-1",
+          "condition": "0% load",
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-words-different-bases",
+      "basis": "synthetic",
+      "gold": "ABSTAIN",
+      "pair": [
+        {
+          "anchor": "table-header-1",
+          "condition": "Rated",
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          }
+        },
+        {
+          "anchor": "table-header-2",
+          "condition": "Rated",
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-context",
+      "basis": "synthetic",
+      "gold": "ABSTAIN",
+      "pair": [
+        {
+          "anchor": null,
+          "condition": null,
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          }
+        },
+        {
+          "anchor": null,
+          "condition": null,
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          }
+        }
+      ]
+    }
+  ],
+  "precedence": [
+    {
+      "id": "explicit-wins",
+      "basis": "synthetic",
+      "gold": "EXPLICIT",
+      "type": "LV_BREAKER",
+      "key": "trip_rating",
+      "pair": [
+        {
+          "anchor": "table-header-1",
+          "condition": "Supplied rating",
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          }
+        },
+        {
+          "anchor": "table-header-1",
+          "condition": "Supplied rating",
+          "origin": "INFERRED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "500",
+            "unit": "A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-conflict",
+      "basis": "synthetic",
+      "gold": "CONFLICT",
+      "type": "LV_BREAKER",
+      "key": "trip_rating",
+      "pair": [
+        {
+          "anchor": "table-header-1",
+          "condition": "Supplied rating",
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          }
+        },
+        {
+          "anchor": "table-header-1",
+          "condition": "Supplied rating",
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "601",
+            "unit": "A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "exact-unit-equivalence",
+      "basis": "synthetic",
+      "gold": "CONSISTENT",
+      "type": "LV_BREAKER",
+      "key": "trip_rating",
+      "pair": [
+        {
+          "anchor": "table-header-1",
+          "condition": "Supplied rating",
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          }
+        },
+        {
+          "anchor": "table-header-1",
+          "condition": "Supplied rating",
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "0.600",
+            "unit": "kA"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unresolved-owner",
+      "basis": "synthetic",
+      "gold": "ABSTAIN",
+      "type": "LV_BREAKER",
+      "key": "trip_rating",
+      "pair": [
+        {
+          "anchor": "table-header-1",
+          "condition": "Supplied rating",
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          }
+        },
+        {
+          "anchor": "table-header-1",
+          "condition": "Supplied rating",
+          "origin": "EXTRACTED",
+          "owner": "UNCERTAIN",
+          "disposition": "SPECIFIED",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "real-competing-conditions",
+      "basis": "retained",
+      "gold": "ABSTAIN",
+      "type": "SYNCHRONOUS_GENERATOR",
+      "key": "xd",
+      "p2_ordinals": [
+        6,
+        13
+      ]
+    }
+  ],
+  "configuration": [
+    {
+      "id": "closed-exact-match",
+      "basis": "synthetic",
+      "gold": "EQUIVALENT",
+      "pair": [
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": null,
+          "page": "S06",
+          "values": {
+            "manufacturer": {
+              "value": "Fixture manufacturer",
+              "unit": null
+            },
+            "model": {
+              "value": "Fixture model",
+              "unit": null
+            },
+            "rated_voltage": {
+              "value": "0.6",
+              "unit": "kV"
+            },
+            "frame_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "interrupting_rating": {
+              "value": "25",
+              "unit": "kA"
+            },
+            "trip_unit_type": {
+              "value": "ELECTRONIC",
+              "unit": null
+            },
+            "standard": {
+              "value": "ANSI",
+              "unit": null
+            },
+            "catalog_number": {
+              "value": "TEST-1",
+              "unit": null
+            },
+            "breaker_type": {
+              "value": "MCCB",
+              "unit": null
+            },
+            "pole_count": {
+              "value": 3,
+              "unit": null
+            },
+            "sensor_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "rating_plug": {
+              "value": "600",
+              "unit": "A"
+            },
+            "trip_rating": {
+              "value": "500",
+              "unit": "A"
+            },
+            "long_time_pickup": {
+              "value": "450",
+              "unit": "A"
+            },
+            "trip_unit_model": {
+              "value": "Fixture trip unit",
+              "unit": null
+            },
+            "normally_closed": {
+              "value": false,
+              "unit": null
+            }
+          }
+        },
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": null,
+          "page": "S06",
+          "values": {
+            "manufacturer": {
+              "value": "Fixture manufacturer",
+              "unit": null
+            },
+            "model": {
+              "value": "Fixture model",
+              "unit": null
+            },
+            "rated_voltage": {
+              "value": "0.6",
+              "unit": "kV"
+            },
+            "frame_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "interrupting_rating": {
+              "value": "25",
+              "unit": "kA"
+            },
+            "trip_unit_type": {
+              "value": "ELECTRONIC",
+              "unit": null
+            },
+            "standard": {
+              "value": "ANSI",
+              "unit": null
+            },
+            "catalog_number": {
+              "value": "TEST-1",
+              "unit": null
+            },
+            "breaker_type": {
+              "value": "MCCB",
+              "unit": null
+            },
+            "pole_count": {
+              "value": 3,
+              "unit": null
+            },
+            "sensor_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "rating_plug": {
+              "value": "600",
+              "unit": "A"
+            },
+            "trip_rating": {
+              "value": "0.500",
+              "unit": "kA"
+            },
+            "long_time_pickup": {
+              "value": "450",
+              "unit": "A"
+            },
+            "trip_unit_model": {
+              "value": "Fixture trip unit",
+              "unit": null
+            },
+            "normally_closed": {
+              "value": false,
+              "unit": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "optional-rating-conflict",
+      "basis": "synthetic",
+      "gold": "DISTINCT",
+      "pair": [
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": null,
+          "page": "S06",
+          "values": {
+            "manufacturer": {
+              "value": "Fixture manufacturer",
+              "unit": null
+            },
+            "model": {
+              "value": "Fixture model",
+              "unit": null
+            },
+            "rated_voltage": {
+              "value": "0.6",
+              "unit": "kV"
+            },
+            "frame_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "interrupting_rating": {
+              "value": "25",
+              "unit": "kA"
+            },
+            "trip_unit_type": {
+              "value": "ELECTRONIC",
+              "unit": null
+            },
+            "standard": {
+              "value": "ANSI",
+              "unit": null
+            },
+            "catalog_number": {
+              "value": "TEST-1",
+              "unit": null
+            },
+            "breaker_type": {
+              "value": "MCCB",
+              "unit": null
+            },
+            "pole_count": {
+              "value": 3,
+              "unit": null
+            },
+            "sensor_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "rating_plug": {
+              "value": "600",
+              "unit": "A"
+            },
+            "trip_rating": {
+              "value": "500",
+              "unit": "A"
+            },
+            "long_time_pickup": {
+              "value": "450",
+              "unit": "A"
+            },
+            "trip_unit_model": {
+              "value": "Fixture trip unit",
+              "unit": null
+            },
+            "normally_closed": {
+              "value": false,
+              "unit": null
+            }
+          }
+        },
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": null,
+          "page": "S06",
+          "values": {
+            "manufacturer": {
+              "value": "Fixture manufacturer",
+              "unit": null
+            },
+            "model": {
+              "value": "Fixture model",
+              "unit": null
+            },
+            "rated_voltage": {
+              "value": "0.6",
+              "unit": "kV"
+            },
+            "frame_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "interrupting_rating": {
+              "value": "25",
+              "unit": "kA"
+            },
+            "trip_unit_type": {
+              "value": "ELECTRONIC",
+              "unit": null
+            },
+            "standard": {
+              "value": "ANSI",
+              "unit": null
+            },
+            "catalog_number": {
+              "value": "TEST-1",
+              "unit": null
+            },
+            "breaker_type": {
+              "value": "MCCB",
+              "unit": null
+            },
+            "pole_count": {
+              "value": 3,
+              "unit": null
+            },
+            "sensor_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "rating_plug": {
+              "value": "600",
+              "unit": "A"
+            },
+            "trip_rating": {
+              "value": 550,
+              "unit": "A"
+            },
+            "long_time_pickup": {
+              "value": "450",
+              "unit": "A"
+            },
+            "trip_unit_model": {
+              "value": "Fixture trip unit",
+              "unit": null
+            },
+            "normally_closed": {
+              "value": false,
+              "unit": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "optional-ratings-unobserved",
+      "basis": "synthetic",
+      "gold": "ABSTAIN",
+      "pair": [
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": null,
+          "page": "S06",
+          "values": {
+            "manufacturer": {
+              "value": "Fixture manufacturer",
+              "unit": null
+            },
+            "model": {
+              "value": "Fixture model",
+              "unit": null
+            },
+            "rated_voltage": {
+              "value": "0.6",
+              "unit": "kV"
+            },
+            "frame_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "interrupting_rating": {
+              "value": "25",
+              "unit": "kA"
+            },
+            "trip_unit_type": {
+              "value": "ELECTRONIC",
+              "unit": null
+            }
+          }
+        },
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": null,
+          "page": "S06",
+          "values": {
+            "manufacturer": {
+              "value": "Fixture manufacturer",
+              "unit": null
+            },
+            "model": {
+              "value": "Fixture model",
+              "unit": null
+            },
+            "rated_voltage": {
+              "value": "0.6",
+              "unit": "kV"
+            },
+            "frame_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "interrupting_rating": {
+              "value": "25",
+              "unit": "kA"
+            },
+            "trip_unit_type": {
+              "value": "ELECTRONIC",
+              "unit": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-sparse-overlap",
+      "basis": "synthetic",
+      "gold": "ABSTAIN",
+      "pair": [
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": null,
+          "page": "S06",
+          "values": {
+            "pole_count": {
+              "value": 3,
+              "unit": null
+            }
+          }
+        },
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": null,
+          "page": "S06",
+          "values": {
+            "pole_count": {
+              "value": 3,
+              "unit": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "different-exact-tags",
+      "basis": "synthetic",
+      "gold": "DISTINCT",
+      "pair": [
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": "M1",
+          "page": "S06",
+          "values": {
+            "manufacturer": {
+              "value": "Fixture manufacturer",
+              "unit": null
+            },
+            "model": {
+              "value": "Fixture model",
+              "unit": null
+            },
+            "rated_voltage": {
+              "value": "0.6",
+              "unit": "kV"
+            },
+            "frame_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "interrupting_rating": {
+              "value": "25",
+              "unit": "kA"
+            },
+            "trip_unit_type": {
+              "value": "ELECTRONIC",
+              "unit": null
+            },
+            "standard": {
+              "value": "ANSI",
+              "unit": null
+            },
+            "catalog_number": {
+              "value": "TEST-1",
+              "unit": null
+            },
+            "breaker_type": {
+              "value": "MCCB",
+              "unit": null
+            },
+            "pole_count": {
+              "value": 3,
+              "unit": null
+            },
+            "sensor_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "rating_plug": {
+              "value": "600",
+              "unit": "A"
+            },
+            "trip_rating": {
+              "value": "500",
+              "unit": "A"
+            },
+            "long_time_pickup": {
+              "value": "450",
+              "unit": "A"
+            },
+            "trip_unit_model": {
+              "value": "Fixture trip unit",
+              "unit": null
+            },
+            "normally_closed": {
+              "value": false,
+              "unit": null
+            }
+          }
+        },
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": "m1",
+          "page": "S06",
+          "values": {
+            "manufacturer": {
+              "value": "Fixture manufacturer",
+              "unit": null
+            },
+            "model": {
+              "value": "Fixture model",
+              "unit": null
+            },
+            "rated_voltage": {
+              "value": "0.6",
+              "unit": "kV"
+            },
+            "frame_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "interrupting_rating": {
+              "value": "25",
+              "unit": "kA"
+            },
+            "trip_unit_type": {
+              "value": "ELECTRONIC",
+              "unit": null
+            },
+            "standard": {
+              "value": "ANSI",
+              "unit": null
+            },
+            "catalog_number": {
+              "value": "TEST-1",
+              "unit": null
+            },
+            "breaker_type": {
+              "value": "MCCB",
+              "unit": null
+            },
+            "pole_count": {
+              "value": 3,
+              "unit": null
+            },
+            "sensor_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "rating_plug": {
+              "value": "600",
+              "unit": "A"
+            },
+            "trip_rating": {
+              "value": "500",
+              "unit": "A"
+            },
+            "long_time_pickup": {
+              "value": "450",
+              "unit": "A"
+            },
+            "trip_unit_model": {
+              "value": "Fixture trip unit",
+              "unit": null
+            },
+            "normally_closed": {
+              "value": false,
+              "unit": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-scalar-with-meaningful-literal",
+      "basis": "synthetic",
+      "gold": "ABSTAIN",
+      "pair": [
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": null,
+          "page": "S06",
+          "values": {
+            "manufacturer": {
+              "value": "Fixture manufacturer",
+              "unit": null
+            },
+            "model": {
+              "value": "Fixture model",
+              "unit": null
+            },
+            "rated_voltage": {
+              "value": "0.6",
+              "unit": "kV"
+            },
+            "frame_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "interrupting_rating": {
+              "value": "25",
+              "unit": "kA"
+            },
+            "trip_unit_type": {
+              "value": "ELECTRONIC",
+              "unit": null
+            }
+          }
+        },
+        {
+          "document": "D",
+          "type": "LV_BREAKER",
+          "tag": null,
+          "page": "S06",
+          "values": {
+            "manufacturer": {
+              "value": "Fixture manufacturer",
+              "unit": null
+            },
+            "model": {
+              "value": "Fixture model",
+              "unit": null
+            },
+            "rated_voltage": {
+              "value": "0.6",
+              "unit": "kV"
+            },
+            "frame_rating": {
+              "value": "600",
+              "unit": "A"
+            },
+            "interrupting_rating": {
+              "value": "25",
+              "unit": "kA"
+            },
+            "trip_unit_type": {
+              "value": "ELECTRONIC",
+              "unit": null
+            },
+            "trip_rating": null
+          }
+        }
+      ]
+    }
+  ]
+}
