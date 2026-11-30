@@ -1,0 +1,893 @@
+{
+  "version": "f1-c1-objective-overlay-v1",
+  "overlay_sha256": "e402554939d1069a9fccba76fcfae75d36ef84a0b7bdc391f78970ba00eaaf1b",
+  "historical_results_sha256": "0d496c68c68dde5262eac518b64e1f2cc543567813a656329cf26f8becddeaed",
+  "historical_raw_unmapped_by_slot": {
+    "A01": 10,
+    "A03": 1,
+    "A04": 1,
+    "A07": 0
+  },
+  "opportunities": [
+    {
+      "case": "delta",
+      "key": "cooling_class",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-9",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": false,
+          "origin_verdict": "ORIGIN_MATCH_VALUE_NOT_CONFIRMED",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        },
+        {
+          "ref": "attr-10",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": false,
+          "origin_verdict": "ORIGIN_MATCH_VALUE_NOT_CONFIRMED",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "delta",
+      "key": "fan_cooled_apparent_power",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-1",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "delta",
+      "key": "manufacturer",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-8",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "NO"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "delta",
+      "key": "model",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-7",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": false,
+          "origin_verdict": "ORIGIN_MATCH_VALUE_NOT_CONFIRMED",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "NO"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "delta",
+      "key": "primary_connection",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-11",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "PARTIAL"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "delta",
+      "key": "primary_voltage",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-4",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "delta",
+      "key": "rated_apparent_power",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-0",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": false,
+          "origin_verdict": "ORIGIN_MATCH_VALUE_NOT_CONFIRMED",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "delta",
+      "key": "secondary_connection",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-12",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "PARTIAL"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "delta",
+      "key": "secondary_voltage",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-5",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "delta",
+      "key": "temperature_rise",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-2",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        },
+        {
+          "ref": "attr-3",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel",
+      "key": "bus_material",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-0",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "PARTIAL"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel",
+      "key": "bus_type",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-1",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "NO"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel",
+      "key": "continuous_current_rating",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-2",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "NO"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel",
+      "key": "enclosure_depth",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-6",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "NO"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel",
+      "key": "enclosure_height",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-4",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "NO"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel",
+      "key": "enclosure_type",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-3",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "UNCERTAIN"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel",
+      "key": "enclosure_width",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-5",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "NO"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel",
+      "key": "manufacturer",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-13",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": false,
+          "origin_verdict": "ORIGIN_MATCH_VALUE_NOT_CONFIRMED",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "UNCERTAIN"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel",
+      "key": "nominal_voltage",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-7",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel",
+      "key": "phase_count",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-8",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel",
+      "key": "series_rating_applicable",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-10",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "PARTIAL"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel",
+      "key": "short_circuit_current_rating",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-9",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel-branch-1",
+      "key": "model",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-16",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel-branch-1",
+      "key": "pole_count",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-15",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel-branch-2",
+      "key": "model",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-19",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "NO"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "panel-branch-2",
+      "key": "pole_count",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-18",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "PARTIAL"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "siemens-main",
+      "key": "catalog_number",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-17",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "siemens-main",
+      "key": "manufacturer",
+      "expected_origin": "INFERRED",
+      "claims": [],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "siemens-main",
+      "key": "model",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-18",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "siemens-main",
+      "key": "pole_count",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-14",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "siemens-main",
+      "key": "rating_plug",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-15",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "siemens-main",
+      "key": "standard",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "siemens-main",
+      "key": "trip_unit_model",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-16",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "siemens-main",
+      "key": "trip_unit_type",
+      "expected_origin": "INFERRED",
+      "claims": [
+        {
+          "ref": "attr-20",
+          "returned_origin": "INFERRED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": true,
+          "historical_evidence_support": "PARTIAL"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "siemens-missed",
+      "key": "model",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "OWNER_MISSING"
+    },
+    {
+      "case": "siemens-missed",
+      "key": "pole_count",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "OWNER_MISSING"
+    },
+    {
+      "case": "generator",
+      "key": "manufacturer",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "generator",
+      "key": "model",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "generator",
+      "key": "negative_sequence_reactance",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "generator",
+      "key": "pole_count",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "generator",
+      "key": "rated_voltage",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "generator",
+      "key": "reactance_base_power",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "generator",
+      "key": "reactance_base_voltage",
+      "expected_origin": "INFERRED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "generator",
+      "key": "xd",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "generator",
+      "key": "xd_subtransient",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "generator",
+      "key": "xd_transient",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "generator",
+      "key": "xq",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "generator",
+      "key": "xq_subtransient",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "generator",
+      "key": "zero_sequence_reactance",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "generator",
+      "key": "rated_speed",
+      "expected_origin": "CALCULATED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "motor-1",
+      "key": "manufacturer",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-6",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "motor-1",
+      "key": "model",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-0",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "motor-1",
+      "key": "rated_active_power",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-1",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "motor-1",
+      "key": "rated_voltage",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-2",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "motor-2",
+      "key": "manufacturer",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-13",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "motor-2",
+      "key": "model",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-7",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "motor-2",
+      "key": "rated_active_power",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-8",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "motor-2",
+      "key": "rated_voltage",
+      "expected_origin": "EXTRACTED",
+      "claims": [
+        {
+          "ref": "attr-9",
+          "returned_origin": "EXTRACTED",
+          "engineering_correct": true,
+          "origin_verdict": "ORIGIN_MATCH",
+          "inference_rationale_present": false,
+          "historical_evidence_support": "YES"
+        }
+      ],
+      "outcome": "REVIEWED"
+    },
+    {
+      "case": "ups",
+      "key": "input_phase_count",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "ups",
+      "key": "manufacturer",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "ups",
+      "key": "model",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "ups",
+      "key": "output_phase_count",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "ups",
+      "key": "rated_input_voltage",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "ups",
+      "key": "rated_output_apparent_power",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "ups",
+      "key": "rated_output_voltage",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "ups",
+      "key": "static_bypass_available",
+      "expected_origin": "EXTRACTED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    },
+    {
+      "case": "ups",
+      "key": "ups_topology",
+      "expected_origin": "INFERRED",
+      "claims": [],
+      "outcome": "STAGE2_NOT_RUN"
+    }
+  ],
+  "historical_end_to_end": {
+    "CALCULATED": {},
+    "EXTRACTED": {
+      "opportunities": 42,
+      "engineering_correct": 35,
+      "engineering_and_origin_match": 35,
+      "origin_evaluable_given_recognition": 40
+    },
+    "INFERRED": {
+      "opportunities": 2,
+      "engineering_correct": 1,
+      "engineering_and_origin_match": 1,
+      "origin_evaluable_given_recognition": 2
+    }
+  },
+  "conditional_recognition": {
+    "CALCULATED": {},
+    "EXTRACTED": {
+      "opportunities": 40,
+      "engineering_correct": 35,
+      "engineering_and_origin_match": 35,
+      "origin_evaluable_given_recognition": 40
+    },
+    "INFERRED": {
+      "opportunities": 2,
+      "engineering_correct": 1,
+      "engineering_and_origin_match": 1,
+      "origin_evaluable_given_recognition": 2
+    }
+  },
+  "unexecuted_opportunities": {
+    "EXTRACTED": 20,
+    "INFERRED": 2,
+    "CALCULATED": 1
+  }
+}

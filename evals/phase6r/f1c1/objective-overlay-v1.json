@@ -1,0 +1,28 @@
+{
+  "version": "f1-c1-objective-overlay-v1",
+  "historical_baseline_commit": "bdc461f",
+  "objective_sha256": "60fc4537eba13b8ffd749c1213f390ee13bec498a466246a6320f88dfb086611",
+  "origin_overrides": {
+    "delta": {
+      "primary_connection": {
+        "origin": "EXTRACTED",
+        "basis": "The connected triangular winding is depicted explicitly. Reading the symbol establishes the connection and does not derive a new value."
+      },
+      "secondary_connection": {
+        "origin": "EXTRACTED",
+        "basis": "The winding with three branches joined at X0 is depicted explicitly. Interpreting that symbol as WYE is direct extraction."
+      }
+    }
+  },
+  "additional_opportunities": {
+    "generator": {
+      "rated_speed": {
+        "origin": "CALCULATED",
+        "value": "1800",
+        "unit": "rpm",
+        "basis": "For the synchronous machine at the stated 60 Hz configuration, synchronous speed is 120 × frequency / pole count. The 4-pole row and 60 Hz heading on PDF p1 establish the inputs. The 2250 RPM two-minute maximum overspeed on PDF p2 describes another limit. The calculation concerns nominal synchronous operating speed.",
+        "availability": "STAGE2_NOT_RUN"
+      }
+    }
+  }
+}
