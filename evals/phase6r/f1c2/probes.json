@@ -1,0 +1,48 @@
+{
+  "version": "f1-c2-probes-v1",
+  "probes": {
+    "D04": [
+      ["designation", "tag", [0.47,0.88,0.92,0.925], ["800a MDB"]],
+      ["system", "compound and phase", [0.48,0.55,0.93,0.605], ["208Y/120V", "3Ph"]],
+      ["bussing", "unit and material", [0.1,0.66,0.46,0.72], ["800A", "COPPER BUS"]],
+      ["dimensions", "compound and units", [0.10,0.63,0.47,0.665], ["73”(1854mm)", "32”(813mm)", "9.5”(241mm)"]],
+      ["series", "condition and units", [0.53,0.6,0.84,0.637], ["30kA", "Series Rated w/ PG"]],
+      ["left", "repeated row ownership", [0.035,0.119,0.4,0.157], ["BD", "100/3"]],
+      ["right", "repeated row ownership", [0.599,0.119,0.961,0.157], ["BD", "100/3"]],
+      ["header", "governing schedule header", [0.27,0.09,0.34,0.12], ["AMP/P"]]
+    ],
+    "D05": [
+      ["tag", "exact tag", [0.08,0.15,0.30,0.18], ["DMR-MAIN"]],
+      ["main", "role and explicit rating", [0.08,0.247,0.77,0.282], ["WL Breaker", "Rating Plug", "4000A"]],
+      ["trip", "inference context", [0.22,0.28,0.83,0.305], ["ETU745", "LSIG"]],
+      ["cmd6", "neighbor boundary", [0.22,0.447,0.52,0.463], ["CMD6", "600A"]],
+      ["cjd6", "neighbor boundary", [0.22,0.474,0.52,0.490], ["CJD6", "400A"]],
+      ["cnd6", "neighbor boundary", [0.22,0.500,0.55,0.516], ["CND6", "1000A"]],
+      ["filler", "exclusion cue", [0.15,0.529,0.45,0.555], ["Fillers"]],
+      ["bus", "compound and unit typography", [0.08,0.19,0.61,0.22], ["347/600V", "SC=65KA"]]
+    ],
+    "H07": [
+      ["drivers", "shared quantity and literals", [0.06,0.243,0.77,0.28], ["2", "125hp", "575V", "3600 rpm", "WEG", "IE2", "1.15"]],
+      ["controller", "neighbor boundary and range", [0.09,0.443,0.51,0.471], ["Controller voltage:", "550-600 V"]],
+      ["jockey", "repeated voltage and owner", [0.1,0.76,0.60,0.848], ["Jockey pump supply:", "Voltage:", "575 V"]],
+      ["quantity-label", "shared specification context", [0.06,0.08,0.32,0.132], ["Driver", "Qty"]]
+    ],
+    "H05": [
+      ["ups-id", "tag versus heading", [0.258,0.328,0.55,0.351], ["GNUPS-1"]],
+      ["name", "source terminology", [0.258,0.305,0.75,0.331], ["Uninterruptible Power Supply"]],
+      ["rating", "explicit installed and optional alternatives", [0.258,0.395,0.95,0.46], ["Programmed & Rated", "50 kVA/45kW", "70kVA/63kW", "80kVA/72kW"]],
+      ["input", "calculation input and context", [0.258,0.49,0.87,0.522], ["Converter/Rectifier Input", "208V", "3 phase"]],
+      ["output", "compound output", [0.258,0.588,0.85,0.617], ["AC Output", "120/208 volt", "3 Phase"]],
+      ["bypass", "conditional distinct circuitry", [0.258,0.526,0.86,0.567], ["Bypass Input", "208/120V", "Static Bypass", "Built in"]]
+    ],
+    "D06": [
+      ["model", "exact literal", [0.33,0.085,0.68,0.127], ["S7L1D-G4 Wdg.07"]],
+      ["poles", "calculation input", [0.115,0.282,0.85,0.311], ["Number of Poles", "4"]],
+      ["frequency", "calculation input", [0.50,0.413,0.77,0.433], ["60 Hz"]],
+      ["voltage", "header unit and condition", [0.115,0.463,0.85,0.487], ["Voltage Star (V)", "600"]],
+      ["base", "governing units and rating", [0.115,0.52,0.83,0.554], ["Reactance Values (kVA)", "2600"]],
+      ["saturated", "condition and unit context", [0.115,0.555,0.86,0.607], ["Saturated Values in Per Unit", "2.82"]],
+      ["unsaturated", "condition and unit context", [0.115,0.716,0.86,0.762], ["Unsaturated Values in Per Unit", "3.38"]]
+    ]
+  }
+}

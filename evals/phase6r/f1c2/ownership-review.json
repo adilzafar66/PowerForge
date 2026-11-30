@@ -1,0 +1,25 @@
+{
+  "version": "f1-c2-ownership-and-evidence-v1",
+  "recognition_cases": [
+    {"slot":"D04","refs":["equipment-2","equipment-3"],"status":"DISTINCT_APPROXIMATE_REGIONS","cues":"Opposite sides of the panel and different circuit numbers distinguish the same model and rating printed twice. Both occurrence tags are null."},
+    {"slot":"D05","refs":["equipment-1"],"status":"BROAD_REGION_TAG","cues":"A broad lineup region encloses multiple devices. The exact tag identifies the lineup and cannot be inherited by the main or branch breakers."},
+    {"slot":"D05","refs":["equipment-2","equipment-3"],"status":"ADEQUATE_APPROXIMATE_REGIONS","cues":"The main and first branch locations are sufficiently distinct even without individual equipment tags."},
+    {"slot":"D05","refs":["equipment-4","equipment-5"],"status":"WRONG_ROW_AND_FILLER","cues":"The fourth region lands near the next branch and the fifth on filler text. The CJD6 row lacks a matching occurrence. Keep the archived server references and review this as bad prerequisite context."},
+    {"slot":"H07-A","refs":["equipment-1","equipment-2"],"status":"SHARED_REGION_NO_INDIVIDUALIZATION","cues":"The common row and explicit quantity support shared specifications. The same region for both does not distinguish individual motors."},
+    {"slot":"H05-A","refs":["equipment-1","equipment-2"],"status":"BROAD_AND_CONFLICTING_CONTEXT","cues":"The heading designation and explicit UPS equipment ID differ. The recognition region includes both the UPS details and neighboring continuation context. An occurrence reference does not settle the supplied scope."},
+    {"slot":"D06","refs":["equipment-1"],"status":"BROAD_BUT_PAGE_UNIQUE_CONTEXT","cues":"The single recognized generator has broad headings and table context. Attribute evidence still needs the correct saturated or unsaturated section."}
+  ],
+  "attribute_cases": [
+    {"slot":"A03","refs":["attr-15","attr-16"],"verdict":"SUFFICIENT_APPROXIMATE","reason":"Left schedule row supports the pole component and family. Current-versus-pole meaning requires the governing header and row ownership."},
+    {"slot":"A03","refs":["attr-4","attr-5","attr-6"],"verdict":"INSUFFICIENT_WRONG_REGION","reason":"Boxes sit on or below the PBA row. The actual dimensions line above contains inch and rounded millimetre values and H/W/D roles."},
+    {"slot":"A03","refs":["attr-18","attr-19"],"verdict":"PARTIAL_OR_CLIPPED","reason":"The right region clips the rating or misses the family code. A different right-hand box could be sufficient without character offsets. A bare matching family string is repeated on the left."},
+    {"slot":"A04","refs":["attr-26","attr-29"],"verdict":"EXACT_TEXT_WRONG_OWNER","reason":"Resolved model text is source support. Recognition context points to the neighboring branch or filler, so exact text does not establish the claimed owner."},
+    {"slot":"A07","refs":["attr-1","attr-2","attr-8","attr-9"],"verdict":"SUFFICIENT_SHARED_REGION","reason":"The shared motor row supports both driver claims when the quantity and driver section are visible. The nearby controller range and identical jockey voltage make the section context material."}
+  ],
+  "counterfactuals": [
+    {"case":"D04 missing breaker locations","classification":"AMBIGUOUS","reason":"With locations omitted, identical model and rating, null tags and distinct IDs do not connect an equipment occurrence to either schedule row. Circuit marks distinguish source rows but the prerequisite still needs a row cue."},
+    {"case":"D05 clipped model box","classification":"CONTEXT_REQUIRED","reason":"A crop of the neighboring padlock note or filler cannot identify the breaker. Enlarging it without preserving row boundaries can increase ambiguity."},
+    {"case":"H07 shared versus uncertain","classification":"SUPPORTED_SHARE","reason":"Quantity two plus the common description is affirmative sharing. Without that grouping, repeating one value would not establish applicability to each candidate."},
+    {"case":"H05 or D06 missing attribute locations","classification":"UNMEASURED","reason":"Source review supports approximate context at the rated/capacity and saturated/unsaturated row level. No matching Stage 2 response is available, so there is no measured citation outcome."}
+  ]
+}

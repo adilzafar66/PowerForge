@@ -1,0 +1,4272 @@
+{
+  "version": "f1-c2-offline-reconstruction-v1",
+  "probes_sha256": "7599ad494d29efc6ca63fac84ea26a3a566d7a7ff457f44f6a9585f3f1f7b75c",
+  "renderer": {
+    "platform": "Linux",
+    "pymupdf": "1.28.2"
+  },
+  "pages": {
+    "D04": {
+      "pdf": "schneider-panel-drawing.pdf",
+      "page": 1,
+      "pdf_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+      "image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+      "image_bytes": 357872,
+      "image_pixels": [
+        1700,
+        2200
+      ],
+      "historical_parent_audit_sha256": "590df6d03e3122592a45945baaa033bdff4ed99d5fe2c835ace5a9ac7c0de487",
+      "historical_parent_result_sha256": "c08859cce1df18650a8c3e29f31a72a35cb2e61e109eead1d02b55f15987bf2c",
+      "recognition_occurrences": 9,
+      "visual_probe_review": "ALL_PROBE_LITERALS_LEGIBLE_IN_LOCAL_RASTER_CROPS",
+      "render": {
+        "wall_ms": 157.2,
+        "process_cpu_ms": 156.52,
+        "child_cpu_ms": 0.0
+      },
+      "render_profile_sha256": "db45c5e52262026bef6a8fc68e76a47a96440233c663ec984f8c15bbfc823e23",
+      "native_extraction_witnesses": {
+        "designation": [
+          "NO_LOCALIZED_MATCH"
+        ],
+        "system": [
+          "NO_LOCALIZED_MATCH",
+          "NO_LOCALIZED_MATCH"
+        ],
+        "bussing": [
+          "NO_LOCALIZED_MATCH",
+          "NO_LOCALIZED_MATCH"
+        ],
+        "dimensions": [
+          "NO_LOCALIZED_MATCH",
+          "NO_LOCALIZED_MATCH",
+          "NO_LOCALIZED_MATCH"
+        ],
+        "series": [
+          "NO_LOCALIZED_MATCH",
+          "NO_LOCALIZED_MATCH"
+        ],
+        "left": [
+          "NO_LOCALIZED_MATCH",
+          "NO_LOCALIZED_MATCH"
+        ],
+        "right": [
+          "NO_LOCALIZED_MATCH",
+          "NO_LOCALIZED_MATCH"
+        ],
+        "header": [
+          "NO_LOCALIZED_MATCH"
+        ]
+      },
+      "preparation": {
+        "existing": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 134.23,
+              "process_cpu_ms": 133.85,
+              "child_cpu_ms": 0.0
+            },
+            "layout": {
+              "wall_ms": 71.3,
+              "process_cpu_ms": 69.74,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 9.78,
+              "process_cpu_ms": 9.39,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "5a8d611f2ad75ac14d54014ecb5c84e300020a943060b5f5d22e2b6f8a7c1580",
+          "layout_sha256": "cc825422426f60a2b4015ede6702386d9c94c5c2370c8dc12952a058d5cb87f8",
+          "ocr_recipe": null,
+          "ocr_reason": "NATIVE_READINGS_PRESENT_NO_RASTER_OBSERVED",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED",
+            "NATIVE_DRAWING_PRIMITIVE_LIMIT"
+          ],
+          "reconstructed_parent_sha256": "27785b440cb98600314fd1f441daa4d458d5cce45c33fc1830bf902bcba1ec1f",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 123
+          },
+          "reading_count": 123,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 0,
+          "layout_edges": 91,
+          "prepared_witnesses": {
+            "designation": [
+              "NO_LOCALIZED_MATCH"
+            ],
+            "system": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "bussing": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "dimensions": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "series": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "left": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "right": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "header": [
+              "NO_LOCALIZED_MATCH"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "11c8ed477daa6757b95556dcee7105e39c917f73d24302cd9688f1d911eaac0a",
+              "body_bytes": 525856,
+              "user_text_bytes": 29300,
+              "source_page_bytes": 17544,
+              "source_reading_count": 123,
+              "text_token_proxy_bytes_div_4": 9466,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "7e10a8cef411da2bc5064cdccc9ab158d629b9bf253ebd194666c559c9df8db8",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 4035,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 12839,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 2779,
+                "overlaps": 2,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "tables": 2,
+                "unresolved": 72,
+                "version": 26
+              },
+              "witnesses": {
+                "designation": [
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "system": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "bussing": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "dimensions": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "series": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "left": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "right": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "header": [
+                  "NO_LOCALIZED_MATCH"
+                ]
+              },
+              "page_context_sha256": "318eafde2db07012855b60f4eb1ed1645c4d80b5e010a6928860777925f26ddf"
+            },
+            "positioned_probe": {
+              "body_sha256": "9b4c516e5a7737f96a2889427f278d1c495a1494e5b5b3cfefafacd8e2226b1c",
+              "body_bytes": 518002,
+              "user_text_bytes": 22414,
+              "source_page_bytes": 10658,
+              "source_reading_count": 123,
+              "text_token_proxy_bytes_div_4": 7744,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "7e10a8cef411da2bc5064cdccc9ab158d629b9bf253ebd194666c559c9df8db8",
+              "section_bytes": {
+                "positioned": 10643
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "designation": [
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "system": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "bussing": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "dimensions": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "series": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "left": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "right": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "header": [
+                  "NO_LOCALIZED_MATCH"
+                ]
+              },
+              "page_context_sha256": "318eafde2db07012855b60f4eb1ed1645c4d80b5e010a6928860777925f26ddf"
+            },
+            "image-only-v1": {
+              "body_sha256": "0ad6b8dd38b77c281be5c22d3c143ae3bf350abdd3e6a279028a993bf0dc7a16",
+              "body_bytes": 505370,
+              "user_text_bytes": 11647,
+              "source_page_bytes": 0,
+              "source_reading_count": 0,
+              "text_token_proxy_bytes_div_4": 4960,
+              "instructions_bytes": 8195,
+              "prompt_sha256": "1d41e9a3e67719436477943f46976c8b207b01a1d86a75e8a7b1cc423bec1ca4",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "7e10a8cef411da2bc5064cdccc9ab158d629b9bf253ebd194666c559c9df8db8",
+              "section_bytes": {},
+              "layout_section_bytes": {},
+              "witnesses": null,
+              "page_context_sha256": "318eafde2db07012855b60f4eb1ed1645c4d80b5e010a6928860777925f26ddf"
+            },
+            "readable-hybrid-v1": {
+              "body_sha256": "026a16ebb7aa2d1c6623b677c87f2604ca415d20a5d74cd94dc3c252db52e73c",
+              "body_bytes": 518035,
+              "user_text_bytes": 22471,
+              "source_page_bytes": 10811,
+              "source_reading_count": 123,
+              "text_token_proxy_bytes_div_4": 7753,
+              "instructions_bytes": 8540,
+              "prompt_sha256": "03b67a92e6c97783206443258dee1dc4468cfba6fb44eaa2674e0650797fa4c7",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "7e10a8cef411da2bc5064cdccc9ab158d629b9bf253ebd194666c559c9df8db8",
+              "section_bytes": {
+                "blocks": 10741,
+                "unresolved": 45
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "designation": [
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "system": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "bussing": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "dimensions": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "series": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "left": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "right": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "header": [
+                  "NO_LOCALIZED_MATCH"
+                ]
+              },
+              "page_context_sha256": "318eafde2db07012855b60f4eb1ed1645c4d80b5e010a6928860777925f26ddf"
+            },
+            "compact-page-v2": {
+              "body_sha256": "00a6d85eea1f6e86d4c97c492f855cdb1dc710d6b38dde2d653186fe167a8050",
+              "body_bytes": 525462,
+              "user_text_bytes": 28641,
+              "source_page_bytes": 16885,
+              "source_reading_count": 123,
+              "text_token_proxy_bytes_div_4": 9415,
+              "instructions_bytes": 9020,
+              "prompt_sha256": "c310e077323aa40e7c500a8e83283d91b67280741c91853384b1ad21c04e1e2a",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "7e10a8cef411da2bc5064cdccc9ab158d629b9bf253ebd194666c559c9df8db8",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 4048,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 12167,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 2779,
+                "overlaps": 2,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "support": 2,
+                "tables": 2,
+                "unresolved": 72,
+                "version": 26
+              },
+              "witnesses": {
+                "designation": [
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "system": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "bussing": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "dimensions": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "series": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "left": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "right": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "header": [
+                  "NO_LOCALIZED_MATCH"
+                ]
+              },
+              "page_context_sha256": "318eafde2db07012855b60f4eb1ed1645c4d80b5e010a6928860777925f26ddf"
+            }
+          }
+        },
+        "native_only": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 135.92,
+              "process_cpu_ms": 135.57,
+              "child_cpu_ms": 0.0
+            },
+            "layout": {
+              "wall_ms": 69.73,
+              "process_cpu_ms": 68.77,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 9.88,
+              "process_cpu_ms": 9.49,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "17b221483da50e4494aafee502e3505abe4a7050513b48b6ad8b21950d795ada",
+          "layout_sha256": "a9de3ed2b4bf533c136c8080d25de48c8f010cf5e104f1ac7b055c71b6c71229",
+          "ocr_recipe": null,
+          "ocr_reason": "BENCHMARK_NATIVE_ONLY",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED",
+            "NATIVE_DRAWING_PRIMITIVE_LIMIT"
+          ],
+          "reconstructed_parent_sha256": "7c249672b7376fa79501f795f2966c8dc14cfa2ff05c785a430e39a49e8e7a9b",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 123
+          },
+          "reading_count": 123,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 0,
+          "layout_edges": 91,
+          "prepared_witnesses": {
+            "designation": [
+              "NO_LOCALIZED_MATCH"
+            ],
+            "system": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "bussing": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "dimensions": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "series": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "left": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "right": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "header": [
+              "NO_LOCALIZED_MATCH"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "261aa4ce77514336163ead78c443bb6f35e850d77733332491dc19b1309ed681",
+              "body_bytes": 525856,
+              "user_text_bytes": 29300,
+              "source_page_bytes": 17544,
+              "source_reading_count": 123,
+              "text_token_proxy_bytes_div_4": 9466,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "7e10a8cef411da2bc5064cdccc9ab158d629b9bf253ebd194666c559c9df8db8",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 4035,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 12839,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 2779,
+                "overlaps": 2,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "tables": 2,
+                "unresolved": 72,
+                "version": 26
+              },
+              "witnesses": {
+                "designation": [
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "system": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "bussing": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "dimensions": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "series": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "left": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "right": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "header": [
+                  "NO_LOCALIZED_MATCH"
+                ]
+              },
+              "page_context_sha256": "3586137643081678e63e8c21902cb5f50fb4089d0143a3ed02231136e6388edd"
+            }
+          }
+        },
+        "full_ocr": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 1629.99,
+              "process_cpu_ms": 551.47,
+              "child_cpu_ms": 1072.88
+            },
+            "layout": {
+              "wall_ms": 252.68,
+              "process_cpu_ms": 251.04,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 42.39,
+              "process_cpu_ms": 41.8,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "8b36b592cfab572dee775451b8bfb63cbaadbd0e8dfe91b934fbcf6717cc08fa",
+          "prepared_sha256": "dd222e6d65f83cd3e2821c22e89a333fbf25d381a1672c9a2e82826655b1b00b",
+          "layout_sha256": "bf020f71ecd83ba61591e27b71128f3eff451983b1a2c550114ad27574f2d56c",
+          "ocr_recipe": {
+            "dpi": 300,
+            "psm": 6,
+            "preprocess": "remove_lines",
+            "regions": "full"
+          },
+          "ocr_reason": "EXPLICIT_WHOLE_PAGE",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "9c29971e5b7b1c61b8a94b944eaf5cef771f502a3eb87ea6ee8238b74f50d246",
+          "tokens_by_producer": {
+            "OCR": 474
+          },
+          "reading_count": 474,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 0,
+          "layout_edges": 187,
+          "prepared_witnesses": {
+            "designation": [
+              "PREFERRED"
+            ],
+            "system": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "bussing": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "dimensions": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "series": [
+              "NO_LOCALIZED_MATCH",
+              "PREFERRED"
+            ],
+            "left": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "right": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "header": [
+              "NO_LOCALIZED_MATCH"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "5bbe234ea4e0970d6a791b9ca9408a698e302654aa1b0b4da5f1c1d9d27cb1ec",
+              "body_bytes": 574112,
+              "user_text_bytes": 70938,
+              "source_page_bytes": 59182,
+              "source_reading_count": 474,
+              "text_token_proxy_bytes_div_4": 19876,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "7e10a8cef411da2bc5064cdccc9ab158d629b9bf253ebd194666c559c9df8db8",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 12416,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 46096,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 6001,
+                "overlaps": 1793,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "reading_sources": 3358,
+                "tables": 2,
+                "unresolved": 63,
+                "version": 26
+              },
+              "witnesses": {
+                "designation": [
+                  "PREFERRED"
+                ],
+                "system": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "bussing": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "dimensions": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "series": [
+                  "NO_LOCALIZED_MATCH",
+                  "PREFERRED"
+                ],
+                "left": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "right": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "header": [
+                  "NO_LOCALIZED_MATCH"
+                ]
+              },
+              "page_context_sha256": "74b8d3062cf3a81a76a0fa5c7bf06414d1d969180e573a0f1c172c172f6d8d50"
+            }
+          }
+        },
+        "hybrid": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 1792.21,
+              "process_cpu_ms": 698.66,
+              "child_cpu_ms": 1046.03
+            },
+            "layout": {
+              "wall_ms": 323.25,
+              "process_cpu_ms": 322.01,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 48.41,
+              "process_cpu_ms": 47.23,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "8b36b592cfab572dee775451b8bfb63cbaadbd0e8dfe91b934fbcf6717cc08fa",
+          "prepared_sha256": "884ca337a7305859397aad72ce50a1af92205a67b1c5bfa8a6d63c96ba8f2225",
+          "layout_sha256": "58baf2fa4bdadbedb7693967eea1aa572fd1a4de0dec4e3dd0f03bf56d393a96",
+          "ocr_recipe": {
+            "dpi": 300,
+            "psm": 6,
+            "preprocess": "remove_lines",
+            "regions": "full"
+          },
+          "ocr_reason": "EXPLICIT_WHOLE_PAGE",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED",
+            "NATIVE_DRAWING_PRIMITIVE_LIMIT"
+          ],
+          "reconstructed_parent_sha256": "94e531b66df1b041c232ab89e97df13a6490df6baf671ad70a317fee8a758f06",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 123,
+            "OCR": 474
+          },
+          "reading_count": 500,
+          "alternate_count": 97,
+          "identical_alternates": 97,
+          "layout_tables": 0,
+          "layout_edges": 191,
+          "prepared_witnesses": {
+            "designation": [
+              "PREFERRED"
+            ],
+            "system": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "bussing": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "dimensions": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "series": [
+              "NO_LOCALIZED_MATCH",
+              "PREFERRED"
+            ],
+            "left": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "right": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "header": [
+              "NO_LOCALIZED_MATCH"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "be15d83d9bee9e602efe7287387ee9cb552aed0d8069164c165920367c79b20e",
+              "body_bytes": 628748,
+              "user_text_bytes": 116528,
+              "source_page_bytes": 104772,
+              "source_reading_count": 500,
+              "text_token_proxy_bytes_div_4": 31273,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "7e10a8cef411da2bc5064cdccc9ab158d629b9bf253ebd194666c559c9df8db8",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 53281,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 50821,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 5995,
+                "overlaps": 18824,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "reading_sources": 27189,
+                "tables": 2,
+                "unresolved": 72,
+                "version": 26
+              },
+              "witnesses": {
+                "designation": [
+                  "PREFERRED"
+                ],
+                "system": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "bussing": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "dimensions": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "series": [
+                  "NO_LOCALIZED_MATCH",
+                  "PREFERRED"
+                ],
+                "left": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "right": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "header": [
+                  "NO_LOCALIZED_MATCH"
+                ]
+              },
+              "page_context_sha256": "deb037f1875820f66d092a122c8f5bb548af50544323093e56ddf376038d91a2"
+            },
+            "positioned_probe": {
+              "body_sha256": "8f560b07e77328714f8fac823748130cbe50e86e480a174b083f357228d166db",
+              "body_bytes": 561732,
+              "user_text_bytes": 60766,
+              "source_page_bytes": 49010,
+              "source_reading_count": 500,
+              "text_token_proxy_bytes_div_4": 17332,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "7e10a8cef411da2bc5064cdccc9ab158d629b9bf253ebd194666c559c9df8db8",
+              "section_bytes": {
+                "positioned": 48995
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "designation": [
+                  "PREFERRED"
+                ],
+                "system": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "bussing": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "dimensions": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "series": [
+                  "NO_LOCALIZED_MATCH",
+                  "PREFERRED"
+                ],
+                "left": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "right": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "header": [
+                  "NO_LOCALIZED_MATCH"
+                ]
+              },
+              "page_context_sha256": "deb037f1875820f66d092a122c8f5bb548af50544323093e56ddf376038d91a2"
+            }
+          }
+        }
+      }
+    },
+    "D05": {
+      "pdf": "siemens-panel-drawing.pdf",
+      "page": 1,
+      "pdf_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "image_bytes": 286986,
+      "image_pixels": [
+        1700,
+        2200
+      ],
+      "historical_parent_audit_sha256": "98c29861ef3bfddf222acfcfb60419f38344a23dba753c1c5fe9d1d6ec69892f",
+      "historical_parent_result_sha256": "b9f97c3c1b22a7ef1d0112974b0ce83972058b01bddb0d9b5b99f21e9d31fcdb",
+      "recognition_occurrences": 5,
+      "visual_probe_review": "ALL_PROBE_LITERALS_LEGIBLE_IN_LOCAL_RASTER_CROPS",
+      "render": {
+        "wall_ms": 94.09,
+        "process_cpu_ms": 92.86,
+        "child_cpu_ms": 0.0
+      },
+      "render_profile_sha256": "db45c5e52262026bef6a8fc68e76a47a96440233c663ec984f8c15bbfc823e23",
+      "native_extraction_witnesses": {
+        "tag": [
+          "PREFERRED"
+        ],
+        "main": [
+          "PREFERRED",
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "trip": [
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "cmd6": [
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "cjd6": [
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "cnd6": [
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "filler": [
+          "PREFERRED"
+        ],
+        "bus": [
+          "PREFERRED",
+          "PREFERRED"
+        ]
+      },
+      "preparation": {
+        "existing": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 156.15,
+              "process_cpu_ms": 154.3,
+              "child_cpu_ms": 0.0
+            },
+            "layout": {
+              "wall_ms": 146.93,
+              "process_cpu_ms": 144.48,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 15.25,
+              "process_cpu_ms": 14.53,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "622b336bfd495c3ea81685b4489c07ac475d792bf95d9fa11dc8e4df5710e1b2",
+          "layout_sha256": "b776521cefa2dc9f72c70e26183f64f3a15527bfe7faa0982d6fe4bfa25a5607",
+          "ocr_recipe": null,
+          "ocr_reason": "NATIVE_READINGS_PRESENT_NO_RASTER_OBSERVED",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "daa87873527686dcaa00efd1a235b88988e4c222739ecdcca6917e930cdce6a2",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 252
+          },
+          "reading_count": 252,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 0,
+          "layout_edges": 182,
+          "prepared_witnesses": {
+            "tag": [
+              "PREFERRED"
+            ],
+            "main": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "trip": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "cmd6": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "cjd6": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "cnd6": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "filler": [
+              "PREFERRED"
+            ],
+            "bus": [
+              "PREFERRED",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "cbfa07e1f9a1dfb6b2fb9f6edc157b6134d32212fff6d2b9b4215735d41a1702",
+              "body_bytes": 450718,
+              "user_text_bytes": 46252,
+              "source_page_bytes": 35438,
+              "source_reading_count": 252,
+              "text_token_proxy_bytes_div_4": 13704,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "066919950cbefd214ceb96e241919b6bab792b2783941206e34b5064b12bb5ac",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 8327,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 26441,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 5704,
+                "overlaps": 2,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "tables": 2,
+                "unresolved": 1439,
+                "version": 26
+              },
+              "witnesses": {
+                "tag": [
+                  "PREFERRED"
+                ],
+                "main": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "trip": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cmd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cjd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cnd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "filler": [
+                  "PREFERRED"
+                ],
+                "bus": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "4f27f478479a09869a80c7141db1a41b9f3d7292ede380515f0f6ef6d6423ca5"
+            },
+            "positioned_probe": {
+              "body_sha256": "109a9145eaeeb58395328051b2791cd96498b5faa51a309aa23b10820a325624",
+              "body_bytes": 435343,
+              "user_text_bytes": 32881,
+              "source_page_bytes": 22067,
+              "source_reading_count": 252,
+              "text_token_proxy_bytes_div_4": 10361,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "066919950cbefd214ceb96e241919b6bab792b2783941206e34b5064b12bb5ac",
+              "section_bytes": {
+                "positioned": 22052
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "tag": [
+                  "PREFERRED"
+                ],
+                "main": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "trip": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cmd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cjd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cnd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "filler": [
+                  "PREFERRED"
+                ],
+                "bus": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "4f27f478479a09869a80c7141db1a41b9f3d7292ede380515f0f6ef6d6423ca5"
+            },
+            "image-only-v1": {
+              "body_sha256": "130bf85b490d487d3597a8aca26bf326b058399318255e93fed34730739627a1",
+              "body_bytes": 409724,
+              "user_text_bytes": 10705,
+              "source_page_bytes": 0,
+              "source_reading_count": 0,
+              "text_token_proxy_bytes_div_4": 4725,
+              "instructions_bytes": 8195,
+              "prompt_sha256": "1d41e9a3e67719436477943f46976c8b207b01a1d86a75e8a7b1cc423bec1ca4",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "066919950cbefd214ceb96e241919b6bab792b2783941206e34b5064b12bb5ac",
+              "section_bytes": {},
+              "layout_section_bytes": {},
+              "witnesses": null,
+              "page_context_sha256": "4f27f478479a09869a80c7141db1a41b9f3d7292ede380515f0f6ef6d6423ca5"
+            },
+            "readable-hybrid-v1": {
+              "body_sha256": "1e5ae010a7d24e4069a512d631029f27629a45008c62b5224901fb5cc4e15f9e",
+              "body_bytes": 435908,
+              "user_text_bytes": 33418,
+              "source_page_bytes": 22700,
+              "source_reading_count": 252,
+              "text_token_proxy_bytes_div_4": 10490,
+              "instructions_bytes": 8540,
+              "prompt_sha256": "03b67a92e6c97783206443258dee1dc4468cfba6fb44eaa2674e0650797fa4c7",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "066919950cbefd214ceb96e241919b6bab792b2783941206e34b5064b12bb5ac",
+              "section_bytes": {
+                "blocks": 22226,
+                "unresolved": 449
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "tag": [
+                  "PREFERRED"
+                ],
+                "main": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "trip": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cmd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cjd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cnd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "filler": [
+                  "PREFERRED"
+                ],
+                "bus": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "4f27f478479a09869a80c7141db1a41b9f3d7292ede380515f0f6ef6d6423ca5"
+            },
+            "compact-page-v2": {
+              "body_sha256": "48570f542b5baceeed4c9f26739ed1a59595c9b08d194654d2eb1f1dee41dd05",
+              "body_bytes": 449484,
+              "user_text_bytes": 44919,
+              "source_page_bytes": 34105,
+              "source_reading_count": 252,
+              "text_token_proxy_bytes_div_4": 13485,
+              "instructions_bytes": 9020,
+              "prompt_sha256": "c310e077323aa40e7c500a8e83283d91b67280741c91853384b1ad21c04e1e2a",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "066919950cbefd214ceb96e241919b6bab792b2783941206e34b5064b12bb5ac",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 7957,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 25478,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 5704,
+                "overlaps": 2,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "support": 423,
+                "tables": 2,
+                "unresolved": 635,
+                "version": 26
+              },
+              "witnesses": {
+                "tag": [
+                  "PREFERRED"
+                ],
+                "main": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "trip": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cmd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cjd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cnd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "filler": [
+                  "PREFERRED"
+                ],
+                "bus": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "4f27f478479a09869a80c7141db1a41b9f3d7292ede380515f0f6ef6d6423ca5"
+            }
+          }
+        },
+        "native_only": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 159.16,
+              "process_cpu_ms": 157.5,
+              "child_cpu_ms": 0.0
+            },
+            "layout": {
+              "wall_ms": 149.47,
+              "process_cpu_ms": 147.12,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 14.77,
+              "process_cpu_ms": 13.97,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "89c0bda026236749e0aa68f55162cf2509f4c5bace37738d578148e17717dc4f",
+          "layout_sha256": "457f6d157191d886b681154a042a70bbc887eaee671bd7d7f2c1684e6ee9136d",
+          "ocr_recipe": null,
+          "ocr_reason": "BENCHMARK_NATIVE_ONLY",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "98cb56525d49c6b6c6b80d4b6d0d25b34ed5bdeaa2f887938e36db025e74f56f",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 252
+          },
+          "reading_count": 252,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 0,
+          "layout_edges": 182,
+          "prepared_witnesses": {
+            "tag": [
+              "PREFERRED"
+            ],
+            "main": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "trip": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "cmd6": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "cjd6": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "cnd6": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "filler": [
+              "PREFERRED"
+            ],
+            "bus": [
+              "PREFERRED",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "877995648303e8869a374854ae16721f8ca409c90ab23c99385e009d0155a536",
+              "body_bytes": 450718,
+              "user_text_bytes": 46252,
+              "source_page_bytes": 35438,
+              "source_reading_count": 252,
+              "text_token_proxy_bytes_div_4": 13704,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "066919950cbefd214ceb96e241919b6bab792b2783941206e34b5064b12bb5ac",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 8327,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 26441,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 5704,
+                "overlaps": 2,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "tables": 2,
+                "unresolved": 1439,
+                "version": 26
+              },
+              "witnesses": {
+                "tag": [
+                  "PREFERRED"
+                ],
+                "main": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "trip": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cmd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cjd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cnd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "filler": [
+                  "PREFERRED"
+                ],
+                "bus": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "9d46f20e9a9db198f7a77cd4c57b6bed3a6e9d0712e8af669de2576121c73d64"
+            }
+          }
+        },
+        "full_ocr": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 1255.63,
+              "process_cpu_ms": 277.32,
+              "child_cpu_ms": 966.83
+            },
+            "layout": {
+              "wall_ms": 140.75,
+              "process_cpu_ms": 138.47,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 14.19,
+              "process_cpu_ms": 13.58,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "07f4bcb1bc0d32e3af93a5daef9b59cd7533242862d3d54230df7f32888535d0",
+          "layout_sha256": "b0184b98e41faad20f7b3f01e5638516b38b3b5eb6d26257db1af3fd7ebdde1a",
+          "ocr_recipe": null,
+          "ocr_reason": "EXPLICIT_WHOLE_PAGE",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "59ec438f8703ab3e48f988a69e2b988a7325ffa1703dbf53cff1006893ffc19a",
+          "tokens_by_producer": {
+            "OCR": 247
+          },
+          "reading_count": 247,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 0,
+          "layout_edges": 163,
+          "prepared_witnesses": {
+            "tag": [
+              "PREFERRED"
+            ],
+            "main": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "trip": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "cmd6": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "cjd6": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "cnd6": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "filler": [
+              "PREFERRED"
+            ],
+            "bus": [
+              "PREFERRED",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "f65f02cd708258811575a40123ed62c441fb2d476d52e2ece3970202783db478",
+              "body_bytes": 448296,
+              "user_text_bytes": 43850,
+              "source_page_bytes": 33036,
+              "source_reading_count": 247,
+              "text_token_proxy_bytes_div_4": 13104,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "066919950cbefd214ceb96e241919b6bab792b2783941206e34b5064b12bb5ac",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 8270,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 24096,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 5117,
+                "overlaps": 2,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "reading_sources": 1297,
+                "tables": 2,
+                "unresolved": 653,
+                "version": 26
+              },
+              "witnesses": {
+                "tag": [
+                  "PREFERRED"
+                ],
+                "main": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "trip": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cmd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cjd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cnd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "filler": [
+                  "PREFERRED"
+                ],
+                "bus": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "b8812e94dbbad05ef827b9e821d8026948d771f4050a1f2911b75445c1714e48"
+            }
+          }
+        },
+        "hybrid": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 1388.19,
+              "process_cpu_ms": 416.05,
+              "child_cpu_ms": 960.95
+            },
+            "layout": {
+              "wall_ms": 294.55,
+              "process_cpu_ms": 291.72,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 40.27,
+              "process_cpu_ms": 39.56,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "743e828d0430c2157d7f3b2382b33f2cd6bf78b33d9e1feb767d2037a7554d8f",
+          "layout_sha256": "0aaab965d8eb68034583ac6c2fd985d174250bd6ad2a658f9374e735fb36136d",
+          "ocr_recipe": null,
+          "ocr_reason": "EXPLICIT_WHOLE_PAGE",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "4b5ad38c6202a72207e58d8448385e8353dde4682de29103daee4e73cd8e8ca3",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 252,
+            "OCR": 247
+          },
+          "reading_count": 261,
+          "alternate_count": 238,
+          "identical_alternates": 238,
+          "layout_tables": 0,
+          "layout_edges": 182,
+          "prepared_witnesses": {
+            "tag": [
+              "PREFERRED"
+            ],
+            "main": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "trip": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "cmd6": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "cjd6": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "cnd6": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "filler": [
+              "PREFERRED"
+            ],
+            "bus": [
+              "PREFERRED",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "07c09a77b9aad4cab2b9126c18a65aab15e2103fdb4c78fcde58a15739d65faa",
+              "body_bytes": 562333,
+              "user_text_bytes": 138821,
+              "source_page_bytes": 128007,
+              "source_reading_count": 261,
+              "text_token_proxy_bytes_div_4": 36846,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "066919950cbefd214ceb96e241919b6bab792b2783941206e34b5064b12bb5ac",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 97852,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 29485,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 5704,
+                "overlaps": 37572,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "reading_sources": 51938,
+                "tables": 2,
+                "unresolved": 1437,
+                "version": 26
+              },
+              "witnesses": {
+                "tag": [
+                  "PREFERRED"
+                ],
+                "main": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "trip": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cmd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cjd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cnd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "filler": [
+                  "PREFERRED"
+                ],
+                "bus": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "78af7e7e9d76ae1d5c91c50188daab20e3527b9ffadc2c474d9d5215aeba3f41"
+            },
+            "positioned_probe": {
+              "body_sha256": "8565b5f090daa3a1d4744b76e152d41a236cc3c31d78c3995ecd86ac44a28224",
+              "body_bytes": 447375,
+              "user_text_bytes": 43275,
+              "source_page_bytes": 32461,
+              "source_reading_count": 261,
+              "text_token_proxy_bytes_div_4": 12960,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "0dff59cb28213cb550722ea9c73f9049b78d91153cdcb0ebc0a5131e433c71fd",
+              "provider_prerequisite_sha256": "066919950cbefd214ceb96e241919b6bab792b2783941206e34b5064b12bb5ac",
+              "section_bytes": {
+                "positioned": 32446
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "tag": [
+                  "PREFERRED"
+                ],
+                "main": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "trip": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cmd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cjd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "cnd6": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "filler": [
+                  "PREFERRED"
+                ],
+                "bus": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "78af7e7e9d76ae1d5c91c50188daab20e3527b9ffadc2c474d9d5215aeba3f41"
+            }
+          }
+        }
+      }
+    },
+    "H07": {
+      "pdf": "SD 11 Fire Pump Shop Drawings - review.pdf",
+      "page": 8,
+      "pdf_sha256": "4e4b1a033ddb43e7c52cfed46066cead566180920c88fdb408fdb71a266c5897",
+      "image_sha256": "ecbe260a1d3cb0e61e9b1d39d42b0e00c062b698a8214e1a4a1ad4e189d0f54d",
+      "image_bytes": 349598,
+      "image_pixels": [
+        1700,
+        2200
+      ],
+      "historical_parent_audit_sha256": "44ca6222adc89239a89fcf9140be256c3d658872ba5c3f70625b48085bae4ddf",
+      "historical_parent_result_sha256": "9edd764fb6fc174d9f9707d21a22e4b6b343a0cc767b95b529a5e42b65e232e8",
+      "recognition_occurrences": 3,
+      "visual_probe_review": "ALL_PROBE_LITERALS_LEGIBLE_IN_LOCAL_RASTER_CROPS",
+      "render": {
+        "wall_ms": 1009.65,
+        "process_cpu_ms": 1003.64,
+        "child_cpu_ms": 0.0
+      },
+      "render_profile_sha256": "db45c5e52262026bef6a8fc68e76a47a96440233c663ec984f8c15bbfc823e23",
+      "native_extraction_witnesses": {
+        "drivers": [
+          "PREFERRED",
+          "PREFERRED",
+          "PREFERRED",
+          "PREFERRED",
+          "PREFERRED",
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "controller": [
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "jockey": [
+          "PREFERRED",
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "quantity-label": [
+          "PREFERRED",
+          "PREFERRED"
+        ]
+      },
+      "preparation": {
+        "existing": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 246.81,
+              "process_cpu_ms": 245.71,
+              "child_cpu_ms": 0.0
+            },
+            "layout": {
+              "wall_ms": 194.33,
+              "process_cpu_ms": 192.77,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 16.33,
+              "process_cpu_ms": 15.7,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "a0a7e2d3984ceadbc9e1f0fed30a3050db82636a15296484a7c79a8856125422",
+          "layout_sha256": "ff80351bfe55f982ff961aac7dbb01e59b8dc9003be6ba256d457374505f5962",
+          "ocr_recipe": null,
+          "ocr_reason": "UNKNOWN_RASTER_CONTENT_EXPLICIT_SELECTION_REQUIRED",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "ab60d8a47878c9c1de6f3133cedaf679813de89ad89ece2bcbcbfa8ba034f312",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 263
+          },
+          "reading_count": 263,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 0,
+          "layout_edges": 195,
+          "prepared_witnesses": {
+            "drivers": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "controller": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "jockey": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "quantity-label": [
+              "PREFERRED",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "7f75c37613e0bb4a128619af065463d8faccecf546c03ed963c390d000b5d038",
+              "body_bytes": 543620,
+              "user_text_bytes": 54152,
+              "source_page_bytes": 48793,
+              "source_reading_count": 263,
+              "text_token_proxy_bytes_div_4": 15679,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "cc552688ce7a50a0f882ee8fe1dbadeb3a0fd9a4845ca991e73e7b0b314e1f8c",
+              "provider_prerequisite_sha256": "bb6bc464fd4765a30e7608691a894de4f926f5f02465cdaea6a54bd060730a5c",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 20530,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 27593,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 6130,
+                "overlaps": 2,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "tables": 2,
+                "unresolved": 13216,
+                "version": 26
+              },
+              "witnesses": {
+                "drivers": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "controller": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "jockey": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "quantity-label": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "4605d98b514c53c32c60e3d47d686c4920a7911fe3d14c417f1452d2488ba439"
+            },
+            "positioned_probe": {
+              "body_sha256": "05b715f366d80728a7fddd4ffe9f41fe446008833a9d963642bb64c91d0d6402",
+              "body_bytes": 513751,
+              "user_text_bytes": 28391,
+              "source_page_bytes": 23032,
+              "source_reading_count": 263,
+              "text_token_proxy_bytes_div_4": 9239,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "cc552688ce7a50a0f882ee8fe1dbadeb3a0fd9a4845ca991e73e7b0b314e1f8c",
+              "provider_prerequisite_sha256": "bb6bc464fd4765a30e7608691a894de4f926f5f02465cdaea6a54bd060730a5c",
+              "section_bytes": {
+                "positioned": 23017
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "drivers": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "controller": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "jockey": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "quantity-label": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "4605d98b514c53c32c60e3d47d686c4920a7911fe3d14c417f1452d2488ba439"
+            },
+            "image-only-v1": {
+              "body_sha256": "40e7de74f7eb7ae7e981ff86759f8ad3b2bf8408abab493fe1653943b2dd39c3",
+              "body_bytes": 487065,
+              "user_text_bytes": 5250,
+              "source_page_bytes": 0,
+              "source_reading_count": 0,
+              "text_token_proxy_bytes_div_4": 3361,
+              "instructions_bytes": 8195,
+              "prompt_sha256": "1d41e9a3e67719436477943f46976c8b207b01a1d86a75e8a7b1cc423bec1ca4",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "cc552688ce7a50a0f882ee8fe1dbadeb3a0fd9a4845ca991e73e7b0b314e1f8c",
+              "provider_prerequisite_sha256": "bb6bc464fd4765a30e7608691a894de4f926f5f02465cdaea6a54bd060730a5c",
+              "section_bytes": {},
+              "layout_section_bytes": {},
+              "witnesses": null,
+              "page_context_sha256": "4605d98b514c53c32c60e3d47d686c4920a7911fe3d14c417f1452d2488ba439"
+            },
+            "readable-hybrid-v1": {
+              "body_sha256": "eb7e338f16b7d58ce24e0ef7d895778c5aa3a154fd42fc6ae457ed27b3d0bf8d",
+              "body_bytes": 514186,
+              "user_text_bytes": 28812,
+              "source_page_bytes": 23549,
+              "source_reading_count": 263,
+              "text_token_proxy_bytes_div_4": 9338,
+              "instructions_bytes": 8540,
+              "prompt_sha256": "03b67a92e6c97783206443258dee1dc4468cfba6fb44eaa2674e0650797fa4c7",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "cc552688ce7a50a0f882ee8fe1dbadeb3a0fd9a4845ca991e73e7b0b314e1f8c",
+              "provider_prerequisite_sha256": "bb6bc464fd4765a30e7608691a894de4f926f5f02465cdaea6a54bd060730a5c",
+              "section_bytes": {
+                "blocks": 23187,
+                "unresolved": 337
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "drivers": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "controller": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "jockey": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "quantity-label": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "4605d98b514c53c32c60e3d47d686c4920a7911fe3d14c417f1452d2488ba439"
+            },
+            "compact-page-v2": {
+              "body_sha256": "f2ac5e79eec2af1c8a41d36caeacb5320de307fb275c188ed25533bb4dbac4f7",
+              "body_bytes": 535939,
+              "user_text_bytes": 47448,
+              "source_page_bytes": 42089,
+              "source_reading_count": 263,
+              "text_token_proxy_bytes_div_4": 14117,
+              "instructions_bytes": 9020,
+              "prompt_sha256": "c310e077323aa40e7c500a8e83283d91b67280741c91853384b1ad21c04e1e2a",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "cc552688ce7a50a0f882ee8fe1dbadeb3a0fd9a4845ca991e73e7b0b314e1f8c",
+              "provider_prerequisite_sha256": "bb6bc464fd4765a30e7608691a894de4f926f5f02465cdaea6a54bd060730a5c",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 15002,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 26417,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 6130,
+                "overlaps": 2,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "support": 6606,
+                "tables": 2,
+                "unresolved": 1071,
+                "version": 26
+              },
+              "witnesses": {
+                "drivers": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "controller": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "jockey": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "quantity-label": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "4605d98b514c53c32c60e3d47d686c4920a7911fe3d14c417f1452d2488ba439"
+            }
+          }
+        },
+        "native_only": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 246.24,
+              "process_cpu_ms": 245.36,
+              "child_cpu_ms": 0.0
+            },
+            "layout": {
+              "wall_ms": 194.42,
+              "process_cpu_ms": 192.93,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 16.48,
+              "process_cpu_ms": 15.95,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "6e79a59d35c4baee913705f4a4a04d59d34d6c1a4a6e26880b81f941052b8c98",
+          "layout_sha256": "7949627343ca37972ee416a14e0e9a0877db96db77b39c01b48c9d0a13f1fe1c",
+          "ocr_recipe": null,
+          "ocr_reason": "BENCHMARK_NATIVE_ONLY",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "e7cc2ec047852b7126c49366a4b93ded9e5f32177372395af3c263e169d71f11",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 263
+          },
+          "reading_count": 263,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 0,
+          "layout_edges": 195,
+          "prepared_witnesses": {
+            "drivers": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "controller": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "jockey": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "quantity-label": [
+              "PREFERRED",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "33079572fea6cdc252a22a77f9b16590b95ad2ca30a3dc6f3d5eef28acf12b49",
+              "body_bytes": 543620,
+              "user_text_bytes": 54152,
+              "source_page_bytes": 48793,
+              "source_reading_count": 263,
+              "text_token_proxy_bytes_div_4": 15679,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "cc552688ce7a50a0f882ee8fe1dbadeb3a0fd9a4845ca991e73e7b0b314e1f8c",
+              "provider_prerequisite_sha256": "bb6bc464fd4765a30e7608691a894de4f926f5f02465cdaea6a54bd060730a5c",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 20530,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 27593,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 6130,
+                "overlaps": 2,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "tables": 2,
+                "unresolved": 13216,
+                "version": 26
+              },
+              "witnesses": {
+                "drivers": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "controller": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "jockey": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "quantity-label": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "fefe45d97ff5dc5c7a6611446b5fd05f6b567ead02eb437230157b7b4ac2b890"
+            }
+          }
+        },
+        "full_ocr": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 1182.19,
+              "process_cpu_ms": 352.38,
+              "child_cpu_ms": 824.09
+            },
+            "layout": {
+              "wall_ms": 138.8,
+              "process_cpu_ms": 137.44,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 34.1,
+              "process_cpu_ms": 33.5,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "9eae02460cf0661ff2e717d2808c14f602711c6ff64fae1aa313902f752329b2",
+          "layout_sha256": "835e5f44cb1943c5b0e768934a05c63354efecf688402ccc87aff951414c6ae5",
+          "ocr_recipe": null,
+          "ocr_reason": "EXPLICIT_WHOLE_PAGE",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "2c3b5df2b1b2b1c24cf0e0014e94d10d9bef80d6001f4e98771862cf827de8e6",
+          "tokens_by_producer": {
+            "OCR": 247
+          },
+          "reading_count": 247,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 0,
+          "layout_edges": 170,
+          "prepared_witnesses": {
+            "drivers": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "controller": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "jockey": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "quantity-label": [
+              "PREFERRED",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "873cca4c4b701f4a5640adfb61f8a674b8930d02c83420f80308414ca87bf7e7",
+              "body_bytes": 524811,
+              "user_text_bytes": 37759,
+              "source_page_bytes": 32400,
+              "source_reading_count": 247,
+              "text_token_proxy_bytes_div_4": 11581,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "cc552688ce7a50a0f882ee8fe1dbadeb3a0fd9a4845ca991e73e7b0b314e1f8c",
+              "provider_prerequisite_sha256": "bb6bc464fd4765a30e7608691a894de4f926f5f02465cdaea6a54bd060730a5c",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 7487,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 24243,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 5349,
+                "overlaps": 297,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "reading_sources": 577,
+                "tables": 2,
+                "unresolved": 63,
+                "version": 26
+              },
+              "witnesses": {
+                "drivers": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "controller": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "jockey": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "quantity-label": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "1628dcef707e848c0cc7e86fab3c1b0f64a3b4bbf09281460a16c859c53357fc"
+            }
+          }
+        },
+        "hybrid": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 1397.01,
+              "process_cpu_ms": 559.48,
+              "child_cpu_ms": 814.83
+            },
+            "layout": {
+              "wall_ms": 339.52,
+              "process_cpu_ms": 337.75,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 22.96,
+              "process_cpu_ms": 22.38,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "5edaa4054f35d774afb06a9e8b0a5d2cebefaf9921220211fd7c4532aa9ae25e",
+          "layout_sha256": "28fb8266d58281b6bb955df89d856acbbd2379d8115323f809861f5907b04a50",
+          "ocr_recipe": null,
+          "ocr_reason": "EXPLICIT_WHOLE_PAGE",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "85f3d1d1af0cec86554ff8634aec6805744d832116882ecdf869fc5e6ba908b2",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 263,
+            "OCR": 247
+          },
+          "reading_count": 281,
+          "alternate_count": 229,
+          "identical_alternates": 229,
+          "layout_tables": 0,
+          "layout_edges": 188,
+          "prepared_witnesses": {
+            "drivers": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "controller": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "jockey": [
+              "ALTERNATE",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "quantity-label": [
+              "PREFERRED",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "1b372fb45389c288aa3dd9d2832d079cb94e0bf74779d6313458a66af7c8527c",
+              "body_bytes": 654838,
+              "user_text_bytes": 146504,
+              "source_page_bytes": 141145,
+              "source_reading_count": 281,
+              "text_token_proxy_bytes_div_4": 38767,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "cc552688ce7a50a0f882ee8fe1dbadeb3a0fd9a4845ca991e73e7b0b314e1f8c",
+              "provider_prerequisite_sha256": "bb6bc464fd4765a30e7608691a894de4f926f5f02465cdaea6a54bd060730a5c",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 108746,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 31729,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 5920,
+                "overlaps": 36967,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "reading_sources": 51442,
+                "tables": 2,
+                "unresolved": 13216,
+                "version": 26
+              },
+              "witnesses": {
+                "drivers": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "controller": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "jockey": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "quantity-label": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "ce4533a69ba3fd666c1f9753f87228a1a725c028eefd983cef8a572f0b8460a2"
+            },
+            "positioned_probe": {
+              "body_sha256": "beebfac5b6fe8832f4890ade8cadef0aaaf1be93fd3a17cb9ecbd23bdd138293",
+              "body_bytes": 527001,
+              "user_text_bytes": 39907,
+              "source_page_bytes": 34548,
+              "source_reading_count": 281,
+              "text_token_proxy_bytes_div_4": 12118,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "cc552688ce7a50a0f882ee8fe1dbadeb3a0fd9a4845ca991e73e7b0b314e1f8c",
+              "provider_prerequisite_sha256": "bb6bc464fd4765a30e7608691a894de4f926f5f02465cdaea6a54bd060730a5c",
+              "section_bytes": {
+                "positioned": 34533
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "drivers": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "controller": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "jockey": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "quantity-label": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "ce4533a69ba3fd666c1f9753f87228a1a725c028eefd983cef8a572f0b8460a2"
+            }
+          }
+        }
+      }
+    },
+    "H05": {
+      "pdf": "UPS1.pdf",
+      "page": 4,
+      "pdf_sha256": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "image_sha256": "18053048cd8a01a7ed54e85f5427e0b176e3d49e607ab91a149c836b2a88d3b6",
+      "image_bytes": 583273,
+      "image_pixels": [
+        1700,
+        2200
+      ],
+      "historical_parent_audit_sha256": "a283679d1c1558c23120b5c3e252a763a0569aff8eb83548ce43088f42ad6e95",
+      "historical_parent_result_sha256": "ba760cc83e4d36c6e0d0279c02cf3e6121d5ab98b2e6ff21d3c1e4d36071d884",
+      "recognition_occurrences": 2,
+      "visual_probe_review": "ALL_PROBE_LITERALS_LEGIBLE_IN_LOCAL_RASTER_CROPS",
+      "render": {
+        "wall_ms": 627.54,
+        "process_cpu_ms": 625.77,
+        "child_cpu_ms": 0.0
+      },
+      "render_profile_sha256": "db45c5e52262026bef6a8fc68e76a47a96440233c663ec984f8c15bbfc823e23",
+      "native_extraction_witnesses": {
+        "ups-id": [
+          "PREFERRED"
+        ],
+        "name": [
+          "PREFERRED"
+        ],
+        "rating": [
+          "PREFERRED",
+          "PREFERRED",
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "input": [
+          "PREFERRED",
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "output": [
+          "PREFERRED",
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "bypass": [
+          "PREFERRED",
+          "PREFERRED",
+          "PREFERRED",
+          "PREFERRED"
+        ]
+      },
+      "preparation": {
+        "existing": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 251.71,
+              "process_cpu_ms": 251.28,
+              "child_cpu_ms": 0.0
+            },
+            "layout": {
+              "wall_ms": 209.07,
+              "process_cpu_ms": 207.69,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 42.7,
+              "process_cpu_ms": 42.12,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "11cda03cf2e55c4df78f579861f908ebe47fff91c8aec4f0e95c0f62fe40c168",
+          "layout_sha256": "ac571e184febf0ddf4d08b9839ad76dac740daebd00177fdedfaf0e299c27c84",
+          "ocr_recipe": null,
+          "ocr_reason": "UNKNOWN_RASTER_CONTENT_EXPLICIT_SELECTION_REQUIRED",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "dcfbf89ee9f7f87aeca1b52391e9cb13b978ee2779a9134ff8ea93580e7465a8",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 343
+          },
+          "reading_count": 343,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 1,
+          "layout_edges": 282,
+          "prepared_witnesses": {
+            "ups-id": [
+              "PREFERRED"
+            ],
+            "name": [
+              "PREFERRED"
+            ],
+            "rating": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "input": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "output": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "bypass": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "a23813e4ce9ecd3a4122580aec8b8aeae86e87fff3f32982cf7ad6a064cb50ce",
+              "body_bytes": 880273,
+              "user_text_bytes": 75755,
+              "source_page_bytes": 65790,
+              "source_reading_count": 343,
+              "text_token_proxy_bytes_div_4": 21080,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "c5397dbe0de268e8c19bc62991340cbe2400cc76d375e1a7422f5ea204e620c8",
+              "provider_prerequisite_sha256": "a526fa9111fdc5b1932d2212e7ca703582c75312be642f192be283d8aeb1b7da",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 29147,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 35973,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 8889,
+                "overlaps": 156,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "reading_sources": 304,
+                "tables": 18110,
+                "unresolved": 489,
+                "version": 26
+              },
+              "witnesses": {
+                "ups-id": [
+                  "PREFERRED"
+                ],
+                "name": [
+                  "PREFERRED"
+                ],
+                "rating": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "input": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "output": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "bypass": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "18416dda162989471a83f5cee6c88c2b358d3665dab02a395e8b6c79216ab48b"
+            },
+            "positioned_probe": {
+              "body_sha256": "5ecf7bb051d68d758431a901a181e75a50fc70ab4d3b0f7302e1cd44706588bf",
+              "body_bytes": 838623,
+              "user_text_bytes": 40077,
+              "source_page_bytes": 30112,
+              "source_reading_count": 343,
+              "text_token_proxy_bytes_div_4": 12160,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "c5397dbe0de268e8c19bc62991340cbe2400cc76d375e1a7422f5ea204e620c8",
+              "provider_prerequisite_sha256": "a526fa9111fdc5b1932d2212e7ca703582c75312be642f192be283d8aeb1b7da",
+              "section_bytes": {
+                "positioned": 30097
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "ups-id": [
+                  "PREFERRED"
+                ],
+                "name": [
+                  "PREFERRED"
+                ],
+                "rating": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "input": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "output": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "bypass": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "18416dda162989471a83f5cee6c88c2b358d3665dab02a395e8b6c79216ab48b"
+            },
+            "image-only-v1": {
+              "body_sha256": "f4704cecd73cd5039f3012b040bea1104488a923fb8a30817cf6b5d52fb48a9f",
+              "body_bytes": 803885,
+              "user_text_bytes": 9856,
+              "source_page_bytes": 0,
+              "source_reading_count": 0,
+              "text_token_proxy_bytes_div_4": 4513,
+              "instructions_bytes": 8195,
+              "prompt_sha256": "1d41e9a3e67719436477943f46976c8b207b01a1d86a75e8a7b1cc423bec1ca4",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "c5397dbe0de268e8c19bc62991340cbe2400cc76d375e1a7422f5ea204e620c8",
+              "provider_prerequisite_sha256": "a526fa9111fdc5b1932d2212e7ca703582c75312be642f192be283d8aeb1b7da",
+              "section_bytes": {},
+              "layout_section_bytes": {},
+              "witnesses": null,
+              "page_context_sha256": "18416dda162989471a83f5cee6c88c2b358d3665dab02a395e8b6c79216ab48b"
+            },
+            "readable-hybrid-v1": {
+              "body_sha256": "74cb55401abe1b3008d0bfaa42119b1e75fad954f852b3933c694fd5135269c2",
+              "body_bytes": 843941,
+              "user_text_bytes": 44613,
+              "source_page_bytes": 34744,
+              "source_reading_count": 343,
+              "text_token_proxy_bytes_div_4": 13288,
+              "instructions_bytes": 8540,
+              "prompt_sha256": "03b67a92e6c97783206443258dee1dc4468cfba6fb44eaa2674e0650797fa4c7",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "c5397dbe0de268e8c19bc62991340cbe2400cc76d375e1a7422f5ea204e620c8",
+              "provider_prerequisite_sha256": "a526fa9111fdc5b1932d2212e7ca703582c75312be642f192be283d8aeb1b7da",
+              "section_bytes": {
+                "blocks": 8405,
+                "notes": 80,
+                "overlaps": 28,
+                "tables": 26071,
+                "unresolved": 104
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "ups-id": [
+                  "PREFERRED"
+                ],
+                "name": [
+                  "PREFERRED"
+                ],
+                "rating": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "input": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "output": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "bypass": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "18416dda162989471a83f5cee6c88c2b358d3665dab02a395e8b6c79216ab48b"
+            },
+            "compact-page-v2": {
+              "body_sha256": "6a6228d923a9277a7c95bee41279a1fec7fa5410b8d3ab4cdf8f40b996e77ed3",
+              "body_bytes": 869209,
+              "user_text_bytes": 66216,
+              "source_page_bytes": 56251,
+              "source_reading_count": 343,
+              "text_token_proxy_bytes_div_4": 18809,
+              "instructions_bytes": 9020,
+              "prompt_sha256": "c310e077323aa40e7c500a8e83283d91b67280741c91853384b1ad21c04e1e2a",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "c5397dbe0de268e8c19bc62991340cbe2400cc76d375e1a7422f5ea204e620c8",
+              "provider_prerequisite_sha256": "a526fa9111fdc5b1932d2212e7ca703582c75312be642f192be283d8aeb1b7da",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 21826,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 33755,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 8889,
+                "overlaps": 19,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "reading_sources": 30,
+                "support": 978,
+                "tables": 10546,
+                "unresolved": 154,
+                "version": 26
+              },
+              "witnesses": {
+                "ups-id": [
+                  "PREFERRED"
+                ],
+                "name": [
+                  "PREFERRED"
+                ],
+                "rating": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "input": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "output": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "bypass": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "18416dda162989471a83f5cee6c88c2b358d3665dab02a395e8b6c79216ab48b"
+            }
+          }
+        },
+        "native_only": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 234.95,
+              "process_cpu_ms": 234.83,
+              "child_cpu_ms": 0.0
+            },
+            "layout": {
+              "wall_ms": 228.4,
+              "process_cpu_ms": 227.56,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 43.03,
+              "process_cpu_ms": 41.96,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "75e3e3d1662da5874994c06b11020abd48e3686477ee9ed540d84d4358d60a79",
+          "layout_sha256": "1972c01564450590dc04d4f2f95b0d7699baf9da3a012adae76ec59f9fe02319",
+          "ocr_recipe": null,
+          "ocr_reason": "BENCHMARK_NATIVE_ONLY",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "62d40ddfa179344b2de566c036ff60dd2f04fc4b92719f9556af900c7d64e7d2",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 343
+          },
+          "reading_count": 343,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 1,
+          "layout_edges": 282,
+          "prepared_witnesses": {
+            "ups-id": [
+              "PREFERRED"
+            ],
+            "name": [
+              "PREFERRED"
+            ],
+            "rating": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "input": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "output": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "bypass": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "02ccb1c4f251ae43dee38a1813a947ce128c0b5714a60a08d535706205bf41f4",
+              "body_bytes": 880273,
+              "user_text_bytes": 75755,
+              "source_page_bytes": 65790,
+              "source_reading_count": 343,
+              "text_token_proxy_bytes_div_4": 21080,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "c5397dbe0de268e8c19bc62991340cbe2400cc76d375e1a7422f5ea204e620c8",
+              "provider_prerequisite_sha256": "a526fa9111fdc5b1932d2212e7ca703582c75312be642f192be283d8aeb1b7da",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 29147,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 35973,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 8889,
+                "overlaps": 156,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "reading_sources": 304,
+                "tables": 18110,
+                "unresolved": 489,
+                "version": 26
+              },
+              "witnesses": {
+                "ups-id": [
+                  "PREFERRED"
+                ],
+                "name": [
+                  "PREFERRED"
+                ],
+                "rating": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "input": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "output": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "bypass": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "cd7b40f5ae40c598c4a66a1135d3518e83f0b921712021f7db177d01b2379002"
+            }
+          }
+        },
+        "full_ocr": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 1563.48,
+              "process_cpu_ms": 374.39,
+              "child_cpu_ms": 1147.38
+            },
+            "layout": {
+              "wall_ms": 189.18,
+              "process_cpu_ms": 186.35,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 20.77,
+              "process_cpu_ms": 20.07,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "b9b4e2ac176434560902f9429ef709cc4d87e671501b85686b0ec6b5cb399b66",
+          "layout_sha256": "09ceaf292ebd57a961c6ec62a00d8aa4ca3daac8d1d21ee18501bb2c713110f8",
+          "ocr_recipe": null,
+          "ocr_reason": "EXPLICIT_WHOLE_PAGE",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "942a906059bb7eb83a6fd4544dff9193eac3efca87321e7aa78f163f751b566b",
+          "tokens_by_producer": {
+            "OCR": 342
+          },
+          "reading_count": 342,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 0,
+          "layout_edges": 283,
+          "prepared_witnesses": {
+            "ups-id": [
+              "PREFERRED"
+            ],
+            "name": [
+              "PREFERRED"
+            ],
+            "rating": [
+              "PREFERRED",
+              "PREFERRED",
+              "NO_LOCALIZED_MATCH",
+              "PREFERRED"
+            ],
+            "input": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "output": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "bypass": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "7db439fe6a9ac11c5af1c64ab87eb65d158c9badee18898dc060b091a76965e1",
+              "body_bytes": 855288,
+              "user_text_bytes": 54206,
+              "source_page_bytes": 44241,
+              "source_reading_count": 342,
+              "text_token_proxy_bytes_div_4": 15692,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "c5397dbe0de268e8c19bc62991340cbe2400cc76d375e1a7422f5ea204e620c8",
+              "provider_prerequisite_sha256": "a526fa9111fdc5b1932d2212e7ca703582c75312be642f192be283d8aeb1b7da",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 10178,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 33393,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 8931,
+                "overlaps": 2,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "tables": 2,
+                "unresolved": 63,
+                "version": 26
+              },
+              "witnesses": {
+                "ups-id": [
+                  "PREFERRED"
+                ],
+                "name": [
+                  "PREFERRED"
+                ],
+                "rating": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "NO_LOCALIZED_MATCH",
+                  "PREFERRED"
+                ],
+                "input": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "output": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "bypass": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "93f4b26a689673a0b8ca535cec98689aabb809f84ac7a27979a9c2088b24a202"
+            }
+          }
+        },
+        "hybrid": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 1790.09,
+              "process_cpu_ms": 601.27,
+              "child_cpu_ms": 1144.71
+            },
+            "layout": {
+              "wall_ms": 412.82,
+              "process_cpu_ms": 408.75,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 29.28,
+              "process_cpu_ms": 28.57,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "424f0416ded6ad25a2519195e7253d50951aecbfbad786060f4f70c5a73aa76e",
+          "layout_sha256": "a85c89113bfa9e14c8b96fdc2ac1b99ca0cbeeb9701a00b7a780b89e9b7632d2",
+          "ocr_recipe": null,
+          "ocr_reason": "EXPLICIT_WHOLE_PAGE",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "281a41ad5cd3c682664733468faced967d15d25e78c376e5a8c876bb727eb5d8",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 343,
+            "OCR": 342
+          },
+          "reading_count": 385,
+          "alternate_count": 300,
+          "identical_alternates": 300,
+          "layout_tables": 0,
+          "layout_edges": 279,
+          "prepared_witnesses": {
+            "ups-id": [
+              "PREFERRED"
+            ],
+            "name": [
+              "ALTERNATE"
+            ],
+            "rating": [
+              "ALTERNATE",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "input": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "output": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "bypass": [
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "16624082a745e609ceb4e19d27db06c611f117166bd3dbb735a0cde14999e266",
+              "body_bytes": 1009985,
+              "user_text_bytes": 183275,
+              "source_page_bytes": 173310,
+              "source_reading_count": 385,
+              "text_token_proxy_bytes_div_4": 47960,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "c5397dbe0de268e8c19bc62991340cbe2400cc76d375e1a7422f5ea204e620c8",
+              "provider_prerequisite_sha256": "a526fa9111fdc5b1932d2212e7ca703582c75312be642f192be283d8aeb1b7da",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 129426,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 43214,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 8813,
+                "overlaps": 48922,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "reading_sources": 68324,
+                "tables": 2,
+                "unresolved": 2166,
+                "version": 26
+              },
+              "witnesses": {
+                "ups-id": [
+                  "PREFERRED"
+                ],
+                "name": [
+                  "PREFERRED"
+                ],
+                "rating": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "input": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "output": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "bypass": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "ce9221b12771346acb0753f865fb956c68313e3430f56586e288487c59613300"
+            },
+            "positioned_probe": {
+              "body_sha256": "d81246dbda102083b826c0952797d366a26b4adb67107011c46a11625b34b8b9",
+              "body_bytes": 857808,
+              "user_text_bytes": 56768,
+              "source_page_bytes": 46803,
+              "source_reading_count": 385,
+              "text_token_proxy_bytes_div_4": 16333,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "c5397dbe0de268e8c19bc62991340cbe2400cc76d375e1a7422f5ea204e620c8",
+              "provider_prerequisite_sha256": "a526fa9111fdc5b1932d2212e7ca703582c75312be642f192be283d8aeb1b7da",
+              "section_bytes": {
+                "positioned": 46788
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "ups-id": [
+                  "PREFERRED"
+                ],
+                "name": [
+                  "PREFERRED"
+                ],
+                "rating": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "input": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "output": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "bypass": [
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "ce9221b12771346acb0753f865fb956c68313e3430f56586e288487c59613300"
+            }
+          }
+        }
+      }
+    },
+    "D06": {
+      "pdf": "simson-generator-drawing.pdf",
+      "page": 1,
+      "pdf_sha256": "ef79bd306d3fcdfbf20183a91845f13cbe5d9396528b49881666a5f95c35b534",
+      "image_sha256": "3d6be168908f322517027c385230ac4a242403d17f404d584a58de0af703ab63",
+      "image_bytes": 303192,
+      "image_pixels": [
+        1653,
+        2339
+      ],
+      "historical_parent_audit_sha256": "39389d823d92e12abeb341a034e8c9913cdc04ae75ae236dceb58b8cd68e4572",
+      "historical_parent_result_sha256": "a8d18a29bb0a8aea248dd9f4c99cb9d5b830a23414929f4da0c6485e828661b2",
+      "recognition_occurrences": 1,
+      "visual_probe_review": "ALL_PROBE_LITERALS_LEGIBLE_IN_LOCAL_RASTER_CROPS",
+      "render": {
+        "wall_ms": 97.67,
+        "process_cpu_ms": 96.96,
+        "child_cpu_ms": 0.0
+      },
+      "render_profile_sha256": "db45c5e52262026bef6a8fc68e76a47a96440233c663ec984f8c15bbfc823e23",
+      "native_extraction_witnesses": {
+        "model": [
+          "PREFERRED"
+        ],
+        "poles": [
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "frequency": [
+          "PREFERRED"
+        ],
+        "voltage": [
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "base": [
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "saturated": [
+          "PREFERRED",
+          "PREFERRED"
+        ],
+        "unsaturated": [
+          "PREFERRED",
+          "PREFERRED"
+        ]
+      },
+      "preparation": {
+        "existing": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 190.75,
+              "process_cpu_ms": 189.23,
+              "child_cpu_ms": 0.0
+            },
+            "layout": {
+              "wall_ms": 204.83,
+              "process_cpu_ms": 202.93,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 13.5,
+              "process_cpu_ms": 12.95,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "62c81b6246560dbe39f0b5e3ceece78d232b3426efa0681ad7279e674c000f0f",
+          "layout_sha256": "a72f1ad105609cbcf7a06361607649c712f4aec02268369d5321fb107bf087db",
+          "ocr_recipe": null,
+          "ocr_reason": "UNKNOWN_RASTER_CONTENT_EXPLICIT_SELECTION_REQUIRED",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "aab9e39f4d70a3f3ade3a8b14711aa590aa1ffe261bff7c84148bcbae5d1cc1f",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 207
+          },
+          "reading_count": 207,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 0,
+          "layout_edges": 130,
+          "prepared_witnesses": {
+            "model": [
+              "PREFERRED"
+            ],
+            "poles": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "frequency": [
+              "PREFERRED"
+            ],
+            "voltage": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "base": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "saturated": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "unsaturated": [
+              "PREFERRED",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "202ab2840970cd47bef15caaf12f515e5afa1734e86e76b3ed01efa809f66426",
+              "body_bytes": 460447,
+              "user_text_bytes": 35961,
+              "source_page_bytes": 27611,
+              "source_reading_count": 207,
+              "text_token_proxy_bytes_div_4": 11131,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "2165c22122885bc844540e74b9743d7810eafb8180bf176e2dad97c06f5ee966",
+              "provider_prerequisite_sha256": "df51a7e85f2c7cfdd8c4df9b564e0a6220880002d51688dd899f3c2573d900b6",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 5344,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 21597,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 4097,
+                "overlaps": 2,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "tables": 2,
+                "unresolved": 63,
+                "version": 26
+              },
+              "witnesses": {
+                "model": [
+                  "PREFERRED"
+                ],
+                "poles": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "frequency": [
+                  "PREFERRED"
+                ],
+                "voltage": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "base": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "saturated": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "unsaturated": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "c7d96f45d5efc75bbc84d5eda224cb4473dea6e3568cddc6d01afe9ea57a1398"
+            },
+            "positioned_probe": {
+              "body_sha256": "9cc0705f2b0cdd78bc58b068e8111ac20bbf1686bd1a2ada321889a407d679f9",
+              "body_bytes": 449454,
+              "user_text_bytes": 26338,
+              "source_page_bytes": 17988,
+              "source_reading_count": 207,
+              "text_token_proxy_bytes_div_4": 8726,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "2165c22122885bc844540e74b9743d7810eafb8180bf176e2dad97c06f5ee966",
+              "provider_prerequisite_sha256": "df51a7e85f2c7cfdd8c4df9b564e0a6220880002d51688dd899f3c2573d900b6",
+              "section_bytes": {
+                "positioned": 17973
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "model": [
+                  "PREFERRED"
+                ],
+                "poles": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "frequency": [
+                  "PREFERRED"
+                ],
+                "voltage": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "base": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "saturated": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "unsaturated": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "c7d96f45d5efc75bbc84d5eda224cb4473dea6e3568cddc6d01afe9ea57a1398"
+            },
+            "image-only-v1": {
+              "body_sha256": "4c88e5da7678d61f1162dcc94e76f9806455a0ad184b5da0151d5b84e330e32c",
+              "body_bytes": 428484,
+              "user_text_bytes": 8241,
+              "source_page_bytes": 0,
+              "source_reading_count": 0,
+              "text_token_proxy_bytes_div_4": 4109,
+              "instructions_bytes": 8195,
+              "prompt_sha256": "1d41e9a3e67719436477943f46976c8b207b01a1d86a75e8a7b1cc423bec1ca4",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "2165c22122885bc844540e74b9743d7810eafb8180bf176e2dad97c06f5ee966",
+              "provider_prerequisite_sha256": "df51a7e85f2c7cfdd8c4df9b564e0a6220880002d51688dd899f3c2573d900b6",
+              "section_bytes": {},
+              "layout_section_bytes": {},
+              "witnesses": null,
+              "page_context_sha256": "c7d96f45d5efc75bbc84d5eda224cb4473dea6e3568cddc6d01afe9ea57a1398"
+            },
+            "readable-hybrid-v1": {
+              "body_sha256": "e8b1b010f8648527c2d3821ff9ed2e2e7ae6f7ff76fd0d401c531c52edb7c875",
+              "body_bytes": 449568,
+              "user_text_bytes": 26476,
+              "source_page_bytes": 18222,
+              "source_reading_count": 207,
+              "text_token_proxy_bytes_div_4": 8754,
+              "instructions_bytes": 8540,
+              "prompt_sha256": "03b67a92e6c97783206443258dee1dc4468cfba6fb44eaa2674e0650797fa4c7",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "2165c22122885bc844540e74b9743d7810eafb8180bf176e2dad97c06f5ee966",
+              "provider_prerequisite_sha256": "df51a7e85f2c7cfdd8c4df9b564e0a6220880002d51688dd899f3c2573d900b6",
+              "section_bytes": {
+                "blocks": 18161,
+                "unresolved": 36
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "model": [
+                  "PREFERRED"
+                ],
+                "poles": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "frequency": [
+                  "PREFERRED"
+                ],
+                "voltage": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "base": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "saturated": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "unsaturated": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "c7d96f45d5efc75bbc84d5eda224cb4473dea6e3568cddc6d01afe9ea57a1398"
+            },
+            "compact-page-v2": {
+              "body_sha256": "1bcffa9c71893ab2c95e48bac7fc8f122d9e4eb298b931003b845e800c02aee0",
+              "body_bytes": 460373,
+              "user_text_bytes": 35564,
+              "source_page_bytes": 27214,
+              "source_reading_count": 207,
+              "text_token_proxy_bytes_div_4": 11146,
+              "instructions_bytes": 9020,
+              "prompt_sha256": "c310e077323aa40e7c500a8e83283d91b67280741c91853384b1ad21c04e1e2a",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "2165c22122885bc844540e74b9743d7810eafb8180bf176e2dad97c06f5ee966",
+              "provider_prerequisite_sha256": "df51a7e85f2c7cfdd8c4df9b564e0a6220880002d51688dd899f3c2573d900b6",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 5357,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 21187,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 4097,
+                "overlaps": 2,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "support": 2,
+                "tables": 2,
+                "unresolved": 63,
+                "version": 26
+              },
+              "witnesses": {
+                "model": [
+                  "PREFERRED"
+                ],
+                "poles": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "frequency": [
+                  "PREFERRED"
+                ],
+                "voltage": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "base": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "saturated": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "unsaturated": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "c7d96f45d5efc75bbc84d5eda224cb4473dea6e3568cddc6d01afe9ea57a1398"
+            }
+          }
+        },
+        "native_only": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 189.15,
+              "process_cpu_ms": 188.23,
+              "child_cpu_ms": 0.0
+            },
+            "layout": {
+              "wall_ms": 183.0,
+              "process_cpu_ms": 181.35,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 13.18,
+              "process_cpu_ms": 12.66,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "bacf02a79dceaab217a12caecfc3810b7fb140e9b6ff431d73bfa5b6540f2729",
+          "layout_sha256": "03c1cc633c84714a5c605f785b26b7d9836540aa7c3227a609c1785460343203",
+          "ocr_recipe": null,
+          "ocr_reason": "BENCHMARK_NATIVE_ONLY",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "25209903733252190697f8f43cfb20681703794dd1bed64efe1082ef40328755",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 207
+          },
+          "reading_count": 207,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 0,
+          "layout_edges": 130,
+          "prepared_witnesses": {
+            "model": [
+              "PREFERRED"
+            ],
+            "poles": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "frequency": [
+              "PREFERRED"
+            ],
+            "voltage": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "base": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "saturated": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "unsaturated": [
+              "PREFERRED",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "b7548358f46ecbe42a3a08659c336c7f613b27be62d1e2a77923eb003df896b2",
+              "body_bytes": 460447,
+              "user_text_bytes": 35961,
+              "source_page_bytes": 27611,
+              "source_reading_count": 207,
+              "text_token_proxy_bytes_div_4": 11131,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "2165c22122885bc844540e74b9743d7810eafb8180bf176e2dad97c06f5ee966",
+              "provider_prerequisite_sha256": "df51a7e85f2c7cfdd8c4df9b564e0a6220880002d51688dd899f3c2573d900b6",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 5344,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 21597,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 4097,
+                "overlaps": 2,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "tables": 2,
+                "unresolved": 63,
+                "version": 26
+              },
+              "witnesses": {
+                "model": [
+                  "PREFERRED"
+                ],
+                "poles": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "frequency": [
+                  "PREFERRED"
+                ],
+                "voltage": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "base": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "saturated": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "unsaturated": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "41ba6b00614abe1dc1b746f44f62fb0c81e41806937ea9a73a4c6f098327b22d"
+            }
+          }
+        },
+        "full_ocr": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 874.32,
+              "process_cpu_ms": 183.9,
+              "child_cpu_ms": 660.74
+            },
+            "layout": {
+              "wall_ms": 37.3,
+              "process_cpu_ms": 36.35,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 7.49,
+              "process_cpu_ms": 7.04,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "56b4f57fb5333f44574e3017c916b16cdde7532cd83dde1588549ad789cbfa38",
+          "layout_sha256": "4792d170dd2eb68f0aca233cbf91f7fa32e82c9a397068a41a5cb544a44fbe98",
+          "ocr_recipe": null,
+          "ocr_reason": "EXPLICIT_WHOLE_PAGE",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "2dd41bccff33eb075a7fdc48693f83f48ac6a5a41130d3f8defb2a71a89f29cb",
+          "tokens_by_producer": {
+            "OCR": 60
+          },
+          "reading_count": 60,
+          "alternate_count": 0,
+          "identical_alternates": 0,
+          "layout_tables": 0,
+          "layout_edges": 38,
+          "prepared_witnesses": {
+            "model": [
+              "NO_LOCALIZED_MATCH"
+            ],
+            "poles": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "frequency": [
+              "PREFERRED"
+            ],
+            "voltage": [
+              "NO_LOCALIZED_MATCH",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "base": [
+              "PREFERRED",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "saturated": [
+              "PREFERRED",
+              "NO_LOCALIZED_MATCH"
+            ],
+            "unsaturated": [
+              "PREFERRED",
+              "NO_LOCALIZED_MATCH"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "299dff17607510eb3abb6eb2853a71b4b54b5c3b1da9c7236e3bb9a93b9ec772",
+              "body_bytes": 439794,
+              "user_text_bytes": 17828,
+              "source_page_bytes": 9478,
+              "source_reading_count": 60,
+              "text_token_proxy_bytes_div_4": 6598,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "2165c22122885bc844540e74b9743d7810eafb8180bf176e2dad97c06f5ee966",
+              "provider_prerequisite_sha256": "df51a7e85f2c7cfdd8c4df9b564e0a6220880002d51688dd899f3c2573d900b6",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 2817,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 5991,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 1176,
+                "overlaps": 149,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "reading_sources": 289,
+                "tables": 2,
+                "unresolved": 2,
+                "version": 26
+              },
+              "witnesses": {
+                "model": [
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "poles": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "frequency": [
+                  "PREFERRED"
+                ],
+                "voltage": [
+                  "NO_LOCALIZED_MATCH",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "base": [
+                  "PREFERRED",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "saturated": [
+                  "PREFERRED",
+                  "NO_LOCALIZED_MATCH"
+                ],
+                "unsaturated": [
+                  "PREFERRED",
+                  "NO_LOCALIZED_MATCH"
+                ]
+              },
+              "page_context_sha256": "a8a607e83a0124907d8bfc715ac2142fd1889ec0978df50e201e3b52e00ff362"
+            }
+          }
+        },
+        "hybrid": {
+          "timings": {
+            "prepare": {
+              "wall_ms": 1032.19,
+              "process_cpu_ms": 352.55,
+              "child_cpu_ms": 661.93
+            },
+            "layout": {
+              "wall_ms": 234.31,
+              "process_cpu_ms": 232.54,
+              "child_cpu_ms": 0.0
+            },
+            "pack": {
+              "wall_ms": 15.37,
+              "process_cpu_ms": 14.84,
+              "child_cpu_ms": 0.0
+            }
+          },
+          "profile_sha256": "e85655aaad282886d7c7a78df9d7c221747e7fde4f894a4d236a2df4960ddec2",
+          "preparation_profile_sha256": "42e64aa3e41813a14a3864b1bc1e275c333d8a01deaa750677cbe42f605769ff",
+          "prepared_sha256": "e1d71d4fa3608400ba8099ac11a545f4ddf3b1da7dce064cde8b73cbfdb66463",
+          "layout_sha256": "567a3ee99a59e130fd0fd45531c545a096677980d92c0e11e086adf202cfce1d",
+          "ocr_recipe": null,
+          "ocr_reason": "EXPLICIT_WHOLE_PAGE",
+          "limitations": [
+            "NO_LEGACY_NATIVE_ORIGIN_WITNESS",
+            "PRINTED_TEXT_NOT_INDEPENDENTLY_VERIFIED"
+          ],
+          "reconstructed_parent_sha256": "9679776c12cd79db6042de9c20679410a6a794f096ea86c882f4cb3643189beb",
+          "tokens_by_producer": {
+            "NATIVE_PDF": 207,
+            "OCR": 60
+          },
+          "reading_count": 233,
+          "alternate_count": 34,
+          "identical_alternates": 34,
+          "layout_tables": 0,
+          "layout_edges": 106,
+          "prepared_witnesses": {
+            "model": [
+              "ALTERNATE"
+            ],
+            "poles": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "frequency": [
+              "PREFERRED"
+            ],
+            "voltage": [
+              "PREFERRED",
+              "PREFERRED"
+            ],
+            "base": [
+              "ALTERNATE",
+              "PREFERRED"
+            ],
+            "saturated": [
+              "ALTERNATE",
+              "PREFERRED"
+            ],
+            "unsaturated": [
+              "ALTERNATE",
+              "PREFERRED"
+            ]
+          },
+          "projections": {
+            "compact": {
+              "body_sha256": "2be5bb0f45ff7929f8367a5f445e835a7e77a62cb8e6665439dd5ef19f10f5cc",
+              "body_bytes": 498271,
+              "user_text_bytes": 67555,
+              "source_page_bytes": 59205,
+              "source_reading_count": 233,
+              "text_token_proxy_bytes_div_4": 19030,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "2165c22122885bc844540e74b9743d7810eafb8180bf176e2dad97c06f5ee966",
+              "provider_prerequisite_sha256": "df51a7e85f2c7cfdd8c4df9b564e0a6220880002d51688dd899f3c2573d900b6",
+              "section_bytes": {
+                "image_bytes": 6,
+                "image_height": 4,
+                "image_sha256": 66,
+                "image_width": 4,
+                "layout": 32825,
+                "layout_sha256": 66,
+                "owner": 187,
+                "page_image_id": 38,
+                "preparation_sha256": 66,
+                "readings": 25710,
+                "source_sha256": 66
+              },
+              "layout_section_bytes": {
+                "algorithm_sha256": 66,
+                "id": 38,
+                "order": 3333,
+                "overlaps": 11650,
+                "owner": 187,
+                "prepared": 595,
+                "printed_text_independently_verified": 5,
+                "producer_run_id": 38,
+                "producer_work_unit_id": 38,
+                "reading_sources": 16578,
+                "tables": 2,
+                "unresolved": 63,
+                "version": 26
+              },
+              "witnesses": {
+                "model": [
+                  "ALTERNATE"
+                ],
+                "poles": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "frequency": [
+                  "PREFERRED"
+                ],
+                "voltage": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "base": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "saturated": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "unsaturated": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "08908c041f08acf73ecb625a102ae48d23762db0cb0a70a54abb29a86ab76a16"
+            },
+            "positioned_probe": {
+              "body_sha256": "7edb228d5d113c90237f17551d5be8e3d0e8b1d331005a3dc51a1685713ed0de",
+              "body_bytes": 457079,
+              "user_text_bytes": 33071,
+              "source_page_bytes": 24721,
+              "source_reading_count": 233,
+              "text_token_proxy_bytes_div_4": 10409,
+              "instructions_bytes": 8564,
+              "prompt_sha256": "d26e8ec10aad659fa3fccc9abdc4b756df328fbffb2ee59d99b8f57fdb7663c8",
+              "schema_sha256": "8ff42c0523091f9292b4011c00adff317478c4d28f732baf8efad804ced4f12e",
+              "catalog_sha256": "2165c22122885bc844540e74b9743d7810eafb8180bf176e2dad97c06f5ee966",
+              "provider_prerequisite_sha256": "df51a7e85f2c7cfdd8c4df9b564e0a6220880002d51688dd899f3c2573d900b6",
+              "section_bytes": {
+                "positioned": 24706
+              },
+              "layout_section_bytes": {},
+              "witnesses": {
+                "model": [
+                  "ALTERNATE"
+                ],
+                "poles": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "frequency": [
+                  "PREFERRED"
+                ],
+                "voltage": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "base": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "saturated": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ],
+                "unsaturated": [
+                  "PREFERRED",
+                  "PREFERRED"
+                ]
+              },
+              "page_context_sha256": "08908c041f08acf73ecb625a102ae48d23762db0cb0a70a54abb29a86ab76a16"
+            }
+          }
+        }
+      }
+    }
+  }
+}
