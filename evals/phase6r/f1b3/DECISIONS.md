@@ -77,3 +77,9 @@ The boundaries above describe the investigation baseline. The canonical Stage 1 
 
 
 - **D38 · Downstream evaluation preflight.** The [six-packet preflight](../f1c4/preflight/REPORT.md) evaluates post-extraction decisions over existing page-bound evidence. Global Stage 1 remains rejected. Compare deterministic and hybrid outputs over the same source excerpts, maintain autonomous fallback and score retrieval separately from reduction. The packet role profile is a feasibility probe and does not set registry metadata or production equivalence requirements. No live dispatch is approved.
+
+
+## F1-C4 feasibility closeout and F1-C5 review gate
+
+- **D39 · Preferred downstream direction.** The [six-call F1-C4 live evaluation](../f1c4/preflight/LIVE-RESULTS.md) met the frozen feasibility gates. It added two independent-packet physical links, one exact configuration grouping, one condition comparison and one explicit-precedence decision. Adopt bounded semantic proposals plus deterministic validation and consolidation as the preferred autonomous downstream direction. It remains subject to independent validation once representative revised Stage 2 outputs exist. Defer further reconciliation tests until then. Global Stage 1 stays rejected and reviewer-dependent completion stays rejected.
+- **D40 · Page-level Stage 2 successor.** Submit the [production specification](../../../docs/specs/phase-6r-page-attribute-extraction.md) and [implementation plan](../../../docs/specs/phase-6r-page-attribute-implementation.md) for review. Preserve independent page occurrences, exact source and derivation provenance and immutable claims. No production changes, migrations, reconciliation implementation or paid calls are authorized by this closeout.
