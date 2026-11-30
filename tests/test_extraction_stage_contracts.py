@@ -450,15 +450,13 @@ def test_autonomous_visual_support_and_exact_unit_conversion(canonical_dispatch)
     assert assertion.canonical_value.value == "1500.0" and assertion.canonical_value.unit == "kVA"
     assert assertion.source_support == "UNVERIFIED"
     assert assertion.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
+    assert "UNRESOLVED_OWNER" in assertion.review_reasons
     trace = assertion.support_trace
-    assert trace.supported_owners == ("equipment-1",)
     assert set(trace.witnesses[0].reading_refs) <= {item.reading_ref for item in wire.page.readings}
     assert trace.witnesses[0].locator_ordinal == 1
-    assert trace.witnesses[0].recognition_locator_ordinal == 1
-    assert trace.witnesses[0].owner_ref == "equipment-1"
 
 
-def test_competing_claims_require_same_source_field_and_owner(canonical_dispatch):
+def test_competing_claims_require_same_source_field_and_claimed_owner(canonical_dispatch):
     _, source, *_, wire, request = canonical_dispatch
     remote = [
         {
@@ -479,7 +477,9 @@ def test_competing_claims_require_same_source_field_and_owner(canonical_dispatch
     assert different.support_trace.competing_refs == ()
     assert wrong.source_support == "TEXT_MISMATCH"
     assert "UNRESOLVED_OWNER" in different.review_reasons
-    assert all(row.reconciliation_eligibility == "REVIEW_ONLY" for row in result.assertions)
+    assert all(
+        row.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE" for row in result.assertions
+    )
 
 
 def test_unavailable_source_and_ineligible_regions_retain_review_claims(canonical_dispatch):
@@ -494,7 +494,8 @@ def test_unavailable_source_and_ineligible_regions_retain_review_claims(canonica
     assert invalid.evidence[0].issue is not None
     assert page.evidence[0].locator.whole_page_basis == "Sheet note"
     assert all(
-        row.support_trace is None and row.canonical_value is None for row in result.assertions
+        row.support_trace is None and row.canonical_value.value == "1500.0"
+        for row in result.assertions
     )
     assert all(row.proposal.value == "1.5" for row in result.assertions)
 
@@ -711,6 +712,16 @@ def test_source_witness_budget_never_confirms_a_truncated_subset(canonical_dispa
     monkeypatch.setattr(evidence_localization, "MAX_WITNESS_COMPARISONS", 1)
     result = _assess(wire, source, _source_claim())
     (claim,) = result.assertions
-    assert claim.support_trace is None and claim.canonical_value is None
+    assert claim.support_trace is None and claim.canonical_value.value == "1500.0"
     assert "SUPPORT_BUDGET_EXHAUSTED" in claim.review_reasons
-    assert claim.reconciliation_eligibility == "REVIEW_ONLY"
+    assert claim.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
+
+
+def test_same_quantity_witness_blocks_contradicted_proposed_unit(canonical_dispatch):
+    _, source, *_, wire, _ = canonical_dispatch
+    (claim,) = _assess(wire, source, _source_claim(unit="kVA")).assertions
+    assert claim.support_trace.witnesses
+    assert claim.canonical_value is None
+    assert claim.proposal.unit == "kVA"
+    assert "UNIT_AMBIGUOUS" in claim.review_reasons
+    assert claim.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"

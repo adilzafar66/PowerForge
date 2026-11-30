@@ -108,7 +108,14 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["transport_schema_hash"] == (
         "48e0c013c1c4f7bc6c8fca0926ff392d5b80b31a982b7efcb06d4c6ff28c7e6c"
     )
-    for key in ("registry_hash", "transport_schema_hash", "source_support_policy"):
+    assert identity["publication_policy"] == "attribute-publication-v2"
+    assert identity["source_support_policy"] == "attribute-source-support-v2"
+    for key in (
+        "publication_policy",
+        "registry_hash",
+        "transport_schema_hash",
+        "source_support_policy",
+    ):
         stored = profile.model_dump(mode="json")
         stored["manifest"]["stages"][1][key] = "replaced"
         with pytest.raises(ValueError, match="Pinned extraction resources"):

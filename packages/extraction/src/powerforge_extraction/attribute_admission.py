@@ -20,6 +20,7 @@ from powerforge_extraction.stage_contracts import (
     MAX_CITATIONS,
     MAX_RESPONSE_BYTES,
     OWNER_CARDINALITY,
+    RECONCILIATION_DISPOSITIONS,
     AdmittedAttributeAssertion,
     AdmittedCalculationInput,
     AttributeLocatorDecision,
@@ -34,7 +35,7 @@ from powerforge_extraction.stage_contracts import (
     SourceSupport,
     contract_hash,
 )
-from powerforge_extraction.unit_notation import matches_proposal
+from powerforge_extraction.unit_notation import matches_proposal, simple_unit_quantity
 from powerforge_extraction.value_proposal import (
     canonical_registry_scalar,
     normalize_canonical_scalar,
@@ -200,24 +201,13 @@ def _validate_claim(claim, definitions):
 
 @dataclass(frozen=True)
 class BoundAttributeSupport:
-    """Server-only evidence assessment for an admitted assertion on its pinned source.
-
-    The source verifier establishes semantic applicability, locator reliability and
-    attribution independently. A valid provider box alone establishes none of them.
-    Locator ordinals are one-based within the assertion or the named input.
-    """
+    """Supplementary page-bound observations, independent of equipment ownership."""
 
     binding_sha256: str
     source_locators: tuple[int, ...]
-    owner_refs: tuple[str, ...]
-    input_locators: tuple[tuple[int, int], ...] = ()
-    unit_supported: bool = False
     literal_units: tuple[str, ...] = ()
     source_support: SourceSupport = "UNVERIFIED"
-    unresolved_condition: bool = False
-    competing_claim: bool = False
     trace: AttributeSupportTrace | None = None
-    unresolved_interpretation: bool = False
 
 
 def attribute_support_binding(result, assertion):
@@ -257,61 +247,67 @@ def _assessment(claim, definitions, scalar, evidence, inputs, support=None):
     elif definition:
         if definition.canonical_unit is not None and proposal.unit is None:
             reasons.append("UNIT_MISSING")
-        elif (
-            definition.canonical_unit is not None
-            and support
-            and any(
-                not matches_proposal(
-                    unit,
-                    proposal.unit,
-                    supported_input_units(kind, definition.key),
-                )
-                for unit in support.literal_units
-            )
-        ):
-            reasons.append("UNIT_AMBIGUOUS")
-        elif definition.canonical_unit is not None and (not support or not support.unit_supported):
-            reasons.append("UNIT_UNVERIFIED")
         else:
-            value = normalize_canonical_scalar(kind, definition, scalar, proposal.unit)
-            if value is None:
-                reasons.append("INEXACT_CONVERSION")
-            else:
-                normalized = CanonicalAttributeValue(
-                    value_type=definition.value_type, value=value, unit=definition.canonical_unit
+            observed_units = support.literal_units if support else ()
+            if definition.canonical_unit is not None:
+                # A single unambiguous transcription can reveal an internal
+                # unit contradiction. It cannot corroborate its own proposal.
+                literal = (
+                    simple_unit_quantity(claim.source.expression)
+                    if claim.origin == "EXTRACTED" and claim.source.kind == "LITERAL"
+                    else None
                 )
+                unit_checks = (
+                    (*observed_units, literal[1])
+                    if literal and literal[0] == scalar
+                    else observed_units
+                )
+                supported_units = supported_input_units(kind, definition.key)
+                if any(
+                    not matches_proposal(unit, proposal.unit, supported_units)
+                    for unit in unit_checks
+                ):
+                    reasons.append("UNIT_AMBIGUOUS")
+                elif not observed_units:
+                    reasons.append("UNIT_UNVERIFIED")
+            if "UNIT_AMBIGUOUS" not in reasons:
+                value = normalize_canonical_scalar(kind, definition, scalar, proposal.unit)
+                if value is None:
+                    reasons.append("INEXACT_CONVERSION")
+                else:
+                    normalized = CanonicalAttributeValue(
+                        value_type=definition.value_type,
+                        value=value,
+                        unit=definition.canonical_unit,
+                    )
     has_locator = bool(_usable_ordinals(evidence)) or any(
         _usable_ordinals(item.evidence) for item in inputs
     )
     if not has_locator:
         reasons.append("INSUFFICIENT_LOCATOR")
-    if not support or support.unresolved_interpretation:
+    if source_support == "UNVERIFIED" or claim.origin != "EXTRACTED":
         reasons.append("UNVERIFIED_SOURCE_CONTEXT")
-    if (
-        claim.owner_mode not in {"INDIVIDUAL", "SHARED"}
-        or not support
-        or set(support.owner_refs) != set(claim.owner_refs)
-    ):
-        reasons.append("UNRESOLVED_OWNER")
+    # Exact occurrence refs are valid attribution proposals, never confirmation.
+    reasons.append("UNRESOLVED_OWNER")
     if claim.disposition != "SPECIFIED":
         reasons.append("UNSUPPORTED_DISPOSITION")
     if source_support == "TEXT_MISMATCH":
         reasons.append("SOURCE_MISMATCH")
-    if support and support.unresolved_condition:
+    if claim.condition is not None:
         reasons.append("UNRESOLVED_CONDITION")
-    if support and support.competing_claim:
+    if support and support.trace and support.trace.competing_refs:
         reasons.append("COMPETING_CLAIM")
-    if claim.origin == "CALCULATED" and (
-        any(item.uncertain for item in inputs)
-        or not support
-        or {index for index, _ in support.input_locators} != set(range(1, len(inputs) + 1))
-    ):
+    if claim.origin == "CALCULATED":
         reasons.append("UNCERTAIN_DERIVATION")
     return {
         "normalization": "NORMALIZED" if normalized is not None else "UNRESOLVED",
         "canonical_value": normalized,
         "source_support": source_support,
-        "reconciliation_eligibility": "REVIEW_ONLY" if reasons else "RECONCILIATION_ELIGIBLE",
+        "reconciliation_eligibility": (
+            "RECONCILIATION_ELIGIBLE"
+            if claim.disposition in RECONCILIATION_DISPOSITIONS
+            else "REVIEW_ONLY"
+        ),
         "review_reasons": tuple(reasons),
         "support_trace": support.trace if support else None,
     }
@@ -323,17 +319,13 @@ def assess_attribute_support(result, assertion, support):
         result, assertion
     ):
         raise ValueError("Source assessment does not bind to the admitted assertion")
-    input_locators = {
-        (index, ordinal)
-        for index, item in enumerate(assertion.inputs, 1)
-        for ordinal in _usable_ordinals(item.evidence)
-    }
     if (
-        (not support.source_locators and not support.input_locators)
+        not support.source_locators
         or not set(support.source_locators) <= _usable_ordinals(assertion.evidence)
-        or not set(support.input_locators) <= input_locators
-        or not set(support.owner_refs) <= set(assertion.owner_refs)
-        or (assertion.origin != "EXTRACTED" and support.source_support != "UNVERIFIED")
+        or (
+            assertion.origin != "EXTRACTED"
+            and (support.source_support != "UNVERIFIED" or support.literal_units)
+        )
     ):
         raise ValueError("Source assessment references ineligible support")
     if (trace := support.trace) is not None:
@@ -346,10 +338,8 @@ def assess_attribute_support(result, assertion, support):
         }
         if (
             trace.binding_sha256 != support.binding_sha256
-            or trace.supported_owners != support.owner_refs
             or {item.locator_ordinal for item in trace.witnesses} != set(support.source_locators)
             or not set(trace.competing_refs) <= peers
-            or bool(trace.competing_refs) != support.competing_claim
         ):
             raise ValueError("Support trace differs from the bound evidence or competing claims")
     definitions = tuple(

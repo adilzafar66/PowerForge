@@ -24,7 +24,6 @@ from powerforge_engineering_model.registry import (
 from powerforge_engineering_model.registry_v1 import REGISTRY
 from powerforge_extraction.contract_base import Contract, Hash
 from powerforge_extraction.identities import canonical_json, identity_hash
-from powerforge_extraction.recognition import MAX_LOCATORS as MAX_RECOGNITION_LOCATORS
 from powerforge_extraction.recognition import VERSION as RECOGNITION_VERSION
 from powerforge_extraction.recognition import ImageRecognitionResult, RecognitionRegion
 from powerforge_extraction.unit_notation import SCALAR
@@ -203,7 +202,7 @@ def validate_request(
 
 
 ATTRIBUTE_ASSERTIONS_VERSION = "attribute-assertions-v1"
-ATTRIBUTE_PUBLICATION_VERSION = "attribute-publication-v1"
+ATTRIBUTE_PUBLICATION_VERSION = "attribute-publication-v2"
 CANONICAL_NUMBER_PATTERN = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
 
 
@@ -264,6 +263,8 @@ class CalculationInput(Contract):
 class ProviderCalculationInput(CalculationInput):
     evidence: tuple[ClaimLocator, ...] = Field(max_length=MAX_CITATIONS)
 
+
+RECONCILIATION_DISPOSITIONS = {"SPECIFIED", "PROVISIONAL"}
 
 OWNER_CARDINALITY = {
     "INDIVIDUAL": (1, 1),
@@ -367,20 +368,11 @@ ReviewReason = Literal[
 class AttributeWitness(Contract):
     locator_ordinal: LocatorOrdinal
     reading_refs: tuple[ClaimRef, ...] = Field(min_length=1, max_length=24)
-    owner_ref: ClaimRef | None
-    recognition_locator_ordinal: Annotated[int, Field(ge=1, le=MAX_RECOGNITION_LOCATORS + 1)] | None
-
-    @model_validator(mode="after")
-    def validate_anchor(self):
-        if (self.owner_ref is None) != (self.recognition_locator_ordinal is None):
-            raise ValueError("A corroborated owner must have a recognition locator")
-        return self
 
 
 class AttributeSupportTrace(Contract):
     binding_sha256: Hash
     witnesses: tuple[AttributeWitness, ...] = Field(max_length=MAX_CITATIONS)
-    supported_owners: tuple[ClaimRef, ...] = Field(max_length=16)
     competing_refs: tuple[ClaimRef, ...] = Field(max_length=MAX_CITATIONS)
 
 
@@ -413,16 +405,8 @@ class AdmittedAttributeAssertion(AttributeClaim):
             or not self.has_valid_origin(self.inputs)
             or self.origin != "EXTRACTED"
             and self.source_support != "UNVERIFIED"
-            or self.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
-            and (
-                self.owner_mode not in {"INDIVIDUAL", "SHARED"}
-                or self.disposition != "SPECIFIED"
-                or self.canonical_value is None
-                or self.definition_compatibility != "APPLICABLE"
-                or self.source_support == "TEXT_MISMATCH"
-                or not any(decision.locator for group in locators for decision in group)
-                or any(item.uncertain for item in self.inputs)
-            )
+            or (self.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE")
+            != (self.disposition in RECONCILIATION_DISPOSITIONS)
             or len({item.equipment_type for item in self.definitions}) != len(self.definitions)
             or self.local_ref != f"attribute-{self.ordinal}"
             or self.locator_overflow != (self.locator_count > MAX_CITATIONS)
@@ -436,7 +420,6 @@ class AdmittedAttributeAssertion(AttributeClaim):
             or any(item.attribute_key != self.attribute_key for item in self.definitions)
             or (self.definition_compatibility == "APPLICABLE") != (len(self.definitions) == 1)
             or (self.canonical_value is not None) != (self.normalization == "NORMALIZED")
-            or bool(self.review_reasons) != (self.reconciliation_eligibility == "REVIEW_ONLY")
         ):
             raise ValueError("Inconsistent canonical assertion projection")
         return self

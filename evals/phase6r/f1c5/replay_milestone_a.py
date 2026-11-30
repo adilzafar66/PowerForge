@@ -12,7 +12,11 @@ from powerforge_extraction.recognition import (
     RecognitionOccurrence,
     UnresolvedEvidence,
 )
-from powerforge_extraction.stage_contracts import ATTRIBUTE_ASSERTIONS_VERSION, contract_hash
+from powerforge_extraction.stage_contracts import (
+    ATTRIBUTE_ASSERTIONS_VERSION,
+    ATTRIBUTE_PUBLICATION_VERSION,
+    contract_hash,
+)
 
 CORPUS = Path(__file__).resolve().parents[1] / "f1c3" / "examples-v2.json"
 
@@ -137,6 +141,7 @@ def replay():
         }
     return {
         "contract": ATTRIBUTE_ASSERTIONS_VERSION,
+        "publication_policy": ATTRIBUTE_PUBLICATION_VERSION,
         "source_fixture_sha256": sha256(corpus_bytes).hexdigest(),
         "evidence_assessment": "UNAVAILABLE",
         "cases": cases,

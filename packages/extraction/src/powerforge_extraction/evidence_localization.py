@@ -21,12 +21,12 @@ from powerforge_extraction.stage_contracts import (
     PageAttributeResult,
     contract_hash,
 )
-from powerforge_extraction.unit_notation import numeric_unit_spans
+from powerforge_extraction.unit_notation import simple_unit_quantity
 
 # Optional corroboration for canonical Stage 2. Evidence boxes remain model
 # reports. This policy consumes only complete, positioned, trustworthy readings
-# in those boxes and exact recognition anchors from the committed prerequisite.
-ATTRIBUTE_SUPPORT_POLICY = "attribute-source-support-v1"
+# in those boxes. Stage 1 geometry does not corroborate ownership.
+ATTRIBUTE_SUPPORT_POLICY = "attribute-source-support-v2"
 MAX_WITNESS_COMPARISONS = 512_000
 
 
@@ -137,44 +137,15 @@ def _field_witness(claim, text, labels, value_type):
             if value_type == "INTEGER" and CANONICAL_NUMBER_PATTERN.fullmatch(value):
                 return _matches_scalar(proposal, value), None
             return None
-        spans = tuple(numeric_unit_spans(value))
-        if len(spans) != 1:
-            return None
-        (start, end), (_, unit_end), unit = spans[0]
-        if (
-            start != 0
-            or end > 128
-            or value[unit_end:].strip()
-            or not CANONICAL_NUMBER_PATTERN.fullmatch(value[start:end])
-        ):
-            return None
-        # Decimal equality permits presentation-only zeroes, with no conversion.
-        return Decimal(str(proposal.value)) == Decimal(value[start:end]), unit
+        quantity = simple_unit_quantity(value)
+        return (Decimal(str(proposal.value)) == quantity[0], quantity[1]) if quantity else None
     if value_type == "ENUM":
         # Different words may be an engineering synonym; that is unverified.
         return (True, None) if _matches_scalar(proposal, value) else None
     return _matches_scalar(proposal, value), None
 
 
-def _owner_regions(wire, witnesses):
-    regions = {}
-    for occurrence in wire.upstream.equipment:
-        locations = []
-        for ordinal, evidence in enumerate(occurrence.evidence, 1):
-            if evidence.kind != "REGION":
-                continue
-            box = _bounds(evidence.region)
-            if (box[2] - box[0]) * (box[3] - box[1]) > Fraction(1, 4):
-                continue
-            if evidence.role == "EQUIPMENT" or (
-                occurrence.tag and any(row.text == occurrence.tag for row in witnesses.within(box))
-            ):
-                locations.append((ordinal, box))
-        regions[occurrence.local_ref] = locations
-    return regions
-
-
-def _attribute_witnesses(claim, scope, owner_regions):
+def _attribute_witnesses(claim, scope):
     if len(claim.definitions) != 1:
         return ()
     ref = claim.definitions[0]
@@ -191,16 +162,8 @@ def _attribute_witnesses(claim, scope, owner_regions):
             field = _field_witness(claim, row.text, labels, definition.value_type)
             if field is None:
                 continue
-            owners = {
-                owner: next(ordinal for ordinal, box in boxes if _contains(box, row.box))
-                for owner, boxes in owner_regions.items()
-                if any(_contains(box, row.box) for _, box in boxes)
-            }
-            owner = next(iter(owners)) if len(owners) == 1 else None
-            if owner not in claim.owner_refs:
-                owner = None
             # A reading inside several locators is still one witness.
-            matches.setdefault(row.refs, (decision.ordinal, *field, owner, owners.get(owner)))
+            matches.setdefault(row.refs, (decision.ordinal, *field))
             if len(matches) > MAX_CITATIONS:
                 return ()
     return tuple(matches.items())
@@ -226,8 +189,7 @@ def assess_page_attribute_evidence(wire, result, source):
         raise ValueError("Attribute evidence differs from the bound page or prerequisite")
 
     scope = _PageWitnesses(wire, source)
-    regions = _owner_regions(wire, scope)
-    found = [_attribute_witnesses(claim, scope, regions) for claim in result.assertions]
+    found = [_attribute_witnesses(claim, scope) for claim in result.assertions]
     if scope.exhausted:
         return PageAttributeResult.model_validate(
             {
@@ -245,9 +207,8 @@ def assess_page_attribute_evidence(wire, result, source):
     claims_by_field = defaultdict(list)
     for claim, matches in zip(result.assertions, found, strict=True):
         if claim.disposition == "SPECIFIED":
-            for reading, (_, _, _, owner, _) in matches:
-                if owner is not None:
-                    claims_by_field[(owner, claim.attribute_key, reading)].append(claim)
+            for reading, _ in matches:
+                claims_by_field[(claim.attribute_key, reading)].append(claim)
 
     assessed = []
     for claim, matches in zip(result.assertions, found, strict=True):
@@ -255,43 +216,37 @@ def assess_page_attribute_evidence(wire, result, source):
             assessed.append(claim)
             continue
         related = set()
-        for reading, (_, _, _, owner, _) in matches:
-            if owner is None or claim.disposition != "SPECIFIED":
+        for reading, _ in matches:
+            if claim.disposition != "SPECIFIED":
                 continue
-            for other in claims_by_field[(owner, claim.attribute_key, reading)]:
-                if other.ordinal != claim.ordinal and (
-                    other.origin != claim.origin or other.proposal != claim.proposal
+            for other in claims_by_field[(claim.attribute_key, reading)]:
+                if (
+                    other.ordinal != claim.ordinal
+                    and set(other.owner_refs).intersection(claim.owner_refs)
+                    and (other.origin != claim.origin or other.proposal != claim.proposal)
                 ):
-                    related.add(other.local_ref)
-        conflicts = sorted(related, key=lambda ref: int(ref.removeprefix("attribute-")))
-        # Collision is shown for review. Identical condition prose, or absent
-        # prose, is never treated as proof of engineering comparability.
-        literal_units = tuple(dict.fromkeys(unit for _, (_, _, unit, _, _) in matches if unit))
-        any_match = any(equal for _, (_, equal, _, _, _) in matches)
-        all_match = all(equal for _, (_, equal, _, _, _) in matches)
-        owners = tuple(
-            dict.fromkeys(
-                owner for _, (_, equal, _, owner, _) in matches if equal and owner is not None
-            )
+                    related.add(other.ordinal)
+        conflicts = tuple(f"attribute-{ordinal}" for ordinal in sorted(related)[:MAX_CITATIONS])
+        # A collision of claims with shared proposed scope identifies review
+        # context, without establishing ownership or comparable conditions.
+        literal_units = (
+            tuple(dict.fromkeys(unit for _, (_, equal, unit) in matches if unit and equal))
+            if claim.origin == "EXTRACTED"
+            else ()
         )
+        all_match = all(equal for _, (_, equal, _) in matches)
         binding = attribute_support_binding(result, claim)
         trace = AttributeSupportTrace(
             binding_sha256=binding,
             witnesses=tuple(
-                AttributeWitness(
-                    locator_ordinal=ordinal,
-                    reading_refs=reading,
-                    owner_ref=owner,
-                    recognition_locator_ordinal=anchor,
-                )
-                for reading, (ordinal, _, _, owner, anchor) in matches
+                AttributeWitness(locator_ordinal=ordinal, reading_refs=reading)
+                for reading, (ordinal, _, _) in matches
             ),
-            supported_owners=owners,
-            competing_refs=tuple(conflicts[:MAX_CITATIONS]),
+            competing_refs=conflicts,
         )
         source_support = "UNVERIFIED"
         if claim.origin == "EXTRACTED":
-            if not all_match and all(owner is not None for _, (_, _, _, owner, _) in matches):
+            if len(matches) == 1 and not all_match:
                 source_support = "TEXT_MISMATCH"
             elif all_match and claim.source.kind == "LITERAL":
                 expression = " ".join(claim.source.expression.split())
@@ -305,13 +260,8 @@ def assess_page_attribute_evidence(wire, result, source):
         support = BoundAttributeSupport(
             binding_sha256=binding,
             source_locators=tuple(dict.fromkeys(item.locator_ordinal for item in trace.witnesses)),
-            owner_refs=owners,
-            unit_supported=bool(literal_units) and any_match,
             literal_units=literal_units,
             source_support=source_support,
-            unresolved_condition=claim.condition is not None,
-            competing_claim=bool(conflicts),
-            unresolved_interpretation=claim.origin != "EXTRACTED" or not all_match,
             trace=trace,
         )
         assessed.append(assess_attribute_support(result, claim, support))

@@ -93,7 +93,6 @@ def support(result, assertion, **change):
             {
                 "binding_sha256": attribute_support_binding(result, assertion),
                 "source_locators": (1,),
-                "owner_refs": assertion.owner_refs,
             }
             | change
         )
@@ -279,10 +278,11 @@ def test_p2r_lossless_integer_and_recoverable_invalid_locator():
     ).result
     claim = result.assertions[0]
     assert type(claim.proposal.value) is int and claim.proposal.value == 4000
-    assert claim.canonical_value is None and "UNIT_UNVERIFIED" in claim.review_reasons
+    assert claim.canonical_value.value == "4000"
+    assert "UNIT_UNVERIFIED" in claim.review_reasons
     with pytest.raises(ValueError, match="ineligible"):
-        support(result, claim, unit_supported=True)
-    checked = support(result, claim, source_locators=(2,), unit_supported=True)
+        support(result, claim, literal_units=("A",))
+    checked = support(result, claim, source_locators=(2,), literal_units=("A",))
     assert checked.canonical_value.value == "4000"
     assert checked.canonical_value.unit == "A"
     assert checked.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
@@ -293,16 +293,15 @@ def test_visual_support_does_not_require_exact_text_or_manual_approval():
     result = run(extracted(source={"kind": "DEPICTED", "expression": "Three linked poles"})).result
     claim = result.assertions[0]
     assert claim.normalization == "NORMALIZED" and claim.source_support == "UNVERIFIED"
-    assert claim.reconciliation_eligibility == "REVIEW_ONLY"
-    proposed = support(result, claim)
-    assert proposed.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
-    assert proposed.source_support == "UNVERIFIED"
-    assert claim.reconciliation_eligibility == "REVIEW_ONLY"
-    assert support(result, claim, owner_refs=(), source_support="TEXT_MATCH").review_reasons == (
-        "UNRESOLVED_OWNER",
-    )
+    assert claim.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
+    assert "UNRESOLVED_OWNER" in claim.review_reasons
+    matched = support(result, claim, source_support="TEXT_MATCH")
+    assert matched.review_reasons == ("UNRESOLVED_OWNER",)
+    assert matched.reconciliation_eligibility == claim.reconciliation_eligibility
     mismatch = support(result, claim, source_support="TEXT_MISMATCH")
-    assert mismatch.canonical_value.value == 3 and mismatch.review_reasons == ("SOURCE_MISMATCH",)
+    assert mismatch.canonical_value.value == 3
+    assert "SOURCE_MISMATCH" in mismatch.review_reasons
+    assert mismatch.reconciliation_eligibility == claim.reconciliation_eligibility
     with pytest.raises(ValueError, match="does not bind"):
         support(result, claim, binding_sha256="0" * 64)
     with pytest.raises(ValidationError):
@@ -327,18 +326,16 @@ def test_exact_notation_missing_ambiguous_and_inexact_units():
         types=("BUS",),
     ).result
     first, missing, dimension, inexact = result.assertions
-    assert support(
-        result, first, unit_supported=True, literal_units=("KA",)
-    ).canonical_value.value == ("14")
-    ambiguous = support(result, first, unit_supported=True, literal_units=("MA",))
-    assert ambiguous.canonical_value is None and ambiguous.review_reasons == ("UNIT_AMBIGUOUS",)
-    assert "UNIT_MISSING" in support(result, missing, unit_supported=True).review_reasons
+    assert support(result, first, literal_units=("KA",)).canonical_value.value == ("14")
+    ambiguous = support(result, first, literal_units=("MA",))
+    assert ambiguous.canonical_value is None and "UNIT_AMBIGUOUS" in ambiguous.review_reasons
+    assert "UNIT_MISSING" in support(result, missing, literal_units=("kA",)).review_reasons
     with localcontext() as context:
         context.prec = 3
-        normalized = support(result, dimension, unit_supported=True, literal_units=("in",))
+        normalized = support(result, dimension, literal_units=("in",))
     assert normalized.canonical_value.value == "1854.2"
     assert normalized.source == dimension.source
-    assert support(result, inexact, unit_supported=True).review_reasons == ("INEXACT_CONVERSION",)
+    assert "INEXACT_CONVERSION" in inexact.review_reasons and inexact.canonical_value is None
 
 
 def test_shared_unassigned_uncertain_and_cross_type_ownership():
@@ -346,10 +343,9 @@ def test_shared_unassigned_uncertain_and_cross_type_ownership():
     unsure = extracted(owner_mode="UNCERTAIN")
     unassigned = extracted(owner_mode="UNASSIGNED", owner_refs=[])
     result = run(shared, unsure, unassigned, types=("LV_BREAKER", "LV_BREAKER")).result
-    a, b, c = result.assertions
-    assert support(result, a).reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
-    assert support(result, a, owner_refs=("equipment-1",)).review_reasons == ("UNRESOLVED_OWNER",)
-    assert all(support(result, row).reconciliation_eligibility == "REVIEW_ONLY" for row in (b, c))
+    for row in result.assertions:
+        assert row.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
+        assert "UNRESOLVED_OWNER" in row.review_reasons
     assert run(shared, types=("LV_BREAKER", "BUS")).partial
     assert run(
         extracted("model", "X", owner_mode="SHARED", owner_refs=shared["owner_refs"]),
@@ -377,26 +373,18 @@ def test_calculation_input_provenance_and_combined_locator_budget():
     )
     result = run(row, types=("SYNCHRONOUS_GENERATOR",)).result
     claim = result.assertions[0]
-    qualified = support(result, claim, unit_supported=True, input_locators=((1, 1),))
-    assert qualified.canonical_value.value == "1800"
-    assert qualified.inputs[0].origin == "INFERRED"
-    assert qualified.review_reasons == ("UNCERTAIN_DERIVATION",)
-
-    result = run(
-        row | {"inputs": [input_ | {"uncertain": False}]}, types=("SYNCHRONOUS_GENERATOR",)
-    ).result
-    claim = result.assertions[0]
-    assert support(result, claim, unit_supported=True).review_reasons == ("UNCERTAIN_DERIVATION",)
-    assert (
-        support(result, claim, unit_supported=True, input_locators=((1, 1),)).review_reasons == ()
-    )
+    assert claim.canonical_value.value == "1800"
+    assert claim.inputs[0].origin == "INFERRED" and claim.inputs[0].uncertain
+    assert claim.inputs[0].evidence[0].locator is not None
+    assert "UNCERTAIN_DERIVATION" in claim.review_reasons
+    assert claim.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
     result = run(row | {"evidence": [REGION] * 12}, types=("SYNCHRONOUS_GENERATOR",)).result
     claim = result.assertions[0]
     assert claim.locator_count == 13 and claim.locator_overflow
     assert claim.evidence == claim.inputs[0].evidence == ()
     assert "INSUFFICIENT_LOCATOR" in claim.review_reasons
     with pytest.raises(ValueError, match="ineligible"):
-        support(result, claim, unit_supported=True)
+        support(result, claim, literal_units=("A",))
 
 
 def test_inference_literal_only_dispositions_and_competing_claims_survive():
@@ -412,10 +400,12 @@ def test_inference_literal_only_dispositions_and_competing_claims_survive():
     alternative = extracted("trip_unit_type", "ELECTRONIC", disposition="ALTERNATIVE")
     result = run(inferred, literal, alternative).result
     first, second, third = result.assertions
-    assert support(result, first).reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
-    assert support(result, first, competing_claim=True).review_reasons == ("COMPETING_CLAIM",)
-    assert support(result, second).review_reasons == ("LITERAL_ONLY",)
-    assert support(result, third).review_reasons == ("UNSUPPORTED_DISPOSITION",)
+    assert first.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
+    assert first.rationale == inferred["rationale"]
+    assert second.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
+    assert "LITERAL_ONLY" in second.review_reasons
+    assert third.reconciliation_eligibility == "REVIEW_ONLY"
+    assert "UNSUPPORTED_DISPOSITION" in third.review_reasons
     assert all(row.condition is None for row in result.assertions)
 
 
@@ -445,3 +435,40 @@ def test_lower_precision_context_does_not_change_page_bounds():
     valid, invalid = result.assertions[0].evidence
     assert valid.locator.region.x == edge["x"]
     assert invalid.issue.error_type == "invalid_attribute_locator"
+
+
+def test_reported_unit_contradiction_is_reviewable_even_without_a_text_witness():
+    claim = run(
+        extracted(
+            "short_circuit_current_rating",
+            "14",
+            "kA",
+            source={"kind": "LITERAL", "expression": "14 mA"},
+            evidence=[],
+        ),
+        types=("BUS",),
+    ).result.assertions[0]
+    assert claim.canonical_value is None
+    assert claim.source.expression == "14 mA" and claim.proposal.unit == "kA"
+    assert claim.source_support == "UNVERIFIED"
+    assert "UNIT_AMBIGUOUS" in claim.review_reasons
+    assert claim.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
+
+
+def test_conditional_and_provisional_claims_stay_available_without_corroboration():
+    claim = run(
+        extracted(
+            "rating_plug",
+            "400",
+            "A",
+            condition="At the continuous duty setting",
+            disposition="PROVISIONAL",
+            evidence=[],
+        )
+    ).result.assertions[0]
+    assert claim.condition == "At the continuous duty setting"
+    assert claim.canonical_value.value == "400"
+    assert claim.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
+    assert {"UNRESOLVED_CONDITION", "UNRESOLVED_OWNER", "UNIT_UNVERIFIED"} <= set(
+        claim.review_reasons
+    )

@@ -1,6 +1,7 @@
 """Check AI unit proposals against literal evidence and registered unit symbols."""
 
 import re
+from decimal import Decimal
 
 from powerforge_engineering_model.units import UNITS
 
@@ -275,3 +276,24 @@ def source_supports_unit(
                 return False
             supported |= raw_unit in (token, bare)
     return supported
+
+
+def simple_unit_quantity(text: str) -> tuple[Decimal, str] | None:
+    """Read a complete scalar/unit expression without interpreting compounds."""
+    text = text.strip()
+    spans = tuple(numeric_unit_spans(text))
+    if len(spans) != 1:
+        return None
+    (start, end), (unit_start, unit_end), unit = spans[0]
+    number = text[start:end]
+    if (
+        start != 0
+        or end > 128
+        or text[unit_end:].strip()
+        or text[end:unit_start].strip()
+        or not SCALAR.fullmatch(number)
+        or "e" in number.lower()
+        or not _looks_like_unit(unit)
+    ):
+        return None
+    return Decimal(number), unit
