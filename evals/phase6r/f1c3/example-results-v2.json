@@ -1,0 +1,691 @@
+{
+  "version": "f1-c3-example-evaluation-v2",
+  "examples": {
+    "schneider-amp-pole": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": 3,
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      }
+    ],
+    "schneider-sensor-trip": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "250",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      },
+      {
+        "ordinal": 2,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "200",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      },
+      {
+        "ordinal": 3,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": 3,
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      }
+    ],
+    "labeled-frame-trip": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "250",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "MISSING_SUPPORTING_LOCATION"
+        ],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      },
+      {
+        "ordinal": 2,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "200",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "MISSING_SUPPORTING_LOCATION"
+        ],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      }
+    ],
+    "ups-voltage": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "SOURCE_EXPRESSION_WITHOUT_SCALAR"
+        ],
+        "eligible_owner_links": []
+      }
+    ],
+    "delta-ratings": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "2000",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": "ANN at 150 \u00b0C rise",
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      },
+      {
+        "ordinal": 2,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "2667",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": "AFN at 150 \u00b0C rise",
+        "disposition": "PROVISIONAL",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": []
+      }
+    ],
+    "rounded-dimension": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "SOURCE_EXPRESSION_WITHOUT_SCALAR"
+        ],
+        "eligible_owner_links": []
+      }
+    ],
+    "contextual-unit": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "0.6",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": "Voltage Star, 60 Hz",
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      }
+    ],
+    "simson-conditional": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "2.82",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": "Saturated at stated base",
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      },
+      {
+        "ordinal": 2,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "3.38",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": "Unsaturated at stated base",
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      }
+    ],
+    "synchronous-speed": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "1800",
+        "source_support": "UNVERIFIED",
+        "origin": "CALCULATED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 2,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      }
+    ],
+    "manufacturer-inference": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "ELECTRONIC",
+        "source_support": "UNVERIFIED",
+        "origin": "INFERRED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      }
+    ],
+    "explicit-precedence": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "1795",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "MISSING_SUPPORTING_LOCATION"
+        ],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      },
+      {
+        "ordinal": 2,
+        "admitted": false,
+        "definition_compatible": true,
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "origin": "CALCULATED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 2,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "EXPLICIT_VALUE_PRECEDENCE"
+        ],
+        "eligible_owner_links": []
+      }
+    ],
+    "abstention": [],
+    "source-conflict": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "0.575",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "MISSING_SUPPORTING_LOCATION",
+          "UNRESOLVED_SOURCE_CONFLICT"
+        ],
+        "eligible_owner_links": []
+      },
+      {
+        "ordinal": 2,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "0.6",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "MISSING_SUPPORTING_LOCATION",
+          "UNRESOLVED_SOURCE_CONFLICT"
+        ],
+        "eligible_owner_links": []
+      },
+      {
+        "ordinal": 3,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "0.55",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": "Driver rating",
+        "disposition": "REQUESTED_MODIFICATION",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "MISSING_SUPPORTING_LOCATION"
+        ],
+        "eligible_owner_links": []
+      }
+    ],
+    "shared-owner": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "0.575",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "SHARED",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1",
+          "equipment-2"
+        ]
+      }
+    ],
+    "uncertain-owner": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": 3,
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "UNCERTAIN",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "MISSING_SUPPORTING_LOCATION",
+          "OWNERSHIP_REVIEW"
+        ],
+        "eligible_owner_links": []
+      }
+    ],
+    "unassigned": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": 3,
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "UNASSIGNED",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "MISSING_SUPPORTING_LOCATION",
+          "OWNERSHIP_REVIEW"
+        ],
+        "eligible_owner_links": []
+      }
+    ],
+    "foreign-reference": [
+      {
+        "ordinal": 1,
+        "admitted": false,
+        "definition_compatible": null,
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "OWNER_REFERENCE",
+          "MISSING_SUPPORTING_LOCATION"
+        ],
+        "eligible_owner_links": []
+      }
+    ],
+    "invalid-enum-unit": [
+      {
+        "ordinal": 1,
+        "admitted": false,
+        "definition_compatible": true,
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "REGISTRY_VALUE_TYPE",
+          "MISSING_SUPPORTING_LOCATION"
+        ],
+        "eligible_owner_links": []
+      },
+      {
+        "ordinal": 2,
+        "admitted": false,
+        "definition_compatible": true,
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "INCOMPATIBLE_UNIT",
+          "MISSING_SUPPORTING_LOCATION"
+        ],
+        "eligible_owner_links": []
+      },
+      {
+        "ordinal": 3,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "MISSING_OR_AMBIGUOUS_UNIT",
+          "MISSING_SUPPORTING_LOCATION"
+        ],
+        "eligible_owner_links": []
+      }
+    ],
+    "inexact-conversion": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "INEXACT_CANONICAL_CONVERSION",
+          "MISSING_SUPPORTING_LOCATION"
+        ],
+        "eligible_owner_links": []
+      }
+    ],
+    "schneider-voltage-selection": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "0.208",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      }
+    ],
+    "graphical-connection": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "DELTA",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      }
+    ],
+    "authoritative-rounded-alternate": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "1854.2",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      }
+    ],
+    "calculated-uncertain-inferred-input": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "1800",
+        "source_support": "UNVERIFIED",
+        "origin": "CALCULATED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 2,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "UNCERTAIN_CALCULATION_INPUT"
+        ],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      }
+    ],
+    "cross-type-same-normalization": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": null,
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "UNCERTAIN",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "REGISTRY_DEFINITION_UNRESOLVED",
+          "MISSING_SUPPORTING_LOCATION",
+          "OWNERSHIP_REVIEW"
+        ],
+        "eligible_owner_links": []
+      }
+    ],
+    "recoverable-invalid-region": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": 3,
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "INVALID_REGION",
+          "MISSING_SUPPORTING_LOCATION"
+        ],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      }
+    ],
+    "whole-page-basis": [
+      {
+        "ordinal": 1,
+        "admitted": true,
+        "definition_compatible": true,
+        "normalized_value": "DELTA",
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "INDIVIDUAL",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 0,
+        "reported_whole_page": true,
+        "review_reasons": [],
+        "eligible_owner_links": [
+          "equipment-1"
+        ]
+      }
+    ],
+    "shared-incompatible-attribute": [
+      {
+        "ordinal": 1,
+        "admitted": false,
+        "definition_compatible": false,
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "origin": "EXTRACTED",
+        "ownership": "SHARED",
+        "condition": null,
+        "disposition": "SPECIFIED",
+        "reported_locations": 1,
+        "reported_whole_page": false,
+        "review_reasons": [
+          "REGISTRY_ATTRIBUTE"
+        ],
+        "eligible_owner_links": []
+      }
+    ]
+  }
+}

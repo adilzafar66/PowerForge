@@ -9,7 +9,7 @@ from check_examples import HERE, decide, replay, valid_region, verify_scalar
 
 def test_offline_results_reproduce():
     actual = replay()
-    assert actual == json.loads((HERE / "example-results-v1.json").read_bytes())
+    assert actual == json.loads((HERE / "example-results-v2.json").read_bytes())
     rows = actual["examples"]
     risky = [
         *rows["uncertain-owner"],
@@ -17,6 +17,7 @@ def test_offline_results_reproduce():
         *rows["source-conflict"],
         *rows["rounded-dimension"],
         rows["explicit-precedence"][1],
+        *rows["cross-type-same-normalization"],
     ]
     assert all(not row["eligible_owner_links"] for row in risky)
     assert len(rows["uncertain-owner"]) == 1
@@ -24,6 +25,34 @@ def test_offline_results_reproduce():
     assert all(row["source_support"] == "UNVERIFIED" for group in rows.values() for row in group)
     assert rows["synchronous-speed"][0]["normalized_value"] == "1800"
     assert rows["schneider-amp-pole"][0]["normalized_value"] == 3
+    assert rows["schneider-voltage-selection"][0]["normalized_value"] == "0.208"
+    assert rows["graphical-connection"][0]["normalized_value"] == "DELTA"
+    assert rows["ups-voltage"][0]["admitted"] and rows["ups-voltage"][0]["normalized_value"] is None
+    ups = next(
+        case
+        for case in json.loads((HERE / "examples-v2.json").read_bytes())["examples"]
+        if case["id"] == "ups-voltage"
+    )
+    claim = ups["response"]["assertions"][0]
+    assert decide(claim | {"attribute": "raw_free_text"}, ups["subjects"])[0] == "REJECT"
+    assert (
+        decide(claim | {"proposal": {"kind": "COMPONENTS", "parts": []}}, ups["subjects"])[1]
+        == "PROPOSAL_SHAPE"
+    )
+    assert rows["authoritative-rounded-alternate"][0]["normalized_value"] == "1854.2"
+    assert rows["rounded-dimension"][0]["normalized_value"] is None
+    assert rows["whole-page-basis"][0]["reported_whole_page"]
+    assert "INVALID_REGION" in rows["recoverable-invalid-region"][0]["review_reasons"]
+    assert "MISSING_SUPPORTING_LOCATION" in rows["recoverable-invalid-region"][0]["review_reasons"]
+    assert rows["recoverable-invalid-region"][0]["normalized_value"] == 3
+    assert rows["cross-type-same-normalization"][0]["definition_compatible"] is None
+    assert rows["uncertain-owner"][0]["normalized_value"] == 3
+    assert not rows["shared-incompatible-attribute"][0]["admitted"]
+    assert (
+        "UNCERTAIN_CALCULATION_INPUT"
+        in (rows["calculated-uncertain-inferred-input"][0]["review_reasons"])
+    )
+    assert "UNRESOLVED_SOURCE_CONFLICT" in rows["source-conflict"][0]["review_reasons"]
 
 
 def test_wrong_registry_type_and_wire_numbers_are_rejected():
@@ -38,13 +67,16 @@ def test_regions_are_mechanical_checks_only():
 
 
 def test_missing_calculation_input_cannot_normalize():
-    corpus = json.loads((HERE / "examples-v1.json").read_bytes())
+    corpus = json.loads((HERE / "examples-v2.json").read_bytes())
     example = next(case for case in corpus["examples"] if case["id"] == "synchronous-speed")
     claim = example["response"]["assertions"][0]
     frequency, poles = claim["basis"]["inputs"]
     assert Decimal(claim["proposal"]["value"]) == (
         120 * Decimal(frequency["value"]) / poles["value"]
     )
+    claim["basis"]["inputs"][1]["origin"] = "UNCERTAIN"
+    assert decide(claim, example["subjects"])[1] == "MISSING_CALCULATION_INPUT"
+    claim["basis"]["inputs"][1]["origin"] = "EXTRACTED"
     claim["basis"]["inputs"][1]["value"] = None
     assert decide(claim, example["subjects"])[1] == "MISSING_CALCULATION_INPUT"
 

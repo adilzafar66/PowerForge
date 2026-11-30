@@ -18,7 +18,7 @@ from powerforge_engineering_model.registry import (
 HERE = Path(__file__).resolve().parent
 DECIMAL = re.compile(r"-?(?:0|[1-9]\d*)(?:\.\d+)?", re.ASCII)
 OWNER_COUNTS = {"INDIVIDUAL": (1, 1), "SHARED": (2, 16), "UNCERTAIN": (1, 16), "UNASSIGNED": (0, 0)}
-KINDS = {"SCALAR", "COMPONENTS"}
+ORIGINS = {"EXTRACTED", "CALCULATED", "INFERRED"}
 
 
 def verify_scalar(typ, key, proposal):
@@ -50,13 +50,17 @@ def verify_scalar(typ, key, proposal):
 
 
 def valid_region(box):
-    if len(box) != 4 or any(type(v) is not str or not DECIMAL.fullmatch(v) for v in box):
+    if (
+        not isinstance(box, list)
+        or len(box) != 4
+        or any(type(v) is not str or len(v) > 64 or not DECIMAL.fullmatch(v) for v in box)
+    ):
         return False
     x, y, w, h = map(Fraction, box)
     return x >= 0 and y >= 0 and w > 0 and h > 0 and x + w <= 1 and y + h <= 1
 
 
-def decide(claim, subjects, *, confirmed_explicit=False, rounded_alternates=False):
+def decide(claim, subjects, *, confirmed_explicit=False):
     owners = claim["ownership"]
     refs = owners["refs"]
     low, high = OWNER_COUNTS[owners["mode"]]
@@ -81,9 +85,12 @@ def decide(claim, subjects, *, confirmed_explicit=False, rounded_alternates=Fals
         return "REJECT", "REGISTRY_ATTRIBUTE", None
     origin = claim["origin"]
     basis = claim["basis"]
-    if origin not in {"EXTRACTED", "CALCULATED", "INFERRED"}:
+    if origin not in ORIGINS:
         return "REJECT", "ORIGIN", None
-    if origin == "EXTRACTED" and not (claim["source_expression"] or "").strip():
+    if origin == "EXTRACTED" and (
+        not (claim["source_expression"] or "").strip()
+        or claim["source_kind"] not in {"LITERAL", "DEPICTED"}
+    ):
         return "REJECT", "MISSING_SOURCE_EXPRESSION", None
     if origin != "EXTRACTED":
         if confirmed_explicit:
@@ -94,56 +101,72 @@ def decide(claim, subjects, *, confirmed_explicit=False, rounded_alternates=Fals
             not basis["inputs"]
             or any(
                 item["value"] is None
-                or item["origin"] not in {"EXTRACTED", "INFERRED", "CALCULATED", "UNCERTAIN"}
+                or item["origin"] not in ORIGINS
+                or type(item.get("uncertain")) is not bool
                 for item in basis["inputs"]
             )
         ):
             return "REJECT", "MISSING_CALCULATION_INPUT", None
     proposal = claim["proposal"]
-    if proposal["kind"] not in KINDS:
+    if proposal is None:
+        if origin != "EXTRACTED":
+            return "REJECT", "MISSING_DERIVED_PROPOSAL", None
+        return "REVIEW", "SOURCE_EXPRESSION_WITHOUT_SCALAR", None
+    if not isinstance(proposal, dict) or proposal.keys() != {"value", "unit"}:
         return "REJECT", "PROPOSAL_SHAPE", None
-    if proposal["kind"] == "COMPONENTS":
-        parts = proposal["parts"]
-        if len(parts) < 2 or any(not part["role"].strip() for part in parts):
-            return "REJECT", "PROPOSAL_SHAPE", None
-        if any(
-            verify_scalar(typ, key, part)[0] == "REJECT" for typ in applicable for part in parts
-        ):
-            return "REJECT", "INCOMPATIBLE_COMPONENT", None
-        return "REVIEW", "NO_SUPPORTED_CANONICAL_SCALAR", None
-    decisions = [verify_scalar(typ, key, proposal) for typ in sorted(applicable)]
-    if any(result[0] == "REJECT" for result in decisions):
-        return next(result for result in decisions if result[0] == "REJECT")
-    if rounded_alternates:
-        return "REVIEW", "ROUNDED_SOURCE_ALTERNATES", None
-    if len(set(decisions)) != 1:
-        return "REVIEW", "AMBIGUOUS_CANONICAL_INTERPRETATION", None
-    return decisions[0]
+    if len(applicable) > 1:
+        # The fixture supplies no registry-backed definition equivalence relation.
+        # Identical unit conversion for different types cannot establish it.
+        return "REVIEW", "REGISTRY_DEFINITION_UNRESOLVED", None
+    return verify_scalar(next(iter(applicable)), key, proposal)
 
 
 def evaluate(example):
     rows = example["response"]["assertions"]
     result = []
+    decisions = []
     for index, claim in enumerate(rows):
         status, warning, value = decide(
             claim,
             example["subjects"],
-            # These two semantic verdicts are explicit fixture annotations.
+            # Explicit precedence is a frozen engineering judgment in this fixture.
             confirmed_explicit=example["id"] == "explicit-precedence" and index == 1,
-            rounded_alternates=example["id"] == "rounded-dimension",
         )
         mode = claim["ownership"]["mode"]
         context = claim["context"]
         disposition = context["disposition"] if context else "SPECIFIED"
+        decisions.append(status)
+        regions = claim["regions"]
+        reported = sum(valid_region(box) for box in regions)
+        invalid = len(regions) - reported
+        page_context = bool((claim["page_basis"] or "").strip())
+        reasons = [warning] if warning else []
+        if invalid:
+            reasons.append("INVALID_REGION")
+        if not reported and not page_context and claim["origin"] == "EXTRACTED":
+            reasons.append("MISSING_SUPPORTING_LOCATION")
+        if mode in {"UNCERTAIN", "UNASSIGNED"}:
+            reasons.append("OWNERSHIP_REVIEW")
+        if any(item["uncertain"] for item in (claim["basis"] or {}).get("inputs", [])):
+            reasons.append("UNCERTAIN_CALCULATION_INPUT")
         result.append(
             {
                 "ordinal": index + 1,
-                "status": status,
-                "warning": warning,
+                "admitted": status != "REJECT",
+                "definition_compatible": (
+                    None
+                    if warning in {"OWNER_REFERENCE", "REGISTRY_DEFINITION_UNRESOLVED"}
+                    else warning != "REGISTRY_ATTRIBUTE"
+                ),
                 "normalized_value": value,
                 "source_support": "UNVERIFIED",
-                "reported_locations": sum(valid_region(box) for box in claim["regions"]),
-                "invalid_locations": sum(not valid_region(box) for box in claim["regions"]),
+                "origin": claim["origin"],
+                "ownership": mode,
+                "condition": context["condition"] if context else None,
+                "disposition": disposition,
+                "reported_locations": reported,
+                "reported_whole_page": page_context,
+                "review_reasons": reasons,
                 "eligible_owner_links": (
                     list(claim["ownership"]["refs"])
                     if status == "NORMALIZED"
@@ -151,23 +174,23 @@ def evaluate(example):
                     and disposition == "SPECIFIED"
                     else []
                 ),
-                "selected_effective_value": None,
             }
         )
     # A frozen source verdict identifies comparable conflicting specifications.
     # This demonstration has no deterministic natural-language condition comparison.
     if example["id"] == "source-conflict":
         for row in result[:2]:
-            row.update(eligible_owner_links=[], unresolved_source_conflict=True)
-    if [row["status"] for row in result] != example["expected"]:
+            row["eligible_owner_links"] = []
+            row["review_reasons"].append("UNRESOLVED_SOURCE_CONFLICT")
+    if decisions != example["expected"]:
         raise ValueError(f"Unexpected fixture result: {example['id']}: {result}")
     return result
 
 
 def replay():
-    corpus = json.loads((HERE / "examples-v1.json").read_bytes())
+    corpus = json.loads((HERE / "examples-v2.json").read_bytes())
     return {
-        "version": "f1-c3-example-evaluation-v1",
+        "version": "f1-c3-example-evaluation-v2",
         "examples": {case["id"]: evaluate(case) for case in corpus["examples"]},
     }
 

@@ -1,0 +1,1383 @@
+{
+  "version": "f1-c3-example-corpus-v2",
+  "examples": [
+    {
+      "id": "schneider-amp-pole",
+      "source": "Schneider p1 circuit 1",
+      "subjects": {
+        "equipment-1": "LV_BREAKER"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "pole_count",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": 3,
+              "unit": null
+            },
+            "source_expression": "100/3",
+            "context": null,
+            "regions": [
+              [
+                "0.036",
+                "0.09",
+                "0.36",
+                "0.066"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED"
+      ],
+      "note": "AMP/P header supplies roles. No frame or trip assertion from this expression."
+    },
+    {
+      "id": "schneider-sensor-trip",
+      "source": "Schneider p1 circuit 9",
+      "subjects": {
+        "equipment-1": "LV_BREAKER"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "sensor_rating",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "250",
+              "unit": "A"
+            },
+            "source_expression": "250AS",
+            "context": null,
+            "regions": [
+              [
+                "0.036",
+                "0.267",
+                "0.36",
+                "0.04"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          },
+          {
+            "attribute": "trip_rating",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "200",
+              "unit": "A"
+            },
+            "source_expression": "200AT/3",
+            "context": null,
+            "regions": [
+              [
+                "0.036",
+                "0.267",
+                "0.36",
+                "0.04"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          },
+          {
+            "attribute": "pole_count",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": 3,
+              "unit": null
+            },
+            "source_expression": "200AT/3",
+            "context": null,
+            "regions": [
+              [
+                "0.036",
+                "0.267",
+                "0.36",
+                "0.04"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED",
+        "NORMALIZED",
+        "NORMALIZED"
+      ],
+      "note": "AS supports sensor, AT supports trip. A separate AF/frame label would be needed to score frame."
+    },
+    {
+      "id": "labeled-frame-trip",
+      "source": "Synthetic mechanical control: explicit Frame 250 A / Trip 200 A",
+      "subjects": {
+        "equipment-1": "LV_BREAKER"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "frame_rating",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "250",
+              "unit": "A"
+            },
+            "source_expression": "Frame 250 A / Trip 200 A",
+            "context": null,
+            "regions": [],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          },
+          {
+            "attribute": "trip_rating",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "200",
+              "unit": "A"
+            },
+            "source_expression": "Frame 250 A / Trip 200 A",
+            "context": null,
+            "regions": [],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED",
+        "NORMALIZED"
+      ],
+      "note": null
+    },
+    {
+      "id": "ups-voltage",
+      "source": "UPS p4 AC Output",
+      "subjects": {
+        "equipment-1": "UPS"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "rated_output_voltage",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": null,
+            "source_expression": "AC Output: 120/208 volt, 3 Phase, 4 Wire, 60 hertz",
+            "context": null,
+            "regions": [
+              [
+                "0.258",
+                "0.588",
+                "0.59",
+                "0.029"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "REVIEW"
+      ],
+      "note": "The current UPS definition has no line-to-line criterion. Keep the applicable compound expression for review."
+    },
+    {
+      "id": "delta-ratings",
+      "source": "Delta p1 ANN/AFN nameplate rows",
+      "subjects": {
+        "equipment-1": "TWO_WINDING_TRANSFORMER"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "rated_apparent_power",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "2000",
+              "unit": "kVA"
+            },
+            "source_expression": "2000 ANN",
+            "context": {
+              "disposition": "SPECIFIED",
+              "condition": "ANN at 150 \u00b0C rise"
+            },
+            "regions": [
+              [
+                "0.21",
+                "0.35",
+                "0.22",
+                "0.056"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          },
+          {
+            "attribute": "fan_cooled_apparent_power",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "2667",
+              "unit": "kVA"
+            },
+            "source_expression": "PROV. 2667 AFN",
+            "context": {
+              "disposition": "PROVISIONAL",
+              "condition": "AFN at 150 \u00b0C rise"
+            },
+            "regions": [
+              [
+                "0.21",
+                "0.35",
+                "0.22",
+                "0.056"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED",
+        "NORMALIZED"
+      ],
+      "note": null
+    },
+    {
+      "id": "rounded-dimension",
+      "source": "Schneider p1 physical data height",
+      "subjects": {
+        "equipment-1": "BUS"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "enclosure_height",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": null,
+            "source_expression": "73\u201d(1854mm)H",
+            "context": null,
+            "regions": [
+              [
+                "0.1",
+                "0.63",
+                "0.37",
+                "0.036"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "REVIEW"
+      ],
+      "note": "Both printed measures stay visible. 73 in converts exactly to 1854.2 mm. The source does not designate which printed representation is authoritative."
+    },
+    {
+      "id": "contextual-unit",
+      "source": "Simson p1 Voltage Star (V) row",
+      "subjects": {
+        "equipment-1": "SYNCHRONOUS_GENERATOR"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "rated_voltage",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "600",
+              "unit": "V"
+            },
+            "source_expression": "600",
+            "context": {
+              "disposition": "SPECIFIED",
+              "condition": "Voltage Star, 60 Hz"
+            },
+            "regions": [
+              [
+                "0.115",
+                "0.463",
+                "0.735",
+                "0.024"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED"
+      ],
+      "note": "Region includes governing (V) header. Exact text verification remains a separate outcome."
+    },
+    {
+      "id": "simson-conditional",
+      "source": "Simson p1 saturated and unsaturated tables",
+      "subjects": {
+        "equipment-1": "SYNCHRONOUS_GENERATOR"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "xd",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "2.82",
+              "unit": "p.u."
+            },
+            "source_expression": "2.82",
+            "context": {
+              "disposition": "SPECIFIED",
+              "condition": "Saturated at stated base"
+            },
+            "regions": [
+              [
+                "0.115",
+                "0.555",
+                "0.745",
+                "0.052"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          },
+          {
+            "attribute": "xd",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "3.38",
+              "unit": "p.u."
+            },
+            "source_expression": "3.38",
+            "context": {
+              "disposition": "SPECIFIED",
+              "condition": "Unsaturated at stated base"
+            },
+            "regions": [
+              [
+                "0.115",
+                "0.716",
+                "0.745",
+                "0.046"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED",
+        "NORMALIZED"
+      ],
+      "note": null
+    },
+    {
+      "id": "synchronous-speed",
+      "source": "Simson p1 with p2 overspeed distinguished",
+      "subjects": {
+        "equipment-1": "SYNCHRONOUS_GENERATOR"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "rated_speed",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "CALCULATED",
+            "proposal": {
+              "value": "1800",
+              "unit": "rpm"
+            },
+            "source_expression": null,
+            "context": null,
+            "regions": [
+              [
+                "0.115",
+                "0.282",
+                "0.735",
+                "0.029"
+              ],
+              [
+                "0.5",
+                "0.413",
+                "0.27",
+                "0.02"
+              ]
+            ],
+            "basis": {
+              "explanation": "Synchronous speed = 120 \u00d7 rated frequency / poles.",
+              "inputs": [
+                {
+                  "name": "frequency",
+                  "value": "60",
+                  "unit": "Hz",
+                  "origin": "EXTRACTED",
+                  "source_expression": "60 Hz",
+                  "uncertain": false
+                },
+                {
+                  "name": "pole count",
+                  "value": 4,
+                  "unit": null,
+                  "origin": "EXTRACTED",
+                  "source_expression": "Number of Poles: 4",
+                  "uncertain": false
+                }
+              ]
+            },
+            "source_kind": null,
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED"
+      ],
+      "note": null
+    },
+    {
+      "id": "manufacturer-inference",
+      "source": "Siemens p1 main WL",
+      "subjects": {
+        "equipment-1": "LV_BREAKER"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "trip_unit_type",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "INFERRED",
+            "proposal": {
+              "value": "ELECTRONIC",
+              "unit": null
+            },
+            "source_expression": null,
+            "context": null,
+            "regions": [
+              [
+                "0.22",
+                "0.28",
+                "0.61",
+                "0.025"
+              ]
+            ],
+            "basis": {
+              "explanation": "The specified Siemens ETU745 is an electronic trip unit for the named WL family.",
+              "inputs": []
+            },
+            "source_kind": null,
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED"
+      ],
+      "note": null
+    },
+    {
+      "id": "explicit-precedence",
+      "source": "Synthetic control: published rated speed with a competing calculated result",
+      "subjects": {
+        "equipment-1": "SYNCHRONOUS_GENERATOR"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "rated_speed",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "1795",
+              "unit": "rpm"
+            },
+            "source_expression": "Rated speed 1795 rpm",
+            "context": null,
+            "regions": [],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          },
+          {
+            "attribute": "rated_speed",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "CALCULATED",
+            "proposal": {
+              "value": "1800",
+              "unit": "rpm"
+            },
+            "source_expression": null,
+            "context": null,
+            "regions": [
+              [
+                "0.115",
+                "0.282",
+                "0.735",
+                "0.029"
+              ],
+              [
+                "0.5",
+                "0.413",
+                "0.27",
+                "0.02"
+              ]
+            ],
+            "basis": {
+              "explanation": "Synchronous speed = 120 \u00d7 rated frequency / poles.",
+              "inputs": [
+                {
+                  "name": "frequency",
+                  "value": "60",
+                  "unit": "Hz",
+                  "origin": "EXTRACTED",
+                  "source_expression": "60 Hz",
+                  "uncertain": false
+                },
+                {
+                  "name": "pole count",
+                  "value": 4,
+                  "unit": null,
+                  "origin": "EXTRACTED",
+                  "source_expression": "Number of Poles: 4",
+                  "uncertain": false
+                }
+              ]
+            },
+            "source_kind": null,
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED",
+        "REJECT"
+      ],
+      "note": "Contrived precedence control; does not validate a particular generator design."
+    },
+    {
+      "id": "abstention",
+      "source": "Synthetic control: frequency present, pole count and rated speed missing",
+      "subjects": {
+        "equipment-1": "SYNCHRONOUS_GENERATOR"
+      },
+      "response": {
+        "assertions": []
+      },
+      "expected": [],
+      "note": null
+    },
+    {
+      "id": "source-conflict",
+      "source": "Synthetic control: same driver duty bears conflicting schedule values plus a requested edit",
+      "subjects": {
+        "equipment-1": "INDUCTION_MOTOR"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "rated_voltage",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "575",
+              "unit": "V"
+            },
+            "source_expression": "Driver schedule: 575 V",
+            "context": null,
+            "regions": [],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          },
+          {
+            "attribute": "rated_voltage",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "600",
+              "unit": "V"
+            },
+            "source_expression": "Data sheet: 600 V",
+            "context": null,
+            "regions": [],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          },
+          {
+            "attribute": "rated_voltage",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "550",
+              "unit": "V"
+            },
+            "source_expression": "Review note: change to 550 V",
+            "context": {
+              "disposition": "REQUESTED_MODIFICATION",
+              "condition": "Driver rating"
+            },
+            "regions": [],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED",
+        "NORMALIZED",
+        "NORMALIZED"
+      ],
+      "note": "Preserve comparable supplier conflict and separate requested modification; no selected effective value."
+    },
+    {
+      "id": "shared-owner",
+      "source": "Fire Pump p8 common quantity-two driver row",
+      "subjects": {
+        "equipment-1": "INDUCTION_MOTOR",
+        "equipment-2": "INDUCTION_MOTOR"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "rated_voltage",
+            "ownership": {
+              "mode": "SHARED",
+              "refs": [
+                "equipment-1",
+                "equipment-2"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "575",
+              "unit": "V"
+            },
+            "source_expression": "Motor voltage: 575 V",
+            "context": null,
+            "regions": [
+              [
+                "0.06",
+                "0.243",
+                "0.71",
+                "0.037"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED"
+      ],
+      "note": null
+    },
+    {
+      "id": "uncertain-owner",
+      "source": "Synthetic counterfactual based on Schneider repeated rows; matching location absent",
+      "subjects": {
+        "equipment-1": "LV_BREAKER",
+        "equipment-2": "LV_BREAKER"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "pole_count",
+            "ownership": {
+              "mode": "UNCERTAIN",
+              "refs": [
+                "equipment-1",
+                "equipment-2"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": 3,
+              "unit": null
+            },
+            "source_expression": "100/3",
+            "context": null,
+            "regions": [],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED"
+      ],
+      "note": null
+    },
+    {
+      "id": "unassigned",
+      "source": "Synthetic control: registry-supported breaker specification within supplied scope but no unique association",
+      "subjects": {
+        "equipment-1": "LV_BREAKER"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "pole_count",
+            "ownership": {
+              "mode": "UNASSIGNED",
+              "refs": []
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": 3,
+              "unit": null
+            },
+            "source_expression": "3 Pole",
+            "context": null,
+            "regions": [],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED"
+      ],
+      "note": null
+    },
+    {
+      "id": "foreign-reference",
+      "source": "Synthetic guard control",
+      "subjects": {
+        "equipment-1": "LV_BREAKER"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "pole_count",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "foreign"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": 3,
+              "unit": null
+            },
+            "source_expression": "3 Pole",
+            "context": null,
+            "regions": [],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "REJECT"
+      ],
+      "note": null
+    },
+    {
+      "id": "invalid-enum-unit",
+      "source": "Synthetic guard controls",
+      "subjects": {
+        "equipment-1": "LV_BREAKER"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "trip_unit_type",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "MAGNETICISH",
+              "unit": null
+            },
+            "source_expression": "Magneticish",
+            "context": null,
+            "regions": [],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          },
+          {
+            "attribute": "frame_rating",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "400",
+              "unit": "V"
+            },
+            "source_expression": "400 V",
+            "context": null,
+            "regions": [],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          },
+          {
+            "attribute": "trip_rating",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "400",
+              "unit": null
+            },
+            "source_expression": "400",
+            "context": null,
+            "regions": [],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "REJECT",
+        "REJECT",
+        "REVIEW"
+      ],
+      "note": null
+    },
+    {
+      "id": "inexact-conversion",
+      "source": "Synthetic control: exact unit factor cannot fit 34 decimal digits",
+      "subjects": {
+        "equipment-1": "BUS"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "enclosure_height",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "12345678901234567890123456789012345",
+              "unit": "in"
+            },
+            "source_expression": "12345678901234567890123456789012345 in",
+            "context": null,
+            "regions": [],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "REVIEW"
+      ],
+      "note": null
+    },
+    {
+      "id": "schneider-voltage-selection",
+      "source": "Schneider p1 electrical data system line",
+      "subjects": {
+        "equipment-1": "BUS"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "nominal_voltage",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "208",
+              "unit": "V"
+            },
+            "source_expression": "SYSTEM: 208Y/120V 3Ph 4W 60Hz",
+            "context": null,
+            "regions": [
+              [
+                "0.48",
+                "0.55",
+                "0.45",
+                "0.055"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED"
+      ],
+      "note": "BUS nominal_voltage explicitly uses line-to-line for three-phase systems. Source establishes three phases and 208Y/120 V."
+    },
+    {
+      "id": "graphical-connection",
+      "source": "Delta p1 primary winding diagram",
+      "subjects": {
+        "equipment-1": "TWO_WINDING_TRANSFORMER"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "primary_connection",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "DELTA",
+              "unit": null
+            },
+            "source_expression": "Three primary windings form a closed triangle.",
+            "context": null,
+            "regions": [
+              [
+                "0.55",
+                "0.285",
+                "0.12",
+                "0.10"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "DEPICTED",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED"
+      ],
+      "note": null
+    },
+    {
+      "id": "authoritative-rounded-alternate",
+      "source": "Synthetic control: drawing declares inch dimensions governing",
+      "subjects": {
+        "equipment-1": "BUS"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "enclosure_height",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "73",
+              "unit": "in"
+            },
+            "source_expression": "INCH DIMENSIONS GOVERN. HEIGHT 73 in (1854 mm)",
+            "context": null,
+            "regions": [
+              [
+                "0.1",
+                "0.63",
+                "0.37",
+                "0.036"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED"
+      ],
+      "note": "Inch dimension is explicitly governing. Printed rounded mm stays in the source expression."
+    },
+    {
+      "id": "calculated-uncertain-inferred-input",
+      "source": "Synthetic control: identified four-pole product family with ambiguous variant",
+      "subjects": {
+        "equipment-1": "SYNCHRONOUS_GENERATOR"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "rated_speed",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "CALCULATED",
+            "proposal": {
+              "value": "1800",
+              "unit": "rpm"
+            },
+            "source_expression": null,
+            "context": null,
+            "regions": [
+              [
+                "0.115",
+                "0.282",
+                "0.735",
+                "0.029"
+              ],
+              [
+                "0.5",
+                "0.413",
+                "0.27",
+                "0.02"
+              ]
+            ],
+            "basis": {
+              "explanation": "Synchronous speed = 120 \u00d7 rated frequency / poles. The proposed pole count follows the identified product family and needs variant confirmation.",
+              "inputs": [
+                {
+                  "name": "frequency",
+                  "value": "60",
+                  "unit": "Hz",
+                  "origin": "EXTRACTED",
+                  "source_expression": "60 Hz",
+                  "uncertain": false
+                },
+                {
+                  "name": "pole count",
+                  "value": 4,
+                  "unit": null,
+                  "origin": "INFERRED",
+                  "source_expression": null,
+                  "uncertain": true
+                }
+              ]
+            },
+            "source_kind": null,
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED"
+      ],
+      "note": "Shows provisional calculation provenance. Insufficient input support in a real extraction requires abstention."
+    },
+    {
+      "id": "cross-type-same-normalization",
+      "source": "Synthetic ambiguous 575 V terminal rating near two equipment types",
+      "subjects": {
+        "equipment-1": "INDUCTION_MOTOR",
+        "equipment-2": "SYNCHRONOUS_GENERATOR"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "rated_voltage",
+            "ownership": {
+              "mode": "UNCERTAIN",
+              "refs": [
+                "equipment-1",
+                "equipment-2"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "575",
+              "unit": "V"
+            },
+            "source_expression": "575 V",
+            "context": null,
+            "regions": [],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "REVIEW"
+      ],
+      "note": null
+    },
+    {
+      "id": "recoverable-invalid-region",
+      "source": "Synthetic evidence bounds control from Schneider",
+      "subjects": {
+        "equipment-1": "LV_BREAKER"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "pole_count",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": 3,
+              "unit": null
+            },
+            "source_expression": "100/3",
+            "context": null,
+            "regions": [
+              [
+                "0.98",
+                "0.1",
+                "0.08",
+                "0.11"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED"
+      ],
+      "note": "AMP/P header supplies roles. No frame or trip assertion from this expression."
+    },
+    {
+      "id": "whole-page-basis",
+      "source": "Synthetic distributed-diagram locator control",
+      "subjects": {
+        "equipment-1": "TWO_WINDING_TRANSFORMER"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "primary_connection",
+            "ownership": {
+              "mode": "INDIVIDUAL",
+              "refs": [
+                "equipment-1"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "DELTA",
+              "unit": null
+            },
+            "source_expression": "Three primary windings form a closed triangle.",
+            "context": null,
+            "regions": [],
+            "basis": null,
+            "source_kind": "DEPICTED",
+            "page_basis": "Connections and winding labels span the full single-page diagram."
+          }
+        ]
+      },
+      "expected": [
+        "NORMALIZED"
+      ],
+      "note": null
+    },
+    {
+      "id": "shared-incompatible-attribute",
+      "source": "Synthetic owner-key mechanical integrity control",
+      "subjects": {
+        "equipment-1": "INDUCTION_MOTOR",
+        "equipment-2": "BUS"
+      },
+      "response": {
+        "assertions": [
+          {
+            "attribute": "rated_voltage",
+            "ownership": {
+              "mode": "SHARED",
+              "refs": [
+                "equipment-1",
+                "equipment-2"
+              ]
+            },
+            "origin": "EXTRACTED",
+            "proposal": {
+              "value": "575",
+              "unit": "V"
+            },
+            "source_expression": "Motor voltage: 575 V",
+            "context": null,
+            "regions": [
+              [
+                "0.06",
+                "0.243",
+                "0.71",
+                "0.037"
+              ]
+            ],
+            "basis": null,
+            "source_kind": "LITERAL",
+            "page_basis": null
+          }
+        ]
+      },
+      "expected": [
+        "REJECT"
+      ],
+      "note": null
+    }
+  ]
+}
