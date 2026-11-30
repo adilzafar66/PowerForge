@@ -1,0 +1,75 @@
+{
+  "version": "f1-c4-p2-recovery-v1",
+  "matrix_sha256": "aacb1c05924fcb8ceeac52b7e4ec96e9ceaa0472e85f3df413ba95c6e9737e17",
+  "recovered": [
+    {
+      "slot": 1,
+      "state": "recovered",
+      "reservation_microusd": 537288,
+      "pages": [
+        "D06"
+      ],
+      "body_sha256": "cb32d058266a79ecbeb5f39140852b49725f4bdaf3830994eb6fdeece4e887ca",
+      "output_sha256": "9c3bdcfaf318ebeb319d198ab63a0f1b5458ed5c08b295c990a11be04f937199",
+      "recovered_result_sha256": "3d470130298b5ec61264657f38766a977c320bd64610f50bf912583b511706d3",
+      "parent_equipment_sha256": "7c935e10abf912d94b1197f73389d2781450535e6ee1a3ed85b5d4c6d36d4849",
+      "dependent_slot": 2,
+      "transport_duration_ms": null,
+      "original_settlement": null,
+      "correlation_headers": null,
+      "envelope_sha256": "f9dec7c75df3050c45760a8151d32794124d9beb8526eb9b337ea6efdd15376b",
+      "response_id_sha256": "38e9fc96a44f88b20cfd0d1c0d8f1337b99be4989e22e6e38edb796c2adc9430"
+    },
+    {
+      "slot": 3,
+      "state": "recovered",
+      "reservation_microusd": 537288,
+      "pages": [
+        "D07"
+      ],
+      "body_sha256": "e2aeac020fa33e0049a28b64fe42d807048e130e56d999da7340b33a3638d056",
+      "output_sha256": "4e46427cc6a762e397752c5815cbb53c01ff5f192907c13a5593b243bba2f525",
+      "recovered_result_sha256": "b1f8e560656d0c6877cb2e4a4ffbdc146b3f7ac6e6cd7a103cdd91bc509e146b",
+      "parent_equipment_sha256": "2c99802ddedbf05328cdb84f7091cb189524cf0ca8c1451bfe10c69774bb5586",
+      "dependent_slot": 4,
+      "transport_duration_ms": null,
+      "original_settlement": null,
+      "correlation_headers": null,
+      "envelope_sha256": "162ad9473f0dfa82a79da0038e98498d0a3a3436e6bb80c0dd879f4812e6d0d0",
+      "response_id_sha256": "5e1d5e7087646d815c8b6ea0a27495f1c50db59d402a8f041b555ed5e3b48e3e"
+    }
+  ],
+  "pending_slots": [
+    2,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "consumed_microusd": 1074576,
+  "remaining_planned_microusd": 15117792,
+  "remaining_under_hard_cap_microusd": 15925424
+}

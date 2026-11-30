@@ -1,0 +1,95 @@
+{
+  "status": "STOPPED_BEFORE_SETTLEMENT",
+  "slots_dispatched": 2,
+  "slots_undispatched": 28,
+  "results": [
+    {
+      "slot": 1,
+      "arm": "A",
+      "pages": [
+        "D06"
+      ],
+      "ledger_state": "reserved",
+      "request_sha256": "cb32d058266a79ecbeb5f39140852b49725f4bdaf3830994eb6fdeece4e887ca",
+      "envelope_sha256": "f9dec7c75df3050c45760a8151d32794124d9beb8526eb9b337ea6efdd15376b",
+      "output_sha256": "9c3bdcfaf318ebeb319d198ab63a0f1b5458ed5c08b295c990a11be04f937199",
+      "reservation_microusd": 537288,
+      "model": "gpt-6-luna",
+      "service_tier": "default",
+      "response_id_sha256": "38e9fc96a44f88b20cfd0d1c0d8f1337b99be4989e22e6e38edb796c2adc9430",
+      "provider_status": "completed",
+      "correlation_headers": "UNAVAILABLE_AFTER_LOCAL_FAILURE",
+      "usage": {
+        "input_tokens": 3767,
+        "input_tokens_details": {
+          "cache_write_tokens": 3764,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 3764
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 535,
+        "output_tokens_details": {
+          "reasoning_tokens": 451
+        },
+        "total_tokens": 4302
+      },
+      "offline_recognition": {
+        "supplied_matches": 1,
+        "claims": 1,
+        "exact_registry_types": 1,
+        "locators": [
+          {
+            "page": "D06",
+            "kind": "REGION"
+          }
+        ]
+      }
+    },
+    {
+      "slot": 3,
+      "arm": "A",
+      "pages": [
+        "D07"
+      ],
+      "ledger_state": "reserved",
+      "request_sha256": "e2aeac020fa33e0049a28b64fe42d807048e130e56d999da7340b33a3638d056",
+      "envelope_sha256": "162ad9473f0dfa82a79da0038e98498d0a3a3436e6bb80c0dd879f4812e6d0d0",
+      "output_sha256": "4e46427cc6a762e397752c5815cbb53c01ff5f192907c13a5593b243bba2f525",
+      "reservation_microusd": 537288,
+      "model": "gpt-6-luna",
+      "service_tier": "default",
+      "response_id_sha256": "5e1d5e7087646d815c8b6ea0a27495f1c50db59d402a8f041b555ed5e3b48e3e",
+      "provider_status": "completed",
+      "correlation_headers": "UNAVAILABLE_AFTER_LOCAL_FAILURE",
+      "usage": {
+        "input_tokens": 3767,
+        "input_tokens_details": {
+          "cache_write_tokens": 3764,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 3764
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 648,
+        "output_tokens_details": {
+          "reasoning_tokens": 574
+        },
+        "total_tokens": 4415
+      },
+      "offline_recognition": {
+        "supplied_matches": 1,
+        "claims": 1,
+        "exact_registry_types": 1,
+        "locators": [
+          {
+            "page": "D07",
+            "kind": "PAGE"
+          }
+        ]
+      }
+    }
+  ]
+}

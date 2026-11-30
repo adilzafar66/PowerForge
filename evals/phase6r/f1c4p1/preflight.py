@@ -247,7 +247,7 @@ def check_references(reply, pages, parent=()):
     return {key: f"equipment-{i}" for i, key in enumerate(refs, 1) if key in own}
 
 
-def freeze(private, archive, source_dirs):
+def frozen_sources(private, archive, source_dirs):
     gold_bytes = (HERE / "benchmark.json").read_bytes()
     gold = json.loads(gold_bytes)
     prior = read(B5 / "development-results.json")["rows"]
@@ -288,6 +288,11 @@ def freeze(private, archive, source_dirs):
             image_bytes=len(image),
             pixels=list(Image.open(BytesIO(image)).size),
         )
+    return gold_bytes, cases, images, sources, tags
+
+
+def freeze(private, archive, source_dirs):
+    gold_bytes, cases, images, sources, tags = frozen_sources(private, archive, source_dirs)
     slots = []
     orders = ["ABCD", "BDAC", "CADB", "DCBA"]
     for (workload, case), order in zip(cases.items(), orders, strict=True):
