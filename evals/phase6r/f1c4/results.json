@@ -1,0 +1,366 @@
+{
+  "version": "f1-c4-offline-policy-v1",
+  "results": {
+    "physical": {
+      "cases": [
+        {
+          "id": "simson-continuation",
+          "outcome": "SAME"
+        },
+        {
+          "id": "schneider-m1-continuation",
+          "outcome": "SAME"
+        },
+        {
+          "id": "schneider-repeated-circuits",
+          "outcome": "DISTINCT"
+        },
+        {
+          "id": "ups-transformer-rows",
+          "outcome": "DISTINCT"
+        },
+        {
+          "id": "schneider-summary-member",
+          "outcome": "REVIEW"
+        },
+        {
+          "id": "tag-alone",
+          "outcome": "REVIEW"
+        },
+        {
+          "id": "same-tag-different-source",
+          "outcome": "DISTINCT"
+        },
+        {
+          "id": "contradictory-values-same-subject",
+          "outcome": "SAME"
+        }
+      ],
+      "basis": {
+        "source-reviewed": 5,
+        "synthetic": 3
+      }
+    },
+    "precedence": {
+      "cases": [
+        {
+          "id": "explicit-over-derived",
+          "outcome": {
+            "state": "ESTABLISHED",
+            "value": "600/1",
+            "support": [
+              "explicit"
+            ],
+            "precedence_alternatives": [
+              "calc",
+              "inferred"
+            ],
+            "retained": [
+              {
+                "id": "calc",
+                "evidence": [
+                  "calc-source"
+                ]
+              },
+              {
+                "id": "explicit",
+                "evidence": [
+                  "explicit-source"
+                ]
+              },
+              {
+                "id": "inferred",
+                "evidence": [
+                  "inferred-source"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "conflicting-explicit",
+          "outcome": {
+            "state": "CONFLICT",
+            "value": null,
+            "support": [
+              "a",
+              "b"
+            ],
+            "precedence_alternatives": [
+              "calc"
+            ],
+            "retained": [
+              {
+                "id": "a",
+                "evidence": [
+                  "a-source"
+                ]
+              },
+              {
+                "id": "b",
+                "evidence": [
+                  "b-source"
+                ]
+              },
+              {
+                "id": "calc",
+                "evidence": [
+                  "calc-source"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "established-calculation",
+          "outcome": {
+            "state": "ESTABLISHED",
+            "value": "500/1",
+            "support": [
+              "calc"
+            ],
+            "precedence_alternatives": [],
+            "retained": [
+              {
+                "id": "calc",
+                "evidence": [
+                  "calc-source"
+                ]
+              },
+              {
+                "id": "unverified",
+                "evidence": [
+                  "unverified-source"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "unresolved-derived-conflict",
+          "outcome": {
+            "state": "CONFLICT",
+            "value": null,
+            "support": [
+              "calc",
+              "inferred"
+            ],
+            "precedence_alternatives": [],
+            "retained": [
+              {
+                "id": "calc",
+                "evidence": [
+                  "calc-source"
+                ]
+              },
+              {
+                "id": "inferred",
+                "evidence": [
+                  "inferred-source"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "review-only-assertions",
+          "outcome": {
+            "state": "UNRESOLVED",
+            "value": null,
+            "support": [],
+            "precedence_alternatives": [],
+            "retained": [
+              {
+                "id": "uncertain",
+                "evidence": [
+                  "uncertain-source"
+                ]
+              },
+              {
+                "id": "literal",
+                "evidence": [
+                  "literal-source"
+                ]
+              },
+              {
+                "id": "proposed",
+                "evidence": [
+                  "proposed-source"
+                ]
+              },
+              {
+                "id": "unassigned",
+                "evidence": [
+                  "unassigned-source"
+                ]
+              },
+              {
+                "id": "wrong-unit",
+                "evidence": [
+                  "wrong-unit-source"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "exact-unit-equality",
+          "outcome": {
+            "state": "ESTABLISHED",
+            "value": "600/1",
+            "support": [
+              "a",
+              "b"
+            ],
+            "precedence_alternatives": [],
+            "retained": [
+              {
+                "id": "a",
+                "evidence": [
+                  "a-source"
+                ]
+              },
+              {
+                "id": "b",
+                "evidence": [
+                  "b-source"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "simson-saturated",
+          "outcome": {
+            "state": "ESTABLISHED",
+            "value": "141/50",
+            "support": [
+              "p2-02-6"
+            ],
+            "precedence_alternatives": [],
+            "retained": [
+              {
+                "id": "p2-02-6",
+                "evidence": [
+                  "p2-02-6-source"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "simson-unsaturated",
+          "outcome": {
+            "state": "ESTABLISHED",
+            "value": "169/50",
+            "support": [
+              "p2-02-13"
+            ],
+            "precedence_alternatives": [],
+            "retained": [
+              {
+                "id": "p2-02-13",
+                "evidence": [
+                  "p2-02-13-source"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "basis": {
+        "synthetic": 6,
+        "retained-adjudication": 2
+      }
+    },
+    "equivalence": {
+      "cases": [
+        {
+          "id": "reviewed-complete-equal",
+          "outcome": "EQUIVALENT"
+        },
+        {
+          "id": "no-attributes",
+          "outcome": "REVIEW"
+        },
+        {
+          "id": "same-sparse-overlap",
+          "outcome": "REVIEW"
+        },
+        {
+          "id": "material-optional-missing",
+          "outcome": "REVIEW"
+        },
+        {
+          "id": "established-conflict",
+          "outcome": "DISTINCT"
+        },
+        {
+          "id": "same-values-different-tag-case",
+          "outcome": "DISTINCT"
+        },
+        {
+          "id": "scope-uncertain-condition",
+          "outcome": "REVIEW"
+        },
+        {
+          "id": "positive-inapplicability",
+          "outcome": "EQUIVALENT"
+        },
+        {
+          "id": "literal-only-cannot-satisfy",
+          "outcome": "REVIEW"
+        }
+      ],
+      "basis": {
+        "synthetic": 8,
+        "source-reviewed": 1
+      }
+    },
+    "groups": {
+      "cases": [
+        {
+          "id": "physical-bridge",
+          "outcome": [
+            [
+              "a"
+            ],
+            [
+              "b"
+            ],
+            [
+              "c"
+            ]
+          ]
+        },
+        {
+          "id": "configuration-bridge",
+          "outcome": [
+            [
+              "a"
+            ],
+            [
+              "b"
+            ],
+            [
+              "c"
+            ]
+          ]
+        },
+        {
+          "id": "fully-reviewed-clique",
+          "outcome": [
+            [
+              "a",
+              "b",
+              "c"
+            ]
+          ]
+        }
+      ],
+      "basis": {
+        "synthetic": 3
+      }
+    }
+  }
+}

@@ -60,6 +60,10 @@ G1 established offline feasibility. G2 and the final prompt-only G2-R trial did 
 
 Retain the approved page-level, two-stage architecture and independent equipment occurrences, assertions and source evidence. G3 and G4 are closed without execution. Defer automatic cross-page physical reconciliation and further architecture experiments. Configuration equivalence remains a separate downstream concern and is outside the Stage 2 implementation gate.
 
+### F1-C4 · Offline reconciliation and configuration review
+
+The bounded [post-extraction investigation](../f1c4/REPORT.md) is complete for review. Keep the page-level architecture. Recommend reviewed physical links supported by affirmative document-local evidence, an effective-value view with source precedence and conflicts, and a separate configuration view using exact registry values and reviewed coverage. Preserve immutable occurrences, assertions and evidence. The registry can validate comparisons but does not establish sufficient coverage for unattended consolidation. Defer automatic linking, configuration merging and paid AI evaluation. Review roles, source authority, eligibility of derived values, coverage sign-off and presentation of uncertain quantities remain open before any downstream implementation.
+
 ### F1-C5 · Finalize the page-level Stage 2 specification
 
 The approved [attribute objective](../../../docs/specs/phase-6r-attribute-extraction-objective.md) and [F1-C3-E](../f1c3/PROPOSAL.md) govern this work. Use the existing page-scoped recognition prerequisite and authoritative occurrence references. Preserve source and audit binding, independent claims and conflict evidence. Apply explicit-value precedence within supported occurrence, attribute and condition scope. Across page-local occurrences, preserve the claims for review where sameness or applicability is unresolved.

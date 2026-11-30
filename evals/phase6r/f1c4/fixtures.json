@@ -1,0 +1,1045 @@
+{
+  "physical": [
+    {
+      "id": "simson-continuation",
+      "basis": "source-reviewed",
+      "expected": "SAME",
+      "left": {
+        "document": "simson-continuation",
+        "type": "SYNCHRONOUS_GENERATOR",
+        "tag": null
+      },
+      "right": {
+        "document": "simson-continuation",
+        "type": "SYNCHRONOUS_GENERATOR",
+        "tag": null
+      },
+      "source_finding": "affirmative",
+      "note": "P2 gold D06/D07: model and winding suffix plus continuous worksheet scope, not model text alone."
+    },
+    {
+      "id": "schneider-m1-continuation",
+      "basis": "source-reviewed",
+      "expected": "SAME",
+      "left": {
+        "document": "schneider-m1-continuation",
+        "type": "LV_BREAKER",
+        "tag": "M1"
+      },
+      "right": {
+        "document": "schneider-m1-continuation",
+        "type": "LV_BREAKER",
+        "tag": "M1"
+      },
+      "source_finding": "affirmative",
+      "note": "G2 gold S06/S07: same designation tied to the same assembly on the one-line and schedule."
+    },
+    {
+      "id": "schneider-repeated-circuits",
+      "basis": "source-reviewed",
+      "expected": "DISTINCT",
+      "left": {
+        "document": "schneider-repeated-circuits",
+        "type": "LV_BREAKER",
+        "tag": null
+      },
+      "right": {
+        "document": "schneider-repeated-circuits",
+        "type": "LV_BREAKER",
+        "tag": null
+      },
+      "source_finding": "distinct",
+      "note": "G2 gold S08 circuits 1 and 2: two explicit row positions despite matching ratings."
+    },
+    {
+      "id": "ups-transformer-rows",
+      "basis": "source-reviewed",
+      "expected": "DISTINCT",
+      "left": {
+        "document": "ups-transformer-rows",
+        "type": "TWO_WINDING_TRANSFORMER",
+        "tag": "@H06/main-transformer"
+      },
+      "right": {
+        "document": "ups-transformer-rows",
+        "type": "TWO_WINDING_TRANSFORMER",
+        "tag": "@H06/bypass-transformer"
+      },
+      "source_finding": "distinct",
+      "note": "P2 gold H06: separate labeled items in the same assembly with identical capacity."
+    },
+    {
+      "id": "schneider-summary-member",
+      "basis": "source-reviewed",
+      "expected": "REVIEW",
+      "left": {
+        "document": "schneider-summary-member",
+        "type": "LV_BREAKER",
+        "tag": null
+      },
+      "right": {
+        "document": "schneider-summary-member",
+        "type": "LV_BREAKER",
+        "tag": null
+      },
+      "source_finding": "insufficient",
+      "note": "G2 gold S10/S11: Panel A shared branch summation is not a reference to one physical row."
+    },
+    {
+      "id": "tag-alone",
+      "basis": "synthetic",
+      "expected": "REVIEW",
+      "left": {
+        "document": "tag-alone",
+        "type": "LV_BREAKER",
+        "tag": "M1"
+      },
+      "right": {
+        "document": "tag-alone",
+        "type": "LV_BREAKER",
+        "tag": "M1"
+      },
+      "source_finding": "insufficient",
+      "note": "Same designation reused in sections of one document, no source-established binding."
+    },
+    {
+      "id": "same-tag-different-source",
+      "basis": "synthetic",
+      "expected": "DISTINCT",
+      "left": {
+        "document": "same-tag-different-source",
+        "type": "LV_BREAKER",
+        "tag": "M1"
+      },
+      "right": {
+        "document": "same-tag-different-source-other",
+        "type": "LV_BREAKER",
+        "tag": "M1"
+      },
+      "source_finding": "affirmative",
+      "note": "Document boundary is absolute for this projection."
+    },
+    {
+      "id": "contradictory-values-same-subject",
+      "basis": "synthetic",
+      "expected": "SAME",
+      "left": {
+        "document": "contradictory-values-same-subject",
+        "type": "LV_BREAKER",
+        "tag": "M1"
+      },
+      "right": {
+        "document": "contradictory-values-same-subject",
+        "type": "LV_BREAKER",
+        "tag": "M1"
+      },
+      "source_finding": "affirmative",
+      "note": "Source expressly cross-references the same circuit; conflicting values are a separate review issue."
+    }
+  ],
+  "precedence": [
+    {
+      "id": "explicit-over-derived",
+      "basis": "synthetic",
+      "expected": {
+        "state": "ESTABLISHED",
+        "value": "600/1",
+        "support": [
+          "explicit"
+        ],
+        "precedence_alternatives": [
+          "calc",
+          "inferred"
+        ],
+        "retained": [
+          {
+            "id": "calc",
+            "evidence": [
+              "calc-source"
+            ]
+          },
+          {
+            "id": "explicit",
+            "evidence": [
+              "explicit-source"
+            ]
+          },
+          {
+            "id": "inferred",
+            "evidence": [
+              "inferred-source"
+            ]
+          }
+        ]
+      },
+      "type": "LV_BREAKER",
+      "key": "trip_rating",
+      "assertions": [
+        {
+          "id": "calc",
+          "proposal": {
+            "value": "550",
+            "unit": "A"
+          },
+          "origin": "CALCULATED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "calc-source"
+          ]
+        },
+        {
+          "id": "explicit",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          },
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "explicit-source"
+          ]
+        },
+        {
+          "id": "inferred",
+          "proposal": {
+            "value": "500",
+            "unit": "A"
+          },
+          "origin": "INFERRED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "inferred-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conflicting-explicit",
+      "basis": "synthetic",
+      "expected": {
+        "state": "CONFLICT",
+        "value": null,
+        "support": [
+          "a",
+          "b"
+        ],
+        "precedence_alternatives": [
+          "calc"
+        ],
+        "retained": [
+          {
+            "id": "a",
+            "evidence": [
+              "a-source"
+            ]
+          },
+          {
+            "id": "b",
+            "evidence": [
+              "b-source"
+            ]
+          },
+          {
+            "id": "calc",
+            "evidence": [
+              "calc-source"
+            ]
+          }
+        ]
+      },
+      "type": "LV_BREAKER",
+      "key": "trip_rating",
+      "assertions": [
+        {
+          "id": "a",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          },
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "a-source"
+          ]
+        },
+        {
+          "id": "b",
+          "proposal": {
+            "value": "400",
+            "unit": "A"
+          },
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "b-source"
+          ]
+        },
+        {
+          "id": "calc",
+          "proposal": {
+            "value": "500",
+            "unit": "A"
+          },
+          "origin": "CALCULATED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "calc-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "established-calculation",
+      "basis": "synthetic",
+      "expected": {
+        "state": "ESTABLISHED",
+        "value": "500/1",
+        "support": [
+          "calc"
+        ],
+        "precedence_alternatives": [],
+        "retained": [
+          {
+            "id": "calc",
+            "evidence": [
+              "calc-source"
+            ]
+          },
+          {
+            "id": "unverified",
+            "evidence": [
+              "unverified-source"
+            ]
+          }
+        ]
+      },
+      "type": "LV_BREAKER",
+      "key": "trip_rating",
+      "assertions": [
+        {
+          "id": "calc",
+          "proposal": {
+            "value": "500",
+            "unit": "A"
+          },
+          "origin": "CALCULATED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "calc-source"
+          ]
+        },
+        {
+          "id": "unverified",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          },
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "established": false,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "unverified-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unresolved-derived-conflict",
+      "basis": "synthetic",
+      "expected": {
+        "state": "CONFLICT",
+        "value": null,
+        "support": [
+          "calc",
+          "inferred"
+        ],
+        "precedence_alternatives": [],
+        "retained": [
+          {
+            "id": "calc",
+            "evidence": [
+              "calc-source"
+            ]
+          },
+          {
+            "id": "inferred",
+            "evidence": [
+              "inferred-source"
+            ]
+          }
+        ]
+      },
+      "type": "LV_BREAKER",
+      "key": "trip_rating",
+      "assertions": [
+        {
+          "id": "calc",
+          "proposal": {
+            "value": "500",
+            "unit": "A"
+          },
+          "origin": "CALCULATED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "calc-source"
+          ]
+        },
+        {
+          "id": "inferred",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          },
+          "origin": "INFERRED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "inferred-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-only-assertions",
+      "basis": "synthetic",
+      "expected": {
+        "state": "UNRESOLVED",
+        "value": null,
+        "support": [],
+        "precedence_alternatives": [],
+        "retained": [
+          {
+            "id": "uncertain",
+            "evidence": [
+              "uncertain-source"
+            ]
+          },
+          {
+            "id": "literal",
+            "evidence": [
+              "literal-source"
+            ]
+          },
+          {
+            "id": "proposed",
+            "evidence": [
+              "proposed-source"
+            ]
+          },
+          {
+            "id": "unassigned",
+            "evidence": [
+              "unassigned-source"
+            ]
+          },
+          {
+            "id": "wrong-unit",
+            "evidence": [
+              "wrong-unit-source"
+            ]
+          }
+        ]
+      },
+      "type": "LV_BREAKER",
+      "key": "trip_rating",
+      "assertions": [
+        {
+          "id": "uncertain",
+          "proposal": {
+            "value": "500",
+            "unit": "A"
+          },
+          "origin": "EXTRACTED",
+          "owner": "UNCERTAIN",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "uncertain-source"
+          ]
+        },
+        {
+          "id": "literal",
+          "proposal": null,
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "literal-source"
+          ]
+        },
+        {
+          "id": "proposed",
+          "proposal": {
+            "value": "400",
+            "unit": "A"
+          },
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "ALTERNATIVE",
+          "evidence": [
+            "proposed-source"
+          ]
+        },
+        {
+          "id": "unassigned",
+          "proposal": {
+            "value": "450",
+            "unit": "A"
+          },
+          "origin": "EXTRACTED",
+          "owner": "UNASSIGNED",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "unassigned-source"
+          ]
+        },
+        {
+          "id": "wrong-unit",
+          "proposal": {
+            "value": "500",
+            "unit": "V"
+          },
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "wrong-unit-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exact-unit-equality",
+      "basis": "synthetic",
+      "expected": {
+        "state": "ESTABLISHED",
+        "value": "600/1",
+        "support": [
+          "a",
+          "b"
+        ],
+        "precedence_alternatives": [],
+        "retained": [
+          {
+            "id": "a",
+            "evidence": [
+              "a-source"
+            ]
+          },
+          {
+            "id": "b",
+            "evidence": [
+              "b-source"
+            ]
+          }
+        ]
+      },
+      "type": "LV_BREAKER",
+      "key": "trip_rating",
+      "assertions": [
+        {
+          "id": "a",
+          "proposal": {
+            "value": "600",
+            "unit": "A"
+          },
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "a-source"
+          ]
+        },
+        {
+          "id": "b",
+          "proposal": {
+            "value": "0.600",
+            "unit": "kA"
+          },
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "b-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "simson-saturated",
+      "basis": "retained-adjudication",
+      "expected": {
+        "state": "ESTABLISHED",
+        "value": "141/50",
+        "support": [
+          "p2-02-6"
+        ],
+        "precedence_alternatives": [],
+        "retained": [
+          {
+            "id": "p2-02-6",
+            "evidence": [
+              "p2-02-6-source"
+            ]
+          }
+        ]
+      },
+      "type": "SYNCHRONOUS_GENERATOR",
+      "key": "xd",
+      "assertions": [
+        {
+          "id": "p2-02-6",
+          "proposal": {
+            "value": "2.82",
+            "unit": "p.u."
+          },
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "p2-02-6-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "simson-unsaturated",
+      "basis": "retained-adjudication",
+      "expected": {
+        "state": "ESTABLISHED",
+        "value": "169/50",
+        "support": [
+          "p2-02-13"
+        ],
+        "precedence_alternatives": [],
+        "retained": [
+          {
+            "id": "p2-02-13",
+            "evidence": [
+              "p2-02-13-source"
+            ]
+          }
+        ]
+      },
+      "type": "SYNCHRONOUS_GENERATOR",
+      "key": "xd",
+      "assertions": [
+        {
+          "id": "p2-02-13",
+          "proposal": {
+            "value": "3.38",
+            "unit": "p.u."
+          },
+          "origin": "EXTRACTED",
+          "owner": "INDIVIDUAL",
+          "established": true,
+          "disposition": "SUPPLIED",
+          "evidence": [
+            "p2-02-13-source"
+          ]
+        }
+      ]
+    }
+  ],
+  "equivalence": [
+    {
+      "id": "reviewed-complete-equal",
+      "basis": "synthetic",
+      "expected": "EQUIVALENT",
+      "left": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {
+          "pole_count@supplied": 3,
+          "trip_rating@supplied": "600/1"
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED",
+          "trip_rating@supplied": "ESTABLISHED"
+        },
+        "coverage_reviewed": true
+      },
+      "right": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {
+          "pole_count@supplied": 3,
+          "trip_rating@supplied": "600/1"
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED",
+          "trip_rating@supplied": "ESTABLISHED"
+        },
+        "coverage_reviewed": true
+      }
+    },
+    {
+      "id": "no-attributes",
+      "basis": "synthetic",
+      "expected": "REVIEW",
+      "left": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {},
+        "coverage": {},
+        "coverage_reviewed": true
+      },
+      "right": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {},
+        "coverage": {},
+        "coverage_reviewed": true
+      }
+    },
+    {
+      "id": "same-sparse-overlap",
+      "basis": "source-reviewed",
+      "expected": "REVIEW",
+      "left": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {
+          "pole_count@supplied": 3
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED"
+        },
+        "coverage_reviewed": false
+      },
+      "right": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {
+          "pole_count@supplied": 3
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED"
+        },
+        "coverage_reviewed": false
+      },
+      "note": "Schneider S08 circuits 1/2: matching extracted attributes are not an exhaustive equivalence review."
+    },
+    {
+      "id": "material-optional-missing",
+      "basis": "synthetic",
+      "expected": "REVIEW",
+      "left": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {
+          "pole_count@supplied": 3,
+          "trip_rating@supplied": "600/1"
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED",
+          "trip_rating@supplied": "ESTABLISHED"
+        },
+        "coverage_reviewed": true
+      },
+      "right": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {
+          "pole_count@supplied": 3
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED",
+          "trip_rating@supplied": "UNKNOWN"
+        },
+        "coverage_reviewed": true
+      }
+    },
+    {
+      "id": "established-conflict",
+      "basis": "synthetic",
+      "expected": "DISTINCT",
+      "left": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {
+          "pole_count@supplied": 3,
+          "trip_rating@supplied": "600/1"
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED",
+          "trip_rating@supplied": "ESTABLISHED"
+        },
+        "coverage_reviewed": true
+      },
+      "right": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {
+          "pole_count@supplied": 3,
+          "trip_rating@supplied": "601/1"
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED",
+          "trip_rating@supplied": "ESTABLISHED"
+        },
+        "coverage_reviewed": true
+      }
+    },
+    {
+      "id": "same-values-different-tag-case",
+      "basis": "synthetic",
+      "expected": "DISTINCT",
+      "left": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": "M1",
+        "values": {
+          "pole_count@supplied": 3,
+          "trip_rating@supplied": "600/1"
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED",
+          "trip_rating@supplied": "ESTABLISHED"
+        },
+        "coverage_reviewed": true
+      },
+      "right": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": "m1",
+        "values": {
+          "pole_count@supplied": 3,
+          "trip_rating@supplied": "600/1"
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED",
+          "trip_rating@supplied": "ESTABLISHED"
+        },
+        "coverage_reviewed": true
+      }
+    },
+    {
+      "id": "scope-uncertain-condition",
+      "basis": "synthetic",
+      "expected": "REVIEW",
+      "left": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {
+          "pole_count@supplied": 3,
+          "trip_rating@supplied": "600/1"
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED",
+          "trip_rating@supplied": "ESTABLISHED"
+        },
+        "coverage_reviewed": true
+      },
+      "right": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {
+          "pole_count@supplied": 3,
+          "trip_rating@other": "600/1"
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED",
+          "trip_rating@other": "ESTABLISHED"
+        },
+        "coverage_reviewed": true
+      }
+    },
+    {
+      "id": "positive-inapplicability",
+      "basis": "synthetic",
+      "expected": "EQUIVALENT",
+      "left": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {
+          "pole_count@supplied": 3,
+          "trip_rating@supplied": "600/1"
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED",
+          "trip_rating@supplied": "ESTABLISHED",
+          "sensor_rating@supplied": "INAPPLICABLE"
+        },
+        "coverage_reviewed": true
+      },
+      "right": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {
+          "pole_count@supplied": 3,
+          "trip_rating@supplied": "600/1"
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED",
+          "trip_rating@supplied": "ESTABLISHED",
+          "sensor_rating@supplied": "INAPPLICABLE"
+        },
+        "coverage_reviewed": true
+      }
+    },
+    {
+      "id": "literal-only-cannot-satisfy",
+      "basis": "synthetic",
+      "expected": "REVIEW",
+      "left": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {
+          "pole_count@supplied": 3,
+          "trip_rating@supplied": "600/1"
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED",
+          "trip_rating@supplied": "ESTABLISHED"
+        },
+        "coverage_reviewed": true
+      },
+      "right": {
+        "document": "same-doc",
+        "type": "LV_BREAKER",
+        "tag": null,
+        "values": {
+          "pole_count@supplied": 3
+        },
+        "coverage": {
+          "pole_count@supplied": "ESTABLISHED",
+          "trip_rating@supplied": "LITERAL_ONLY"
+        },
+        "coverage_reviewed": true
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "physical-bridge",
+      "basis": "synthetic",
+      "expected": [
+        [
+          "a"
+        ],
+        [
+          "b"
+        ],
+        [
+          "c"
+        ]
+      ],
+      "members": [
+        "c",
+        "a",
+        "b"
+      ],
+      "approved_pairs": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "b",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "configuration-bridge",
+      "basis": "synthetic",
+      "expected": [
+        [
+          "a"
+        ],
+        [
+          "b"
+        ],
+        [
+          "c"
+        ]
+      ],
+      "members": [
+        "c",
+        "a",
+        "b"
+      ],
+      "approved_pairs": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "b",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "fully-reviewed-clique",
+      "basis": "synthetic",
+      "expected": [
+        [
+          "a",
+          "b",
+          "c"
+        ]
+      ],
+      "members": [
+        "c",
+        "a",
+        "b"
+      ],
+      "approved_pairs": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "b",
+          "c"
+        ],
+        [
+          "a",
+          "c"
+        ]
+      ]
+    }
+  ]
+}
