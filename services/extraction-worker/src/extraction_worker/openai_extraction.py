@@ -19,7 +19,7 @@ from powerforge_ai.extraction import (
     RecognitionOutput,
     ValidationIssue,
 )
-from powerforge_extraction.extraction_profile import STAGES, provider_available
+from powerforge_extraction.extraction_profile import STAGES, provider_available, require_profile
 from powerforge_extraction.identities import canonical_json
 from powerforge_extraction.performance import (
     EFFORTS,
@@ -42,6 +42,7 @@ class OpenAIExtractionProvider:
             raise ProviderFailure(ErrorCode.DISABLED)
         if client is None and not settings.openai_api_key:
             raise ProviderFailure(ErrorCode.AUTH)
+        require_profile(profile)
         self.profile = profile
         self.client = (
             client
@@ -63,17 +64,6 @@ class OpenAIExtractionProvider:
             or request.reasoning_effort != self.profile.reasoning_effort_for(request.stage)
             or request.timeout_seconds != self.profile.timeout_seconds
             or request.max_output_tokens != self.profile.max_output_tokens
-            or (
-                request.stage == STAGES[1]
-                and (
-                    not request.text
-                    or request.input_version != self.profile.manifest["attribute_input_version"]
-                    or ((request.image is None) != (request.input_version == "readable-text-v1"))
-                    or request.image_mime_type != (None if request.image is None else "image/png")
-                    or request.image == b""
-                    or request.image_detail != "high"
-                )
-            )
         ):
             raise ProviderFailure(ErrorCode.INPUT)
         performance = active_performance.get()
@@ -82,7 +72,7 @@ class OpenAIExtractionProvider:
                 body = responses_body(request, model)
             except ValueError:
                 raise ProviderFailure(ErrorCode.INPUT) from None
-            encoded = encoded_body(body, recognition=request.stage == STAGES[0])
+            encoded = encoded_body(body)
             body_size = len(encoded)
             if body_size > self.profile.max_transport_bytes:
                 raise ProviderFailure(ErrorCode.INPUT)
@@ -102,7 +92,7 @@ class OpenAIExtractionProvider:
                 except (ValueError, KeyError, IndexError, TypeError):
                     logger.warning("extraction request metrics unavailable")
         try:
-            response = self._send(body, encoded, request)
+            response = self._send(encoded, request)
         except ProviderFailure as exc:
             if performance is not None:
                 performance.response_status = (
@@ -113,14 +103,17 @@ class OpenAIExtractionProvider:
             try:
                 return self._admit_response(response, request, model)
             except ProviderFailure as exc:
-                if request.stage == "EQUIPMENT_RECOGNITION" and exc.code == ErrorCode.INVALID:
-                    raw = self._recover_recognition_text(response)
+                if exc.code == ErrorCode.INVALID:
+                    raw = self._recover_output_text(response)
                     if raw is not None:
-                        return RecognitionOutput(raw, exc.usage or ExecutionUsage(), request, exc)
+                        output = (
+                            RecognitionOutput if request.stage == STAGES[0] else AttributeOutput
+                        )
+                        return output(raw, exc.usage or ExecutionUsage(), request, exc)
                 raise
 
     @staticmethod
-    def _recover_recognition_text(response):
+    def _recover_output_text(response):
         output = getattr(response, "output", None)
         if not isinstance(output, list):
             return None
@@ -142,26 +135,18 @@ class OpenAIExtractionProvider:
             return None
         return raw if len(raw) <= MAX_RESPONSE_BYTES else None
 
-    def _send(self, body, encoded, request):
+    def _send(self, encoded, request):
         try:
             with measure("provider_call"):
                 headers = {"X-Client-Request-Id": str(request.work_unit_id)}
-                if request.stage == STAGES[0]:
-                    # Send the pinned bytes directly. The generated SDK method
-                    # can reorder fields when transforming Responses parameters.
-                    return self.client.post(
-                        "/responses",
-                        cast_to=Response,
-                        content=encoded,
-                        options={
-                            "timeout": request.timeout_seconds,
-                            "headers": {**headers, "Content-Type": "application/json"},
-                        },
-                    )
-                return self.client.responses.create(
-                    **body,
-                    timeout=request.timeout_seconds,
-                    extra_headers=headers,
+                return self.client.post(
+                    "/responses",
+                    cast_to=Response,
+                    content=encoded,
+                    options={
+                        "timeout": request.timeout_seconds,
+                        "headers": {**headers, "Content-Type": "application/json"},
+                    },
                 )
         except openai.RateLimitError:
             raise ProviderFailure(ErrorCode.RATE_LIMIT) from None

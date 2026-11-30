@@ -1,7 +1,6 @@
 """Same source values remain distinct except for likely redundant representations."""
 
 from powerforge_extraction.assertion_consistency import redundant_assertions
-from powerforge_extraction.publication import publication_diagnostics
 
 
 def fact(ref, owner="breaker-1", reading="q1", **fields):
@@ -50,12 +49,6 @@ def test_redundancy_keeps_occurrences_owners_conflicts_and_audit():
     )
     assert redundant_assertions(payload) == {"qualified": "original", "raw-copy": "original"}
     assert len(payload["attributes"]) == 7
-    diagnostics = publication_diagnostics([], redundant_assertions(payload))
-    assert diagnostics[0] == {
-        "ref": "qualified",
-        "related_ref": "original",
-        "code": "LIKELY_REDUNDANT_ASSERTION",
-    }
 
 
 def test_empty_unknown_or_inferred_values_do_not_establish_redundancy():

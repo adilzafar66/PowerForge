@@ -221,7 +221,7 @@ def test_recover_individual_locator_and_keep_valid_neighbors(bad):
         "PAGE",
         "UNRESOLVED",
     ]
-    (observation,) = build_publication(WIRE, admission.result, None)
+    (observation,) = build_publication(WIRE, admission.result)
     assert observation.evidence[0]["region"] == BOX["region"]
     assert observation.evidence[1] == {
         "role": "EQUIPMENT",
@@ -303,9 +303,9 @@ def test_reconstructed_result_cannot_bypass_evidence_invariants(change):
         update={"equipment": (accepted.equipment[0].model_copy(update={"evidence": ()}),)}
     )
     with pytest.raises(ValidationError):
-        build_publication(WIRE, unchecked, None)
+        build_publication(WIRE, unchecked)
     with pytest.raises(ValueError, match="pinned page"):
-        build_publication(WIRE.model_copy(update={"page_context_hash": "9" * 64}), accepted, None)
+        build_publication(WIRE.model_copy(update={"page_context_hash": "9" * 64}), accepted)
 
 
 def test_retained_recoverable_response_reports_admission_counts():

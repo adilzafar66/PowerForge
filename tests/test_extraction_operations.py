@@ -43,6 +43,14 @@ pytestmark = pytest.mark.integration
 
 @pytest.fixture
 def operation_context(ctx):
+    from powerforge_extraction.stage_execution import require_extraction_schema
+
+    factory = get_session_factory()
+    with factory() as session:
+        try:
+            require_extraction_schema(session)
+        except ValueError as exc:
+            pytest.skip(f"Canonical writer integration is gated until F1-C5 C: {exc}")
     fixture = Path(__file__).parent / "fixtures/enrichment/preparation_v1_environment.json"
     configuration = json.dumps(json.loads(fixture.read_text())["configuration"])
     settings = Settings(
@@ -59,7 +67,6 @@ def operation_context(ctx):
     delivery = Delivery()
     app.dependency_overrides[get_settings] = lambda: settings
     app.dependency_overrides[get_extraction_enqueue] = lambda: delivery
-    factory = get_session_factory()
     yield {
         **ctx,
         "factory": factory,

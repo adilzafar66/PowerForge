@@ -434,7 +434,7 @@ class ExtractionCoordinator:
         return True
 
     def mark_provider_started(
-        self, unit_id: UUID, token: UUID, request: ExtractionRequest | None = None
+        self, unit_id: UUID, token: UUID, request: ExtractionRequest | None = None, *, wire=None
     ) -> None:
         """Persist the external-call boundary, with no transaction held over the call."""
         run, unit, delivery = self._authorized(unit_id, token, action="dispatch")
@@ -454,9 +454,15 @@ class ExtractionCoordinator:
                 raise ProviderFailure(ErrorCode.DISABLED)
         from powerforge_extraction.provider_body import dispatch_hash
         from powerforge_extraction.stage_contracts import stage_schema_version
-        from powerforge_extraction.stage_execution import require_recognition_schema
+        from powerforge_extraction.stage_execution import (
+            prerequisite_result,
+            recognition_result,
+            require_extraction_schema,
+            validate_dispatch_binding,
+            validate_plan,
+        )
 
-        require_recognition_schema(self.session)
+        require_extraction_schema(self.session)
 
         if request is None or (
             request.work_unit_id != unit.id
@@ -475,11 +481,25 @@ class ExtractionCoordinator:
         ):
             raise ValueError("Request differs from its pinned extraction stage")
         if request.stage == "ATTRIBUTE_EXTRACTION":
+            from powerforge_extraction.stage_contracts import PageAttributeRequest, validate_request
+
+            if not isinstance(wire, PageAttributeRequest):
+                raise ValueError("Stage 2 dispatch requires the authorized page and prerequisite")
+            snapshot = validate_plan(self.session, unit, profile)
+            validate_request(wire, expected_owner=snapshot.layout.owner)
+            validate_dispatch_binding(unit, wire, request)
+            parent = prerequisite_result(self.session, unit)
             if (
-                not request.text
-                or request.input_version != profile.manifest["attribute_input_version"]
+                parent is None
+                or recognition_result(parent) != wire.upstream
+                or parent.result_hash != wire.upstream_hash
+                or snapshot.layout.identity_hash != wire.page.layout_sha256
+                or snapshot.image.sha256 != wire.page.image_sha256
+                or snapshot.image.id != wire.page.page_image_id
+                or snapshot.prepared.manifest.identity_hash != wire.page.preparation_sha256
+                or snapshot.prepared.manifest.original.sha256 != wire.page.source_sha256
             ):
-                raise ValueError("Stage 2 requires a complete provider input")
+                raise ValueError("Stage 2 dispatch differs from the pinned source or prerequisite")
         delivery.provider_request_hash = dispatch_hash(request)
         delivery.provider_started_at = self.now()
         self.session.flush()
@@ -704,10 +724,10 @@ class ExtractionCoordinator:
             raise ExtractionNotFound("Run not found")
         active = run.status in ACTIVE
         if purpose == "EXTRACTION":
-            from powerforge_extraction.stage_execution import require_recognition_schema
+            from powerforge_extraction.stage_execution import require_extraction_schema
 
             try:
-                require_recognition_schema(self.session)
+                require_extraction_schema(self.session)
             except ValueError as exc:
                 raise ExtractionConflict(str(exc)) from None
         elif active:

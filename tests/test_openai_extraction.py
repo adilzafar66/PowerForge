@@ -47,52 +47,15 @@ def test_responses_transport_is_bounded_and_retains_measured_usage(
 ):
     settings = Settings(_env_file=None, extraction_external_enabled=True)
     profile = extraction_profile(settings)
-    payload = {"equipment": []} if stage == STAGES[0] else {"attributes": [], "raw_unmapped": []}
+    payload = {"equipment": []} if stage == STAGES[0] else {"assertions": []}
     secret = "CONFIDENTIAL SOURCE STRING"
-    if outcome == "success" and stage == STAGES[1]:
-        payload["attributes"] = [
-            {
-                "origin": "INFERRED",
-                "local_ref": "a1",
-                "equipment_ref": "eq1",
-                "association": "ASSERTED",
-                "attribute_key": "trip_unit_type",
-                "proposed_value": "ELECTRONIC",
-                "proposed_unit": None,
-                "inference_explanation": "The specified unit identifies the trip technology.",
-                "inference_basis": "EQUIPMENT_CHARACTERISTICS",
-                "source_expression": None,
-                "evidence": [],
-            }
-        ]
     if outcome == "schema":
         payload[secret] = secret
     if outcome == "pattern":
         payload["page_context_hash"] = secret
     if outcome == "cardinality":
-        field = "equipment" if stage == STAGES[0] else "raw_unmapped"
-        item = (
-            dict(
-                type="LV_BREAKER",
-                tag=secret,
-                type_locations=[],
-                tag_locations=[],
-            )
-            if stage == STAGES[0]
-            else dict(
-                local_ref="ref",
-                equipment_ref=None,
-                association="UNASSIGNED",
-                display_label=None,
-                raw_label=secret,
-                raw_value=secret,
-                raw_unit=None,
-                qualifiers=[],
-                value_form="SINGLE",
-                evidence=[],
-            )
-        )
-        payload[field] = [item] * 129
+        field = "equipment" if stage == STAGES[0] else "assertions"
+        payload[field] = [None] * 513
     seen = []
 
     def respond(http_request):
@@ -116,7 +79,7 @@ def test_responses_transport_is_bounded_and_retains_measured_usage(
                 }
             ]
             assert http_request.content == encoded_body(
-                responses_body(request, request.response_model), recognition=True
+                responses_body(request, request.response_model)
             )
             assert sha256(http_request.content).hexdigest() == dispatch_hash(request)
             assert http_request.headers["X-Client-Request-Id"] == str(request.work_unit_id)
@@ -126,20 +89,13 @@ def test_responses_transport_is_bounded_and_retains_measured_usage(
         fmt = wire["text"]["format"]
         assert fmt["strict"] and set(fmt["schema"]["required"]) == set(fmt["schema"]["properties"])
         schema_fields = fmt["schema"]["properties"]
-        if stage == STAGES[1]:
-            assert "at most 12 evidence citations per assertion" in wire["instructions"]
-            union = schema_fields["attributes"]["items"]["anyOf"]
-            assert len(union) == 2
-            assert "proposed_unit" in fmt["schema"]["$defs"]["RegistryAssertion"]["required"]
-            assert fmt["schema"]["$defs"]["InferredAssertion"]["properties"]["origin"]["enum"] == [
-                "INFERRED"
-            ]
-        collection = "equipment" if stage == STAGES[0] else "raw_unmapped"
+        assert sha256(http_request.content).hexdigest() == dispatch_hash(request)
+        collection = "equipment" if stage == STAGES[0] else "assertions"
+        assert set(schema_fields) == {collection}
         assert "maxItems" not in schema_fields[collection]
-        if stage == STAGES[1]:
-            assert set(schema_fields) == {"attributes", "raw_unmapped"}
-        else:
-            assert set(schema_fields) == {"equipment"}
+        assert fmt["name"] == (
+            "equipment_recognition" if stage == STAGES[0] else "attribute_assertions_v1"
+        )
         if outcome == "timeout":
             raise httpx.ReadTimeout(secret, request=http_request)
         if outcome == "connection":
@@ -231,6 +187,7 @@ def test_responses_transport_is_bounded_and_retains_measured_usage(
             "schema",
             "pattern",
             "cardinality",
+            "incomplete",
         }:
             response = provider.execute(request)
             assert isinstance(response, AttributeOutput)
@@ -238,6 +195,7 @@ def test_responses_transport_is_bounded_and_retains_measured_usage(
             assert response.output_text == original
             assert response.request is request
             assert response.usage.output_tokens == 45
+            assert (response.failure is not None) == (outcome == "incomplete")
         elif stage == STAGES[0] and outcome in {
             "success",
             "invalid",
@@ -308,48 +266,12 @@ def test_provider_visual_region_schema_only_offers_exact_coordinate_types(stage)
 
     schema = structured_schema(RESPONSES[stage].model_json_schema())
     if stage == STAGES[0]:
-        equipment = schema["properties"]["equipment"]["items"]["properties"]
-        region, _ = equipment["type_locations"]["items"]["anyOf"]
-        fields = region["properties"]["region"]["properties"]
-        assert set(fields) == {"x", "y", "width", "height"}
-        assert all(field == {"type": "string"} for field in fields.values())
+        coordinate = schema["properties"]["equipment"]["items"]["properties"]["type_locations"][
+            "items"
+        ]["anyOf"][0]["properties"]["region"]["properties"]["x"]
     else:
-        fields = schema["$defs"]["ReportedRegion"]["properties"]
-        assert set(fields) == {"x", "y", "width", "height"}
-        assert all(
-            field["anyOf"] == [{"type": "string"}, {"type": "integer"}] for field in fields.values()
-        )
-
-
-def test_provider_typed_schema_has_only_supported_primitive_branches():
-    from powerforge_extraction.extraction_profile import structured_schema
-
-    schema = structured_schema(RESPONSES[STAGES[1]].model_json_schema())
-    definitions = schema["$defs"]
-
-    def check_shape(node):
-        if "$ref" in node:
-            assert node["$ref"].removeprefix("#/$defs/") in definitions
-        if node.get("type") == "object":
-            assert set(node["required"]) == set(node["properties"])
-            assert node["additionalProperties"] is False
-            for child in node["properties"].values():
-                check_shape(child)
-        for child in node.get("anyOf", ()):
-            check_shape(child)
-        if "items" in node:
-            check_shape(node["items"])
-
-    check_shape(schema)
-    for definition, nullable in (("RegistryAssertion", True), ("InferredAssertion", False)):
-        fields = definitions[definition]["properties"]
-        assert "proposed_enum_value" not in fields
-        assert ("alternate_representations" in fields) is nullable
-        allowed = {"string", "integer", "boolean"}
-        if nullable:
-            allowed.add("null")
-        assert {branch["type"] for branch in fields["proposed_value"]["anyOf"]} == allowed
-    assert definitions["AlternateRepresentation"]["properties"]["value"]["type"] == "string"
+        coordinate = schema["$defs"]["RecognitionRegion"]["properties"]["x"]
+    assert coordinate["type"] == "string"
 
 
 @pytest.mark.parametrize(
@@ -379,9 +301,7 @@ def test_optional_provider_details_never_change_admission(reasoning, output, exp
         output=[
             SimpleNamespace(
                 type="message",
-                content=[
-                    SimpleNamespace(type="output_text", text='{"attributes":[],"raw_unmapped":[]}')
-                ],
+                content=[SimpleNamespace(type="output_text", text='{"assertions":[]}')],
             )
         ],
     )

@@ -1,6 +1,6 @@
 # F1-C5 · Page-level Stage 2 implementation plan
 
-**Status: four milestones approved. Milestone A is implemented and pending review.** Implement [the canonical Stage 2 specification](phase-6r-page-attribute-extraction.md) as a coordinated cutover. The [approved engineering objective](phase-6r-attribute-extraction-objective.md) remains authoritative. This plan makes no code, schema, deployment or paid-provider changes.
+**Status: Milestone A approved. Milestone B is implemented and pending review.** Implement [the canonical Stage 2 specification](phase-6r-page-attribute-extraction.md) as a coordinated cutover. The [approved engineering objective](phase-6r-attribute-extraction-objective.md) remains authoritative. This plan makes no code, schema, deployment or paid-provider changes.
 
 ## A · Canonical contract and fixture replay
 
@@ -15,6 +15,8 @@ Define Stage 2 wire and internal types in `stage_contracts.py`. Use `attribute_a
 Freeze the single successor prompt, serializer, registry view and schema digest in `extraction_profile.py`. Assemble exact bytes via `provider_body.py` and `stage_execution.py`, preserve the existing request-hash verification across provider dispatch and publication, and use `openai_extraction.py` with the existing worker and isolated control queue. Keep existing consent, rate/call budgets, cancellation, idempotency, concurrent page scheduling and retry paths. Keep Stage 1 prompt, input, schema and recognition transport bytes. Raise database-head expectations after the migration lands. Implement page image and optional source-derived witness processing through `evidence_localization.py`, retaining source artifact access and immutable lineage.
 
 **Depends on A. Gate:** Mock actual request capture checks exact profile/body pin, one high-detail image plus recognition/catalog context, omission of model-generated structural metadata, no provider tools, correct accounting and zero-call empty path. Reject stale profile, wrong page, stale or replaced prerequisite, corrupt pinned artifact, body mismatch, cancel/claim race, expired lease and unknown outcome without provider duplication. Check both stages’ response audit and near-deadline fencing. Use existing contract/profile, operation, provider, parallel and audit tests. [Stage execution](../../packages/extraction/src/powerforge_extraction/stage_execution.py) · [Execution profile](../../packages/extraction/src/powerforge_extraction/extraction_profile.py) · [Responses adapter](../../services/extraction-worker/src/extraction_worker/openai_extraction.py)
+
+**B verification:** [Frozen profile, autonomous corroboration, cutover dependencies and offline results](../../evals/phase6r/f1c5/MILESTONE-B.md).
 
 ## C · Storage, integrity and consumer cutover
 

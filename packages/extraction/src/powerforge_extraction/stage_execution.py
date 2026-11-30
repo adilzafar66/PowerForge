@@ -10,35 +10,30 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from powerforge_ai.extraction import (
     AttributeOutput,
-    ErrorCode,
     ExecutionUsage,
     ExtractionRequest,
-    ProviderFailure,
     RecognitionOutput,
 )
-from powerforge_extraction.compact_context import compact_page
 from powerforge_extraction.controls import UnitExecution
 from powerforge_extraction.extraction_profile import (
-    BODY_DIGEST_VERSION,
     STAGES,
-    stage_request_hash,
 )
 from powerforge_extraction.identities import canonical_json
 from powerforge_extraction.models import ExtractionWorkUnit
 from powerforge_extraction.performance import active_performance, measure
 from powerforge_extraction.pinned_sources import bound_snapshot, load_bound
 from powerforge_extraction.provider_body import dispatch_hash, encoded_body, responses_body
-from powerforge_extraction.readable_context import readable_page
 from powerforge_extraction.recognition import INPUT_VERSION as RECOGNITION_INPUT_VERSION
 from powerforge_extraction.recognition import ImageRecognitionResult
 from powerforge_extraction.run_planning import metadata
 from powerforge_extraction.stage_contracts import (
-    ATTRIBUTE_INPUT_VERSION,
-    ATTRIBUTE_NOTES_VERSION,
-    ATTRIBUTE_VERSION,
-    AttributeRequest,
+    ATTRIBUTE_ASSERTIONS_VERSION,
+    ATTRIBUTE_PAGE_INPUT_VERSION,
+    MAX_REQUEST_BYTES,
     ImageRecognitionRequest,
     NoEligibleAttributes,
+    PageAttributeRequest,
+    PageAttributeResult,
     PinnedPageContext,
     ReadingText,
     attribute_catalog,
@@ -49,7 +44,6 @@ from powerforge_extraction.stage_contracts import (
 )
 from powerforge_persistence.base import Base
 from powerforge_provenance.spatial_sources import PageOwner
-from powerforge_shared.config import EXPERIMENTAL_INPUTS
 
 
 class StageResult(Base):
@@ -98,16 +92,18 @@ def recognition_result(row):
     return result
 
 
-def require_recognition_schema(session):
+def require_extraction_schema(session):
+    # C owns the successor migration and the canonical writer. This gate keeps
+    # the B implementation from spending calls against the prior schema.
     versions = session.scalars(text("SELECT version_num FROM alembic_version")).all()
-    if versions != ["6r_0014n_recognition_persistence"]:
-        raise ValueError("Extraction requires the canonical recognition database head")
+    if versions != ["6r_0014o_attribute_publication"]:
+        raise ValueError("Extraction requires the canonical Stage 2 publication database head")
 
 
 def validate_plan(session, unit, profile):
     from powerforge_extraction.enrichment_models import RunSourceEnrichmentBinding
 
-    require_recognition_schema(session)
+    require_extraction_schema(session)
     snapshot = bound_snapshot(session, unit)
     owner = snapshot.layout.owner
     binding = session.scalar(
@@ -161,12 +157,8 @@ def project_page(source):
     )
 
 
-def provider_input(wire: AttributeRequest | NoEligibleAttributes) -> dict:
-    """Serialize the provider view of a validated request."""
-    if isinstance(wire, NoEligibleAttributes):
-        return wire.model_dump(mode="json")
-    if not isinstance(wire, AttributeRequest):
-        raise ValueError("Only Stage 2 has a provider text projection")
+def provider_input(wire: PageAttributeRequest) -> dict:
+    """Send occurrence and registry context; source content travels only as pixels."""
     upstream = {
         "equipment": [
             {
@@ -187,76 +179,7 @@ def provider_input(wire: AttributeRequest | NoEligibleAttributes) -> dict:
             for occurrence in wire.upstream.equipment
         ]
     }
-    if wire.input_version in EXPERIMENTAL_INPUTS:
-        result = wire.model_dump(mode="json", include={"attribute_catalog"})
-        result["upstream"] = upstream
-        result["input_version"] = wire.input_version
-        if wire.input_version != "image-only-v1":
-            result["page"] = readable_page(wire.page)
-        if wire.attribute_description_version == ATTRIBUTE_NOTES_VERSION:
-            result.update(consolidated_catalog(wire.attribute_catalog))
-        return result
-    payload = wire.model_dump(mode="json")
-    del payload["page_context_hash"], payload["upstream_hash"]
-    payload["upstream"] = upstream
-    if wire.attribute_description_version == ATTRIBUTE_NOTES_VERSION:
-        del payload["attribute_description_version"]
-        payload.update(consolidated_catalog(wire.attribute_catalog))
-    payload["input_version"] = wire.input_version
-    page = payload["page"]
-    layout = page["layout"]
-    source_layout = wire.page.layout
-    # Keep the token links needed to interpret alternate readings, uncertainty
-    # and layout relationships that refer to tokens instead of reading IDs.
-    referenced = {member for pair in source_layout.overlaps for member in (pair.left, pair.right)}
-    referenced.update(member for item in source_layout.unresolved for member in item.support)
-    referenced.update(
-        member
-        for table in source_layout.tables
-        for cell in table.cells
-        for member in cell.boundary_support
-    )
-    coordinates = ("x", "y", "width", "height")
-    rows = []
-    reading_sources = {}
-    for reading, geometry, source_reading in zip(
-        page["readings"], layout.pop("readings"), source_layout.readings, strict=True
-    ):
-        ref = reading["reading_ref"]
-        region = geometry["region"] or {}
-        rows.append(
-            [
-                ref,
-                reading["text"],
-                reading["modality"],
-                reading["alternate_texts"],
-                geometry["issues"],
-                *(region.get(key) for key in coordinates),
-            ]
-        )
-        if (
-            len(source_reading.members) > 1
-            or source_reading.issues
-            or source_reading.preferred in referenced
-        ):
-            reading_sources[ref] = {
-                "members": geometry["members"],
-                "preferred": geometry["preferred"],
-            }
-    page["readings"] = {
-        "columns": ["reading_ref", "text", "modality", "alternate_texts", "issues", *coordinates],
-        "rows": rows,
-    }
-    if reading_sources:
-        layout["reading_sources"] = reading_sources
-    order_columns = ["before", "after", "basis"]
-    layout["order"] = {
-        "columns": order_columns,
-        "rows": [[edge[key] for key in order_columns] for edge in layout["order"]],
-    }
-    if wire.input_version == ATTRIBUTE_INPUT_VERSION:
-        compact_page(page)
-    return payload
+    return {"upstream": upstream, **consolidated_catalog(wire.attribute_catalog)}
 
 
 def request_for(factory, storage, claim):
@@ -266,11 +189,9 @@ def request_for(factory, storage, claim):
         performance.version = 2
         performance.profile_sha256 = profile.identity_hash
         if claim.unit_key.startswith("ATTRIBUTE_EXTRACTION:"):
-            performance.output_version = profile.attribute_output_version
-            performance.input_configuration = profile.manifest["attribute_input_version"]
-            performance.source_projection = profile.manifest.get(
-                "page_projection", performance.input_configuration
-            )
+            performance.output_version = ATTRIBUTE_ASSERTIONS_VERSION
+            performance.input_configuration = ATTRIBUTE_PAGE_INPUT_VERSION
+            performance.source_projection = "none"
         else:
             performance.source_projection = RECOGNITION_INPUT_VERSION
     with measure("source_load"):
@@ -315,11 +236,10 @@ def _build_request(unit, parent, owner, source, claim):
         if parent is None or parent.page_context_hash != context_hash:
             raise ValueError("Attribute stage requires exact successful recognition")
         upstream = recognition_result(parent)
-        description_version = profile.manifest["attribute_descriptions"]
-        definitions = attribute_catalog(upstream, description_version)
+        definitions = attribute_catalog(upstream)
         if not definitions:
             skip = NoEligibleAttributes(
-                version=ATTRIBUTE_VERSION,
+                version=ATTRIBUTE_ASSERTIONS_VERSION,
                 stage=unit.stage,
                 outcome="NO_ELIGIBLE_ATTRIBUTES",
                 page_context_hash=context_hash,
@@ -327,24 +247,18 @@ def _build_request(unit, parent, owner, source, claim):
                 provider_calls=0,
             )
             return skip, None, source
-        wire = AttributeRequest(
+        wire = PageAttributeRequest(
             **common,
-            output_version=profile.attribute_output_version,
-            input_version=profile.manifest["attribute_input_version"],
             upstream=upstream,
-            attribute_description_version=description_version,
             upstream_hash=parent.result_hash,
             attribute_catalog=definitions,
         )
     validate_request(wire, expected_owner=owner)
     recognition = isinstance(wire, ImageRecognitionRequest)
-    version = RECOGNITION_INPUT_VERSION if recognition else wire.input_version
-    send_image = version != "readable-text-v1"
-    if not send_image and not any(
-        r.text.strip() or any(t.strip() for t in r.alternate_texts) for r in page.readings
-    ):
-        raise ProviderFailure(ErrorCode.NO_TEXT)
+    version = RECOGNITION_INPUT_VERSION if recognition else ATTRIBUTE_PAGE_INPUT_VERSION
     payload = None if recognition else canonical_json(provider_input(wire))
+    if payload is not None and len(payload.encode()) > MAX_REQUEST_BYTES:
+        raise ValueError("Stage 2 context exceeds its text budget")
     request = ExtractionRequest(
         work_unit_id=claim.unit_id,
         unit_key=claim.unit_key,
@@ -357,37 +271,22 @@ def _build_request(unit, parent, owner, source, claim):
         text=payload,
         input_version=version,
         request_digest_version=profile.request_digest_for(unit.stage),
-        image=source.image if send_image else None,
-        image_mime_type="image/png" if send_image else None,
+        image=source.image,
+        image_mime_type="image/png",
         image_detail="high",
         stage=unit.stage,
         response_model=profile.response_model_for(unit.stage),
         reasoning_effort=profile.reasoning_effort_for(unit.stage),
     )
 
-    if recognition:
-        _validate_recognition_binding(unit, wire, request)
-
-    # Bound the actual encoded text and image envelope, including JSON escaping.
-    if request.request_digest_version == BODY_DIGEST_VERSION:
-        encoded_size = len(
-            encoded_body(responses_body(request, request.response_model), recognition=recognition)
-        )
-    else:
-        envelope = {
-            "instructions": request.instructions,
-            "input": [
-                {"type": "input_text", "text": request.text},
-                {"type": "input_image", "image_url": "data:image/png;base64,", "detail": "high"},
-            ],
-        }
-        encoded_size = len(canonical_json(envelope).encode()) + 4 * ((len(source.image) + 2) // 3)
+    validate_dispatch_binding(unit, wire, request)
+    encoded_size = len(encoded_body(responses_body(request, request.response_model)))
     if encoded_size > profile.max_transport_bytes:
         raise ValueError("Encoded extraction input exceeds its transport budget")
     return wire, request, source
 
 
-def _validate_recognition_binding(unit, wire, request):
+def validate_dispatch_binding(unit, wire, request):
     if (
         request is None
         or request.work_unit_id != unit.id
@@ -396,41 +295,29 @@ def _validate_recognition_binding(unit, wire, request):
         or request.stage != unit.stage
         or request.stage != wire.stage
         or request.schema_version != wire.version
+        or request.text
+        != (
+            canonical_json(provider_input(wire)) if isinstance(wire, PageAttributeRequest) else None
+        )
         or request.image is None
         or len(request.image) != wire.page.image_bytes
         or sha256(request.image).hexdigest() != wire.page.image_sha256
     ):
-        raise ValueError("Recognition request differs from its authorized attempt or image")
+        raise ValueError("Request differs from its authorized attempt, context or image")
 
 
 def publication_request_hash(unit, wire, request):
-    if unit.stage == STAGES[0]:
-        if not isinstance(wire, ImageRecognitionRequest):
-            raise ValueError("Publication requires the canonical recognition binding")
-        _validate_recognition_binding(unit, wire, request)
-        return dispatch_hash(request)
-    text = canonical_json(provider_input(wire))
-    if isinstance(wire, AttributeRequest) and (
-        wire.input_version in EXPERIMENTAL_INPUTS
-        or unit.execution_metadata.get("request_digest_version") == BODY_DIGEST_VERSION
-    ):
-        if (
-            request is None
-            or request.work_unit_id != unit.id
-            or request.input_version != wire.input_version
-            or request.request_digest_version != BODY_DIGEST_VERSION
-            or request.text != text
-        ):
-            raise ValueError("Publication differs from the dispatched input")
-        return dispatch_hash(request)
-    return stage_request_hash(text, unit.execution_metadata.get("attribute_reasoning_effort"))
+    if isinstance(wire, NoEligibleAttributes):
+        if request is not None or unit.stage != STAGES[1]:
+            raise ValueError("A skipped attribute stage cannot have a dispatch")
+        return contract_hash(wire)
+    validate_dispatch_binding(unit, wire, request)
+    return dispatch_hash(request)
 
 
 def store_result(
     session, unit, snapshot, wire, result, observations, request=None, *, recognition_diagnostics=()
 ):
-    from powerforge_extraction.assertion_consistency import redundant_assertions
-    from powerforge_extraction.publication import publication_diagnostics
     from powerforge_extraction.publication_records import publish
 
     parent = prerequisite_result(session, unit)
@@ -461,10 +348,12 @@ def store_result(
     ):
         raise ValueError("Result differs from its committed recognition prerequisite")
     request_hash = publication_request_hash(unit, wire, request)
-    if unit.stage == STAGES[0]:
+    if not skip:
         delivery = session.get(UnitExecution, unit.id)
         if delivery is None or delivery.provider_request_hash != request_hash:
-            raise ValueError("Recognition publication differs from the dispatched request")
+            raise ValueError("Publication differs from the dispatched request")
+    if isinstance(result, PageAttributeResult):
+        raise ValueError("Canonical attribute publication requires the Milestone C writer")
     stage = StageResult(
         work_unit_id=unit.id,
         run_id=unit.run_id,
@@ -477,11 +366,7 @@ def store_result(
         request_hash=request_hash,
         result_hash=contract_hash(result),
         payload=result.model_dump(mode="json"),
-        diagnostics=list(recognition_diagnostics)
-        if unit.stage == STAGES[0]
-        else publication_diagnostics(
-            observations, redundant_assertions(result.model_dump(mode="json"))
-        ),
+        diagnostics=list(recognition_diagnostics),
     )
     session.add(stage)
     session.flush()
@@ -519,9 +404,7 @@ class FakeExtractionProvider:
         if self.scenario in {"invalid", "permanent"}:
             raise ProviderFailure(ErrorCode.INVALID)
         if request.stage == STAGES[1]:
-            return AttributeOutput(
-                b'{"attributes":[],"raw_unmapped":[]}', ExecutionUsage(), request
-            )
+            return AttributeOutput(b'{"assertions":[]}', ExecutionUsage(), request)
         equipment = (
             [
                 dict(

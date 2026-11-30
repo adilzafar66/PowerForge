@@ -1,56 +1,36 @@
 """Bounded Stage 2 envelope admission and assertion quarantine."""
 
 import json
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from hashlib import sha256
 
-from pydantic import Field, TypeAdapter, ValidationError
+from pydantic import Field, ValidationError
 
 from powerforge_ai.extraction import ValidationIssue
 from powerforge_engineering_model.errors import EngineeringModelError, UnknownAttribute
 from powerforge_engineering_model.registry import get_attribute_definition, supported_input_units
-from powerforge_extraction.compact_output import (
-    OUTPUT_VERSION,
-    PROVIDER_NAMES,
-    CompactExtracted,
-    CompactInferred,
-    CompactUnmapped,
-    expand_assertion,
-)
 from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.response_diagnostics import (
     ResponseNestingLimit,
     read_response_json,
     validation_issues,
 )
-from powerforge_extraction.server_owned_output import (
-    RAW_RECEIVE_LIMIT,
-    SERVER_OWNED_OUTPUT_VERSION,
-    assertion_ref,
-)
 from powerforge_extraction.stage_contracts import (
-    ATTRIBUTE_VERSION,
     MAX_ATTRIBUTE_ASSERTIONS,
     MAX_CITATIONS,
-    MAX_RAW_ASSERTIONS,
     MAX_RESPONSE_BYTES,
     OWNER_CARDINALITY,
     AdmittedAttributeAssertion,
     AdmittedCalculationInput,
     AttributeLocatorDecision,
     AttributeProviderAssertion,
-    AttributeRequest,
-    AttributeResponse,
+    AttributeSupportTrace,
     CanonicalAttributeValue,
     ClaimLocator,
     Contract,
     DefinitionRef,
     ImageRecognitionResult,
-    InferredAssertion,
     PageAttributeResult,
-    RawUnmappedAssertion,
-    Ref,
-    RegistryAssertion,
     SourceSupport,
     contract_hash,
 )
@@ -60,17 +40,6 @@ from powerforge_extraction.value_proposal import (
     normalize_canonical_scalar,
 )
 
-_REF = TypeAdapter(Ref)
-
-
-class AttributeEnvelope(Contract):
-    attributes: list[object] = Field(max_length=MAX_ATTRIBUTE_ASSERTIONS)
-    raw_unmapped: list[object] = Field(max_length=MAX_RAW_ASSERTIONS)
-
-
-class BoundedAttributeEnvelope(AttributeEnvelope):
-    raw_unmapped: list[object] = Field(max_length=RAW_RECEIVE_LIMIT)
-
 
 @dataclass(frozen=True)
 class RejectedAssertion:
@@ -78,21 +47,6 @@ class RejectedAssertion:
     index: int
     local_ref: str | None
     issues: tuple[ValidationIssue, ...]
-
-
-@dataclass(frozen=True)
-class AttributeAdmission:
-    received: int | None = None
-    result: AttributeResponse | None = None
-    rejected: tuple[RejectedAssertion, ...] = ()
-    fatal: tuple[ValidationIssue, ...] = ()
-    overflow_indices: tuple[int, ...] = ()
-
-    @property
-    def accepted(self):
-        if self.received is None:
-            return None
-        return (len(self.result.attributes) + len(self.result.raw_unmapped)) if self.result else 0
 
 
 def _validate_persistable_strings(value):
@@ -107,152 +61,6 @@ def _validate_persistable_strings(value):
     elif isinstance(value, (tuple, list)):
         for child in value:
             _validate_persistable_strings(child)
-
-
-def admit_attributes(request: AttributeRequest, raw: bytes) -> AttributeAdmission:
-    if len(raw) > MAX_RESPONSE_BYTES:
-        return AttributeAdmission(
-            fatal=(ValidationIssue(category="CAPACITY", error_type="response_byte_limit"),)
-        )
-    try:
-        value = read_response_json(raw)
-    except (ValueError, RecursionError):
-        return AttributeAdmission(
-            fatal=(ValidationIssue(category="JSON", error_type="invalid_json_structure"),)
-        )
-    compact = request.output_version == OUTPUT_VERSION
-    server_owned = compact or request.output_version == SERVER_OWNED_OUTPUT_VERSION
-    try:
-        envelope = (BoundedAttributeEnvelope if server_owned else AttributeEnvelope).model_validate(
-            value
-        )
-    except ValidationError as error:
-        return AttributeAdmission(fatal=validation_issues(error))
-    items = [
-        (group, index, item)
-        for group in ("attributes", "raw_unmapped")
-        for index, item in enumerate(getattr(envelope, group))
-    ]
-    received = len(items)
-    refs = set()
-    identified = []
-    for group, index, item in items:
-        if server_owned:
-            identified.append((group, index, item, assertion_ref(group, index)))
-            continue
-        try:
-            ref = (
-                _REF.validate_python(item.get("local_ref"), strict=True)
-                if isinstance(item, dict)
-                else None
-            )
-        except ValidationError:
-            ref = None
-        if ref is not None and ref in refs:
-            return AttributeAdmission(
-                received=received,
-                fatal=(
-                    ValidationIssue(
-                        category="CROSS_FIELD",
-                        error_type="duplicate_reference",
-                        path=(group, index, "local_ref"),
-                    ),
-                ),
-            )
-        if ref is not None:
-            refs.add(ref)
-        identified.append((group, index, item, ref))
-
-    attributes = []
-    raw_unmapped = []
-    rejected = []
-    overflow = []
-    for group, index, item, ref in identified:
-        path = (group, index)
-        try:
-            if not isinstance(item, dict):
-                issues = (ValidationIssue(category="SCHEMA", error_type="model_type", path=path),)
-            elif server_owned and not compact and "local_ref" in item:
-                issues = (
-                    ValidationIssue(
-                        category="SCHEMA", error_type="extra_forbidden", path=(*path, "*")
-                    ),
-                )
-            elif group == "attributes" and item.get("origin") not in ("INFERRED", "EXTRACTED"):
-                issues = (
-                    ValidationIssue(
-                        category="SCHEMA", error_type="literal_error", path=(*path, "origin")
-                    ),
-                )
-            else:
-                model = (
-                    RawUnmappedAssertion
-                    if group == "raw_unmapped"
-                    else InferredAssertion
-                    if item["origin"] == "INFERRED"
-                    else RegistryAssertion
-                )
-                if compact:
-                    compact_model = {
-                        RawUnmappedAssertion: CompactUnmapped,
-                        InferredAssertion: CompactInferred,
-                        RegistryAssertion: CompactExtracted,
-                    }[model]
-                    compact_item = compact_model.model_validate_json(
-                        json.dumps(item, allow_nan=False)
-                    )
-                    item = expand_assertion(compact_item, ref)
-                elif server_owned:
-                    item = {"local_ref": ref, **item}
-                # JSON mode preserves strict tuple and exact-decimal wire semantics.
-                assertion = model.model_validate_json(json.dumps(item, allow_nan=False))
-                _validate_persistable_strings(assertion.model_dump(mode="json"))
-                if group == "raw_unmapped":
-                    if server_owned and len(raw_unmapped) == MAX_RAW_ASSERTIONS:
-                        overflow.append(index)
-                    else:
-                        raw_unmapped.append(assertion)
-                else:
-                    attributes.append(assertion)
-                continue
-        except ValidationError as error:
-            issues = tuple(
-                issue.model_copy(
-                    update={
-                        "path": (
-                            *path,
-                            *(
-                                tuple(PROVIDER_NAMES.get(part, part) for part in issue.path)
-                                if compact
-                                else issue.path
-                            ),
-                        )[:8]
-                    }
-                )
-                for issue in validation_issues(error)
-            )
-        except ValueError:
-            issues = (ValidationIssue(category="SCHEMA", error_type="schema_invalid", path=path),)
-        rejected.append(RejectedAssertion(group, index, ref, issues))
-    admission = AttributeAdmission(
-        received=received, rejected=tuple(rejected), overflow_indices=tuple(overflow)
-    )
-    if items and len(rejected) == len(items):
-        return replace(
-            admission,
-            fatal=(ValidationIssue(category="SCHEMA", error_type="all_assertions_quarantined"),),
-        )
-    return replace(
-        admission,
-        result=AttributeResponse(
-            version=ATTRIBUTE_VERSION,
-            stage="ATTRIBUTE_EXTRACTION",
-            page_context_hash=request.page_context_hash,
-            upstream_hash=request.upstream_hash,
-            attributes=tuple(attributes),
-            raw_unmapped=tuple(raw_unmapped),
-        ),
-    )
 
 
 class PageAttributeEnvelope(Contract):
@@ -408,6 +216,8 @@ class BoundAttributeSupport:
     source_support: SourceSupport = "UNVERIFIED"
     unresolved_condition: bool = False
     competing_claim: bool = False
+    trace: AttributeSupportTrace | None = None
+    unresolved_interpretation: bool = False
 
 
 def attribute_support_binding(result, assertion):
@@ -415,7 +225,17 @@ def attribute_support_binding(result, assertion):
         {
             "page_context_hash": result.page_context_hash,
             "upstream_hash": result.upstream_hash,
-            "assertion": assertion.model_dump(mode="json"),
+            "assertion": assertion.model_dump(
+                mode="json",
+                exclude={
+                    "normalization",
+                    "canonical_value",
+                    "source_support",
+                    "reconciliation_eligibility",
+                    "review_reasons",
+                    "support_trace",
+                },
+            ),
         }
     )
 
@@ -465,7 +285,7 @@ def _assessment(claim, definitions, scalar, evidence, inputs, support=None):
     )
     if not has_locator:
         reasons.append("INSUFFICIENT_LOCATOR")
-    if not support:
+    if not support or support.unresolved_interpretation:
         reasons.append("UNVERIFIED_SOURCE_CONTEXT")
     if (
         claim.owner_mode not in {"INDIVIDUAL", "SHARED"}
@@ -493,6 +313,7 @@ def _assessment(claim, definitions, scalar, evidence, inputs, support=None):
         "source_support": source_support,
         "reconciliation_eligibility": "REVIEW_ONLY" if reasons else "RECONCILIATION_ELIGIBLE",
         "review_reasons": tuple(reasons),
+        "support_trace": support.trace if support else None,
     }
 
 
@@ -515,6 +336,22 @@ def assess_attribute_support(result, assertion, support):
         or (assertion.origin != "EXTRACTED" and support.source_support != "UNVERIFIED")
     ):
         raise ValueError("Source assessment references ineligible support")
+    if (trace := support.trace) is not None:
+        peers = {
+            item.local_ref
+            for item in result.assertions
+            if item.ordinal != assertion.ordinal
+            and item.attribute_key == assertion.attribute_key
+            and set(item.owner_refs).intersection(assertion.owner_refs)
+        }
+        if (
+            trace.binding_sha256 != support.binding_sha256
+            or trace.supported_owners != support.owner_refs
+            or {item.locator_ordinal for item in trace.witnesses} != set(support.source_locators)
+            or not set(trace.competing_refs) <= peers
+            or bool(trace.competing_refs) != support.competing_claim
+        ):
+            raise ValueError("Support trace differs from the bound evidence or competing claims")
     definitions = tuple(
         (ref.equipment_type, get_attribute_definition(ref.equipment_type, ref.attribute_key))
         for ref in assertion.definitions

@@ -13,7 +13,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from powerforge_ai.extraction import ErrorCode, ProviderFailure
 from powerforge_document_processing.storage.base import ObjectStorage, StorageError
 from powerforge_document_processing.storage.s3 import S3ObjectStorage
-from powerforge_extraction.attribute_admission import AttributeAdmission
+from powerforge_extraction.attribute_admission import PageAttributeAdmission
 from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES
 from powerforge_persistence.base import Base
 
@@ -105,19 +105,20 @@ def record_audit(
     unit,
     wire,
     retained: RetainedOutput,
-    admission: AttributeAdmission | None,
+    admission: PageAttributeAdmission | None,
     request=None,
     diagnostics=(),
 ):
     from powerforge_extraction.stage_execution import publication_request_hash
 
     request_hash = publication_request_hash(unit, wire, request)
-    if unit.stage == "EQUIPMENT_RECOGNITION":
-        from powerforge_extraction.controls import UnitExecution
+    from powerforge_extraction.controls import UnitExecution
 
-        delivery = session.get(UnitExecution, unit.id)
-        if delivery is None or delivery.provider_request_hash != request_hash:
-            raise ValueError("Recognition audit differs from the dispatched request")
+    delivery = session.get(UnitExecution, unit.id)
+    if delivery is None or delivery.provider_request_hash != request_hash:
+        raise ValueError("Response audit differs from the dispatched request")
+    if admission is not None and admission.output_sha256 != retained.digest:
+        raise ValueError("Response audit differs from the admitted bytes")
     effort = unit.execution_metadata.get("attribute_reasoning_effort")
     session.add(
         ResponseAudit(
@@ -128,7 +129,6 @@ def record_audit(
             request_hash=request_hash,
             attribute_reasoning_effort=effort,
             output_version=unit.execution_metadata.get("attribute_output_version"),
-            overflow_indices=list(admission.overflow_indices) if admission else [],
             object_key=retained.key,
             output_sha256=retained.digest,
             output_bytes=retained.size,

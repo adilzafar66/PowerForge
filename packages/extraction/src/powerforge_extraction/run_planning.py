@@ -35,19 +35,17 @@ def metadata(profile, stage, page, binding):
     if (effort := profile.reasoning_effort_for(stage)) is not None:
         result["attribute_reasoning_effort"] = effort
     if stage == "ATTRIBUTE_EXTRACTION":
-        if "attribute_output_version" in profile.manifest:
-            result["attribute_output_version"] = profile.attribute_output_version
-        if {"attribute_prompt_variant", "attribute_output_version"} & profile.manifest.keys():
-            result["request_digest_version"] = profile.request_digest_for(stage)
+        result["attribute_output_version"] = profile.manifest["attribute_output_version"]
+        result["request_digest_version"] = profile.request_digest_for(stage)
     return result
 
 
 def plan_extraction_run(coordinator, document_id, revision_document_id, pages, mode, selections):
     session, settings = coordinator.session, coordinator.settings
-    from powerforge_extraction.stage_execution import require_recognition_schema
+    from powerforge_extraction.stage_execution import require_extraction_schema
 
     try:
-        require_recognition_schema(session)
+        require_extraction_schema(session)
     except ValueError as exc:
         raise ExtractionDisabled(str(exc)) from None
     profile = extraction_profile(settings)

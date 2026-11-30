@@ -236,7 +236,7 @@ class ExtractionRequest(BaseModel):
     timeout_seconds: int
     max_output_tokens: int
     text: str | None = None
-    input_version: str = "compact-page-v1"
+    input_version: str
     request_digest_version: Literal["responses-body-v1"] | None = None
     image: bytes | None = None
     image_mime_type: str | None = None
@@ -260,11 +260,12 @@ class AttributeOutput:
     usage: ExecutionUsage
     # The transport returns the immutable request that produced these bytes.
     request: ExtractionRequest = field(repr=False)
+    failure: ProviderFailure | None = None
 
 
 @dataclass(frozen=True)
 class RecognitionOutput(AttributeOutput):
-    failure: ProviderFailure | None = None
+    pass
 
 
 class ExtractionProvider(Protocol):

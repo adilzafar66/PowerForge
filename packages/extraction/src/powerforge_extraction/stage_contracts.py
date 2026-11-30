@@ -7,23 +7,15 @@ from uuid import UUID
 from pydantic import (
     Field,
     StringConstraints,
-    ValidationInfo,
-    WithJsonSchema,
-    field_validator,
     model_validator,
 )
-from pydantic_core import PydanticCustomError
 
-from powerforge_ai.extraction import ResponseValidationFailure, ValidationIssue
+from powerforge_ai.extraction import ValidationIssue
 from powerforge_engineering_model.enums import EquipmentType
 from powerforge_engineering_model.extraction_descriptions import (
-    ATTRIBUTE_DESCRIPTION_VERSION,
-    ATTRIBUTE_DESCRIPTIONS,
-    ATTRIBUTE_NOTES_VERSION,
     EQUIPMENT_DESCRIPTIONS,
     EQUIPMENT_EXTRACTION_GUIDANCE,
 )
-from powerforge_engineering_model.legacy_attribute_notes import LEGACY_ATTRIBUTE_NOTES
 from powerforge_engineering_model.registry import (
     get_equipment_definition,
     list_equipment_definitions,
@@ -32,25 +24,20 @@ from powerforge_engineering_model.registry import (
 from powerforge_engineering_model.registry_v1 import REGISTRY
 from powerforge_extraction.contract_base import Contract, Hash
 from powerforge_extraction.identities import canonical_json, identity_hash
+from powerforge_extraction.recognition import MAX_LOCATORS as MAX_RECOGNITION_LOCATORS
 from powerforge_extraction.recognition import VERSION as RECOGNITION_VERSION
 from powerforge_extraction.recognition import ImageRecognitionResult, RecognitionRegion
 from powerforge_extraction.unit_notation import SCALAR
 from powerforge_provenance.layout_observations import SpatialLayout
-from powerforge_provenance.spatial_base import ExactDecimal
 from powerforge_provenance.spatial_sources import PageOwner
-from powerforge_shared.config import AttributeInputVersion, AttributeOutputVersion
 
-ATTRIBUTE_VERSION = "phase-6r-attributes-v7"
-LEGACY_ATTRIBUTE_INPUT_VERSION = "compact-page-v1"
-ATTRIBUTE_INPUT_VERSION = "compact-page-v2"
+ATTRIBUTE_PAGE_INPUT_VERSION = "attribute-page-image-v1"
 MAX_REQUEST_BYTES = 2 * 1024 * 1024
 MAX_RESPONSE_BYTES = 512 * 1024
 MAX_IMAGE_BYTES = 12 * 1024 * 1024
 MAX_IMAGE_PIXELS = 24_000_000
-MAX_ALTERNATE_REPRESENTATIONS = 4
 MAX_CITATIONS = 12
 MAX_ATTRIBUTE_ASSERTIONS = 512
-MAX_RAW_ASSERTIONS = 16
 
 Stage = Literal["EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"]
 Role = Literal["EQUIPMENT", "TAG", "LABEL", "HEADER", "VALUE", "UNIT", "QUALIFIER", "CONTEXT"]
@@ -59,124 +46,14 @@ AttributeOrigin = Literal["EXTRACTED", "INFERRED"]
 InferenceBasis = Literal["DOCUMENT_CONTEXT", "EQUIPMENT_CHARACTERISTICS", "ENGINEERING_KNOWLEDGE"]
 Ref = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,96}$")]
 Raw = Annotated[str, StringConstraints(min_length=1, max_length=2048)]
-AssertionValue = Annotated[str, StringConstraints(min_length=1, max_length=2048, pattern=r"\S")]
-ProposedValue = AssertionValue | int | bool
 DecimalLiteral = Annotated[str, StringConstraints(max_length=128, pattern=rf"^{SCALAR.pattern}$")]
 Short = Annotated[str, StringConstraints(min_length=1, max_length=256)]
-Quote = Annotated[str, StringConstraints(min_length=1, max_length=512)]
-# Pydantic's default Decimal schema advertises fractional JSON numbers. The
-# exact-decimal decoder accepts decimal strings and JSON integers on the wire.
-ReportedCoordinate = Annotated[
-    ExactDecimal,
-    WithJsonSchema({"anyOf": [{"type": "string"}, {"type": "integer"}]}, mode="validation"),
-]
 
 
-class ReadingCitation(Contract):
-    kind: Literal["READING"]
-    role: Role
-    reading_ref: Ref
-    quote: Quote | None
-
-
-class QuoteCitation(Contract):
-    kind: Literal["QUOTE"]
-    role: Role
-    quote: Quote
-
-
-class ReportedRegion(Contract):
-    x: ReportedCoordinate
-    y: ReportedCoordinate
-    width: ReportedCoordinate
-    height: ReportedCoordinate
-
-
-class VisualCitation(Contract):
-    kind: Literal["VISUAL"]
-    role: Role
-    region: ReportedRegion
-    reported_text: Quote | None
-
-
-Citations = Annotated[
-    tuple[ReadingCitation | QuoteCitation | VisualCitation, ...], Field(max_length=MAX_CITATIONS)
-]
-
-
-class AttributeAssertion(Contract):
-    local_ref: Ref
-    equipment_ref: Ref | None
-    association: Association
-    raw_label: Short | None
-    raw_value: AssertionValue
-    raw_unit: Short | None
-    qualifiers: Annotated[tuple[Short, ...], Field(max_length=8)]
-    value_form: Literal["SINGLE", "RANGE", "MULTIPLE", "QUALIFIED"]
-    evidence: Citations
-
-
+# Stored pre-cutover representation consumed by Documents and the Debugger until C.
 class AlternateRepresentation(Contract):
     value: DecimalLiteral
     unit: Annotated[str, StringConstraints(min_length=1, max_length=256, pattern=r"\S")]
-
-
-class RegistryAssertion(AttributeAssertion):
-    origin: Literal["EXTRACTED"]
-    attribute_key: Ref
-    proposed_value: ProposedValue | None
-    proposed_unit: Short | None
-    value_form: Literal["SINGLE", "RANGE", "MULTIPLE", "QUALIFIED", "EQUIVALENT_UNITS"]
-    alternate_representations: Annotated[
-        tuple[AlternateRepresentation, ...], Field(max_length=MAX_ALTERNATE_REPRESENTATIONS)
-    ]
-
-    @field_validator("alternate_representations")
-    @classmethod
-    def validate_value_form(cls, representations, info: ValidationInfo):
-        form = info.data.get("value_form")
-        if form is not None and (form == "EQUIVALENT_UNITS") != bool(representations):
-            raise PydanticCustomError(
-                "alternate_representations_mismatch",
-                "Only EQUIVALENT_UNITS requires a nonempty alternate representations list",
-            )
-        return representations
-
-
-class InferredAssertion(Contract):
-    origin: Literal["INFERRED"]
-    local_ref: Ref
-    equipment_ref: Ref
-    association: Literal["ASSERTED", "UNCERTAIN"]
-    attribute_key: Ref
-    proposed_value: ProposedValue
-    proposed_unit: Short | None
-    inference_explanation: Annotated[
-        str, StringConstraints(min_length=1, max_length=512, strip_whitespace=True)
-    ]
-    inference_basis: InferenceBasis | None
-    source_expression: Raw | None
-    evidence: Citations
-
-
-class RawUnmappedAssertion(AttributeAssertion):
-    raw_label: Short
-    display_label: Short | None
-
-
-class AttributeProviderResponse(Contract):
-    attributes: Annotated[
-        tuple[RegistryAssertion | InferredAssertion, ...],
-        Field(max_length=MAX_ATTRIBUTE_ASSERTIONS),
-    ]
-    raw_unmapped: Annotated[tuple[RawUnmappedAssertion, ...], Field(max_length=MAX_RAW_ASSERTIONS)]
-
-
-class AttributeResponse(AttributeProviderResponse):
-    version: Literal[ATTRIBUTE_VERSION]
-    stage: Literal["ATTRIBUTE_EXTRACTION"]
-    page_context_hash: Hash
-    upstream_hash: Hash
 
 
 class ReadingText(Contract):
@@ -216,7 +93,6 @@ class AttributeDefinitionView(Contract):
     supported_units: tuple[Short, ...]
     allowed_values: tuple[Short, ...]
     notes: Raw | None
-    extraction_guidance: Raw | None
 
 
 class ImageRecognitionRequest(Contract):
@@ -229,24 +105,8 @@ class ImageRecognitionRequest(Contract):
     page: PinnedPageContext
 
 
-class AttributeRequest(Contract):
-    output_version: AttributeOutputVersion = Field(default="legacy-v7", exclude=True)
-    input_version: AttributeInputVersion = Field(
-        default=LEGACY_ATTRIBUTE_INPUT_VERSION, exclude=True
-    )
-    version: Literal[ATTRIBUTE_VERSION]
-    stage: Literal["ATTRIBUTE_EXTRACTION"]
-    page_context_hash: Hash
-    page: PinnedPageContext
-    registry_version: str
-    attribute_description_version: str
-    upstream_hash: Hash
-    upstream: ImageRecognitionResult
-    attribute_catalog: tuple[AttributeDefinitionView, ...]
-
-
 class NoEligibleAttributes(Contract):
-    version: Literal[ATTRIBUTE_VERSION]
+    version: Literal["attribute-assertions-v1"]
     stage: Literal["ATTRIBUTE_EXTRACTION"]
     outcome: Literal["NO_ELIGIBLE_ATTRIBUTES"]
     page_context_hash: Hash
@@ -264,16 +124,14 @@ def equipment_catalog() -> tuple[EquipmentDefinitionView, ...]:
 
 
 def attribute_catalog(
-    upstream: ImageRecognitionResult, version: str = ATTRIBUTE_DESCRIPTION_VERSION
+    upstream: ImageRecognitionResult,
 ) -> tuple[AttributeDefinitionView, ...]:
-    return attribute_catalog_for_types({item.registry_type for item in upstream.equipment}, version)
+    return attribute_catalog_for_types({item.registry_type for item in upstream.equipment})
 
 
 def attribute_catalog_for_types(
-    equipment_types: set[EquipmentType], version: str
+    equipment_types: set[EquipmentType],
 ) -> tuple[AttributeDefinitionView, ...]:
-    if version not in (ATTRIBUTE_DESCRIPTION_VERSION, ATTRIBUTE_NOTES_VERSION):
-        raise ValueError("Unknown Stage 2 attribute guidance")
     return tuple(
         AttributeDefinitionView(
             equipment_type=key,
@@ -284,16 +142,7 @@ def attribute_catalog_for_types(
             canonical_unit=attribute.canonical_unit,
             supported_units=supported_input_units(key, attribute.key),
             allowed_values=attribute.allowed_values,
-            notes=(
-                attribute.notes
-                if version == ATTRIBUTE_NOTES_VERSION
-                else LEGACY_ATTRIBUTE_NOTES.get((key, attribute.key), attribute.notes)
-            ),
-            extraction_guidance=(
-                ATTRIBUTE_DESCRIPTIONS.get(attribute.key)
-                if version == ATTRIBUTE_DESCRIPTION_VERSION
-                else None
-            ),
+            notes=attribute.notes,
         )
         for key in sorted(equipment_types)
         for attribute in sorted(get_equipment_definition(key).attributes, key=lambda item: item.key)
@@ -301,11 +150,7 @@ def attribute_catalog_for_types(
 
 
 def consolidated_catalog(definitions: tuple[AttributeDefinitionView, ...]) -> dict:
-    catalog = {
-        "attribute_catalog": [
-            item.model_dump(mode="json", exclude={"extraction_guidance"}) for item in definitions
-        ]
-    }
+    catalog = {"attribute_catalog": [item.model_dump(mode="json") for item in definitions]}
     types = {item.equipment_type for item in definitions}
     guidance = {key: value for key, value in EQUIPMENT_EXTRACTION_GUIDANCE.items() if key in types}
     if guidance:
@@ -314,7 +159,7 @@ def consolidated_catalog(definitions: tuple[AttributeDefinitionView, ...]) -> di
 
 
 def stage_schema_version(stage: Stage) -> str:
-    return RECOGNITION_VERSION if stage == "EQUIPMENT_RECOGNITION" else ATTRIBUTE_VERSION
+    return RECOGNITION_VERSION if stage == "EQUIPMENT_RECOGNITION" else ATTRIBUTE_ASSERTIONS_VERSION
 
 
 def contract_hash(value: Contract) -> str:
@@ -322,7 +167,7 @@ def contract_hash(value: Contract) -> str:
 
 
 def validate_request(
-    request: "AttributeRequest | ImageRecognitionRequest",
+    request: "PageAttributeRequest | ImageRecognitionRequest",
     *,
     expected_owner: PageOwner,
 ) -> None:
@@ -342,64 +187,37 @@ def validate_request(
         or page.layout_sha256 != page.layout.identity_hash
         or contract_hash(page) != request.page_context_hash
         or request.registry_version != REGISTRY.registry_version
-        or len(canonical_json(request.model_dump(mode="json")).encode()) > MAX_REQUEST_BYTES
+        or (
+            isinstance(request, ImageRecognitionRequest)
+            and len(canonical_json(request.model_dump(mode="json")).encode()) > MAX_REQUEST_BYTES
+        )
     ):
         raise ValueError("Page projection, registry identity or request capacity mismatch")
-    if isinstance(request, AttributeRequest) and (
+    if isinstance(request, PageAttributeRequest) and (
         request.upstream.page_context_hash != request.page_context_hash
         or contract_hash(request.upstream) != request.upstream_hash
         or not request.attribute_catalog
-        or request.attribute_catalog
-        != attribute_catalog(request.upstream, request.attribute_description_version)
+        or request.attribute_catalog != attribute_catalog(request.upstream)
     ):
         raise ValueError("Attribute prerequisite or catalog mismatch")
-
-
-def parse_response(request: AttributeRequest, payload: bytes) -> AttributeResponse:
-    """Reject a malformed complete envelope. Worker checks provider finish status first."""
-    if len(payload) > MAX_RESPONSE_BYTES:
-        raise ResponseValidationFailure(
-            ValidationIssue(category="CAPACITY", error_type="response_byte_limit"),
-            "Response capacity exceeded",
-        )
-    assertions = AttributeProviderResponse.model_validate_json(payload)
-    result = AttributeResponse(
-        version=ATTRIBUTE_VERSION,
-        stage=request.stage,
-        page_context_hash=request.page_context_hash,
-        upstream_hash=request.upstream_hash,
-        attributes=assertions.attributes,
-        raw_unmapped=assertions.raw_unmapped,
-    )
-    collections = (("attributes", result.attributes), ("raw_unmapped", result.raw_unmapped))
-    if result.page_context_hash != request.page_context_hash:
-        raise ResponseValidationFailure(
-            ValidationIssue(
-                category="CROSS_FIELD",
-                error_type="page_identity_mismatch",
-                path=("page_context_hash",),
-            ),
-            "Foreign page context",
-        )
-    refs = set()
-    for collection, observations in collections:
-        for index, item in enumerate(observations):
-            if item.local_ref in refs:
-                raise ResponseValidationFailure(
-                    ValidationIssue(
-                        category="CROSS_FIELD",
-                        error_type="duplicate_reference",
-                        path=(collection, index, "local_ref"),
-                    ),
-                    "Found a duplicate observation reference",
-                )
-            refs.add(item.local_ref)
-    return result
 
 
 ATTRIBUTE_ASSERTIONS_VERSION = "attribute-assertions-v1"
 ATTRIBUTE_PUBLICATION_VERSION = "attribute-publication-v1"
 CANONICAL_NUMBER_PATTERN = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
+
+
+class PageAttributeRequest(Contract):
+    version: Literal["attribute-assertions-v1"] = ATTRIBUTE_ASSERTIONS_VERSION
+    stage: Literal["ATTRIBUTE_EXTRACTION"] = "ATTRIBUTE_EXTRACTION"
+    page_context_hash: Hash
+    page: PinnedPageContext
+    registry_version: str
+    upstream_hash: Hash
+    upstream: ImageRecognitionResult
+    attribute_catalog: tuple[AttributeDefinitionView, ...]
+
+
 CanonicalOrigin = Literal["EXTRACTED", "CALCULATED", "INFERRED"]
 OwnerMode = Literal["INDIVIDUAL", "SHARED", "UNCERTAIN", "UNASSIGNED"]
 Disposition = Literal[
@@ -542,7 +360,28 @@ ReviewReason = Literal[
     "UNVERIFIED_SOURCE_CONTEXT",
     "UNCERTAIN_DERIVATION",
     "COMPETING_CLAIM",
+    "SUPPORT_BUDGET_EXHAUSTED",
 ]
+
+
+class AttributeWitness(Contract):
+    locator_ordinal: LocatorOrdinal
+    reading_refs: tuple[ClaimRef, ...] = Field(min_length=1, max_length=24)
+    owner_ref: ClaimRef | None
+    recognition_locator_ordinal: Annotated[int, Field(ge=1, le=MAX_RECOGNITION_LOCATORS + 1)] | None
+
+    @model_validator(mode="after")
+    def validate_anchor(self):
+        if (self.owner_ref is None) != (self.recognition_locator_ordinal is None):
+            raise ValueError("A corroborated owner must have a recognition locator")
+        return self
+
+
+class AttributeSupportTrace(Contract):
+    binding_sha256: Hash
+    witnesses: tuple[AttributeWitness, ...] = Field(max_length=MAX_CITATIONS)
+    supported_owners: tuple[ClaimRef, ...] = Field(max_length=16)
+    competing_refs: tuple[ClaimRef, ...] = Field(max_length=MAX_CITATIONS)
 
 
 class AdmittedAttributeAssertion(AttributeClaim):
@@ -561,6 +400,7 @@ class AdmittedAttributeAssertion(AttributeClaim):
     source_support: SourceSupport
     reconciliation_eligibility: Literal["RECONCILIATION_ELIGIBLE", "REVIEW_ONLY"]
     review_reasons: tuple[ReviewReason, ...] = Field(max_length=16)
+    support_trace: AttributeSupportTrace | None = None
 
     @model_validator(mode="after")
     def check_projections(self):

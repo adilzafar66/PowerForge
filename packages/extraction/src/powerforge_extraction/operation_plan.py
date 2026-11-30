@@ -305,10 +305,10 @@ def plan_document(session, source, selection, layout, profile):
 
 
 def preview_operation(session, settings, project_id, revision_id, selection):
-    from powerforge_extraction.stage_execution import require_recognition_schema
+    from powerforge_extraction.stage_execution import require_extraction_schema
 
     try:
-        require_recognition_schema(session)
+        require_extraction_schema(session)
     except ValueError as exc:
         raise ExtractionConflict(str(exc)) from None
     ids = [doc.revision_document_id for doc in selection.documents]

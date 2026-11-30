@@ -67,15 +67,11 @@ configured model, worker credentials, and consent for the selected sources.
 New runs pin the per-request OpenAI timeout from `EXTRACTION_TIMEOUT_SECONDS`,
 which defaults to 100 seconds.
 
-Use a disposable database and `alembic -c database/alembic.ini upgrade head`
-for a clean installation. Recognition requires `6r_0014n_recognition_persistence`.
-For an existing installation, follow the [reviewed extraction-only transition
-and recovery procedure](specs/phase-6r-equipment-recognition-plan.md#proposed-transition-and-recovery)
-with separate authorization for the target database. The procedure keeps unrelated
-application and source-enrichment data. Switch the API, extraction worker, control
-worker, scheduler, frontend and debugger together. Keep execution-profile settings
-consistent across admission, execution and reconciliation. Provider and audit-writer
-credentials belong on the extraction worker.
+Extraction activation requires the successor Stage 2 publication schema and coordinated
+cutover. Milestone B intentionally rejects admissions and dispatch on the existing database
+head. The [cutover plan](specs/phase-6r-page-attribute-implementation.md) preserves unrelated
+application and source-enrichment data and requires separate authorization. Provider and
+audit-writer credentials belong on the extraction worker.
 
 The `powerforge-eval-spatial` command measures local native/OCR and layout behavior.
 The held-out extraction evaluation is documented separately.
@@ -85,22 +81,14 @@ The held-out extraction evaluation is documented separately.
 - [Original Phase 6R publication and API design](specs/phase-6r-contracts-v1.md)
 - [Evaluation protocol](../evals/phase6r/README.md)
 
-### Stage 2 output contract
+### Stage 2 request and result
 
-New runs default to `EXTRACTION_ATTRIBUTE_OUTPUT_VERSION=legacy-v7`. Set
-`server-owned-assertions-v1` consistently on the API, extraction worker and control
-worker for a controlled comparison.
-`compact-assertions-v1` identifies the historical compact-output experiment. The
-output selection is independent of the input and prompt settings. A run and its
-retries retain the output contract selected at admission.
-
-Both server-owned output contracts keep the first 16 valid raw-unmapped assertions from a
-response containing at most 32. Run history reports items beyond that limit
-separately from schema-invalid assertions. The restricted audit keeps the exact
-original bytes through the existing retention window and preserves original
-overflow positions after expiry. See the
-[Milestone D evaluation](../evals/phase6r/ATTRIBUTE_OUTPUT_OPTIMIZATION_EVALUATION.md)
-for the replay command and comparison procedure.
+The single canonical Stage 2 profile sends one high-detail page image plus applicable
+registry definitions and the committed Stage 1 occurrence context. Assertions carry
+extracted, calculated or inferred provenance and page-local region or whole-page evidence.
+Source readings remain internal and can corroborate a claim when available. Review-only
+claims retain their original provenance. The three previous input, prompt and output
+selectors have been retired. [Stage 2 specification](specs/phase-6r-page-attribute-extraction.md)
 
 ## Extraction response audit
 

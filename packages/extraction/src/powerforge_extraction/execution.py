@@ -4,7 +4,6 @@ import logging
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, nullcontext
 from datetime import UTC, datetime
-from hashlib import sha256
 from threading import Event, Thread
 from time import perf_counter_ns
 from uuid import UUID
@@ -181,14 +180,17 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
     try:
         with heartbeats(factory, claim, settings):
             from powerforge_extraction.attribute_admission import (
-                AttributeAdmission,
-                admit_attributes,
+                PageAttributeAdmission,
+                admit_page_attributes,
             )
-            from powerforge_extraction.identities import canonical_json
+            from powerforge_extraction.evidence_localization import assess_page_attribute_evidence
             from powerforge_extraction.publication import build_publication
             from powerforge_extraction.response_audit import response_audit_writer, retain_output
-            from powerforge_extraction.stage_contracts import AttributeRequest
-            from powerforge_extraction.stage_execution import provider_input, request_for
+            from powerforge_extraction.stage_contracts import (
+                PageAttributeRequest,
+                PageAttributeResult,
+            )
+            from powerforge_extraction.stage_execution import request_for
 
             wire, request, source = request_for(factory, storage, claim)
             result = wire
@@ -196,20 +198,6 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
             if request is not None:
                 provider = provider_factory(claim)
                 live = claim.profile.provider == "openai"
-                with measure("request_build"):
-                    if isinstance(wire, AttributeRequest) and (
-                        wire.attribute_description_version
-                        != claim.profile.manifest["attribute_descriptions"]
-                        or wire.output_version != claim.profile.attribute_output_version
-                        or request.input_version != wire.input_version
-                        or ((request.image is None) != (wire.input_version == "readable-text-v1"))
-                        or (
-                            request.image is not None
-                            and sha256(request.image).hexdigest() != wire.page.image_sha256
-                        )
-                        or request.text != canonical_json(provider_input(wire))
-                    ):
-                        raise ProviderFailure(ErrorCode.INPUT)
                 with measure("audit_store") if live and audit_storage is None else nullcontext():
                     if live and audit_storage is None:
                         audit_storage = response_audit_writer(
@@ -217,7 +205,7 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
                         )
                 with factory.begin() as session:
                     ExtractionCoordinator(session, settings).mark_provider_started(
-                        claim.unit_id, claim.token, request
+                        claim.unit_id, claim.token, request, wire=wire
                     )
                 response = provider.execute(request)
                 usage = ExecutionUsage.model_validate(response.usage.model_dump())
@@ -226,12 +214,9 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
                     and usage.output_tokens > request.max_output_tokens
                 )
                 budget_issue = ValidationIssue(category="CAPACITY", error_type="output_token_limit")
-                if isinstance(wire, AttributeRequest):
+                if isinstance(wire, PageAttributeRequest):
                     with measure("admission"):
-                        if (
-                            not isinstance(response, AttributeOutput)
-                            or response.request is not request
-                        ):
+                        if type(response) is not AttributeOutput or response.request is not request:
                             raise ProviderFailure(
                                 ErrorCode.INVALID,
                                 usage,
@@ -253,16 +238,25 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
                                 datetime.now(UTC),
                             )
                     with measure("admission"):
-                        admission = (
-                            AttributeAdmission(fatal=(budget_issue,))
-                            if over_budget
-                            else admit_attributes(wire, raw)
-                        )
+                        if response.failure is not None or over_budget:
+                            admission = PageAttributeAdmission(
+                                output_text=raw,
+                                fatal=(budget_issue,)
+                                if over_budget
+                                else response.failure.diagnostics,
+                            )
+                        else:
+                            admission = admit_page_attributes(
+                                raw,
+                                upstream=wire.upstream,
+                                page_context_hash=wire.page_context_hash,
+                                upstream_hash=wire.upstream_hash,
+                            )
                         if (performance := active_performance.get()) is not None:
                             performance.assertions_received = admission.received
                             performance.assertions_accepted = admission.accepted
                             performance.assertions_quarantined = len(admission.rejected)
-                            performance.assertions_overflowed = len(admission.overflow_indices)
+
                         if retained is not None:
                             audit = (wire, retained, admission, request)
                         if admission.result is None:
@@ -279,7 +273,11 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
                     recognition_diagnostics = admission.diagnostics
                     result = admission.result
             with measure("localization_normalization"):
-                publication = build_publication(wire, result, source)
+                if isinstance(result, PageAttributeResult):
+                    result = assess_page_attribute_evidence(wire, result, source)
+                    publication = ()
+                else:
+                    publication = build_publication(wire, result)
             try:
                 with factory.begin() as session:
                     ExtractionCoordinator(session, settings).complete_stage(
