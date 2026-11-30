@@ -1,0 +1,740 @@
+{
+  "manifest_sha256": "a20dc5da40bde45d5b42330af71b74bf583cf7c53a90b95bdcf13f7e90dadcd2",
+  "known_estimated_usd": "0.002181925",
+  "slots": [
+    {
+      "slot": "D1",
+      "cohort": "development",
+      "state": "settled",
+      "body_sha256": "882cae6db13ea817fc8de46a994d9adca82398fbc4cd1068b48c25e772f6fc5f",
+      "reserved_microusd": 537288,
+      "seconds": 2.273014,
+      "envelope_sha256": "4d3c408e605c10bedb382bb5d08b8cf2ec4cb0441744a0bbd5a79f948e37ebc4",
+      "output_sha256": "583418fd8e941de1265fc36b48fb3488b5be0df36e5c75338266710e22264073",
+      "usage": {
+        "cache_read_tokens": 0,
+        "cache_write_duration_seconds": null,
+        "cache_write_tokens": 0,
+        "input_tokens": 778,
+        "output_tokens": 120,
+        "reasoning_tokens": 54
+      },
+      "estimated_cost_usd": "0.0001378",
+      "final_sha256": "d6f7799e82b7d7cafdd2666500cf828aec16bf6796f4458afc8fd4831a672226",
+      "semantic_status": "COMPLETE",
+      "physical": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "configurations": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "admitted_actions": {
+        "c:a1:a2": "SEPARATE"
+      },
+      "provider_rejections": [],
+      "scores": [
+        {
+          "task": "identity",
+          "pair": [
+            "o1",
+            "o2"
+          ],
+          "expected": "same",
+          "reason": "Consecutive sheets of the same alternator worksheet and full winding designation.",
+          "uncertain": false,
+          "actual": "separate",
+          "semantic_action": "ABSTAIN",
+          "retrieved": true
+        },
+        {
+          "task": "context",
+          "pair": [
+            "a1",
+            "a2"
+          ],
+          "expected": "separate",
+          "reason": "Explicit saturated and unsaturated table headings.",
+          "uncertain": false,
+          "actual": "separate",
+          "semantic_action": "SEPARATE",
+          "retrieved": true
+        }
+      ],
+      "baseline_summary": {
+        "identity": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "semantic_abstained": 1,
+          "missed": 1
+        },
+        "context": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "semantic_abstained": 1,
+          "correct": 1
+        }
+      },
+      "hybrid_summary": {
+        "identity": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "semantic_abstained": 1,
+          "missed": 1
+        },
+        "context": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "semantic_correct": 1,
+          "correct": 1
+        }
+      }
+    },
+    {
+      "slot": "D2",
+      "cohort": "development",
+      "state": "settled",
+      "body_sha256": "6602e123f7357e98ce8983f350344457af3c330ca426cee41c0c250fe905c708",
+      "reserved_microusd": 537288,
+      "seconds": 4.017517,
+      "envelope_sha256": "444cdca7ae999e5397e6057eb28d69b57d300e89b2fedc5a04d7ba9104b20bbb",
+      "output_sha256": "e21c35441575e1587fe6e38b82310c7c8be9a5917813b1bcb5604e7de46e7703",
+      "usage": {
+        "cache_read_tokens": 0,
+        "cache_write_duration_seconds": null,
+        "cache_write_tokens": 0,
+        "input_tokens": 733,
+        "output_tokens": 310,
+        "reasoning_tokens": 249
+      },
+      "estimated_cost_usd": "0.0002283",
+      "final_sha256": "bfcfccda184b32323db94e4168ed4a7ffd52486ba633c28c6cb4103fd25afa56",
+      "semantic_status": "COMPLETE",
+      "physical": [
+        [
+          "o1",
+          "o2"
+        ],
+        [
+          "o3"
+        ],
+        [
+          "o4"
+        ]
+      ],
+      "configurations": [
+        [
+          "o1"
+        ],
+        [
+          "o3"
+        ],
+        [
+          "o4"
+        ]
+      ],
+      "admitted_actions": {
+        "i:o1:o2": "SAME",
+        "i:o3:o4": "DISTINCT"
+      },
+      "provider_rejections": [],
+      "scores": [
+        {
+          "task": "identity",
+          "pair": [
+            "o1",
+            "o2"
+          ],
+          "expected": "same",
+          "reason": "M1 repeats with the same assembly and schedule role.",
+          "uncertain": false,
+          "actual": "same",
+          "semantic_action": "SAME",
+          "retrieved": true
+        },
+        {
+          "task": "identity",
+          "pair": [
+            "o3",
+            "o4"
+          ],
+          "expected": "separate",
+          "reason": "Two populated circuit positions.",
+          "uncertain": false,
+          "actual": "separate",
+          "semantic_action": "DISTINCT",
+          "retrieved": true
+        },
+        {
+          "task": "identity",
+          "pair": [
+            "o2",
+            "o3"
+          ],
+          "expected": "separate",
+          "reason": "Different assembly and position.",
+          "uncertain": false,
+          "actual": "separate",
+          "semantic_action": "ABSTAIN",
+          "retrieved": true
+        }
+      ],
+      "baseline_summary": {
+        "identity": {
+          "opportunities": 3,
+          "retrieved": 3,
+          "semantic_correct": 1,
+          "correct": 3,
+          "semantic_abstained": 2
+        }
+      },
+      "hybrid_summary": {
+        "identity": {
+          "opportunities": 3,
+          "retrieved": 3,
+          "semantic_correct": 2,
+          "correct": 3,
+          "semantic_abstained": 1
+        }
+      }
+    },
+    {
+      "slot": "D3",
+      "cohort": "development",
+      "state": "settled",
+      "body_sha256": "bf0e7e2fb0632fef32e3b63e74220f146e6e7e084a2b9445646284aa06bc0725",
+      "reserved_microusd": 537288,
+      "seconds": 3.399735,
+      "envelope_sha256": "72d39c4d4aa45756971f4651846898d9107cd2e8d3fc81ae7a8bea6e7ee5099e",
+      "output_sha256": "9b2f7f93302fed00af84298545fd27e0c94def54d9910804983de1a37185c039",
+      "usage": {
+        "cache_read_tokens": 0,
+        "cache_write_duration_seconds": null,
+        "cache_write_tokens": 0,
+        "input_tokens": 659,
+        "output_tokens": 259,
+        "reasoning_tokens": 190
+      },
+      "estimated_cost_usd": "0.0001954",
+      "final_sha256": "982da5191cae81a40e8c5bb948c9918f7c0a406fbac72a7bf407bd360d74d673",
+      "semantic_status": "COMPLETE",
+      "physical": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "configurations": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "admitted_actions": {
+        "i:o1:o2": "DISTINCT"
+      },
+      "provider_rejections": [],
+      "scores": [
+        {
+          "task": "identity",
+          "pair": [
+            "o1",
+            "o2"
+          ],
+          "expected": "separate",
+          "reason": "Named distinct transformer rows, same capacity.",
+          "uncertain": false,
+          "actual": "separate",
+          "semantic_action": "DISTINCT",
+          "retrieved": true
+        },
+        {
+          "task": "configuration",
+          "pair": [
+            "o1",
+            "o2"
+          ],
+          "expected": "separate",
+          "reason": "Exact tags differ regardless of rating.",
+          "uncertain": false,
+          "actual": "separate",
+          "semantic_action": "ABSTAIN",
+          "retrieved": true
+        }
+      ],
+      "baseline_summary": {
+        "identity": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "semantic_abstained": 1,
+          "correct": 1
+        },
+        "configuration": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "correct": 1
+        }
+      },
+      "hybrid_summary": {
+        "identity": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "semantic_correct": 1,
+          "correct": 1
+        },
+        "configuration": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "correct": 1
+        }
+      }
+    },
+    {
+      "slot": "H1",
+      "cohort": "independent",
+      "state": "settled",
+      "body_sha256": "0097f61574fe7ed7fc75f3a255955735991317163d93c8f537a2d59cc29f1445",
+      "reserved_microusd": 537288,
+      "seconds": 8.893372,
+      "envelope_sha256": "6de7d3326a7be327cb3edc0368393223c1761a98b8a5cbd96567812d50963004",
+      "output_sha256": "f72e4ac93a0a747f74e01b380c24d13bb0e88092c270455600861afac82c6d14",
+      "usage": {
+        "cache_read_tokens": 0,
+        "cache_write_duration_seconds": null,
+        "cache_write_tokens": 2109,
+        "input_tokens": 2112,
+        "output_tokens": 1166,
+        "reasoning_tokens": 926
+      },
+      "estimated_cost_usd": "0.000846925",
+      "final_sha256": "f247e2619af33e610a1408dfd0232a84a53fec009dcab13283d6bda988ba224f",
+      "semantic_status": "COMPLETE",
+      "physical": [
+        [
+          "o1",
+          "o5"
+        ],
+        [
+          "o2",
+          "o6"
+        ],
+        [
+          "o3"
+        ],
+        [
+          "o4"
+        ]
+      ],
+      "configurations": [
+        [
+          "o1",
+          "o2"
+        ],
+        [
+          "o3"
+        ],
+        [
+          "o4"
+        ]
+      ],
+      "admitted_actions": {
+        "i:o1:o5": "SAME",
+        "i:o2:o6": "SAME",
+        "i:o1:o2": "DISTINCT",
+        "i:o5:o6": "DISTINCT"
+      },
+      "provider_rejections": [],
+      "scores": [
+        {
+          "task": "identity",
+          "pair": [
+            "o1",
+            "o2"
+          ],
+          "expected": "separate",
+          "reason": "Two circuit spans in one panel.",
+          "uncertain": false,
+          "actual": "separate",
+          "semantic_action": "DISTINCT",
+          "retrieved": true
+        },
+        {
+          "task": "identity",
+          "pair": [
+            "o1",
+            "o5"
+          ],
+          "expected": "same",
+          "reason": "Exact circuit triple on the two sheets.",
+          "uncertain": false,
+          "actual": "same",
+          "semantic_action": "SAME",
+          "retrieved": true
+        },
+        {
+          "task": "identity",
+          "pair": [
+            "o2",
+            "o6"
+          ],
+          "expected": "same",
+          "reason": "Exact circuit triple on the two sheets.",
+          "uncertain": false,
+          "actual": "same",
+          "semantic_action": "SAME",
+          "retrieved": true
+        },
+        {
+          "task": "identity",
+          "pair": [
+            "o1",
+            "o6"
+          ],
+          "expected": "separate",
+          "reason": "Different circuit triples.",
+          "uncertain": false,
+          "actual": "separate",
+          "semantic_action": "ABSTAIN",
+          "retrieved": true
+        },
+        {
+          "task": "identity",
+          "pair": [
+            "o3",
+            "o4"
+          ],
+          "expected": "same",
+          "reason": "Same item, designation and paired sheets.",
+          "uncertain": false,
+          "actual": "separate",
+          "semantic_action": "ABSTAIN",
+          "retrieved": true
+        },
+        {
+          "task": "configuration",
+          "pair": [
+            "o1",
+            "o2"
+          ],
+          "expected": "same",
+          "reason": "Same full printed device designation, supplied trip and class-based pole/frame/interrupting data, identical terminals and no distinguishing modification in the reviewed scope.",
+          "uncertain": false,
+          "actual": "same",
+          "semantic_action": "ABSTAIN",
+          "retrieved": true
+        }
+      ],
+      "baseline_summary": {
+        "identity": {
+          "opportunities": 5,
+          "retrieved": 5,
+          "semantic_abstained": 5,
+          "correct": 2,
+          "missed": 3
+        },
+        "configuration": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "missed": 1
+        }
+      },
+      "hybrid_summary": {
+        "identity": {
+          "opportunities": 5,
+          "retrieved": 5,
+          "semantic_correct": 3,
+          "correct": 4,
+          "semantic_abstained": 2,
+          "missed": 1
+        },
+        "configuration": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "correct": 1
+        }
+      }
+    },
+    {
+      "slot": "H2",
+      "cohort": "independent",
+      "state": "settled",
+      "body_sha256": "bad3c81a6ca0a23976ed428772c534d26edd34a80befdb480beca82743fea716",
+      "reserved_microusd": 537288,
+      "seconds": 6.71589,
+      "envelope_sha256": "f20a0d488fa6e78c9ec8811e2ee9ae7ec48dfa15c77a7f11e1db97778796ce7c",
+      "output_sha256": "a6399b47c965d87f316cf76b3c9ca6b7bb6b10af3dc96bef7e0ff5c29d52abbd",
+      "usage": {
+        "cache_read_tokens": 0,
+        "cache_write_duration_seconds": null,
+        "cache_write_tokens": 0,
+        "input_tokens": 754,
+        "output_tokens": 856,
+        "reasoning_tokens": 835
+      },
+      "estimated_cost_usd": "0.0005034",
+      "final_sha256": "68d383a38c030988d2c2ad9986067d823e06412742a19ec44a1407937bc6a015",
+      "semantic_status": "COMPLETE",
+      "physical": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "configurations": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "admitted_actions": {},
+      "provider_rejections": [],
+      "scores": [
+        {
+          "task": "identity",
+          "pair": [
+            "o1",
+            "o2"
+          ],
+          "expected": "separate",
+          "reason": "Two supplied assemblies; these common construction records do not identify which physical motor.",
+          "uncertain": true,
+          "actual": "separate",
+          "semantic_action": "ABSTAIN",
+          "retrieved": true
+        },
+        {
+          "task": "context",
+          "pair": [
+            "a1",
+            "a2"
+          ],
+          "expected": "separate",
+          "reason": "Motor nameplate speed and pump performance row describe different source scope.",
+          "uncertain": false,
+          "actual": "separate",
+          "semantic_action": "ABSTAIN",
+          "retrieved": true
+        },
+        {
+          "task": "precedence",
+          "pair": [
+            "a1",
+            "a2"
+          ],
+          "expected": "UNRESOLVED",
+          "reason": "Ownership and condition do not support precedence across these claims.",
+          "uncertain": true,
+          "actual": "UNRESOLVED",
+          "semantic_action": "ABSTAIN",
+          "retrieved": true
+        }
+      ],
+      "baseline_summary": {
+        "identity": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "semantic_correct": 1,
+          "correct_abstention": 1
+        },
+        "context": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "semantic_abstained": 1,
+          "correct": 1
+        },
+        "precedence": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "correct_abstention": 1
+        }
+      },
+      "hybrid_summary": {
+        "identity": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "semantic_correct": 1,
+          "correct_abstention": 1
+        },
+        "context": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "semantic_abstained": 1,
+          "correct": 1
+        },
+        "precedence": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "correct_abstention": 1
+        }
+      }
+    },
+    {
+      "slot": "H3",
+      "cohort": "independent",
+      "state": "settled",
+      "body_sha256": "0f635fb5ab8d978103dbfb4323390b06964fcd80bef4a19d8ae77d73e8a18be2",
+      "reserved_microusd": 537288,
+      "seconds": 4.162822,
+      "envelope_sha256": "8f668488181448e50ff5adf76737464a75fa4d09cf818d90c063f0e693f11fcb",
+      "output_sha256": "abc598c83080343389bc4e948f3cba5273a5f5b54a61e3ef1b7fe7a8b7b013a2",
+      "usage": {
+        "cache_read_tokens": 0,
+        "cache_write_duration_seconds": null,
+        "cache_write_tokens": 0,
+        "input_tokens": 801,
+        "output_tokens": 380,
+        "reasoning_tokens": 225
+      },
+      "estimated_cost_usd": "0.0002701",
+      "final_sha256": "9d8cb4f22180a55bc87000e1bfd728dc4219185525313e50d343971e47b53c73",
+      "semantic_status": "COMPLETE",
+      "physical": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "configurations": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "admitted_actions": {
+        "c:a1:a2": "SEPARATE",
+        "c:a1:a3": "COMPARABLE",
+        "c:a2:a3": "SEPARATE"
+      },
+      "provider_rejections": [],
+      "scores": [
+        {
+          "task": "identity",
+          "pair": [
+            "o1",
+            "o2"
+          ],
+          "expected": "separate",
+          "reason": "Set options and engine component sheet do not identify a physical alternator occurrence.",
+          "uncertain": true,
+          "actual": "separate",
+          "semantic_action": "ABSTAIN",
+          "retrieved": true
+        },
+        {
+          "task": "context",
+          "pair": [
+            "a1",
+            "a2"
+          ],
+          "expected": "separate",
+          "reason": "Alternatives have different voltage applicability, not competing scalar values.",
+          "uncertain": false,
+          "actual": "separate",
+          "semantic_action": "SEPARATE",
+          "retrieved": true
+        },
+        {
+          "task": "precedence",
+          "pair": [
+            "a1",
+            "a3"
+          ],
+          "expected": "EXPLICIT",
+          "reason": "The source-specified 600 V option takes precedence over the injected derivation.",
+          "uncertain": false,
+          "actual": "EXPLICIT",
+          "semantic_action": "ABSTAIN",
+          "retrieved": true
+        },
+        {
+          "task": "context",
+          "pair": [
+            "a1",
+            "a3"
+          ],
+          "expected": "same",
+          "reason": "Same voltage option with different wording.",
+          "uncertain": false,
+          "actual": "same",
+          "semantic_action": "COMPARABLE",
+          "retrieved": true
+        },
+        {
+          "task": "precedence",
+          "pair": [
+            "a1",
+            "a2"
+          ],
+          "expected": "UNRESOLVED",
+          "reason": "Do not select one explicit standby configuration over the other.",
+          "uncertain": true,
+          "actual": "UNRESOLVED",
+          "semantic_action": "ABSTAIN",
+          "retrieved": true
+        }
+      ],
+      "baseline_summary": {
+        "identity": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "semantic_correct": 1,
+          "correct_abstention": 1
+        },
+        "context": {
+          "opportunities": 2,
+          "retrieved": 2,
+          "semantic_abstained": 2,
+          "correct": 1,
+          "missed": 1
+        },
+        "precedence": {
+          "opportunities": 2,
+          "retrieved": 2,
+          "missed": 1,
+          "correct_abstention": 1
+        }
+      },
+      "hybrid_summary": {
+        "identity": {
+          "opportunities": 1,
+          "retrieved": 1,
+          "semantic_correct": 1,
+          "correct_abstention": 1
+        },
+        "context": {
+          "opportunities": 2,
+          "retrieved": 2,
+          "semantic_correct": 2,
+          "correct": 2
+        },
+        "precedence": {
+          "opportunities": 2,
+          "retrieved": 2,
+          "correct": 1,
+          "correct_abstention": 1
+        }
+      }
+    }
+  ]
+}
