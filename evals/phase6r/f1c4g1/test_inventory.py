@@ -99,3 +99,13 @@ def test_association_without_any_valid_evidence_and_empty_page():
 def test_invalid_scope_is_fatal(pages):
     with pytest.raises(ValueError, match="association"):
         admit_inventory({"equipment": [occurrence(pages)]}, MANIFEST)
+
+
+def test_null_tag_location_is_diagnosed_and_never_projected():
+    row = occurrence(["p1"])
+    row["tag_locations"] = [{"page": "p1", "region": None, "whole_page_basis": "Schedule"}]
+    inventory = admit_inventory({"equipment": [row]}, MANIFEST)
+    assert {"path": ["equipment", 1, "tag_locations", 1], "reason": "Null tag"} in (
+        inventory["diagnostics"]
+    )
+    assert page_parent(inventory, "p1")[0]["tag_locations"] == []

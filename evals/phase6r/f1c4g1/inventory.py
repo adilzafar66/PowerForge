@@ -12,10 +12,12 @@ MAX_BODY_BYTES = 4 * 1024 * 1024
 OUTPUT_TOKENS = 16384
 
 
-def recognition_body(pages, images, *, global_scope):
+def recognition_body(
+    pages, images, *, global_scope, max_pages=MAX_PAGES, max_body_bytes=MAX_BODY_BYTES
+):
     pages = tuple(pages)
     if (
-        not 1 <= len(pages) <= MAX_PAGES
+        not 1 <= len(pages) <= max_pages
         or len(pages) != len(set(pages))
         or (not global_scope and len(pages) != 1)
     ):
@@ -35,14 +37,14 @@ def recognition_body(pages, images, *, global_scope):
             "context supports applicability. Relevant pages need no recognition locator. "
             "Use only the supplied page IDs."
         )
-    if len(encoded(request)) > MAX_BODY_BYTES:
+    if len(encoded(request)) > max_body_bytes:
         raise ValueError("Recognition request exceeds evaluation byte limit")
     return request
 
 
-def admit_inventory(raw, manifest):
+def admit_inventory(raw, manifest, *, max_pages=MAX_PAGES):
     pages = tuple(manifest)
-    if not 1 <= len(pages) <= MAX_PAGES:
+    if not 1 <= len(pages) <= max_pages:
         raise ValueError("Unsupported document size")
     if not isinstance(raw, dict) or raw.keys() != {"equipment"}:
         raise ValueError("Invalid inventory envelope")
@@ -90,7 +92,15 @@ def admit_inventory(raw, manifest):
                 {"path": ["equipment", ordinal, role, n], "reason": "Page not associated"}
                 for n in excluded
             )
-            eq[role] = [loc for loc in eq[role] if loc["page"] in selected]
+            if role == "tag_locations" and eq["tag"] is None and eq[role]:
+                diagnostics.extend(
+                    {"path": ["equipment", ordinal, role, n], "reason": "Null tag"}
+                    for n, loc in enumerate(original.get(role) or [], 1)
+                    if loc in eq[role] and loc["page"] in selected
+                )
+                eq[role] = []
+            else:
+                eq[role] = [loc for loc in eq[role] if loc["page"] in selected]
             if (role == "type_locations" or eq["tag"] is not None) and not eq[role]:
                 diagnostics.append(
                     {"path": ["equipment", ordinal, role], "reason": "No eligible locator"}

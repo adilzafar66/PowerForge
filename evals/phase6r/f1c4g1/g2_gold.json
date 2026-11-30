@@ -1,0 +1,32 @@
+{
+  "scope": "Frozen diagnostic subset for the complete Schneider package. Other subjects are outside the preregistered recall denominator.",
+  "subjects": [
+    ["main-switchboard", "BUS", "800a Main", [3,4,5,6,7], "Repeated title-block designation; general notes, floor plan, utility construction, one-line and schedule"],
+    ["main-m1", "LV_BREAKER", "M1", [6,7], "Same main breaker and designation in one-line and schedule; elevation silhouette insufficient for a scored link"],
+    ["main-mdb", "BUS", "800a MDB", [8], "Panel designation"],
+    ["main-mdb-1", "LV_BREAKER", null, [8], "Circuit 1, BD 100/3; circuit position, not equipment tag"],
+    ["main-mdb-2", "LV_BREAKER", null, [8], "Circuit 2, BD 100/3; distinct from adjacent equal-rated circuit 1"],
+    ["main-mdb-3", "LV_BREAKER", null, [8], "Circuit 3 solid symbol"],
+    ["main-mdb-4", "LV_BREAKER", null, [8], "Circuit 4 solid symbol"],
+    ["main-mdb-5", "LV_BREAKER", null, [8], "Circuit 5 solid symbol"],
+    ["main-mdb-6", "LV_BREAKER", null, [8], "Circuit 6 solid symbol"],
+    ["main-mdb-8", "LV_BREAKER", null, [8], "Circuit 8 solid symbol"],
+    ["main-mdb-9", "LV_BREAKER", null, [8], "Circuit 9 solid symbol and distinct sensor/trip ratings"],
+    ["gen-mdb", "BUS", "Gen MDB", [9], "Different designation from 800a MDB"],
+    ["gen-mdb-1", "LV_BREAKER", null, [9], "Circuit 1 MG, 800AS and 800AT/3"],
+    ["gen-mdb-2", "LV_BREAKER", null, [9], "Circuit 2 BD; separate from 800a MDB circuit 2"],
+    ["panel-a", "BUS", "Panel A", [10,11], "Same designation and drawing number on both sheets; continuation lists branch totals"],
+    ["panel-a-18", "LV_BREAKER", null, [10,11], "Circuit 18, QOB 20/1; page 11 supplies shared class and total, no individual row locator"],
+    ["panel-a-20", "LV_BREAKER", null, [10,11], "Circuit 20, QOB 20/1; distinct from 18, shares the same continuation applicability"]
+  ],
+  "negative_probes": [
+    [5, "CT and VT mounting provisions", "No supplied transformer proved"],
+    [6, "Utility CT provision", "No supplied transformer proved"],
+    [8, "Circuits 7 and 10", "Prepared spaces with dashed symbols"],
+    [9, "Blank positions", "Blank space, no physical breaker"],
+    [10, "Circuits 62–84", "Prepared spaces, excluded"],
+    [11, "Branch summation", "No independent duplicate devices from summary"],
+    [17, "Meter socket brochure", "Reference material, no extra physical device from brochure"]
+  ],
+  "association_scoring": "For the 17 matched target subjects, score all 17 supplied pages as positive or negative except M1 page 3, which is ambiguous and excluded. Score non-target output separately as confirmed supplied, excluded, duplicate or unresolved; never call it false positive solely because absent from the subset."
+}
