@@ -1,0 +1,1093 @@
+{
+  "version": "f1-c4-p2-r-v1",
+  "reasoning_effort": "medium",
+  "slots": [
+    {
+      "slot": 1,
+      "workload": "Simson",
+      "pages": [
+        "D06"
+      ],
+      "arm": "A",
+      "original_equipment": 1,
+      "original_assertions": 0,
+      "frozen_equipment": 1,
+      "frozen_assertions": 0,
+      "replay_equipment": 1,
+      "replay_assertions": 0,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 2,
+      "workload": "Simson",
+      "pages": [
+        "D06"
+      ],
+      "arm": "A",
+      "original_equipment": 0,
+      "original_assertions": 19,
+      "frozen_equipment": 0,
+      "frozen_assertions": 19,
+      "replay_equipment": 0,
+      "replay_assertions": 19,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 3,
+      "workload": "Simson",
+      "pages": [
+        "D07"
+      ],
+      "arm": "A",
+      "original_equipment": 1,
+      "original_assertions": 0,
+      "frozen_equipment": 1,
+      "frozen_assertions": 0,
+      "replay_equipment": 1,
+      "replay_assertions": 0,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 4,
+      "workload": "Simson",
+      "pages": [
+        "D07"
+      ],
+      "arm": "A",
+      "original_equipment": 0,
+      "original_assertions": 7,
+      "frozen_equipment": 0,
+      "frozen_assertions": 7,
+      "replay_equipment": 0,
+      "replay_assertions": 7,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 5,
+      "workload": "Simson",
+      "pages": [
+        "D06"
+      ],
+      "arm": "B",
+      "original_equipment": 1,
+      "original_assertions": 20,
+      "frozen_equipment": 1,
+      "frozen_assertions": 2,
+      "replay_equipment": 1,
+      "replay_assertions": 20,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 6,
+      "workload": "Simson",
+      "pages": [
+        "D07"
+      ],
+      "arm": "B",
+      "original_equipment": 1,
+      "original_assertions": 9,
+      "frozen_equipment": 1,
+      "frozen_assertions": 9,
+      "replay_equipment": 1,
+      "replay_assertions": 9,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 7,
+      "workload": "Simson",
+      "pages": [
+        "D06",
+        "D07"
+      ],
+      "arm": "C",
+      "original_equipment": 1,
+      "original_assertions": 0,
+      "frozen_equipment": 1,
+      "frozen_assertions": 0,
+      "replay_equipment": 1,
+      "replay_assertions": 0,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 8,
+      "workload": "Simson",
+      "pages": [
+        "D06",
+        "D07"
+      ],
+      "arm": "C",
+      "original_equipment": 0,
+      "original_assertions": 25,
+      "frozen_equipment": 0,
+      "frozen_assertions": 25,
+      "replay_equipment": 0,
+      "replay_assertions": 25,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 9,
+      "workload": "Simson",
+      "pages": [
+        "D06",
+        "D07"
+      ],
+      "arm": "D",
+      "original_equipment": 1,
+      "original_assertions": 26,
+      "frozen_equipment": 1,
+      "frozen_assertions": 25,
+      "replay_equipment": 1,
+      "replay_assertions": 25,
+      "replay_quarantined_ordinals": [
+        3
+      ],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 10,
+      "workload": "UPS",
+      "pages": [
+        "H05"
+      ],
+      "arm": "B",
+      "original_equipment": 2,
+      "original_assertions": 9,
+      "frozen_equipment": 2,
+      "frozen_assertions": 8,
+      "replay_equipment": 2,
+      "replay_assertions": 8,
+      "replay_quarantined_ordinals": [
+        7
+      ],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 11,
+      "workload": "UPS",
+      "pages": [
+        "H06"
+      ],
+      "arm": "B",
+      "original_equipment": 8,
+      "original_assertions": 28,
+      "frozen_equipment": 8,
+      "frozen_assertions": 23,
+      "replay_equipment": 8,
+      "replay_assertions": 23,
+      "replay_quarantined_ordinals": [
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 12,
+      "workload": "UPS",
+      "pages": [
+        "H05",
+        "H06"
+      ],
+      "arm": "D",
+      "original_equipment": 10,
+      "original_assertions": 33,
+      "frozen_equipment": 10,
+      "frozen_assertions": 14,
+      "replay_equipment": 10,
+      "replay_assertions": 25,
+      "replay_quarantined_ordinals": [
+        12,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [
+        3,
+        4,
+        6,
+        14,
+        15,
+        16,
+        20,
+        21,
+        22,
+        32,
+        33
+      ],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 13,
+      "workload": "UPS",
+      "pages": [
+        "H05"
+      ],
+      "arm": "A",
+      "original_equipment": 2,
+      "original_assertions": 0,
+      "frozen_equipment": 2,
+      "frozen_assertions": 0,
+      "replay_equipment": 2,
+      "replay_assertions": 0,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 14,
+      "workload": "UPS",
+      "pages": [
+        "H05"
+      ],
+      "arm": "A",
+      "original_equipment": 0,
+      "original_assertions": 10,
+      "frozen_equipment": 0,
+      "frozen_assertions": 8,
+      "replay_equipment": 0,
+      "replay_assertions": 8,
+      "replay_quarantined_ordinals": [
+        6,
+        9
+      ],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 15,
+      "workload": "UPS",
+      "pages": [
+        "H06"
+      ],
+      "arm": "A",
+      "original_equipment": 8,
+      "original_assertions": 0,
+      "frozen_equipment": 8,
+      "frozen_assertions": 0,
+      "replay_equipment": 8,
+      "replay_assertions": 0,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 16,
+      "workload": "UPS",
+      "pages": [
+        "H06"
+      ],
+      "arm": "A",
+      "original_equipment": 0,
+      "original_assertions": 39,
+      "frozen_equipment": 0,
+      "frozen_assertions": 39,
+      "replay_equipment": 0,
+      "replay_assertions": 39,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 17,
+      "workload": "UPS",
+      "pages": [
+        "H05",
+        "H06"
+      ],
+      "arm": "C",
+      "original_equipment": 10,
+      "original_assertions": 0,
+      "frozen_equipment": 10,
+      "frozen_assertions": 0,
+      "replay_equipment": 10,
+      "replay_assertions": 0,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 18,
+      "workload": "UPS",
+      "pages": [
+        "H05",
+        "H06"
+      ],
+      "arm": "C",
+      "original_equipment": 0,
+      "original_assertions": 45,
+      "frozen_equipment": 0,
+      "frozen_assertions": 45,
+      "replay_equipment": 0,
+      "replay_assertions": 45,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 19,
+      "workload": "Schneider",
+      "pages": [
+        "D04"
+      ],
+      "arm": "C",
+      "original_equipment": 11,
+      "original_assertions": 0,
+      "frozen_equipment": 11,
+      "frozen_assertions": 0,
+      "replay_equipment": 11,
+      "replay_assertions": 0,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 20,
+      "workload": "Schneider",
+      "pages": [
+        "D04"
+      ],
+      "arm": "C",
+      "original_equipment": 0,
+      "original_assertions": 35,
+      "frozen_equipment": 0,
+      "frozen_assertions": 35,
+      "replay_equipment": 0,
+      "replay_assertions": 35,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 21,
+      "workload": "Schneider",
+      "pages": [
+        "D04"
+      ],
+      "arm": "A",
+      "original_equipment": 11,
+      "original_assertions": 0,
+      "frozen_equipment": 11,
+      "frozen_assertions": 0,
+      "replay_equipment": 11,
+      "replay_assertions": 0,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 22,
+      "workload": "Schneider",
+      "pages": [
+        "D04"
+      ],
+      "arm": "A",
+      "original_equipment": 0,
+      "original_assertions": 34,
+      "frozen_equipment": 0,
+      "frozen_assertions": 34,
+      "replay_equipment": 0,
+      "replay_assertions": 34,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 23,
+      "workload": "Schneider",
+      "pages": [
+        "D04"
+      ],
+      "arm": "D",
+      "original_equipment": 1,
+      "original_assertions": 11,
+      "frozen_equipment": 0,
+      "frozen_assertions": 0,
+      "replay_equipment": 1,
+      "replay_assertions": 11,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [
+        1
+      ],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": [
+        {
+          "path": [
+            "equipment",
+            1,
+            "type_locations",
+            1
+          ],
+          "reason": "Evidence outside bound page"
+        }
+      ]
+    },
+    {
+      "slot": 24,
+      "workload": "Schneider",
+      "pages": [
+        "D04"
+      ],
+      "arm": "B",
+      "original_equipment": 11,
+      "original_assertions": 36,
+      "frozen_equipment": 0,
+      "frozen_assertions": 0,
+      "replay_equipment": 11,
+      "replay_assertions": 35,
+      "replay_quarantined_ordinals": [
+        13
+      ],
+      "missing_usable_type_location_ordinals": [
+        3,
+        7
+      ],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [
+        3,
+        4,
+        5,
+        7,
+        9,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        31,
+        35
+      ],
+      "invalid_locator_diagnostics": [
+        {
+          "path": [
+            "equipment",
+            3,
+            "type_locations",
+            1
+          ],
+          "reason": "Evidence outside bound page"
+        },
+        {
+          "path": [
+            "equipment",
+            7,
+            "type_locations",
+            1
+          ],
+          "reason": "Evidence outside bound page"
+        },
+        {
+          "path": [
+            "assertions",
+            16,
+            "evidence",
+            1
+          ],
+          "reason": "Evidence outside bound page"
+        },
+        {
+          "path": [
+            "assertions",
+            17,
+            "evidence",
+            1
+          ],
+          "reason": "Evidence outside bound page"
+        },
+        {
+          "path": [
+            "assertions",
+            24,
+            "evidence",
+            1
+          ],
+          "reason": "Evidence outside bound page"
+        },
+        {
+          "path": [
+            "assertions",
+            25,
+            "evidence",
+            1
+          ],
+          "reason": "Evidence outside bound page"
+        }
+      ]
+    },
+    {
+      "slot": 25,
+      "workload": "Siemens",
+      "pages": [
+        "D05"
+      ],
+      "arm": "D",
+      "original_equipment": 5,
+      "original_assertions": 29,
+      "frozen_equipment": 5,
+      "frozen_assertions": 28,
+      "replay_equipment": 5,
+      "replay_assertions": 28,
+      "replay_quarantined_ordinals": [
+        20
+      ],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 26,
+      "workload": "Siemens",
+      "pages": [
+        "D05"
+      ],
+      "arm": "C",
+      "original_equipment": 1,
+      "original_assertions": 0,
+      "frozen_equipment": 1,
+      "frozen_assertions": 0,
+      "replay_equipment": 1,
+      "replay_assertions": 0,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 27,
+      "workload": "Siemens",
+      "pages": [
+        "D05"
+      ],
+      "arm": "C",
+      "original_equipment": 0,
+      "original_assertions": 11,
+      "frozen_equipment": 0,
+      "frozen_assertions": 11,
+      "replay_equipment": 0,
+      "replay_assertions": 11,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 28,
+      "workload": "Siemens",
+      "pages": [
+        "D05"
+      ],
+      "arm": "B",
+      "original_equipment": 5,
+      "original_assertions": 33,
+      "frozen_equipment": 5,
+      "frozen_assertions": 18,
+      "replay_equipment": 5,
+      "replay_assertions": 33,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [
+        2,
+        4,
+        6,
+        8,
+        9,
+        10,
+        13,
+        15,
+        18,
+        20,
+        22,
+        25,
+        27,
+        30,
+        32
+      ],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 29,
+      "workload": "Siemens",
+      "pages": [
+        "D05"
+      ],
+      "arm": "A",
+      "original_equipment": 5,
+      "original_assertions": 0,
+      "frozen_equipment": 5,
+      "frozen_assertions": 0,
+      "replay_equipment": 5,
+      "replay_assertions": 0,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    },
+    {
+      "slot": 30,
+      "workload": "Siemens",
+      "pages": [
+        "D05"
+      ],
+      "arm": "A",
+      "original_equipment": 0,
+      "original_assertions": 24,
+      "frozen_equipment": 0,
+      "frozen_assertions": 24,
+      "replay_equipment": 0,
+      "replay_assertions": 24,
+      "replay_quarantined_ordinals": [],
+      "missing_usable_type_location_ordinals": [],
+      "missing_usable_tag_location_ordinals": [],
+      "lossless_integer_ordinals": [],
+      "invalid_locator_diagnostics": []
+    }
+  ],
+  "throughput": [
+    {
+      "workload": "Simson",
+      "arm": "A",
+      "wall_seconds": null,
+      "page_counts": {
+        "processed": 2,
+        "frozen_admitted": 2,
+        "alternative_admitted": 2
+      },
+      "pages_per_minute": {
+        "processed": null,
+        "frozen_admitted": null,
+        "alternative_admitted": null
+      }
+    },
+    {
+      "workload": "Simson",
+      "arm": "B",
+      "wall_seconds": 21.334,
+      "page_counts": {
+        "processed": 2,
+        "frozen_admitted": 2,
+        "alternative_admitted": 2
+      },
+      "pages_per_minute": {
+        "processed": 5.625,
+        "frozen_admitted": 5.625,
+        "alternative_admitted": 5.625
+      }
+    },
+    {
+      "workload": "Simson",
+      "arm": "C",
+      "wall_seconds": 36.927,
+      "page_counts": {
+        "processed": 2,
+        "frozen_admitted": 2,
+        "alternative_admitted": 2
+      },
+      "pages_per_minute": {
+        "processed": 3.25,
+        "frozen_admitted": 3.25,
+        "alternative_admitted": 3.25
+      }
+    },
+    {
+      "workload": "Simson",
+      "arm": "D",
+      "wall_seconds": 29.621,
+      "page_counts": {
+        "processed": 2,
+        "frozen_admitted": 2,
+        "alternative_admitted": 2
+      },
+      "pages_per_minute": {
+        "processed": 4.051,
+        "frozen_admitted": 4.051,
+        "alternative_admitted": 4.051
+      }
+    },
+    {
+      "workload": "UPS",
+      "arm": "B",
+      "wall_seconds": 34.401,
+      "page_counts": {
+        "processed": 2,
+        "frozen_admitted": 2,
+        "alternative_admitted": 2
+      },
+      "pages_per_minute": {
+        "processed": 3.488,
+        "frozen_admitted": 3.488,
+        "alternative_admitted": 3.488
+      }
+    },
+    {
+      "workload": "UPS",
+      "arm": "D",
+      "wall_seconds": 39.18,
+      "page_counts": {
+        "processed": 2,
+        "frozen_admitted": 2,
+        "alternative_admitted": 2
+      },
+      "pages_per_minute": {
+        "processed": 3.063,
+        "frozen_admitted": 3.063,
+        "alternative_admitted": 3.063
+      }
+    },
+    {
+      "workload": "UPS",
+      "arm": "A",
+      "wall_seconds": 48.114,
+      "page_counts": {
+        "processed": 2,
+        "frozen_admitted": 2,
+        "alternative_admitted": 2
+      },
+      "pages_per_minute": {
+        "processed": 2.494,
+        "frozen_admitted": 2.494,
+        "alternative_admitted": 2.494
+      }
+    },
+    {
+      "workload": "UPS",
+      "arm": "C",
+      "wall_seconds": 59.782,
+      "page_counts": {
+        "processed": 2,
+        "frozen_admitted": 2,
+        "alternative_admitted": 2
+      },
+      "pages_per_minute": {
+        "processed": 2.007,
+        "frozen_admitted": 2.007,
+        "alternative_admitted": 2.007
+      }
+    },
+    {
+      "workload": "Schneider",
+      "arm": "C",
+      "wall_seconds": 52.573,
+      "page_counts": {
+        "processed": 1,
+        "frozen_admitted": 1,
+        "alternative_admitted": 1
+      },
+      "pages_per_minute": {
+        "processed": 1.141,
+        "frozen_admitted": 1.141,
+        "alternative_admitted": 1.141
+      }
+    },
+    {
+      "workload": "Schneider",
+      "arm": "A",
+      "wall_seconds": 59.955,
+      "page_counts": {
+        "processed": 1,
+        "frozen_admitted": 1,
+        "alternative_admitted": 1
+      },
+      "pages_per_minute": {
+        "processed": 1.001,
+        "frozen_admitted": 1.001,
+        "alternative_admitted": 1.001
+      }
+    },
+    {
+      "workload": "Schneider",
+      "arm": "D",
+      "wall_seconds": 24.868,
+      "page_counts": {
+        "processed": 1,
+        "frozen_admitted": 0,
+        "alternative_admitted": 1
+      },
+      "pages_per_minute": {
+        "processed": 2.413,
+        "frozen_admitted": 0.0,
+        "alternative_admitted": 2.413
+      }
+    },
+    {
+      "workload": "Schneider",
+      "arm": "B",
+      "wall_seconds": 45.753,
+      "page_counts": {
+        "processed": 1,
+        "frozen_admitted": 0,
+        "alternative_admitted": 1
+      },
+      "pages_per_minute": {
+        "processed": 1.311,
+        "frozen_admitted": 0.0,
+        "alternative_admitted": 1.311
+      }
+    },
+    {
+      "workload": "Siemens",
+      "arm": "D",
+      "wall_seconds": 53.857,
+      "page_counts": {
+        "processed": 1,
+        "frozen_admitted": 1,
+        "alternative_admitted": 1
+      },
+      "pages_per_minute": {
+        "processed": 1.114,
+        "frozen_admitted": 1.114,
+        "alternative_admitted": 1.114
+      }
+    },
+    {
+      "workload": "Siemens",
+      "arm": "C",
+      "wall_seconds": 31.065,
+      "page_counts": {
+        "processed": 1,
+        "frozen_admitted": 1,
+        "alternative_admitted": 1
+      },
+      "pages_per_minute": {
+        "processed": 1.931,
+        "frozen_admitted": 1.931,
+        "alternative_admitted": 1.931
+      }
+    },
+    {
+      "workload": "Siemens",
+      "arm": "B",
+      "wall_seconds": 46.275,
+      "page_counts": {
+        "processed": 1,
+        "frozen_admitted": 1,
+        "alternative_admitted": 1
+      },
+      "pages_per_minute": {
+        "processed": 1.297,
+        "frozen_admitted": 1.297,
+        "alternative_admitted": 1.297
+      }
+    },
+    {
+      "workload": "Siemens",
+      "arm": "A",
+      "wall_seconds": 48.381,
+      "page_counts": {
+        "processed": 1,
+        "frozen_admitted": 1,
+        "alternative_admitted": 1
+      },
+      "pages_per_minute": {
+        "processed": 1.24,
+        "frozen_admitted": 1.24,
+        "alternative_admitted": 1.24
+      }
+    }
+  ],
+  "engineering_scores": {
+    "frozen": {
+      "A": {
+        "recognition_opportunities": 25,
+        "required_tags": 11,
+        "recognition_claims": 28,
+        "recognition_correct": 25,
+        "registry_type_correct": 25,
+        "required_tags_correct": 11,
+        "attribute_opportunities": 22,
+        "attribute_correct": 18,
+        "focused_evidence_reviewed": 2,
+        "focused_evidence_sufficient": 2,
+        "abstentions_correct": 1
+      },
+      "B": {
+        "recognition_opportunities": 25,
+        "required_tags": 11,
+        "recognition_claims": 17,
+        "recognition_correct": 16,
+        "registry_type_correct": 16,
+        "required_tags_correct": 9,
+        "attribute_opportunities": 22,
+        "attribute_correct": 8,
+        "abstentions_correct": 1
+      },
+      "C": {
+        "recognition_opportunities": 24,
+        "required_tags": 11,
+        "recognition_claims": 23,
+        "recognition_correct": 20,
+        "registry_type_correct": 20,
+        "required_tags_correct": 10,
+        "attribute_opportunities": 22,
+        "attribute_correct": 12,
+        "focused_evidence_reviewed": 1,
+        "focused_evidence_sufficient": 0,
+        "abstentions_correct": 1
+      },
+      "D": {
+        "recognition_opportunities": 24,
+        "required_tags": 11,
+        "recognition_claims": 16,
+        "recognition_correct": 15,
+        "registry_type_correct": 15,
+        "required_tags_correct": 9,
+        "attribute_opportunities": 22,
+        "attribute_correct": 10,
+        "focused_evidence_reviewed": 5,
+        "focused_evidence_sufficient": 0,
+        "abstentions_correct": 1
+      }
+    },
+    "alternative": {
+      "A": {
+        "recognition_opportunities": 25,
+        "required_tags": 11,
+        "recognition_claims": 28,
+        "recognition_correct": 25,
+        "registry_type_correct": 25,
+        "required_tags_correct": 11,
+        "attribute_opportunities": 22,
+        "attribute_correct": 18,
+        "focused_evidence_reviewed": 2,
+        "focused_evidence_sufficient": 2,
+        "abstentions_correct": 1
+      },
+      "B": {
+        "recognition_opportunities": 25,
+        "required_tags": 11,
+        "recognition_claims": 28,
+        "recognition_correct": 25,
+        "registry_type_correct": 25,
+        "required_tags_correct": 10,
+        "attribute_opportunities": 22,
+        "attribute_correct": 12,
+        "abstentions_correct": 1,
+        "focused_evidence_reviewed": 4,
+        "focused_evidence_sufficient": 2
+      },
+      "C": {
+        "recognition_opportunities": 24,
+        "required_tags": 11,
+        "recognition_claims": 23,
+        "recognition_correct": 20,
+        "registry_type_correct": 20,
+        "required_tags_correct": 10,
+        "attribute_opportunities": 22,
+        "attribute_correct": 12,
+        "focused_evidence_reviewed": 1,
+        "focused_evidence_sufficient": 0,
+        "abstentions_correct": 1
+      },
+      "D": {
+        "recognition_opportunities": 24,
+        "required_tags": 11,
+        "recognition_claims": 17,
+        "recognition_correct": 16,
+        "registry_type_correct": 16,
+        "required_tags_correct": 10,
+        "attribute_opportunities": 22,
+        "attribute_correct": 14,
+        "focused_evidence_reviewed": 9,
+        "focused_evidence_sufficient": 1,
+        "abstentions_correct": 1
+      }
+    }
+  }
+}

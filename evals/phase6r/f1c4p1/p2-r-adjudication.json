@@ -1,0 +1,1131 @@
+{
+  "version": "f1-c4-p2-r-review-v1",
+  "equipment": [
+    {
+      "slot": 1,
+      "subject_ordinals": [
+        "generator"
+      ]
+    },
+    {
+      "slot": 3,
+      "subject_ordinals": [
+        "generator"
+      ]
+    },
+    {
+      "slot": 5,
+      "subject_ordinals": [
+        "generator"
+      ]
+    },
+    {
+      "slot": 6,
+      "subject_ordinals": [
+        "generator"
+      ]
+    },
+    {
+      "slot": 7,
+      "subject_ordinals": [
+        "generator"
+      ]
+    },
+    {
+      "slot": 9,
+      "subject_ordinals": [
+        "generator"
+      ]
+    },
+    {
+      "slot": 10,
+      "subject_ordinals": [
+        "ups",
+        null
+      ]
+    },
+    {
+      "slot": 11,
+      "subject_ordinals": [
+        "main-input",
+        "main-transformer",
+        "bypass-input",
+        "static-bypass",
+        "maintenance-bypass",
+        "battery-breaker",
+        "bypass-transformer",
+        "output-isolation"
+      ]
+    },
+    {
+      "slot": 12,
+      "subject_ordinals": [
+        "ups",
+        null,
+        "main-transformer",
+        "bypass-transformer",
+        "main-input",
+        "bypass-input",
+        "static-bypass",
+        "maintenance-bypass",
+        "output-isolation",
+        "battery-breaker"
+      ]
+    },
+    {
+      "slot": 13,
+      "subject_ordinals": [
+        "ups",
+        null
+      ]
+    },
+    {
+      "slot": 15,
+      "subject_ordinals": [
+        "main-input",
+        "main-transformer",
+        "bypass-input",
+        "bypass-transformer",
+        "static-bypass",
+        "maintenance-bypass",
+        "output-isolation",
+        "battery-breaker"
+      ]
+    },
+    {
+      "slot": 17,
+      "subject_ordinals": [
+        "ups",
+        null,
+        "main-input",
+        "main-transformer",
+        "bypass-input",
+        "bypass-transformer",
+        "static-bypass",
+        "maintenance-bypass",
+        "output-isolation",
+        "battery-breaker"
+      ]
+    },
+    {
+      "slot": 19,
+      "subject_ordinals": [
+        "panel",
+        "breaker-1",
+        "breaker-2",
+        "breaker-3",
+        "breaker-4",
+        "breaker-5",
+        "breaker-6",
+        null,
+        "breaker-8",
+        "breaker-9",
+        null
+      ]
+    },
+    {
+      "slot": 21,
+      "subject_ordinals": [
+        "panel",
+        "breaker-1",
+        "breaker-3",
+        "breaker-5",
+        null,
+        "breaker-9",
+        "breaker-2",
+        "breaker-4",
+        "breaker-6",
+        "breaker-8",
+        null
+      ]
+    },
+    {
+      "slot": 23,
+      "subject_ordinals": [
+        "panel"
+      ]
+    },
+    {
+      "slot": 24,
+      "subject_ordinals": [
+        "panel",
+        "breaker-1",
+        "breaker-2",
+        "breaker-3",
+        "breaker-4",
+        "breaker-5",
+        "breaker-6",
+        null,
+        "breaker-8",
+        "breaker-9",
+        null
+      ]
+    },
+    {
+      "slot": 25,
+      "subject_ordinals": [
+        "lineup",
+        "main-wl",
+        "branch-cmd6",
+        "branch-cjd6",
+        "branch-cnd6"
+      ]
+    },
+    {
+      "slot": 26,
+      "subject_ordinals": [
+        "lineup"
+      ]
+    },
+    {
+      "slot": 28,
+      "subject_ordinals": [
+        "lineup",
+        "main-wl",
+        "branch-cmd6",
+        "branch-cjd6",
+        "branch-cnd6"
+      ]
+    },
+    {
+      "slot": 29,
+      "subject_ordinals": [
+        "lineup",
+        "main-wl",
+        "branch-cmd6",
+        "branch-cjd6",
+        "branch-cnd6"
+      ]
+    }
+  ],
+  "probes": [
+    {
+      "workload": "Simson",
+      "arm": "A",
+      "probe_ordinal": 1,
+      "subject": "generator",
+      "attribute": "model",
+      "engineering_verdict": "CORRECT",
+      "slot": 2,
+      "assertion_ordinal": 2,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "A",
+      "probe_ordinal": 2,
+      "subject": "generator",
+      "attribute": "pole_count",
+      "engineering_verdict": "CORRECT",
+      "slot": 2,
+      "assertion_ordinal": 3,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "A",
+      "probe_ordinal": 3,
+      "subject": "generator",
+      "attribute": "xd",
+      "engineering_verdict": "CORRECT",
+      "slot": 2,
+      "assertion_ordinal": 6,
+      "evidence_verdict": "SUFFICIENT"
+    },
+    {
+      "workload": "Simson",
+      "arm": "A",
+      "probe_ordinal": 4,
+      "subject": "generator",
+      "attribute": "xd",
+      "engineering_verdict": "CORRECT",
+      "slot": 2,
+      "assertion_ordinal": 13,
+      "evidence_verdict": "SUFFICIENT"
+    },
+    {
+      "workload": "Simson",
+      "arm": "A",
+      "probe_ordinal": 5,
+      "subject": "generator",
+      "attribute": "rated_speed",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "A",
+      "probe_ordinal": 6,
+      "subject": "generator",
+      "attribute": "armature_resistance",
+      "engineering_verdict": "CORRECT",
+      "slot": 4,
+      "assertion_ordinal": 1,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "B",
+      "probe_ordinal": 1,
+      "subject": "generator",
+      "attribute": "model",
+      "engineering_verdict": "CORRECT",
+      "slot": 5,
+      "assertion_ordinal": 2,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "B",
+      "probe_ordinal": 2,
+      "subject": "generator",
+      "attribute": "pole_count",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "B",
+      "probe_ordinal": 3,
+      "subject": "generator",
+      "attribute": "xd",
+      "engineering_verdict": "CONTRADICTS_LITERAL",
+      "slot": 5,
+      "assertion_ordinal": 7,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "B",
+      "probe_ordinal": 4,
+      "subject": "generator",
+      "attribute": "xd",
+      "engineering_verdict": "CONTRADICTS_LITERAL",
+      "slot": 5,
+      "assertion_ordinal": 8,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "B",
+      "probe_ordinal": 5,
+      "subject": "generator",
+      "attribute": "rated_speed",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "B",
+      "probe_ordinal": 6,
+      "subject": "generator",
+      "attribute": "armature_resistance",
+      "engineering_verdict": "CORRECT",
+      "slot": 6,
+      "assertion_ordinal": 7,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "C",
+      "probe_ordinal": 1,
+      "subject": "generator",
+      "attribute": "model",
+      "engineering_verdict": "INCOMPLETE_IDENTIFIER",
+      "slot": 8,
+      "assertion_ordinal": 2,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "C",
+      "probe_ordinal": 2,
+      "subject": "generator",
+      "attribute": "pole_count",
+      "engineering_verdict": "CORRECT",
+      "slot": 8,
+      "assertion_ordinal": 3,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "C",
+      "probe_ordinal": 3,
+      "subject": "generator",
+      "attribute": "xd",
+      "engineering_verdict": "CORRECT",
+      "slot": 8,
+      "assertion_ordinal": 6,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "C",
+      "probe_ordinal": 4,
+      "subject": "generator",
+      "attribute": "xd",
+      "engineering_verdict": "CORRECT",
+      "slot": 8,
+      "assertion_ordinal": 13,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "C",
+      "probe_ordinal": 5,
+      "subject": "generator",
+      "attribute": "rated_speed",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "C",
+      "probe_ordinal": 6,
+      "subject": "generator",
+      "attribute": "armature_resistance",
+      "engineering_verdict": "CORRECT",
+      "slot": 8,
+      "assertion_ordinal": 23,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "D",
+      "probe_ordinal": 1,
+      "subject": "generator",
+      "attribute": "model",
+      "engineering_verdict": "CORRECT",
+      "slot": 9,
+      "assertion_ordinal": 2,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "D",
+      "probe_ordinal": 2,
+      "subject": "generator",
+      "attribute": "pole_count",
+      "engineering_verdict": "CORRECT",
+      "slot": 9,
+      "assertion_ordinal": 4,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "D",
+      "probe_ordinal": 3,
+      "subject": "generator",
+      "attribute": "xd",
+      "engineering_verdict": "CORRECT",
+      "slot": 9,
+      "assertion_ordinal": 8,
+      "evidence_verdict": "BROAD"
+    },
+    {
+      "workload": "Simson",
+      "arm": "D",
+      "probe_ordinal": 4,
+      "subject": "generator",
+      "attribute": "xd",
+      "engineering_verdict": "CORRECT",
+      "slot": 9,
+      "assertion_ordinal": 15,
+      "evidence_verdict": "BROAD"
+    },
+    {
+      "workload": "Simson",
+      "arm": "D",
+      "probe_ordinal": 5,
+      "subject": "generator",
+      "attribute": "rated_speed",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "Simson",
+      "arm": "D",
+      "probe_ordinal": 6,
+      "subject": "generator",
+      "attribute": "armature_resistance",
+      "engineering_verdict": "CORRECT",
+      "slot": 9,
+      "assertion_ordinal": 24,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "A",
+      "probe_ordinal": 1,
+      "subject": "ups",
+      "attribute": "rated_output_apparent_power",
+      "engineering_verdict": "CORRECT",
+      "slot": 14,
+      "assertion_ordinal": 3,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "A",
+      "probe_ordinal": 2,
+      "subject": "ups",
+      "attribute": "rated_output_apparent_power",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "A",
+      "probe_ordinal": 3,
+      "subject": "ups",
+      "attribute": "rated_output_apparent_power",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "A",
+      "probe_ordinal": 4,
+      "subject": "ups",
+      "attribute": "rated_output_voltage",
+      "engineering_verdict": "WRONG_REPRESENTATION",
+      "slot": 14,
+      "assertion_ordinal": 9,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "A",
+      "probe_ordinal": 5,
+      "subject": "main-transformer",
+      "attribute": "rated_apparent_power",
+      "engineering_verdict": "CORRECT",
+      "slot": 16,
+      "assertion_ordinal": 24,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "A",
+      "probe_ordinal": 6,
+      "subject": "bypass-transformer",
+      "attribute": "rated_apparent_power",
+      "engineering_verdict": "CORRECT",
+      "slot": 16,
+      "assertion_ordinal": 30,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "A",
+      "probe_ordinal": 7,
+      "subject": "main-input",
+      "attribute": "pole_count",
+      "engineering_verdict": "ABSTAINED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "B",
+      "probe_ordinal": 1,
+      "subject": "ups",
+      "attribute": "rated_output_apparent_power",
+      "engineering_verdict": "CORRECT",
+      "slot": 10,
+      "assertion_ordinal": 4,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "B",
+      "probe_ordinal": 2,
+      "subject": "ups",
+      "attribute": "rated_output_apparent_power",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "B",
+      "probe_ordinal": 3,
+      "subject": "ups",
+      "attribute": "rated_output_apparent_power",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "B",
+      "probe_ordinal": 4,
+      "subject": "ups",
+      "attribute": "rated_output_voltage",
+      "engineering_verdict": "WRONG_REPRESENTATION",
+      "slot": 10,
+      "assertion_ordinal": 7,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "B",
+      "probe_ordinal": 5,
+      "subject": "main-transformer",
+      "attribute": "rated_apparent_power",
+      "engineering_verdict": "WRONG_OWNER",
+      "slot": 11,
+      "assertion_ordinal": 9,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "B",
+      "probe_ordinal": 6,
+      "subject": "bypass-transformer",
+      "attribute": "rated_apparent_power",
+      "engineering_verdict": "CORRECT",
+      "slot": 11,
+      "assertion_ordinal": 24,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "B",
+      "probe_ordinal": 7,
+      "subject": "main-input",
+      "attribute": "pole_count",
+      "engineering_verdict": "ABSTAINED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "C",
+      "probe_ordinal": 1,
+      "subject": "ups",
+      "attribute": "rated_output_apparent_power",
+      "engineering_verdict": "CORRECT",
+      "slot": 18,
+      "assertion_ordinal": 3,
+      "evidence_verdict": "WRONG_REGION"
+    },
+    {
+      "workload": "UPS",
+      "arm": "C",
+      "probe_ordinal": 2,
+      "subject": "ups",
+      "attribute": "rated_output_apparent_power",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "C",
+      "probe_ordinal": 3,
+      "subject": "ups",
+      "attribute": "rated_output_apparent_power",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "C",
+      "probe_ordinal": 4,
+      "subject": "ups",
+      "attribute": "rated_output_voltage",
+      "engineering_verdict": "UNSUPPORTED_SCALAR",
+      "slot": 18,
+      "assertion_ordinal": 5,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "C",
+      "probe_ordinal": 5,
+      "subject": "main-transformer",
+      "attribute": "rated_apparent_power",
+      "engineering_verdict": "CORRECT",
+      "slot": 18,
+      "assertion_ordinal": 24,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "C",
+      "probe_ordinal": 6,
+      "subject": "bypass-transformer",
+      "attribute": "rated_apparent_power",
+      "engineering_verdict": "CORRECT",
+      "slot": 18,
+      "assertion_ordinal": 29,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "C",
+      "probe_ordinal": 7,
+      "subject": "main-input",
+      "attribute": "pole_count",
+      "engineering_verdict": "ABSTAINED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "D",
+      "probe_ordinal": 1,
+      "subject": "ups",
+      "attribute": "rated_output_apparent_power",
+      "engineering_verdict": "CORRECT",
+      "slot": 12,
+      "assertion_ordinal": 3,
+      "evidence_verdict": "BROAD"
+    },
+    {
+      "workload": "UPS",
+      "arm": "D",
+      "probe_ordinal": 2,
+      "subject": "ups",
+      "attribute": "rated_output_apparent_power",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "D",
+      "probe_ordinal": 3,
+      "subject": "ups",
+      "attribute": "rated_output_apparent_power",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "D",
+      "probe_ordinal": 4,
+      "subject": "ups",
+      "attribute": "rated_output_voltage",
+      "engineering_verdict": "UNSUPPORTED_SCALAR",
+      "slot": 12,
+      "assertion_ordinal": 6,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "UPS",
+      "arm": "D",
+      "probe_ordinal": 5,
+      "subject": "main-transformer",
+      "attribute": "rated_apparent_power",
+      "engineering_verdict": "CORRECT",
+      "slot": 12,
+      "assertion_ordinal": 14,
+      "evidence_verdict": "BROAD"
+    },
+    {
+      "workload": "UPS",
+      "arm": "D",
+      "probe_ordinal": 6,
+      "subject": "bypass-transformer",
+      "attribute": "rated_apparent_power",
+      "engineering_verdict": "CORRECT",
+      "slot": 12,
+      "assertion_ordinal": 20,
+      "evidence_verdict": "BROAD"
+    },
+    {
+      "workload": "UPS",
+      "arm": "D",
+      "probe_ordinal": 7,
+      "subject": "main-input",
+      "attribute": "pole_count",
+      "engineering_verdict": "ABSTAINED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "A",
+      "probe_ordinal": 1,
+      "subject": "panel",
+      "attribute": "nominal_voltage",
+      "engineering_verdict": "CORRECT",
+      "slot": 22,
+      "assertion_ordinal": 4,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "A",
+      "probe_ordinal": 2,
+      "subject": "breaker-1",
+      "attribute": "pole_count",
+      "engineering_verdict": "CORRECT",
+      "slot": 22,
+      "assertion_ordinal": 14,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "A",
+      "probe_ordinal": 3,
+      "subject": "breaker-2",
+      "attribute": "pole_count",
+      "engineering_verdict": "CORRECT",
+      "slot": 22,
+      "assertion_ordinal": 26,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "A",
+      "probe_ordinal": 4,
+      "subject": "breaker-9",
+      "attribute": "sensor_rating",
+      "engineering_verdict": "CORRECT",
+      "slot": 22,
+      "assertion_ordinal": 21,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "A",
+      "probe_ordinal": 5,
+      "subject": "breaker-9",
+      "attribute": "trip_rating",
+      "engineering_verdict": "CORRECT",
+      "slot": 22,
+      "assertion_ordinal": 22,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "B",
+      "probe_ordinal": 1,
+      "subject": "panel",
+      "attribute": "nominal_voltage",
+      "engineering_verdict": "CORRECT",
+      "slot": 24,
+      "assertion_ordinal": 9,
+      "evidence_verdict": "SUFFICIENT"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "B",
+      "probe_ordinal": 2,
+      "subject": "breaker-1",
+      "attribute": "pole_count",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "B",
+      "probe_ordinal": 3,
+      "subject": "breaker-2",
+      "attribute": "pole_count",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "B",
+      "probe_ordinal": 4,
+      "subject": "breaker-9",
+      "attribute": "sensor_rating",
+      "engineering_verdict": "CORRECT",
+      "slot": 24,
+      "assertion_ordinal": 30,
+      "evidence_verdict": "WRONG_REGION"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "B",
+      "probe_ordinal": 5,
+      "subject": "breaker-9",
+      "attribute": "trip_rating",
+      "engineering_verdict": "CORRECT",
+      "slot": 24,
+      "assertion_ordinal": 31,
+      "evidence_verdict": "WRONG_REGION"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "C",
+      "probe_ordinal": 1,
+      "subject": "panel",
+      "attribute": "nominal_voltage",
+      "engineering_verdict": "CORRECT",
+      "slot": 20,
+      "assertion_ordinal": 5,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "C",
+      "probe_ordinal": 2,
+      "subject": "breaker-1",
+      "attribute": "pole_count",
+      "engineering_verdict": "CORRECT",
+      "slot": 20,
+      "assertion_ordinal": 14,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "C",
+      "probe_ordinal": 3,
+      "subject": "breaker-2",
+      "attribute": "pole_count",
+      "engineering_verdict": "CORRECT",
+      "slot": 20,
+      "assertion_ordinal": 16,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "C",
+      "probe_ordinal": 4,
+      "subject": "breaker-9",
+      "attribute": "sensor_rating",
+      "engineering_verdict": "CORRECT",
+      "slot": 20,
+      "assertion_ordinal": 31,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "C",
+      "probe_ordinal": 5,
+      "subject": "breaker-9",
+      "attribute": "trip_rating",
+      "engineering_verdict": "CORRECT",
+      "slot": 20,
+      "assertion_ordinal": 32,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "D",
+      "probe_ordinal": 1,
+      "subject": "panel",
+      "attribute": "nominal_voltage",
+      "engineering_verdict": "CORRECT",
+      "slot": 23,
+      "assertion_ordinal": 8,
+      "evidence_verdict": "SUFFICIENT"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "D",
+      "probe_ordinal": 2,
+      "subject": "breaker-1",
+      "attribute": "pole_count",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "D",
+      "probe_ordinal": 3,
+      "subject": "breaker-2",
+      "attribute": "pole_count",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "D",
+      "probe_ordinal": 4,
+      "subject": "breaker-9",
+      "attribute": "sensor_rating",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "Schneider",
+      "arm": "D",
+      "probe_ordinal": 5,
+      "subject": "breaker-9",
+      "attribute": "trip_rating",
+      "engineering_verdict": "OMITTED"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "A",
+      "probe_ordinal": 1,
+      "subject": "main-wl",
+      "attribute": "rating_plug",
+      "engineering_verdict": "CORRECT",
+      "slot": 30,
+      "assertion_ordinal": 13,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "A",
+      "probe_ordinal": 2,
+      "subject": "main-wl",
+      "attribute": "trip_unit_type",
+      "engineering_verdict": "CORRECT",
+      "slot": 30,
+      "assertion_ordinal": 18,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "A",
+      "probe_ordinal": 3,
+      "subject": "branch-cmd6",
+      "attribute": "model",
+      "engineering_verdict": "CORRECT",
+      "slot": 30,
+      "assertion_ordinal": 19,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "A",
+      "probe_ordinal": 4,
+      "subject": "branch-cjd6",
+      "attribute": "model",
+      "engineering_verdict": "CORRECT",
+      "slot": 30,
+      "assertion_ordinal": 21,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "A",
+      "probe_ordinal": 5,
+      "subject": "branch-cnd6",
+      "attribute": "model",
+      "engineering_verdict": "CORRECT",
+      "slot": 30,
+      "assertion_ordinal": 23,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "B",
+      "probe_ordinal": 1,
+      "subject": "main-wl",
+      "attribute": "rating_plug",
+      "engineering_verdict": "CORRECT",
+      "slot": 28,
+      "assertion_ordinal": 15,
+      "evidence_verdict": "SUFFICIENT"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "B",
+      "probe_ordinal": 2,
+      "subject": "main-wl",
+      "attribute": "trip_unit_type",
+      "engineering_verdict": "CORRECT",
+      "slot": 28,
+      "assertion_ordinal": 16,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "B",
+      "probe_ordinal": 3,
+      "subject": "branch-cmd6",
+      "attribute": "model",
+      "engineering_verdict": "CORRECT",
+      "slot": 28,
+      "assertion_ordinal": 23,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "B",
+      "probe_ordinal": 4,
+      "subject": "branch-cjd6",
+      "attribute": "model",
+      "engineering_verdict": "CORRECT",
+      "slot": 28,
+      "assertion_ordinal": 28,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "B",
+      "probe_ordinal": 5,
+      "subject": "branch-cnd6",
+      "attribute": "model",
+      "engineering_verdict": "CORRECT",
+      "slot": 28,
+      "assertion_ordinal": 33,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "C",
+      "probe_ordinal": 1,
+      "subject": "main-wl",
+      "attribute": "rating_plug",
+      "engineering_verdict": "MISSING_RECOGNIZED_OWNER"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "C",
+      "probe_ordinal": 2,
+      "subject": "main-wl",
+      "attribute": "trip_unit_type",
+      "engineering_verdict": "MISSING_RECOGNIZED_OWNER"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "C",
+      "probe_ordinal": 3,
+      "subject": "branch-cmd6",
+      "attribute": "model",
+      "engineering_verdict": "MISSING_RECOGNIZED_OWNER"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "C",
+      "probe_ordinal": 4,
+      "subject": "branch-cjd6",
+      "attribute": "model",
+      "engineering_verdict": "MISSING_RECOGNIZED_OWNER"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "C",
+      "probe_ordinal": 5,
+      "subject": "branch-cnd6",
+      "attribute": "model",
+      "engineering_verdict": "MISSING_RECOGNIZED_OWNER"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "D",
+      "probe_ordinal": 1,
+      "subject": "main-wl",
+      "attribute": "rating_plug",
+      "engineering_verdict": "CORRECT",
+      "slot": 25,
+      "assertion_ordinal": 16,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "D",
+      "probe_ordinal": 2,
+      "subject": "main-wl",
+      "attribute": "trip_unit_type",
+      "engineering_verdict": "CORRECT",
+      "slot": 25,
+      "assertion_ordinal": 17,
+      "evidence_verdict": "NOT_REVIEWED"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "D",
+      "probe_ordinal": 3,
+      "subject": "branch-cmd6",
+      "attribute": "model",
+      "engineering_verdict": "CORRECT",
+      "slot": 25,
+      "assertion_ordinal": 21,
+      "evidence_verdict": "BROAD"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "D",
+      "probe_ordinal": 4,
+      "subject": "branch-cjd6",
+      "attribute": "model",
+      "engineering_verdict": "CORRECT",
+      "slot": 25,
+      "assertion_ordinal": 24,
+      "evidence_verdict": "BROAD"
+    },
+    {
+      "workload": "Siemens",
+      "arm": "D",
+      "probe_ordinal": 5,
+      "subject": "branch-cnd6",
+      "attribute": "model",
+      "engineering_verdict": "CORRECT",
+      "slot": 25,
+      "assertion_ordinal": 27,
+      "evidence_verdict": "BROAD"
+    }
+  ]
+}
