@@ -1,6 +1,6 @@
 # F1-C5 · Page-level Stage 2 implementation plan
 
-**Status: Milestone A approved. Milestone B execution changes approved. Policy corrections are implemented and pending review.** Implement [the canonical Stage 2 specification](phase-6r-page-attribute-extraction.md) as a coordinated cutover. The [approved engineering objective](phase-6r-attribute-extraction-objective.md) remains authoritative. This plan makes no code, schema, deployment or paid-provider changes.
+**Status: Milestones A and B approved. Milestone C implemented and pending review.** The [canonical Stage 2 specification](phase-6r-page-attribute-extraction.md) defines the coordinated cutover. The [approved engineering objective](phase-6r-attribute-extraction-objective.md) remains authoritative.
 
 ## A · Canonical contract and fixture replay
 
@@ -25,6 +25,8 @@ Extend `publication.py` and `publication_records.py` to persist the same asserti
 Modify `services/api/src/powerforge_api/services/extraction_publication.py`, candidate serializers and the Documents extraction client/evidence components. Use owner memberships in filter/search/group queries, avoid duplicate assertion counts, and retain stable group IDs and signed evidence. Show CALCULATED provenance, source dispositions, review flags and attribution without a UI redesign. Extend `tools/extraction-debugger` schemas, queries, comparison/export, UI and read-only grants in the same release. The raw response stays restricted, immutable and access-audited.
 
 **Depends on A; coordinate B and C before enabling dispatch. Gate:** Use disposable empty PostgreSQL and a representative prior-head schema with old and new records. Assert invalid subject, page, upstream, ownership counts/members, mismatched scalar or evidence, locator overflow and mutation rejected directly at the database boundary. Fault storage/settlement/lease/cancellation paths and verify incomplete attempts cannot be published as complete. Verify old results are absent after the disposable cutover and that new results are readable via the canonical API and signed evidence. Verify that exact proposal normalization survives missing corroboration, reliable unit contradictions prevent canonical conversion, and admitted supplied/provisional claims remain reconciliation candidates with their review reasons. Candidate projections and UI must not imply those values are established for configuration equivalence. Run extraction operations/publication, source-enrichment and debugger PostgreSQL suites, MinIO restricted reads when configured, frontend tests, TypeScript, build and lint. List optional skips separately. [Publication records](../../packages/extraction/src/powerforge_extraction/publication_records.py) · [Documents service](../../services/api/src/powerforge_api/services/extraction_publication.py) · [Debugger queries](../../tools/extraction-debugger/queries.py)
+
+**C verification:** [Storage, consumer cutover and disposable-service results](../../evals/phase6r/f1c5/MILESTONE-C.md). The prior-head test verifies that incompatible extraction history blocks the migration before DDL. Actual extraction cleanup and activation are separate Milestone D steps.
 
 ## D · Retirement, validation and activation
 

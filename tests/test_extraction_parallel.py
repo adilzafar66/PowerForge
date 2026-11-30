@@ -53,17 +53,21 @@ class ProviderFixture:
     def handle(self, body, unit_id):
         from powerforge_api.db import get_session_factory
 
-        stage = body["text"]["format"]["name"].upper()
         with get_session_factory()() as db:
             unit = db.get(ExtractionWorkUnit, UUID(unit_id))
+            stage = unit.stage
             (page,) = unit.page_numbers
             document_id = str(unit.document_id)
+        assert body["text"]["format"]["name"] == (
+            "equipment_recognition" if stage == RECOGNITION else "attribute_assertions_v1"
+        )
         content = body["input"][0]["content"]
         if stage == RECOGNITION:
             assert [item["type"] for item in content] == ["input_image"]
         else:
             wire = json.loads(content[0]["text"])
-            assert wire["page"]["owner"]["document_id"] == document_id
+            assert "page" not in wire
+            assert [item["type"] for item in content] == ["input_text", "input_image"]
         with self.lock:
             call = {
                 "id": unit_id,
@@ -90,27 +94,15 @@ class ProviderFixture:
                 assert [item["local_ref"] for item in wire["upstream"]["equipment"]] == [
                     "equipment-1"
                 ]
+                from test_extraction_operations import canonical_attribute
+
                 output = {
-                    "attributes": [
-                        {
-                            "origin": "EXTRACTED",
-                            "equipment_ref": "equipment-1",
-                            "association": "ASSERTED",
-                            "attribute_key": "primary_voltage",
-                            "raw_label": "Primary voltage",
-                            "raw_value": str(600 + page),
-                            "raw_unit": "V",
-                            "value_form": "SINGLE",
-                            "qualifiers": [],
-                            "proposed_value": str(600 + page),
-                            "alternate_representations": [],
-                            "proposed_unit": "V",
-                            "evidence": [
-                                {"kind": "QUOTE", "role": "VALUE", "quote": str(600 + page)}
-                            ],
-                        }
-                    ],
-                    "raw_unmapped": [],
+                    "assertions": [
+                        canonical_attribute(
+                            proposal={"value": str(600 + page), "unit": "V"},
+                            source={"kind": "LITERAL", "expression": f"{600 + page} V"},
+                        )
+                    ]
                 }
             result = {
                 "id": unit_id,
@@ -167,9 +159,6 @@ class ProviderFixture:
 
 def configure(ctx, *, per_run=2, timeout=100, lease=6):
     fields = {
-        "extraction_attribute_input_version": "compact-page-v1",
-        "extraction_attribute_prompt_variant": "core-catalog-v1",
-        "extraction_attribute_output_version": "server-owned-assertions-v1",
         "extraction_attribute_reasoning_effort": "medium",
         "extraction_use_fake_provider": False,
         "extraction_external_enabled": True,
@@ -296,17 +285,21 @@ def verify_publication(ctx, storage, run_id, pages, calls):
             candidate = session.scalar(
                 select(Candidate).where(Candidate.work_unit_id == row.work_unit_id)
             )
-            assert candidate.local_ref == "attr-0"
-            assert candidate.raw_value == str(600 + units_by_id[row.work_unit_id].page_numbers[0])
+            assert candidate.local_ref == "attribute-1"
+            assert candidate.proposed_value == str(
+                600 + units_by_id[row.work_unit_id].page_numbers[0]
+            )
             assert candidate.document_page_id == row.document_page_id
             fragment = session.scalar(
                 select(Fragment).where(Fragment.work_unit_id == row.work_unit_id)
             )
             assert fragment.document_page_id == row.document_page_id
-            assert candidate.equipment_id is not None
-            assert (
-                session.get(Candidate, candidate.equipment_id).work_unit_id == parent.work_unit_id
+            from powerforge_extraction.publication_records import AttributeOwner
+
+            owner = session.scalar(
+                select(AttributeOwner).where(AttributeOwner.candidate_id == candidate.id)
             )
+            assert owner.equipment_work_unit_id == parent.work_unit_id
         assert len(attr_ids) == pages
         assert Counter(call["id"] for call in calls) == Counter(str(unit.id) for unit in units)
 

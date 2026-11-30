@@ -14,7 +14,7 @@ from powerforge_ai.extraction import AttributeOutput, ExecutionUsage
 from powerforge_document_processing.storage import InMemoryObjectStorage
 from powerforge_extraction.execution import execute_unit
 from powerforge_extraction.stage_execution import FakeExtractionProvider
-from test_extraction_operations import admitted_page, new_source
+from test_extraction_operations import admitted_page, canonical_attribute, new_source
 from test_extraction_operations import operation_context as operation_context
 
 pytestmark = pytest.mark.integration
@@ -45,45 +45,30 @@ def test_debugger_partial_attempt_comparison_and_exact_export(
                 response = FakeExtractionProvider("success").execute(request)
                 recognition_original = response.output_text
                 return response
-            payload = {}
-            payload["attributes"] = [
-                dict(
-                    origin="EXTRACTED",
-                    local_ref=f"item-{i}",
-                    equipment_ref="equipment-1",
-                    association="ASSERTED",
-                    raw_label="Primary connection",
-                    raw_value="" if i == 24 else "\u2003Wye",
-                    raw_unit=None,
-                    qualifiers=[],
-                    value_form="SINGLE",
-                    evidence=[],
-                    attribute_key="primary_connection",
-                    proposed_unit=None,
-                    proposed_value="WYE",
-                    alternate_representations=[],
-                )
-                for i in range(26)
-            ]
-            payload["attributes"][0].update(raw_value="No", proposed_value=False)
-            payload["attributes"][1].update(
-                raw_value="20 in (508.000 mm)",
-                raw_unit="in",
-                proposed_unit="in",
-                proposed_value="20.00",
-                value_form="EQUIVALENT_UNITS",
-                alternate_representations=[{"value": "508.000", "unit": "mm"}],
+            payload = {
+                "assertions": [
+                    canonical_attribute(
+                        attribute_key="primary_connection",
+                        source=None if i == 24 else {"kind": "LITERAL", "expression": "Wye"},
+                        proposal={"value": "WYE", "unit": None},
+                    )
+                    for i in range(26)
+                ]
+            }
+            payload["assertions"][1] = canonical_attribute(
+                proposal={"value": "600.00", "unit": "V"},
+                source={"kind": "LITERAL", "expression": "600 V (0.600 kV)"},
             )
-            payload["attributes"][2].update(
-                raw_value="9007199254740993", proposed_value=9007199254740993
+            payload["assertions"][2] = canonical_attribute(
+                proposal={"value": 9007199254740993, "unit": "V"},
+                source={"kind": "LITERAL", "expression": "9007199254740993 V"},
             )
-            payload["raw_unmapped"] = []
             original = (" " + json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode()
             return AttributeOutput(
                 original, ExecutionUsage(input_tokens=100, output_tokens=50), request
             )
 
-    def timeout_call(**_kwargs):
+    def timeout_call(*_args, **_kwargs):
         import httpx
 
         raise openai.APITimeoutError(
@@ -102,7 +87,7 @@ def test_debugger_partial_attempt_comparison_and_exact_export(
                 OpenAIExtractionProvider(
                     ctx["settings"],
                     claim.profile,
-                    SimpleNamespace(responses=SimpleNamespace(create=timeout_call)),
+                    SimpleNamespace(post=timeout_call),
                 )
                 if timeout and claim.unit_key.startswith("ATTRIBUTE_EXTRACTION:")
                 else Provider()
@@ -207,16 +192,13 @@ def test_debugger_partial_attempt_comparison_and_exact_export(
         assert detail["performance"]["provider_call_ms"] is None
         assert detail["attempt"]["published"] == 25
         assert detail["rejections"][0]["index"] == 24
-        assert detail["validated"]["attributes"][24]["local_ref"] == "item-25"
-        assert detail["candidates"][24]["local_ref"] == "item-25"
+        assert detail["validated"]["assertions"][24]["local_ref"] == "attribute-26"
+        assert detail["candidates"][24]["local_ref"] == "attribute-26"
         assert detail["candidates"][24]["normalized_value"] == "WYE"
         assert detail["candidates"][24]["proposed_value"] == "WYE"
-        assert detail["candidates"][24]["alternate_representations"] == []
-        assert detail["candidates"][0]["proposed_value"] is False
-        assert detail["candidates"][1]["proposed_value"] == "20.00"
-        assert detail["candidates"][1]["alternate_representations"] == [
-            {"value": "508.000", "unit": "mm"}
-        ]
+        assert detail["candidates"][24]["proposed_owners"][0]["local_ref"] == "equipment-1"
+        assert detail["candidates"][1]["proposed_value"] == "600.00"
+        assert detail["candidates"][1]["proposed_unit"] == "V"
         assert detail["candidates"][2]["proposed_value"] == 9007199254740993
         assert type(detail["candidates"][2]["proposed_value"]) is int
         assert "object_key" not in json.dumps(detail)
@@ -266,7 +248,7 @@ def test_debugger_partial_attempt_comparison_and_exact_export(
                 db.execute(text("DELETE FROM extraction_candidates WHERE false"))
         with reader.begin() as db:
             with pytest.raises(Exception, match="permission denied"):
-                db.execute(text("SELECT raw_value FROM extraction_candidates LIMIT 1"))
+                db.execute(text("SELECT search_terms FROM extraction_candidates LIMIT 1"))
     finally:
         reader.dispose()
         with engine.begin() as db:

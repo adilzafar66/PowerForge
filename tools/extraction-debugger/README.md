@@ -71,16 +71,17 @@ Choose **Reveal original response** to perform a verified and journaled read.
 Use **JSON tree** to expand values and copy JSON Pointer paths. **Raw text**
 shows the original output even when JSON validation failed. The assertion
 explorer keeps the original zero-based positions. Filter to **Quarantined** to
-see sanitized errors such as `attributes[24].raw_value`.
+see sanitized errors such as `assertions[24].source.expression`.
 
 Choose **Compare** on an assertion to see the original and validated objects
-alongside the proposal and alternate representations read from the persisted
-candidate, its mapping outcome, and its normalized value. The debugger uses quarantine
-positions and matching local references to correlate the records. It displays
-raw and proposed values with their JSON types, source and proposed units, and
-any alternate representations. Historical enum proposals retain their own
-label. Normalized values use their recorded type and exact stored digits.
-Schema admission and engineering mapping are separate outcomes.
+alongside the persisted candidate's typed proposal, mechanical normalization,
+proposed owners and evidence links. The debugger correlates assertions using
+original response positions and server-assigned references. The admitted
+projection includes source expression or depiction, condition, disposition,
+derivation inputs, corroboration trace and review reasons. Normalized values
+use their recorded type and exact stored digits. Reconciliation candidacy
+identifies claims eligible for downstream assessment. Source support and
+ownership require separate assessment.
 
 The exact numeric token display uses the browser's JSON source access. If an
 older browser cannot recover the digits of a large integer, **Raw text** and
@@ -138,7 +139,7 @@ Chrome executable when Playwright's bundled Chromium is unavailable, then run
 
 ### Attempt performance
 
-After the [scoped recognition transition](../../docs/specs/phase-6r-equipment-recognition-plan.md#proposed-transition-and-recovery), apply the operator grants at the canonical head. An attempt that reaches the provider can appear in **Performance** even if it has no retained audit object. Audit retrieval and exports use the audited access path.
+After the [scoped extraction transition](../../docs/specs/phase-6r-page-attribute-implementation.md#extraction-only-cleanup-and-activation), apply the operator grants at the canonical head. An attempt that reaches the provider can appear in **Performance** even if it has no retained audit object. Audit retrieval and exports use the audited access path.
 
 Server-owned Stage 2 attempts show the output contract and overflow separately from
 quarantine. The comparison uses each assertion's original collection and index

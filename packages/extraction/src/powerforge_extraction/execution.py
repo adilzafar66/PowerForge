@@ -275,9 +275,7 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
             with measure("localization_normalization"):
                 if isinstance(result, PageAttributeResult):
                     result = assess_page_attribute_evidence(wire, result, source)
-                    publication = ()
-                else:
-                    publication = build_publication(wire, result)
+                publication = build_publication(wire, result)
             try:
                 with factory.begin() as session:
                     ExtractionCoordinator(session, settings).complete_stage(

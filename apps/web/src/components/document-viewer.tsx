@@ -268,12 +268,8 @@ export function DocumentViewer({
   const [loadedPinnedUrl, setLoadedPinnedUrl] = useState<string | null>(null);
   const pinnedRegions = useMemo(() => {
     if (pinned?.localization === "VISUAL_REPORTED") return [evidenceRegionStyle(pinned.region)].filter(Boolean);
-    if (pinned?.localization !== "RESOLVED") return [];
-    return browser.fragments.flatMap(({ data }) =>
-      data?.localization === "RESOLVED" && data.page_image_id === pinned.page_image_id
-        ? data.regions.map(evidenceRegionStyle).filter(Boolean) : [],
-    );
-  }, [pinned, browser.fragments]);
+    return [];
+  }, [pinned]);
 
   const processing = row.processing;
   const complete = processing?.status === "COMPLETED";

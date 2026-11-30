@@ -421,7 +421,6 @@ describe("DocumentViewer", () => {
 
   it.each([
     { localization: "PAGE_REPORTED", label: "Printed schedule identifies this breaker.", support: "UNVERIFIED", inferred: false },
-    { localization: "RESOLVED", label: "Matches cited text", support: "TEXT_MATCH", inferred: false },
     { localization: "VISUAL_REPORTED", label: "Cited value differs", support: "TEXT_MISMATCH", inferred: false },
     { localization: "UNRESOLVED", label: "Not verified", support: "UNVERIFIED", inferred: false },
     { localization: "UNRESOLVED", label: "Inferred without a direct citation", support: "UNVERIFIED", inferred: true },
@@ -439,38 +438,34 @@ describe("DocumentViewer", () => {
     const candidate: Candidate = localization === "PAGE_REPORTED" ? {
       id: candidateId, page_id: "page-two", attempt_id: "attempt", kind: "EQUIPMENT",
       display_name: "TX-009", registry_display_name: "LV Breaker", registry_type: "LV_BREAKER",
-      tag: "TX-009", mapping_status: "MAPPED", conflict: false, reason_code: null, evidence_ids: [evidenceId],
+      tag: "TX-009", evidence_ids: [evidenceId],
     } : {
       id: candidateId, page_id: "page-two", attempt_id: "attempt", kind: "ATTRIBUTE",
-      equipment_id: groupId, association: "UNCERTAIN", raw_unmapped: false,
-      origin: "EXTRACTED", attribute_display_name: "Percent Impedance",
-      raw_label: "Z", raw_value: "5.750", raw_unit: "pct", qualifiers: [], value_form: "SINGLE",
-      proposed_value: null, proposed_unit: "%", inference_explanation: null, inference_basis: null,
-      source_expression: null, source_display_label: null, redundant_with_id: null,
-      mapping_status: "MAPPED", proposed_attribute_key: "percent_impedance", alternate_representations: [],
-      normalized: { type: "NUMBER", value: "5.75", unit: "%" }, conflict: false, reason_code: null,
-      value_source_support: support, evidence_ids: inferred ? [] : [evidenceId],
-      ...(inferred ? {
-        origin: "INFERRED", raw_label: null, raw_value: null, raw_unit: null, value_form: null,
-        proposed_value: "5.75", proposed_unit: "%",
-        inference_explanation: "Example proposal from equipment context.",
-        inference_basis: "EQUIPMENT_CHARACTERISTICS",
-      } : {}),
+      owner_mode: "UNCERTAIN", proposed_owners: [{ equipment_id: groupId, local_ref: "equipment-1" }],
+      origin: inferred ? "INFERRED" : "EXTRACTED", attribute_display_name: "Percent Impedance",
+      source: inferred ? null : { kind: "LITERAL", expression: "Z: 5.750 pct" },
+      proposal: { value: "5.75", unit: "%" },
+      rationale: inferred ? "Example proposal from equipment context." : null,
+      condition: null, disposition: "SPECIFIED", inputs: [],
+      attribute_key: "percent_impedance", normalization: "NORMALIZED",
+      canonical_value: { value_type: "NUMBER", value: "5.75", unit: "%" },
+      definition_compatibility: "APPLICABLE", source_support: support,
+      reconciliation_eligibility: "RECONCILIATION_ELIGIBLE", review_reasons: ["UNRESOLVED_OWNER"],
+      support_trace: null, locator_count: inferred ? 0 : 1, locator_overflow: false,
+      evidence_ids: inferred ? [] : [evidenceId],
     };
     const region = localization === "VISUAL_REPORTED"
       ? { x: "0.9999999999999999", y: "0.3", width: "0.0000000000000001", height: "0.02" }
       : { x: "0.25", y: "0.3", width: "0.15", height: "0.02" };
     const detail: EvidenceDetail = {
       id: evidenceId, candidate_id: candidateId, page_id: "page-two", page_image_id: "pinned-image",
-      role: "VALUE", candidate_value_source_support: support, page_image_width: 1200, page_image_height: 800,
+      role: "ATTRIBUTE", input_ordinal: null, candidate_source_support: support, page_image_width: 1200, page_image_height: 800,
       page_image: { id: "pinned-image", url: "https://files.example/pinned-page.png", sha256: "digest", expires_seconds: 90 },
-      ...(localization === "RESOLVED"
-        ? { localization, modality: "NATIVE_PDF", quote: "5.750 %", source_issues: [], regions: [region, { ...region, x: "0.5" }] }
-        : localization === "VISUAL_REPORTED"
-          ? { localization, region, reported_text: "5.750" }
-          : localization === "PAGE_REPORTED"
-            ? { localization, page_basis: label, role: "EQUIPMENT", candidate_value_source_support: null }
-            : { localization, reason_code: "NO_CITATION" }),
+      ...(localization === "VISUAL_REPORTED"
+        ? { localization, region }
+        : localization === "PAGE_REPORTED"
+          ? { localization, page_basis: label, role: "EQUIPMENT", candidate_source_support: null }
+          : { localization, reason_code: "NO_CITATION" }),
     };
     const group = { group_id: groupId, kind: "EQUIPMENT" as const, label: "TX-009", tag: "TX-009",
       registry_type: null, page_numbers: [2], matching_candidate_count: 1,
@@ -498,7 +493,6 @@ describe("DocumentViewer", () => {
     followLastPush();
     if (inferred) {
       expect(await screen.findByText("Example proposal from equipment context.")).toBeVisible();
-      expect(screen.getByText("Equipment characteristics")).toBeVisible();
       expect(screen.queryByText("Original PDF label")).toBeNull();
       expect(screen.queryByRole("list", { name: "Inference context references" })).toBeNull();
       expect(getEvidence).not.toHaveBeenCalled();
@@ -512,61 +506,43 @@ describe("DocumentViewer", () => {
       expect(screen.queryByRole("img", { name: "Approximate visual region" })).toBeNull();
       return;
     }
-    expect(await screen.findByText("Original PDF label")).toHaveTextContent("Original PDF label Z");
-    expect(screen.getByText("Raw value")).toHaveTextContent("Raw value 5.750");
-    expect(screen.getByText("Source unit")).toHaveTextContent("Source unit pct");
-    expect(screen.getByText("Proposed unit")).toHaveTextContent("Proposed unit %");
+    expect(await screen.findByText("Reported source expression")).toHaveTextContent("Z: 5.750 pct");
+    expect(screen.getByText("Proposal normalized")).toBeVisible();
+    expect(screen.getByText("Candidate for reconciliation")).toBeVisible();
     const image = await screen.findByRole("img", { name: "Pinned source page 2" });
     expect(image).toHaveAttribute("src", detail.page_image.url);
     expect(screen.queryByRole("img", { name: "Grounded source region" })).toBeNull();
     fireEvent.load(image);
     expect(screen.getByText(label, { exact: true })).toBeVisible();
     expect(screen.getByText("Uncertain", { exact: true })).toBeVisible();
-    expect(screen.queryAllByRole("img", { name: "Grounded source region" })).toHaveLength(localization === "RESOLVED" ? 2 : 0);
+    expect(screen.queryAllByRole("img", { name: "Grounded source region" })).toHaveLength(0);
     expect(screen.queryAllByRole("img", { name: "Approximate visual region" })).toHaveLength(localization === "VISUAL_REPORTED" ? 1 : 0);
     await user.click(screen.getByRole("button", { name: "Back to source groups" }));
     followLastPush();
     expect(await screen.findByRole("searchbox", { name: "Search source groups" })).toHaveValue("TX-009");
   });
 
-  it.each([
-    { title: "Enclosure Width", rawValue: "20 in (508.000 mm)", rawUnit: "in",
-      proposal: "20.000", unit: "in", status: "MAPPED" as const, display: "508 mm",
-      normalized: { type: "NUMBER", value: "508", unit: "mm" },
-      form: "EQUIVALENT_UNITS" as const, alternates: [{ value: "508.000", unit: "mm" }] },
-    { title: "Nominal Voltage", rawValue: "400/600 V", rawUnit: "V",
-      proposal: "400/600", unit: "V", status: "UNMAPPED" as const, display: "400/600 V",
-      form: "MULTIPLE" as const, reason: "PROPOSAL_TYPE_MISMATCH" },
-    { title: "Normally Closed", rawValue: "Yes", proposal: false,
-      status: "INVALID" as const, display: "false", reason: "SOURCE_VALUE_MISMATCH" },
-    { title: "Pole Count", rawValue: null, proposal: BigInt("9007199254740993"),
-      status: "UNMAPPED" as const, display: "9007199254740993", inferred: true },
-    { title: "Primary Connection", rawValue: "Star", proposal: "WYE",
-      status: "MAPPED" as const, display: "WYE", normalized: { type: "ENUM", value: "WYE", unit: null } },
-    { title: "Model", rawValue: "Model: 00-AB 75", proposal: "00-AB 75",
-      status: "MAPPED" as const, display: "00-AB 75",
-      normalized: { type: "TEXT", value: "00-AB 75", unit: null } },
-    { title: "Manufacturer", rawValue: "Unknown", proposal: null,
-      status: "UNMAPPED" as const, display: "Unknown", reason: "NO_VALUE_PROPOSAL" },
-  ])("renders the recorded $title value and provenance", async (example) => {
+  it("presents a conditional calculation, input provenance, and both proposed owners", async () => {
     const runId = "10000000-0000-4000-8000-000000000001";
     const groupId = "30000000-0000-4000-8000-000000000003";
+    const secondId = "30000000-0000-4000-8000-000000000008";
     const candidateId = "40000000-0000-4000-8000-000000000004";
     const run = { id: runId, status: "COMPLETED" as const, processing_run_id: "processing",
       profile_key: "phase-6r", created_at: "2026-01-20T12:00:00Z" };
     const candidate: Candidate = {
       id: candidateId, page_id: "page-two", attempt_id: "attempt", kind: "ATTRIBUTE",
-      equipment_id: groupId, association: "ASSERTED", raw_unmapped: false,
-      origin: example.inferred ? "INFERRED" : "EXTRACTED", attribute_display_name: example.title,
-      raw_label: null, raw_value: example.rawValue, raw_unit: example.rawUnit ?? null,
-      qualifiers: [], value_form: example.inferred ? null : example.form ?? "SINGLE",
-      proposed_value: example.proposal, proposed_unit: example.unit ?? null,
-      alternate_representations: example.alternates ?? [], proposed_attribute_key: "field",
-      inference_explanation: example.inferred ? "A synthetic contextual proposal." : null,
-      inference_basis: null, source_expression: null, source_display_label: null,
-      redundant_with_id: null, mapping_status: example.status, normalized: example.normalized ?? null,
-      conflict: false, reason_code: example.reason ?? null, value_source_support: "UNVERIFIED",
-      evidence_ids: [],
+      attribute_key: "rated_speed", attribute_display_name: "Rated Speed", origin: "CALCULATED",
+      owner_mode: "SHARED", proposed_owners: [
+        { equipment_id: groupId, local_ref: "equipment-1" },
+        { equipment_id: secondId, local_ref: "equipment-2" },
+      ],
+      source: null, proposal: { value: "1800", unit: "rpm" }, condition: "At 60 Hz",
+      disposition: "PROVISIONAL", rationale: "Calculated from frequency and pole count.",
+      inputs: [{ name: "Frequency", value: "60", unit: "Hz", origin: "INFERRED", uncertain: true }],
+      normalization: "NORMALIZED", canonical_value: { value_type: "NUMBER", value: "1800", unit: "rpm" },
+      definition_compatibility: "APPLICABLE", source_support: "UNVERIFIED",
+      reconciliation_eligibility: "RECONCILIATION_ELIGIBLE", review_reasons: ["UNCERTAIN_DERIVATION"],
+      support_trace: null, locator_count: 13, locator_overflow: true, evidence_ids: [],
     };
     const group = { group_id: groupId, kind: "EQUIPMENT" as const, label: "Assembly",
       tag: null, registry_type: "BUS", page_numbers: [2],
@@ -581,87 +557,16 @@ describe("DocumentViewer", () => {
     });
     nav.search = `mode=evidence&extractionRun=${runId}&equipmentGroup=${groupId}&candidate=${candidateId}`;
     renderViewer();
-    const registry = await screen.findByRole("region", { name: "Registry attributes" });
-    const card = within(registry).getByRole("button", { name: new RegExp(example.title) });
-    expect(card).toHaveTextContent(example.display);
-    expect(card).toHaveTextContent(example.inferred ? "Inferred" : "Extracted");
-    expect(within(registry).getByText("Proposed value")).toHaveTextContent(
-      example.proposal == null ? "Unavailable" : String(example.proposal),
-    );
-    if (example.rawValue === null) expect(within(registry).queryByText("Raw value")).toBeNull();
-    else expect(within(registry).getByText("Raw value")).toHaveTextContent(example.rawValue);
-    if (example.normalized) expect(within(registry).getByText("Normalized value")).toHaveTextContent(example.normalized.value);
-    if (example.alternates) {
-      expect(within(registry).getByText("Alternate representations")).toBeVisible();
-      expect(within(registry).getByText("508.000 mm")).toBeVisible();
-    }
+    const registry = within(await screen.findByRole("region", { name: "Registry attributes" }));
+    expect(registry.getByRole("button", { name: /Rated Speed.*1800 rpm.*Calculated/ })).toBeVisible();
+    expect(registry.getByRole("list", { name: "Calculation inputs" })).toHaveTextContent("Inferred · Uncertain");
+    expect(registry.getByText("Candidate for reconciliation")).toBeVisible();
+    expect(registry.getByText("13 reported locations exceeded the evidence limit.")).toBeVisible();
+    await userEvent.click(registry.getByRole("button", { name: "equipment-2" }));
+    expect(nav.push.mock.lastCall?.[0]).toContain(`equipmentGroup=${secondId}`);
   });
 
-  it("separates identification, registry values, unmapped facts and repeated assertions", async () => {
-    const user = userEvent.setup();
-    const runId = "10000000-0000-4000-8000-000000000001";
-    const groupId = "30000000-0000-4000-8000-000000000003";
-    const valueId = "40000000-0000-4000-8000-000000000004";
-    const duplicateId = "40000000-0000-4000-8000-000000000005";
-    const rawId = "40000000-0000-4000-8000-000000000006";
-    const run = { id: runId, status: "COMPLETED" as const, processing_run_id: "processing",
-      profile_key: "phase-6r", created_at: "2026-01-20T12:00:00Z" };
-    const common = { page_id: "page-two", attempt_id: "attempt", mapping_status: "MAPPED" as const,
-      conflict: false, reason_code: null, evidence_ids: [] };
-    const equipment: Extract<Candidate, { kind: "EQUIPMENT" }> = {
-      ...common, id: groupId, kind: "EQUIPMENT", display_name: "LV Breaker 1", registry_display_name: "LV Breaker",
-      registry_type: "LV_BREAKER",
-      tag: null,
-    };
-    const value: Extract<Candidate, { kind: "ATTRIBUTE" }> = {
-      ...common, id: valueId, kind: "ATTRIBUTE", equipment_id: groupId, association: "ASSERTED",
-      origin: "EXTRACTED", attribute_display_name: "Trip Unit Model", raw_unmapped: false,
-      raw_label: "Trip Unit", raw_value: "MODEL-X", raw_unit: null,
-      proposed_value: null, proposed_unit: null, inference_explanation: null, inference_basis: null,
-      source_expression: null, source_display_label: null, redundant_with_id: null,
-      value_source_support: "UNVERIFIED", qualifiers: [], value_form: "SINGLE",
-      proposed_attribute_key: "trip_unit_model", alternate_representations: [],
-      normalized: { type: "TEXT", value: "MODEL-X", unit: null },
-    };
-    const duplicate: Candidate = { ...value, id: duplicateId, redundant_with_id: valueId,
-      qualifiers: ["Protection functions"], normalized: null,
-      mapping_status: "UNMAPPED", reason_code: "UNREPRESENTABLE_VALUE_FORM" };
-    const raw: Candidate = { ...value, id: rawId, raw_unmapped: true,
-      raw_label: "Branch device", source_display_label: "Current Rating (Unspecified)",
-      attribute_display_name: null, proposed_attribute_key: null, raw_value: "600A",
-      raw_unit: "A", mapping_status: "UNMAPPED", normalized: null, reason_code: "UNSUPPORTED_ATTRIBUTE" };
-    const group = { group_id: groupId, kind: "EQUIPMENT" as const, label: equipment.display_name,
-      tag: null, registry_type: "LV_BREAKER",
-      page_numbers: [2], matching_candidate_count: 4, matching_attribute_count: 3,
-      matching_identification_count: 1 };
-    vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
-      revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
-      extraction: { latest_attempt: run, effective_result: run }, enrichment: null,
-    } });
-    vi.mocked(getRunSources).mockResolvedValue({ items: [] });
-    vi.mocked(getGroupCandidates).mockImplementation(async (_scope, _run, _group, _filters, _cursor, _signal, id) => ({
-      total: 4, next_cursor: null, previous_cursor: null, group, identification: equipment,
-      items: id ? [duplicate] : [equipment, value, duplicate, raw],
-    }));
-    nav.search = `mode=evidence&extractionRun=${runId}&equipmentGroup=${groupId}`;
-    const view = renderViewer();
-    const identification = await screen.findByRole("region", { name: "Equipment identification" });
-    expect(within(identification).getByRole("button", { name: /LV Breaker 1/ })).toBeVisible();
-    const registry = screen.getByRole("region", { name: "Registry attributes" });
-    expect(within(registry).getAllByRole("button")).toHaveLength(1);
-    expect(within(registry).queryByText("LV Breaker 1")).toBeNull();
-    expect(screen.getByRole("region", { name: "Unmapped source attributes" })).toHaveTextContent("Current Rating (Unspecified)");
-    await user.click(screen.getByText("Possible repeated assertions"));
-    const repeat = screen.getByText("Possible repeated assertions").closest("details")!;
-    expect(within(repeat).getByRole("button", { name: /Trip Unit Model/ })).toBeVisible();
-    await user.click(within(repeat).getByRole("button", { name: /Trip Unit Model/ }));
-    nav.search = nav.push.mock.lastCall?.[0].split("?")[1] ?? "";
-    view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
-    await user.click(await screen.findByRole("button", { name: "View related assertion" }));
-    expect(nav.push.mock.lastCall?.[0]).toContain(`candidate=${valueId}`);
-  });
-
-  it.each([0, 1])("keeps a selected historical run fixed with %i overflowed", async (overflowed) => {
+  it("keeps a selected run fixed with quarantined assertions", async () => {
     const historical = "10000000-0000-4000-8000-000000000001";
     const latest = "20000000-0000-4000-8000-000000000002";
     const run = { id: latest, status: "COMPLETED" as const, processing_run_id: "processing", profile_key: "phase-6r", created_at: "2026-01-20T12:00:00Z" };
@@ -674,18 +579,17 @@ describe("DocumentViewer", () => {
       page_id: "page-one", page_number: 1, page_image_id: "pinned-image",
       prepared_result_id: "prep", spatial_result_id: "layout", layout_producer_run_id: "producer",
       prepared_manifest_hash: "hash", spatial_manifest_hash: "hash", page_context_hash: "page-hash",
-      assertion_counts: { received: 5 + overflowed, accepted: 3, quarantined: 2, overflowed },
+      assertion_counts: { received: 5, accepted: 3, quarantined: 2 },
     }] });
     nav.search = `mode=evidence&extractionRun=${historical}`;
     renderViewer();
     expect(await screen.findByText("No candidates match these filters.")).toBeVisible();
     expect(getGroups).toHaveBeenCalledWith(expect.anything(), historical, expect.anything(), null, expect.anything());
-    const summary = overflowed ? /3 of 6 assertions were accepted/ : /3 of 5 assertions passed schema validation/;
+    const summary = /3 of 5 assertions passed schema validation/;
     expect(await screen.findByText(summary)).toHaveTextContent("2 quarantined assertions");
-    if (overflowed) expect(screen.getByText(/1 raw-unmapped assertion exceeded/)).toBeVisible();
   });
 
-  it.each([0, 1])("opens run details with %i overflowed and candidates unavailable", async (overflowed) => {
+  it("opens run details with quarantine counts and candidates unavailable", async () => {
     const user = userEvent.setup();
     const historical = "10000000-0000-4000-8000-000000000001";
     const run = {
@@ -705,8 +609,8 @@ describe("DocumentViewer", () => {
         latency_ms: 2000, stage_outcome: "RESULT", result_sha256: "hash", usage: null,
         estimated_cost: null, validation_diagnostics: [], stage_diagnostics: [],
         assertion_validation: {
-          state: "PARTIALLY_VALIDATED", counts: { received: 2 + overflowed, accepted: 1, quarantined: 1, overflowed },
-          rejections: [{ category: "FIELD_CONSTRAINT", error_type: "string_too_short", path: ["attributes", 0, "raw_value"] }],
+          state: "PARTIALLY_VALIDATED", counts: { received: 2, accepted: 1, quarantined: 1 },
+          rejections: [{ category: "FIELD_CONSTRAINT", error_type: "string_too_short", path: ["assertions", 0, "source"] }],
         },
       }, ...([
         { id: "empty", status: "COMPLETED", stage_outcome: "RESULT", output_counts: { candidates: 0 } },
@@ -731,11 +635,9 @@ describe("DocumentViewer", () => {
     expect(screen.getByText("No equipment recognized.")).toBeVisible();
     expect(screen.getByText(/Recognition completed with incomplete evidence.*1 ineligible/)).toBeVisible();
     expect(screen.getByText("Recognition failed.")).toBeVisible();
-    expect(screen.getByText(overflowed
-      ? "3 received · 1 accepted · 1 quarantined · 1 above the raw-unmapped limit"
-      : "2 received · 1 schema-valid · 1 quarantined")).toBeVisible();
+    expect(screen.getByText("2 received · 1 schema-valid · 1 quarantined")).toBeVisible();
     await user.click(screen.getByText("Quarantined assertions"));
-    expect(screen.getByText(/attributes.0.raw_value/)).toBeVisible();
+    expect(screen.getByText(/assertions.0.source/)).toBeVisible();
   });
 
   it("explains running processing without requesting pages", async () => {

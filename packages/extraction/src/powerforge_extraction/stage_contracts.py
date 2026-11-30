@@ -26,7 +26,6 @@ from powerforge_extraction.contract_base import Contract, Hash
 from powerforge_extraction.identities import canonical_json, identity_hash
 from powerforge_extraction.recognition import VERSION as RECOGNITION_VERSION
 from powerforge_extraction.recognition import ImageRecognitionResult, RecognitionRegion
-from powerforge_extraction.unit_notation import SCALAR
 from powerforge_provenance.layout_observations import SpatialLayout
 from powerforge_provenance.spatial_sources import PageOwner
 
@@ -39,20 +38,9 @@ MAX_CITATIONS = 12
 MAX_ATTRIBUTE_ASSERTIONS = 512
 
 Stage = Literal["EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"]
-Role = Literal["EQUIPMENT", "TAG", "LABEL", "HEADER", "VALUE", "UNIT", "QUALIFIER", "CONTEXT"]
-Association = Literal["ASSERTED", "UNCERTAIN", "UNASSIGNED"]
-AttributeOrigin = Literal["EXTRACTED", "INFERRED"]
-InferenceBasis = Literal["DOCUMENT_CONTEXT", "EQUIPMENT_CHARACTERISTICS", "ENGINEERING_KNOWLEDGE"]
 Ref = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,96}$")]
 Raw = Annotated[str, StringConstraints(min_length=1, max_length=2048)]
-DecimalLiteral = Annotated[str, StringConstraints(max_length=128, pattern=rf"^{SCALAR.pattern}$")]
 Short = Annotated[str, StringConstraints(min_length=1, max_length=256)]
-
-
-# Stored pre-cutover representation consumed by Documents and the Debugger until C.
-class AlternateRepresentation(Contract):
-    value: DecimalLiteral
-    unit: Annotated[str, StringConstraints(min_length=1, max_length=256, pattern=r"\S")]
 
 
 class ReadingText(Contract):

@@ -14,7 +14,7 @@ import { getEngineeringRegistry } from "@/lib/engineering-model";
 import {
   getEvidence, getGroupCandidates, getGroups, getRunSources, valueSourceSupportLabel,
   type Candidate, type DocumentScope, type EvidenceDetail, type EvidenceFilters,
-  type HistoryRun, type MappingStatus,
+  type HistoryRun,
 } from "@/lib/extraction";
 import { isRunning, jobInterval } from "@/lib/query-hooks";
 import { keys } from "@/lib/query-keys";
@@ -143,13 +143,12 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
       received: total.received + (item.assertion_counts?.received ?? 0),
       accepted: total.accepted + (item.assertion_counts?.accepted ?? 0),
       quarantined: total.quarantined + (item.assertion_counts?.quarantined ?? 0),
-      overflowed: total.overflowed + (item.assertion_counts?.overflowed ?? 0),
-    }), { received: 0, accepted: 0, quarantined: 0, overflowed: 0 });
+    }), { received: 0, accepted: 0, quarantined: 0 });
   const filters: EvidenceFilters = {
     search: search.trim() || undefined,
     page_id: currentOnly ? selectedPage?.page_id : undefined,
     equipment_type: params.get("equipmentType") || undefined,
-    mapping_status: mapping === "MAPPED" || mapping === "UNMAPPED" || mapping === "INVALID" ? mapping : undefined,
+    normalization: mapping === "NORMALIZED" || mapping === "UNRESOLVED" ? mapping : undefined,
     kind: kind === "EQUIPMENT" || kind === "ATTRIBUTE" ? kind : undefined,
   };
   const cursor = params.get(opened ? "memberCursor" : "groupCursor");
@@ -201,12 +200,10 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
       </PanelMessage>}
       {statuses.error && <PanelMessage error retry={() => void statuses.refetch()}>{apiErrorOf(statuses.error).detail}</PanelMessage>}
       {assertionCounts.quarantined > 0 && <PanelMessage>
-        Partially validated. {assertionCounts.accepted} of {assertionCounts.received} assertions {assertionCounts.overflowed ? "were accepted" : "passed schema validation"}.
+        Partially validated. {assertionCounts.accepted} of {assertionCounts.received} assertions passed schema validation.
         {" "}{assertionCounts.quarantined} quarantined assertions have no candidates. See Run history for details.
       </PanelMessage>}
-      {assertionCounts.overflowed > 0 && <PanelMessage>
-        {assertionCounts.overflowed} raw-unmapped {assertionCounts.overflowed === 1 ? "assertion" : "assertions"} exceeded the publication limit. See Run history for counts.
-      </PanelMessage>}
+
       {!runId && !latestEmpty && !statuses.isPending && <PanelMessage>No published candidates. Check run history for extraction progress.</PanelMessage>}
       {runId && (
         <div className="grid grid-cols-2 gap-2">
@@ -220,10 +217,10 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
             <option value="all">All equipment types</option>
             {registry.data?.equipment_types.map((item) => <option key={item.key} value={item.key}>{item.display_name}</option>)}
           </Select>
-          <Select aria-label="Mapping status" presentation="workspace" size="sm" value={filters.mapping_status ?? "all"}
+          <Select aria-label="Proposal normalization" presentation="workspace" size="sm" value={filters.normalization ?? "all"}
             onValueChange={(value) => filter({ mapping: value === "all" ? null : value })}>
-            <option value="all">All mapping states</option><option value="MAPPED">Mapped</option>
-            <option value="UNMAPPED">Unmapped</option><option value="INVALID">Invalid</option>
+            <option value="all">All normalization states</option><option value="NORMALIZED">Proposal normalized</option>
+            <option value="UNRESOLVED">Value unresolved</option>
           </Select>
           <Select aria-label="Observation type" presentation="workspace" size="sm" value={filters.kind ?? "all"}
             onValueChange={(value) => filter({ kind: value === "all" ? null : value })}>
@@ -254,36 +251,21 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
         <h3 className="text-workspace-label font-bold text-ink">Equipment identification</h3>
         <CandidateCard candidate={identification} expanded={identification.id === browser.candidateId}
           browser={browser} highlighted={highlighted} onSelect={() => pick(identification)}
-          onRelated={(id) => update({ candidate: id, fragment: null })}
           onLocate={(id) => update({ fragment: id, page: browser.binding?.page_number ?? page })} />
       </section>}
-      {[false, true].map((unsupported) => {
-        const items = candidates.filter((candidate) => candidate.kind === "ATTRIBUTE"
-          && candidate.raw_unmapped === unsupported && !candidate.redundant_with_id);
-        if (!items.length) return null;
-        return (
-          <section key={String(unsupported)} aria-label={unsupported ? "Unmapped source attributes" : "Registry attributes"} className="space-y-2">
-            <h3 className="text-workspace-label font-bold text-ink">{unsupported ? "Unmapped source attributes" : "Registry attributes"}</h3>
-            {items.map((candidate) => (
-              <CandidateCard key={candidate.id} candidate={candidate} expanded={candidate.id === browser.candidateId}
-                browser={browser} highlighted={highlighted} onSelect={() => pick(candidate)}
-                onRelated={(id) => update({ candidate: id, fragment: null })}
-                onLocate={(id) => update({ fragment: id, page: browser.binding?.page_number ?? page })} />
-            ))}
-          </section>
-        );
-      })}
-      {candidates.some((candidate) => candidate.kind === "ATTRIBUTE" && candidate.redundant_with_id) && (
-        <details className="space-y-2" open={selected?.kind === "ATTRIBUTE" && !!selected.redundant_with_id}>
-          <summary className="cursor-pointer text-workspace-caption text-muted">Possible repeated assertions</summary>
-          <p className="text-workspace-caption text-muted">Original assertions are retained in the attribute count and history. Review differing qualifiers and source context.</p>
-          {candidates.filter((candidate) => candidate.kind === "ATTRIBUTE" && candidate.redundant_with_id).map((candidate) => (
+      {candidates.some((item) => item.kind === "ATTRIBUTE") && (
+        <section aria-label="Registry attributes" className="space-y-2">
+          <h3 className="text-workspace-label font-bold text-ink">Registry attributes</h3>
+          {candidates.filter((item) => item.kind === "ATTRIBUTE").map((candidate) => (
             <CandidateCard key={candidate.id} candidate={candidate} expanded={candidate.id === browser.candidateId}
               browser={browser} highlighted={highlighted} onSelect={() => pick(candidate)}
-              onRelated={(id) => update({ candidate: id, fragment: null })}
+              onOwner={(id) => update({
+                equipmentGroup: id, memberCursor: null, fragment: null,
+                candidate: candidate.owner_mode === "UNCERTAIN" ? null : candidate.id,
+              })}
               onLocate={(id) => update({ fragment: id, page: browser.binding?.page_number ?? page })} />
           ))}
-        </details>
+        </section>
       )}
       {(groups || members) && <EvidencePagination page={(groups ?? members)!} onChange={(next) => update(
         opened ? { extractionRun: runId, memberCursor: next } : { extractionRun: runId, groupCursor: next },
@@ -317,20 +299,13 @@ function GroupSearch({ value, onCommit }: { value: string; onCommit: (value: str
   );
 }
 
-const mappingTones = { MAPPED: "green", UNMAPPED: "yellow", INVALID: "red" } as const satisfies Record<MappingStatus, string>;
-
-function CandidateCard({ candidate, expanded, browser, highlighted, onSelect, onLocate, onRelated }: {
+function CandidateCard({ candidate, expanded, browser, highlighted, onSelect, onLocate, onOwner }: {
   candidate: Candidate; expanded: boolean; browser: Browser; highlighted: boolean;
-  onSelect: () => void; onLocate: (id: string) => void; onRelated: (id: string) => void;
+  onSelect: () => void; onLocate: (id: string) => void; onOwner?: (id: string) => void;
 }) {
   const attribute = candidate.kind === "ATTRIBUTE" ? candidate : null;
-  const inferred = attribute?.origin === "INFERRED";
-  const title = candidate.kind === "EQUIPMENT"
-    ? candidate.display_name
-    : candidate.attribute_display_name ?? (candidate.raw_unmapped ? candidate.source_display_label ?? "Unmapped source attribute" : candidate.proposed_attribute_key) ?? "Source attribute";
-  const hasProposal = attribute?.proposed_value != null;
-  const displayedValue = attribute?.normalized?.value ?? attribute?.proposed_value ?? attribute?.raw_value;
-  const displayedUnit = attribute?.normalized ? attribute.normalized.unit : hasProposal ? attribute?.proposed_unit : attribute?.raw_unit;
+  const title = candidate.kind === "EQUIPMENT" ? candidate.display_name : candidate.attribute_display_name;
+  const value = attribute?.canonical_value ?? attribute?.proposal;
   return (
     <article className={card}>
       <button type="button" aria-expanded={expanded} onClick={onSelect}
@@ -340,51 +315,45 @@ function CandidateCard({ candidate, expanded, browser, highlighted, onSelect, on
           {candidate.kind === "EQUIPMENT" && candidate.tag !== null &&
             <span className="block text-workspace-caption text-muted">{candidate.registry_display_name}</span>}
           {attribute && <span className="block text-workspace-caption text-muted">
-            {displayedValue != null && `${String(displayedValue)}${displayedUnit ? ` ${displayedUnit}` : ""} · `}
-            {inferred ? "Inferred" : "Extracted"}
+            {value ? `${String(value.value)}${value.unit ? ` ${value.unit}` : ""} · ` : attribute.source ? `${attribute.source.expression} · ` : ""}
+            {readableKey(attribute.origin)}
           </span>}
         </span>
-        <StatusChip tone={mappingTones[candidate.mapping_status]}>{readableKey(candidate.mapping_status)}</StatusChip>
+        {attribute && <StatusChip tone={attribute.normalization === "NORMALIZED" ? "blue" : "yellow"}>
+          {attribute.normalization === "NORMALIZED" ? "Proposal normalized" : "Value unresolved"}
+        </StatusChip>}
       </button>
       {expanded && (
         <div className="space-y-2 border-t border-border p-3 text-workspace-caption text-muted">
           {attribute && <>
-            {inferred ? <>
-              <p className="break-words text-ink">Proposed value <strong className="whitespace-pre-wrap">{attribute.proposed_value != null ? String(attribute.proposed_value) : "Unavailable"}</strong></p>
-              {attribute.proposed_unit && <p>Proposed unit <strong>{attribute.proposed_unit}</strong></p>}
-              <p className="break-words">Inference explanation <strong>{attribute.inference_explanation}</strong></p>
-              <p>Basis <strong>{attribute.inference_basis ? readableKey(attribute.inference_basis) : "Unspecified"}</strong></p>
-              {attribute.source_expression && <p>Original source expression <strong>{attribute.source_expression}</strong></p>}
-              <p>Inferred value. Supporting references provide context. Review the inference and equipment association.</p>
-            </> : <>
-              {attribute.raw_label && <p>Original PDF label <strong>{attribute.raw_label}</strong></p>}
-              <p className="break-words text-ink">Raw value <strong className="whitespace-pre-wrap">{attribute.raw_value}</strong></p>
-              {attribute.raw_unit && <p>Source unit <strong>{attribute.raw_unit}</strong></p>}
-              {!attribute.raw_unmapped && <p className="break-words">Proposed value <strong className="whitespace-pre-wrap">{attribute.proposed_value != null ? String(attribute.proposed_value) : "Unavailable"}</strong></p>}
-              {attribute.proposed_unit && <p>Proposed unit <strong>{attribute.proposed_unit}</strong></p>}
-              {!!attribute.alternate_representations?.length && <div>
-                <p>Alternate representations</p>
-                <ul className="list-disc pl-4">
-                  {attribute.alternate_representations.map(({ value, unit }, index) =>
-                    <li key={index} className="break-words">{value} {unit}</li>)}
-                </ul>
-              </div>}
-              <p>{valueSourceSupportLabel[attribute.value_source_support]}</p>
-              {attribute.value_form && attribute.value_form !== "SINGLE" && <p>Source form: {readableKey(attribute.value_form)}</p>}
-              {!!attribute.qualifiers.length && <p className="break-words">Qualifiers: {attribute.qualifiers.join(", ")}</p>}
-              <p>Review equipment association and interpretation separately from the cited text.</p>
-            </>}
-            <p>Equipment association <strong>{readableKey(attribute.association)}</strong></p>
-            {attribute.proposed_attribute_key && <p>Registry proposal: {readableKey(attribute.proposed_attribute_key)}</p>}
-            {attribute.normalized && <p>Normalized value <strong>{String(attribute.normalized.value)}{attribute.normalized.unit && ` ${attribute.normalized.unit}`}</strong></p>}
-            {attribute.raw_unmapped && <p>Unsupported source attribute</p>}
-            {attribute.raw_unmapped && attribute.source_display_label && <p>Title is a presentation label. The original PDF label is preserved above.</p>}
-            {attribute.redundant_with_id && <button type="button" className={docButtonClass("ghost", "tiny")}
-              onClick={() => onRelated(attribute.redundant_with_id!)}>View related assertion</button>}
+            {attribute.source && <p className="break-words">
+              {attribute.source.kind === "LITERAL" ? "Reported source expression" : "Depicted source"}
+              {" "}<strong className="whitespace-pre-wrap">{attribute.source.expression}</strong>
+            </p>}
+            {attribute.proposal && <p>Proposed value <strong>{String(attribute.proposal.value)} {attribute.proposal.unit}</strong></p>}
+            {attribute.canonical_value && <p>Normalized proposal <strong>{String(attribute.canonical_value.value)} {attribute.canonical_value.unit}</strong></p>}
+            <p>Disposition <strong>{readableKey(attribute.disposition)}</strong></p>
+            {attribute.condition && <p>Condition <strong>{attribute.condition}</strong></p>}
+            {attribute.rationale && <p>Rationale <strong>{attribute.rationale}</strong></p>}
+            {!!attribute.inputs.length && <ol className="list-decimal pl-4" aria-label="Calculation inputs">
+              {attribute.inputs.map((input, index) => <li key={index}>
+                {input.name}: {String(input.value)} {input.unit} · {readableKey(input.origin)}{input.uncertain ? " · Uncertain" : ""}
+              </li>)}
+            </ol>}
+            <p>Source corroboration <strong>{valueSourceSupportLabel[attribute.source_support]}</strong></p>
+            <p>Proposed ownership <strong>{readableKey(attribute.owner_mode)}</strong></p>
+            {!!attribute.proposed_owners.length && <ul aria-label="Proposed equipment">
+              {attribute.proposed_owners.map((owner) => <li key={owner.equipment_id}>
+                <button type="button" className={docButtonClass("ghost", "tiny")} onClick={() => onOwner?.(owner.equipment_id)}>{owner.local_ref}</button>
+              </li>)}
+            </ul>}
+            <p>{attribute.reconciliation_eligibility === "RECONCILIATION_ELIGIBLE" ? "Candidate for reconciliation" : "Review context"}</p>
+            {!!attribute.review_reasons.length && <p>{attribute.review_reasons.map(readableKey).join(" · ")}</p>}
+            {attribute.locator_overflow ? <p>{attribute.locator_count} reported locations exceeded the evidence limit.</p>
+              : !candidate.evidence_ids.length && <p>No usable source location was reported.</p>}
+            {!!attribute.support_trace?.competing_refs.length && <p>Possible competing assertions {attribute.support_trace.competing_refs.join(", ")}</p>}
           </>}
-          {candidate.reason_code && <p>{readableKey(candidate.reason_code)}</p>}
-          {candidate.conflict && <p className="text-warning">Conflicting candidate values</p>}
-          {!!candidate.evidence_ids.length && <ol className="m-0 list-none space-y-2 p-0" aria-label={inferred ? "Inference context references" : "Evidence fragments"}>
+          {!!candidate.evidence_ids.length && <ol className="m-0 list-none space-y-2 p-0" aria-label="Evidence fragments">
             {candidate.evidence_ids.map((id, index) => {
               const result = browser.fragments[index];
               return (
@@ -409,16 +378,10 @@ function EvidenceFragment({ fragment, active, highlighted, locate }: {
 }) {
   const label = fragment.localization === "VISUAL_REPORTED" ? "Approximate visual region"
     : fragment.localization === "PAGE_REPORTED" ? "Reported page context"
-    : fragment.localization === "UNRESOLVED" ? "Unresolved · page context"
-    : fragment.regions.length ? `${readableKey(fragment.modality)} · source coordinates` : "Source text · no coordinates";
+    : "Unresolved · page context";
   return (
     <>
-      <strong>{readableKey(fragment.role)} · {label}</strong>
-      {fragment.localization === "RESOLVED" && <>
-        <p className="break-words text-ink">{fragment.quote}</p>
-        {fragment.source_issues.length > 0 && <p>{fragment.source_issues.map(readableKey).join(" · ")}</p>}
-      </>}
-      {fragment.localization === "VISUAL_REPORTED" && fragment.reported_text && <p>{fragment.reported_text}</p>}
+      <strong>{fragment.input_ordinal ? `Calculation input ${fragment.input_ordinal}` : readableKey(fragment.role)} · {label}</strong>
       {fragment.localization === "PAGE_REPORTED" && <p className="break-words">{fragment.page_basis}</p>}
       {fragment.localization === "UNRESOLVED" && <p>{({
         MISSING_TYPE_LOCATION: "No equipment type location was reported.",

@@ -13,20 +13,25 @@ pytestmark = pytest.mark.integration
 def test_phase6r_schema_exposes_only_unified_extraction(require_db):
     with get_engine().connect() as conn:
         assert conn.execute(text("SELECT version_num FROM alembic_version")).scalars().all() == [
-            "6r_0014n_recognition_persistence"
+            "6r_0014o_attribute_publication"
         ]
         catalog = inspect(conn)
         assert {
-            "ck_extraction_value_source_support",
+            "ck_extraction_candidate_shape",
             "ck_extraction_candidate_proposal",
-            "ck_extraction_candidate_alternates",
         } <= {check["name"] for check in catalog.get_check_constraints("extraction_candidates")}
         columns = {c["name"]: str(c["type"]) for c in catalog.get_columns("extraction_candidates")}
         assert {"source_description", "tag_state", "qualification", "raw_qualification"}.isdisjoint(
             columns
         )
         assert "page_basis" in {c["name"] for c in catalog.get_columns("extraction_evidence")}
-        assert columns["proposed_value"] == columns["alternate_representations"] == "JSONB"
+        assert columns["proposed_value"] == "JSONB"
+        assert {
+            "alternate_representations",
+            "raw_value",
+            "equipment_id",
+            "mapping_status",
+        }.isdisjoint(columns)
         assert {
             "extraction_runs",
             "extraction_work_units",
@@ -35,6 +40,7 @@ def test_phase6r_schema_exposes_only_unified_extraction(require_db):
             "extraction_unit_execution",
             "extraction_stage_results",
             "extraction_candidates",
+            "extraction_attribute_owners",
             "extraction_evidence",
             "run_source_enrichment_bindings",
             "source_enrichment_page_results",
@@ -106,7 +112,11 @@ def test_phase6r_schema_exposes_only_unified_extraction(require_db):
         assert triggers["extraction_stage_results", "extraction_stage_terminal_guard"]
 
         assert triggers["extraction_stage_results", "extraction_publication_complete"]
-        for table in ("extraction_candidates", "extraction_evidence"):
+        for table in (
+            "extraction_candidates",
+            "extraction_evidence",
+            "extraction_attribute_owners",
+        ):
             assert (table, "extraction_fence_guard") in triggers
         definitions = conn.scalars(
             text(
@@ -139,7 +149,7 @@ def test_phase6r_schema_exposes_only_unified_extraction(require_db):
         assert not [definition for definition in definitions if obsolete.search(definition)]
         owner_fk = next(
             key
-            for key in catalog.get_foreign_keys("extraction_candidates")
+            for key in catalog.get_foreign_keys("extraction_attribute_owners")
             if "equipment_id" in key["constrained_columns"]
         )
         assert owner_fk["constrained_columns"] == [
@@ -147,7 +157,7 @@ def test_phase6r_schema_exposes_only_unified_extraction(require_db):
             "run_id",
             "document_page_id",
             "equipment_work_unit_id",
-            "owner_kind",
+            "equipment_kind",
         ]
         assert owner_fk["referred_table"] == "extraction_candidates"
 
@@ -181,7 +191,9 @@ def test_debugger_column_grants_still_fit_publication_head(require_db):
                 text("""
                 SELECT has_column_privilege('extraction_evidence', 'localization', 'SELECT')
                     AND has_column_privilege('extraction_evidence', 'page_basis', 'SELECT')
-                    AND NOT has_column_privilege('extraction_evidence', 'quote', 'SELECT')
+                    AND has_column_privilege(
+                        'extraction_attribute_owners', 'equipment_id', 'SELECT')
+                    AND NOT has_column_privilege('extraction_attribute_owners', 'run_id', 'SELECT')
                     AND NOT has_table_privilege('extraction_candidates', 'INSERT')
                     AND has_column_privilege(
                         'extraction_response_audit_reads', 'work_unit_id', 'INSERT')

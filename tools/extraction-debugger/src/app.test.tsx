@@ -17,12 +17,12 @@ const attempt: Attempt = {
 const detail: Detail = {
   attempt, request_sha256: "request", result_sha256: "result", upstream_sha256: "upstream",
   schema_version: "test", prompt_version: "test", fatal: [], validated: null, candidates: [],
-  rejections: [{ collection: "attributes", index: 24,
-    issues: [{ category: "FIELD_CONSTRAINT", error_type: "string_too_short", path: ["attributes", 24, "raw_value"] }] }],
+  rejections: [{ collection: "assertions", index: 24,
+    issues: [{ category: "FIELD_CONSTRAINT", error_type: "string_too_short", path: ["assertions", 24, "proposal"] }] }],
 };
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-function serve(record = detail, raw = '{"attributes":[{"raw_value":"<img src=x onerror=alert(1)> Ω"}]}', error?: string) {
+function serve(record = detail, raw = '{"assertions":[{"expression":"<img src=x onerror=alert(1)> Ω"}]}', error?: string) {
   const fetch = vi.fn(async (url: string) => {
     if (url.endsWith("/original")) return error ? Response.json({ detail: error }, { status: 409 }) : new Response(raw);
     if (url.startsWith("/api/attempts?")) return Response.json({ items: [record.attempt], next_cursor: null });
@@ -44,9 +44,9 @@ it("navigates to the original index and reveals raw only on request", async () =
   const fetch = serve();
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: /Siemens fixture/ }));
-  const rejected = await screen.findByRole("button", { name: /attributes\[24\]/ });
+  const rejected = await screen.findByRole("button", { name: /assertions\[24\]/ });
   fireEvent.click(rejected);
-  expect(screen.getByText("attributes[24].raw_value")).toBeTruthy();
+  expect(screen.getByText("assertions[24].proposal")).toBeTruthy();
   expect(screen.getByText("Original assertion content is unavailable.")).toBeTruthy();
   expect(fetch.mock.calls.some(([url]) => url.endsWith("/original"))).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "Reveal original response" }));
@@ -55,7 +55,7 @@ it("navigates to the original index and reveals raw only on request", async () =
   expect(screen.getByText(/<img src=x onerror=alert/)).toBeTruthy();
   expect(document.querySelector("img")).toBeNull();
   fireEvent.change(screen.getByLabelText("Show"), { target: { value: "quarantined" } });
-  expect(screen.queryByRole("button", { name: /attributes\[0\]/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /assertions\[0\]/ })).toBeNull();
   fireEvent.change(screen.getByLabelText("Admission"), { target: { value: "partial" } });
   expect(fetch.mock.calls.some(([url]) => url.includes("validation=partial"))).toBe(true);
 });
@@ -95,29 +95,41 @@ it("expands JSON without rendering source content as HTML", () => {
   expect(view.container.querySelector("script")).toBeNull();
 });
 
-it("correlates shifted indices and compares an unmapped candidate using recorded values", async () => {
-  const original = Array.from({ length: 26 }, (_, index) => ({
-    local_ref: `a${index}`, origin: "EXTRACTED", raw_value: index === 24 ? "" : `raw ${index}`,
-  }));
-  const shifted: Detail = {
-    ...detail, attempt: { ...attempt, received: 26, accepted: 25 },
-    validated: { attributes: original.filter((_, index) => index !== 24), raw_unmapped: [] },
-    candidates: [{ ordinal: 24, local_ref: "a25", mapping_status: "UNMAPPED", reason_code: "unit_unverified",
-      proposed_value: null, alternate_representations: null,
-      normalized_type: null, normalized_value: null, normalized_unit: null, evidence: [] }],
-  };
-  serve(shifted, JSON.stringify({ attributes: original, raw_unmapped: [] }));
+it("joins retained original, admitted ordinal and published multi-owner projection", async () => {
+  const original = [
+    { origin: "CALCULATED", attribute_key: "rated_speed", proposal: { value: 1800, unit: "rpm" }, condition: "60 Hz" },
+    { origin: "EXTRACTED", attribute_key: "bad" },
+    { origin: "EXTRACTED", attribute_key: "model", proposal: { value: "DEVICE-X", unit: null } },
+  ];
+  const accepted = [
+    { ...original[0], ordinal: 1, local_ref: "attribute-1" },
+    { ...original[2], ordinal: 3, local_ref: "attribute-3" },
+  ];
+  serve({
+    ...detail, rejections: [{ ...detail.rejections[0], index: 1 }],
+    validated: { assertions: accepted },
+    candidates: [{
+      ordinal: 0, local_ref: "attribute-1", normalization: "NORMALIZED",
+      attribute_key: "rated_speed", attribute_origin: "CALCULATED", owner_mode: "SHARED",
+      disposition: "PROVISIONAL", source_support: "UNVERIFIED", reconciliation_eligibility: "RECONCILIATION_ELIGIBLE",
+      proposed_owners: [{ equipment_id: id, local_ref: "equipment-1" },
+        { equipment_id: "20000000-0000-4000-8000-000000000002", local_ref: "equipment-2" }],
+      proposed_value: 1800, proposed_unit: "rpm", normalized_type: "NUMBER",
+      normalized_value: "1800", normalized_unit: "rpm",
+      evidence: [{ role: "CALCULATION_INPUT", input_ordinal: 1, localization: "PAGE_REPORTED", reason_code: null }],
+    }],
+  }, JSON.stringify({ assertions: original }));
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: /Siemens fixture/ }));
-  fireEvent.click(await screen.findByRole("button", { name: "Reveal original response" }));
+  fireEvent.click(await screen.findByRole("button", { name: /assertions\[0\]/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Reveal original response" }));
   await screen.findByRole("button", { name: "Original response verified" });
-  fireEvent.change(screen.getByLabelText("Show"), { target: { value: "UNMAPPED" } });
-  fireEvent.click(await screen.findByRole("button", { name: /attributes\[25\]/ }));
   fireEvent.click(screen.getByRole("button", { name: "Compare" }));
-  expect(screen.getByText("Original · attributes[25]")).toBeTruthy();
+  expect(screen.getByText("Original · assertions[0]")).toBeTruthy();
   expect(screen.getByText("Validated assertion")).toBeTruthy();
-  expect(screen.getByText("unit_unverified")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: /attributes\[24\]/ })).toBeNull();
+  expect(screen.getByText("Proposed owners equipment-1, equipment-2")).toBeTruthy();
+  expect(screen.getByText("Input 1 · PAGE_REPORTED")).toBeTruthy();
+  expect(screen.getByLabelText("Persisted candidate fields").textContent).toContain("RECONCILIATION_ELIGIBLE");
 });
 
 it("disables export after an integrity failure", async () => {
@@ -129,23 +141,6 @@ it("disables export after an integrity failure", async () => {
   expect((screen.getByRole("button", { name: "Export original" }) as HTMLButtonElement).disabled).toBe(true);
 });
 
-it("shows validated historical assertions without inventing original positions", async () => {
-  serve({ ...detail, rejections: [], attempt: { ...attempt, received: null, accepted: null,
-    quarantined: null, validation: null, retained: null }, validated: {
-      version: "phase-6r-attributes-v5",
-      attributes: [{ local_ref: "historical", raw_value: "Star", proposed_enum_value: "WYE" }], raw_unmapped: [],
-    } });
-  render(<App />);
-  fireEvent.click(await screen.findByRole("button", { name: /Siemens fixture/ }));
-  fireEvent.click(await screen.findByRole("button", { name: /Validated attributes\[0\]/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Compare" }));
-  expect(screen.getByText("Original position unavailable")).toBeTruthy();
-  expect(screen.getByText("Validated assertion")).toBeTruthy();
-  const fields = screen.getByLabelText("Recorded assertion fields");
-  expect(within(fields).getByText("Historical enum proposal")).toBeTruthy();
-  expect(within(fields).getByText('"WYE"')).toBeTruthy();
-});
-
 it.each([
   ["false", "false", "(boolean)"],
   ['"false"', '"false"', "(string)"],
@@ -153,55 +148,14 @@ it.each([
   ["1.0", "1.0", "(number)"],
   ['"015.750"', '"015.750"', "(string)"],
   ['"400/600"', '"400/600"', "(string)"],
-  ["null", "null", "(null)"],
 ])("distinguishes the recorded JSON proposal %s", (literal, shown, type) => {
-  const assertion = parseInspectorJson(`{"proposed_value":${literal}}`);
+  const assertion = parseInspectorJson(`{"proposal":{"value":${literal}}}`);
   const view = render(<><AssertionFields value={assertion} /><JsonTree value={assertion} /></>);
   const fields = within(screen.getByLabelText("Recorded assertion fields"));
   expect(fields.getByText(shown)).toBeTruthy();
   expect(fields.getByText(type)).toBeTruthy();
-  expect(within(view.container).getByText(`proposed_value: ${shown}`)).toBeTruthy();
+  expect(view.container.querySelector("dl")).toBeTruthy();
 });
-
-it("compares exact equivalent representations and the published canonical value", async () => {
-  const assertion = {
-    local_ref: "width", origin: "EXTRACTED", attribute_key: "enclosure_width",
-    raw_value: '20”(508.000mm)W', raw_unit: "”", proposed_value: "20.00", proposed_unit: "in",
-    value_form: "EQUIVALENT_UNITS", alternate_representations: [{ value: "508.000", unit: "mm" }],
-  };
-  const recorded = { version: "phase-6r-attributes-v6", attributes: [assertion], raw_unmapped: [] };
-  serve({
-    ...detail, schema_version: recorded.version, rejections: [], validated: recorded,
-    attempt: { ...attempt, received: 1, accepted: 1, quarantined: 0, validation: "validated" },
-    candidates: [{
-      ordinal: 0, local_ref: "width", mapping_status: "MAPPED", reason_code: null,
-      // Deliberately distinct projection to prove the UI reads the persisted row.
-      proposed_value: false, alternate_representations: [{ value: "509.000", unit: "mm" }],
-      normalized_type: "NUMBER", normalized_value: "508", normalized_unit: "mm",
-      evidence: [{ role: "VALUE", localization: "RESOLVED", reason_code: null }],
-    }],
-  }, JSON.stringify(recorded));
-  render(<App />);
-  fireEvent.click(await screen.findByRole("button", { name: /Siemens fixture/ }));
-  fireEvent.click(await screen.findByRole("button", { name: /attributes\[0\]/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Reveal original response" }));
-  await screen.findByRole("button", { name: "Original response verified" });
-  fireEvent.click(screen.getByRole("button", { name: "Compare" }));
-  const [original, validated] = screen.getAllByLabelText("Recorded assertion fields");
-  for (const fields of [original, validated]) {
-    expect(within(fields).getByText('"20”(508.000mm)W"')).toBeTruthy();
-    expect(within(fields).getByText('"20.00"')).toBeTruthy();
-    expect(within(fields).getByText('"EQUIVALENT_UNITS"')).toBeTruthy();
-    expect(within(fields).getByText('"508.000"')).toBeTruthy();
-  }
-  const persisted = within(screen.getByLabelText("Persisted candidate fields"));
-  expect(persisted.getByText("false")).toBeTruthy();
-  expect(persisted.getByText("(boolean)")).toBeTruthy();
-  expect(persisted.getByText('"509.000"')).toBeTruthy();
-  expect(screen.getByText("508 mm")).toBeTruthy();
-  expect(screen.getByText("Evidence localization")).toBeTruthy();
-});
-
 
 it("shows performance nulls and large counts without an audit", async () => {
   serve({ ...detail, attempt: { ...attempt, retained: null, validation: null, status: "FAILED" },
@@ -221,38 +175,6 @@ it("shows performance nulls and large counts without an audit", async () => {
   expect(screen.getByText("3,022")).toBeTruthy();
   expect(screen.getByText("Pinned reasoning effort").parentElement?.textContent).toContain("low");
   expect(screen.getByText("Reasoning tokens").parentElement?.textContent).toContain("Unavailable");
-});
-
-it.each(["compact-assertions-v1", "server-owned-assertions-v1"])(
-  "aligns %s assertions by original index and shows overflow after expiry", async (outputVersion) => {
-  const record: Detail = {
-    ...detail, attempt: { ...attempt, output_version: outputVersion,
-      validation: "partial", received: 18, accepted: 16, quarantined: 1, overflowed: 1 },
-    rejections: [{ collection: "raw_unmapped", index: 0, issues: [] }],
-    overflow_indices: [17],
-    validated: { attributes: [], raw_unmapped: Array.from({ length: 16 }, (_, i) =>
-      ({ local_ref: `raw-${i + 1}`, raw_value: `Item ${i + 1}` })) },
-    candidates: [{ ordinal: 15, local_ref: "raw-16", mapping_status: "UNMAPPED", reason_code: null,
-      proposed_value: null, alternate_representations: null, normalized_type: null,
-      normalized_value: null, normalized_unit: null, evidence: [] }],
-  };
-  serve(record, JSON.stringify({ attributes: [], raw_unmapped: Array.from({ length: 18 },
-    (_, i) => outputVersion === "compact-assertions-v1" ? { label: "Source", raw: `Item ${i}` }
-      : { raw_label: "Source", raw_value: `Item ${i}` }) }));
-  const view = render(<App />);
-  fireEvent.click(await screen.findByRole("button", { name: /Siemens fixture/ }));
-  fireEvent.click(await screen.findByRole("button", { name: "Reveal original response" }));
-  await screen.findByRole("button", { name: "Original response verified" });
-  fireEvent.click(screen.getByRole("button", { name: /raw_unmapped\[16\].*UNMAPPED/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Compare" }));
-  expect(screen.getAllByText('"Item 16"').length).toBeGreaterThanOrEqual(2);
-  view.unmount();
-  serve({ ...record, attempt: { ...record.attempt, retained: false } });
-  render(<App />);
-  fireEvent.click(await screen.findByRole("button", { name: /Siemens fixture/ }));
-  fireEvent.change(await screen.findByLabelText("Show"), { target: { value: "overflowed" } });
-  expect(screen.getByRole("button", { name: /raw_unmapped\[17\].*Overflowed/ })).toBeTruthy();
-  expect(screen.queryByRole("button", { name: /raw_unmapped\[16\]/ })).toBeNull();
 });
 
 it("filters and inspects recognition without assertion metrics", async () => {

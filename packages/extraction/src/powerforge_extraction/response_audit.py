@@ -6,8 +6,7 @@ from hashlib import sha256
 from io import BytesIO
 from uuid import UUID
 
-from sqlalchemy import Integer
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from powerforge_ai.extraction import ErrorCode, ProviderFailure
@@ -61,7 +60,6 @@ class ResponseAudit(Base):
     request_hash: Mapped[str]
     attribute_reasoning_effort: Mapped[str | None]
     output_version: Mapped[str | None]
-    overflow_indices: Mapped[list[int]] = mapped_column(ARRAY(Integer), server_default="{}")
     object_key: Mapped[str]
     output_sha256: Mapped[str]
     output_bytes: Mapped[int]

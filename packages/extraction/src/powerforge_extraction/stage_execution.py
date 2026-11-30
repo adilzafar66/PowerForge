@@ -33,7 +33,6 @@ from powerforge_extraction.stage_contracts import (
     ImageRecognitionRequest,
     NoEligibleAttributes,
     PageAttributeRequest,
-    PageAttributeResult,
     PinnedPageContext,
     ReadingText,
     attribute_catalog,
@@ -93,8 +92,6 @@ def recognition_result(row):
 
 
 def require_extraction_schema(session):
-    # C owns the successor migration and the canonical writer. This gate keeps
-    # the B implementation from spending calls against the prior schema.
     versions = session.scalars(text("SELECT version_num FROM alembic_version")).all()
     if versions != ["6r_0014o_attribute_publication"]:
         raise ValueError("Extraction requires the canonical Stage 2 publication database head")
@@ -352,8 +349,6 @@ def store_result(
         delivery = session.get(UnitExecution, unit.id)
         if delivery is None or delivery.provider_request_hash != request_hash:
             raise ValueError("Publication differs from the dispatched request")
-    if isinstance(result, PageAttributeResult):
-        raise ValueError("Canonical attribute publication requires the Milestone C writer")
     stage = StageResult(
         work_unit_id=unit.id,
         run_id=unit.run_id,

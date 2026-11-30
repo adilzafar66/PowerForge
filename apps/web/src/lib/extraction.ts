@@ -3,7 +3,7 @@ import type { CellState } from "@/lib/document-presentation";
 import { documentViewerHref } from "@/lib/workspace-navigation";
 
 export type RunStatus = "PENDING" | "RUNNING" | "COMPLETED" | "PARTIALLY_COMPLETED" | "FAILED" | "CANCELLED";
-export type MappingStatus = "MAPPED" | "UNMAPPED" | "INVALID";
+export type Normalization = "NORMALIZED" | "UNRESOLVED";
 export type RegisterRun = {
   id: string;
   status: RunStatus;
@@ -39,7 +39,8 @@ export type EvidenceGroup = {
 export type Region = { x: string; y: string; width: string; height: string };
 export type ValueSourceSupport = "TEXT_MATCH" | "TEXT_MISMATCH" | "UNVERIFIED";
 export type ProposedValue = string | number | bigint | boolean | null;
-export type AlternateRepresentation = { value: string; unit: string };
+type Proposal = { value: Exclude<ProposedValue, null>; unit: string | null };
+type Origin = "EXTRACTED" | "CALCULATED" | "INFERRED";
 export const valueSourceSupportLabel: Record<ValueSourceSupport, string> = {
   TEXT_MATCH: "Matches cited text",
   TEXT_MISMATCH: "Cited value differs",
@@ -54,10 +55,10 @@ export type EvidenceDetail = {
   page_image: { id: string; sha256: string; url: string; expires_seconds: number };
   page_image_width: number;
   page_image_height: number;
-  candidate_value_source_support: ValueSourceSupport | null;
+  candidate_source_support: ValueSourceSupport | null;
+  input_ordinal: number | null;
 } & (
-  | { localization: "RESOLVED"; modality: "NATIVE_PDF" | "OCR"; quote: string; regions: Region[]; source_issues: string[] }
-  | { localization: "VISUAL_REPORTED"; region: Region; reported_text: string | null }
+  | { localization: "VISUAL_REPORTED"; region: Region }
   | { localization: "PAGE_REPORTED"; page_basis: string }
   | { localization: "UNRESOLVED"; reason_code: string }
 );
@@ -65,9 +66,6 @@ type CandidateBase = {
   id: string;
   page_id: string;
   attempt_id: string;
-  mapping_status: MappingStatus;
-  reason_code: string | null;
-  conflict: boolean;
   evidence_ids: string[];
 };
 export type Candidate = CandidateBase & (
@@ -76,19 +74,25 @@ export type Candidate = CandidateBase & (
       tag: string | null;
     }
   | {
-      kind: "ATTRIBUTE"; equipment_id: string | null; association: "ASSERTED" | "UNCERTAIN" | "UNASSIGNED";
-      raw_unmapped: boolean; origin: "EXTRACTED" | "INFERRED"; attribute_display_name: string | null;
-      raw_label: string | null; raw_value: string | null; raw_unit: string | null;
-      proposed_value: ProposedValue; proposed_unit: string | null;
-      alternate_representations: AlternateRepresentation[];
-      inference_explanation: string | null;
-      inference_basis: string | null;
-      source_expression: string | null; source_display_label: string | null;
-      redundant_with_id: string | null;
-      qualifiers: string[];
-      value_form: "SINGLE" | "RANGE" | "MULTIPLE" | "QUALIFIED" | "EQUIVALENT_UNITS" | null;
-      proposed_attribute_key: string | null; value_source_support: ValueSourceSupport;
-      normalized: { type: string; value: string | boolean; unit: string | null } | null;
+      kind: "ATTRIBUTE"; attribute_key: string; attribute_display_name: string;
+      owner_mode: "INDIVIDUAL" | "SHARED" | "UNCERTAIN" | "UNASSIGNED";
+      proposed_owners: {equipment_id: string; local_ref: string}[];
+      origin: Origin;
+      source: {kind: "LITERAL" | "DEPICTED"; expression: string} | null;
+      proposal: Proposal | null;
+      condition: string | null;
+      disposition: string;
+      rationale: string | null;
+      inputs: (Proposal & {name: string; origin: Origin; uncertain: boolean})[];
+      normalization: Normalization;
+      canonical_value: (Proposal & {value_type: string}) | null;
+      definition_compatibility: "APPLICABLE" | "UNRESOLVED";
+      source_support: ValueSourceSupport;
+      reconciliation_eligibility: "RECONCILIATION_ELIGIBLE" | "REVIEW_ONLY";
+      review_reasons: string[];
+      support_trace: {witnesses: {locator_ordinal: number; reading_refs: string[]}[]; competing_refs: string[]} | null;
+      locator_count: number;
+      locator_overflow: boolean;
     }
 );
 export type HistoryRun = Omit<RegisterRun, "profile_key"> & {
@@ -115,7 +119,7 @@ export type RunAttempt = {
   } | null;
   stage_diagnostics: { code: string; ref?: string; citation?: number; omitted?: number }[];
 };
-export type AssertionCounts = { received: number; accepted: number; quarantined: number; overflowed?: number };
+export type AssertionCounts = { received: number; accepted: number; quarantined: number };
 export type RunDetail = {
   run: HistoryRun;
   attempts: RunAttempt[];
@@ -144,7 +148,7 @@ export type SourceLayout = {
 };
 export type EvidenceFilters = {
   search?: string; page_id?: string; equipment_type?: string;
-  mapping_status?: MappingStatus; kind?: Candidate["kind"];
+  normalization?: Normalization; kind?: Candidate["kind"];
 };
 export type DocumentScope = { projectId: string; revisionId: string; documentId: string };
 
@@ -247,7 +251,7 @@ export function getGroupCandidates(
 
 async function readCandidatePage(response: Response): Promise<unknown> {
   return JSON.parse(await response.text(), (key, value, context?: { source?: string }) => {
-    if (key !== "proposed_value" || typeof value !== "number" || Number.isSafeInteger(value)) return value;
+    if (key !== "value" || typeof value !== "number" || Number.isSafeInteger(value)) return value;
     // JSON integer proposals can exceed the limit of JavaScript's Number type.
     const literal = context?.source;
     return literal && /^-?\d+$/.test(literal) ? BigInt(literal) : "Integer precision unavailable";

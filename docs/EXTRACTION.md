@@ -67,9 +67,9 @@ configured model, worker credentials, and consent for the selected sources.
 New runs pin the per-request OpenAI timeout from `EXTRACTION_TIMEOUT_SECONDS`,
 which defaults to 100 seconds.
 
-Extraction activation requires the successor Stage 2 publication schema and coordinated
-cutover. Milestone B intentionally rejects admissions and dispatch on the existing database
-head. The [cutover plan](specs/phase-6r-page-attribute-implementation.md) preserves unrelated
+Canonical Stage 2 execution requires database revision `6r_0014o_attribute_publication`.
+The migration refuses to run while obsolete extraction history remains. The
+[cutover plan](specs/phase-6r-page-attribute-implementation.md) preserves unrelated
 application and source-enrichment data and requires separate authorization. Provider and
 audit-writer credentials belong on the extraction worker.
 

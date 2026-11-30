@@ -24,7 +24,7 @@ const stageName = (row: Attempt) => row.stage === "EQUIPMENT_RECOGNITION" ? "Equ
 const date = (value: string | null) => value ? new Date(value).toLocaleString() : "Unavailable";
 const retention = (row: Attempt) => row.retained === null ? "Not captured" :
   row.retained && row.expires_at && Date.parse(row.expires_at) > Date.now() ? "Within retention" : "Expired";
-const ids = (row: Assertion) => `${row.publishedPosition ? "Validated " : ""}${row.collection}[${row.index}]`;
+const ids = (row: Assertion) => `${row.collection}[${row.index}]`;
 
 export function App() {
   const [signed, setSigned] = useState<boolean | null>(null);
@@ -120,7 +120,7 @@ function Workspace() {
             <strong>{row.document}</strong><span>Page {row.page} · Attempt {row.attempt_number} · {stageName(row)}</span>
             <span className="badge">{validationName(row)}</span><span>{row.status} · {retention(row)}</span>
             <small>{row.provider} · {row.model ?? "Model unavailable"}{row.duration_ms !== null && ` · ${row.duration_ms} ms`}</small>
-            {row.stage !== "EQUIPMENT_RECOGNITION" && <small>{row.received ?? "—"} received · {row.accepted ?? "—"} accepted · {row.quarantined ?? "—"} quarantined{row.overflowed ? ` · ${row.overflowed} overflowed` : ""}</small>}
+            {row.stage !== "EQUIPMENT_RECOGNITION" && <small>{row.received ?? "—"} received · {row.accepted ?? "—"} accepted · {row.quarantined ?? "—"} quarantined</small>}
             <code>Run {row.run_id}</code><code>Attempt {row.attempt_id}</code><small>{date(row.finished_at)}</small>
           </button></li>)}</ul> : <p className="muted">No attempts match.</p>}
       <div className="actions"><button disabled={loading || cursors.length === 0} onClick={() => setCursors(cursors.slice(0, -1))}>Previous</button>
@@ -167,18 +167,15 @@ function AttemptView({ id }: { id: string }) {
   if (!detail) return <p className="notice" role="status">Loading attempt…</p>;
   const row = detail.attempt;
   const recognition = row.stage === "EQUIPMENT_RECOGNITION";
-  const compact = row.output_version === "compact-assertions-v1";
   const retained = retention(row);
   const rows = assertions(detail, parsed);
   const filtered = rows.filter(item => {
     const original = object(item.original ?? item.validated);
     const matches = filter === "all" || item.state.toLowerCase() === filter ||
-      original?.origin === filter || item.collection === filter || item.candidate?.mapping_status === filter;
+      original?.origin === filter || item.collection === filter || item.candidate?.normalization === filter;
     return matches && (!search || [ids(item), original?.local_ref, original?.attribute_key,
-      original?.raw_label, original?.raw_value, original?.proposed_value, original?.proposed_enum_value,
-      original?.proposed_unit, original?.alternate_representations,
-      ...(compact ? [original?.key, original?.label, original?.raw, original?.source_unit,
-        original?.value, original?.unit, original?.alternates] : [])]
+      object(original?.source)?.expression, object(original?.proposal)?.value,
+      object(original?.proposal)?.unit, original?.condition, original?.rationale]
       .some(value => display(value).toLowerCase().includes(search.toLowerCase())));
   });
   const chosen = rows.find(item => ids(item) === selected);
@@ -211,7 +208,7 @@ function AttemptView({ id }: { id: string }) {
       <div className="badges"><span className="badge">{validationName(row)}</span><span className="badge">{row.status}</span>
         <span className="badge">{retained}</span></div>
       <dl className="metrics">{Object.entries(recognition ? { "Published equipment": row.published } : { Received: row.received, Accepted: row.accepted,
-        Quarantined: row.quarantined, ...(row.output_version && { Overflowed: row.overflowed }), Published: row.published }).map(([label, value]) =>
+        Quarantined: row.quarantined, Published: row.published }).map(([label, value]) =>
         <div key={label}><dt>{label}</dt><dd>{value ?? "—"}</dd></div>)}</dl>
       <details><summary>Execution and response metadata</summary>
         <dl className="metadata">{Object.entries({
@@ -222,7 +219,7 @@ function AttemptView({ id }: { id: string }) {
           "Response SHA-256": row.output_sha256, "Expiry": date(row.expires_at), "Stage error": row.error_code,
           "Request SHA-256": detail.request_sha256, "Accepted SHA-256": detail.result_sha256,
           "Recognition SHA-256": detail.upstream_sha256, Schema: detail.schema_version, Prompt: detail.prompt_version,
-          ...(!recognition && { "Output contract": row.output_version ?? "legacy-v7" }),
+          ...(!recognition && { "Output contract": row.output_version }),
         }).map(([label, value]) => <div key={label}><dt>{label}</dt><dd><code>{value ?? "Unavailable"}</code>
           {label.endsWith("UUID") && typeof value === "string" && <Copy value={value} label={`Copy ${label}`} />}</dd></div>)}</dl>
       </details>
@@ -262,18 +259,16 @@ function AttemptView({ id }: { id: string }) {
       <label>Search assertions<input value={search} onChange={event => { setSearch(event.target.value); setLimit(60); }} /></label>
       <label>Show<select value={filter} onChange={event => { setFilter(event.target.value); setLimit(60); }}>
         <option value="all">All assertions</option><option value="accepted">Accepted</option><option value="quarantined">Quarantined</option>
-        <option value="overflowed">Overflowed</option><option value="MAPPED">Mapped</option><option value="UNMAPPED">Unmapped</option><option value="INVALID">Invalid</option><option value="EXTRACTED">Extracted</option><option value="INFERRED">Inferred</option><option value="raw_unmapped">Raw unmapped</option>
+        <option value="NORMALIZED">Proposal normalized</option><option value="UNRESOLVED">Value unresolved</option><option value="EXTRACTED">Extracted</option><option value="CALCULATED">Calculated</option><option value="INFERRED">Inferred</option>
       </select></label>
-      {(["attributes", "raw_unmapped"] as const).map(collection => <section key={collection}>
-        <h3>{collection === "attributes" ? "Attributes" : "Raw unmapped"}</h3>
-        <ul className="attempts">{filtered.slice(0, limit).filter(item => item.collection === collection).map(item => {
+        <ul className="attempts">{filtered.slice(0, limit).map(item => {
           const original = object(item.original ?? item.validated);
           return <li key={ids(item)}><button className="attempt" aria-pressed={ids(item) === selected}
             onClick={() => { setSelected(ids(item)); setMode("assertions"); }}>
-            <code>{ids(item)}</code><strong>{display(original?.attribute_key ?? (compact ? original?.key : undefined) ?? original?.raw_label ?? (compact ? original?.label : undefined) ?? original?.local_ref ?? item.state)}</strong>
-            <span className={item.state === "Quarantined" ? "bad" : "muted"}>{item.state}{item.candidate && ` · ${item.candidate.mapping_status}`}</span>
+            <code>{ids(item)}</code><strong>{display(original?.attribute_key ?? original?.local_ref ?? item.state)}</strong>
+            <span className={item.state === "Quarantined" ? "bad" : "muted"}>{item.state}{item.candidate && ` · ${item.candidate.normalization}`}</span>
           </button></li>;
-        })}</ul></section>)}
+        })}</ul>
       {!filtered.length && <p className="muted">{raw === undefined ? "Reveal the original to inspect its assertions." : "No matching assertions."}</p>}
       {limit < filtered.length && <button onClick={() => setLimit(limit + 60)}>Show more assertions</button>}
     </section>
@@ -292,22 +287,21 @@ function AttemptView({ id }: { id: string }) {
         {raw.slice(matchIndex + responseSearch.length)}</>}</pre>}
       {mode === "tree" && (parsed === undefined ? <><p>Invalid JSON. Showing original text.</p><pre>{raw}</pre></> : <JsonTree value={parsed} />)}
       {mode === "compare" && (chosen ? <div className="comparison">
-        <section><h3>{chosen.publishedPosition ? "Original position unavailable" : `Original · ${ids(chosen)}`}</h3>{chosen.original === undefined
+        <section><h3>Original · {ids(chosen)}</h3>{chosen.original === undefined
           ? <p>Original content unavailable. Reveal the retained response when available.</p>
-          : <><AssertionFields value={chosen.original} compact={compact} /><JsonTree value={chosen.original} name="Original assertion" /></>}</section>
+          : <><AssertionFields value={chosen.original} /><JsonTree value={chosen.original} name="Original assertion" /></>}</section>
         <section><h3>Validated and published</h3>{chosen.validated === undefined
-          ? <p>{chosen.state === "Quarantined" ? "Quarantined before publication." : chosen.state === "Overflowed"
-            ? "Beyond the raw-unmapped publication limit." : "Validated relationship unavailable."}</p>
+          ? <p>{chosen.state === "Quarantined" ? "Quarantined before publication." : "Validated relationship unavailable."}</p>
           : <><AssertionFields value={chosen.validated} /><JsonTree value={chosen.validated} name="Validated assertion" /></>}
           <Publication assertion={chosen} /></section>
       </div> : <p className="muted">Select an assertion to compare its recorded representations.</p>)}
       {mode === "assertions" && (chosen ? <><h3><code>{ids(chosen)}</code></h3><p>{chosen.state}</p>
         <Diagnostics issues={chosen.issues} />
-        <AssertionFields value={chosen.original ?? chosen.validated} compact={compact && chosen.original !== undefined} />
+        <AssertionFields value={chosen.original ?? chosen.validated} />
         <Publication assertion={chosen} />
-        {chosen.original !== undefined ? <JsonTree key={ids(chosen)} value={chosen.original} name="Original assertion" /> :
+        {chosen.original !== undefined ? <JsonTree key={`original-${ids(chosen)}`} value={chosen.original} name="Original assertion" /> :
           <p className="muted">Original assertion content is unavailable.</p>}
-        {chosen.publishedPosition && <JsonTree key={ids(chosen)} value={chosen.validated} name="Validated assertion" />}</> : <p className="muted">Select an assertion to inspect its fields and diagnostics.</p>)}
+        {chosen.validated !== undefined && <JsonTree key={`validated-${ids(chosen)}`} value={chosen.validated} name="Validated assertion" />}</> : <p className="muted">Select an assertion to inspect its fields and diagnostics.</p>)}
     </section>
     </>}
   </div>;
@@ -320,14 +314,15 @@ function Publication({ assertion }: { assertion: Assertion }) {
   const citationKind = (index: number) => Array.isArray(citations)
     ? object(citations[index])?.kind : undefined;
   return <div className="publication">
-    <p>Published <strong>{candidate.mapping_status}</strong>{candidate.reason_code && <> · <code>{candidate.reason_code}</code></>}</p>
+    <p>Persisted proposal <strong>{candidate.normalization}</strong></p>
+    {!!candidate.proposed_owners.length && <p>Proposed owners {candidate.proposed_owners.map(owner => owner.local_ref).join(", ")}</p>}
     <AssertionFields value={candidate} persisted />
     {candidate.normalized_type && <p>Normalized <span className="muted">({candidate.normalized_type.toLowerCase()})</span> <code>{
       ["TEXT", "ENUM"].includes(candidate.normalized_type) ? JSON.stringify(candidate.normalized_value) : candidate.normalized_value
     }{candidate.normalized_unit && ` ${candidate.normalized_unit}`}</code></p>}
     {candidate.evidence.length > 0 && <details><summary>Evidence localization</summary>
       <ul>{candidate.evidence.map((item, index) => <li key={index}>
-        {typeof citationKind(index) === "string" && <>{String(citationKind(index))} · </>}{item.role} · {item.localization}{item.reason_code && ` · ${item.reason_code}`}
+        {typeof citationKind(index) === "string" && <>{String(citationKind(index))} · </>}{item.input_ordinal ? `Input ${item.input_ordinal}` : item.role} · {item.localization}{item.reason_code && ` · ${item.reason_code}`}
       </li>)}</ul></details>}
   </div>;
 }

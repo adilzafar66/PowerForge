@@ -8,7 +8,6 @@ from pydantic import BaseModel, Field, StrictBool, StrictInt, StrictStr
 from sqlalchemy import text
 
 from powerforge_extraction.performance import AttemptPerformance
-from powerforge_extraction.stage_contracts import AlternateRepresentation
 
 Validation = Literal["validated", "partial", "fatal", "all_quarantined", "empty"]
 
@@ -31,7 +30,6 @@ class Attempt(BaseModel):
     received: int | None
     accepted: int | None
     quarantined: int | None
-    overflowed: int | None = None
     output_version: str | None = None
     output_bytes: int | None
     output_sha256: str | None
@@ -57,10 +55,16 @@ class PublishedCandidate(BaseModel):
     registry_type: str | None = None
     tag: str | None = None
     local_ref: str
-    mapping_status: str
-    reason_code: str | None
+    normalization: str | None
+    attribute_key: str | None
+    attribute_origin: str | None
+    owner_mode: str | None
+    disposition: str | None
+    source_support: str | None
+    reconciliation_eligibility: str | None
+    proposed_owners: list[dict]
     proposed_value: StrictStr | StrictInt | StrictBool | None
-    alternate_representations: list[AlternateRepresentation] | None
+    proposed_unit: str | None
     normalized_type: str | None
     normalized_value: str | None
     normalized_unit: str | None
@@ -75,7 +79,6 @@ class AttemptDetail(BaseModel):
     schema_version: str | None
     prompt_version: str | None
     rejections: list[dict]
-    overflow_indices: list[int] = Field(default_factory=list)
     fatal: list[dict]
     recognition_diagnostics: list[dict] = Field(default_factory=list)
     validated: dict | None
@@ -98,10 +101,10 @@ r.provider, r.model, CASE
     WHEN a.work_unit_id IS NULL THEN NULL
     WHEN a.received > 0 AND a.received = a.quarantined THEN 'all_quarantined'
     WHEN jsonb_array_length(a.fatal_diagnostics) > 0 THEN 'fatal'
-    WHEN a.quarantined > 0 OR cardinality(a.overflow_indices) > 0 THEN 'partial'
+    WHEN a.quarantined > 0 THEN 'partial'
     WHEN a.received = 0 THEN 'empty'
     ELSE 'validated' END AS validation,
-a.received, a.accepted, a.quarantined, cardinality(a.overflow_indices) AS overflowed,
+a.received, a.accepted, a.quarantined,
 coalesce(a.output_version,u.execution_metadata->>'attribute_output_version') AS output_version,
 a.output_bytes, a.output_sha256, a.expires_at,
 (a.expires_at > statement_timestamp()) AS retained,
@@ -166,7 +169,6 @@ def attempt_detail(engine, attempt_id):
         ELSE '[]'::jsonb END AS recognition_diagnostics,
     coalesce(a.attribute_reasoning_effort, u.execution_metadata->>'attribute_reasoning_effort')
         AS requested_reasoning_effort,
-    coalesce(a.overflow_indices,ARRAY[]::integer[]) AS overflow_indices,
     coalesce(a.rejections,'[]'::jsonb) AS rejections,
     coalesce(a.fatal_diagnostics,c.validation_diagnostics,'[]'::jsonb) AS fatal
     {_JOINS} LEFT JOIN extraction_stage_results s ON s.work_unit_id=u.id
@@ -181,16 +183,21 @@ def attempt_detail(engine, attempt_id):
         candidates = (
             conn.execute(
                 text("""
-            SELECT ordinal, local_ref, mapping_status, reason_code, registry_type, tag,
-              proposed_value, alternate_representations,
+            SELECT ordinal, local_ref, registry_type, tag, normalization, attribute_key,
+              attribute_origin, owner_mode, disposition, source_support, reconciliation_eligibility,
+              proposed_value, proposed_unit,
+              coalesce((SELECT jsonb_agg(jsonb_build_object(
+                  'equipment_id', o.equipment_id, 'local_ref', e.local_ref) ORDER BY o.ordinal)
+                FROM extraction_attribute_owners o
+                JOIN extraction_candidates e ON e.id=o.equipment_id
+                WHERE o.candidate_id=c.id), '[]'::jsonb) AS proposed_owners,
               normalized_type, normalized_unit,
               coalesce(value_number::text, value_integer::text, value_text,
                        value_boolean::text) AS normalized_value,
               coalesce((SELECT jsonb_agg(jsonb_build_object(
-                'role', e.role, 'localization', e.localization, 'reason_code', e.reason_code
-              ) || CASE WHEN c.kind='EQUIPMENT' THEN jsonb_build_object(
-                'region', e.region, 'page_basis', e.page_basis
-              ) ELSE '{}'::jsonb END
+                'role', e.role, 'localization', e.localization, 'reason_code', e.reason_code,
+                'input_ordinal', e.input_ordinal, 'region', e.region, 'page_basis', e.page_basis
+              )
               ORDER BY e.ordinal) FROM extraction_evidence e WHERE e.candidate_id=c.id),
                 '[]'::jsonb) AS evidence
             FROM extraction_candidates c WHERE c.work_unit_id=:id
@@ -212,7 +219,6 @@ def attempt_detail(engine, attempt_id):
         prompt_version=row["prompt_version"],
         fatal=row["fatal"],
         recognition_diagnostics=row["recognition_diagnostics"],
-        overflow_indices=row["overflow_indices"],
         rejections=[
             {k: item[k] for k in ("collection", "index", "issues")} for item in row["rejections"]
         ],

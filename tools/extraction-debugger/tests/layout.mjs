@@ -11,12 +11,12 @@ const browser = await chromium.launch({
   headless: true,
 });
 const id = "10000000-0000-4000-8000-000000000001";
-const accepted = { local_ref: "a2", attribute_key: "model", raw_value: "<svg onload=alert(1)> Ω" };
-const rejected = { collection: "attributes", index: 0,
-  issues: [{ category: "FIELD_CONSTRAINT", error_type: "string_too_short", path: ["attributes", 0, "raw_value"] }] };
+const accepted = { local_ref: "attribute-2", ordinal: 2, attribute_key: "model", source: {kind: "LITERAL", expression: "<svg onload=alert(1)> Ω"} };
+const rejected = { collection: "assertions", index: 0,
+  issues: [{ category: "FIELD_CONSTRAINT", error_type: "string_too_short", path: ["assertions", 0, "source"] }] };
 const attempt = {
   attempt_id: id, run_id: id, document: "Synthetic breaker schedule", page: 1, attempt_number: 1,
-  status: "COMPLETED", provider: "openai", model: "fixture", validation: "partial", received: 2,
+  stage: "ATTRIBUTE_EXTRACTION", status: "COMPLETED", provider: "openai", model: "fixture", validation: "partial", received: 2,
   accepted: 1, quarantined: 1, published: 1, retained: true, expires_at: "2099-01-01T00:00:00Z",
   finished_at: "2026-01-01T00:00:00Z", duration_ms: 57000, output_sha256: "a".repeat(64),
 };
@@ -27,22 +27,22 @@ try {
       if (!(await route.request().allHeaders()).cookie) return route.continue();
       const path = new URL(route.request().url()).pathname;
       if (path.endsWith("/original")) return route.fulfill({
-        body: JSON.stringify({ attributes: [{ local_ref: "a1", raw_value: "" }, accepted], raw_unmapped: [] }),
+        body: JSON.stringify({ assertions: [{ source: null }, { attribute_key: accepted.attribute_key, source: accepted.source }] }),
       });
       return route.fulfill({ json: path === "/api/attempts" ? { items: [attempt], next_cursor: null } : {
-        attempt, rejections: [rejected], fatal: [], validated: { attributes: [accepted], raw_unmapped: [] },
-        candidates: [{ ordinal: 0, local_ref: "a2", mapping_status: "UNMAPPED", reason_code: "unit_unverified",
-          proposed_value: null, alternate_representations: [], evidence: [] }],
+        attempt, rejections: [rejected], fatal: [], validated: { assertions: [accepted] },
+        candidates: [{ ordinal: 0, local_ref: "attribute-2", normalization: "UNRESOLVED",
+          proposed_value: null, proposed_owners: [], evidence: [] }],
       } });
     });
     await page.goto("http://127.0.0.1:3100");
     await page.getByLabel("Startup secret").fill(secret);
     await page.getByRole("button", { name: "Sign in" }).click();
     await page.getByRole("button", { name: /Synthetic breaker schedule/ }).click();
-    await page.getByRole("button", { name: /attributes\[0\]/ }).click();
-    await page.getByText("attributes[0].raw_value").waitFor();
+    await page.getByRole("button", { name: /assertions\[0\]/ }).click();
+    await page.getByText("assertions[0].source").waitFor();
     await page.getByRole("button", { name: "Reveal original response" }).click();
-    await page.getByRole("button", { name: /attributes\[1\]/ }).click();
+    await page.getByRole("button", { name: /assertions\[1\]/ }).click();
     await page.getByRole("button", { name: "Compare" }).click();
     await page.getByText("Validated assertion").waitFor();
     const layout = await page.evaluate(() => ({

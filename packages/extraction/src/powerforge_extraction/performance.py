@@ -88,7 +88,6 @@ class AttemptPerformance(Metrics):
     assertions_received: Count | None = None
     assertions_accepted: Count | None = None
     assertions_quarantined: Count | None = None
-    assertions_overflowed: Count | None = None
     input_configuration: Literal[ATTRIBUTE_PAGE_INPUT_VERSION] | None = None
     source_projection: (
         Literal[

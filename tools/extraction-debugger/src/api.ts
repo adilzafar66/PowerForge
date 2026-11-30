@@ -1,22 +1,25 @@
 export type Issue = { category: string; error_type: string; path: (string | number)[] };
-export type Collection = "attributes" | "raw_unmapped";
+export type Collection = "assertions";
 export type Attempt = {
   stage?: "EQUIPMENT_RECOGNITION" | "ATTRIBUTE_EXTRACTION";
   attempt_id: string; run_id: string; document: string; page: number; attempt_number: number;
   finished_at: string | null; status: string; provider: string; model: string | null;
   validation: string | null; received: number | null; accepted: number | null;
-  quarantined: number | null; overflowed?: number | null; output_version?: string | null; output_bytes: number | null; output_sha256: string | null;
+  quarantined: number | null; output_version?: string | null; output_bytes: number | null; output_sha256: string | null;
   expires_at: string | null; retained: boolean | null; duration_ms: number | null;
   input_tokens: number | null; output_tokens: number | null; cached_input_tokens: number | null;
   cost: string | null; pricing_basis: string | null; published: number | null; error_code: string | null;
 };
 export type Rejection = { collection: Collection; index: number; issues: Issue[] };
 export type PublishedCandidate = {
-  ordinal: number; registry_type?: string | null; tag?: string | null; local_ref: string; mapping_status: string; reason_code: string | null;
+  ordinal: number; registry_type?: string | null; tag?: string | null; local_ref: string; normalization: string | null;
+  attribute_key: string | null; attribute_origin: string | null; owner_mode: string | null;
+  disposition: string | null; source_support: string | null; reconciliation_eligibility: string | null;
+  proposed_owners: { equipment_id: string; local_ref: string }[];
   proposed_value: string | number | boolean | null;
-  alternate_representations: { value: string; unit: string }[] | null;
+  proposed_unit: string | null;
   normalized_type: string | null; normalized_value: string | null; normalized_unit: string | null;
-  evidence: { role: string; localization: string; reason_code: string | null }[];
+  evidence: { role: string; localization: string; reason_code: string | null; input_ordinal: number | null }[];
 };
 type Performance = {
   version: 1 | 2;
@@ -55,7 +58,7 @@ export type Detail = {
   requested_reasoning_effort?: "none" | "low" | "medium" | null;
   attempt: Attempt; request_sha256: string | null; result_sha256: string | null;
   upstream_sha256: string | null; schema_version: string | null; prompt_version: string | null;
-  rejections: Rejection[]; overflow_indices?: number[]; fatal: Issue[];
+  rejections: Rejection[]; fatal: Issue[];
   recognition_diagnostics?: { ref?: string; related_ref?: string; code: string; role?: string; locator?: number; omitted?: number }[];
   validated: Record<string, unknown> | null; candidates: PublishedCandidate[];
 };

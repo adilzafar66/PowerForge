@@ -15,10 +15,9 @@ from powerforge_api.schemas.extraction_publication import (
     EquipmentCandidate,
     Group,
     MembersPage,
-    NormalizedValue,
     PinnedRunPage,
+    ProposedOwner,
     ReportedPageEvidence,
-    ResolvedEvidence,
     RunSources,
     SignedArtifact,
     UnresolvedEvidence,
@@ -28,15 +27,18 @@ from powerforge_api.services.extraction_cursor import decode_cursor, encode_curs
 from powerforge_document_processing.models import DocumentPage
 from powerforge_document_processing.storage import StorageError
 from powerforge_engineering_model.registry import list_equipment_definitions
-from powerforge_extraction.assertion_consistency import redundant_assertions
 from powerforge_extraction.enrichment_execution import read_exact
 from powerforge_extraction.enrichment_models import RunSourceEnrichmentBinding as Binding
 from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.pinned_sources import selected_snapshot
-from powerforge_extraction.publication_records import Candidate, Fragment
+from powerforge_extraction.publication_records import AttributeOwner, Candidate, Fragment
 from powerforge_extraction.response_audit import ResponseAudit
-from powerforge_extraction.stage_execution import StageResult, recognition_result
-from powerforge_provenance.locations import Region
+from powerforge_extraction.stage_contracts import (
+    CalculationInput,
+    PageAttributeResult,
+    contract_hash,
+)
+from powerforge_extraction.stage_execution import StageResult
 
 UNASSIGNED_KEY = UUID(int=0)
 EQUIPMENT_NAMES = {e.key: e.display_name for e in list_equipment_definitions()}
@@ -70,15 +72,12 @@ def _equipment_name(tag, registry_type, occurrence):
     return f"{EQUIPMENT_NAMES[registry_type]} {occurrence}"
 
 
-def _candidate(row, equipment_type, evidence_ids, occurrence, assertion, redundant_id):
+def _candidate(row, evidence_ids, occurrence, assertion, members):
     common = dict(
         id=row.id,
         page_id=row.document_page_id,
         attempt_id=row.work_unit_id,
-        mapping_status=row.mapping_status,
-        reason_code=row.reason_code,
         evidence_ids=evidence_ids,
-        conflict=row.conflict,
     )
     if row.kind == "EQUIPMENT":
         return EquipmentCandidate(
@@ -88,45 +87,21 @@ def _candidate(row, equipment_type, evidence_ids, occurrence, assertion, redunda
             registry_display_name=EQUIPMENT_NAMES[row.registry_type],
             tag=row.tag,
         )
-    normalized = None
-    if row.normalized_type:
-        value = {
-            "NUMBER": str(row.value_number),
-            "INTEGER": str(row.value_integer),
-            "TEXT": row.value_text,
-            "ENUM": row.value_text,
-            "BOOLEAN": row.value_boolean,
-        }[row.normalized_type]
-        normalized = NormalizedValue(
-            type=row.normalized_type, value=value, unit=row.normalized_unit
-        )
+    labels = {
+        ATTRIBUTE_NAMES[(definition.equipment_type, assertion.attribute_key)]
+        for definition in assertion.definitions
+    }
     return AttributeCandidate(
         **common,
-        equipment_id=row.equipment_id,
-        association=row.association,
-        raw_unmapped=row.raw_unmapped,
-        origin=row.attribute_origin or "EXTRACTED",
-        attribute_display_name=ATTRIBUTE_NAMES.get((equipment_type, row.proposed_attribute_key)),
-        raw_label=row.raw_label,
-        raw_value=row.raw_value,
-        raw_unit=row.raw_unit,
-        proposed_value=(
-            row.proposed_value
-            if row.proposed_value is not None
-            else assertion.get("proposed_enum_value")
+        attribute_display_name=next(iter(labels)) if len(labels) == 1 else assertion.attribute_key,
+        proposed_owners=members,
+        inputs=[
+            CalculationInput.model_validate(item.model_dump(exclude={"evidence"}))
+            for item in assertion.inputs
+        ],
+        **assertion.model_dump(
+            exclude={"evidence", "inputs", "ordinal", "local_ref", "owner_refs", "definitions"}
         ),
-        proposed_unit=row.proposed_unit,
-        alternate_representations=row.alternate_representations or [],
-        inference_explanation=row.inference_explanation,
-        inference_basis=row.inference_basis,
-        source_expression=assertion.get("source_expression"),
-        source_display_label=assertion.get("display_label"),
-        redundant_with_id=redundant_id,
-        value_source_support=row.value_source_support or "UNVERIFIED",
-        qualifiers=row.qualifiers or [],
-        value_form=row.value_form,
-        proposed_attribute_key=row.proposed_attribute_key,
-        normalized=normalized,
     )
 
 
@@ -156,9 +131,16 @@ def _group(
     )
 
 
+def _matching_group_expression():
+    return case(
+        (Candidate.kind == "EQUIPMENT", Candidate.id),
+        (Candidate.owner_mode.in_(("INDIVIDUAL", "SHARED")), AttributeOwner.equipment_id),
+    )
+
+
 def _candidate_rows(run_id, query, term):
     owner = aliased(Candidate)
-    group_id = case((Candidate.kind == "EQUIPMENT", Candidate.id), else_=Candidate.equipment_id)
+    group_id = _matching_group_expression()
     stmt = (
         select(
             Candidate.id.label("candidate_id"),
@@ -168,12 +150,14 @@ def _candidate_rows(run_id, query, term):
         )
         .select_from(Candidate)
         .join(DocumentPage, DocumentPage.id == Candidate.document_page_id)
-        .outerjoin(owner, owner.id == Candidate.equipment_id)
+        .outerjoin(AttributeOwner, AttributeOwner.candidate_id == Candidate.id)
+        .outerjoin(owner, owner.id == AttributeOwner.equipment_id)
         .where(Candidate.run_id == run_id)
+        .distinct()
     )
     if term:
         positions = _equipment_order(run_id)
-        stmt = stmt.outerjoin(positions, positions.c.id == group_id)
+        stmt = stmt.outerjoin(positions, positions.c.id == func.coalesce(owner.id, Candidate.id))
         tag = func.coalesce(Candidate.tag, owner.tag)
         display_name = case(
             (tag.is_not(None), tag),
@@ -199,7 +183,7 @@ def _candidate_rows(run_id, query, term):
         )
     for column, value in (
         (Candidate.kind, query.kind),
-        (Candidate.mapping_status, query.mapping_status),
+        (Candidate.normalization, query.normalization),
         (Candidate.document_page_id, query.page_id),
         (func.coalesce(Candidate.registry_type, owner.registry_type), query.equipment_type),
     ):
@@ -317,7 +301,7 @@ def candidates(reader, run_id, query):
                     exists().where(
                         Candidate.run_id == run_id,
                         Candidate.kind == "ATTRIBUTE",
-                        Candidate.equipment_id.is_(None),
+                        Candidate.owner_mode.in_(("UNASSIGNED", "UNCERTAIN")),
                     )
                 )
             )
@@ -337,20 +321,45 @@ def candidates(reader, run_id, query):
         group_matches = matching.c.group_id == group_id
         stmt = stmt.where(group_matches)
         if query.candidate_id is not None:
-            member = session.scalar(
-                select(Candidate).where(
-                    Candidate.run_id == run_id, Candidate.id == query.candidate_id
+            selected = session.scalar(
+                select(
+                    exists(
+                        _candidate_rows(
+                            run_id,
+                            query.model_copy(
+                                update={
+                                    "search": None,
+                                    "normalization": None,
+                                    "kind": None,
+                                    "page_id": None,
+                                    "equipment_type": None,
+                                }
+                            ),
+                            "",
+                        ).where(
+                            Candidate.id == query.candidate_id,
+                            _matching_group_expression() == group_id,
+                        )
+                    )
                 )
             )
-            if (
-                member is None
-                or (member.id if member.kind == "EQUIPMENT" else member.equipment_id) != group_id
-            ):
+            if not selected:
                 raise RevisionDocumentNotFound("Candidate not found in group")
             stmt = stmt.where(matching.c.candidate_id == query.candidate_id)
     elif query.equipment_id is not None:
-        stmt = stmt.where(matching.c.group_id == query.equipment_id)
+        stmt = stmt.where(
+            or_(
+                matching.c.group_id == query.equipment_id,
+                exists(
+                    select(1).where(
+                        AttributeOwner.candidate_id == matching.c.candidate_id,
+                        AttributeOwner.equipment_id == query.equipment_id,
+                    )
+                ),
+            )
+        )
 
+    stmt = stmt.distinct()
     total = session.scalar(select(func.count()).select_from(stmt.subquery()))
     batch, cursors = _page(session, query, scope, limit, stmt)
     items = _load_items(session, run_id, [row.candidate_id for row in batch])
@@ -385,31 +394,34 @@ def candidates(reader, run_id, query):
 def _load_items(session, run_id, ids):
     if not ids:
         return []
-    owner = aliased(Candidate)
     positions = _equipment_order(run_id)
     rows = {
-        row.id: (row, equipment_type, occurrence)
-        for row, equipment_type, occurrence in session.execute(
-            select(Candidate, owner.registry_type, positions.c.occurrence)
-            .outerjoin(owner, owner.id == Candidate.equipment_id)
+        row.id: (row, occurrence)
+        for row, occurrence in session.execute(
+            select(Candidate, positions.c.occurrence)
             .outerjoin(positions, positions.c.id == Candidate.id)
             .where(Candidate.run_id == run_id, Candidate.id.in_(ids))
         )
     }
-    stage_ids = {row.work_unit_id for row, _, _ in rows.values()}
-    stages = {
-        s.work_unit_id: (
-            recognition_result(s).model_dump(mode="json")
-            if s.stage == "EQUIPMENT_RECOGNITION"
-            else s.payload
-        )
-        for s in session.scalars(select(StageResult).where(StageResult.work_unit_id.in_(stage_ids)))
-    }
-    duplicate_refs = {key: redundant_assertions(payload) for key, payload in stages.items()}
-    local_ids = {
-        (row.work_unit_id, row.local_ref): row.id
-        for row in session.scalars(select(Candidate).where(Candidate.work_unit_id.in_(stage_ids)))
-    }
+    stage_ids = {row.work_unit_id for row, _ in rows.values() if row.kind == "ATTRIBUTE"}
+    stages = {}
+    for stage in session.scalars(
+        select(StageResult).where(StageResult.work_unit_id.in_(stage_ids))
+    ):
+        from powerforge_extraction.identities import canonical_json
+
+        result = PageAttributeResult.model_validate_json(canonical_json(stage.payload))
+        if contract_hash(result) != stage.result_hash:
+            raise ValueError("Stored attribute result identity differs")
+        stages[stage.work_unit_id] = result
+    members = defaultdict(list)
+    for attribute_id, equipment_id, ref in session.execute(
+        select(AttributeOwner.candidate_id, AttributeOwner.equipment_id, Candidate.local_ref)
+        .join(Candidate, Candidate.id == AttributeOwner.equipment_id)
+        .where(AttributeOwner.run_id == run_id, AttributeOwner.candidate_id.in_(ids))
+        .order_by(AttributeOwner.candidate_id, AttributeOwner.ordinal)
+    ):
+        members[attribute_id].append(ProposedOwner(equipment_id=equipment_id, local_ref=ref))
     evidence = defaultdict(list)
     for owner_id, evidence_id in session.execute(
         select(Fragment.candidate_id, Fragment.id)
@@ -419,24 +431,11 @@ def _load_items(session, run_id, ids):
         evidence[owner_id].append(evidence_id)
     items = []
     for id in ids:
-        row, equipment_type, occurrence = rows[id]
-        payload = stages[row.work_unit_id]
-        assertions = (
-            payload.get("equipment", ())
-            if row.kind == "EQUIPMENT"
-            else (*payload.get("attributes", ()), *payload.get("raw_unmapped", ()))
+        row, occurrence = rows[id]
+        assertion = (
+            stages[row.work_unit_id].assertions[row.ordinal] if row.kind == "ATTRIBUTE" else None
         )
-        primary_ref = duplicate_refs[row.work_unit_id].get(row.local_ref)
-        items.append(
-            _candidate(
-                row,
-                equipment_type,
-                evidence[id],
-                occurrence,
-                assertions[row.ordinal],
-                local_ids.get((row.work_unit_id, primary_ref)),
-            )
-        )
+        items.append(_candidate(row, evidence[id], occurrence, assertion, members[id]))
     return items
 
 
@@ -459,15 +458,13 @@ def sources(reader, run_id):
             received=received,
             accepted=accepted,
             quarantined=quarantined,
-            overflowed=overflowed,
         )
-        for page_id, received, accepted, quarantined, overflowed in reader.session.execute(
+        for page_id, received, accepted, quarantined in reader.session.execute(
             select(
                 ResponseAudit.document_page_id,
                 ResponseAudit.received,
                 ResponseAudit.accepted,
                 ResponseAudit.quarantined,
-                func.cardinality(ResponseAudit.overflow_indices),
             )
             .join(StageResult, StageResult.work_unit_id == ResponseAudit.work_unit_id)
             .where(ResponseAudit.run_id == run_id)
@@ -517,7 +514,7 @@ def evidence(reader, evidence_id, storage, expires):
     session = reader.session
     scope = reader._runs().subquery()
     statement = (
-        select(Fragment, Binding, Candidate.kind, Candidate.value_source_support)
+        select(Fragment, Binding, Candidate.kind, Candidate.source_support)
         .join(scope, scope.c.id == Fragment.run_id)
         .join(Candidate, Candidate.id == Fragment.candidate_id)
         .join(
@@ -548,48 +545,20 @@ def evidence(reader, evidence_id, storage, expires):
         id=row.id,
         candidate_id=row.candidate_id,
         role=row.role,
+        input_ordinal=row.input_ordinal,
         page_id=row.document_page_id,
         page_image_id=row.page_image_id,
         page_image=page_image,
         page_image_width=snapshot.image.width_px,
         page_image_height=snapshot.image.height_px,
-        candidate_value_source_support=(value_source_support or "UNVERIFIED")
+        candidate_source_support=(value_source_support or "UNVERIFIED")
         if kind == "ATTRIBUTE"
         else None,
     )
-    if row.localization == "RESOLVED":
-        source = next(
-            (item for item in snapshot.prepared.objects if item[0].id == row.text_artifact_id), None
-        )
-        if source is None:
-            raise StorageDownloadFailed("Pinned evidence source unavailable")
-        artifact, data = signed(*source, "text/plain; charset=utf-8")
-        try:
-            text = data.decode("utf-8")
-        except UnicodeError:
-            raise StorageDownloadFailed("Pinned evidence source unavailable") from None
-        if row.end > len(text) or text[row.start : row.end] != row.quote:
-            raise StorageDownloadFailed("Pinned evidence source unavailable")
-        return ResolvedEvidence(
-            **common,
-            modality=row.modality,
-            text_artifact_id=row.text_artifact_id,
-            text_artifact=artifact,
-            start=row.start,
-            end=row.end,
-            quote=row.quote,
-            regions=row.regions,
-            source_issues=row.source_issues,
-        )
     if row.localization == "VISUAL_REPORTED":
         from powerforge_extraction.recognition import RecognitionRegion
 
-        region = (
-            RecognitionRegion.model_validate(row.region)
-            if kind == "EQUIPMENT"
-            else Region.model_validate(row.region)
-        )
-        return VisualEvidence(**common, reported_text=row.reported_text, region=region)
+        return VisualEvidence(**common, region=RecognitionRegion.model_validate(row.region))
     if row.localization == "PAGE_REPORTED":
         return ReportedPageEvidence(**common, page_basis=row.page_basis)
     return UnresolvedEvidence(**common, reason_code=row.reason_code)

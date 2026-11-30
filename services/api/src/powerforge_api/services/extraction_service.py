@@ -286,14 +286,13 @@ def _assertion_validation(audit):
             "REJECTED"
             if audit.fatal_diagnostics
             else "PARTIALLY_VALIDATED"
-            if audit.quarantined or audit.overflow_indices
+            if audit.quarantined
             else "VALIDATED"
         ),
         "counts": dict(
             received=audit.received,
             accepted=audit.accepted,
             quarantined=audit.quarantined,
-            overflowed=len(audit.overflow_indices),
         )
         if audit.received is not None
         else None,
