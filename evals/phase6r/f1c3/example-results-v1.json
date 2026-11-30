@@ -1,0 +1,381 @@
+{
+  "version": "f1-c3-example-evaluation-v1",
+  "examples": {
+    "schneider-amp-pole": [
+      {
+        "ordinal": 1,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": 3,
+        "source_support": "UNVERIFIED",
+        "reported_locations": 1,
+        "invalid_locations": 0,
+        "eligible_owner_links": [
+          "equipment-1"
+        ],
+        "selected_effective_value": null
+      }
+    ],
+    "schneider-sensor-trip": [
+      {
+        "ordinal": 1,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "250",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 1,
+        "invalid_locations": 0,
+        "eligible_owner_links": [
+          "equipment-1"
+        ],
+        "selected_effective_value": null
+      },
+      {
+        "ordinal": 2,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "200",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 1,
+        "invalid_locations": 0,
+        "eligible_owner_links": [
+          "equipment-1"
+        ],
+        "selected_effective_value": null
+      },
+      {
+        "ordinal": 3,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": 3,
+        "source_support": "UNVERIFIED",
+        "reported_locations": 1,
+        "invalid_locations": 0,
+        "eligible_owner_links": [
+          "equipment-1"
+        ],
+        "selected_effective_value": null
+      }
+    ],
+    "labeled-frame-trip": [
+      {
+        "ordinal": 1,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "250",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 0,
+        "invalid_locations": 0,
+        "eligible_owner_links": [
+          "equipment-1"
+        ],
+        "selected_effective_value": null
+      },
+      {
+        "ordinal": 2,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "200",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 0,
+        "invalid_locations": 0,
+        "eligible_owner_links": [
+          "equipment-1"
+        ],
+        "selected_effective_value": null
+      }
+    ],
+    "ups-voltage": [
+      {
+        "ordinal": 1,
+        "status": "REVIEW",
+        "warning": "NO_SUPPORTED_CANONICAL_SCALAR",
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "reported_locations": 1,
+        "invalid_locations": 0,
+        "eligible_owner_links": [],
+        "selected_effective_value": null
+      }
+    ],
+    "delta-ratings": [
+      {
+        "ordinal": 1,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "2000",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 1,
+        "invalid_locations": 0,
+        "eligible_owner_links": [
+          "equipment-1"
+        ],
+        "selected_effective_value": null
+      },
+      {
+        "ordinal": 2,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "2667",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 1,
+        "invalid_locations": 0,
+        "eligible_owner_links": [],
+        "selected_effective_value": null
+      }
+    ],
+    "rounded-dimension": [
+      {
+        "ordinal": 1,
+        "status": "REVIEW",
+        "warning": "ROUNDED_SOURCE_ALTERNATES",
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "reported_locations": 1,
+        "invalid_locations": 0,
+        "eligible_owner_links": [],
+        "selected_effective_value": null
+      }
+    ],
+    "contextual-unit": [
+      {
+        "ordinal": 1,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "0.6",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 1,
+        "invalid_locations": 0,
+        "eligible_owner_links": [
+          "equipment-1"
+        ],
+        "selected_effective_value": null
+      }
+    ],
+    "simson-conditional": [
+      {
+        "ordinal": 1,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "2.82",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 1,
+        "invalid_locations": 0,
+        "eligible_owner_links": [
+          "equipment-1"
+        ],
+        "selected_effective_value": null
+      },
+      {
+        "ordinal": 2,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "3.38",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 1,
+        "invalid_locations": 0,
+        "eligible_owner_links": [
+          "equipment-1"
+        ],
+        "selected_effective_value": null
+      }
+    ],
+    "synchronous-speed": [
+      {
+        "ordinal": 1,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "1800",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 2,
+        "invalid_locations": 0,
+        "eligible_owner_links": [
+          "equipment-1"
+        ],
+        "selected_effective_value": null
+      }
+    ],
+    "manufacturer-inference": [
+      {
+        "ordinal": 1,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "ELECTRONIC",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 1,
+        "invalid_locations": 0,
+        "eligible_owner_links": [
+          "equipment-1"
+        ],
+        "selected_effective_value": null
+      }
+    ],
+    "explicit-precedence": [
+      {
+        "ordinal": 1,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "1795",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 0,
+        "invalid_locations": 0,
+        "eligible_owner_links": [
+          "equipment-1"
+        ],
+        "selected_effective_value": null
+      },
+      {
+        "ordinal": 2,
+        "status": "REJECT",
+        "warning": "EXPLICIT_VALUE_PRECEDENCE",
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "reported_locations": 2,
+        "invalid_locations": 0,
+        "eligible_owner_links": [],
+        "selected_effective_value": null
+      }
+    ],
+    "abstention": [],
+    "source-conflict": [
+      {
+        "ordinal": 1,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "0.575",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 0,
+        "invalid_locations": 0,
+        "eligible_owner_links": [],
+        "selected_effective_value": null,
+        "unresolved_source_conflict": true
+      },
+      {
+        "ordinal": 2,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "0.6",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 0,
+        "invalid_locations": 0,
+        "eligible_owner_links": [],
+        "selected_effective_value": null,
+        "unresolved_source_conflict": true
+      },
+      {
+        "ordinal": 3,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "0.55",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 0,
+        "invalid_locations": 0,
+        "eligible_owner_links": [],
+        "selected_effective_value": null
+      }
+    ],
+    "shared-owner": [
+      {
+        "ordinal": 1,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": "0.575",
+        "source_support": "UNVERIFIED",
+        "reported_locations": 1,
+        "invalid_locations": 0,
+        "eligible_owner_links": [
+          "equipment-1",
+          "equipment-2"
+        ],
+        "selected_effective_value": null
+      }
+    ],
+    "uncertain-owner": [
+      {
+        "ordinal": 1,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": 3,
+        "source_support": "UNVERIFIED",
+        "reported_locations": 0,
+        "invalid_locations": 0,
+        "eligible_owner_links": [],
+        "selected_effective_value": null
+      }
+    ],
+    "unassigned": [
+      {
+        "ordinal": 1,
+        "status": "NORMALIZED",
+        "warning": null,
+        "normalized_value": 3,
+        "source_support": "UNVERIFIED",
+        "reported_locations": 0,
+        "invalid_locations": 0,
+        "eligible_owner_links": [],
+        "selected_effective_value": null
+      }
+    ],
+    "foreign-reference": [
+      {
+        "ordinal": 1,
+        "status": "REJECT",
+        "warning": "OWNER_REFERENCE",
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "reported_locations": 0,
+        "invalid_locations": 0,
+        "eligible_owner_links": [],
+        "selected_effective_value": null
+      }
+    ],
+    "invalid-enum-unit": [
+      {
+        "ordinal": 1,
+        "status": "REJECT",
+        "warning": "REGISTRY_VALUE_TYPE",
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "reported_locations": 0,
+        "invalid_locations": 0,
+        "eligible_owner_links": [],
+        "selected_effective_value": null
+      },
+      {
+        "ordinal": 2,
+        "status": "REJECT",
+        "warning": "INCOMPATIBLE_UNIT",
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "reported_locations": 0,
+        "invalid_locations": 0,
+        "eligible_owner_links": [],
+        "selected_effective_value": null
+      },
+      {
+        "ordinal": 3,
+        "status": "REVIEW",
+        "warning": "MISSING_OR_AMBIGUOUS_UNIT",
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "reported_locations": 0,
+        "invalid_locations": 0,
+        "eligible_owner_links": [],
+        "selected_effective_value": null
+      }
+    ],
+    "inexact-conversion": [
+      {
+        "ordinal": 1,
+        "status": "REVIEW",
+        "warning": "INEXACT_CANONICAL_CONVERSION",
+        "normalized_value": null,
+        "source_support": "UNVERIFIED",
+        "reported_locations": 0,
+        "invalid_locations": 0,
+        "eligible_owner_links": [],
+        "selected_effective_value": null
+      }
+    ]
+  }
+}
