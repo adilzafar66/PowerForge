@@ -1,12 +1,14 @@
 # F1-C5 · Page-level Stage 2 implementation plan
 
-**Status: four milestones approved, with clean-cutover details pending final review.** Implement [the canonical Stage 2 specification](phase-6r-page-attribute-extraction.md) as a coordinated cutover. The [approved engineering objective](phase-6r-attribute-extraction-objective.md) remains authoritative. This plan makes no code, schema, deployment or paid-provider changes.
+**Status: four milestones approved. Milestone A is implemented and pending review.** Implement [the canonical Stage 2 specification](phase-6r-page-attribute-extraction.md) as a coordinated cutover. The [approved engineering objective](phase-6r-attribute-extraction-objective.md) remains authoritative. This plan makes no code, schema, deployment or paid-provider changes.
 
 ## A · Canonical contract and fixture replay
 
 Define Stage 2 wire and internal types in `stage_contracts.py`. Use `attribute_admission.py` and `response_diagnostics.py` for bounded raw admission, provider-position IDs, partial response quarantine, and optional locator handling. Keep strict structure and provider compatibility via the existing schema projection. Make original output bytes the authoritative audit. Put policy for mechanical scope/applicability outside the model. Use the established `value_proposal.py`, `unit_notation.py` and registry normalizer where they enforce exact decimal and safe units. Replace generic whole-expression parsing, obsolete form flags and proof of equality of alternate printings as mandatory gates.
 
 **Gate:** Replay the F1-C3-E cases and P2-R exact integer/invalid-locator controls. Assert exact units and precision, registry type applicability, strict enums/booleans, bounds and output schema compatibility. Exercise EXTRACTED with meaningful literal only, CALCULATED with uncertain/inferred input, INFERRED without literal value support, exact source notation and unsupported interpretations. Exercise duplicate JSON member, truncated envelope, incorrect owner IDs, all-quarantined, mixed valid/invalid peers, exact coordinate strings, locator/input budgets. Use synthetic provider wire fixtures offline. [Current admission](../../packages/extraction/src/powerforge_extraction/attribute_admission.py) · [Contracts](../../packages/extraction/src/powerforge_extraction/stage_contracts.py) · [P2-R](../../evals/phase6r/f1c4p1/P2-ADMISSION-REVIEW.md)
+
+**A verification:** [Contract, replay results and initial legacy dependency inventory](../../evals/phase6r/f1c5/MILESTONE-A.md).
 
 ## B · Profile, dispatch and evidence
 
@@ -63,4 +65,4 @@ If image legibility materially reduces the frozen quality metrics, record the af
 
 ## Final review and authorizations
 
-The architecture, canonical contract, image-only initial source, region evidence, recoverable admission, Stage 1 retention, parallel processing and A–D milestones are approved subject to final documentation review. Confirm the exact extraction cleanup allowlist, storage lifecycle and backup/recovery strategy after the dependency audit. Confirm held-out corpus and numeric quality gates before separately authorizing live validation. This revision does not authorize production implementation, working-database deletion, migrations or paid calls.
+The architecture, canonical contract, image-only initial source, region evidence, recoverable admission, Stage 1 retention, parallel processing and A–D milestones are approved. Confirm the exact extraction cleanup allowlist, storage lifecycle and backup/recovery strategy after the dependency audit. Confirm held-out corpus and numeric quality gates before separately authorizing live validation. Each implementation milestone requires its own approval. Working-database deletion, deployment and paid calls require separate authorization.

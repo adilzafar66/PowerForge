@@ -1,0 +1,709 @@
+{
+  "contract": "attribute-assertions-v1",
+  "source_fixture_sha256": "19acd78c9f2c933214a631487879c6a6aa279a9323050da4363c82fb93085eae",
+  "evidence_assessment": "UNAVAILABLE",
+  "cases": {
+    "schneider-amp-pole": {
+      "output_sha256": "c544b10345eaa4bffb13ff6e1ecd4641cb939f5821e0bc3b752fe55950ad348d",
+      "historical_expected": [
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "NORMALIZED",
+          "canonical_value": {
+            "value": 3,
+            "unit": null,
+            "value_type": "INTEGER"
+          },
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "schneider-sensor-trip": {
+      "output_sha256": "d6023cc3ae339898c0b2e1b8b83232bed020d1fd061f51a6684e482194a45e48",
+      "historical_expected": [
+        "NORMALIZED",
+        "NORMALIZED",
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        },
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        },
+        {
+          "normalization": "NORMALIZED",
+          "canonical_value": {
+            "value": 3,
+            "unit": null,
+            "value_type": "INTEGER"
+          },
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "labeled-frame-trip": {
+      "output_sha256": "3bda0de7bc1e49ed0ec7b5b1e39e566ea5b6f01386ba7aeef696209369ed293b",
+      "historical_expected": [
+        "NORMALIZED",
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 0,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "INSUFFICIENT_LOCATOR",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        },
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 0,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "INSUFFICIENT_LOCATOR",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "ups-voltage": {
+      "output_sha256": "bc3dc12824ef03da51884214e61456b29fdb1f1c16ef5daef98309fa18be9dbc",
+      "historical_expected": [
+        "REVIEW"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "LITERAL_ONLY",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "delta-ratings": {
+      "output_sha256": "3bf370c2445a9c52a186ae35fb8c38804b58af27f42d2b4f2b59a26cfab593c7",
+      "historical_expected": [
+        "NORMALIZED",
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        },
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER",
+            "UNSUPPORTED_DISPOSITION"
+          ]
+        }
+      ]
+    },
+    "rounded-dimension": {
+      "output_sha256": "5a00578c264c6cfe2f1ca57bc79e5397a7002b53d1747f345459c9bed868dbd0",
+      "historical_expected": [
+        "REVIEW"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "LITERAL_ONLY",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "contextual-unit": {
+      "output_sha256": "c90d9302ad50572549b2617089eb2d9363547ce3e9d784595a381ae352a95470",
+      "historical_expected": [
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "simson-conditional": {
+      "output_sha256": "b94813367befc5dbfb7bfc9dd529b6fb41204166d223efd8cf6ab7b2ef1c1421",
+      "historical_expected": [
+        "NORMALIZED",
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        },
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "synchronous-speed": {
+      "output_sha256": "7428ccf6ed72e4fd97ac4b9498908c7e20603d1f339486f7d588deb03ca45ab9",
+      "historical_expected": [
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 2,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER",
+            "UNCERTAIN_DERIVATION"
+          ]
+        }
+      ]
+    },
+    "manufacturer-inference": {
+      "output_sha256": "9d677c843668099feaed9a727674967c8c719aec295950ac3afe56eff09e28c6",
+      "historical_expected": [
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "NORMALIZED",
+          "canonical_value": {
+            "value": "ELECTRONIC",
+            "unit": null,
+            "value_type": "ENUM"
+          },
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "explicit-precedence": {
+      "output_sha256": "38fa837e77042f01b4e1104b13628110f21de6159ac4f02ddab77369e271bdcd",
+      "historical_expected": [
+        "NORMALIZED",
+        "REJECT"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 0,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "INSUFFICIENT_LOCATOR",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        },
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 2,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER",
+            "UNCERTAIN_DERIVATION"
+          ]
+        }
+      ]
+    },
+    "abstention": {
+      "output_sha256": "0391c451832d1b99356ca460b81abfd6e9dc54a0f78e94f233e3af9b053301ad",
+      "historical_expected": [],
+      "results": []
+    },
+    "source-conflict": {
+      "output_sha256": "5598fc84f208d050d609fac06b7911cc28e0855f4ec02338ee42cb00e9ce6785",
+      "historical_expected": [
+        "NORMALIZED",
+        "NORMALIZED",
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 0,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "INSUFFICIENT_LOCATOR",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        },
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 0,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "INSUFFICIENT_LOCATOR",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        },
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 0,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "INSUFFICIENT_LOCATOR",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER",
+            "UNSUPPORTED_DISPOSITION"
+          ]
+        }
+      ]
+    },
+    "shared-owner": {
+      "output_sha256": "b04d19f3dcab3287291f32b01a7863699953f9e0b262385196d7b71cf6f914cb",
+      "historical_expected": [
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "uncertain-owner": {
+      "output_sha256": "409871641ef7d26ab4fc2095892f565cb471828c3748402f374acf8167331401",
+      "historical_expected": [
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "NORMALIZED",
+          "canonical_value": {
+            "value": 3,
+            "unit": null,
+            "value_type": "INTEGER"
+          },
+          "locator_count": 0,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "INSUFFICIENT_LOCATOR",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "unassigned": {
+      "output_sha256": "f92bf347e14db3fc552096536216eaef9de48027cc31de8f66857cab4700f0a9",
+      "historical_expected": [
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "NORMALIZED",
+          "canonical_value": {
+            "value": 3,
+            "unit": null,
+            "value_type": "INTEGER"
+          },
+          "locator_count": 0,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "INSUFFICIENT_LOCATOR",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "foreign-reference": {
+      "output_sha256": "0f045f022e4317cec6eed08119eceeeb3276ee82865a4527c86ce14a8fa3d5ca",
+      "historical_expected": [
+        "REJECT"
+      ],
+      "results": [
+        {
+          "quarantine": [
+            {
+              "category": "CROSS_FIELD",
+              "error_type": "foreign_owner_reference",
+              "path": [
+                "assertions",
+                0,
+                "owner_refs"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "invalid-enum-unit": {
+      "output_sha256": "5b8a1644ec8eb4fb814f9f7f4089b28911a748ce343726821a9f621e58bcc7c2",
+      "historical_expected": [
+        "REJECT",
+        "REJECT",
+        "REVIEW"
+      ],
+      "results": [
+        {
+          "quarantine": [
+            {
+              "category": "FIELD_CONSTRAINT",
+              "error_type": "registry_proposal_value",
+              "path": [
+                "assertions",
+                0,
+                "proposal",
+                "value"
+              ]
+            }
+          ]
+        },
+        {
+          "quarantine": [
+            {
+              "category": "FIELD_CONSTRAINT",
+              "error_type": "registry_proposal_unit",
+              "path": [
+                "assertions",
+                1,
+                "proposal",
+                "unit"
+              ]
+            }
+          ]
+        },
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 0,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_MISSING",
+            "INSUFFICIENT_LOCATOR",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "inexact-conversion": {
+      "output_sha256": "2a890ebd807a27979f5e927103a8182409245a38eaed794bf0b01d05a49c87b2",
+      "historical_expected": [
+        "REVIEW"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 0,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "INSUFFICIENT_LOCATOR",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "schneider-voltage-selection": {
+      "output_sha256": "c256bf77f8cfc691733d1725ec89ac76e2fa5cae1858b14d1240518346e61d07",
+      "historical_expected": [
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "graphical-connection": {
+      "output_sha256": "a53944cfd094ca6bbaeabfb7d760d0d71dbf574c244e3c45c431252b8ea364c0",
+      "historical_expected": [
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "NORMALIZED",
+          "canonical_value": {
+            "value": "DELTA",
+            "unit": null,
+            "value_type": "ENUM"
+          },
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "authoritative-rounded-alternate": {
+      "output_sha256": "82c108644303d7adaade7a84439b0e6e5467eb4017dcc62c7cc03a88bdc54715",
+      "historical_expected": [
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "calculated-uncertain-inferred-input": {
+      "output_sha256": "05536e81211f0cb5ed6ecfe8f6b8d6e7bca6ee8a8b1f746a95c30642dadbcbfd",
+      "historical_expected": [
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 2,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNIT_UNVERIFIED",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER",
+            "UNCERTAIN_DERIVATION"
+          ]
+        }
+      ]
+    },
+    "cross-type-same-normalization": {
+      "output_sha256": "63df87d0af6364f9f35f48b5c123a67e904c9b62d8664f68eb2d507c97c5087d",
+      "historical_expected": [
+        "REVIEW"
+      ],
+      "results": [
+        {
+          "normalization": "UNRESOLVED",
+          "canonical_value": null,
+          "locator_count": 0,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNRESOLVED_DEFINITION",
+            "INSUFFICIENT_LOCATOR",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "recoverable-invalid-region": {
+      "output_sha256": "86c788d0524ebaebb6e93358d8ccf0f42980431ea6b89ea78f5dbb6dd3e8a5cb",
+      "historical_expected": [
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "NORMALIZED",
+          "canonical_value": {
+            "value": 3,
+            "unit": null,
+            "value_type": "INTEGER"
+          },
+          "locator_count": 1,
+          "invalid_locators": 1,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "INSUFFICIENT_LOCATOR",
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "whole-page-basis": {
+      "output_sha256": "a8e00d32c185c6e123e1e3cee71426c82583dc0b4d8779b91b0d30508eb12127",
+      "historical_expected": [
+        "NORMALIZED"
+      ],
+      "results": [
+        {
+          "normalization": "NORMALIZED",
+          "canonical_value": {
+            "value": "DELTA",
+            "unit": null,
+            "value_type": "ENUM"
+          },
+          "locator_count": 1,
+          "invalid_locators": 0,
+          "eligibility": "REVIEW_ONLY",
+          "review_reasons": [
+            "UNVERIFIED_SOURCE_CONTEXT",
+            "UNRESOLVED_OWNER"
+          ]
+        }
+      ]
+    },
+    "shared-incompatible-attribute": {
+      "output_sha256": "b04d19f3dcab3287291f32b01a7863699953f9e0b262385196d7b71cf6f914cb",
+      "historical_expected": [
+        "REJECT"
+      ],
+      "results": [
+        {
+          "quarantine": [
+            {
+              "category": "CROSS_FIELD",
+              "error_type": "registry_attribute_inapplicable",
+              "path": [
+                "assertions",
+                0,
+                "attribute_key"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

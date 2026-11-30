@@ -31,7 +31,9 @@ _CONSTRAINTS = frozenset(
 )
 
 
-def validation_issues(error: ValidationError, *, recognition=False) -> tuple[ValidationIssue, ...]:
+def validation_issues(
+    error: ValidationError, *, recognition=False, attributes=False
+) -> tuple[ValidationIssue, ...]:
     issues = []
     for entry in error.errors(include_input=False, include_context=False, include_url=False):
         error_type = entry["type"]
@@ -46,11 +48,18 @@ def validation_issues(error: ValidationError, *, recognition=False) -> tuple[Val
         )
         if recognition and error_type == "too_long" and parts == ("equipment",):
             error_type = "recognition_occurrence_capacity"
+        if attributes and error_type == "too_long" and parts == ("assertions",):
+            error_type = "attribute_assertion_capacity"
         category = (
             "JSON"
             if error_type == "json_invalid"
             else "CAPACITY"
-            if error_type in {"recognition_locator_capacity", "recognition_occurrence_capacity"}
+            if error_type
+            in {
+                "recognition_locator_capacity",
+                "recognition_occurrence_capacity",
+                "attribute_assertion_capacity",
+            }
             else "FIELD_CONSTRAINT"
             if error_type in _CONSTRAINTS or error_type == "invalid_equipment_tag"
             else "CROSS_FIELD"

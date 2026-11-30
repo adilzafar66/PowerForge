@@ -1,5 +1,6 @@
 """Wire contracts for page-scoped equipment recognition and attribute extraction."""
 
+import re
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -9,6 +10,7 @@ from pydantic import (
     ValidationInfo,
     WithJsonSchema,
     field_validator,
+    model_validator,
 )
 from pydantic_core import PydanticCustomError
 
@@ -31,7 +33,7 @@ from powerforge_engineering_model.registry_v1 import REGISTRY
 from powerforge_extraction.contract_base import Contract, Hash
 from powerforge_extraction.identities import canonical_json, identity_hash
 from powerforge_extraction.recognition import VERSION as RECOGNITION_VERSION
-from powerforge_extraction.recognition import ImageRecognitionResult
+from powerforge_extraction.recognition import ImageRecognitionResult, RecognitionRegion
 from powerforge_extraction.unit_notation import SCALAR
 from powerforge_provenance.layout_observations import SpatialLayout
 from powerforge_provenance.spatial_base import ExactDecimal
@@ -393,3 +395,223 @@ def parse_response(request: AttributeRequest, payload: bytes) -> AttributeRespon
                 )
             refs.add(item.local_ref)
     return result
+
+
+ATTRIBUTE_ASSERTIONS_VERSION = "attribute-assertions-v1"
+ATTRIBUTE_PUBLICATION_VERSION = "attribute-publication-v1"
+CANONICAL_NUMBER_PATTERN = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
+CanonicalOrigin = Literal["EXTRACTED", "CALCULATED", "INFERRED"]
+OwnerMode = Literal["INDIVIDUAL", "SHARED", "UNCERTAIN", "UNASSIGNED"]
+Disposition = Literal[
+    "SPECIFIED", "PROVISIONAL", "ALTERNATIVE", "REQUESTED_MODIFICATION", "REVIEW_COMMENT"
+]
+ClaimRef = Annotated[str, StringConstraints(min_length=1, max_length=128, pattern=r"\S")]
+ClaimText = Annotated[str, StringConstraints(min_length=1, max_length=4096, pattern=r"\S")]
+ClaimUnit = Annotated[str, StringConstraints(min_length=1, max_length=64, pattern=r"\S")]
+ClaimNote = Annotated[str, StringConstraints(min_length=1, max_length=512, pattern=r"\S")]
+ClaimValue = ClaimText | int | bool
+SourceSupport = Literal["TEXT_MATCH", "TEXT_MISMATCH", "UNVERIFIED"]
+LocatorOrdinal = Annotated[int, Field(ge=1, le=MAX_CITATIONS)]
+
+
+class ClaimProposal(Contract):
+    value: ClaimValue
+    unit: ClaimUnit | None
+
+
+class ClaimSource(Contract):
+    kind: Literal["LITERAL", "DEPICTED"]
+    expression: ClaimText
+
+
+class ClaimLocator(Contract):
+    region: RecognitionRegion | None
+    whole_page_basis: ClaimNote | None
+
+    @model_validator(mode="after")
+    def one_location(self):
+        if (self.region is None) == (self.whole_page_basis is None):
+            raise ValueError("Exactly one locator is required")
+        return self
+
+
+class CalculationInput(Contract):
+    name: ClaimRef
+    value: ClaimValue
+    unit: ClaimUnit | None
+    origin: CanonicalOrigin
+    uncertain: bool
+
+
+class ProviderCalculationInput(CalculationInput):
+    evidence: tuple[ClaimLocator, ...] = Field(max_length=MAX_CITATIONS)
+
+
+OWNER_CARDINALITY = {
+    "INDIVIDUAL": (1, 1),
+    "SHARED": (2, 16),
+    "UNCERTAIN": (1, 16),
+    "UNASSIGNED": (0, 0),
+}
+
+
+class AttributeClaim(Contract):
+    attribute_key: ClaimRef
+    owner_mode: OwnerMode
+    owner_refs: tuple[ClaimRef, ...] = Field(max_length=16)
+    origin: CanonicalOrigin
+    proposal: ClaimProposal | None
+    source: ClaimSource | None
+    condition: ClaimNote | None
+    disposition: Disposition
+    rationale: ClaimNote | None
+
+    def has_valid_origin(self, inputs):
+        if self.owner_mode == "UNASSIGNED" and self.source is None:
+            return False
+        if self.origin == "EXTRACTED":
+            return self.source is not None and not inputs
+        return (
+            self.proposal is not None
+            and self.rationale is not None
+            and bool(inputs) == (self.origin == "CALCULATED")
+        )
+
+
+class AttributeProviderAssertion(AttributeClaim):
+    inputs: tuple[ProviderCalculationInput, ...] = Field(max_length=8)
+    evidence: tuple[ClaimLocator, ...] = Field(max_length=MAX_CITATIONS)
+
+
+class PageAttributeProviderResponse(Contract):
+    assertions: tuple[AttributeProviderAssertion, ...] = Field(max_length=MAX_ATTRIBUTE_ASSERTIONS)
+
+
+class AttributeLocatorDecision(Contract):
+    ordinal: LocatorOrdinal
+    locator: ClaimLocator | None
+    issue: ValidationIssue | None
+
+    @model_validator(mode="after")
+    def one_decision(self):
+        if (self.locator is None) == (self.issue is None):
+            raise ValueError("Exactly one locator decision is required")
+        return self
+
+
+class AdmittedCalculationInput(CalculationInput):
+    evidence: tuple[AttributeLocatorDecision, ...] = Field(max_length=MAX_CITATIONS)
+
+
+class DefinitionRef(Contract):
+    equipment_type: EquipmentType
+    attribute_key: ClaimRef
+
+
+class CanonicalAttributeValue(ClaimProposal):
+    value_type: Literal["NUMBER", "INTEGER", "TEXT", "BOOLEAN", "ENUM"]
+
+    @model_validator(mode="after")
+    def check_carrier(self):
+        value = self.value
+        if self.value_type == "NUMBER":
+            valid = isinstance(value, str) and CANONICAL_NUMBER_PATTERN.fullmatch(value)
+        elif self.value_type == "INTEGER":
+            valid = type(value) is int and -(2**63) <= value < 2**63
+        elif self.value_type == "BOOLEAN":
+            valid = type(value) is bool and self.unit is None
+        else:
+            valid = isinstance(value, str) and self.unit is None and value == value.strip()
+        if not valid:
+            raise ValueError("Invalid canonical value carrier")
+        return self
+
+
+ReviewReason = Literal[
+    "LITERAL_ONLY",
+    "UNIT_MISSING",
+    "UNIT_UNVERIFIED",
+    "UNIT_AMBIGUOUS",
+    "INEXACT_CONVERSION",
+    "SOURCE_MISMATCH",
+    "INSUFFICIENT_LOCATOR",
+    "UNRESOLVED_OWNER",
+    "UNRESOLVED_DEFINITION",
+    "UNRESOLVED_CONDITION",
+    "UNSUPPORTED_DISPOSITION",
+    "UNVERIFIED_SOURCE_CONTEXT",
+    "UNCERTAIN_DERIVATION",
+    "COMPETING_CLAIM",
+]
+
+
+class AdmittedAttributeAssertion(AttributeClaim):
+    model_config = {"revalidate_instances": "always"}
+
+    local_ref: Annotated[str, StringConstraints(pattern=r"^attribute-[1-9][0-9]{0,2}$")]
+    ordinal: Annotated[int, Field(ge=1, le=MAX_ATTRIBUTE_ASSERTIONS)]
+    inputs: tuple[AdmittedCalculationInput, ...] = Field(max_length=8)
+    evidence: tuple[AttributeLocatorDecision, ...] = Field(max_length=MAX_CITATIONS)
+    locator_count: int = Field(ge=0, le=MAX_RESPONSE_BYTES)
+    locator_overflow: bool
+    definitions: tuple[DefinitionRef, ...]
+    definition_compatibility: Literal["APPLICABLE", "UNRESOLVED"]
+    normalization: Literal["NORMALIZED", "UNRESOLVED"]
+    canonical_value: CanonicalAttributeValue | None
+    source_support: SourceSupport
+    reconciliation_eligibility: Literal["RECONCILIATION_ELIGIBLE", "REVIEW_ONLY"]
+    review_reasons: tuple[ReviewReason, ...] = Field(max_length=16)
+
+    @model_validator(mode="after")
+    def check_projections(self):
+        locators = (self.evidence, *(item.evidence for item in self.inputs))
+        stored_count = sum(map(len, locators))
+        minimum, maximum = OWNER_CARDINALITY[self.owner_mode]
+        if (
+            not minimum <= len(self.owner_refs) <= maximum
+            or len(set(self.owner_refs)) != len(self.owner_refs)
+            or not self.has_valid_origin(self.inputs)
+            or self.origin != "EXTRACTED"
+            and self.source_support != "UNVERIFIED"
+            or self.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
+            and (
+                self.owner_mode not in {"INDIVIDUAL", "SHARED"}
+                or self.disposition != "SPECIFIED"
+                or self.canonical_value is None
+                or self.definition_compatibility != "APPLICABLE"
+                or self.source_support == "TEXT_MISMATCH"
+                or not any(decision.locator for group in locators for decision in group)
+                or any(item.uncertain for item in self.inputs)
+            )
+            or len({item.equipment_type for item in self.definitions}) != len(self.definitions)
+            or self.local_ref != f"attribute-{self.ordinal}"
+            or self.locator_overflow != (self.locator_count > MAX_CITATIONS)
+            or stored_count != (0 if self.locator_overflow else self.locator_count)
+            or any(
+                item.ordinal != position
+                for group in locators
+                for position, item in enumerate(group, 1)
+            )
+            or not self.definitions
+            or any(item.attribute_key != self.attribute_key for item in self.definitions)
+            or (self.definition_compatibility == "APPLICABLE") != (len(self.definitions) == 1)
+            or (self.canonical_value is not None) != (self.normalization == "NORMALIZED")
+            or bool(self.review_reasons) != (self.reconciliation_eligibility == "REVIEW_ONLY")
+        ):
+            raise ValueError("Inconsistent canonical assertion projection")
+        return self
+
+
+class PageAttributeResult(Contract):
+    version: Literal["attribute-assertions-v1"] = ATTRIBUTE_ASSERTIONS_VERSION
+    stage: Literal["ATTRIBUTE_EXTRACTION"] = "ATTRIBUTE_EXTRACTION"
+    page_context_hash: Hash
+    upstream_hash: Hash
+    assertions: tuple[AdmittedAttributeAssertion, ...] = Field(max_length=MAX_ATTRIBUTE_ASSERTIONS)
+
+    @model_validator(mode="after")
+    def require_response_order(self):
+        ordinals = [item.ordinal for item in self.assertions]
+        if ordinals != sorted(set(ordinals)):
+            raise ValueError("Assertions must retain unique provider ordinals in order")
+        return self
