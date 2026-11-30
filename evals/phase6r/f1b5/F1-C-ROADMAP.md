@@ -64,7 +64,7 @@ Retain the approved page-level, two-stage architecture and independent equipment
 
 The reviewer-dependent architecture in the [first offline report](../f1c4/REPORT.md) is rejected. Its source reviews and mechanics tests remain useful evidence. The [autonomous investigation](../f1c4/AUTONOMOUS-RECONCILIATION.md) retains page-level extraction and proposes a downstream deterministic reducer with a bounded semantic assistance candidate. Extraction must complete autonomously, with explicit abstention and immutable provenance for unresolved decisions. Engineering review remains available for verification and correction.
 
-The offline baseline measures exact-tag false links, missed joins with conservative source rules and false consolidation from required-only coverage. Review the proposed downstream contract and six-call evaluation before freezing inputs or authorizing dispatch. No global recognition retry, G3/G4 execution or production change is in scope. Keep Stage 2 specification review independent of whether semantic assistance advances.
+The offline baseline measures exact-tag false links, missed joins with conservative source rules and false consolidation from required-only coverage. Review the proposed downstream contract and six-call evaluation before freezing inputs or authorizing dispatch. No global recognition retry, G3/G4 execution or production change is in scope. The [downstream preflight](../f1c4/preflight/REPORT.md) freezes six shared-evidence packets and the mock-tested autonomous reducer for approval. Keep Stage 2 specification review independent of whether semantic assistance advances.
 
 ### F1-C5 · Finalize the page-level Stage 2 specification
 

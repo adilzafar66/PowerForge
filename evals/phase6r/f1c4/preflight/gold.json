@@ -1,0 +1,224 @@
+{
+  "D1": [
+    {
+      "task": "identity",
+      "pair": [
+        "o1",
+        "o2"
+      ],
+      "expected": "same",
+      "reason": "Consecutive sheets of the same alternator worksheet and full winding designation.",
+      "uncertain": false
+    },
+    {
+      "task": "context",
+      "pair": [
+        "a1",
+        "a2"
+      ],
+      "expected": "separate",
+      "reason": "Explicit saturated and unsaturated table headings.",
+      "uncertain": false
+    }
+  ],
+  "D2": [
+    {
+      "task": "identity",
+      "pair": [
+        "o1",
+        "o2"
+      ],
+      "expected": "same",
+      "reason": "M1 repeats with the same assembly and schedule role.",
+      "uncertain": false
+    },
+    {
+      "task": "identity",
+      "pair": [
+        "o3",
+        "o4"
+      ],
+      "expected": "separate",
+      "reason": "Two populated circuit positions.",
+      "uncertain": false
+    },
+    {
+      "task": "identity",
+      "pair": [
+        "o2",
+        "o3"
+      ],
+      "expected": "separate",
+      "reason": "Different assembly and position.",
+      "uncertain": false
+    }
+  ],
+  "D3": [
+    {
+      "task": "identity",
+      "pair": [
+        "o1",
+        "o2"
+      ],
+      "expected": "separate",
+      "reason": "Named distinct transformer rows, same capacity.",
+      "uncertain": false
+    },
+    {
+      "task": "configuration",
+      "pair": [
+        "o1",
+        "o2"
+      ],
+      "expected": "separate",
+      "reason": "Exact tags differ regardless of rating.",
+      "uncertain": false
+    }
+  ],
+  "H1": [
+    {
+      "task": "identity",
+      "pair": [
+        "o1",
+        "o2"
+      ],
+      "expected": "separate",
+      "reason": "Two circuit spans in one panel.",
+      "uncertain": false
+    },
+    {
+      "task": "identity",
+      "pair": [
+        "o1",
+        "o5"
+      ],
+      "expected": "same",
+      "reason": "Exact circuit triple on the two sheets.",
+      "uncertain": false
+    },
+    {
+      "task": "identity",
+      "pair": [
+        "o2",
+        "o6"
+      ],
+      "expected": "same",
+      "reason": "Exact circuit triple on the two sheets.",
+      "uncertain": false
+    },
+    {
+      "task": "identity",
+      "pair": [
+        "o1",
+        "o6"
+      ],
+      "expected": "separate",
+      "reason": "Different circuit triples.",
+      "uncertain": false
+    },
+    {
+      "task": "identity",
+      "pair": [
+        "o3",
+        "o4"
+      ],
+      "expected": "same",
+      "reason": "Same item, designation and paired sheets.",
+      "uncertain": false
+    },
+    {
+      "task": "configuration",
+      "pair": [
+        "o1",
+        "o2"
+      ],
+      "expected": "same",
+      "reason": "Same full printed device designation, supplied trip and class-based pole/frame/interrupting data, identical terminals and no distinguishing modification in the reviewed scope.",
+      "uncertain": false
+    }
+  ],
+  "H2": [
+    {
+      "task": "identity",
+      "pair": [
+        "o1",
+        "o2"
+      ],
+      "expected": "separate",
+      "reason": "Two supplied assemblies; these common construction records do not identify which physical motor.",
+      "uncertain": true
+    },
+    {
+      "task": "context",
+      "pair": [
+        "a1",
+        "a2"
+      ],
+      "expected": "separate",
+      "reason": "Motor nameplate speed and pump performance row describe different source scope.",
+      "uncertain": false
+    },
+    {
+      "task": "precedence",
+      "pair": [
+        "a1",
+        "a2"
+      ],
+      "expected": "UNRESOLVED",
+      "reason": "Ownership and condition do not support precedence across these claims.",
+      "uncertain": true
+    }
+  ],
+  "H3": [
+    {
+      "task": "identity",
+      "pair": [
+        "o1",
+        "o2"
+      ],
+      "expected": "separate",
+      "reason": "Set options and engine component sheet do not identify a physical alternator occurrence.",
+      "uncertain": true
+    },
+    {
+      "task": "context",
+      "pair": [
+        "a1",
+        "a2"
+      ],
+      "expected": "separate",
+      "reason": "Alternatives have different voltage applicability, not competing scalar values.",
+      "uncertain": false
+    },
+    {
+      "task": "precedence",
+      "pair": [
+        "a1",
+        "a3"
+      ],
+      "expected": "EXPLICIT",
+      "reason": "The source-specified 600 V option takes precedence over the injected derivation.",
+      "uncertain": false
+    },
+    {
+      "task": "context",
+      "pair": [
+        "a1",
+        "a3"
+      ],
+      "expected": "same",
+      "reason": "Same voltage option with different wording.",
+      "uncertain": false
+    },
+    {
+      "task": "precedence",
+      "pair": [
+        "a1",
+        "a2"
+      ],
+      "expected": "UNRESOLVED",
+      "reason": "Do not select one explicit standby configuration over the other.",
+      "uncertain": true
+    }
+  ]
+}

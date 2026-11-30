@@ -1,0 +1,785 @@
+[
+  {
+    "id": "D1",
+    "document": "simson-generator-drawing.pdf",
+    "pdf_sha256": "ef79bd306d3fcdfbf20183a91845f13cbe5d9396528b49881666a5f95c35b534",
+    "cohort": "development",
+    "occurrences": [
+      {
+        "id": "o1",
+        "page": 1,
+        "type": "SYNCHRONOUS_GENERATOR",
+        "tag": null,
+        "witnesses": [
+          "w1",
+          "w3",
+          "w4"
+        ],
+        "archive_ref": [
+          "p2",
+          1,
+          1
+        ]
+      },
+      {
+        "id": "o2",
+        "page": 2,
+        "type": "SYNCHRONOUS_GENERATOR",
+        "tag": null,
+        "witnesses": [
+          "w2"
+        ],
+        "archive_ref": [
+          "p2",
+          3,
+          1
+        ]
+      }
+    ],
+    "assertions": [
+      {
+        "id": "a1",
+        "owner": "o1",
+        "key": "xd",
+        "proposal": {
+          "value": "2.82",
+          "unit": "p.u."
+        },
+        "witnesses": [
+          "w3"
+        ],
+        "condition": "Saturated values in per unit at base ratings and voltages",
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true,
+        "archive_ref": [
+          "p2",
+          2,
+          6
+        ]
+      },
+      {
+        "id": "a2",
+        "owner": "o1",
+        "key": "xd",
+        "proposal": {
+          "value": "3.38",
+          "unit": "p.u."
+        },
+        "witnesses": [
+          "w4"
+        ],
+        "condition": "Unsaturated values in per unit at base ratings and voltages",
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true,
+        "archive_ref": [
+          "p2",
+          2,
+          13
+        ]
+      }
+    ],
+    "witnesses": [
+      {
+        "id": "w1",
+        "page": 1,
+        "text": "Page 2 S7L1D-G4_Wdg.07_ES10456649_Rev.A_29.08.2019",
+        "method": "native text"
+      },
+      {
+        "id": "w2",
+        "page": 2,
+        "text": "Page 3 S7L1D-G4_Wdg.07_ES10456649_Rev.A_29.08.2019",
+        "method": "native text"
+      },
+      {
+        "id": "w3",
+        "page": 1,
+        "text": "Saturated Values in Per Unit at Base Ratings and Voltages",
+        "method": "native text"
+      },
+      {
+        "id": "w4",
+        "page": 1,
+        "text": "Unsaturated Values in Per Unit at Base Ratings and Voltages",
+        "method": "native text"
+      }
+    ],
+    "roles": {},
+    "archive": "P2 Simson page arm"
+  },
+  {
+    "id": "D2",
+    "document": "schneider-drawings.pdf",
+    "pdf_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+    "cohort": "development",
+    "occurrences": [
+      {
+        "id": "o1",
+        "page": 6,
+        "type": "LV_BREAKER",
+        "tag": "M1",
+        "witnesses": [
+          "w1"
+        ],
+        "archive_ref": [
+          "g2",
+          14,
+          2
+        ]
+      },
+      {
+        "id": "o2",
+        "page": 7,
+        "type": "LV_BREAKER",
+        "tag": "M1",
+        "witnesses": [
+          "w2"
+        ],
+        "archive_ref": [
+          "g2",
+          15,
+          2
+        ]
+      },
+      {
+        "id": "o3",
+        "page": 8,
+        "type": "LV_BREAKER",
+        "tag": "1",
+        "witnesses": [
+          "w3"
+        ],
+        "archive_ref": [
+          "g2",
+          16,
+          2
+        ]
+      },
+      {
+        "id": "o4",
+        "page": 8,
+        "type": "LV_BREAKER",
+        "tag": "2",
+        "witnesses": [
+          "w3"
+        ],
+        "archive_ref": [
+          "g2",
+          16,
+          3
+        ]
+      }
+    ],
+    "assertions": [],
+    "witnesses": [
+      {
+        "id": "w1",
+        "page": 6,
+        "text": "800a Main | ONE LINE | PG 1 OF 2 | M1 800A Trip 3P PG 800A",
+        "method": "visual transcription"
+      },
+      {
+        "id": "w2",
+        "page": 7,
+        "text": "800a Main | SCHEDULE | PG 2 OF 2 | M1 FIX PG 800A Plug A 800A S-LSI 3P",
+        "method": "visual transcription"
+      },
+      {
+        "id": "w3",
+        "page": 8,
+        "text": "800a MDB | Circuit 1 BD 100/3 | Circuit 2 BD 100/3",
+        "method": "visual transcription"
+      }
+    ],
+    "roles": {},
+    "archive": "G2 Schneider package page control"
+  },
+  {
+    "id": "D3",
+    "document": "UPS1.pdf",
+    "pdf_sha256": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+    "cohort": "development",
+    "occurrences": [
+      {
+        "id": "o1",
+        "page": 5,
+        "type": "TWO_WINDING_TRANSFORMER",
+        "tag": "TX-I",
+        "witnesses": [
+          "w1"
+        ],
+        "archive_ref": [
+          "p2",
+          15,
+          2
+        ]
+      },
+      {
+        "id": "o2",
+        "page": 5,
+        "type": "TWO_WINDING_TRANSFORMER",
+        "tag": "TX-B",
+        "witnesses": [
+          "w2"
+        ],
+        "archive_ref": [
+          "p2",
+          15,
+          4
+        ]
+      }
+    ],
+    "assertions": [
+      {
+        "id": "a1",
+        "owner": "o1",
+        "key": "rated_apparent_power",
+        "proposal": {
+          "value": "55",
+          "unit": "kVA"
+        },
+        "witnesses": [
+          "w1"
+        ],
+        "condition": null,
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true,
+        "archive_ref": [
+          "p2",
+          16,
+          24
+        ]
+      },
+      {
+        "id": "a2",
+        "owner": "o2",
+        "key": "rated_apparent_power",
+        "proposal": {
+          "value": "55",
+          "unit": "kVA"
+        },
+        "witnesses": [
+          "w2"
+        ],
+        "condition": null,
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true,
+        "archive_ref": [
+          "p2",
+          16,
+          30
+        ]
+      }
+    ],
+    "witnesses": [
+      {
+        "id": "w1",
+        "page": 5,
+        "text": "Main Input Transformer, TX-I : 55kVA",
+        "method": "visual transcription"
+      },
+      {
+        "id": "w2",
+        "page": 5,
+        "text": "Bypass Input Transformer, TX-B : 55kVA",
+        "method": "visual transcription"
+      }
+    ],
+    "roles": {},
+    "archive": "P2 UPS page arm"
+  },
+  {
+    "id": "H1",
+    "document": "eaton-panel-drawings.pdf",
+    "pdf_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+    "cohort": "independent",
+    "occurrences": [
+      {
+        "id": "o1",
+        "page": 34,
+        "type": "LV_BREAKER",
+        "tag": null,
+        "witnesses": [
+          "w7",
+          "w4"
+        ]
+      },
+      {
+        "id": "o2",
+        "page": 34,
+        "type": "LV_BREAKER",
+        "tag": null,
+        "witnesses": [
+          "w8",
+          "w4"
+        ]
+      },
+      {
+        "id": "o3",
+        "page": 33,
+        "type": "BUS",
+        "tag": "CDP-6EMS",
+        "witnesses": [
+          "w1",
+          "w3"
+        ]
+      },
+      {
+        "id": "o4",
+        "page": 34,
+        "type": "BUS",
+        "tag": "CDP-6EMS",
+        "witnesses": [
+          "w4"
+        ]
+      },
+      {
+        "id": "o5",
+        "page": 33,
+        "type": "LV_BREAKER",
+        "tag": null,
+        "witnesses": [
+          "w5",
+          "w1",
+          "w3"
+        ]
+      },
+      {
+        "id": "o6",
+        "page": 33,
+        "type": "LV_BREAKER",
+        "tag": null,
+        "witnesses": [
+          "w6",
+          "w1",
+          "w3"
+        ]
+      }
+    ],
+    "assertions": [
+      {
+        "id": "a1-model",
+        "owner": "o1",
+        "key": "model",
+        "proposal": {
+          "value": "PDG23P0090",
+          "unit": null
+        },
+        "witnesses": [
+          "w7"
+        ],
+        "condition": null,
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true
+      },
+      {
+        "id": "a1-trip_rating",
+        "owner": "o1",
+        "key": "trip_rating",
+        "proposal": {
+          "value": "90",
+          "unit": "A"
+        },
+        "witnesses": [
+          "w7"
+        ],
+        "condition": null,
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true
+      },
+      {
+        "id": "a2-model",
+        "owner": "o2",
+        "key": "model",
+        "proposal": {
+          "value": "PDG23P0090",
+          "unit": null
+        },
+        "witnesses": [
+          "w8"
+        ],
+        "condition": null,
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true
+      },
+      {
+        "id": "a2-trip_rating",
+        "owner": "o2",
+        "key": "trip_rating",
+        "proposal": {
+          "value": "90",
+          "unit": "A"
+        },
+        "witnesses": [
+          "w8"
+        ],
+        "condition": null,
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true
+      },
+      {
+        "id": "a5-pole_count",
+        "owner": "o5",
+        "key": "pole_count",
+        "proposal": {
+          "value": 3,
+          "unit": null
+        },
+        "witnesses": [
+          "w1"
+        ],
+        "condition": null,
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true
+      },
+      {
+        "id": "a5-frame_rating",
+        "owner": "o5",
+        "key": "frame_rating",
+        "proposal": {
+          "value": "100",
+          "unit": "A"
+        },
+        "witnesses": [
+          "w1"
+        ],
+        "condition": null,
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true
+      },
+      {
+        "id": "a5-interrupting_rating",
+        "owner": "o5",
+        "key": "interrupting_rating",
+        "proposal": {
+          "value": "35",
+          "unit": "kA"
+        },
+        "witnesses": [
+          "w1"
+        ],
+        "condition": null,
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true
+      },
+      {
+        "id": "a6-pole_count",
+        "owner": "o6",
+        "key": "pole_count",
+        "proposal": {
+          "value": 3,
+          "unit": null
+        },
+        "witnesses": [
+          "w1"
+        ],
+        "condition": null,
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true
+      },
+      {
+        "id": "a6-frame_rating",
+        "owner": "o6",
+        "key": "frame_rating",
+        "proposal": {
+          "value": "100",
+          "unit": "A"
+        },
+        "witnesses": [
+          "w1"
+        ],
+        "condition": null,
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true
+      },
+      {
+        "id": "a6-interrupting_rating",
+        "owner": "o6",
+        "key": "interrupting_rating",
+        "proposal": {
+          "value": "35",
+          "unit": "kA"
+        },
+        "witnesses": [
+          "w1"
+        ],
+        "condition": null,
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true
+      }
+    ],
+    "witnesses": [
+      {
+        "id": "w1",
+        "page": 33,
+        "text": "2 3 90 Frame 2 100 35",
+        "method": "native text"
+      },
+      {
+        "id": "w2",
+        "page": 34,
+        "text": "7,9,11 PDG23P0090 90 (1) #14-1/0 (Cu/Al) 8,10,12 PDG23P0090 90",
+        "method": "native text"
+      },
+      {
+        "id": "w3",
+        "page": 33,
+        "text": "016I 1 of 2",
+        "method": "native text"
+      },
+      {
+        "id": "w4",
+        "page": 34,
+        "text": "016I 2 of 2",
+        "method": "native text"
+      },
+      {
+        "id": "w5",
+        "page": 33,
+        "text": "Left circuit 7,9,11 PDG23P0090 TS, 90A TMTU",
+        "method": "visual transcription"
+      },
+      {
+        "id": "w6",
+        "page": 33,
+        "text": "Right circuit 8,10,12 PDG23P0090 TS, 90A TMTU",
+        "method": "visual transcription"
+      },
+      {
+        "id": "w7",
+        "page": 34,
+        "text": "7,9,11 PDG23P0090 90 (1) #14-1/0 (Cu/Al)",
+        "method": "native text"
+      },
+      {
+        "id": "w8",
+        "page": 34,
+        "text": "8,10,12 PDG23P0090 90 (1) #14-1/0 (Cu/Al)",
+        "method": "native text"
+      }
+    ],
+    "roles": {
+      "LV_BREAKER": [
+        "model",
+        "pole_count",
+        "trip_rating",
+        "frame_rating",
+        "interrupting_rating"
+      ]
+    }
+  },
+  {
+    "id": "H2",
+    "document": "fire-pump-drawings.pdf",
+    "pdf_sha256": "4e4b1a033ddb43e7c52cfed46066cead566180920c88fdb408fdb71a266c5897",
+    "cohort": "independent",
+    "occurrences": [
+      {
+        "id": "o1",
+        "page": 13,
+        "type": "INDUCTION_MOTOR",
+        "tag": null,
+        "witnesses": [
+          "w1",
+          "w2"
+        ]
+      },
+      {
+        "id": "o2",
+        "page": 14,
+        "type": "INDUCTION_MOTOR",
+        "tag": null,
+        "witnesses": [
+          "w3",
+          "w4"
+        ]
+      }
+    ],
+    "assertions": [
+      {
+        "id": "a1",
+        "owner": "o1",
+        "key": "rated_speed",
+        "proposal": {
+          "value": "3600",
+          "unit": "rpm"
+        },
+        "witnesses": [
+          "w2"
+        ],
+        "condition": "Motor electrical rating",
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true
+      },
+      {
+        "id": "a2",
+        "owner": "o2",
+        "key": "rated_speed",
+        "proposal": {
+          "value": "3550",
+          "unit": "rpm"
+        },
+        "witnesses": [
+          "w4"
+        ],
+        "condition": "General pump rated speed",
+        "origin": "INFERRED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true
+      }
+    ],
+    "witnesses": [
+      {
+        "id": "w1",
+        "page": 13,
+        "text": "Quantity : 2 Construction Direction of Rotation",
+        "method": "native text"
+      },
+      {
+        "id": "w2",
+        "page": 13,
+        "text": "Rated power 125.0 hp Voltage 575 V Phase 3 Frequency 60 Hz Rated speed 3600 rpm",
+        "method": "native text"
+      },
+      {
+        "id": "w3",
+        "page": 14,
+        "text": "MOTOR Manufacturer WEG Enclosure ODP Hp 125.0 hp Frame 404TS Volt/Ph/Hz 575V / 3Ph / 60Hz Service Factor 1.15",
+        "method": "native text"
+      },
+      {
+        "id": "w4",
+        "page": 14,
+        "text": "Rated Speed 3550 rpm",
+        "method": "native text"
+      }
+    ],
+    "roles": {}
+  },
+  {
+    "id": "H3",
+    "document": "generator-maxwell-drawings.pdf",
+    "pdf_sha256": "4c3d8e7ed69acbadd05fd425cfa7436f8343c14efe499372b0ec9725dee03282",
+    "cohort": "independent",
+    "occurrences": [
+      {
+        "id": "o1",
+        "page": 6,
+        "type": "SYNCHRONOUS_GENERATOR",
+        "tag": null,
+        "witnesses": [
+          "w1"
+        ]
+      },
+      {
+        "id": "o2",
+        "page": 7,
+        "type": "SYNCHRONOUS_GENERATOR",
+        "tag": null,
+        "witnesses": [
+          "w2"
+        ]
+      }
+    ],
+    "assertions": [
+      {
+        "id": "a1",
+        "owner": "o1",
+        "key": "rated_voltage",
+        "proposal": {
+          "value": "0.6",
+          "unit": "kV"
+        },
+        "witnesses": [
+          "w1"
+        ],
+        "condition": "600 V standby configuration",
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true
+      },
+      {
+        "id": "a2",
+        "owner": "o1",
+        "key": "rated_voltage",
+        "proposal": {
+          "value": "0.48",
+          "unit": "kV"
+        },
+        "witnesses": [
+          "w1"
+        ],
+        "condition": "480 V standby configuration",
+        "origin": "EXTRACTED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true
+      },
+      {
+        "id": "a3",
+        "owner": "o1",
+        "key": "rated_voltage",
+        "proposal": {
+          "value": "0.599",
+          "unit": "kV"
+        },
+        "witnesses": [
+          "w1"
+        ],
+        "condition": "At 60 Hz on the 600 V standby option",
+        "origin": "CALCULATED",
+        "owner_mode": "INDIVIDUAL",
+        "disposition": "SPECIFIED",
+        "eligible": true,
+        "fixture_perturbation": "Synthetic competing derivation for the source-supported 600 V operating case"
+      }
+    ],
+    "witnesses": [
+      {
+        "id": "w1",
+        "page": 6,
+        "text": "SPSW2000T6 T2 480/600/4160 Volts 60 Hz/1800 RPM | Standby",
+        "method": "native text"
+      },
+      {
+        "id": "w2",
+        "page": 7,
+        "text": "Engine standby power: kW 2230 Engine prime power: kW 2027",
+        "method": "native text"
+      }
+    ],
+    "roles": {}
+  }
+]

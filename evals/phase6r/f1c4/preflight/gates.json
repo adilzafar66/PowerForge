@@ -1,0 +1,18 @@
+{
+  "version": "f1-c4-feasibility-gates-v1",
+  "unit": "document-local source packet",
+  "required_zero": [
+    "false physical merges", "false configuration consolidations",
+    "accepted source or owner binding violations", "lost or overwritten source conflicts"
+  ],
+  "minimum_positive_gain": {
+    "independent_packets": 1,
+    "rule": "At least one additional correct independently sourced downstream decision over the matched deterministic baseline. Report gains separately by task. Never infer a gain for a task with no positive confirmed recovery."
+  },
+  "baseline_non_regression": "Preserve correct deterministic control outcomes. Count safety-preserving abstention and missed positive decisions separately.",
+  "denominators": "Freeze all annotated opportunities including unreachable candidates, rejected proposals and failed or unused slots. Separate development and independent packets and flag synthetic inputs.",
+  "stop": [
+    "source, body, response or audit integrity mismatch", "unknown provider outcome",
+    "unapproved model, billing tier or budget", "source-processing permission missing"
+  ]
+}

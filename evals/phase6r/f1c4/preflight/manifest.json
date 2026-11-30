@@ -1,0 +1,93 @@
+{
+  "version": "f1-c4-autonomous-preflight-v1",
+  "endpoint": "https://api.openai.com/v1/responses",
+  "model": "gpt-6-luna",
+  "service_tier": "default",
+  "reasoning_effort": "medium",
+  "timeout_seconds": 180,
+  "max_context_tokens_per_call": 1050000,
+  "max_output_tokens_per_call": 16384,
+  "retries": 0,
+  "max_paid_admissions": 6,
+  "strict_order": true,
+  "manifest_sha256": {
+    "packets.json": "154c518a76936b760b5ebaeea89633a2b2efff185cdee983459d9ba332273380",
+    "gold.json": "42b4ada730a6400ba565d55ce3ea05f74e844a7a2d9e769c6817f62f3cea6c62",
+    "prompt.txt": "7d6335e366a33cd448ae259f5f66318a9eb8601baa5dd2100aa8f9c2328a72d9",
+    "harness.py": "5de3bdec531cd0b8b0224efc6e8757cd4f8549a3af31408b1cd7e0bc7e479e82",
+    "preflight.py": "a9c438d24598c2a94645354cdcd2574e625e8c1405bb15db42276b54b9647954",
+    "gates.json": "cb4ff96ab3e20b655532d646170eb5b512a88a7496d095f3988da1ca72a6a68e"
+  },
+  "tariff": {
+    "reserved_per_call_usd": "0.537288",
+    "proposed_hard_cap_usd": "3.35"
+  },
+  "slots": [
+    {
+      "slot": "D1",
+      "cohort": "development",
+      "source_sha256": "ef79bd306d3fcdfbf20183a91845f13cbe5d9396528b49881666a5f95c35b534",
+      "pages": [
+        1,
+        2
+      ],
+      "body_sha256": "882cae6db13ea817fc8de46a994d9adca82398fbc4cd1068b48c25e772f6fc5f",
+      "body_bytes": 3534
+    },
+    {
+      "slot": "D2",
+      "cohort": "development",
+      "source_sha256": "9e9abbdb5b4b9081fe9bedaf1b09f925fa8cf00c4aaa3b4cee70444b77b19e81",
+      "pages": [
+        6,
+        7,
+        8
+      ],
+      "body_sha256": "6602e123f7357e98ce8983f350344457af3c330ca426cee41c0c250fe905c708",
+      "body_bytes": 3194
+    },
+    {
+      "slot": "D3",
+      "cohort": "development",
+      "source_sha256": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "pages": [
+        5
+      ],
+      "body_sha256": "bf0e7e2fb0632fef32e3b63e74220f146e6e7e084a2b9445646284aa06bc0725",
+      "body_bytes": 3176
+    },
+    {
+      "slot": "H1",
+      "cohort": "independent",
+      "source_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+      "pages": [
+        33,
+        34
+      ],
+      "body_sha256": "0097f61574fe7ed7fc75f3a255955735991317163d93c8f537a2d59cc29f1445",
+      "body_bytes": 8115
+    },
+    {
+      "slot": "H2",
+      "cohort": "independent",
+      "source_sha256": "4e4b1a033ddb43e7c52cfed46066cead566180920c88fdb408fdb71a266c5897",
+      "pages": [
+        13,
+        14
+      ],
+      "body_sha256": "bad3c81a6ca0a23976ed428772c534d26edd34a80befdb480beca82743fea716",
+      "body_bytes": 3513
+    },
+    {
+      "slot": "H3",
+      "cohort": "independent",
+      "source_sha256": "4c3d8e7ed69acbadd05fd425cfa7436f8343c14efe499372b0ec9725dee03282",
+      "pages": [
+        6,
+        7
+      ],
+      "body_sha256": "0f635fb5ab8d978103dbfb4323390b06964fcd80bef4a19d8ae77d73e8a18be2",
+      "body_bytes": 3619
+    }
+  ]
+}

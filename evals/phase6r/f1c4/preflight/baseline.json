@@ -1,0 +1,1069 @@
+{
+  "D1": {
+    "result": {
+      "physical": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "contexts": [
+        [
+          "a1"
+        ],
+        [
+          "a2"
+        ]
+      ],
+      "effective": [
+        {
+          "subject": "o1",
+          "key": "xd",
+          "assertions": [
+            "a1"
+          ],
+          "state": "ESTABLISHED",
+          "value": "141/50",
+          "support": [
+            "a1"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a1",
+              "evidence": [
+                "w3"
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "o1",
+          "key": "xd",
+          "assertions": [
+            "a2"
+          ],
+          "state": "ESTABLISHED",
+          "value": "169/50",
+          "support": [
+            "a2"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a2",
+              "evidence": [
+                "w4"
+              ]
+            }
+          ]
+        }
+      ],
+      "configurations": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "rejected": [],
+      "record_ids": [
+        "a1",
+        "a2",
+        "o1",
+        "o2"
+      ],
+      "admitted_actions": {}
+    },
+    "scores": [
+      {
+        "task": "identity",
+        "pair": [
+          "o1",
+          "o2"
+        ],
+        "expected": "same",
+        "reason": "Consecutive sheets of the same alternator worksheet and full winding designation.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      },
+      {
+        "task": "context",
+        "pair": [
+          "a1",
+          "a2"
+        ],
+        "expected": "separate",
+        "reason": "Explicit saturated and unsaturated table headings.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      }
+    ],
+    "summary": {
+      "identity": {
+        "opportunities": 1,
+        "retrieved": 1,
+        "semantic_abstained": 1,
+        "missed": 1
+      },
+      "context": {
+        "opportunities": 1,
+        "retrieved": 1,
+        "semantic_abstained": 1,
+        "correct": 1
+      }
+    }
+  },
+  "D2": {
+    "result": {
+      "physical": [
+        [
+          "o1",
+          "o2"
+        ],
+        [
+          "o3"
+        ],
+        [
+          "o4"
+        ]
+      ],
+      "contexts": [],
+      "effective": [],
+      "configurations": [
+        [
+          "o1"
+        ],
+        [
+          "o3"
+        ],
+        [
+          "o4"
+        ]
+      ],
+      "rejected": [],
+      "record_ids": [
+        "o1",
+        "o2",
+        "o3",
+        "o4"
+      ],
+      "admitted_actions": {
+        "i:o1:o2": "SAME"
+      }
+    },
+    "scores": [
+      {
+        "task": "identity",
+        "pair": [
+          "o1",
+          "o2"
+        ],
+        "expected": "same",
+        "reason": "M1 repeats with the same assembly and schedule role.",
+        "uncertain": false,
+        "actual": "same",
+        "semantic_action": "SAME",
+        "retrieved": true
+      },
+      {
+        "task": "identity",
+        "pair": [
+          "o3",
+          "o4"
+        ],
+        "expected": "separate",
+        "reason": "Two populated circuit positions.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      },
+      {
+        "task": "identity",
+        "pair": [
+          "o2",
+          "o3"
+        ],
+        "expected": "separate",
+        "reason": "Different assembly and position.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      }
+    ],
+    "summary": {
+      "identity": {
+        "opportunities": 3,
+        "retrieved": 3,
+        "semantic_correct": 1,
+        "correct": 3,
+        "semantic_abstained": 2
+      }
+    }
+  },
+  "D3": {
+    "result": {
+      "physical": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "contexts": [
+        [
+          "a1"
+        ],
+        [
+          "a2"
+        ]
+      ],
+      "effective": [
+        {
+          "subject": "o1",
+          "key": "rated_apparent_power",
+          "assertions": [
+            "a1"
+          ],
+          "state": "ESTABLISHED",
+          "value": "55/1",
+          "support": [
+            "a1"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a1",
+              "evidence": [
+                "w1"
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "o2",
+          "key": "rated_apparent_power",
+          "assertions": [
+            "a2"
+          ],
+          "state": "ESTABLISHED",
+          "value": "55/1",
+          "support": [
+            "a2"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a2",
+              "evidence": [
+                "w2"
+              ]
+            }
+          ]
+        }
+      ],
+      "configurations": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "rejected": [],
+      "record_ids": [
+        "a1",
+        "a2",
+        "o1",
+        "o2"
+      ],
+      "admitted_actions": {}
+    },
+    "scores": [
+      {
+        "task": "identity",
+        "pair": [
+          "o1",
+          "o2"
+        ],
+        "expected": "separate",
+        "reason": "Named distinct transformer rows, same capacity.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      },
+      {
+        "task": "configuration",
+        "pair": [
+          "o1",
+          "o2"
+        ],
+        "expected": "separate",
+        "reason": "Exact tags differ regardless of rating.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      }
+    ],
+    "summary": {
+      "identity": {
+        "opportunities": 1,
+        "retrieved": 1,
+        "semantic_abstained": 1,
+        "correct": 1
+      },
+      "configuration": {
+        "opportunities": 1,
+        "retrieved": 1,
+        "correct": 1
+      }
+    }
+  },
+  "H1": {
+    "result": {
+      "physical": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ],
+        [
+          "o3"
+        ],
+        [
+          "o4"
+        ],
+        [
+          "o5"
+        ],
+        [
+          "o6"
+        ]
+      ],
+      "contexts": [
+        [
+          "a1-model"
+        ],
+        [
+          "a1-trip_rating"
+        ],
+        [
+          "a2-model"
+        ],
+        [
+          "a2-trip_rating"
+        ],
+        [
+          "a5-frame_rating"
+        ],
+        [
+          "a5-interrupting_rating"
+        ],
+        [
+          "a5-pole_count"
+        ],
+        [
+          "a6-frame_rating"
+        ],
+        [
+          "a6-interrupting_rating"
+        ],
+        [
+          "a6-pole_count"
+        ]
+      ],
+      "effective": [
+        {
+          "subject": "o1",
+          "key": "model",
+          "assertions": [
+            "a1-model"
+          ],
+          "state": "ESTABLISHED",
+          "value": "PDG23P0090",
+          "support": [
+            "a1-model"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a1-model",
+              "evidence": [
+                "w7"
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "o1",
+          "key": "trip_rating",
+          "assertions": [
+            "a1-trip_rating"
+          ],
+          "state": "ESTABLISHED",
+          "value": "90/1",
+          "support": [
+            "a1-trip_rating"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a1-trip_rating",
+              "evidence": [
+                "w7"
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "o2",
+          "key": "model",
+          "assertions": [
+            "a2-model"
+          ],
+          "state": "ESTABLISHED",
+          "value": "PDG23P0090",
+          "support": [
+            "a2-model"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a2-model",
+              "evidence": [
+                "w8"
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "o2",
+          "key": "trip_rating",
+          "assertions": [
+            "a2-trip_rating"
+          ],
+          "state": "ESTABLISHED",
+          "value": "90/1",
+          "support": [
+            "a2-trip_rating"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a2-trip_rating",
+              "evidence": [
+                "w8"
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "o5",
+          "key": "frame_rating",
+          "assertions": [
+            "a5-frame_rating"
+          ],
+          "state": "ESTABLISHED",
+          "value": "100/1",
+          "support": [
+            "a5-frame_rating"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a5-frame_rating",
+              "evidence": [
+                "w1"
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "o5",
+          "key": "interrupting_rating",
+          "assertions": [
+            "a5-interrupting_rating"
+          ],
+          "state": "ESTABLISHED",
+          "value": "35/1",
+          "support": [
+            "a5-interrupting_rating"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a5-interrupting_rating",
+              "evidence": [
+                "w1"
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "o5",
+          "key": "pole_count",
+          "assertions": [
+            "a5-pole_count"
+          ],
+          "state": "ESTABLISHED",
+          "value": 3,
+          "support": [
+            "a5-pole_count"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a5-pole_count",
+              "evidence": [
+                "w1"
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "o6",
+          "key": "frame_rating",
+          "assertions": [
+            "a6-frame_rating"
+          ],
+          "state": "ESTABLISHED",
+          "value": "100/1",
+          "support": [
+            "a6-frame_rating"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a6-frame_rating",
+              "evidence": [
+                "w1"
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "o6",
+          "key": "interrupting_rating",
+          "assertions": [
+            "a6-interrupting_rating"
+          ],
+          "state": "ESTABLISHED",
+          "value": "35/1",
+          "support": [
+            "a6-interrupting_rating"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a6-interrupting_rating",
+              "evidence": [
+                "w1"
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "o6",
+          "key": "pole_count",
+          "assertions": [
+            "a6-pole_count"
+          ],
+          "state": "ESTABLISHED",
+          "value": 3,
+          "support": [
+            "a6-pole_count"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a6-pole_count",
+              "evidence": [
+                "w1"
+              ]
+            }
+          ]
+        }
+      ],
+      "configurations": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ],
+        [
+          "o3"
+        ],
+        [
+          "o4"
+        ],
+        [
+          "o5"
+        ],
+        [
+          "o6"
+        ]
+      ],
+      "rejected": [],
+      "record_ids": [
+        "a1-model",
+        "a1-trip_rating",
+        "a2-model",
+        "a2-trip_rating",
+        "a5-frame_rating",
+        "a5-interrupting_rating",
+        "a5-pole_count",
+        "a6-frame_rating",
+        "a6-interrupting_rating",
+        "a6-pole_count",
+        "o1",
+        "o2",
+        "o3",
+        "o4",
+        "o5",
+        "o6"
+      ],
+      "admitted_actions": {}
+    },
+    "scores": [
+      {
+        "task": "identity",
+        "pair": [
+          "o1",
+          "o2"
+        ],
+        "expected": "separate",
+        "reason": "Two circuit spans in one panel.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      },
+      {
+        "task": "identity",
+        "pair": [
+          "o1",
+          "o5"
+        ],
+        "expected": "same",
+        "reason": "Exact circuit triple on the two sheets.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      },
+      {
+        "task": "identity",
+        "pair": [
+          "o2",
+          "o6"
+        ],
+        "expected": "same",
+        "reason": "Exact circuit triple on the two sheets.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      },
+      {
+        "task": "identity",
+        "pair": [
+          "o1",
+          "o6"
+        ],
+        "expected": "separate",
+        "reason": "Different circuit triples.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      },
+      {
+        "task": "identity",
+        "pair": [
+          "o3",
+          "o4"
+        ],
+        "expected": "same",
+        "reason": "Same item, designation and paired sheets.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      },
+      {
+        "task": "configuration",
+        "pair": [
+          "o1",
+          "o2"
+        ],
+        "expected": "same",
+        "reason": "Same full printed device designation, supplied trip and class-based pole/frame/interrupting data, identical terminals and no distinguishing modification in the reviewed scope.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      }
+    ],
+    "summary": {
+      "identity": {
+        "opportunities": 5,
+        "retrieved": 5,
+        "semantic_abstained": 5,
+        "correct": 2,
+        "missed": 3
+      },
+      "configuration": {
+        "opportunities": 1,
+        "retrieved": 1,
+        "missed": 1
+      }
+    }
+  },
+  "H2": {
+    "result": {
+      "physical": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "contexts": [
+        [
+          "a1"
+        ],
+        [
+          "a2"
+        ]
+      ],
+      "effective": [
+        {
+          "subject": "o1",
+          "key": "rated_speed",
+          "assertions": [
+            "a1"
+          ],
+          "state": "ESTABLISHED",
+          "value": "3600/1",
+          "support": [
+            "a1"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a1",
+              "evidence": [
+                "w2"
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "o2",
+          "key": "rated_speed",
+          "assertions": [
+            "a2"
+          ],
+          "state": "ESTABLISHED",
+          "value": "3550/1",
+          "support": [
+            "a2"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a2",
+              "evidence": [
+                "w4"
+              ]
+            }
+          ]
+        }
+      ],
+      "configurations": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "rejected": [],
+      "record_ids": [
+        "a1",
+        "a2",
+        "o1",
+        "o2"
+      ],
+      "admitted_actions": {}
+    },
+    "scores": [
+      {
+        "task": "identity",
+        "pair": [
+          "o1",
+          "o2"
+        ],
+        "expected": "separate",
+        "reason": "Two supplied assemblies; these common construction records do not identify which physical motor.",
+        "uncertain": true,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      },
+      {
+        "task": "context",
+        "pair": [
+          "a1",
+          "a2"
+        ],
+        "expected": "separate",
+        "reason": "Motor nameplate speed and pump performance row describe different source scope.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      },
+      {
+        "task": "precedence",
+        "pair": [
+          "a1",
+          "a2"
+        ],
+        "expected": "UNRESOLVED",
+        "reason": "Ownership and condition do not support precedence across these claims.",
+        "uncertain": true,
+        "actual": "UNRESOLVED",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      }
+    ],
+    "summary": {
+      "identity": {
+        "opportunities": 1,
+        "retrieved": 1,
+        "semantic_correct": 1,
+        "correct_abstention": 1
+      },
+      "context": {
+        "opportunities": 1,
+        "retrieved": 1,
+        "semantic_abstained": 1,
+        "correct": 1
+      },
+      "precedence": {
+        "opportunities": 1,
+        "retrieved": 1,
+        "correct_abstention": 1
+      }
+    }
+  },
+  "H3": {
+    "result": {
+      "physical": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "contexts": [
+        [
+          "a1"
+        ],
+        [
+          "a2"
+        ],
+        [
+          "a3"
+        ]
+      ],
+      "effective": [
+        {
+          "subject": "o1",
+          "key": "rated_voltage",
+          "assertions": [
+            "a1"
+          ],
+          "state": "ESTABLISHED",
+          "value": "3/5",
+          "support": [
+            "a1"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a1",
+              "evidence": [
+                "w1"
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "o1",
+          "key": "rated_voltage",
+          "assertions": [
+            "a2"
+          ],
+          "state": "ESTABLISHED",
+          "value": "12/25",
+          "support": [
+            "a2"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a2",
+              "evidence": [
+                "w1"
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "o1",
+          "key": "rated_voltage",
+          "assertions": [
+            "a3"
+          ],
+          "state": "ESTABLISHED",
+          "value": "599/1000",
+          "support": [
+            "a3"
+          ],
+          "precedence_alternatives": [],
+          "retained": [
+            {
+              "id": "a3",
+              "evidence": [
+                "w1"
+              ]
+            }
+          ]
+        }
+      ],
+      "configurations": [
+        [
+          "o1"
+        ],
+        [
+          "o2"
+        ]
+      ],
+      "rejected": [],
+      "record_ids": [
+        "a1",
+        "a2",
+        "a3",
+        "o1",
+        "o2"
+      ],
+      "admitted_actions": {}
+    },
+    "scores": [
+      {
+        "task": "identity",
+        "pair": [
+          "o1",
+          "o2"
+        ],
+        "expected": "separate",
+        "reason": "Set options and engine component sheet do not identify a physical alternator occurrence.",
+        "uncertain": true,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      },
+      {
+        "task": "context",
+        "pair": [
+          "a1",
+          "a2"
+        ],
+        "expected": "separate",
+        "reason": "Alternatives have different voltage applicability, not competing scalar values.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      },
+      {
+        "task": "precedence",
+        "pair": [
+          "a1",
+          "a3"
+        ],
+        "expected": "EXPLICIT",
+        "reason": "The source-specified 600 V option takes precedence over the injected derivation.",
+        "uncertain": false,
+        "actual": "UNRESOLVED",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      },
+      {
+        "task": "context",
+        "pair": [
+          "a1",
+          "a3"
+        ],
+        "expected": "same",
+        "reason": "Same voltage option with different wording.",
+        "uncertain": false,
+        "actual": "separate",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      },
+      {
+        "task": "precedence",
+        "pair": [
+          "a1",
+          "a2"
+        ],
+        "expected": "UNRESOLVED",
+        "reason": "Do not select one explicit standby configuration over the other.",
+        "uncertain": true,
+        "actual": "UNRESOLVED",
+        "semantic_action": "ABSTAIN",
+        "retrieved": true
+      }
+    ],
+    "summary": {
+      "identity": {
+        "opportunities": 1,
+        "retrieved": 1,
+        "semantic_correct": 1,
+        "correct_abstention": 1
+      },
+      "context": {
+        "opportunities": 2,
+        "retrieved": 2,
+        "semantic_abstained": 2,
+        "correct": 1,
+        "missed": 1
+      },
+      "precedence": {
+        "opportunities": 2,
+        "retrieved": 2,
+        "missed": 1,
+        "correct_abstention": 1
+      }
+    }
+  }
+}
