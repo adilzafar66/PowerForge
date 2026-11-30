@@ -101,6 +101,7 @@ def build(private, archive, directories):
         "service_tier": "default",
         "reasoning_effort": "medium",
         "max_output_tokens_per_call": 16384,
+        "max_context_tokens_per_call": 1050000,
         "timeout_seconds": 180,
         "retries": 0,
         "max_paid_admissions": len(slots),

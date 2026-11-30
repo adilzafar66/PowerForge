@@ -1,0 +1,810 @@
+{
+  "version": "g2-package-adjudication-v1",
+  "package_target_opportunities": [
+    {
+      "arm": "global",
+      "subject": "main-switchboard",
+      "observations": [
+        [
+          8,
+          1
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": true,
+      "correct": [
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "missed": [],
+      "incorrect": [
+        "S02"
+      ],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "main-m1",
+      "observations": [
+        [
+          8,
+          2
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": true,
+      "correct": [
+        "S06",
+        "S07"
+      ],
+      "missed": [],
+      "incorrect": [
+        "S02",
+        "S04",
+        "S05"
+      ],
+      "ambiguous": [
+        "S03"
+      ],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "main-mdb",
+      "observations": [
+        [
+          8,
+          3
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": true,
+      "correct": [],
+      "missed": [
+        "S08"
+      ],
+      "incorrect": [
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "main-mdb-1",
+      "observations": [],
+      "type_correct": null,
+      "exact_tag": null,
+      "correct": [],
+      "missed": [
+        "S08"
+      ],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "main-mdb-2",
+      "observations": [],
+      "type_correct": null,
+      "exact_tag": null,
+      "correct": [],
+      "missed": [
+        "S08"
+      ],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "main-mdb-3",
+      "observations": [],
+      "type_correct": null,
+      "exact_tag": null,
+      "correct": [],
+      "missed": [
+        "S08"
+      ],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "main-mdb-4",
+      "observations": [],
+      "type_correct": null,
+      "exact_tag": null,
+      "correct": [],
+      "missed": [
+        "S08"
+      ],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "main-mdb-5",
+      "observations": [],
+      "type_correct": null,
+      "exact_tag": null,
+      "correct": [],
+      "missed": [
+        "S08"
+      ],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "main-mdb-6",
+      "observations": [],
+      "type_correct": null,
+      "exact_tag": null,
+      "correct": [],
+      "missed": [
+        "S08"
+      ],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "main-mdb-8",
+      "observations": [],
+      "type_correct": null,
+      "exact_tag": null,
+      "correct": [],
+      "missed": [
+        "S08"
+      ],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "main-mdb-9",
+      "observations": [],
+      "type_correct": null,
+      "exact_tag": null,
+      "correct": [],
+      "missed": [
+        "S08"
+      ],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "gen-mdb",
+      "observations": [
+        [
+          8,
+          4
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": true,
+      "correct": [
+        "S09"
+      ],
+      "missed": [],
+      "incorrect": [
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08"
+      ],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "gen-mdb-1",
+      "observations": [
+        [
+          8,
+          5
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": null,
+      "correct": [
+        "S09"
+      ],
+      "missed": [],
+      "incorrect": [
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08"
+      ],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "gen-mdb-2",
+      "observations": [],
+      "type_correct": null,
+      "exact_tag": null,
+      "correct": [],
+      "missed": [
+        "S09"
+      ],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "panel-a",
+      "observations": [
+        [
+          8,
+          6
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": true,
+      "correct": [
+        "S10",
+        "S11"
+      ],
+      "missed": [],
+      "incorrect": [
+        "S02",
+        "S03",
+        "S08"
+      ],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "panel-a-18",
+      "observations": [],
+      "type_correct": null,
+      "exact_tag": null,
+      "correct": [],
+      "missed": [
+        "S10",
+        "S11"
+      ],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "global",
+      "subject": "panel-a-20",
+      "observations": [],
+      "type_correct": null,
+      "exact_tag": null,
+      "correct": [],
+      "missed": [
+        "S10",
+        "S11"
+      ],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "page",
+      "subject": "main-switchboard",
+      "observations": [
+        [
+          11,
+          1
+        ],
+        [
+          12,
+          1
+        ],
+        [
+          13,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          15,
+          1
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": true,
+      "correct": [
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [
+        [
+          13,
+          1
+        ],
+        [
+          15,
+          1
+        ]
+      ],
+      "type_region_pages": [
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "tag_region_pages": [
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "main-m1",
+      "observations": [
+        [
+          14,
+          2
+        ],
+        [
+          15,
+          2
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": true,
+      "correct": [
+        "S06",
+        "S07"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [
+        "S06",
+        "S07"
+      ],
+      "tag_region_pages": [
+        "S06",
+        "S07"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "main-mdb",
+      "observations": [
+        [
+          16,
+          1
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": true,
+      "correct": [
+        "S08"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [
+        "S08"
+      ],
+      "tag_region_pages": [
+        "S08"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "main-mdb-1",
+      "observations": [
+        [
+          16,
+          2
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": null,
+      "correct": [
+        "S08"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [
+        "S08"
+      ],
+      "tag_region_pages": [
+        "S08"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "main-mdb-2",
+      "observations": [
+        [
+          16,
+          3
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": null,
+      "correct": [
+        "S08"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [
+        "S08"
+      ],
+      "tag_region_pages": [
+        "S08"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "main-mdb-3",
+      "observations": [
+        [
+          16,
+          4
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": null,
+      "correct": [
+        "S08"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [
+        "S08"
+      ],
+      "tag_region_pages": [
+        "S08"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "main-mdb-4",
+      "observations": [
+        [
+          16,
+          5
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": null,
+      "correct": [
+        "S08"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [
+        "S08"
+      ],
+      "tag_region_pages": [
+        "S08"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "main-mdb-5",
+      "observations": [
+        [
+          16,
+          6
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": null,
+      "correct": [
+        "S08"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [
+        "S08"
+      ],
+      "tag_region_pages": [
+        "S08"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "main-mdb-6",
+      "observations": [
+        [
+          16,
+          7
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": null,
+      "correct": [
+        "S08"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [
+        "S08"
+      ],
+      "tag_region_pages": [
+        "S08"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "main-mdb-8",
+      "observations": [
+        [
+          16,
+          9
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": null,
+      "correct": [
+        "S08"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [
+        "S08"
+      ],
+      "tag_region_pages": [
+        "S08"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "main-mdb-9",
+      "observations": [
+        [
+          16,
+          10
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": null,
+      "correct": [
+        "S08"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [
+        "S08"
+      ],
+      "tag_region_pages": [
+        "S08"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "gen-mdb",
+      "observations": [
+        [
+          17,
+          1
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": true,
+      "correct": [
+        "S09"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [
+        "S09"
+      ],
+      "tag_region_pages": [
+        "S09"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "gen-mdb-1",
+      "observations": [
+        [
+          17,
+          2
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": null,
+      "correct": [
+        "S09"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [
+        "S09"
+      ],
+      "tag_region_pages": [
+        "S09"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "gen-mdb-2",
+      "observations": [
+        [
+          17,
+          3
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": null,
+      "correct": [
+        "S09"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [
+        "S09"
+      ],
+      "tag_region_pages": [
+        "S09"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "panel-a",
+      "observations": [
+        [
+          18,
+          1
+        ],
+        [
+          19,
+          1
+        ]
+      ],
+      "type_correct": true,
+      "exact_tag": true,
+      "correct": [
+        "S10",
+        "S11"
+      ],
+      "missed": [],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [
+        "S10",
+        "S11"
+      ],
+      "tag_region_pages": [
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "arm": "page",
+      "subject": "panel-a-18",
+      "observations": [],
+      "type_correct": null,
+      "exact_tag": null,
+      "correct": [],
+      "missed": [
+        "S10",
+        "S11"
+      ],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    },
+    {
+      "arm": "page",
+      "subject": "panel-a-20",
+      "observations": [],
+      "type_correct": null,
+      "exact_tag": null,
+      "correct": [],
+      "missed": [
+        "S10",
+        "S11"
+      ],
+      "incorrect": [],
+      "ambiguous": [],
+      "exact_tag_wrong_observations": [],
+      "type_region_pages": [],
+      "tag_region_pages": []
+    }
+  ]
+}

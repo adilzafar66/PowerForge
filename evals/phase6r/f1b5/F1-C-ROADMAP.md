@@ -59,7 +59,7 @@ P1, P2 and P2-R established the architectural screen and isolated admission sens
 Retain separate Stage 1 and Stage 2 calls. Evaluate document-wide recognition and strict association of global physical subjects to pages, with page-level concurrent Stage 2. The page-level two-stage workflow remains the matched control. Configuration equivalence stays outside the inventory. Global recognition is the proposed way to establish cross-page physical identity; no deterministic identity reconciliation is planned.
 
 - **G1** completes the offline contract prototype, sizing, benchmark plan and approval package. [G1 report](../f1c4g1/REPORT.md)
-- **G2** compares global and page recognition on the frozen development documents, after separate source and budget approval. The strengthened matrix adds the complete 17-page Schneider package. [G2 authorization package](../f1c4g1/G2-AUTHORIZATION.md)
+- **G2** compares global and page recognition on the frozen development documents, after separate source and budget approval. The strengthened matrix adds the complete 17-page Schneider package. [G2 authorization package](../f1c4g1/G2-AUTHORIZATION.md) · [G2 results](../f1c4g1/G2-RESULTS.md). G2 failed the engineering gates. G3 is paused for review.
 - **G3** tests strict projection and page-level ownership using actual admitted G2 prerequisites, after G2 review.
 - **G4** validates scalability, independent engineering cases and recovery, then makes the adoption decision. Preserve conflicting original claims and apply explicit-value precedence at review only for established comparable conditions.
 
