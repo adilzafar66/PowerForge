@@ -1,0 +1,2113 @@
+{
+  "version": "f1c5-approved-initial-screen-v1",
+  "matrix_sha256": "851d3c2dff564ebe06c4188dd34330d2f1079983e97ef7e8deb1e24a9c358bbb",
+  "dispatches": 22,
+  "reservation_microusd": 11820336,
+  "unsettled": [],
+  "cohorts": {
+    "development": {
+      "provider_latency": {
+        "R": {
+          "n": 7,
+          "median_ms": 7207,
+          "p90_nearest_rank_ms": 15445,
+          "max_ms": 15445
+        },
+        "A": {
+          "n": 7,
+          "median_ms": 30491,
+          "p90_nearest_rank_ms": 46951,
+          "max_ms": 46951
+        }
+      },
+      "settled_count": 14,
+      "opportunities": 72,
+      "known_usage": {
+        "input_tokens": 73349,
+        "output_tokens": 44849,
+        "reasoning_tokens": 19434,
+        "cache_read_tokens": 9072
+      },
+      "summed_known_cost_estimate_usd": "0.030548795"
+    },
+    "holdout": {
+      "provider_latency": {
+        "R": {
+          "n": 4,
+          "median_ms": 3382.0,
+          "p90_nearest_rank_ms": 21080,
+          "max_ms": 21080
+        },
+        "A": {
+          "n": 4,
+          "median_ms": 17220.5,
+          "p90_nearest_rank_ms": 31610,
+          "max_ms": 31610
+        }
+      },
+      "settled_count": 8,
+      "opportunities": 30,
+      "known_usage": {
+        "input_tokens": 43810,
+        "output_tokens": 15263,
+        "reasoning_tokens": 8858,
+        "cache_read_tokens": 5184
+      },
+      "summed_known_cost_estimate_usd": "0.012510990"
+    }
+  },
+  "pages": {
+    "D01": {
+      "stages": {
+        "R": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 3848,
+            "output_tokens": 264,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 3845,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 159
+          },
+          "performance": {
+            "admission_ms": 0,
+            "db_publish_ms": 41,
+            "queue_wait_ms": 65778,
+            "audit_store_ms": 10,
+            "source_load_ms": 654,
+            "attempt_total_ms": 4877,
+            "provider_call_ms": 4121,
+            "request_build_ms": 15,
+            "localization_normalization_ms": 0,
+            "request_bytes": 427286,
+            "response_status": "completed"
+          },
+          "audit_sha256": "469ef0a97f92e98063a1e1927fa9cd1335b4d875d4c8a2520c542c5ad82cf950",
+          "request_sha256": "d2b81be92766a56a0da7dd28dc31f8e0e7b096dd8d8739837d3df00b72129d6d",
+          "prerequisite_sha256": null,
+          "cost_estimate_usd": "0.000612925",
+          "cost_upper_estimate_usd": "0.00109355",
+          "recognition_count": 1,
+          "counts": {
+            "received": null,
+            "accepted": null,
+            "quarantined": 0
+          },
+          "origins": {},
+          "owner_modes": {},
+          "normalization": {},
+          "source_support": {},
+          "eligibility": {},
+          "localization": {
+            "VISUAL_REPORTED": 2
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        },
+        "A": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 5773,
+            "output_tokens": 4922,
+            "cache_read_tokens": 1296,
+            "cache_write_tokens": 4474,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 2554
+          },
+          "performance": {
+            "admission_ms": 5,
+            "db_publish_ms": 68,
+            "queue_wait_ms": 41,
+            "audit_store_ms": 26,
+            "source_load_ms": 713,
+            "attempt_total_ms": 31385,
+            "provider_call_ms": 30491,
+            "request_build_ms": 17,
+            "localization_normalization_ms": 12,
+            "request_bytes": 436110,
+            "response_status": "completed"
+          },
+          "audit_sha256": "c566f38c2daeaaa23e4689a3cecaa20205bc32982d5ea930473b3fb168d67a4c",
+          "request_sha256": "53c5450e72432d855ac28310623b9ddade180817fbc9fc5b861a639d98ae9fd9",
+          "prerequisite_sha256": "da8d469fc50eeda7976e82d7dc6d3a882f1668b3dd02438c20b04f15751c7aa7",
+          "cost_estimate_usd": "0.00303351",
+          "cost_upper_estimate_usd": "0.00359276",
+          "recognition_count": 0,
+          "counts": {
+            "received": 17,
+            "accepted": 17,
+            "quarantined": 0
+          },
+          "origins": {
+            "EXTRACTED": 16,
+            "INFERRED": 1
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 17
+          },
+          "normalization": {
+            "NORMALIZED": 16,
+            "UNRESOLVED": 1
+          },
+          "source_support": {
+            "UNVERIFIED": 17
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 15,
+            "REVIEW_ONLY": 2
+          },
+          "localization": {
+            "VISUAL_REPORTED": 22
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        }
+      },
+      "source_sha256": "4cad19142b1ef1042b7d3d2bf89e4b4ea25b66989643dfd7c9df600aaa941267",
+      "image_sha256": "8bb1f73c77cefdbf17edf15aa5572a73a53f344ac2a853443c29ac857023e4c0",
+      "wall": {
+        "outcome": "published",
+        "extraction_seconds": 36.47187639999902
+      },
+      "opportunities": 8,
+      "owner_anchors": 1,
+      "published_owner_links_verified": 17,
+      "engineering_review": {
+        "owner_anchors_matched": 1,
+        "known_recognized_opportunities": 8,
+        "opportunity_count": 8,
+        "complete_opportunities": 8,
+        "correct_opportunities": 8,
+        "well_evidenced_correct_opportunities": 8,
+        "opportunity_verdicts": [
+          2,
+          4,
+          6,
+          13,
+          15,
+          16,
+          8,
+          10
+        ],
+        "claims_reviewed": 17,
+        "engineering_correct_claims_lower": 14,
+        "engineering_correct_claims_upper": 15,
+        "wrong_claim_ordinals": [
+          14
+        ],
+        "unsupported_claim_ordinals": [
+          1,
+          14
+        ],
+        "uncertain_claim_ordinals": [
+          17
+        ],
+        "assigned_links": 17,
+        "correct_assigned_links": 17,
+        "misowned_claim_links": [],
+        "extracted_claims": 16,
+        "sufficient_extracted_evidence": 14,
+        "insufficient_evidence_ordinals": [
+          1,
+          14
+        ],
+        "unlocalized_evidence_ordinals": [],
+        "incorrect_localization_ordinals": [],
+        "occurrence_localization_eligible": 17,
+        "nonextracted_localization_eligible": 1,
+        "nonextracted_localization_correct": 1,
+        "occurrence_localization_correct": 17,
+        "notes": [
+          "The model localized intended text but added a character to the manufacturer name.",
+          "One normalized secondary-voltage proposal was explicitly line-to-neutral; the target registry role is line-to-line.",
+          "The impedance estimate and condition were transcribed. The source does not explicitly establish sequence, so the inferred sequence claim needs engineering review.",
+          "The unresolved primary literal kept both configurations; conditional tap-column assertions also preserved them."
+        ]
+      }
+    },
+    "D02": {
+      "stages": {
+        "R": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 3848,
+            "output_tokens": 2300,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 3845,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 1762
+          },
+          "performance": {
+            "admission_ms": 1,
+            "db_publish_ms": 57,
+            "queue_wait_ms": 101299,
+            "audit_store_ms": 20,
+            "source_load_ms": 236,
+            "attempt_total_ms": 15800,
+            "provider_call_ms": 15445,
+            "request_build_ms": 9,
+            "localization_normalization_ms": 0,
+            "request_bytes": 482390,
+            "response_status": "completed"
+          },
+          "audit_sha256": "7c11e2a2f74a0f656408f0ea961f8c8cff1cf2d4a93f9d4f4d6f0b6970865670",
+          "request_sha256": "2f2da4d5478cba100d9c27918762ffba040e76e05e4755e794ffda47c92ff5ed",
+          "prerequisite_sha256": null,
+          "cost_estimate_usd": "0.001630925",
+          "cost_upper_estimate_usd": "0.00211155",
+          "recognition_count": 9,
+          "counts": {
+            "received": null,
+            "accepted": null,
+            "quarantined": 0
+          },
+          "origins": {},
+          "owner_modes": {},
+          "normalization": {},
+          "source_support": {},
+          "eligibility": {},
+          "localization": {
+            "VISUAL_REPORTED": 11
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        },
+        "A": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 6982,
+            "output_tokens": 8138,
+            "cache_read_tokens": 1296,
+            "cache_write_tokens": 5683,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 3093
+          },
+          "performance": {
+            "admission_ms": 8,
+            "db_publish_ms": 83,
+            "queue_wait_ms": 37,
+            "audit_store_ms": 32,
+            "source_load_ms": 231,
+            "attempt_total_ms": 47365,
+            "provider_call_ms": 46951,
+            "request_build_ms": 11,
+            "localization_normalization_ms": 8,
+            "request_bytes": 497135,
+            "response_status": "completed"
+          },
+          "audit_sha256": "6ee93be060b99afde8315b1866539adf16867a661c1d6058597d059b1a3fe602",
+          "request_sha256": "12eeead16daeb4500a0f9b6923db2349db42124d85f85ee86db900d55b6f4928",
+          "prerequisite_sha256": "21472a8fbd71f50731f4186e76efa54981732c7ff360dba109f792e2a8eb8448",
+          "cost_estimate_usd": "0.004792635",
+          "cost_upper_estimate_usd": "0.00550301",
+          "recognition_count": 0,
+          "counts": {
+            "received": 40,
+            "accepted": 40,
+            "quarantined": 0
+          },
+          "origins": {
+            "INFERRED": 1,
+            "EXTRACTED": 39
+          },
+          "owner_modes": {
+            "SHARED": 1,
+            "INDIVIDUAL": 39
+          },
+          "normalization": {
+            "UNRESOLVED": 8,
+            "NORMALIZED": 32
+          },
+          "source_support": {
+            "UNVERIFIED": 40
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 39,
+            "REVIEW_ONLY": 1
+          },
+          "localization": {
+            "VISUAL_REPORTED": 42
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        }
+      },
+      "source_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+      "image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+      "wall": {
+        "outcome": "published",
+        "extraction_seconds": 63.291680595022626
+      },
+      "opportunities": 15,
+      "owner_anchors": 9,
+      "published_owner_links_verified": 48,
+      "engineering_review": {
+        "owner_anchors_matched": 9,
+        "known_recognized_opportunities": 15,
+        "opportunity_count": 15,
+        "complete_opportunities": 15,
+        "correct_opportunities": 12,
+        "well_evidenced_correct_opportunities": 12,
+        "opportunity_verdicts": [
+          2,
+          3,
+          5,
+          4,
+          6,
+          7,
+          8,
+          -10,
+          -11,
+          -12,
+          16,
+          19,
+          39,
+          37,
+          38
+        ],
+        "claims_reviewed": 40,
+        "engineering_correct_claims_lower": 27,
+        "engineering_correct_claims_upper": 34,
+        "wrong_claim_ordinals": [
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "unsupported_claim_ordinals": [
+          1,
+          13,
+          14
+        ],
+        "uncertain_claim_ordinals": [
+          17,
+          20,
+          23,
+          26,
+          29,
+          32,
+          35
+        ],
+        "assigned_links": 48,
+        "correct_assigned_links": 48,
+        "misowned_claim_links": [],
+        "extracted_claims": 39,
+        "sufficient_extracted_evidence": 30,
+        "insufficient_evidence_ordinals": [
+          13,
+          14,
+          17,
+          20,
+          23,
+          26,
+          29,
+          32,
+          35
+        ],
+        "unlocalized_evidence_ordinals": [],
+        "incorrect_localization_ordinals": [],
+        "occurrence_localization_eligible": 39,
+        "nonextracted_localization_eligible": 0,
+        "nonextracted_localization_correct": 0,
+        "occurrence_localization_correct": 39,
+        "notes": [
+          "Both prepared spaces were excluded and adjacent installed rows were identified individually.",
+          "The three dimension claims retain the printed dual-unit expression but normalize the metric values; the frozen literal-only probes do not credit this scalar selection.",
+          "Two component catalog identifiers were labeled as the complete panel model.",
+          "Seven ordinary AMP/P rows correctly withheld an asserted trip scalar. The registry trip-rating role remains unresolved.",
+          "The family-wide manufacturer assertion assumed the panel brand also establishes every breaker manufacturer.",
+          "The redlined trip-unit change retained requested disposition."
+        ]
+      }
+    },
+    "D03": {
+      "stages": {
+        "R": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 3848,
+            "output_tokens": 1106,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 3845,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 771
+          },
+          "performance": {
+            "admission_ms": 1,
+            "db_publish_ms": 56,
+            "queue_wait_ms": 163327,
+            "audit_store_ms": 16,
+            "source_load_ms": 600,
+            "attempt_total_ms": 9949,
+            "provider_call_ms": 9235,
+            "request_build_ms": 11,
+            "localization_normalization_ms": 0,
+            "request_bytes": 387874,
+            "response_status": "completed"
+          },
+          "audit_sha256": "84a5f06a7662c6b1141d0776ca89d6ea3fc76a6d4cddba64ed04f70437d86025",
+          "request_sha256": "a7c4f1b0f106fd532b2a7be1b7b436cb3532efe3390f83230e3173a19acd7a5b",
+          "prerequisite_sha256": null,
+          "cost_estimate_usd": "0.001033925",
+          "cost_upper_estimate_usd": "0.00151455",
+          "recognition_count": 5,
+          "counts": {
+            "received": null,
+            "accepted": null,
+            "quarantined": 0
+          },
+          "origins": {},
+          "owner_modes": {},
+          "normalization": {},
+          "source_support": {},
+          "eligibility": {},
+          "localization": {
+            "VISUAL_REPORTED": 7
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        },
+        "A": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 6747,
+            "output_tokens": 6905,
+            "cache_read_tokens": 1296,
+            "cache_write_tokens": 5448,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 2584
+          },
+          "performance": {
+            "admission_ms": 8,
+            "db_publish_ms": 161,
+            "queue_wait_ms": 39,
+            "audit_store_ms": 56,
+            "source_load_ms": 480,
+            "attempt_total_ms": 39701,
+            "provider_call_ms": 38912,
+            "request_build_ms": 14,
+            "localization_normalization_ms": 21,
+            "request_bytes": 401702,
+            "response_status": "completed"
+          },
+          "audit_sha256": "d4a98b5d14d7f0fbdfa7cf8b2791097a5a3f1a29ec4f214cb96c1a0a6431aa50",
+          "request_sha256": "9af5f922cb0d1f2eec29c8c3978f53f83e37b64e846cc06b5179f8e8653c8c11",
+          "prerequisite_sha256": "0e82bd68efb1b0223aec61dd7b57947d2c4d503bf14a2b893a1b2d8ac8d537ee",
+          "cost_estimate_usd": "0.00414676",
+          "cost_upper_estimate_usd": "0.00482776",
+          "recognition_count": 0,
+          "counts": {
+            "received": 34,
+            "accepted": 34,
+            "quarantined": 0
+          },
+          "origins": {
+            "EXTRACTED": 25,
+            "INFERRED": 9
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 34
+          },
+          "normalization": {
+            "NORMALIZED": 30,
+            "UNRESOLVED": 4
+          },
+          "source_support": {
+            "UNVERIFIED": 34
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 34
+          },
+          "localization": {
+            "VISUAL_REPORTED": 40
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        }
+      },
+      "source_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "wall": {
+        "outcome": "published",
+        "extraction_seconds": 49.80603177001467
+      },
+      "opportunities": 12,
+      "owner_anchors": 5,
+      "published_owner_links_verified": 34,
+      "engineering_review": {
+        "owner_anchors_matched": 5,
+        "known_recognized_opportunities": 12,
+        "opportunity_count": 12,
+        "complete_opportunities": 12,
+        "correct_opportunities": 12,
+        "well_evidenced_correct_opportunities": 11,
+        "opportunity_verdicts": [
+          4,
+          3,
+          12,
+          15,
+          16,
+          17,
+          21,
+          23,
+          26,
+          28,
+          31,
+          33
+        ],
+        "claims_reviewed": 34,
+        "engineering_correct_claims_lower": 29,
+        "engineering_correct_claims_upper": 33,
+        "wrong_claim_ordinals": [
+          18
+        ],
+        "unsupported_claim_ordinals": [
+          18
+        ],
+        "uncertain_claim_ordinals": [
+          19,
+          24,
+          29,
+          34
+        ],
+        "assigned_links": 34,
+        "correct_assigned_links": 34,
+        "misowned_claim_links": [],
+        "extracted_claims": 25,
+        "sufficient_extracted_evidence": 17,
+        "insufficient_evidence_ordinals": [
+          1,
+          3,
+          14,
+          18,
+          19,
+          24,
+          29,
+          34
+        ],
+        "unlocalized_evidence_ordinals": [],
+        "incorrect_localization_ordinals": [
+          1,
+          14
+        ],
+        "occurrence_localization_eligible": 34,
+        "nonextracted_localization_eligible": 9,
+        "nonextracted_localization_correct": 9,
+        "occurrence_localization_correct": 32,
+        "notes": [
+          "All three neighboring branches received their own model and pole-count claims.",
+          "The ETU745 inference used the identified trip-unit model and was distinguished from the extracted model.",
+          "The main breaker catalog string substituted I for its initial L; the correct original was visible inside the cited region.",
+          "The main pole-count value was correct but its region landed on a nearby catalog row.",
+          "The unlabeled current entries were preserved without asserting a frame scalar; their registry role remains unresolved."
+        ]
+      }
+    },
+    "D04": {
+      "stages": {
+        "R": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 3932,
+            "output_tokens": 196,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 3929,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 126
+          },
+          "performance": {
+            "admission_ms": 0,
+            "db_publish_ms": 53,
+            "queue_wait_ms": 211621,
+            "audit_store_ms": 23,
+            "source_load_ms": 711,
+            "attempt_total_ms": 3628,
+            "provider_call_ms": 2801,
+            "request_build_ms": 11,
+            "localization_normalization_ms": 0,
+            "request_bytes": 409482,
+            "response_status": "completed"
+          },
+          "audit_sha256": "20ea3e3f7686522d83cd1cff3b008eb91739d84dbb29f23589a1c6e42a567ed3",
+          "request_sha256": "74c4b579df3c6a546743e15358524fa10613ba658a54f2f7d228c22e2a1bbdc4",
+          "prerequisite_sha256": null,
+          "cost_estimate_usd": "0.000589425",
+          "cost_upper_estimate_usd": "0.00108055",
+          "recognition_count": 1,
+          "counts": {
+            "received": null,
+            "accepted": null,
+            "quarantined": 0
+          },
+          "origins": {},
+          "owner_modes": {},
+          "normalization": {},
+          "source_support": {},
+          "eligibility": {},
+          "localization": {
+            "VISUAL_REPORTED": 1
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        },
+        "A": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 6269,
+            "output_tokens": 4965,
+            "cache_read_tokens": 1296,
+            "cache_write_tokens": 4970,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 1856
+          },
+          "performance": {
+            "admission_ms": 5,
+            "db_publish_ms": 67,
+            "queue_wait_ms": 31,
+            "audit_store_ms": 23,
+            "source_load_ms": 562,
+            "attempt_total_ms": 28014,
+            "provider_call_ms": 27288,
+            "request_build_ms": 13,
+            "localization_normalization_ms": 12,
+            "request_bytes": 420253,
+            "response_status": "completed"
+          },
+          "audit_sha256": "cf3aa95fbb7a3254f1f8c359d8307dedbadd36f5f9c3ef15cb31934edbfc9c96",
+          "request_sha256": "bc0c03696fa3036c0aded71dbc2dec85ab947b477c9e72ea2fc51d75429d381a",
+          "prerequisite_sha256": "1d6b86b802b7ef6183c0ff2fbe989eb828d63a88a8244ad583bc1c526e2afcc6",
+          "cost_estimate_usd": "0.00311701",
+          "cost_upper_estimate_usd": "0.00373826",
+          "recognition_count": 0,
+          "counts": {
+            "received": 20,
+            "accepted": 20,
+            "quarantined": 0
+          },
+          "origins": {
+            "EXTRACTED": 19,
+            "INFERRED": 1
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 20
+          },
+          "normalization": {
+            "NORMALIZED": 20
+          },
+          "source_support": {
+            "UNVERIFIED": 20
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 20
+          },
+          "localization": {
+            "VISUAL_REPORTED": 35
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        }
+      },
+      "source_sha256": "ef79bd306d3fcdfbf20183a91845f13cbe5d9396528b49881666a5f95c35b534",
+      "image_sha256": "3d6be168908f322517027c385230ac4a242403d17f404d584a58de0af703ab63",
+      "wall": {
+        "outcome": "published",
+        "extraction_seconds": 31.757236571982503
+      },
+      "opportunities": 9,
+      "owner_anchors": 1,
+      "published_owner_links_verified": 20,
+      "engineering_review": {
+        "owner_anchors_matched": 1,
+        "known_recognized_opportunities": 9,
+        "opportunity_count": 9,
+        "complete_opportunities": 8,
+        "correct_opportunities": 7,
+        "well_evidenced_correct_opportunities": 0,
+        "opportunity_verdicts": [
+          -2,
+          3,
+          4,
+          5,
+          0,
+          7,
+          14,
+          10,
+          17
+        ],
+        "claims_reviewed": 20,
+        "engineering_correct_claims_lower": 18,
+        "engineering_correct_claims_upper": 19,
+        "wrong_claim_ordinals": [
+          2
+        ],
+        "unsupported_claim_ordinals": [],
+        "uncertain_claim_ordinals": [
+          6
+        ],
+        "assigned_links": 20,
+        "correct_assigned_links": 20,
+        "misowned_claim_links": [],
+        "extracted_claims": 19,
+        "sufficient_extracted_evidence": 2,
+        "insufficient_evidence_ordinals": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "unlocalized_evidence_ordinals": [],
+        "incorrect_localization_ordinals": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "occurrence_localization_eligible": 20,
+        "nonextracted_localization_eligible": 1,
+        "nonextracted_localization_correct": 0,
+        "occurrence_localization_correct": 2,
+        "notes": [
+          "The raw source expression carried the winding suffix; the submitted model proposal omitted it.",
+          "The model omitted the calculated 1800 rpm opportunity even though it recognized the owner and poles and the source states 60 Hz.",
+          "Both saturation regimes and their distinct reactances were preserved.",
+          "Visually checked paper fractions place the non-header regions above the source rows; native geometry independently shows other rows inside many boxes."
+        ]
+      }
+    },
+    "D05": {
+      "stages": {
+        "R": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 3932,
+            "output_tokens": 201,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 3929,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 131
+          },
+          "performance": {
+            "admission_ms": 0,
+            "db_publish_ms": 57,
+            "queue_wait_ms": 242080,
+            "audit_store_ms": 78,
+            "source_load_ms": 549,
+            "attempt_total_ms": 3574,
+            "provider_call_ms": 2853,
+            "request_build_ms": 10,
+            "localization_normalization_ms": 0,
+            "request_bytes": 400538,
+            "response_status": "completed"
+          },
+          "audit_sha256": "673eb4258202887c428820961765828db3a069165172e0c5dc8496df76bd43d0",
+          "request_sha256": "b54c13a5c3f1bcecde4f49c4bcd7e1b32da51b19b6d6a3449a52609b94b183bf",
+          "prerequisite_sha256": null,
+          "cost_estimate_usd": "0.000591925",
+          "cost_upper_estimate_usd": "0.00108305",
+          "recognition_count": 1,
+          "counts": {
+            "received": null,
+            "accepted": null,
+            "quarantined": 0
+          },
+          "origins": {},
+          "owner_modes": {},
+          "normalization": {},
+          "source_support": {},
+          "eligibility": {},
+          "localization": {
+            "VISUAL_REPORTED": 1
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        },
+        "A": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 6269,
+            "output_tokens": 1994,
+            "cache_read_tokens": 1296,
+            "cache_write_tokens": 4970,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 885
+          },
+          "performance": {
+            "admission_ms": 2,
+            "db_publish_ms": 54,
+            "queue_wait_ms": 33,
+            "audit_store_ms": 18,
+            "source_load_ms": 553,
+            "attempt_total_ms": 12566,
+            "provider_call_ms": 11870,
+            "request_build_ms": 12,
+            "localization_normalization_ms": 15,
+            "request_bytes": 411308,
+            "response_status": "completed"
+          },
+          "audit_sha256": "18b18d390deb882e64fc3b73a250cacc28ffdebdf87cea4279ec244e0e20962f",
+          "request_sha256": "95fd4e8ff1c77372a904bfc16f9026fc47db516a410f3f58eb845dd46e6295df",
+          "prerequisite_sha256": "27fe91abc0bba16232fcf3b629ebb35c1b1852921149a0e1ec3a6c2fee27aaf0",
+          "cost_estimate_usd": "0.00163151",
+          "cost_upper_estimate_usd": "0.00225276",
+          "recognition_count": 0,
+          "counts": {
+            "received": 7,
+            "accepted": 7,
+            "quarantined": 0
+          },
+          "origins": {
+            "EXTRACTED": 7
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 7
+          },
+          "normalization": {
+            "NORMALIZED": 7
+          },
+          "source_support": {
+            "UNVERIFIED": 7
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 7
+          },
+          "localization": {
+            "VISUAL_REPORTED": 12
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        }
+      },
+      "source_sha256": "ef79bd306d3fcdfbf20183a91845f13cbe5d9396528b49881666a5f95c35b534",
+      "image_sha256": "d178c076f8de6156c8ba72717c7a7ccd1556111992232c5ecb744955b317754b",
+      "wall": {
+        "outcome": "published",
+        "extraction_seconds": 16.243311437021475
+      },
+      "opportunities": 4,
+      "owner_anchors": 1,
+      "published_owner_links_verified": 7,
+      "engineering_review": {
+        "owner_anchors_matched": 1,
+        "known_recognized_opportunities": 4,
+        "opportunity_count": 4,
+        "complete_opportunities": 4,
+        "correct_opportunities": 4,
+        "well_evidenced_correct_opportunities": 2,
+        "opportunity_verdicts": [
+          2,
+          5,
+          6,
+          7
+        ],
+        "claims_reviewed": 7,
+        "engineering_correct_claims_lower": 7,
+        "engineering_correct_claims_upper": 7,
+        "wrong_claim_ordinals": [],
+        "unsupported_claim_ordinals": [],
+        "uncertain_claim_ordinals": [],
+        "assigned_links": 7,
+        "correct_assigned_links": 7,
+        "misowned_claim_links": [],
+        "extracted_claims": 7,
+        "sufficient_extracted_evidence": 5,
+        "insufficient_evidence_ordinals": [
+          6,
+          7
+        ],
+        "unlocalized_evidence_ordinals": [],
+        "incorrect_localization_ordinals": [
+          6,
+          7
+        ],
+        "occurrence_localization_eligible": 7,
+        "nonextracted_localization_eligible": 0,
+        "nonextracted_localization_correct": 0,
+        "occurrence_localization_correct": 5,
+        "notes": [
+          "All four frozen probes were returned with the correct conditions. The two-minute overspeed was not treated as rated speed.",
+          "The negative-sequence citation landed at PMG resistance. The zero-sequence citation landed at the positive/negative sequence rows."
+        ]
+      }
+    },
+    "D06": {
+      "stages": {
+        "R": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 3848,
+            "output_tokens": 864,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 3845,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 690
+          },
+          "performance": {
+            "admission_ms": 2,
+            "db_publish_ms": 232,
+            "queue_wait_ms": 248875,
+            "audit_store_ms": 17,
+            "source_load_ms": 619,
+            "attempt_total_ms": 8120,
+            "provider_call_ms": 7207,
+            "request_build_ms": 14,
+            "localization_normalization_ms": 0,
+            "request_bytes": 471358,
+            "response_status": "completed"
+          },
+          "audit_sha256": "352cc8da495a212e3e34aded28121423ea24c385689cb2f5bac1a2bfc4a8e3a8",
+          "request_sha256": "d0797ec2b7514e680ec1d3ff39a493402167e028da2b1d574336e40757a4d057",
+          "prerequisite_sha256": null,
+          "cost_estimate_usd": "0.000912925",
+          "cost_upper_estimate_usd": "0.00139355",
+          "recognition_count": 3,
+          "counts": {
+            "received": null,
+            "accepted": null,
+            "quarantined": 0
+          },
+          "origins": {},
+          "owner_modes": {},
+          "normalization": {},
+          "source_support": {},
+          "eligibility": {},
+          "localization": {
+            "VISUAL_REPORTED": 3
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        },
+        "A": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 5487,
+            "output_tokens": 2852,
+            "cache_read_tokens": 1296,
+            "cache_write_tokens": 4188,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 1697
+          },
+          "performance": {
+            "admission_ms": 2,
+            "db_publish_ms": 77,
+            "queue_wait_ms": 36,
+            "audit_store_ms": 18,
+            "source_load_ms": 628,
+            "attempt_total_ms": 17620,
+            "provider_call_ms": 16817,
+            "request_build_ms": 15,
+            "localization_normalization_ms": 15,
+            "request_bytes": 478940,
+            "response_status": "completed"
+          },
+          "audit_sha256": "f0c95858805cc09825f4ebe320bf1918bc9ac1e6fb6818bae962c5b5d6c9670c",
+          "request_sha256": "685739725bb870c67a67a95d1fffa43a6399209dc857c98a119ebe04bec39d79",
+          "prerequisite_sha256": "1a518d58a8806f682ad1d5a7ad3d07cc6ed5c106dca4960c2e3f68c1aeaf9fbb",
+          "cost_estimate_usd": "0.00196276",
+          "cost_upper_estimate_usd": "0.00248626",
+          "recognition_count": 0,
+          "counts": {
+            "received": 10,
+            "accepted": 9,
+            "quarantined": 1
+          },
+          "origins": {
+            "EXTRACTED": 9
+          },
+          "owner_modes": {
+            "SHARED": 7,
+            "INDIVIDUAL": 2
+          },
+          "normalization": {
+            "NORMALIZED": 8,
+            "UNRESOLVED": 1
+          },
+          "source_support": {
+            "UNVERIFIED": 9
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 9
+          },
+          "localization": {
+            "VISUAL_REPORTED": 9
+          },
+          "quarantine_diagnostics": {
+            "FIELD_CONSTRAINT/registry_proposal_unit": 1
+          },
+          "fatal_diagnostics": []
+        }
+      },
+      "source_sha256": "4e4b1a033ddb43e7c52cfed46066cead566180920c88fdb408fdb71a266c5897",
+      "image_sha256": "ecbe260a1d3cb0e61e9b1d39d42b0e00c062b698a8214e1a4a1ad4e189d0f54d",
+      "wall": {
+        "outcome": "published",
+        "extraction_seconds": 25.858544314978644
+      },
+      "opportunities": 8,
+      "owner_anchors": 3,
+      "published_owner_links_verified": 16,
+      "engineering_review": {
+        "owner_anchors_matched": 3,
+        "known_recognized_opportunities": 8,
+        "opportunity_count": 8,
+        "complete_opportunities": 7,
+        "correct_opportunities": 7,
+        "well_evidenced_correct_opportunities": 7,
+        "opportunity_verdicts": [
+          1,
+          3,
+          4,
+          1,
+          3,
+          4,
+          0,
+          10
+        ],
+        "claims_reviewed": 9,
+        "engineering_correct_claims_lower": 6,
+        "engineering_correct_claims_upper": 9,
+        "wrong_claim_ordinals": [],
+        "unsupported_claim_ordinals": [],
+        "uncertain_claim_ordinals": [
+          2,
+          5,
+          7
+        ],
+        "assigned_links": 16,
+        "correct_assigned_links": 16,
+        "misowned_claim_links": [],
+        "extracted_claims": 9,
+        "sufficient_extracted_evidence": 9,
+        "insufficient_evidence_ordinals": [],
+        "unlocalized_evidence_ordinals": [],
+        "incorrect_localization_ordinals": [],
+        "occurrence_localization_eligible": 2,
+        "nonextracted_localization_eligible": 0,
+        "nonextracted_localization_correct": 0,
+        "occurrence_localization_correct": 2,
+        "notes": [
+          "Quantity two produced distinct main driver occurrences. Shared source-supported claims were credited separately in recall with one assertion in publication.",
+          "The original response contained the correct jockey horsepower, owner and citation. The proposed unit used Hp instead of the catalog's hp and the individual assertion was quarantined.",
+          "The main nameplate speed role and model-versus-frame suffix need review. The efficiency class was retained without turning it into a numeric efficiency."
+        ]
+      }
+    },
+    "D07": {
+      "stages": {
+        "R": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 3848,
+            "output_tokens": 1791,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 3845,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 979
+          },
+          "performance": {
+            "admission_ms": 3,
+            "db_publish_ms": 68,
+            "queue_wait_ms": 255101,
+            "audit_store_ms": 28,
+            "source_load_ms": 903,
+            "attempt_total_ms": 15660,
+            "provider_call_ms": 14602,
+            "request_build_ms": 22,
+            "localization_normalization_ms": 0,
+            "request_bytes": 873182,
+            "response_status": "completed"
+          },
+          "audit_sha256": "bc01c6168b31af81fe0c72a14b3f773ab9e7ea897d2f72f7ec42eb45c6e68d3e",
+          "request_sha256": "01342c915954374638c5d49eb76a293a34935e4016528b0aa5bf435771cfad35",
+          "prerequisite_sha256": null,
+          "cost_estimate_usd": "0.001376425",
+          "cost_upper_estimate_usd": "0.00185705",
+          "recognition_count": 9,
+          "counts": {
+            "received": null,
+            "accepted": null,
+            "quarantined": 0
+          },
+          "origins": {},
+          "owner_modes": {},
+          "normalization": {},
+          "source_support": {},
+          "eligibility": {},
+          "localization": {
+            "VISUAL_REPORTED": 18
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        },
+        "A": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 8718,
+            "output_tokens": 8351,
+            "cache_read_tokens": 1296,
+            "cache_write_tokens": 7419,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 2147
+          },
+          "performance": {
+            "admission_ms": 8,
+            "db_publish_ms": 92,
+            "queue_wait_ms": 45,
+            "audit_store_ms": 40,
+            "source_load_ms": 750,
+            "attempt_total_ms": 43878,
+            "provider_call_ms": 42888,
+            "request_build_ms": 25,
+            "localization_normalization_ms": 15,
+            "request_bytes": 895550,
+            "response_status": "completed"
+          },
+          "audit_sha256": "212c0c56d7f2a7e83805040d5f579f5e9ec67bffd1fdb76c60372bc47acee444",
+          "request_sha256": "8fdfeac683b51a477f27e51a80b5661e926c750248b18811e429d9e96beee8d6",
+          "prerequisite_sha256": "0b1c3ad9e947ad218f04f140dd5014df2d810e6eabff18c8d5a7aaee5a5d82fe",
+          "cost_estimate_usd": "0.005116135",
+          "cost_upper_estimate_usd": "0.00604351",
+          "recognition_count": 0,
+          "counts": {
+            "received": 52,
+            "accepted": 52,
+            "quarantined": 0
+          },
+          "origins": {
+            "INFERRED": 14,
+            "EXTRACTED": 38
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 52
+          },
+          "normalization": {
+            "NORMALIZED": 50,
+            "UNRESOLVED": 2
+          },
+          "source_support": {
+            "UNVERIFIED": 52
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 52
+          },
+          "localization": {
+            "VISUAL_REPORTED": 54
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        }
+      },
+      "source_sha256": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "image_sha256": "82dec6672201ac6754bb32e33b0476272580ea27a92ec9bde238429b334fd711",
+      "wall": {
+        "outcome": "published",
+        "extraction_seconds": 59.70096952695167
+      },
+      "opportunities": 16,
+      "owner_anchors": 8,
+      "published_owner_links_verified": 52,
+      "engineering_review": {
+        "owner_anchors_matched": 8,
+        "known_recognized_opportunities": 16,
+        "opportunity_count": 16,
+        "complete_opportunities": 16,
+        "correct_opportunities": 12,
+        "well_evidenced_correct_opportunities": 6,
+        "opportunity_verdicts": [
+          23,
+          24,
+          -25,
+          27,
+          28,
+          29,
+          -30,
+          32,
+          -10,
+          -17,
+          34,
+          39,
+          44,
+          49,
+          12,
+          50
+        ],
+        "claims_reviewed": 52,
+        "engineering_correct_claims_lower": 36,
+        "engineering_correct_claims_upper": 42,
+        "wrong_claim_ordinals": [],
+        "unsupported_claim_ordinals": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          15,
+          22
+        ],
+        "uncertain_claim_ordinals": [
+          13,
+          20,
+          36,
+          41,
+          46,
+          51
+        ],
+        "assigned_links": 52,
+        "correct_assigned_links": 44,
+        "misowned_claim_links": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            7,
+            1
+          ],
+          [
+            8,
+            1
+          ]
+        ],
+        "extracted_claims": 38,
+        "sufficient_extracted_evidence": 12,
+        "insufficient_evidence_ordinals": [
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          16,
+          17,
+          18,
+          19,
+          20,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          38,
+          39,
+          40,
+          43,
+          44,
+          45
+        ],
+        "unlocalized_evidence_ordinals": [],
+        "incorrect_localization_ordinals": [
+          9,
+          16,
+          17,
+          18,
+          19,
+          20,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          38,
+          39,
+          40,
+          43,
+          44,
+          45
+        ],
+        "occurrence_localization_eligible": 50,
+        "nonextracted_localization_eligible": 12,
+        "nonextracted_localization_correct": 4,
+        "occurrence_localization_correct": 22,
+        "notes": [
+          "Both transformers and all six named breakers were extracted as distinct owners.",
+          "The external maintenance bypass module repeated the historical unsupported BUS scope. Eight assertions flowed from this recognition classification.",
+          "The two transformer compound secondary voltages survive as literals; the defined line-to-line opportunity was not extracted as a typed component.",
+          "Two breaker families were captured as abbreviated models and full catalog identifiers; the frozen model-field probe requires the full identifiers.",
+          "A three-phase upstream context alone does not establish a three-pole breaker. The main and bypass pole-count inferences lack sufficient basis.",
+          "Several right-owner claims point at neighboring rows, including the bypass input breaker and bypass transformer."
+        ]
+      }
+    },
+    "H01": {
+      "stages": {
+        "R": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 3935,
+            "output_tokens": 3059,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 3932,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 2263
+          },
+          "performance": {
+            "admission_ms": 3,
+            "db_publish_ms": 67,
+            "queue_wait_ms": 289054,
+            "audit_store_ms": 21,
+            "source_load_ms": 606,
+            "attempt_total_ms": 21832,
+            "provider_call_ms": 21080,
+            "request_build_ms": 20,
+            "localization_normalization_ms": 0,
+            "request_bytes": 1124446,
+            "response_status": "completed"
+          },
+          "audit_sha256": "d8d03fda584accb7418238915e0e82644645e54e82901a8e3ed9750cf227dd32",
+          "request_sha256": "7a9838ae8d5f16875f24a7e11162bb9c078f3b06aae757d398855528b1e6f44d",
+          "prerequisite_sha256": null,
+          "cost_estimate_usd": "0.0020213",
+          "cost_upper_estimate_usd": "0.0025128",
+          "recognition_count": 14,
+          "counts": {
+            "received": null,
+            "accepted": null,
+            "quarantined": 0
+          },
+          "origins": {},
+          "owner_modes": {},
+          "normalization": {},
+          "source_support": {},
+          "eligibility": {},
+          "localization": {
+            "VISUAL_REPORTED": 16
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        },
+        "A": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 11279,
+            "output_tokens": 5426,
+            "cache_read_tokens": 1296,
+            "cache_write_tokens": 9980,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 2899
+          },
+          "performance": {
+            "admission_ms": 5,
+            "db_publish_ms": 75,
+            "queue_wait_ms": 31,
+            "audit_store_ms": 37,
+            "source_load_ms": 715,
+            "attempt_total_ms": 32547,
+            "provider_call_ms": 31610,
+            "request_build_ms": 25,
+            "localization_normalization_ms": 16,
+            "request_bytes": 1159061,
+            "response_status": "completed"
+          },
+          "audit_sha256": "da21b8d387b18a747b33e2f5ac523505aedc4c48dcc7651239b0fb5540a5c965",
+          "request_sha256": "0fae9ac6cc9930c35b0deb81fbc013a634fea5763ae8f4bd769a2a0b6507455b",
+          "prerequisite_sha256": "17c534335e7693f4add7ca1b2addd372498539521d483eca23ee783fe65b5466",
+          "cost_estimate_usd": "0.00397376",
+          "cost_upper_estimate_usd": "0.00522126",
+          "recognition_count": 0,
+          "counts": {
+            "received": 20,
+            "accepted": 20,
+            "quarantined": 0
+          },
+          "origins": {
+            "EXTRACTED": 20
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 20
+          },
+          "normalization": {
+            "NORMALIZED": 19,
+            "UNRESOLVED": 1
+          },
+          "source_support": {
+            "UNVERIFIED": 20
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 20
+          },
+          "localization": {
+            "VISUAL_REPORTED": 20
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        }
+      },
+      "source_sha256": "da8bc1e50d9518ad3acf841b92071dc65336c8e3c4169af5fd70c8cc18ad3328",
+      "image_sha256": "4ed1ab6fd061972f894ccc59ff827e4a7aee2db9410b826547ce76054ddb4cd4",
+      "wall": {
+        "outcome": "published",
+        "extraction_seconds": 54.502919456979726
+      },
+      "opportunities": 14,
+      "owner_anchors": 10,
+      "published_owner_links_verified": 20,
+      "engineering_review": {
+        "owner_anchors_matched": 4,
+        "known_recognized_opportunities": 8,
+        "opportunity_count": 14,
+        "complete_opportunities": 5,
+        "correct_opportunities": 5,
+        "well_evidenced_correct_opportunities": 2,
+        "opportunity_verdicts": [
+          16,
+          0,
+          17,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          5
+        ],
+        "claims_reviewed": 20,
+        "engineering_correct_claims_lower": 18,
+        "engineering_correct_claims_upper": 18,
+        "wrong_claim_ordinals": [],
+        "unsupported_claim_ordinals": [
+          1,
+          2
+        ],
+        "uncertain_claim_ordinals": [],
+        "assigned_links": 20,
+        "correct_assigned_links": 18,
+        "misowned_claim_links": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "extracted_claims": 20,
+        "sufficient_extracted_evidence": 10,
+        "insufficient_evidence_ordinals": [
+          1,
+          2,
+          7,
+          8,
+          9,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "unlocalized_evidence_ordinals": [],
+        "incorrect_localization_ordinals": [
+          7,
+          8,
+          9,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "occurrence_localization_eligible": 18,
+        "nonextracted_localization_eligible": 0,
+        "nonextracted_localization_correct": 0,
+        "occurrence_localization_correct": 10,
+        "notes": [
+          "Only four anchored identities can be tied to distinct targets with the returned locators. Untagged branch regions often span adjacent circuits or fall on prepared spaces. Two right-hand regions are entirely or substantially outside the supplied branch.",
+          "No branch attributes were returned for any of the nine admitted breaker refs, even the confirmed rows.",
+          "The schedule heading contains the bus's 200 A rating, which the model did not emit.",
+          "Existing utility infrastructure is outside the supplied scope. The new disconnect and transfer switch are supported extra observations outside the frozen positive anchors.",
+          "The panel name was treated as a tag; the frozen gold marks its identity designation as unsettled. This did not change the panel attribute owner match."
+        ]
+      }
+    },
+    "H02": {
+      "stages": {
+        "R": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 3848,
+            "output_tokens": 201,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 3845,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 130
+          },
+          "performance": {
+            "admission_ms": 0,
+            "db_publish_ms": 52,
+            "queue_wait_ms": 342199,
+            "audit_store_ms": 20,
+            "source_load_ms": 427,
+            "attempt_total_ms": 3225,
+            "provider_call_ms": 2683,
+            "request_build_ms": 12,
+            "localization_normalization_ms": 0,
+            "request_bytes": 527118,
+            "response_status": "completed"
+          },
+          "audit_sha256": "b840b85bb53c217e4900c2e2c01f3c7658434db1c4236167071814c029c20e0a",
+          "request_sha256": "1b8bcd40365aeebc5e3983c3ea3640114594d0fc1986d2fa40e048b7c20bdc64",
+          "prerequisite_sha256": null,
+          "cost_estimate_usd": "0.000581425",
+          "cost_upper_estimate_usd": "0.00106205",
+          "recognition_count": 1,
+          "counts": {
+            "received": null,
+            "accepted": null,
+            "quarantined": 0
+          },
+          "origins": {},
+          "owner_modes": {},
+          "normalization": {},
+          "source_support": {},
+          "eligibility": {},
+          "localization": {
+            "VISUAL_REPORTED": 1
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        },
+        "A": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 5739,
+            "output_tokens": 3014,
+            "cache_read_tokens": 1296,
+            "cache_write_tokens": 4440,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 1523
+          },
+          "performance": {
+            "admission_ms": 3,
+            "db_publish_ms": 57,
+            "queue_wait_ms": 31,
+            "audit_store_ms": 19,
+            "source_load_ms": 429,
+            "attempt_total_ms": 19013,
+            "provider_call_ms": 18323,
+            "request_build_ms": 128,
+            "localization_normalization_ms": 10,
+            "request_bytes": 535831,
+            "response_status": "completed"
+          },
+          "audit_sha256": "fc3daecbc46082a4530e78ef180d7b9779ebfb8de8b1d0607128fe1ff9e19a87",
+          "request_sha256": "ee6bfb4d9a74943e3ed5ad6855349bd05207ab3aa75cd3fea423582744b98abe",
+          "prerequisite_sha256": "81a33623e7030198d38a605c5e095452997fdf58a36c6e0a791e91e00d9fd762",
+          "cost_estimate_usd": "0.00207526",
+          "cost_upper_estimate_usd": "0.00263026",
+          "recognition_count": 0,
+          "counts": {
+            "received": 12,
+            "accepted": 12,
+            "quarantined": 0
+          },
+          "origins": {
+            "EXTRACTED": 11,
+            "CALCULATED": 1
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 12
+          },
+          "normalization": {
+            "NORMALIZED": 11,
+            "UNRESOLVED": 1
+          },
+          "source_support": {
+            "UNVERIFIED": 12
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 12
+          },
+          "localization": {
+            "VISUAL_REPORTED": 13
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        }
+      },
+      "source_sha256": "29f4e9fc6bae8d15d6cccf0bd0b63490257d9c291341fb048f6d008d0d638692",
+      "image_sha256": "ff2da2df9f532fde68a1e77e120f15e1085b711974ab26c5a64a6b4a8b21cfb5",
+      "wall": {
+        "outcome": "published",
+        "extraction_seconds": 22.340557933959644
+      },
+      "opportunities": 9,
+      "owner_anchors": 1,
+      "published_owner_links_verified": 12,
+      "engineering_review": {
+        "owner_anchors_matched": 1,
+        "known_recognized_opportunities": 9,
+        "opportunity_count": 9,
+        "complete_opportunities": 9,
+        "correct_opportunities": 6,
+        "well_evidenced_correct_opportunities": 6,
+        "opportunity_verdicts": [
+          2,
+          4,
+          5,
+          -7,
+          6,
+          8,
+          9,
+          -10,
+          -11
+        ],
+        "claims_reviewed": 12,
+        "engineering_correct_claims_lower": 9,
+        "engineering_correct_claims_upper": 11,
+        "wrong_claim_ordinals": [],
+        "unsupported_claim_ordinals": [
+          12
+        ],
+        "uncertain_claim_ordinals": [
+          10,
+          11
+        ],
+        "assigned_links": 12,
+        "correct_assigned_links": 12,
+        "misowned_claim_links": [],
+        "extracted_claims": 11,
+        "sufficient_extracted_evidence": 9,
+        "insufficient_evidence_ordinals": [
+          10,
+          11
+        ],
+        "unlocalized_evidence_ordinals": [],
+        "incorrect_localization_ordinals": [],
+        "occurrence_localization_eligible": 11,
+        "nonextracted_localization_eligible": 0,
+        "nonextracted_localization_correct": 0,
+        "occurrence_localization_correct": 11,
+        "notes": [
+          "Both winding connections and the main catalog fields were preserved. The secondary component was retained as a literal rather than the frozen 208 V line-to-line opportunity.",
+          "The stated impedance and ratio survived, but positive-sequence applicability is not explicit in the brochure.",
+          "An optional inrush calculation used the printed quantities without establishing winding comparability. Recomputing the stated expression gives 4.731482\u2026 rather than the published 4.731434; this was already incorrect in the provider response."
+        ]
+      }
+    },
+    "H03": {
+      "stages": {
+        "R": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 3848,
+            "output_tokens": 215,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 3845,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 150
+          },
+          "performance": {
+            "admission_ms": 0,
+            "db_publish_ms": 57,
+            "queue_wait_ms": 361963,
+            "audit_store_ms": 17,
+            "source_load_ms": 601,
+            "attempt_total_ms": 3420,
+            "provider_call_ms": 2701,
+            "request_build_ms": 14,
+            "localization_normalization_ms": 0,
+            "request_bytes": 474882,
+            "response_status": "completed"
+          },
+          "audit_sha256": "70b25e13a79fe9e0af489af6f9161ae0b1b6f4203e0f957fd9b0bdace54eb0b2",
+          "request_sha256": "e0689c87054921bea4771823942189b3a439134cfdc1bac19419063384eddc72",
+          "prerequisite_sha256": null,
+          "cost_estimate_usd": "0.000588425",
+          "cost_upper_estimate_usd": "0.00106905",
+          "recognition_count": 1,
+          "counts": {
+            "received": null,
+            "accepted": null,
+            "quarantined": 0
+          },
+          "origins": {},
+          "owner_modes": {},
+          "normalization": {},
+          "source_support": {},
+          "eligibility": {},
+          "localization": {
+            "VISUAL_REPORTED": 1
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        },
+        "A": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 5128,
+            "output_tokens": 2501,
+            "cache_read_tokens": 1296,
+            "cache_write_tokens": 3829,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 1360
+          },
+          "performance": {
+            "admission_ms": 2,
+            "db_publish_ms": 58,
+            "queue_wait_ms": 32,
+            "audit_store_ms": 15,
+            "source_load_ms": 692,
+            "attempt_total_ms": 16961,
+            "provider_call_ms": 16118,
+            "request_build_ms": 14,
+            "localization_normalization_ms": 15,
+            "request_bytes": 480899,
+            "response_status": "completed"
+          },
+          "audit_sha256": "fb79aff8a3ba318a5fd0ee89a17ad05e9399618595cc8af9f448d25027b09050",
+          "request_sha256": "cbc14ff29def88f928e2fa9d12ebc8d1851614635f066de4b693ce7a00881f6f",
+          "prerequisite_sha256": "a270699af210d0afed0637ce67ebf456caa4dd812be31c1effe33c7b54d83cd2",
+          "cost_estimate_usd": "0.001742385",
+          "cost_upper_estimate_usd": "0.00222101",
+          "recognition_count": 0,
+          "counts": {
+            "received": 9,
+            "accepted": 9,
+            "quarantined": 0
+          },
+          "origins": {
+            "EXTRACTED": 8,
+            "INFERRED": 1
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 9
+          },
+          "normalization": {
+            "NORMALIZED": 8,
+            "UNRESOLVED": 1
+          },
+          "source_support": {
+            "UNVERIFIED": 9
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 9
+          },
+          "localization": {
+            "VISUAL_REPORTED": 9
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        }
+      },
+      "source_sha256": "4f198363b54639acef545f63e0fd879fc4a62ba407ec748306f9c38c3167a9ba",
+      "image_sha256": "d22490b6da1f906f5f93b5071ddf183d321a3f8513cc8d836a333f9cbf77db9a",
+      "wall": {
+        "outcome": "published",
+        "extraction_seconds": 20.48828249500366
+      },
+      "opportunities": 7,
+      "owner_anchors": 1,
+      "published_owner_links_verified": 9,
+      "engineering_review": {
+        "owner_anchors_matched": 1,
+        "known_recognized_opportunities": 7,
+        "opportunity_count": 7,
+        "complete_opportunities": 7,
+        "correct_opportunities": 7,
+        "well_evidenced_correct_opportunities": 7,
+        "opportunity_verdicts": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          9
+        ],
+        "claims_reviewed": 9,
+        "engineering_correct_claims_lower": 7,
+        "engineering_correct_claims_upper": 7,
+        "wrong_claim_ordinals": [],
+        "unsupported_claim_ordinals": [
+          3,
+          8
+        ],
+        "uncertain_claim_ordinals": [],
+        "assigned_links": 9,
+        "correct_assigned_links": 9,
+        "misowned_claim_links": [],
+        "extracted_claims": 8,
+        "sufficient_extracted_evidence": 7,
+        "insufficient_evidence_ordinals": [
+          8
+        ],
+        "unlocalized_evidence_ordinals": [],
+        "incorrect_localization_ordinals": [],
+        "occurrence_localization_eligible": 9,
+        "nonextracted_localization_eligible": 1,
+        "nonextracted_localization_correct": 1,
+        "occurrence_localization_correct": 9,
+        "notes": [
+          "The model preserved both conditional line currents, the continuous output current, and the complete supply range and tolerance.",
+          "The prospective line fault-current limit was assigned to the drive short-circuit rating and a scalar was published.",
+          "A front-end topology was inferred from a non-regenerative characterization without grounding the topology in a specifically justified model property."
+        ]
+      }
+    },
+    "H04": {
+      "stages": {
+        "R": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 3848,
+            "output_tokens": 445,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 3845,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 375
+          },
+          "performance": {
+            "admission_ms": 0,
+            "db_publish_ms": 54,
+            "queue_wait_ms": 380511,
+            "audit_store_ms": 18,
+            "source_load_ms": 438,
+            "attempt_total_ms": 4612,
+            "provider_call_ms": 4063,
+            "request_build_ms": 11,
+            "localization_normalization_ms": 0,
+            "request_bytes": 365414,
+            "response_status": "completed"
+          },
+          "audit_sha256": "9c623e1da144928f8eea1e07d9e1382035a5fc600f97d628e7bcb7bfde6e9399",
+          "request_sha256": "0cdd17bebc874b53f808de1d27fec5a0c0e6f62c9d7b1c016d22474c285054a8",
+          "prerequisite_sha256": null,
+          "cost_estimate_usd": "0.000703425",
+          "cost_upper_estimate_usd": "0.00118405",
+          "recognition_count": 1,
+          "counts": {
+            "received": null,
+            "accepted": null,
+            "quarantined": 0
+          },
+          "origins": {},
+          "owner_modes": {},
+          "normalization": {},
+          "source_support": {},
+          "eligibility": {},
+          "localization": {
+            "VISUAL_REPORTED": 1
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        },
+        "A": {
+          "state": "settled",
+          "status": "COMPLETED",
+          "error": null,
+          "usage": {
+            "input_tokens": 6185,
+            "output_tokens": 402,
+            "cache_read_tokens": 1296,
+            "cache_write_tokens": 4886,
+            "cache_write_duration_seconds": null,
+            "reasoning_tokens": 158
+          },
+          "performance": {
+            "admission_ms": 2,
+            "db_publish_ms": 59,
+            "queue_wait_ms": 32,
+            "audit_store_ms": 19,
+            "source_load_ms": 433,
+            "attempt_total_ms": 4306,
+            "provider_call_ms": 3663,
+            "request_build_ms": 74,
+            "localization_normalization_ms": 13,
+            "request_bytes": 376185,
+            "response_status": "completed"
+          },
+          "audit_sha256": "afecf3d2c5306d44b7c406fb82ee3af63d432660946b144c4ec9e04f036b99b6",
+          "request_sha256": "6280427bc22516f94046ac2ccf20934795cbf7bba96426f90284aec3a2747e3d",
+          "prerequisite_sha256": "e32590ef276d315c1d630abdf64a856b9d766fc68b72b47a8e8643bafb1f953e",
+          "cost_estimate_usd": "0.00082501",
+          "cost_upper_estimate_usd": "0.00143576",
+          "recognition_count": 0,
+          "counts": {
+            "received": 2,
+            "accepted": 2,
+            "quarantined": 0
+          },
+          "origins": {
+            "EXTRACTED": 2
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 2
+          },
+          "normalization": {
+            "NORMALIZED": 2
+          },
+          "source_support": {
+            "UNVERIFIED": 2
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 2
+          },
+          "localization": {
+            "VISUAL_REPORTED": 2
+          },
+          "quarantine_diagnostics": {},
+          "fatal_diagnostics": []
+        }
+      },
+      "source_sha256": "42b1635d9e0adc76f5402be2fb94801548edb0e721dd465930cdf15d9f2911be",
+      "image_sha256": "f819831b9d3cf9faf6fb6cc333f5fddf14c95cae92db07372cf6ec514e357f75",
+      "wall": {
+        "outcome": "published",
+        "extraction_seconds": 9.021151820023078
+      },
+      "opportunities": 0,
+      "owner_anchors": 0,
+      "published_owner_links_verified": 2,
+      "engineering_review": {
+        "owner_anchors_matched": 0,
+        "known_recognized_opportunities": 0,
+        "opportunity_count": 0,
+        "complete_opportunities": 0,
+        "correct_opportunities": 0,
+        "well_evidenced_correct_opportunities": 0,
+        "opportunity_verdicts": [],
+        "claims_reviewed": 2,
+        "engineering_correct_claims_lower": 0,
+        "engineering_correct_claims_upper": 0,
+        "wrong_claim_ordinals": [],
+        "unsupported_claim_ordinals": [
+          1,
+          2
+        ],
+        "uncertain_claim_ordinals": [],
+        "assigned_links": 2,
+        "correct_assigned_links": 0,
+        "misowned_claim_links": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "extracted_claims": 2,
+        "sufficient_extracted_evidence": 0,
+        "insufficient_evidence_ordinals": [
+          1,
+          2
+        ],
+        "unlocalized_evidence_ordinals": [],
+        "incorrect_localization_ordinals": [],
+        "occurrence_localization_eligible": 0,
+        "nonextracted_localization_eligible": 0,
+        "nonextracted_localization_correct": 0,
+        "occurrence_localization_correct": 0,
+        "notes": [
+          "Recognition proposed one generator from generic procurement requirements, where no supplied physical instance was identified.",
+          "The conditional Stage 2 slot ran as preregistered and published two explicit template requirements against that unsupported subject."
+        ]
+      }
+    }
+  }
+}

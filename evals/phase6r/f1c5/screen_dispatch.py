@@ -18,6 +18,7 @@ from powerforge_extraction.provider_body import encoded_body, responses_body
 from powerforge_extraction.response_audit import ResponseAudit
 from powerforge_extraction.stage_execution import StageResult, prerequisite_result
 
+LIVE_ENDPOINT = "https://api.openai.com/v1/responses"
 OFFLINE_ENDPOINT = "https://offline.invalid/v1/responses"
 RECOGNITION = "EQUIPMENT_RECOGNITION"
 ATTRIBUTES = "ATTRIBUTE_EXTRACTION"
@@ -35,12 +36,20 @@ class Screen:
         slot,
         unit_id,
         *,
-        transport,
-        offline_store,
+        transport=None,
+        offline_store=None,
+        api_key=None,
+        audit_reader=None,
     ):
-        if not isinstance(transport, httpx2.MockTransport):
-            raise ValueError("Offline rehearsal requires the mock transport")
-        endpoint = OFFLINE_ENDPOINT
+        if isinstance(transport, httpx2.MockTransport):
+            if offline_store is None or api_key or audit_reader:
+                raise ValueError("Offline rehearsal requires isolated mock-only settings")
+            endpoint = OFFLINE_ENDPOINT
+            api_key = "offline-fixture"
+        elif transport is None and offline_store is None and api_key and audit_reader:
+            endpoint = LIVE_ENDPOINT
+        else:
+            raise ValueError("Dispatch requires either a mock or a verified live audit reader")
 
         campaign = self.campaign
         if (
@@ -162,7 +171,7 @@ class Screen:
             event_hooks={"request": [sent], "response": [received_response]},
         ) as http:
             sdk = openai.OpenAI(
-                api_key="offline-fixture",
+                api_key=api_key,
                 max_retries=0,
                 http_client=http,
                 base_url=endpoint.removesuffix("/responses"),
@@ -183,8 +192,11 @@ class Screen:
             audit = session.get(ResponseAudit, unit_id)
             if not entry or received is None or audit is None or audit.request_hash != entry[0]:
                 raise RuntimeError("No verifiable dispatch and audit settlement")
-            with closing(offline_store.get(audit.object_key)) as stream:
-                raw = stream.read(audit.output_bytes + 1)
+            if audit_reader is None:
+                with closing(offline_store.get(audit.object_key)) as stream:
+                    raw = stream.read(audit.output_bytes + 1)
+            else:
+                raw = audit_reader(unit_id)
             audited = digest(raw)
             if len(raw) != audit.output_bytes or audited != audit.output_sha256:
                 raise RuntimeError("Audit integrity mismatch")

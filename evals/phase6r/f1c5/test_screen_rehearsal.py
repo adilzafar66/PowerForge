@@ -12,7 +12,6 @@ from screen_dispatch import ATTRIBUTES, PROFILE, RECOGNITION, Screen
 from sqlalchemy import text
 from test_offline import admit, output, prepare
 
-from documents_support import upload as upload_document
 from extraction_worker.tesseract import TesseractProvider
 from powerforge_document_processing.storage import InMemoryObjectStorage
 from powerforge_extraction.audit_reader import read_audit
@@ -34,13 +33,10 @@ KEPT = ["D01", "D02", "D03", "D04", "D05", "D06", "D07", "H01", "H02", "H03", "H
 HEAD = "6r_0014o_attribute_publication"
 
 
-@pytest.mark.integration
-def test_frozen_dispatch_rehearsal(operation_context, tmp_path):
-    base = os.environ.get("F1C5_REHEARSAL_DIR")
-    if not base:
-        pytest.skip("Frozen real-source fixtures are local and opt-in")
-    root = Path(base)
-    ctx = operation_context
+MATRIX_SHA256 = "851d3c2dff564ebe06c4188dd34330d2f1079983e97ef7e8deb1e24a9c358bbb"
+
+
+def configure(ctx):
     runtime = get_settings()
     assert runtime.database_url.endswith("/pf_f1c5_screen")
     with ctx["factory"]() as session:
@@ -62,43 +58,17 @@ def test_frozen_dispatch_rehearsal(operation_context, tmp_path):
             "settings": engine.settings.model_dump(mode="json"),
         }
     )
+    return engine
+
+
+def frozen_sources(ctx, root, engine):
     pins = json.loads((root / "source-pins.json").read_bytes())
     assert pins["profile_sha256"] == PROFILE
     gold = json.loads((root / "engineering-opportunities.json").read_bytes())
     assert [pin["id"] for pin in pins["source_pins"]] == KEPT
     assert list(gold["pages"]) == KEPT
-    slots = []
-    for pin in pins["source_pins"]:
-        page = pin["id"]
-        for stage, suffix in ((RECOGNITION, "R"), (ATTRIBUTES, "A")):
-            slots.append({"slot": page + suffix, "stage": stage, "prerequisite": page + "R", **pin})
-    matrix = {
-        "model": "gpt-6-luna",
-        "service_tier": "default",
-        "max_context_tokens_per_call": 1_050_000,
-        "max_output_tokens_per_call": 16_384,
-        "max_paid_admissions": 22,
-        "tariff": {"reserved_per_call_usd": "0.537288", "proposed_hard_cap_usd": "12.00"},
-        "manifest_sha256": {
-            name: digest((root / name).read_bytes())
-            for name in ("source-pins.json", "engineering-opportunities.json")
-        },
-        "slots": slots,
-    }
-    matrix_file = root / "offline-matrix.json"
-    matrix_file.write_text(json.dumps(matrix, sort_keys=True))
-    campaign = Campaign(
-        matrix_file,
-        tmp_path / "offline.sqlite",
-        digest(matrix_file.read_bytes()),
-        [slot["slot"] for slot in slots],
-    )
-    screen = Screen(campaign, ctx, tmp_path)
-    store = InMemoryObjectStorage()
-    calls = Counter()
     prepared = {}
     upload = {}
-    completed = []
     source_dir = root / "sources"
     for pin in pins["source_pins"]:
         case = pin["id"]
@@ -110,18 +80,7 @@ def test_frozen_dispatch_rehearsal(operation_context, tmp_path):
         if path not in upload:
             original = path.read_bytes()
             assert digest(original) == pin["pdf_sha256"]
-            if case == "H04":
-                assert original.lstrip().startswith(b"<!DOCTYPE html>")
-                rejection = upload_document(
-                    ctx["project_id"], ctx["revision_id"], original, path.name
-                )
-                assert rejection.status_code == 422, rejection.text
-                print(
-                    "H04 frozen object rejected before processing",
-                    rejection.json()["detail"]["code"],
-                    flush=True,
-                )
-                continue
+            assert original.startswith(b"%PDF-")
             upload[path] = new_source(ctx, path.name, original)
         selection = {**upload[path], "pages": [pin["page"]]}
         prepare(ctx, selection, engine)
@@ -129,16 +88,42 @@ def test_frozen_dispatch_rehearsal(operation_context, tmp_path):
         with ctx["factory"]() as session:
             unit = session.get(ExtractionWorkUnit, units[RECOGNITION])
             assert (
-                validate_plan(session, unit, extraction_profile(settings)).image.sha256
+                validate_plan(session, unit, extraction_profile(ctx["settings"])).image.sha256
                 == pin["image_sha256"]
             )
         prepared[case] = units
         print("prepared", case, flush=True)
 
-    assert list(prepared) == KEPT[:-1]
+    assert list(prepared) == KEPT
+    return prepared, gold
+
+
+def make_screen(ctx, root, archive):
+    matrix_file = root / "matrix.json"
+    slots = [case + stage for case in KEPT for stage in ("R", "A")]
+    return Screen(
+        Campaign(matrix_file, archive / "dispatch.sqlite", MATRIX_SHA256, slots), ctx, archive
+    )
+
+
+@pytest.mark.integration
+def test_frozen_dispatch_rehearsal(operation_context, tmp_path):
+    base = os.environ.get("F1C5_REHEARSAL_DIR")
+    if not base:
+        pytest.skip("Frozen real-source fixtures are local and opt-in")
+    root = Path(base)
+    ctx = operation_context
+    engine = configure(ctx)
+    settings = ctx["settings"]
+    screen = make_screen(ctx, root, tmp_path)
+    prepared, gold = frozen_sources(ctx, root, engine)
+    campaign = screen.campaign
+    store = InMemoryObjectStorage()
+    calls = Counter()
+    completed = []
     for case, units in prepared.items():
         page = gold["pages"][case]
-        owner = next(iter(page["owners"].values()), None) if case != "H03" else None
+        owner = next(iter(page["owners"].values()), None)
         equipment = (
             []
             if owner is None
@@ -235,11 +220,11 @@ def test_frozen_dispatch_rehearsal(operation_context, tmp_path):
         completed.append(case)
         print("settled", case, flush=True)
 
-    assert len(completed) == 8
-    assert sum(calls.values()) == 18 and set(calls.values()) == {1}
+    assert len(completed) == 9
+    assert sum(calls.values()) == 20 and set(calls.values()) == {1}
     assert campaign.db.execute(
         "SELECT count(*) FROM dispatch WHERE state='settled'"
-    ).fetchone() == (18,)
-    assert campaign.db.execute("SELECT sum(reservation) FROM dispatch").fetchone() == (9_671_184,)
-    assert not campaign.db.execute("SELECT 1 FROM dispatch WHERE slot LIKE 'H04%'").fetchone()
-    print("18 mock calls settled with exact audits; H04 consumed no slots", flush=True)
+    ).fetchone() == (20,)
+    assert campaign.db.execute("SELECT sum(reservation) FROM dispatch").fetchone() == (10_745_760,)
+    assert not campaign.db.execute("SELECT 1 FROM dispatch WHERE slot='H04A'").fetchone()
+    print("20 mock calls settled with exact audits; H04 skipped Stage 2", flush=True)
