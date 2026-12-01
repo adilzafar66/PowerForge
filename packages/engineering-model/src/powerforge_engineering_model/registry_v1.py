@@ -1065,7 +1065,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=None,
+                notes=(
+                    "Equipment apparent-power rating. An alternator reactance reference base "
+                    "alone does not establish the rating."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -1105,7 +1108,11 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=None,
+                notes=(
+                    "Rated shaft speed at the stated operating point. A supported synchronous "
+                    "speed calculation may establish this rating when the rated frequency and "
+                    "pole count apply to this synchronous machine's shaft."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -1131,7 +1138,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=("Reference apparent power used to express per-unit alternator reactances."),
+                notes=(
+                    "Reference apparent power used to express per-unit alternator reactances. "
+                    "Keep it distinct from rated apparent power."
+                ),
                 requirement_group="GEN_REACTANCE_BASE_POWER",
                 requirement_condition=(
                     "Per-unit reactances are stated on a base power different from "
@@ -1147,7 +1157,11 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=("Reference voltage used to express per-unit alternator reactances."),
+                notes=(
+                    "Reference voltage used to express per-unit alternator reactances. "
+                    "Keep it distinct from rated terminal voltage and retain the applicable "
+                    "connection."
+                ),
                 requirement_group="GEN_REACTANCE_BASE_VOLTAGE",
                 requirement_condition=(
                     "Per-unit reactances are stated on a base voltage different from rated_voltage."
@@ -1511,7 +1525,14 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Normal 2-winding impedance",
+                notes=(
+                    "Positive-sequence impedance, or conventional two-winding short-circuit "
+                    "impedance when the winding configuration and reported quantity establish "
+                    "the positive-sequence interpretation. Use EXTRACTED for the reported "
+                    "value even if sequence is implicit. "
+                    "Preserve the reported base, tap, temperature and test or estimate basis "
+                    "as applicable."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -1524,7 +1545,11 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=None,
+                notes=(
+                    "Impedance on an established zero-sequence basis. Do not substitute "
+                    "positive-sequence or ordinary short-circuit impedance without a "
+                    "source statement establishing that relationship."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -1537,7 +1562,12 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=None,
+                notes=(
+                    "Reactance-to-resistance ratio on the positive-sequence basis. A reported "
+                    "X/R for the conventional two-winding short-circuit impedance may map "
+                    "here when its association and basis are clear. Use EXTRACTED for the "
+                    "reported value even if sequence is implicit."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=8,
@@ -1550,7 +1580,11 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=None,
+                notes=(
+                    "Reactance-to-resistance ratio on an established zero-sequence basis. "
+                    "Do not substitute a positive-sequence ratio unless the source "
+                    "establishes that relationship."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=9,
@@ -2215,9 +2249,10 @@ EQUIPMENT_DEFINITIONS = (
                 critical=True,
                 allowed_values=(),
                 notes=(
-                    "Rated short-circuit current the breaker can interrupt at the stated voltage. "
-                    "Preserve applicable AC/DC and standard conditions. Keep ultimate and service "
-                    "breaking capacities distinct."
+                    "Use for the UL interrupting rating or IEC ultimate short-circuit breaking "
+                    "capacity (Icu). Preserve the rating role, standard, voltage and AC/DC "
+                    "condition as reported. Exclude IEC service breaking capacity (Ics), "
+                    "even if its value equals Icu."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -3722,7 +3757,11 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=None,
+                notes=(
+                    "Rated motor shaft speed at the stated operating point. Synchronous "
+                    "speed from frequency and pole count does not by itself establish "
+                    "the rated shaft speed of an induction motor."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,

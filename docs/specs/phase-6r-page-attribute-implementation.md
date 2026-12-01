@@ -82,4 +82,4 @@ Deploy the updated profile and the publication guard at `6r_0014p_attribute_qual
 
 ## F1-C7 numerical and provider policy update
 
-Coordinate the Stage 2 execution profile and additive `6r_0014q_numeric_policy` guard migration. The guard admits `attribute-admission-v3` and `attribute-publication-v4` results. Previously published results remain immutable. The Stage 1 contract and evidence localization are unchanged. [Implementation verification](../../evals/phase6r/f1c7/IMPLEMENTATION.md) · [Engineering conventions for approval](../../evals/phase6r/f1c7/ENGINEERING-CONVENTIONS.md)
+Coordinate the Stage 2 execution profile and additive `6r_0014q_numeric_policy` guard migration. The guard admits `attribute-admission-v3` and `attribute-publication-v4` results. Previously published results remain immutable. The Stage 1 contract and evidence localization are unchanged. [Implementation verification](../../evals/phase6r/f1c7/IMPLEMENTATION.md) · [Approved engineering conventions](../../evals/phase6r/f1c7/ENGINEERING-CONVENTIONS.md)

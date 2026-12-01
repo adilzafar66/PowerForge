@@ -297,8 +297,9 @@ def canonical_dispatch(request):
         }
     ]
     if getattr(request, "param", False):
-        equipment.append(
-            {"type": "HV_BREAKER", "tag": None, "type_locations": [], "tag_locations": []}
+        equipment.extend(
+            {"type": kind, "tag": None, "type_locations": [], "tag_locations": []}
+            for kind in ("HV_BREAKER", "LV_BREAKER", "SYNCHRONOUS_GENERATOR", "INDUCTION_MOTOR")
         )
     upstream = committed_prerequisite(recognition_request, {"equipment": equipment})
     parent = SimpleNamespace(
@@ -367,6 +368,8 @@ def test_canonical_attribute_request_body_and_exact_binding(canonical_dispatch):
     assert publication_request_hash(unit, wire, request) == dispatch_hash(request)
     body = json.loads(encoded)
     assert body["instructions"] == claim.profile.instructions_for(unit.stage)
+    assert "Leave condition equivalence across assertions" in body["instructions"]
+    assert "frame, accessory and equipment tag roles" in body["instructions"]
     context, image = body["input"][0]["content"]
     assert context["type"] == "input_text" and image["type"] == "input_image"
     assert image["detail"] == "high"
@@ -381,10 +384,37 @@ def test_canonical_attribute_request_body_and_exact_binding(canonical_dispatch):
         (item["equipment_type"], item["key"]): item["notes"]
         for item in model_input["attribute_catalog"]
     }
-    assert {kind for kind, _ in notes} == {"TWO_WINDING_TRANSFORMER", "HV_BREAKER"}
+    assert {kind for kind, _ in notes} == {
+        "TWO_WINDING_TRANSFORMER",
+        "HV_BREAKER",
+        "LV_BREAKER",
+        "SYNCHRONOUS_GENERATOR",
+        "INDUCTION_MOTOR",
+    }
     assert all(note == get_attribute_definition(*key).notes for key, note in notes.items())
     assert "line-to-line" in notes["TWO_WINDING_TRANSFORMER", "secondary_voltage"]
     assert "IEC short-time withstand" in notes["HV_BREAKER", "short_time_withstand_current"]
+    breaker_note = notes["LV_BREAKER", "interrupting_rating"]
+    assert "UL interrupting rating" in breaker_note and "(Icu)" in breaker_note
+    assert "Exclude IEC service breaking capacity (Ics)" in breaker_note
+    assert ("LV_BREAKER", "service_breaking_capacity") not in notes
+    transformer = "TWO_WINDING_TRANSFORMER"
+    for key in ("positive_sequence_impedance", "positive_sequence_x_r"):
+        assert (
+            "Use EXTRACTED for the reported value even if sequence is implicit"
+            in notes[transformer, key]
+        )
+    assert "source statement" in notes[transformer, "zero_sequence_impedance"]
+    assert "source establishes" in notes[transformer, "zero_sequence_x_r"]
+    assert (
+        "distinct from rated apparent power"
+        in notes["SYNCHRONOUS_GENERATOR", "reactance_base_power"]
+    )
+    assert (
+        "distinct from rated terminal voltage"
+        in notes["SYNCHRONOUS_GENERATOR", "reactance_base_voltage"]
+    )
+    assert "does not by itself establish" in notes["INDUCTION_MOTOR", "rated_speed"]
     for changes in (
         {"image": b"wrong"},
         {"attempt_number": 2},

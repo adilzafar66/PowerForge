@@ -106,7 +106,7 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["request_digest_version"] == "responses-body-v1"
     assert (
         identity["prompt_hash"]
-        == "b658174f990b0ee6a4c217131793a52bb4a1291f2e8452c0b7459c7fd586decb"
+        == "0e3832be25e48b6b4a962e48b3fe8660f6318c08e282a527802488bea6cfd3e9"
     )
     assert identity["transport_schema_hash"] == (
         "303e512a11819a80ad0cbc76d86321807371d403626a192929a255a2a79c0e38"

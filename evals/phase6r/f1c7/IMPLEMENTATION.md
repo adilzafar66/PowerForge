@@ -12,7 +12,11 @@ The Documents attribute summary prefers a reported numeric printing or the origi
 
 Stage 2 sends closed, origin- and owner-specific branches in the provider schema. These distinguish nullable extracted proposals from required derived proposals, reflect owner/input count rules, and express existing nonblank constraints. Local admission still validates registry types, exact prerequisite and ownership, locators, cross-field constraints and per-assertion quarantine. The schema uses the documented strict-mode subset. Compatibility with the configured live model was exercised only through offline request assembly and fixtures. [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs#supported-schemas)
 
-The pinned admission and publication policies advance to `attribute-admission-v3` and `attribute-publication-v4`. The catalog and provider schema hashes change with the new definitions and wire schema. `6r_0014q_numeric_policy` is an additive guard migration. Apply it with the updated extraction services in a coordinated release. Existing published records stay immutable. No working database was migrated, no service was deployed, and no paid provider calls were made. Recognition and evidence localization are unchanged. [Engineering conventions for approval](ENGINEERING-CONVENTIONS.md) · [Evidence evaluation verification](EVIDENCE-EVALUATION-VERIFICATION.md)
+The pinned admission and publication policies advance to `attribute-admission-v3` and `attribute-publication-v4`. The catalog and provider schema hashes change with the new definitions and wire schema. `6r_0014q_numeric_policy` is an additive guard migration. Apply it with the updated extraction services in a coordinated release. Existing published records stay immutable. No working database was migrated, no service was deployed, and no paid provider calls were made. Recognition and evidence localization are unchanged. [Approved engineering conventions](ENGINEERING-CONVENTIONS.md) · [Evidence evaluation verification](EVIDENCE-EVALUATION-VERIFICATION.md)
+
+## Approved engineering conventions
+
+The approved conventions are expressed in the applicable registry notes and Stage 2 instructions. The existing profile pins the resulting prompt and catalog hashes. The rules for numerical admission, source corroboration, and persistence remain as verified below. [Approved conventions](ENGINEERING-CONVENTIONS.md)
 
 ## Offline verification
 

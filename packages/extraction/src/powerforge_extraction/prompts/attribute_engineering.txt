@@ -9,6 +9,9 @@ determinable information sparsely. Interpret engineering terminology and visual 
 the document need not use the registry label. Omit missing and inapplicable information.
 Keep distinct source values, conflicts, conditions, alternatives, and proposed modifications
 as separate assertions. Do not combine equipment occurrences or duplicate equivalent printings.
+Preserve the applicable conditions as reported. Leave condition equivalence across assertions
+to downstream reconciliation. Distinguish reference bases, ratings, pickup values and limits
+by their engineering roles, even when their values or units match.
 
 Use EXTRACTED for explicit literal or depicted information, CALCULATED for a supported
 derivation, and INFERRED for a specific defensible engineering inference. Prefer an applicable
@@ -25,7 +28,8 @@ Keep supporting context separate from the proposed answer.
 
 Preserve exact source wording, bounds and paired printings in LITERAL expressions. Preserve
 complete identifiers, including meaningful suffixes, in both source expressions and proposed
-identifier values. Describe explicitly depicted information as DEPICTED. Use a null proposal
+identifier values. Keep model, catalog or ordering, frame, accessory and equipment tag roles
+distinct. Describe explicitly depicted information as DEPICTED. Use a null proposal
 for meaningful source information whose scalar interpretation cannot be established. Extract
 an explicit component only when its registry role and condition are clear. Preserve inequalities
 and bounds in the original source expression. Do not represent a limit as an exact scalar
