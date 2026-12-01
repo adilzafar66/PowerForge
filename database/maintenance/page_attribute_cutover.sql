@@ -1,5 +1,5 @@
 -- F1-C5 prior-head extraction cleanup. Follow the separately approved runbook.
--- Required psql variables: target_db, target_system_identifier, run_ids,
+-- Required psql variables: target_db, target_system_identifier, source_head, run_ids,
 -- operation_ids and preview_ids. Supply empty strings for empty allowlists.
 -- No object storage or other external service is changed by this transaction.
 \set ON_ERROR_STOP on
@@ -7,15 +7,18 @@ BEGIN;
 SET LOCAL lock_timeout = '5s';
 SET LOCAL search_path = public, pg_catalog;
 SELECT set_config('powerforge.cutover.database', :'target_db', true),
-       set_config('powerforge.cutover.system', :'target_system_identifier', true);
+       set_config('powerforge.cutover.system', :'target_system_identifier', true),
+       set_config('powerforge.cutover.head', :'source_head', true);
 LOCK TABLE alembic_version IN ACCESS EXCLUSIVE MODE;
 DO $$
 BEGIN
     IF current_database() <> current_setting('powerforge.cutover.database')
        OR (SELECT system_identifier::text FROM pg_control_system())
           IS DISTINCT FROM current_setting('powerforge.cutover.system')
+       OR current_setting('powerforge.cutover.head') NOT IN
+          ('6r_0014l_server_owned_output', '6r_0014n_recognition_persistence')
        OR (SELECT array_agg(version_num) FROM alembic_version)
-          IS DISTINCT FROM ARRAY['6r_0014n_recognition_persistence']::varchar[]
+          IS DISTINCT FROM ARRAY[current_setting('powerforge.cutover.head')]::varchar[]
     THEN RAISE EXCEPTION 'Wrong cutover target or Alembic revision'; END IF;
 END $$;
 CREATE TEMP TABLE cutover_runs ON COMMIT DROP AS

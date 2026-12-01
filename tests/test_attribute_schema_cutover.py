@@ -225,6 +225,7 @@ def test_extraction_only_cleanup_and_successor(request, monkeypatch, tmp_path):
         pins = {
             "target_db": url.database,
             "target_system_identifier": str(cluster_id),
+            "source_head": "6r_0014n_recognition_persistence",
         }
         for name, query in {
             "run_ids": "SELECT id FROM extraction_runs WHERE execution_purpose='EXTRACTION'",
@@ -279,6 +280,7 @@ def test_extraction_only_cleanup_and_successor(request, monkeypatch, tmp_path):
     for overrides, error in (
         ({"target_db": "wrong_database"}, "Wrong cutover target"),
         ({"target_system_identifier": "0"}, "Wrong cutover target"),
+        ({"source_head": "6r_0014l_server_owned_output"}, "Wrong cutover target"),
         ({"run_ids": ""}, "Cutover allowlists differ"),
         ({"operation_ids": ""}, "Cutover allowlists differ"),
         ({"preview_ids": ""}, "Cutover allowlists differ"),
