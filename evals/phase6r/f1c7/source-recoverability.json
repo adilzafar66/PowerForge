@@ -1,0 +1,447 @@
+{
+  "version": "f1c7-positioned-source-probe-v1",
+  "automatic_modalities": {
+    "D02": [
+      "NATIVE_PDF"
+    ],
+    "D03": [
+      "NATIVE_PDF"
+    ],
+    "D07": [
+      "NATIVE_PDF"
+    ],
+    "F01": [
+      "NATIVE_PDF"
+    ],
+    "F02": [
+      "NATIVE_PDF"
+    ],
+    "F03": [
+      "NATIVE_PDF"
+    ]
+  },
+  "totals": {
+    "NATIVE_PDF": {
+      "probes": 20,
+      "value_missing": 1,
+      "value_ambiguous": 10,
+      "context_missing": 1,
+      "context_ambiguous": 0,
+      "context_unique": 19,
+      "unique_value_outside_citation": 10,
+      "unique_context_outside_citation": 17
+    },
+    "OCR": {
+      "probes": 20,
+      "value_missing": 7,
+      "value_ambiguous": 11,
+      "context_missing": 7,
+      "context_ambiguous": 0,
+      "context_unique": 13,
+      "unique_value_outside_citation": 9,
+      "unique_context_outside_citation": 10
+    }
+  },
+  "probes": [
+    {
+      "case": "D02",
+      "ordinal": 3,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 0,
+          "contextual_hits": 0,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 3,
+          "contextual_hits": 1,
+          "full_context_in_citation": true,
+          "value_in_citation": true,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "D03",
+      "ordinal": 17,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 4,
+          "contextual_hits": 1,
+          "full_context_in_citation": true,
+          "value_in_citation": true,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 4,
+          "contextual_hits": 1,
+          "full_context_in_citation": true,
+          "value_in_citation": true,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "D03",
+      "ordinal": 20,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 1,
+          "contextual_hits": 1,
+          "full_context_in_citation": true,
+          "value_in_citation": true,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 1,
+          "contextual_hits": 1,
+          "full_context_in_citation": true,
+          "value_in_citation": true,
+          "value_boxes_wholly_cited": true
+        }
+      }
+    },
+    {
+      "case": "D07",
+      "ordinal": 16,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 2,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 2,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "D07",
+      "ordinal": 17,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 2,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 2,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "D07",
+      "ordinal": 21,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 2,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 2,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "D07",
+      "ordinal": 22,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 2,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 2,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "F01",
+      "ordinal": 14,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 1,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": true,
+          "value_boxes_wholly_cited": true
+        },
+        "OCR": {
+          "value_hits": 1,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": true,
+          "value_boxes_wholly_cited": true
+        }
+      }
+    },
+    {
+      "case": "F02",
+      "ordinal": 25,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 1,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": true,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 0,
+          "contextual_hits": 0,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "F02",
+      "ordinal": 26,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 1,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": true,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 0,
+          "contextual_hits": 0,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "F02",
+      "ordinal": 27,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 1,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": true,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 0,
+          "contextual_hits": 0,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "F02",
+      "ordinal": 46,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 1,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": true,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 0,
+          "contextual_hits": 0,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "F02",
+      "ordinal": 47,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 1,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": true,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 0,
+          "contextual_hits": 0,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "F02",
+      "ordinal": 48,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 1,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": true,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 0,
+          "contextual_hits": 0,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "F02",
+      "ordinal": 61,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 1,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 0,
+          "contextual_hits": 0,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "F03",
+      "ordinal": 10,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 2,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 2,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "F03",
+      "ordinal": 11,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 2,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 2,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "F03",
+      "ordinal": 12,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 3,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 3,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "F03",
+      "ordinal": 13,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 4,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 4,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    },
+    {
+      "case": "F03",
+      "ordinal": 14,
+      "modalities": {
+        "NATIVE_PDF": {
+          "value_hits": 4,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        },
+        "OCR": {
+          "value_hits": 4,
+          "contextual_hits": 1,
+          "full_context_in_citation": false,
+          "value_in_citation": false,
+          "value_boxes_wholly_cited": false
+        }
+      }
+    }
+  ]
+}

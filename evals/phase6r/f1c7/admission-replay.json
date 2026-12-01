@@ -1,0 +1,185 @@
+{
+  "version": "f1c7-provider-admission-replay-v1",
+  "audited_slots": 27,
+  "stored_assertions_reproduced": 288,
+  "cases": {
+    "D01": {
+      "received": 15,
+      "admitted": 15,
+      "origins": {
+        "EXTRACTED": 15
+      },
+      "rejections": []
+    },
+    "D02": {
+      "received": 38,
+      "admitted": 38,
+      "origins": {
+        "INFERRED": 1,
+        "EXTRACTED": 37
+      },
+      "rejections": []
+    },
+    "D03": {
+      "received": 26,
+      "admitted": 23,
+      "origins": {
+        "EXTRACTED": 23,
+        "INFERRED": 3
+      },
+      "rejections": [
+        {
+          "ordinal": 9,
+          "attribute_key": "enclosure_height",
+          "origin": "EXTRACTED",
+          "issues": [
+            "invalid_owner_cardinality"
+          ]
+        },
+        {
+          "ordinal": 10,
+          "attribute_key": "enclosure_width",
+          "origin": "EXTRACTED",
+          "issues": [
+            "invalid_owner_cardinality"
+          ]
+        },
+        {
+          "ordinal": 11,
+          "attribute_key": "enclosure_depth",
+          "origin": "EXTRACTED",
+          "issues": [
+            "invalid_owner_cardinality"
+          ]
+        }
+      ]
+    },
+    "D04": {
+      "received": 20,
+      "admitted": 20,
+      "origins": {
+        "EXTRACTED": 19,
+        "INFERRED": 1
+      },
+      "rejections": []
+    },
+    "D06": {
+      "received": 9,
+      "admitted": 9,
+      "origins": {
+        "EXTRACTED": 9
+      },
+      "rejections": []
+    },
+    "D07": {
+      "received": 46,
+      "admitted": 46,
+      "origins": {
+        "EXTRACTED": 32,
+        "INFERRED": 14
+      },
+      "rejections": []
+    },
+    "F01": {
+      "received": 25,
+      "admitted": 24,
+      "origins": {
+        "EXTRACTED": 24,
+        "INFERRED": 1
+      },
+      "rejections": [
+        {
+          "ordinal": 10,
+          "attribute_key": "pole_count",
+          "origin": "INFERRED",
+          "issues": [
+            "invalid_origin_shape"
+          ]
+        }
+      ]
+    },
+    "F02": {
+      "received": 62,
+      "admitted": 62,
+      "origins": {
+        "EXTRACTED": 61,
+        "INFERRED": 1
+      },
+      "rejections": []
+    },
+    "F03": {
+      "received": 19,
+      "admitted": 19,
+      "origins": {
+        "EXTRACTED": 18,
+        "INFERRED": 1
+      },
+      "rejections": []
+    },
+    "F04": {
+      "received": 9,
+      "admitted": 9,
+      "origins": {
+        "EXTRACTED": 9
+      },
+      "rejections": []
+    },
+    "F05": {
+      "received": 5,
+      "admitted": 5,
+      "origins": {
+        "EXTRACTED": 5
+      },
+      "rejections": []
+    },
+    "H02": {
+      "received": 10,
+      "admitted": 10,
+      "origins": {
+        "EXTRACTED": 10
+      },
+      "rejections": []
+    },
+    "H03": {
+      "received": 9,
+      "admitted": 8,
+      "origins": {
+        "EXTRACTED": 7,
+        "INFERRED": 2
+      },
+      "rejections": [
+        {
+          "ordinal": 5,
+          "attribute_key": "rated_input_voltage",
+          "origin": "EXTRACTED",
+          "issues": [
+            "bool_type",
+            "int_type",
+            "string_too_short"
+          ]
+        }
+      ]
+    }
+  },
+  "rejection_diagnostics": {
+    "invalid_owner_cardinality": 3,
+    "invalid_origin_shape": 1,
+    "bool_type": 1,
+    "int_type": 1,
+    "string_too_short": 1
+  },
+  "motor_power_factor": {
+    "definition_has_canonical_unit": false,
+    "normalized_outside_ratio_range_ordinals": [
+      12,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+    ],
+    "explicit_percent_trial_admitted": false,
+    "explicit_percent_trial_diagnostic": "registry_proposal_unit"
+  }
+}
