@@ -174,17 +174,11 @@ def fixture_assertion(case, page):
     return assertion
 
 
-@pytest.mark.integration
-def test_mock_validation_matrix(operation_context, tmp_path):
-    base = os.getenv("F1C6_REHEARSAL_DIR")
-    if not base:
-        pytest.skip("Source PDF and repeat fixture paths are local and opt-in")
-    root = Path(base)
-    reviewed = Path(os.environ["F1C6_REPEAT_DIR"])
-    ctx = operation_context
+def configure(ctx, database):
     runtime = get_settings()
-    assert runtime.database_url.endswith("/pf_f1c6_rehearsal")
+    assert runtime.database_url.endswith("/" + database)
     with ctx["factory"]() as session:
+        assert session.scalar(text("SELECT current_database()")) == database
         assert session.scalar(text("SELECT version_num FROM alembic_version")) == (
             "6r_0014p_attribute_quality"
         )
@@ -203,6 +197,19 @@ def test_mock_validation_matrix(operation_context, tmp_path):
             "settings": engine.settings.model_dump(mode="json"),
         }
     )
+    return engine
+
+
+@pytest.mark.integration
+def test_mock_validation_matrix(operation_context, tmp_path):
+    base = os.getenv("F1C6_REHEARSAL_DIR")
+    if not base:
+        pytest.skip("Source PDF and repeat fixture paths are local and opt-in")
+    root = Path(base)
+    reviewed = Path(os.environ["F1C6_REPEAT_DIR"])
+    ctx = operation_context
+    engine = configure(ctx, "pf_f1c6_rehearsal")
+    settings = ctx["settings"]
     matrix, prepared, gold = freeze(ctx, reviewed, root, engine, tmp_path)
     slots = [case + suffix for case in gold for suffix in ("R", "A")]
     campaign = Campaign(matrix, tmp_path / "dispatch.sqlite", digest(matrix.read_bytes()), slots)

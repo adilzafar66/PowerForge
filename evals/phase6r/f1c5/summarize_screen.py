@@ -86,11 +86,23 @@ def export(root, review):
     archive = root / "live"
     annotations = read(root / "engineering-opportunities.json")["pages"]
     sources = {r["id"]: r for r in read(root / "source-pins.json")["source_pins"]}
+    return export_campaign(
+        archive,
+        root / "matrix.json",
+        annotations,
+        sources,
+        review,
+        (("development", DEVELOPMENT), ("holdout", HOLDOUT)),
+        version="f1c5-approved-initial-screen-v1",
+    )
+
+
+def export_campaign(archive, matrix, annotations, sources, review, cohorts, *, version):
     db = sqlite3.connect(f"{(archive / 'dispatch.sqlite').resolve().as_uri()}?mode=ro", uri=True)
     rows = dict(db.execute("SELECT slot, state FROM dispatch"))
     reservation = db.execute("SELECT sum(reservation) FROM dispatch").fetchone()[0] or 0
     pages = {}
-    for case in (*DEVELOPMENT, *HOLDOUT):
+    for case in (case for _, cases in cohorts for case in cases):
         stages = {}
         for stage in ("R", "A"):
             slot = case + stage
@@ -158,7 +170,7 @@ def export(root, review):
         }
 
     groups = {}
-    for label, cases in (("development", DEVELOPMENT), ("holdout", HOLDOUT)):
+    for label, cases in cohorts:
         stages = [s for case in cases for s in pages[case]["stages"].values() if "usage" in s]
         groups[label] = {
             "provider_latency": {
@@ -185,8 +197,8 @@ def export(root, review):
             ),
         }
     return {
-        "version": "f1c5-approved-initial-screen-v1",
-        "matrix_sha256": sha256((root / "matrix.json").read_bytes()).hexdigest(),
+        "version": version,
+        "matrix_sha256": sha256(matrix.read_bytes()).hexdigest(),
         "dispatches": len(rows),
         "reservation_microusd": reservation,
         "unsettled": sorted(slot for slot, state in rows.items() if state != "settled"),

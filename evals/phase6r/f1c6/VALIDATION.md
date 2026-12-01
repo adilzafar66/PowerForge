@@ -1,6 +1,6 @@
 # F1-C6 bounded validation proposal
 
-**Offline rehearsal complete. Live dispatch pending review and authorization.** Evaluate the frozen candidate through the canonical page-level recognition, attribute, admission, evidence and publication path. Measure the same engineering quantities and safety gates as the initial screen. [F1-C5 thresholds](../f1c5/LIVE-VALIDATION-PREFLIGHT.md#engineering-review-and-scoring)
+**Campaign complete.** The frozen candidate ran through the canonical page-level recognition, attribute, admission, evidence and publication path. The protocol below records the original engineering measures and safety gates. [Live findings](LIVE-VALIDATION.md) · [F1-C5 thresholds](../f1c5/LIVE-VALIDATION-PREFLIGHT.md#engineering-review-and-scoring)
 
 ## Repeat cohort
 
@@ -40,10 +40,18 @@ The known cases do not establish a true same-condition explicit conflict. Keep t
 
 The frozen fixture uses **84** opportunities on **29** repeat owners and **48** opportunities on **5** fresh owners. The fresh pages provide **46 EXTRACTED, one CALCULATED and one INFERRED** opportunity. The repeated Johnston County specification and the fresh ASCO family-outline page have zero supplied owners and zero positive opportunities. Score false publications on both pages. Count the two selected ASCO units separately on F04 even when one shared assertion legitimately covers both.
 
-Review used the original frozen images, printed schedules and registry definitions. It established the motor's nameplate versus typical load distinction, the alternator's winding and saturation bases, the breaker's voltage/standard conditions, and the distinction between the selected transfer-switch schedule and the reference outline. The motor pole count and alternator speed remain explicit inference and calculation probes respectively. Keep source-recognizable but registry-ambiguous breaker current roles out of the frozen scalar denominator. Score any such reported claims for correctness during adjudication. A second independent engineering reviewer has not signed off.
+Review used the original frozen images, printed schedules and registry definitions. It established the motor's nameplate versus typical load distinction, the alternator's winding and saturation bases, the breaker's voltage/standard conditions, and the distinction between the selected transfer-switch schedule and the reference outline. The motor pole count and alternator speed remain explicit inference and calculation probes respectively. Keep source-recognizable but registry-ambiguous breaker current roles out of the frozen scalar denominator. Score any such reported claims for correctness during adjudication. A second independent engineering sign-off is waived for this development screen. Record disputed engineering interpretations separately during adjudication.
 
 - [Fresh source-reviewed annotations](fresh-holdout-annotations.json)
 - [Frozen profile, page and recognition request pins](validation-matrix.json)
 - [Offline verification and reproduction procedure](IMPLEMENTATION.md)
 
 For Stage 2, freeze the page image, model settings, schema, prompt and catalog resources now. The exact wire digest depends on the committed Stage 1 result. Verify the prerequisite and derive, record and verify the Stage 2 body digest before reserving its single-use slot. Historical observations cannot substitute for that prerequisite.
+
+## Live launcher
+
+The pre-dispatch rerun reproduced the frozen matrix byte for byte on disposable services. All 14 pages settled through the mock provider path, consuming 26 mock slots in 76.22 seconds. The PowerForge key could retrieve GPT-6 Luna model metadata. The campaign owner confirmed external processing permission for the entire frozen matrix, including rights-holder permission for the ASCO outline, and confirmed US$15.50 available on PowerForge at GPT-6 Luna Standard rates without a regional surcharge. The disposable audit bucket uses separate writer and reader principals with 30-day lifecycle rules for both stage prefixes.
+
+Use the same Linux image, mounts and source paths as the offline rehearsal. Use a disposable database named `pf_f1c6_live` at the correction head and an isolated audit bucket with distinct writer and reader principals. The [one-shot launcher](test_live_validation.py) verifies the frozen matrix before reserving calls. It requires a separate audit operator database role and verifies both-stage restricted audit readback. Keep the private `live` directory and ledger after launch, including on interruption.
+
+After recording the campaign-specific sharing and billing confirmations, provide the project key through `F1C6_OPENAI_API_KEY` and the isolated audit settings through `F1C6_AUDIT_ENDPOINT`, `F1C6_AUDIT_BUCKET`, `F1C6_AUDIT_WRITER`, `F1C6_AUDIT_WRITER_SECRET`, `F1C6_AUDIT_READER`, `F1C6_AUDIT_READER_SECRET` and `F1C6_AUDIT_DATABASE_URL`. Set `F1C6_LIVE_EXECUTE=AUTHORIZED_F1C6_LUNA_STANDARD_15_50` only after those checks and run the live launcher in place of the rehearsal test. The launcher uses the existing audit role name `screen_audit_operator` on the disposable database.

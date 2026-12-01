@@ -27,9 +27,10 @@ from test_extraction_operations import (
 from test_extraction_operations import wait_for_availability
 
 
-def verify_audits(ctx):
+def verify_audits(
+    ctx, *, prefix="F1C5_AUDIT_", database="pf_f1c5_screen", role="screen_audit_operator"
+):
     settings = ctx["settings"]
-    prefix = "F1C5_AUDIT_"
     settings.extraction_response_audit_endpoint_url = os.environ[prefix + "ENDPOINT"]
     settings.extraction_response_audit_bucket = os.environ[prefix + "BUCKET"]
     settings.extraction_response_audit_write_access_key = os.environ[prefix + "WRITER"]
@@ -55,7 +56,7 @@ def verify_audits(ctx):
                    has_table_privilege('extraction_response_audits', 'INSERT'),
                    has_table_privilege('extraction_response_audit_reads', 'INSERT')
         """)
-        ).one() == ("pf_f1c5_screen", "screen_audit_operator", True, True, False, False)
+        ).one() == (database, role, True, True, False, False)
     probe = b'{"rehearsal":"audit permissions"}'
     for stage in (RECOGNITION, ATTRIBUTES):
         writer = response_audit_writer(
