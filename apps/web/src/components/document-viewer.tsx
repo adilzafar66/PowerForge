@@ -704,7 +704,6 @@ export function DocumentViewer({
                       url={pinnedUrl}
                       pageNumber={requestedPage}
                       regions={pinnedRegions}
-                      approximate={pinned.localization === "VISUAL_REPORTED"}
                       onLoad={() => setLoadedPinnedUrl(pinnedUrl)}
                       onFailure={() => setLoadedPinnedUrl(null)}
                       refresh={browser.refresh}
@@ -1362,12 +1361,11 @@ function evidenceRegionStyle(region: Region) {
 }
 
 function PinnedPageImage({
-  url, pageNumber, regions, approximate, onLoad, onFailure, refresh,
+  url, pageNumber, regions, onLoad, onFailure, refresh,
 }: {
   url: string;
   pageNumber: number;
   regions: ReturnType<typeof evidenceRegionStyle>[];
-  approximate: boolean;
   onLoad: () => void;
   onFailure: () => void;
   refresh: () => void;
@@ -1419,10 +1417,9 @@ function PinnedPageImage({
           />
           {loadedUrl === url && regions.map((region, index) => region && (
             <div key={index} ref={index === 0 ? regionRef : undefined}
-              aria-label={approximate ? "Approximate visual region" : "Grounded source region"}
+              aria-label="Approximate visual region"
               role="img"
-              className={cn("pointer-events-none absolute rounded-[2px] border-2",
-                approximate ? "border-dashed border-sky-700 bg-sky-300/20" : "border-amber-600 bg-amber-300/25")}
+              className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-sky-700 bg-sky-300/20"
               style={region}
             />
           ))}

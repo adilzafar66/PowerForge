@@ -69,7 +69,7 @@ which defaults to 100 seconds.
 
 Canonical Stage 2 execution requires database revision `6r_0014o_attribute_publication`.
 The migration refuses to run while obsolete extraction history remains. The
-[cutover plan](specs/phase-6r-page-attribute-implementation.md) preserves unrelated
+[working-environment cutover procedure](EXTRACTION_CUTOVER.md) preserves unrelated
 application and source-enrichment data and requires separate authorization. Provider and
 audit-writer credentials belong on the extraction worker.
 

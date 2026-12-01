@@ -1,5 +1,7 @@
 # Phase 6R extraction quality correction
 
+Historical implementation record. Use the [current extraction guide](EXTRACTION.md) for operating configuration.
+
 The attached correction specification is authoritative for this work. The saved
 Siemens Stage 2 bundle for run `f50c1050` is the development baseline. Private
 source files and provider payloads stay outside the repository.

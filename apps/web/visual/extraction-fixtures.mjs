@@ -21,17 +21,18 @@ const candidateFor = (group) => {
   const number = numberOf(group);
   return {
     id: id(6, number), page_id: id(1, group.page_numbers[0] + 10), attempt_id: id(8, 1),
-    kind: "ATTRIBUTE", equipment_id: number === 4 ? null : group.group_id,
-    association: number === 4 ? "UNASSIGNED" : "UNCERTAIN", raw_unmapped: number === 4,
-    origin: "EXTRACTED", attribute_display_name: number === 4 ? null : "Rated Apparent Power (kVA)",
-    proposed_value: null, proposed_unit: null, inference_explanation: null, inference_basis: null,
-    source_expression: null, source_display_label: null, redundant_with_id: null,
-    raw_label: "Rated apparent power", raw_value: "750", raw_unit: "kVA", qualifiers: [],
-    value_form: "SINGLE", conflict: false, alternate_representations: [],
-    proposed_attribute_key: number === 4 ? null : "rated_apparent_power",
-    normalized: number === 4 ? null : { type: "NUMBER", value: "750", unit: "kVA" },
-    mapping_status: number === 4 ? "UNMAPPED" : "MAPPED", reason_code: number === 4 ? "UNSUPPORTED_ATTRIBUTE" : null,
-    value_source_support: number === 4 ? "UNVERIFIED" : number === 2 ? "TEXT_MISMATCH" : "TEXT_MATCH",
+    kind: "ATTRIBUTE", attribute_key: "rated_apparent_power", attribute_display_name: "Rated Apparent Power (kVA)",
+    owner_mode: number === 4 ? "UNASSIGNED" : "INDIVIDUAL",
+    proposed_owners: number === 4 ? [] : [{ equipment_id: group.group_id, local_ref: "equipment-1" }],
+    origin: "EXTRACTED", source: { kind: "LITERAL", expression: "750 kVA" },
+    proposal: { value: "750", unit: "kVA" },
+    canonical_value: number === 4 ? null : { value_type: "NUMBER", value: "750", unit: "kVA" },
+    normalization: number === 4 ? "UNRESOLVED" : "NORMALIZED",
+    source_support: number === 4 ? "UNVERIFIED" : number === 2 ? "TEXT_MISMATCH" : "TEXT_MATCH",
+    disposition: "SPECIFIED", definition_compatibility: "APPLICABLE",
+    condition: null, rationale: null, inputs: [], review_reasons: number === 4 ? ["UNRESOLVED_OWNER"] : [],
+    reconciliation_eligibility: "RECONCILIATION_ELIGIBLE", support_trace: null,
+    locator_count: 1, locator_overflow: false,
     evidence_ids: [id(7, number)],
   };
 };
@@ -70,13 +71,12 @@ export function extractionResponse(url, tail) {
     const image = id(9, pageNumber);
     const region = { x: "0.57", y: "0.371", width: "0.12", height: "0.04" };
     return {
-      id: evidenceMatch[1], candidate_id: candidate.id, role: "VALUE", page_id: candidate.page_id,
+      id: evidenceMatch[1], candidate_id: candidate.id, role: "ATTRIBUTE", page_id: candidate.page_id,
       page_image_id: image, page_image: { id: image, url: `${url.origin}/fixture-assets/page-${pageNumber}.svg`, expires_seconds: 90, sha256: "digest" },
-      page_image_width: 1200, page_image_height: 840, candidate_value_source_support: candidate.value_source_support,
-      ...(number === 4 ? { localization: "UNRESOLVED", reason_code: "NO_CITATION" }
-        : number === 3 ? { localization: "VISUAL_REPORTED", region, reported_text: "750" }
-          : { localization: "RESOLVED", quote: number === 2 ? "700" : "750", modality: "NATIVE_PDF", source_issues: [],
-            regions: [region, { ...region, y: "0.43" }] }),
+      page_image_width: 1200, page_image_height: 840, candidate_source_support: candidate.source_support, input_ordinal: null,
+      ...(number === 4 ? { localization: "UNRESOLVED", reason_code: "invalid_attribute_locator" }
+        : number === 3 ? { localization: "VISUAL_REPORTED", region }
+          : { localization: "PAGE_REPORTED", page_basis: "The rating appears in the source schedule." }),
     };
   }
   if (!tail.startsWith(`/extraction/runs/${run.id}`)) return undefined;
@@ -88,9 +88,9 @@ export function extractionResponse(url, tail) {
   if (tail.endsWith("/candidates")) {
     const match = groups.filter((group) => {
       const item = candidateFor(group);
-      return (!params.has("search") || `${group.tag} ${group.label} ${item.raw_label}`.toLowerCase().includes(params.get("search").toLowerCase()))
+      return (!params.has("search") || `${group.tag} ${group.label} ${item.attribute_display_name}`.toLowerCase().includes(params.get("search").toLowerCase()))
         && (!params.has("page_id") || params.get("page_id") === item.page_id)
-        && (!params.has("mapping_status") || params.get("mapping_status") === item.mapping_status);
+        && (!params.has("normalization") || params.get("normalization") === item.normalization);
     });
     if (params.get("view") === "groups") return page(match, params, 25);
     const group = groups.find((item) => item.group_id === params.get("group_id"));
@@ -99,7 +99,7 @@ export function extractionResponse(url, tail) {
       id: group.group_id, page_id: candidateFor(group).page_id, attempt_id: id(8, 0),
       kind: "EQUIPMENT", display_name: group.label, registry_display_name: "Transformer",
       registry_type: group.registry_type, tag: group.tag,
-      mapping_status: "MAPPED", reason_code: null, conflict: false, evidence_ids: [],
+      evidence_ids: [],
     } };
   }
   return {

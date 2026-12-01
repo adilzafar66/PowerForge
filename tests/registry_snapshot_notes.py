@@ -1,4 +1,4 @@
-"""Superseded registry note values needed to reconstruct existing Stage 2 catalogs."""
+"""Historical registry snapshot notes used by the independent registry regression."""
 
 from types import MappingProxyType
 

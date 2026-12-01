@@ -24,7 +24,7 @@ from powerforge_engineering_model.errors import (
     UnknownAttribute,
     UnknownEquipmentType,
 )
-from powerforge_engineering_model.legacy_attribute_notes import LEGACY_ATTRIBUTE_NOTES
+from registry_snapshot_notes import LEGACY_ATTRIBUTE_NOTES
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "docs/specs/registry/PowerForge_registry-v1_reference.json"

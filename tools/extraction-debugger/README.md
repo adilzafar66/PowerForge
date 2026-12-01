@@ -3,7 +3,7 @@
 A standalone operator tool for both Phase 6R extraction stages. FastAPI serves a
 React and TypeScript build at `http://127.0.0.1:3100`. It uses the existing
 audit metadata, validated results, candidates, evidence and retrieval journal.
-Use the canonical extraction schema at `6r_0014n_recognition_persistence`.
+Use the canonical extraction schema at `6r_0014o_attribute_publication`.
 Recognition compares provider positions with admitted occurrences and published
 locators. Admission describes contract validity. Reported locations remain
 approximate or page-level context for engineering review.
@@ -28,9 +28,8 @@ psql -X -v ON_ERROR_STOP=1 -d "$POWERFORGE_ADMIN_DATABASE_URL" \
   < tools/extraction-debugger/grant-operator.sql
 ```
 
-For an existing operator, reapply this script after migration
-`6r_0014f_typed_value_proposals` to grant read access to the two persisted
-proposal columns.
+Reapply this script after the canonical migration to update existing operator
+grants for the successor projections and owner links.
 
 Use a dedicated MinIO/S3 operator identity with only `s3:GetObject` on
 `arn:aws:s3:::powerforge-response-audit/stage2/*` and `arn:aws:s3:::powerforge-response-audit/stage1/*`. Enable storage-side access

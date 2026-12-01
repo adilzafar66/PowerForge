@@ -63,7 +63,6 @@ _SI_NAME = re.compile(
 # start of an unsupported compound is not evidence for that supported unit.
 _WORD = r"""(?:(?i:volt-amperes?)|°?[^\W\d_]+(?:\.[^\W\d_]+)*\.?|[%℃℉'"′″’”])(?!\w)"""
 _MULTIPLY_OR_ALTERNATIVE = r"[·⋅*×^-]|(?i:\bor\b)"
-_OPERATOR = rf"/|(?i:\bper\b)|{_MULTIPLY_OR_ALTERNATIVE}"
 _HORIZONTAL_SPACE = r"[^\S\r\n]"
 _DENOMINATOR = rf"(?:{SCALAR.pattern}\s*)?{_WORD}"
 _COMPOUND_PART = rf"(?:/|(?i:\bper\b))\s*(?:\(\s*{_DENOMINATOR}\s*\)|{_DENOMINATOR})"
@@ -86,10 +85,7 @@ _VALUE_PART = re.compile(rf"(?P<number>{_SOURCE_NUMBER.pattern})|{_TOKEN.pattern
 _SUFFIX_GAP = re.compile(rf"{_HORIZONTAL_SPACE}*(?:[(\[]{_HORIZONTAL_SPACE}*)?")
 _DESCRIPTOR_GAP = re.compile(rf"(?i:sym\.?|asym\.?|rms){_HORIZONTAL_SPACE}+")
 _PARENTHESIZED_NUMBER = re.compile(r"\(\s*[+-]?(?:[0-9]|\.[0-9])")
-_UNIT_OPERATORS = re.compile(_OPERATOR)
-_SPACE = re.compile(rf"{_HORIZONTAL_SPACE}+")
 _UNIT_LABEL = re.compile(r"\bunits?\s*[:=]\s*$", re.IGNORECASE)
-_UNCERTAIN = frozenset({"TRANSCRIPTION_CONFLICT", "AMBIGUOUS_OVERLAP"})
 
 
 def _spelling(unit: str) -> re.Pattern[str]:
@@ -208,74 +204,6 @@ def numeric_unit_spans(text: str):
     for number, unit in _source_units(text):
         if number is not None and _length_suffix_is_explicit(text, number, unit):
             yield number.span(), unit.span(), _without_sentence_dot(unit[0])
-
-
-def is_unit_notation(token: str) -> bool:
-    return _looks_like_unit(token) or any(
-        _looks_like_unit(part.strip()) for part in _UNIT_OPERATORS.split(token)
-    )
-
-
-def _unit_tokens(quote: str, raw_value: str, raw_unit: str, role: str):
-    for number, unit in _source_units(quote):
-        token = unit[0]
-        if number is None:
-            if role == "VALUE":
-                continue
-            bare = _without_sentence_dot(token)
-            if bare in _CONTEXT_SENSITIVE_UNITS and not _explicit_unit_designation(quote, unit):
-                continue
-            if (
-                token == raw_unit
-                or _looks_like_unit(bare)
-                or any(_looks_like_unit(part.strip()) for part in _UNIT_OPERATORS.split(token))
-            ):
-                yield token
-            continue
-        if number[0] != raw_value or not _length_suffix_is_explicit(quote, number, unit):
-            continue
-        # Whitespace-separated symbols may form an unsupported compound.
-        gap = _SPACE.match(quote, unit.end())
-        following = _TOKEN.match(quote, gap.end()) if gap else None
-        following_unit = _without_sentence_dot(following[0]) if following else None
-        if (
-            following_unit
-            and following_unit not in _CONTEXT_SENSITIVE_UNITS
-            and _looks_like_unit(following_unit)
-        ):
-            yield quote[unit.start() : following.end()]
-        else:
-            yield token
-
-
-def source_supports_unit(
-    raw_value: str,
-    raw_unit: str,
-    proposed_unit: str,
-    evidence,
-    *,
-    same_value_alternate_units: frozenset[str] = frozenset(),
-) -> bool:
-    """Require the literal unit and reject conflicting or uncertain unit evidence."""
-    supported = False
-    spelling = _SPELLINGS[proposed_unit]
-    for fragment in evidence:
-        if fragment["localization"] != "RESOLVED":
-            continue
-        role = fragment["role"]
-        if role not in {"VALUE", "UNIT", "HEADER", "LABEL"}:
-            continue
-        tokens = list(_unit_tokens(fragment["quote"], raw_value, raw_unit, role))
-        if role == "UNIT" and not tokens:
-            return False
-        if tokens and _UNCERTAIN.intersection(fragment.get("source_issues", ())):
-            return False
-        for token in tokens:
-            bare = _without_sentence_dot(token)
-            if spelling.fullmatch(bare) is None and bare not in same_value_alternate_units:
-                return False
-            supported |= raw_unit in (token, bare)
-    return supported
 
 
 def simple_unit_quantity(text: str) -> tuple[Decimal, str] | None:

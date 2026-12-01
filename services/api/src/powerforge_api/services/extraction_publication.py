@@ -3,7 +3,7 @@
 from collections import defaultdict
 from uuid import UUID
 
-from sqlalchemy import case, exists, func, literal, or_, select, tuple_
+from sqlalchemy import Text, case, cast, exists, func, literal, or_, select, tuple_
 from sqlalchemy.dialects.postgresql import aggregate_order_by
 from sqlalchemy.orm import aliased
 
@@ -175,10 +175,21 @@ def _candidate_rows(run_id, query, term):
         terms = func.unnest(
             func.array_cat(Candidate.search_terms, owner.search_terms)
         ).column_valued("search_term")
+        normalized = func.concat_ws(
+            " ",
+            func.coalesce(
+                Candidate.value_text,
+                cast(Candidate.value_number, Text),
+                cast(Candidate.value_integer, Text),
+                cast(Candidate.value_boolean, Text),
+            ),
+            Candidate.normalized_unit,
+        )
         stmt = stmt.where(
             or_(
                 exists(select(1).where(func.strpos(terms, term) > 0)),
                 func.strpos(func.lower(display_name), term) > 0,
+                func.strpos(func.lower(normalized), term) > 0,
             )
         )
     for column, value in (
@@ -467,7 +478,10 @@ def sources(reader, run_id):
                 ResponseAudit.quarantined,
             )
             .join(StageResult, StageResult.work_unit_id == ResponseAudit.work_unit_id)
-            .where(ResponseAudit.run_id == run_id)
+            .where(
+                ResponseAudit.run_id == run_id,
+                ResponseAudit.stage == "ATTRIBUTE_EXTRACTION",
+            )
         )
     }
     pages = []

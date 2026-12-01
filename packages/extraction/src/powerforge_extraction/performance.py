@@ -10,6 +10,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from powerforge_extraction.identities import canonical_json
+from powerforge_extraction.recognition import INPUT_VERSION as RECOGNITION_INPUT_VERSION
 from powerforge_extraction.recognition import recognition_catalog_text
 from powerforge_extraction.stage_contracts import (
     ATTRIBUTE_ASSERTIONS_VERSION,
@@ -83,18 +84,13 @@ class RequestMetrics(Metrics):
 
 
 class AttemptPerformance(Metrics):
-    version: Literal[1, 2] = 1
+    version: Literal[2] = 2
     output_version: Literal[ATTRIBUTE_ASSERTIONS_VERSION] | None = None
     assertions_received: Count | None = None
     assertions_accepted: Count | None = None
     assertions_quarantined: Count | None = None
     input_configuration: Literal[ATTRIBUTE_PAGE_INPUT_VERSION] | None = None
-    source_projection: (
-        Literal[
-            "compact-page-v1", "compact-page-v2", "readable-page-v1", "recognition-image-v1", "none"
-        ]
-        | None
-    ) = None
+    source_projection: Literal[RECOGNITION_INPUT_VERSION, "none"] | None = None
     available_readings: Count | None = None
     recognition_occurrences: Count | None = None
     recognition_missing_locations: Count | None = None

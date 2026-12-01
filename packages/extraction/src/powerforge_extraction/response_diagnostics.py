@@ -62,8 +62,6 @@ def validation_issues(
             }
             else "FIELD_CONSTRAINT"
             if error_type in _CONSTRAINTS or error_type == "invalid_equipment_tag"
-            else "CROSS_FIELD"
-            if error_type == "alternate_representations_mismatch"
             else "SCHEMA"
         )
         issue = ValidationIssue(

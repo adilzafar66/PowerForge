@@ -183,7 +183,6 @@ def request_for(factory, storage, claim):
     profile = claim.profile
     performance = active_performance.get()
     if performance is not None:
-        performance.version = 2
         performance.profile_sha256 = profile.identity_hash
         if claim.unit_key.startswith("ATTRIBUTE_EXTRACTION:"):
             performance.output_version = ATTRIBUTE_ASSERTIONS_VERSION

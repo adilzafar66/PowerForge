@@ -119,10 +119,19 @@ def page(operation_context):
 
 def test_shared_candidate_signed_evidence_and_trace(page):
     ctx, source, run, units, audit_store, execute = page
+    root = ctx["operation_base"].removesuffix("/extraction")
+    route = f"{root}/documents/{source['revision_document_id']}/extraction"
+    sources_url = f"{route}/runs/{run}/sources"
+    recognition_only = client.get(sources_url)
+    assert recognition_only.status_code == 200, recognition_only.text
+    assert recognition_only.json()["items"][0]["assertion_counts"] is None
     stage_id = units["ATTRIBUTE_EXTRACTION"]
     assert execute("ATTRIBUTE_EXTRACTION")
     assert not execute("ATTRIBUTE_EXTRACTION")
     with ctx["factory"]() as session:
+        recognition_audit = session.get(ResponseAudit, units["EQUIPMENT_RECOGNITION"])
+        assert recognition_audit.stage == "EQUIPMENT_RECOGNITION"
+        assert recognition_audit.received is None
         result = session.get(StageResult, stage_id)
         assert result is not None
         a, b, c, overflow = result.payload["assertions"]
@@ -173,9 +182,15 @@ def test_shared_candidate_signed_evidence_and_trace(page):
                 session.execute(text(f"DELETE FROM {table} WHERE {where}"), {"id": stage_id})
         row_id, fragment_id = first.id, input_evidence[0].id
 
-    root = ctx["operation_base"].removesuffix("/extraction")
-    route = f"{root}/documents/{source['revision_document_id']}/extraction"
     browse = f"{route}/runs/{run}/candidates"
+    sources = client.get(sources_url)
+    assert sources.status_code == 200, sources.text
+    (source_page,) = sources.json()["items"]
+    assert source_page["assertion_counts"] == {"received": 5, "accepted": 4, "quarantined": 1}
+    for term in ("0.6", "kV", "0.6 kV"):
+        matches = client.get(browse, params={"kind": "ATTRIBUTE", "search": term})
+        assert matches.status_code == 200, matches.text
+        assert str(calc.id) in {item["id"] for item in matches.json()["items"]}
     flat = client.get(browse, params={"kind": "ATTRIBUTE", "normalization": "NORMALIZED"})
     assert flat.status_code == 200, flat.text
     assert flat.json()["total"] == 4

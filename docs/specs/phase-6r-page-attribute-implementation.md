@@ -1,6 +1,6 @@
 # F1-C5 · Page-level Stage 2 implementation plan
 
-**Status: Milestones A and B approved. Milestone C implemented and pending review.** The [canonical Stage 2 specification](phase-6r-page-attribute-extraction.md) defines the coordinated cutover. The [approved engineering objective](phase-6r-attribute-extraction-objective.md) remains authoritative.
+**Status: Milestones A–C approved. Milestone D implementation and offline rehearsal pending review.** The [canonical Stage 2 specification](phase-6r-page-attribute-extraction.md) defines the coordinated cutover. The [approved engineering objective](phase-6r-attribute-extraction-objective.md) remains authoritative.
 
 ## A · Canonical contract and fixture replay
 
@@ -34,6 +34,8 @@ Implement the clean cutover described below. Production contains one Stage 2 inp
 
 **Depends on B and C. Offline gate:** Rehearse the complete cutover against disposable PostgreSQL and storage. Verify that old execution and historical reads are gone, that old queued deliveries cannot claim or dispatch, and that the new flow publishes, reviews and exports canonical results without any pre-cutover rows. Compare corpus-specific dry request sizes and local timings with the retained reference. Preserve production concurrency, timeout and retry policies.
 
+**D verification:** [Offline rehearsal, dependency audit and package verification](../../evals/phase6r/f1c5/MILESTONE-D.md). The [working-environment procedure](../EXTRACTION_CUTOVER.md) and its exact deletion inventory require separate approval.
+
 ### Legacy and dead-code dependency audit
 
 Start the inventory in A and close it in D. For each retired item document its runtime callers, tests, persisted dependencies, replacement or reason for removal, and a check demonstrating no remaining production references. Trace direct imports and configuration/resource lookup, generated schemas, OpenAPI and API clients, Compose and examples, permissions and SQL trigger dependencies. Audit wheel assets and default environment settings, not just source imports.
@@ -49,7 +51,7 @@ The audit must inspect runtime code, packaged prompts and exports, frontend proj
 
 ### Extraction-only cleanup and activation
 
-Use the [previous maintenance procedure](../../database/maintenance/recognition_cutover.sql) as a dependency and safety reference. Build a new dedicated successor procedure for the exact prior database head. Never run the old script at the successor cutover. Review an explicit allowlist and target identity for the extraction data to remove. Stop admissions; drain or cancel active extraction; quiesce extraction worker, control reconciliation, and entry points that could create retries. Lock and verify the allowlisted closure, dependency ownership, active work absence and starting head before deletion. Fail closed on any unexpected reference or source dependency; no uncontrolled cascades or database-wide reset.
+Use the [canonical Stage 2 maintenance procedure](../../database/maintenance/page_attribute_cutover.sql) at the exact prior database head. Review an explicit allowlist and database and PostgreSQL cluster identities. Stop admissions, drain or cancel active extraction, and quiesce extraction and source workers, control reconciliation and entry points that could create retries. The transaction locks and verifies the allowlisted closure, dependency inventory, active work absence and starting head before deletion. Referential constraints remain enabled throughout.
 
 The cleanup scope comprises obsolete extraction runs and their work units, dependent execution claims/call metadata, stage results, candidates, evidence, associated operation requests/items/previews and extraction-owned bindings and audit index/read records. Include Stage 1 results belonging to retired runs in this deletion closure. Preserve source-enrichment runs and artifacts and all source receipts/spatial results, document/page/raster identities, projects, revisions, authored engineering models, registry definitions and unrelated application data. Shared source artifacts and objects must not be deleted just because an extraction reference is removed. Verify audit-object lifecycle separately: keep any required retention obligations and archive artifacts out of active readers; any physical object deletion requires authorization scoped to exact obsolete audit objects. Never reuse those objects as live results. No destructive operation is authorized by approval of the documentation.
 

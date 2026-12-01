@@ -1,3 +1,4 @@
+-- Historical F1-B4 rehearsal only. Use the pinned F1-B4 revision for reproduction.
 -- Run with psql after denying admission and draining every extraction service.
 -- Supply the reviewed target_db and comma-separated run_ids, operation_ids, preview_ids.
 -- Supply an empty string for an empty allowlist. The script performs no storage operations.

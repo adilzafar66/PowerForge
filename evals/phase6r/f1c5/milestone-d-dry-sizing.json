@@ -1,0 +1,74 @@
+{
+  "prior_commit": "75e8075",
+  "successor": "F1-C5 Milestone D",
+  "prior": {
+    "delta-transformer-drawing": {
+      "assembly_ms": 3.4,
+      "body_bytes": 495784,
+      "context_bytes": 49398,
+      "document_sha256": "4cad19142b1ef1042b7d3d2bf89e4b4ea25b66989643dfd7c9df600aaa941267",
+      "image_bytes": 316545,
+      "image_sha256": "8bb1f73c77cefdbf17edf15aa5572a73a53f344ac2a853443c29ac857023e4c0",
+      "input_version": "compact-page-v1",
+      "local_processing_and_admission_ms": 1914.5,
+      "page_number": 1
+    },
+    "schneider-panel-drawing": {
+      "assembly_ms": 3.9,
+      "body_bytes": 522342,
+      "context_bytes": 24356,
+      "document_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+      "image_bytes": 357872,
+      "image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+      "input_version": "compact-page-v1",
+      "local_processing_and_admission_ms": 876.6,
+      "page_number": 1
+    },
+    "siemens-panel-drawing": {
+      "assembly_ms": 3.39,
+      "body_bytes": 448334,
+      "context_bytes": 42250,
+      "document_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "image_bytes": 286986,
+      "image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "input_version": "compact-page-v1",
+      "local_processing_and_admission_ms": 1214.7,
+      "page_number": 1
+    }
+  },
+  "successor_results": {
+    "delta-transformer-drawing": {
+      "assembly_ms": 2.54,
+      "body_bytes": 435879,
+      "context_bytes": 6212,
+      "document_sha256": "4cad19142b1ef1042b7d3d2bf89e4b4ea25b66989643dfd7c9df600aaa941267",
+      "image_bytes": 316545,
+      "image_sha256": "8bb1f73c77cefdbf17edf15aa5572a73a53f344ac2a853443c29ac857023e4c0",
+      "input_version": "attribute-page-image-v1",
+      "local_processing_and_admission_ms": 1865.1,
+      "page_number": 1
+    },
+    "schneider-panel-drawing": {
+      "assembly_ms": 2.6,
+      "body_bytes": 490983,
+      "context_bytes": 6212,
+      "document_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+      "image_bytes": 357872,
+      "image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+      "input_version": "attribute-page-image-v1",
+      "local_processing_and_admission_ms": 857.5,
+      "page_number": 1
+    },
+    "siemens-panel-drawing": {
+      "assembly_ms": 2.45,
+      "body_bytes": 396467,
+      "context_bytes": 6212,
+      "document_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "image_bytes": 286986,
+      "image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "input_version": "attribute-page-image-v1",
+      "local_processing_and_admission_ms": 1195.7,
+      "page_number": 1
+    }
+  }
+}
