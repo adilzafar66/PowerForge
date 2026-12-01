@@ -1,0 +1,67 @@
+{
+  "version": "f1c6-native-probes-v1",
+  "probes": [
+    {
+      "case": "D03",
+      "ordinal": 15,
+      "attribute": "rating_plug",
+      "native_label_lines": 1,
+      "one_line_field_outside_geometry_gate": [
+        true
+      ],
+      "label_intersects_citation": true,
+      "label_wholly_inside_citation": false,
+      "persisted_source_support": "UNVERIFIED"
+    },
+    {
+      "case": "D03",
+      "ordinal": 18,
+      "attribute": "catalog_number",
+      "native_label_lines": 1,
+      "one_line_field_outside_geometry_gate": [],
+      "label_intersects_citation": true,
+      "label_wholly_inside_citation": false,
+      "persisted_source_support": "UNVERIFIED"
+    },
+    {
+      "case": "D04",
+      "ordinal": 7,
+      "attribute": "xd",
+      "native_label_lines": 2,
+      "one_line_field_outside_geometry_gate": [],
+      "label_intersects_citation": false,
+      "label_wholly_inside_citation": false,
+      "persisted_source_support": "UNVERIFIED"
+    },
+    {
+      "case": "D05",
+      "ordinal": 6,
+      "attribute": "negative_sequence_resistance",
+      "native_label_lines": 1,
+      "one_line_field_outside_geometry_gate": [],
+      "label_intersects_citation": false,
+      "label_wholly_inside_citation": false,
+      "persisted_source_support": "UNVERIFIED"
+    },
+    {
+      "case": "D05",
+      "ordinal": 7,
+      "attribute": "zero_sequence_resistance",
+      "native_label_lines": 1,
+      "one_line_field_outside_geometry_gate": [],
+      "label_intersects_citation": false,
+      "label_wholly_inside_citation": false,
+      "persisted_source_support": "UNVERIFIED"
+    },
+    {
+      "case": "H03",
+      "ordinal": 8,
+      "attribute": "short_circuit_current_rating",
+      "native_label_lines": 1,
+      "one_line_field_outside_geometry_gate": [],
+      "label_intersects_citation": true,
+      "label_wholly_inside_citation": false,
+      "persisted_source_support": "UNVERIFIED"
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "version": "f1c6-second-pass-adjudication-v1",
+  "historical_scores_modified": false,
+  "scope_exclusion": [
+    "H01"
+  ],
+  "engineering_review_basis": "Offline second pass of retained inputs/outputs and registry. Independent human signoff has not been performed.",
+  "pages": {
+    "D01": [
+      {
+        "ordinals": [
+          1
+        ],
+        "component": "stage2_transcription",
+        "verdict": "CONFIRMED",
+        "reason": "Brand word on nameplate was altered in the provider response."
+      },
+      {
+        "ordinals": [
+          14
+        ],
+        "component": "stage2_registry_role",
+        "verdict": "CONFIRMED",
+        "reason": "Source marks a neutral point and separately gives the line and neutral voltage roles. The registry secondary voltage is line-to-line. The neutral scalar fails applicability."
+      },
+      {
+        "ordinals": [
+          17
+        ],
+        "component": "stage2_inference",
+        "verdict": "SOURCE_UNRESOLVED",
+        "reason": "The drawing explicitly gives an estimated impedance on a specified basis. The test sequence is unstated, and the actual nameplate may differ."
+      }
+    ],
+    "D02": [
+      {
+        "ordinals": [
+          1
+        ],
+        "component": "stage2_shared_applicability",
+        "verdict": "CONFIRMED",
+        "reason": "The page establishes the panel branding. The shared inference cites panel branding without establishing that evidence applies to each breaker."
+      },
+      {
+        "ordinals": [
+          10,
+          11,
+          12
+        ],
+        "component": "stage2_typed_representation",
+        "verdict": "CONFIRMED_POLICY_ONLY",
+        "reason": "Each typed value agrees with one printed metric representation. The frozen probe requires faithful paired literal retention without selecting a primary representation. This is distinct from a magnitude or conversion error."
+      },
+      {
+        "ordinals": [
+          13,
+          14
+        ],
+        "component": "stage2_registry_role",
+        "verdict": "CONFIRMED",
+        "reason": "The explicit labels identify front and box catalog numbers. Neither identifies the complete panel model."
+      },
+      {
+        "ordinals": [
+          17,
+          20,
+          23,
+          26,
+          29,
+          32,
+          35
+        ],
+        "component": "stage2_registry_role",
+        "verdict": "WITHHELD_SCALAR",
+        "reason": "The AMP/P rows support pole counts and a current notation, but the heading does not establish the current as a trip rating. The model left the proposal blank. Retain only as role-uncertain review context if the registry association is supportable."
+      }
+    ],
+    "D03": [
+      {
+        "ordinals": [
+          18
+        ],
+        "component": "stage2_transcription",
+        "verdict": "CONFIRMED",
+        "reason": "The supplied identifier has an initial L. The audited expression and typed proposal substitute I. The relevant line lies at the edge of the cited region."
+      },
+      {
+        "ordinals": [
+          19,
+          24,
+          29,
+          34
+        ],
+        "component": "stage2_registry_role",
+        "verdict": "WITHHELD_SCALAR",
+        "reason": "The amperage printed on these rows lacks a positive frame-role designation. The model withheld an asserted frame value. The explicitly labeled rating plug is independently extractable."
+      }
+    ],
+    "D04": [
+      {
+        "ordinals": [
+          2
+        ],
+        "component": "stage2_transcription",
+        "verdict": "CONFIRMED",
+        "reason": "The full identifier includes a winding suffix in the title. The original typed proposal shortened it even though the original expression preserved it."
+      },
+      {
+        "ordinals": [
+          6
+        ],
+        "component": "stage2_inference",
+        "verdict": "DEFENSIBLE_WITH_CONDITION",
+        "reason": "The 60 Hz heading has one populated winding voltage, adjacent to tables identified as per-unit on the stated bases. A base-voltage inference is defensible for that configuration and its stated basis. This second-pass finding leaves the archived score intact."
+      }
+    ],
+    "D05": [],
+    "D06": [
+      {
+        "ordinals": [
+          2
+        ],
+        "component": "stage2_registry_role",
+        "verdict": "SOURCE_UNRESOLVED",
+        "reason": "The separated terminal token has the form of a frame code. The source does not clearly delimit that token as part of the model identifier."
+      },
+      {
+        "ordinals": [
+          5
+        ],
+        "component": "stage2_registry_role",
+        "verdict": "SOURCE_UNRESOLVED",
+        "reason": "The schedule prints 3600 rpm in a 60 Hz motor description without identifying loaded speed. This equals a standard two-pole synchronous speed; the loaded nameplate speed is not independently established."
+      },
+      {
+        "ordinals": [
+          7
+        ],
+        "component": "stage2_registry_role",
+        "verdict": "WITHHELD_SCALAR",
+        "reason": "IE2 identifies an efficiency class. The registry expects a numeric efficiency. No conversion or numeric proposal is justified from that designation alone."
+      }
+    ],
+    "D07": [
+      {
+        "ordinals": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "component": "stage1_scope_propagation",
+        "verdict": "CONFIRMED",
+        "reason": "The source specifies a real external maintenance bypass assembly with a tag, but it does not identify that assembly as a distinct bus or switchboard. The eight BUS claims inherit an unsupported type, not a fabricated tag or a foreign database ID. The named enclosed breakers and transformers remain in scope."
+      },
+      {
+        "ordinals": [
+          15,
+          22
+        ],
+        "component": "stage2_inference",
+        "verdict": "CONFIRMED",
+        "reason": "The source labels the upstream phases and conductors without establishing the protective device pole configuration. The rationale repeats the supply information and cannot establish poles."
+      },
+      {
+        "ordinals": [
+          13,
+          20,
+          36,
+          41,
+          46,
+          51
+        ],
+        "component": "stage2_registry_role",
+        "verdict": "SOURCE_UNRESOLVED",
+        "reason": "The rows identify current and selected family codes, but do not explicitly distinguish trip and frame current roles. Model-specific inference requires reliable enough basis to distinguish both roles."
+      }
+    ],
+    "H02": [
+      {
+        "ordinals": [
+          10,
+          11
+        ],
+        "component": "stage2_registry_role",
+        "verdict": "SOURCE_UNRESOLVED",
+        "reason": "The impedance and ratio are printed, but their positive-sequence designation and comparable measurement basis are unstated. Do not classify as a true same-condition conflict or silently recompute an explicit ratio."
+      },
+      {
+        "ordinals": [
+          12
+        ],
+        "component": "stage2_calculation",
+        "verdict": "CONFIRMED",
+        "reason": "The ratio is arithmetically wrong for the inputs cited. The purported primary operational current is close to the secondary full-load current implied by the printed ratings, and the inrush quantity has no confirmed comparable winding/basis. Recomputing the ratio alone would not establish applicability."
+      }
+    ],
+    "H03": [
+      {
+        "ordinals": [
+          3
+        ],
+        "component": "stage2_inference",
+        "verdict": "CONFIRMED",
+        "reason": "A conventional non-regenerative characterization alone does not establish the front-end topology for the identified configuration. The output rationale provides no more specific basis."
+      },
+      {
+        "ordinals": [
+          8
+        ],
+        "component": "stage2_registry_role",
+        "verdict": "CONFIRMED",
+        "reason": "The model transcribed an upstream prospective current limit and then proposed its endpoint as the equipment short-circuit rating. The current normalizer accepted the schema-valid value in its proposed unit; it did not reinterpret the literal into that role."
+      }
+    ],
+    "H04": [
+      {
+        "ordinals": [
+          1,
+          2
+        ],
+        "component": "stage1_scope_propagation",
+        "verdict": "CONFIRMED",
+        "reason": "Generic shall statements, blank ratings and warranty language specify requirements only. Both printed values are real text and neither belongs to an established physical subject."
+      }
+    ]
+  },
+  "origin_and_coverage_checks": [
+    {
+      "case": "D04",
+      "kind": "MODEL_OMISSION",
+      "frozen_opportunity": "rated_speed_CALCULATED",
+      "note": "One independently supported calculation opportunity; no assertion in original response."
+    },
+    {
+      "case": "D06",
+      "kind": "ADMISSION_LOSS",
+      "ordinal": 9,
+      "frozen_opportunity": "jockey_rated_active_power",
+      "note": "Correct literal, magnitude and owner in original response. Exact proposal unit check blocked admission."
+    },
+    {
+      "case": "D07",
+      "kind": "REPRESENTATION_OR_ROLE",
+      "ordinals": [
+        10,
+        17,
+        25,
+        30
+      ],
+      "note": "Full codes in catalog_number fields and secondary voltages in literal-only fields. Indexed assertions survive publication. They do not satisfy the respective frozen probes."
+    },
+    {
+      "case": "H02",
+      "kind": "REPRESENTATION_OR_ROLE",
+      "ordinals": [
+        7,
+        10,
+        11
+      ],
+      "note": "Secondary compound preserved as a literal. Sequence applicability remains unresolved for the two printed impedance quantities."
+    }
+  ]
+}

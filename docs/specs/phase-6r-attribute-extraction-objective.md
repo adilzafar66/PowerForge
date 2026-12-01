@@ -10,6 +10,10 @@ The extraction process shall maximize the completeness and accuracy of registry-
 
 ## 2. Attribute extraction scope
 
+Phase 6R equipment extraction applies to equipment shop drawings, manufacturer submittals, model-specific datasheets and equipment nameplates. Equipment-specific diagrams within manufacturer shop drawings are in scope when they establish properties of the identified equipment. Standalone consultant single-line diagrams and system-level electrical distribution drawings belong to topology extraction and are outside Phase 6R acceptance.
+
+Stage 1 establishes the supplied equipment scope for Stage 2. Generic requirements, blank schedules, placeholders and external references do not establish a supplied occurrence. A model-specific datasheet may establish its identified product configuration without a project tag. A generic specification may be used as a negative control with no expected equipment or attributes.
+
 Stage 2 shall identify all determinable attributes corresponding to applicable PowerForge registry attributes, regardless of their immediate relevance to a particular power system study.
 
 The AI shall determine semantic correspondence between source information and registry attributes using engineering knowledge.

@@ -1,0 +1,240 @@
+{
+  "version": "f1c6-scope-only-v1",
+  "historical_sha256": "b0180e5fef675b391f5e7667ac895352b270b6509a10eb28f6c6c2738000e924",
+  "cohorts": {
+    "development": {
+      "pages": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07"
+      ],
+      "confirmed_owner_anchors": 28,
+      "expected_owner_anchors": 28,
+      "coverage_on_confirmed_owners": [
+        70,
+        72
+      ],
+      "end_to_end_correct": [
+        62,
+        72
+      ],
+      "correctness_lower": [
+        137,
+        179
+      ],
+      "correctness_upper": [
+        159,
+        179
+      ],
+      "unsupported": [
+        16,
+        179
+      ],
+      "ownership": [
+        186,
+        194
+      ],
+      "sufficient_extracted_evidence": [
+        89,
+        153
+      ],
+      "occurrence_specific_localization": [
+        119,
+        169
+      ],
+      "end_to_end_evidence_yield": [
+        46,
+        72
+      ],
+      "provider_calls": 14,
+      "assertions_quarantined": 1
+    },
+    "acceptance_scope_holdout_and_negative_control": {
+      "pages": [
+        "H02",
+        "H03",
+        "H04"
+      ],
+      "confirmed_owner_anchors": 2,
+      "expected_owner_anchors": 2,
+      "coverage_on_confirmed_owners": [
+        16,
+        16
+      ],
+      "end_to_end_correct": [
+        13,
+        16
+      ],
+      "correctness_lower": [
+        16,
+        23
+      ],
+      "correctness_upper": [
+        18,
+        23
+      ],
+      "unsupported": [
+        5,
+        23
+      ],
+      "ownership": [
+        21,
+        23
+      ],
+      "sufficient_extracted_evidence": [
+        16,
+        21
+      ],
+      "occurrence_specific_localization": [
+        20,
+        20
+      ],
+      "end_to_end_evidence_yield": [
+        13,
+        16
+      ],
+      "provider_calls": 6,
+      "assertions_quarantined": 0
+    },
+    "in_scope_positive_holdout_diagnostic": {
+      "pages": [
+        "H02",
+        "H03"
+      ],
+      "confirmed_owner_anchors": 2,
+      "expected_owner_anchors": 2,
+      "coverage_on_confirmed_owners": [
+        16,
+        16
+      ],
+      "end_to_end_correct": [
+        13,
+        16
+      ],
+      "correctness_lower": [
+        16,
+        21
+      ],
+      "correctness_upper": [
+        18,
+        21
+      ],
+      "unsupported": [
+        3,
+        21
+      ],
+      "ownership": [
+        21,
+        21
+      ],
+      "sufficient_extracted_evidence": [
+        16,
+        19
+      ],
+      "occurrence_specific_localization": [
+        20,
+        20
+      ],
+      "end_to_end_evidence_yield": [
+        13,
+        16
+      ],
+      "provider_calls": 4,
+      "assertions_quarantined": 0
+    },
+    "negative_control": {
+      "pages": [
+        "H04"
+      ],
+      "confirmed_owner_anchors": 0,
+      "expected_owner_anchors": 0,
+      "coverage_on_confirmed_owners": [
+        0,
+        0
+      ],
+      "end_to_end_correct": [
+        0,
+        0
+      ],
+      "correctness_lower": [
+        0,
+        2
+      ],
+      "correctness_upper": [
+        0,
+        2
+      ],
+      "unsupported": [
+        2,
+        2
+      ],
+      "ownership": [
+        0,
+        2
+      ],
+      "sufficient_extracted_evidence": [
+        0,
+        2
+      ],
+      "occurrence_specific_localization": [
+        0,
+        0
+      ],
+      "end_to_end_evidence_yield": [
+        0,
+        0
+      ],
+      "provider_calls": 2,
+      "assertions_quarantined": 0
+    },
+    "excluded_historical_system_drawing": {
+      "pages": [
+        "H01"
+      ],
+      "confirmed_owner_anchors": 4,
+      "expected_owner_anchors": 10,
+      "coverage_on_confirmed_owners": [
+        5,
+        8
+      ],
+      "end_to_end_correct": [
+        5,
+        14
+      ],
+      "correctness_lower": [
+        18,
+        20
+      ],
+      "correctness_upper": [
+        18,
+        20
+      ],
+      "unsupported": [
+        2,
+        20
+      ],
+      "ownership": [
+        18,
+        20
+      ],
+      "sufficient_extracted_evidence": [
+        10,
+        20
+      ],
+      "occurrence_specific_localization": [
+        10,
+        18
+      ],
+      "end_to_end_evidence_yield": [
+        2,
+        14
+      ],
+      "provider_calls": 2,
+      "assertions_quarantined": 0
+    }
+  }
+}

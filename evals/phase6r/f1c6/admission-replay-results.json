@@ -1,0 +1,135 @@
+{
+  "version": "f1c6-admission-replay-v1",
+  "pages": {
+    "D01": {
+      "received": 17,
+      "accepted": 17,
+      "quarantined": [],
+      "bounded_recognition_locator_diagnostics": 0,
+      "source_support": {
+        "UNVERIFIED": 17
+      },
+      "witness_traces": 0,
+      "budget_exhausted": 0
+    },
+    "D02": {
+      "received": 40,
+      "accepted": 40,
+      "quarantined": [],
+      "bounded_recognition_locator_diagnostics": 0,
+      "source_support": {
+        "UNVERIFIED": 40
+      },
+      "witness_traces": 0,
+      "budget_exhausted": 0
+    },
+    "D03": {
+      "received": 34,
+      "accepted": 34,
+      "quarantined": [],
+      "bounded_recognition_locator_diagnostics": 0,
+      "source_support": {
+        "UNVERIFIED": 34
+      },
+      "witness_traces": 0,
+      "budget_exhausted": 0
+    },
+    "D04": {
+      "received": 20,
+      "accepted": 20,
+      "quarantined": [],
+      "bounded_recognition_locator_diagnostics": 0,
+      "source_support": {
+        "UNVERIFIED": 20
+      },
+      "witness_traces": 0,
+      "budget_exhausted": 0
+    },
+    "D05": {
+      "received": 7,
+      "accepted": 7,
+      "quarantined": [],
+      "bounded_recognition_locator_diagnostics": 0,
+      "source_support": {
+        "UNVERIFIED": 7
+      },
+      "witness_traces": 0,
+      "budget_exhausted": 0
+    },
+    "D06": {
+      "received": 10,
+      "accepted": 9,
+      "quarantined": [
+        {
+          "ordinal": 9,
+          "issues": [
+            "registry_proposal_unit"
+          ]
+        }
+      ],
+      "bounded_recognition_locator_diagnostics": 1,
+      "source_support": {
+        "UNVERIFIED": 9
+      },
+      "witness_traces": 0,
+      "budget_exhausted": 0,
+      "isolated_unit_counterfactual": {
+        "proposal_alias": "Hp",
+        "resolved_unit": "hp",
+        "accepted": 10,
+        "normalized_unit": "kW",
+        "normalized_value": "2.23709961474681066",
+        "original_audit_unchanged": true
+      }
+    },
+    "D07": {
+      "received": 52,
+      "accepted": 52,
+      "quarantined": [],
+      "bounded_recognition_locator_diagnostics": 0,
+      "source_support": {
+        "UNVERIFIED": 52
+      },
+      "witness_traces": 0,
+      "budget_exhausted": 0
+    },
+    "H02": {
+      "received": 12,
+      "accepted": 12,
+      "quarantined": [],
+      "bounded_recognition_locator_diagnostics": 0,
+      "source_support": {
+        "UNVERIFIED": 12
+      },
+      "witness_traces": 0,
+      "budget_exhausted": 0,
+      "isolated_arithmetic_check": {
+        "reported_ratio": "4.731434",
+        "stated_inputs_ratio_at_reported_precision": "4.731482",
+        "agreement": false
+      }
+    },
+    "H03": {
+      "received": 9,
+      "accepted": 9,
+      "quarantined": [],
+      "bounded_recognition_locator_diagnostics": 0,
+      "source_support": {
+        "UNVERIFIED": 9
+      },
+      "witness_traces": 0,
+      "budget_exhausted": 0
+    },
+    "H04": {
+      "received": 2,
+      "accepted": 2,
+      "quarantined": [],
+      "bounded_recognition_locator_diagnostics": 0,
+      "source_support": {
+        "UNVERIFIED": 2
+      },
+      "witness_traces": 0,
+      "budget_exhausted": 0
+    }
+  }
+}
