@@ -42,3 +42,38 @@ def test_adjudication_covers_each_pending_in_scope_ordinal_once():
         reviewed = [ordinal for group in groups for ordinal in group["ordinals"]]
         assert len(set(reviewed)) == len(reviewed)
         assert set(reviewed) == expected
+
+
+def test_fresh_validation_opportunities_use_the_installed_registry():
+    import json
+    from pathlib import Path
+
+    from powerforge_engineering_model.enums import EquipmentType
+    from powerforge_engineering_model.registry import get_attribute_definition
+    from powerforge_extraction.stage_contracts import ClaimProposal
+    from powerforge_extraction.value_proposal import canonical_registry_scalar
+
+    path = Path(__file__).with_name("fresh-holdout-annotations.json")
+    pages = json.loads(path.read_bytes())["pages"]
+    assert [(len(p["owners"]), len(p["opportunities"])) for p in pages.values()] == [
+        (1, 10),
+        (1, 14),
+        (1, 10),
+        (2, 14),
+        (0, 0),
+    ]
+    for page in pages.values():
+        seen = set()
+        assert page["owner_basis"] and page["negative_controls"]
+        for row in page["opportunities"]:
+            key = (row["owner"], row["attribute"], row["value"], row["unit"], row["condition"])
+            assert key not in seen and row["location"]
+            seen.add(key)
+            kind = EquipmentType(page["owners"][row["owner"]]["registry_type"])
+            definition = get_attribute_definition(kind, row["attribute"])
+            proposal = ClaimProposal.model_validate({"value": row["value"], "unit": row["unit"]})
+            assert (
+                canonical_registry_scalar(proposal, kind, definition, allow_unit_alias=False)[1]
+                is None
+            )
+            assert bool(row["rationale"]) == (row["origin"] in {"CALCULATED", "INFERRED"})

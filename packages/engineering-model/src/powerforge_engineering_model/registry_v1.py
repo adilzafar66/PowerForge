@@ -847,7 +847,11 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Nominal voltage at the utility supply point.",
+                notes=(
+                    "Nominal voltage at the utility supply point. For three-phase systems, "
+                    "use the line-to-line component when the source establishes it. Preserve "
+                    "the complete printed voltage expression."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -1018,7 +1022,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -1415,7 +1422,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -1454,7 +1464,11 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=None,
+                notes=(
+                    "Nominal primary winding voltage, line-to-line for three-phase windings. "
+                    "Distinguish insulation and test ratings from operating voltages and taps. "
+                    "Preserve distinct configurations and their conditions."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -1467,7 +1481,11 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=None,
+                notes=(
+                    "Nominal secondary winding voltage, line-to-line for three-phase windings. "
+                    "Preserve the full printed expression, including any line-to-neutral value. "
+                    "Leave the scalar unresolved when the line-to-line component is unclear."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -1727,7 +1745,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -1762,7 +1783,9 @@ EQUIPMENT_DEFINITIONS = (
                 allowed_values=(),
                 notes=(
                     "Nominal voltage of the bus system. For three-phase systems, "
-                    "the scalar field represents line-to-line voltage."
+                    "the scalar field represents line-to-line voltage. Preserve the complete "
+                    "printed voltage expression and use its explicit line-to-line component "
+                    "when that role is established."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -1805,8 +1828,10 @@ EQUIPMENT_DEFINITIONS = (
                 critical=True,
                 allowed_values=(),
                 notes=(
-                    "Short-circuit current rating of the equipment or assembly, "
-                    "usually RMS symmetrical."
+                    "Short-circuit current rating of the equipment or assembly, usually RMS "
+                    "symmetrical. Distinguish prospective line fault current or an upstream limit "
+                    "from the device rating, and keep interrupting, peak and timed withstand "
+                    "ratings separate."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -2004,7 +2029,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=("ANSI", "IEC"),
-                notes="ANSI or IEC classification of the breaker.",
+                notes=(
+                    "ANSI or IEC classification of the breaker. A UL or CSA designation alone "
+                    "does not establish either classification."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -2030,7 +2058,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -2043,7 +2074,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Ordering identifier for the specified product configuration.",
+                notes=(
+                    "Ordering identifier for the specified product configuration. Preserve "
+                    "characters as printed and leave unreported options unspecified."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -2095,7 +2129,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Maximum continuous current rating of the breaker frame.",
+                notes=(
+                    "Maximum continuous current rating of the breaker frame. An unlabeled "
+                    "breaker current alone does not establish the frame, sensor, plug or trip role."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -2134,7 +2171,11 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=("Rated trip current of the specified trip configuration."),
+                notes=(
+                    "Rated trip current of the specified trip configuration. Distinguish frame, "
+                    "sensor and rating-plug currents from the trip rating and adjustable pickup. "
+                    "Retain an ambiguous current for review only when the trip role is plausible."
+                ),
                 requirement_group="LV_BREAKER_THERMAL_TRIP",
                 requirement_condition="trip_unit_type = THERMAL_MAGNETIC",
                 display_order=10,
@@ -2161,7 +2202,9 @@ EQUIPMENT_DEFINITIONS = (
                 critical=True,
                 allowed_values=(),
                 notes=(
-                    "Rated short-circuit current the breaker can interrupt at the stated voltage."
+                    "Rated short-circuit current the breaker can interrupt at the stated voltage. "
+                    "Preserve applicable AC/DC and standard conditions. Keep ultimate and service "
+                    "breaking capacities distinct."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -2226,7 +2269,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=("ANSI", "IEC"),
-                notes="ANSI or IEC classification of the breaker.",
+                notes=(
+                    "ANSI or IEC classification of the breaker. A UL or CSA designation alone "
+                    "does not establish either classification."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -2252,7 +2298,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -2265,7 +2314,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Ordering identifier for the specified product configuration.",
+                notes=(
+                    "Ordering identifier for the specified product configuration. Preserve "
+                    "characters as printed and leave unreported options unspecified."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -2478,7 +2530,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -2672,7 +2727,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -2779,7 +2837,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -2792,7 +2853,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Ordering identifier for the specified product configuration.",
+                notes=(
+                    "Ordering identifier for the specified product configuration. Preserve "
+                    "characters as printed and leave unreported options unspecified."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -2831,7 +2895,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Rated short-circuit current the fuse can interrupt.",
+                notes=(
+                    "Rated short-circuit current the fuse can interrupt. Retain the applicable "
+                    "voltage, AC/DC and standard conditions when supplied."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -2974,8 +3041,10 @@ EQUIPMENT_DEFINITIONS = (
                 critical=True,
                 allowed_values=(),
                 notes=(
-                    "Short-circuit current rating of the equipment or assembly, "
-                    "usually RMS symmetrical."
+                    "Short-circuit current rating of the equipment or assembly, usually RMS "
+                    "symmetrical. Distinguish prospective line fault current or an upstream limit "
+                    "from the device rating, and keep interrupting, peak and timed withstand "
+                    "ratings separate."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -3041,7 +3110,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3179,8 +3251,10 @@ EQUIPMENT_DEFINITIONS = (
                 critical=True,
                 allowed_values=(),
                 notes=(
-                    "Short-circuit current rating of the equipment or assembly, "
-                    "usually RMS symmetrical."
+                    "Short-circuit current rating of the equipment or assembly, usually RMS "
+                    "symmetrical. Distinguish prospective line fault current or an upstream limit "
+                    "from the device rating, and keep interrupting, peak and timed withstand "
+                    "ratings separate."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -3272,7 +3346,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3482,7 +3559,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3572,7 +3652,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3960,7 +4043,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -4091,7 +4177,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -4237,8 +4326,10 @@ EQUIPMENT_DEFINITIONS = (
                 critical=False,
                 allowed_values=(),
                 notes=(
-                    "Short-circuit current rating of the equipment or assembly, "
-                    "usually RMS symmetrical."
+                    "Short-circuit current rating of the equipment or assembly, usually RMS "
+                    "symmetrical. Distinguish prospective line fault current or an upstream limit "
+                    "from the device rating, and keep interrupting, peak and timed withstand "
+                    "ratings separate."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -4277,7 +4368,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -4545,7 +4639,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -4624,8 +4721,10 @@ EQUIPMENT_DEFINITIONS = (
                 critical=True,
                 allowed_values=(),
                 notes=(
-                    "Short-circuit current rating of the equipment or assembly, "
-                    "usually RMS symmetrical."
+                    "Short-circuit current rating of the equipment or assembly, usually RMS "
+                    "symmetrical. Distinguish prospective line fault current or an upstream limit "
+                    "from the device rating, and keep interrupting, peak and timed withstand "
+                    "ratings separate."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -4777,7 +4876,10 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Equipment series or model identifier.",
+                notes=(
+                    "Full equipment model or series identifier, including meaningful suffixes. "
+                    "Distinguish ordering codes and identifiers of components or accessories."
+                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,

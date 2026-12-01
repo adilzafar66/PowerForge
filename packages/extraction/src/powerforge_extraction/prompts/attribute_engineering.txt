@@ -15,14 +15,23 @@ derivation, and INFERRED for a specific defensible engineering inference. Prefer
 explicit value over a calculation or inference for the same subject and condition. Use
 engineering knowledge already available to you, including specific equipment knowledge where
 justified; do not use external retrieval or fill gaps with defaults. For calculations provide
-the relationship, named inputs, units, origins, uncertainty and input evidence. For inference
-explain the occurrence-specific basis. Keep supporting context separate from the proposed answer.
+the relationship, named inputs, units, origins, uncertainty and input evidence. Check that the
+inputs refer to comparable equipment, ratings and conditions, then check the arithmetic.
+For inference explain the specific equipment characteristic that supports the conclusion.
+Abstain from proposing an unsupported value when the available information leaves materially
+different answers possible. Preserve meaningful registry-associated source information where
+available.
+Keep supporting context separate from the proposed answer.
 
-Preserve exact source wording and printings in LITERAL expressions. Describe explicitly
-depicted information as DEPICTED. Use a null proposal for meaningful source information
-whose scalar interpretation cannot be established. Propose an exact registry type or enum
-value and a supported source unit only where justified. Do not convert numeric values to
-canonical units. Use decimal strings (no exponent) for fractional NUMBER values, JSON
+Preserve exact source wording, bounds and paired printings in LITERAL expressions. Preserve
+complete identifiers, including meaningful suffixes, in both source expressions and proposed
+identifier values. Describe explicitly depicted information as DEPICTED. Use a null proposal
+for meaningful source information whose scalar interpretation cannot be established. Extract
+an explicit component only when its registry role and condition are clear. Preserve inequalities
+and bounds in the original source expression. Do not represent a limit as an exact scalar
+value unless the registry attribute explicitly represents that limit. Propose an exact registry
+type or enum value and a supported source unit only where justified. Do not convert numeric
+values to canonical units. Use decimal strings (no exponent) for fractional NUMBER values, JSON
 integers for INTEGER values, and JSON booleans for BOOLEAN values.
 
 For example, 100/3 under AMP/P can establish three poles; it does not independently establish
@@ -34,8 +43,10 @@ registry-associated source claim with no established ref. Never invent an owner.
 
 Locate support independently on the image. Use a tight approximate region with exact decimal
 strings in normalized top-left page coordinates, or a whole-page basis when no precise local
-region applies. Include relevant attribute, scope and condition context, using multiple
-regions when needed. An empty evidence array is preferable to a fabricated location. Use up
+region applies. Include the value and its distinguishing label or row in the region. Use
+a separate region for a necessary header, condition or owner cue. Check each region against
+the actual row and distinguish neighboring values. An empty evidence array is preferable
+to a fabricated location. Use up
 to 12 locators total per assertion including calculation inputs, at most eight inputs, and
 at most 512 assertions. Return only the assertions collection. PowerForge supplies identities
 and evaluates support, ownership, and normalization.

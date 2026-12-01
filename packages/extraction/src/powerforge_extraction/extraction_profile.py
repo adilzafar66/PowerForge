@@ -37,7 +37,7 @@ STAGES = ("EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION")
 RESPONSES = dict(
     zip(STAGES, (ImageRecognitionProviderResponse, PageAttributeProviderResponse), strict=True)
 )
-PROMPT_VERSION = "attribute-engineering-v1"
+PROMPT_VERSION = "attribute-engineering-v3"
 SCHEMA_VERSION = "recognition-and-page-attributes-v1"
 BODY_DIGEST_VERSION = "responses-body-v1"
 PROMPTS = {
@@ -168,7 +168,7 @@ def manifest():
                 "transport_schema_hash": identity_hash(structured_schema(schema)),
                 "request_digest_version": BODY_DIGEST_VERSION,
                 "assertion_identity_policy": "response-ordinal-v1",
-                "admission_policy": "attribute-admission-v1",
+                "admission_policy": "attribute-admission-v2",
                 "unit_interpretation_version": UNIT_INTERPRETATION_VERSION,
                 "source_support_policy": ATTRIBUTE_SUPPORT_POLICY,
                 "publication_policy": ATTRIBUTE_PUBLICATION_VERSION,

@@ -3,7 +3,7 @@
 A standalone operator tool for both Phase 6R extraction stages. FastAPI serves a
 React and TypeScript build at `http://127.0.0.1:3100`. It uses the existing
 audit metadata, validated results, candidates, evidence and retrieval journal.
-Use the canonical extraction schema at `6r_0014o_attribute_publication`.
+Use the canonical extraction schema at `6r_0014p_attribute_quality`.
 Recognition compares provider positions with admitted occurrences and published
 locators. Admission describes contract validity. Reported locations remain
 approximate or page-level context for engineering review.

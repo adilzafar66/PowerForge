@@ -173,7 +173,9 @@ def _validate_claim(claim, definitions):
     if claim.proposal is None:
         return None
     checks = [
-        canonical_registry_scalar(claim.proposal, kind, definition)
+        canonical_registry_scalar(
+            claim.proposal, kind, definition, allow_unit_alias=len(definitions) == 1
+        )
         for kind, definition in definitions
     ]
     failures = [reason for _, reason in checks if reason]
@@ -187,11 +189,14 @@ def _validate_claim(claim, definitions):
         )
     # Validate numerical constraints even if evidence is absent. A dimensional
     # proposal with no source unit has no canonical conversion to validate.
-    for (kind, definition), (scalar, failure) in zip(definitions, checks, strict=True):
-        if failure or (definition.canonical_unit is not None and claim.proposal.unit is None):
+    for (kind, definition), (quantity, failure) in zip(definitions, checks, strict=True):
+        if failure:
+            continue
+        scalar, unit = quantity
+        if definition.canonical_unit is not None and unit is None:
             continue
         try:
-            normalize_canonical_scalar(kind, definition, scalar, claim.proposal.unit)
+            normalize_canonical_scalar(kind, definition, scalar, unit)
         except (EngineeringModelError, ValueError):
             raise AssertionRejected(
                 "registry_proposal_value", "proposal", "value", category="FIELD_CONSTRAINT"
@@ -234,7 +239,7 @@ def _usable_ordinals(decisions):
     return {item.ordinal for item in decisions if item.locator is not None}
 
 
-def _assessment(claim, definitions, scalar, evidence, inputs, support=None):
+def _assessment(claim, definitions, quantity, evidence, inputs, support=None):
     reasons = []
     source_support = support.source_support if support else "UNVERIFIED"
     proposal = claim.proposal
@@ -245,7 +250,8 @@ def _assessment(claim, definitions, scalar, evidence, inputs, support=None):
     if proposal is None:
         reasons.append("LITERAL_ONLY")
     elif definition:
-        if definition.canonical_unit is not None and proposal.unit is None:
+        scalar, unit = quantity
+        if definition.canonical_unit is not None and unit is None:
             reasons.append("UNIT_MISSING")
         else:
             observed_units = support.literal_units if support else ()
@@ -257,21 +263,17 @@ def _assessment(claim, definitions, scalar, evidence, inputs, support=None):
                     if claim.origin == "EXTRACTED" and claim.source.kind == "LITERAL"
                     else None
                 )
-                unit_checks = (
-                    (*observed_units, literal[1])
-                    if literal and literal[0] == scalar
-                    else observed_units
-                )
+                unit_checks = (*observed_units, literal[1]) if literal else observed_units
                 supported_units = supported_input_units(kind, definition.key)
                 if any(
-                    not matches_proposal(unit, proposal.unit, supported_units)
-                    for unit in unit_checks
+                    not matches_proposal(observed, unit, supported_units)
+                    for observed in unit_checks
                 ):
                     reasons.append("UNIT_AMBIGUOUS")
                 elif not observed_units:
                     reasons.append("UNIT_UNVERIFIED")
             if "UNIT_AMBIGUOUS" not in reasons:
-                value = normalize_canonical_scalar(kind, definition, scalar, proposal.unit)
+                value = normalize_canonical_scalar(kind, definition, scalar, unit)
                 if value is None:
                     reasons.append("INEXACT_CONVERSION")
                 else:
@@ -346,12 +348,12 @@ def assess_attribute_support(result, assertion, support):
         (ref.equipment_type, get_attribute_definition(ref.equipment_type, ref.attribute_key))
         for ref in assertion.definitions
     )
-    scalar = _validate_claim(assertion, definitions)
+    quantity = _validate_claim(assertion, definitions)
     return AdmittedAttributeAssertion.model_validate(
         {
             **dict(assertion),
             **_assessment(
-                assertion, definitions, scalar, assertion.evidence, assertion.inputs, support
+                assertion, definitions, quantity, assertion.evidence, assertion.inputs, support
             ),
         }
     )
@@ -364,7 +366,7 @@ def _admit_claim(item, ordinal, equipment):
     claim = AttributeProviderAssertion.model_validate_json(json.dumps(stripped, allow_nan=False))
     _validate_persistable_strings(claim.model_dump(mode="json"))
     definitions = _definitions(claim, equipment)
-    scalar = _validate_claim(claim, definitions)
+    quantity = _validate_claim(claim, definitions)
     count = sum(map(len, groups))
     overflow = count > MAX_CITATIONS
     values = dict(claim)
@@ -392,7 +394,7 @@ def _admit_claim(item, ordinal, equipment):
             DefinitionRef(equipment_type=kind, attribute_key=item.key) for kind, item in definitions
         ),
         definition_compatibility="APPLICABLE" if len(definitions) == 1 else "UNRESOLVED",
-        **_assessment(claim, definitions, scalar, values["evidence"], values["inputs"]),
+        **_assessment(claim, definitions, quantity, values["evidence"], values["inputs"]),
     )
 
 

@@ -93,7 +93,7 @@ def recognition_result(row):
 
 def require_extraction_schema(session):
     versions = session.scalars(text("SELECT version_num FROM alembic_version")).all()
-    if versions != ["6r_0014o_attribute_publication"]:
+    if versions != ["6r_0014p_attribute_quality"]:
         raise ValueError("Extraction requires the canonical Stage 2 publication database head")
 
 

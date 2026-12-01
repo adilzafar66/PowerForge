@@ -67,11 +67,12 @@ configured model, worker credentials, and consent for the selected sources.
 New runs pin the per-request OpenAI timeout from `EXTRACTION_TIMEOUT_SECONDS`,
 which defaults to 100 seconds.
 
-Canonical Stage 2 execution requires database revision `6r_0014o_attribute_publication`.
-The migration refuses to run while obsolete extraction history remains. The
-[working-environment cutover procedure](EXTRACTION_CUTOVER.md) preserves unrelated
-application and source-enrichment data and requires separate authorization. Provider and
-audit-writer credentials belong on the extraction worker.
+Canonical Stage 2 execution requires database revision `6r_0014p_attribute_quality`.
+This revision updates the publication guard without rewriting existing records. Coordinate
+the API and workers on the same build before admitting new runs. Superseded execution
+profiles cannot resume. The earlier [working-environment cutover](EXTRACTION_CUTOVER.md)
+documents the one-time cleanup for the architecture transition. Provider and audit-writer
+credentials belong on the extraction worker.
 
 The `powerforge-eval-spatial` command measures local native/OCR and layout behavior.
 The held-out extraction evaluation is documented separately.

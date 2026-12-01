@@ -7,7 +7,7 @@ from decimal import Decimal
 from fractions import Fraction
 from itertools import accumulate, groupby
 
-from powerforge_engineering_model.registry import get_attribute_definition
+from powerforge_engineering_model.registry import get_attribute_definition, supported_input_units
 from powerforge_extraction.attribute_admission import (
     BoundAttributeSupport,
     assess_attribute_support,
@@ -21,12 +21,16 @@ from powerforge_extraction.stage_contracts import (
     PageAttributeResult,
     contract_hash,
 )
-from powerforge_extraction.unit_notation import simple_unit_quantity
+from powerforge_extraction.unit_notation import (
+    matches_proposal,
+    resolve_proposed_unit,
+    simple_unit_quantity,
+)
 
 # Optional corroboration for canonical Stage 2. Evidence boxes remain model
 # reports. This policy consumes only complete, positioned, trustworthy readings
 # in those boxes. Stage 1 geometry does not corroborate ownership.
-ATTRIBUTE_SUPPORT_POLICY = "attribute-source-support-v2"
+ATTRIBUTE_SUPPORT_POLICY = "attribute-source-support-v3"
 MAX_WITNESS_COMPARISONS = 512_000
 
 
@@ -35,6 +39,16 @@ class _PositionedReading:
     refs: tuple[str, ...]
     text: str
     box: tuple
+    value_start: int
+    boxes: tuple
+
+    @property
+    def witness_refs(self):
+        return self.refs[self.value_start :]
+
+    @property
+    def start(self):
+        return self.boxes[self.value_start][0]
 
 
 def _bounds(region):
@@ -49,6 +63,11 @@ def _contains(outer, inner):
         and outer[2] >= inner[2]
         and outer[3] >= inner[3]
     )
+
+
+def _field_parts(text):
+    parts = text.partition(":")
+    return parts if parts[1] else text.partition("=")
 
 
 def _complete_lines(wire, source):
@@ -73,9 +92,8 @@ def _complete_lines(wire, source):
             if index >= len(lines) or len(members) > 24 or len(lines[index]) > 4096:
                 continue
             line = " ".join(lines[index].split())
-            if members[-1].span.end > ends[index] or line != " ".join(
-                " ".join(token.raw_text.split()) for token in members
-            ):
+            texts = [" ".join(token.raw_text.split()) for token in members]
+            if members[-1].span.end > ends[index] or line != " ".join(texts):
                 continue
             geometry = [by_token.get((alias, token.ref)) for token in members]
             if any(item is None for item in geometry):
@@ -84,14 +102,22 @@ def _complete_lines(wire, source):
             left, top, right, bottom = zip(*boxes, strict=True)
             if list(left) != sorted(left) or max(top) >= min(bottom):
                 continue
-            yield _PositionedReading(refs, line, (min(left), min(top), max(right), max(bottom)))
+            label, delimiter, tail = _field_parts(line)
+            # Only split at a reading boundary. A clipped reading containing
+            # both label and value cannot supply a trustworthy value box.
+            value_offset = len(label) + len(delimiter) + len(tail) - len(tail.lstrip())
+            offsets = accumulate((0, *(len(text) + 1 for text in texts[:-1])))
+            value_start = next((i for i, offset in enumerate(offsets) if offset == value_offset), 0)
+            yield _PositionedReading(
+                refs, line, (min(left), min(top), max(right), max(bottom)), value_start, boxes
+            )
 
 
 class _PageWitnesses:
     def __init__(self, wire, source):
-        self.rows = sorted(_complete_lines(wire, source), key=lambda row: row.box[0])
-        self.text = {row.refs: row.text for row in self.rows}
-        self.starts = [row.box[0] for row in self.rows]
+        self.rows = sorted(_complete_lines(wire, source), key=lambda row: row.start)
+        self.text = {row.witness_refs: row.text for row in self.rows}
+        self.starts = [row.start for row in self.rows]
         self.remaining = MAX_WITNESS_COMPARISONS
         self.exhausted = False
 
@@ -104,9 +130,24 @@ class _PageWitnesses:
             # treating a budget-dependent subset as corroboration.
             self.exhausted = True
             self.remaining = 0
-            return ()
+            return
         self.remaining -= count
-        return tuple(row for row in self.rows[start:stop] if _contains(box, row.box))
+        for row in self.rows[start:stop]:
+            if _contains(box, row.box):
+                yield row, False
+            elif (
+                row.value_start
+                and box[1] <= row.box[1]
+                and row.box[3] <= box[3]
+                and any(
+                    label[0] < box[0] < label[2] <= row.start
+                    for label in row.boxes[: row.value_start]
+                )
+                and all(_contains(box, value) for value in row.boxes[row.value_start :])
+            ):
+                # The citation cuts through the leading label on this same
+                # authoritative line and includes every value reading.
+                yield row, True
 
 
 def _field_label(text):
@@ -122,9 +163,7 @@ def _matches_scalar(proposal, text):
 
 
 def _field_witness(claim, text, labels, value_type):
-    label, separator, value = text.partition(":")
-    if not separator:
-        label, separator, value = text.partition("=")
+    label, separator, value = _field_parts(text)
     if not separator or _field_label(label) not in labels or not value.strip():
         return None
     value = value.strip()
@@ -145,6 +184,14 @@ def _field_witness(claim, text, labels, value_type):
     return _matches_scalar(proposal, value), None
 
 
+def _literal_matches(claim, text):
+    return (
+        claim.origin == "EXTRACTED"
+        and claim.source.kind == "LITERAL"
+        and " ".join(claim.source.expression.split()) in (text, _field_parts(text)[2].strip())
+    )
+
+
 def _attribute_witnesses(claim, scope):
     if len(claim.definitions) != 1:
         return ()
@@ -154,19 +201,38 @@ def _attribute_witnesses(claim, scope):
     if definition.canonical_unit:
         name = name.removesuffix(f" ({definition.canonical_unit})")
     labels = {_field_label(item) for item in (definition.key, name, definition.display_name)}
+    units = supported_input_units(ref.equipment_type, ref.attribute_key)
+    effective_unit = (
+        resolve_proposed_unit(claim.proposal.unit, units)
+        if claim.proposal and claim.proposal.unit is not None
+        else None
+    )
     matches = {}
     for decision in claim.evidence:
         if not decision.locator or decision.locator.region is None:
             continue
-        for row in scope.within(_bounds(decision.locator.region)):
+        for row, clipped in scope.within(_bounds(decision.locator.region)):
             field = _field_witness(claim, row.text, labels, definition.value_type)
             if field is None:
                 continue
+            equal, literal_unit = field
+            compatible = literal_unit is None or (
+                effective_unit is not None and matches_proposal(literal_unit, effective_unit, units)
+            )
+            usable = not clipped or (equal and compatible and _literal_matches(claim, row.text))
             # A reading inside several locators is still one witness.
-            matches.setdefault(row.refs, (decision.ordinal, *field))
-            if len(matches) > MAX_CITATIONS:
+            # Distinct labeled rows are ambiguous regardless of numerical agreement.
+            if row.witness_refs not in matches or not clipped:
+                matches[row.witness_refs] = (
+                    decision.ordinal,
+                    equal,
+                    literal_unit,
+                    compatible,
+                    usable,
+                )
+            if len(matches) > 1:
                 return ()
-    return tuple(matches.items())
+    return tuple((refs, result[:4]) for refs, result in matches.items() if result[4])
 
 
 def assess_page_attribute_evidence(wire, result, source):
@@ -230,33 +296,26 @@ def assess_page_attribute_evidence(wire, result, source):
         # A collision of claims with shared proposed scope identifies review
         # context, without establishing ownership or comparable conditions.
         literal_units = (
-            tuple(dict.fromkeys(unit for _, (_, equal, unit) in matches if unit and equal))
+            tuple(dict.fromkeys(unit for _, (_, equal, unit, _) in matches if unit and equal))
             if claim.origin == "EXTRACTED"
             else ()
         )
-        all_match = all(equal for _, (_, equal, _) in matches)
         binding = attribute_support_binding(result, claim)
         trace = AttributeSupportTrace(
             binding_sha256=binding,
             witnesses=tuple(
                 AttributeWitness(locator_ordinal=ordinal, reading_refs=reading)
-                for reading, (ordinal, _, _) in matches
+                for reading, (ordinal, _, _, _) in matches
             ),
             competing_refs=conflicts,
         )
         source_support = "UNVERIFIED"
         if claim.origin == "EXTRACTED":
-            if len(matches) == 1 and not all_match:
+            ((reading, (_, equal, _, compatible)),) = matches
+            if not equal:
                 source_support = "TEXT_MISMATCH"
-            elif all_match and claim.source.kind == "LITERAL":
-                expression = " ".join(claim.source.expression.split())
-                if any(
-                    expression
-                    in (text, text.partition(":")[2].strip(), text.partition("=")[2].strip())
-                    for ref, _ in matches
-                    if (text := scope.text[ref])
-                ):
-                    source_support = "TEXT_MATCH"
+            elif compatible and _literal_matches(claim, scope.text[reading]):
+                source_support = "TEXT_MATCH"
         support = BoundAttributeSupport(
             binding_sha256=binding,
             source_locators=tuple(dict.fromkeys(item.locator_ordinal for item in trace.witnesses)),

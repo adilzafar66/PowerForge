@@ -22,6 +22,8 @@ LEGACY_ATTRIBUTE_NOTES = MappingProxyType(
         ): "Required if reactance values are based on it and it's different than rated value",
         ("TWO_WINDING_TRANSFORMER", "manufacturer"): None,
         ("TWO_WINDING_TRANSFORMER", "model"): None,
+        ("TWO_WINDING_TRANSFORMER", "primary_voltage"): None,
+        ("TWO_WINDING_TRANSFORMER", "secondary_voltage"): None,
         ("BUS", "manufacturer"): None,
         ("BUS", "model"): None,
         ("BUS", "nominal_voltage"): None,

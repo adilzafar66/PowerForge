@@ -190,7 +190,7 @@ def validate_request(
 
 
 ATTRIBUTE_ASSERTIONS_VERSION = "attribute-assertions-v1"
-ATTRIBUTE_PUBLICATION_VERSION = "attribute-publication-v2"
+ATTRIBUTE_PUBLICATION_VERSION = "attribute-publication-v3"
 CANONICAL_NUMBER_PATTERN = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
 
 

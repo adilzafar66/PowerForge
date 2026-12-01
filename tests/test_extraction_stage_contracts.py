@@ -223,7 +223,7 @@ def test_image_recognition_request_retains_prepared_readings_without_transmittin
 
 
 @pytest.fixture
-def canonical_dispatch():
+def canonical_dispatch(request):
     """Use the real native producer and the same committed prerequisite as the worker."""
     from types import SimpleNamespace
 
@@ -283,24 +283,24 @@ def canonical_dispatch():
         page=page,
         registry_version=REGISTRY.registry_version,
     )
-    upstream = committed_prerequisite(
-        recognition_request,
+    equipment = [
         {
-            "equipment": [
+            "type": "TWO_WINDING_TRANSFORMER",
+            "tag": "TX-1",
+            "type_locations": [
                 {
-                    "type": "TWO_WINDING_TRANSFORMER",
-                    "tag": "TX-1",
-                    "type_locations": [
-                        {
-                            "kind": "REGION",
-                            "region": {"x": "0.05", "y": "0.18", "width": "0.39", "height": "0.2"},
-                        }
-                    ],
-                    "tag_locations": [],
+                    "kind": "REGION",
+                    "region": {"x": "0.05", "y": "0.18", "width": "0.39", "height": "0.2"},
                 }
             ],
-        },
-    )
+            "tag_locations": [],
+        }
+    ]
+    if getattr(request, "param", False):
+        equipment.append(
+            {"type": "HV_BREAKER", "tag": None, "type_locations": [], "tag_locations": []}
+        )
+    upstream = committed_prerequisite(recognition_request, {"equipment": equipment})
     parent = SimpleNamespace(
         stage=upstream.stage,
         outcome="RESULT",
@@ -312,6 +312,7 @@ def canonical_dispatch():
     return unit, source, claim, parent, wire, dispatch
 
 
+@pytest.mark.parametrize("canonical_dispatch", [True], indirect=True)
 def test_canonical_attribute_request_body_and_exact_binding(canonical_dispatch):
     from hashlib import sha256
 
@@ -319,6 +320,7 @@ def test_canonical_attribute_request_body_and_exact_binding(canonical_dispatch):
     import openai
 
     from extraction_worker.openai_extraction import OpenAIExtractionProvider
+    from powerforge_engineering_model.registry import get_attribute_definition
     from powerforge_extraction.performance import AttemptPerformance, active_performance
     from powerforge_extraction.provider_body import dispatch_hash
     from powerforge_extraction.stage_execution import publication_request_hash
@@ -364,6 +366,7 @@ def test_canonical_attribute_request_body_and_exact_binding(canonical_dispatch):
     assert sha256(encoded).hexdigest() == dispatch_hash(request)
     assert publication_request_hash(unit, wire, request) == dispatch_hash(request)
     body = json.loads(encoded)
+    assert body["instructions"] == claim.profile.instructions_for(unit.stage)
     context, image = body["input"][0]["content"]
     assert context["type"] == "input_text" and image["type"] == "input_image"
     assert image["detail"] == "high"
@@ -374,6 +377,14 @@ def test_canonical_attribute_request_body_and_exact_binding(canonical_dispatch):
     assert "Rated Apparent Power: 9.0 MVA" not in context["text"]
     assert model_input["upstream"]["equipment"][0]["tag"] == "TX-1"
     assert model_input["attribute_catalog"] and model_input["equipment_extraction_guidance"]
+    notes = {
+        (item["equipment_type"], item["key"]): item["notes"]
+        for item in model_input["attribute_catalog"]
+    }
+    assert {kind for kind, _ in notes} == {"TWO_WINDING_TRANSFORMER", "HV_BREAKER"}
+    assert all(note == get_attribute_definition(*key).notes for key, note in notes.items())
+    assert "line-to-line" in notes["TWO_WINDING_TRANSFORMER", "secondary_voltage"]
+    assert "IEC short-time withstand" in notes["HV_BREAKER", "short_time_withstand_current"]
     for changes in (
         {"image": b"wrong"},
         {"attempt_number": 2},
@@ -532,7 +543,7 @@ def dispatch_boundary(canonical_dispatch, monkeypatch):
         UnitExecution: delivery,
     }[model]
     # This is the only head where the successor may spend a provider call.
-    session.scalars.return_value.all.return_value = ["6r_0014o_attribute_publication"]
+    session.scalars.return_value.all.return_value = ["6r_0014p_attribute_quality"]
     coordinator = ExtractionCoordinator(
         session, Settings(_env_file=None, extraction_external_enabled=True)
     )
@@ -725,3 +736,92 @@ def test_same_quantity_witness_blocks_contradicted_proposed_unit(canonical_dispa
     assert claim.proposal.unit == "kVA"
     assert "UNIT_AMBIGUOUS" in claim.review_reasons
     assert claim.reconciliation_eligibility == "RECONCILIATION_ELIGIBLE"
+
+
+@pytest.mark.parametrize(
+    ("case", "expected"),
+    [
+        ("clipped_label", "TEXT_MATCH"),
+        ("complete_field", "TEXT_MATCH"),
+        ("value_only", "UNVERIFIED"),
+        ("unsupported_literal", "UNVERIFIED"),
+        ("incomplete_value", "UNVERIFIED"),
+        ("neighbor", "UNVERIFIED"),
+        ("ambiguous_rows", "UNVERIFIED"),
+        ("wrong_field", "UNVERIFIED"),
+    ],
+)
+def test_corroboration_requires_a_unique_explicit_field_in_the_original_region(
+    canonical_dispatch, monkeypatch, case, expected
+):
+    from fractions import Fraction
+
+    from powerforge_extraction import evidence_localization as localization
+
+    _, source, *_, wire, _ = canonical_dispatch
+
+    def box(*coordinates):
+        return tuple(map(Fraction, coordinates))
+
+    label = box("0.1", "0.2", "0.2", "0.24")
+    value = box("0.21", "0.2", "0.28", "0.24")
+    row = localization._PositionedReading(
+        ("label", "value"),
+        ("Unrelated rating" if case == "wrong_field" else "Rated Apparent Power") + ": 1.5 MVA",
+        box("0.1", "0.2", "0.28", "0.24"),
+        1,
+        (label, value),
+    )
+    rows = [row]
+    if case == "ambiguous_rows":
+        rows.append(
+            localization._PositionedReading(
+                ("adjacent-label", "adjacent-value"),
+                "Rated Apparent Power: 1.5 MVA",
+                box("0.1", "0.25", "0.28", "0.27"),
+                1,
+                (box("0.1", "0.25", "0.2", "0.27"), box("0.21", "0.25", "0.28", "0.27")),
+            )
+        )
+    monkeypatch.setattr(localization, "_complete_lines", lambda *_: iter(rows))
+    region = {
+        "x": {"complete_field": "0.1", "value_only": "0.2"}.get(case, "0.15"),
+        "y": "0.24" if case == "neighbor" else "0.19",
+        "width": "0.12" if case == "incomplete_value" else "0.2",
+        "height": "0.1",
+    }
+    literal = "Apparent load shown" if case == "unsupported_literal" else "1.5 MVA"
+    (claim,) = _assess(
+        wire,
+        source,
+        _source_claim(
+            evidence=[{"region": region, "whole_page_basis": None}],
+            source={"kind": "LITERAL", "expression": literal},
+        ),
+    ).assertions
+    assert claim.source_support == expected
+    assert claim.evidence[0].locator.region.model_dump(mode="json") == region
+    assert "UNRESOLVED_OWNER" in claim.review_reasons
+    if expected == "TEXT_MATCH":
+        assert claim.support_trace.witnesses[0].reading_refs == ("value",)
+    else:
+        assert claim.support_trace is None
+
+
+def test_clipped_field_uses_complete_positioned_values_from_the_native_producer(canonical_dispatch):
+    _, source, *_, wire, _ = canonical_dispatch
+    region = {"x": "0.12", "y": "0.18", "width": "0.28", "height": "0.1"}
+    (claim,) = _assess(
+        wire,
+        source,
+        _source_claim(
+            evidence=[{"region": region, "whole_page_basis": None}],
+            source={"kind": "LITERAL", "expression": "1.5 MVA"},
+        ),
+    ).assertions
+    assert claim.source_support == "TEXT_MATCH"
+    assert claim.evidence[0].locator.region.model_dump(mode="json") == region
+    readings = {row.reading_ref: row.text for row in wire.page.readings}
+    (witness,) = claim.support_trace.witnesses
+    assert [readings[ref] for ref in witness.reading_refs] == ["1.5", "MVA"]
+    assert "UNRESOLVED_OWNER" in claim.review_reasons

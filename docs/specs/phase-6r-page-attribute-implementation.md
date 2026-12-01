@@ -1,6 +1,6 @@
 # F1-C5 · Page-level Stage 2 implementation plan
 
-**Status: Milestones A–C approved. Milestone D implementation and offline rehearsal pending review.** The [canonical Stage 2 specification](phase-6r-page-attribute-extraction.md) defines the coordinated cutover. The [approved engineering objective](phase-6r-attribute-extraction-objective.md) remains authoritative.
+**Status: F1-C5 cutover complete. F1-C6 corrections verified offline and awaiting live validation.** The [canonical Stage 2 specification](phase-6r-page-attribute-extraction.md) defines the coordinated cutover. The [approved engineering objective](phase-6r-attribute-extraction-objective.md) remains authoritative.
 
 ## A · Canonical contract and fixture replay
 
@@ -74,3 +74,8 @@ If image legibility materially reduces the frozen quality metrics, record the af
 ## Final review and authorizations
 
 The architecture, canonical contract, image-only initial source, region evidence, recoverable admission, Stage 1 retention, parallel processing and A–D milestones are approved. Confirm the exact extraction cleanup allowlist, storage lifecycle and backup/recovery strategy after the dependency audit. Confirm held-out corpus and numeric quality gates before separately authorizing live validation. Each implementation milestone requires its own approval. Working-database deletion, deployment and paid calls require separate authorization.
+
+
+## F1-C6 quality policy update
+
+Deploy the updated profile and the publication guard at `6r_0014p_attribute_quality` in a coordinated release. This additive guard migration does not repeat the F1-C5 extraction cleanup. Keep existing published rows immutable and keep the earlier execution profile fenced from new execution. The eligibility, audit, scope and evidence contracts remain in place. The working migration and live validation remain separate approval steps. [Correction verification](../../evals/phase6r/f1c6/IMPLEMENTATION.md)

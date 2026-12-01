@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from powerforge_engineering_model.units import UNITS
 
-VERSION = "source-unit-interpretation-v3"
+VERSION = "source-unit-interpretation-v4"
 SCALAR = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 _SOURCE_NUMBER = re.compile(rf"(?<![\w.,+/−-]){SCALAR.pattern}(?![\d.,])")
 
@@ -123,6 +123,20 @@ def matches_proposal(raw_unit: str, proposed_unit: str, supported_units: tuple[s
             else _SPELLINGS[proposed_unit].fullmatch(raw_unit) is not None
         )
     )
+
+
+def resolve_proposed_unit(unit: str, supported_units: tuple[str, ...]) -> str | None:
+    """Resolve a spelling without reinterpreting a registered symbol or SI prefix."""
+    if unit in supported_units:
+        return unit
+    if unit in UNITS:
+        return None
+    matches = [
+        candidate
+        for candidate in supported_units
+        if matches_proposal(unit, candidate, supported_units)
+    ]
+    return matches[0] if len(matches) == 1 else None
 
 
 def _looks_like_unit(token: str) -> bool:

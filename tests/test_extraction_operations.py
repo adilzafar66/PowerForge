@@ -218,7 +218,7 @@ def test_publication_profile_change_stops_old_run_and_preserves_published_rows(
     ctx = operation_context
     with monkeypatch.context() as previous:
         previous.setattr(
-            extraction_profile, "ATTRIBUTE_PUBLICATION_VERSION", "attribute-publication-v1"
+            extraction_profile, "ATTRIBUTE_PUBLICATION_VERSION", "attribute-publication-v2"
         )
         _, run_id, units = admitted_page(ctx, new_source(ctx, "publication-pin.pdf"))
         assert execute_unit(
@@ -233,7 +233,7 @@ def test_publication_profile_change_stops_old_run_and_preserves_published_rows(
         attribute = units["ATTRIBUTE_EXTRACTION"]
         assert session.get(RunExecution, run_id).configuration["manifest"][
             "publication_version"
-        ] == ("attribute-publication-v1")
+        ] == ("attribute-publication-v2")
         result_hash = session.get(StageResult, recognition).result_hash
         candidate = session.scalar(
             select(Candidate.id).where(Candidate.work_unit_id == recognition)

@@ -206,7 +206,7 @@ powerforge-eval-classification --manifest evals/classification/private/manifest.
 For a local smoke flow, enable local source preparation and set
 `EXTRACTION_USE_FAKE_PROVIDER=true` for all extraction services. Follow the
 [Documents workflow and migration guidance](EXTRACTION.md).
-Use a fresh disposable database at `6r_0014o_attribute_publication` for the
+Use a fresh disposable database at `6r_0014p_attribute_quality` for the
 canonical two-stage extraction smoke flow. The control worker uses matching profile
 settings and its own queue. Provider and audit-writer credentials stay with
 the extraction worker.

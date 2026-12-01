@@ -26,10 +26,11 @@ PROFILE = "e96dae01a207aae2a1b0cf5815e09094892dd0d9d45c0559ba29046a6de1d79b"
 
 
 class Screen:
-    def __init__(self, campaign: Campaign, ctx, archive: Path):
+    def __init__(self, campaign: Campaign, ctx, archive: Path, *, expected_profile=PROFILE):
         self.campaign = campaign
         self.ctx = ctx
         self.archive = archive
+        self.expected_profile = expected_profile
 
     def execute(
         self,
@@ -156,7 +157,7 @@ class Screen:
 
         def provider(claim, sdk):
             if (
-                claim.profile.identity_hash != PROFILE
+                claim.profile.identity_hash != self.expected_profile
                 or claim.profile.max_attempts != 1
                 or claim.profile.timeout_seconds != 100
             ):

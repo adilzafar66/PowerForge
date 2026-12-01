@@ -90,7 +90,9 @@ def test_registry_semantics_and_canonical_units() -> None:
         "Distance from the prospective arc source to the worker used for arc-flash evaluation."
     )
     assert get_attribute_definition("LV_BREAKER", "trip_rating").notes == (
-        "Rated trip current of the specified trip configuration."
+        "Rated trip current of the specified trip configuration. Distinguish frame, "
+        "sensor and rating-plug currents from the trip rating and adjustable pickup. "
+        "Retain an ambiguous current for review only when the trip role is plausible."
     )
     assert get_attribute_definition("LV_BREAKER", "long_time_pickup")
 

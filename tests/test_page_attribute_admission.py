@@ -472,3 +472,26 @@ def test_conditional_and_provisional_claims_stay_available_without_corroboration
     assert {"UNRESOLVED_CONDITION", "UNRESOLVED_OWNER", "UNIT_UNVERIFIED"} <= set(
         claim.review_reasons
     )
+
+
+@pytest.mark.parametrize(
+    ("kind", "key", "proposal_unit", "literal", "canonical_unit"),
+    [
+        ("INDUCTION_MOTOR", "rated_active_power", "Hp", "3 HP", "kW"),
+        ("TWO_WINDING_TRANSFORMER", "primary_voltage", "KV", "3 kV", "kV"),
+        ("LV_BREAKER", "interrupting_rating", "KA", "3 KA", "kA"),
+    ],
+)
+def test_registry_alias_is_mechanical_and_preserves_original_proposal(
+    kind, key, proposal_unit, literal, canonical_unit
+):
+    result = run(
+        extracted(key, "3", proposal_unit, source={"kind": "LITERAL", "expression": literal}),
+        types=(kind,),
+    )
+    assert not result.rejected
+    (claim,) = result.result.assertions
+    assert claim.proposal.unit == proposal_unit
+    assert claim.source.expression == literal
+    assert claim.canonical_value.unit == canonical_unit
+    assert claim.source_support == "UNVERIFIED"

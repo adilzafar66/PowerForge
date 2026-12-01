@@ -13,7 +13,7 @@ def test_profile_round_trips_and_rejects_pinned_manifest_drift():
     settings = Settings(_env_file=None, extraction_use_fake_provider=True)
     profile = resolve_profile(KEY, settings)
     assert profile.provider == "fake"
-    assert profile.prompt_version == "attribute-engineering-v1"
+    assert profile.prompt_version == "attribute-engineering-v3"
     assert profile.stages == STAGES
     assert read_profile(json.loads(profile.model_dump_json())) == profile
     stored = profile.model_dump(mode="json")
@@ -97,20 +97,27 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
 
     profile = extraction_profile(Settings(_env_file=None, extraction_external_enabled=True))
     assert profile.instructions_for(STAGES[0]) == instructions()
-    identity = manifest()["stages"][1]
+    recognition, identity = manifest()["stages"]
+    assert recognition["prompt_hash"] == (
+        "9ea162b44cd2bc047c352aa1760b6d92b1df5268e2c3a29ec2a63a4e41afbe47"
+    )
     assert identity["version"] == "attribute-assertions-v1"
     assert identity["input_version"] == "attribute-page-image-v1"
     assert identity["request_digest_version"] == "responses-body-v1"
     assert (
         identity["prompt_hash"]
-        == "e7d576e4570e8edb72ada0893196d495977a70e0a77f2021fd8b25b2098c76ff"
+        == "b658174f990b0ee6a4c217131793a52bb4a1291f2e8452c0b7459c7fd586decb"
     )
     assert identity["transport_schema_hash"] == (
         "48e0c013c1c4f7bc6c8fca0926ff392d5b80b31a982b7efcb06d4c6ff28c7e6c"
     )
-    assert identity["publication_policy"] == "attribute-publication-v2"
-    assert identity["source_support_policy"] == "attribute-source-support-v2"
+    assert identity["publication_policy"] == "attribute-publication-v3"
+    assert identity["source_support_policy"] == "attribute-source-support-v3"
+    assert identity["admission_policy"] == "attribute-admission-v2"
+    assert identity["unit_interpretation_version"] == "source-unit-interpretation-v4"
     for key in (
+        "admission_policy",
+        "unit_interpretation_version",
         "publication_policy",
         "registry_hash",
         "transport_schema_hash",

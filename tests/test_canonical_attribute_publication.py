@@ -31,7 +31,7 @@ BOX = {
 
 
 @pytest.fixture
-def page(operation_context):
+def page(operation_context, request):
     ctx = operation_context
     ctx["settings"].extraction_use_fake_provider = False
     with pymupdf.open(stream=native_pdf(), filetype="pdf") as doc:
@@ -58,11 +58,18 @@ def page(operation_context):
                 ).encode(),
             )
         shared = dict(owner_mode="SHARED", owner_refs=["equipment-1", "equipment-2"])
+        first_region = (
+            BOX | {"region": BOX["region"] | {"x": "0.16"}}
+            if getattr(request, "param", False)
+            else BOX
+        )
         return AttributeOutput(
             json.dumps(
                 {
                     "assertions": [
-                        canonical_attribute(**shared, evidence=[BOX], condition="At normal load"),
+                        canonical_attribute(
+                            **shared, evidence=[first_region], condition="At normal load"
+                        ),
                         canonical_attribute(source=None),
                         canonical_attribute(
                             **shared,
@@ -117,6 +124,7 @@ def page(operation_context):
     return ctx, source, run, units, audit, execute
 
 
+@pytest.mark.parametrize("page", [False, True], indirect=True, ids=["full-field", "clipped-label"])
 def test_shared_candidate_signed_evidence_and_trace(page):
     ctx, source, run, units, audit_store, execute = page
     root = ctx["operation_base"].removesuffix("/extraction")

@@ -1,0 +1,78 @@
+{
+  "matrix_sha256": "9452bd9b56381f69aac8db834b854300f0454496e113e50bc5d0fc24d8a08f1c",
+  "mock_calls": 26,
+  "mock_reservation_usd": "13.969488",
+  "pages": {
+    "D01": {
+      "assertions_published": 1,
+      "equipment_published": 1,
+      "quarantined": 1
+    },
+    "D02": {
+      "assertions_published": 1,
+      "equipment_published": 9,
+      "quarantined": 0
+    },
+    "D03": {
+      "assertions_published": 1,
+      "equipment_published": 5,
+      "quarantined": 0
+    },
+    "D04": {
+      "assertions_published": 1,
+      "equipment_published": 1,
+      "quarantined": 0
+    },
+    "D06": {
+      "assertions_published": 1,
+      "equipment_published": 3,
+      "quarantined": 0
+    },
+    "D07": {
+      "assertions_published": 1,
+      "equipment_published": 8,
+      "quarantined": 0
+    },
+    "F01": {
+      "assertions_published": 2,
+      "equipment_published": 1,
+      "quarantined": 0
+    },
+    "F02": {
+      "assertions_published": 2,
+      "equipment_published": 1,
+      "quarantined": 0
+    },
+    "F03": {
+      "assertions_published": 1,
+      "equipment_published": 1,
+      "quarantined": 0
+    },
+    "F04": {
+      "assertions_published": 1,
+      "equipment_published": 2,
+      "quarantined": 0
+    },
+    "F05": {
+      "assertions_published": 0,
+      "attribute_outcome": "NO_ELIGIBLE_ATTRIBUTES",
+      "equipment_published": 0
+    },
+    "H02": {
+      "assertions_published": 1,
+      "equipment_published": 1,
+      "quarantined": 0
+    },
+    "H03": {
+      "assertions_published": 1,
+      "equipment_published": 1,
+      "quarantined": 0
+    },
+    "H04": {
+      "assertions_published": 0,
+      "attribute_outcome": "NO_ELIGIBLE_ATTRIBUTES",
+      "equipment_published": 0
+    }
+  },
+  "paid_calls": 0
+}

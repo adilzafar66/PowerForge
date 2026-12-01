@@ -1,0 +1,579 @@
+{
+  "version": "f1c6-fresh-annotations-v1",
+  "pages": {
+    "F01": {
+      "document": "ABB Baldor-Reliance CDRX282524T-5",
+      "pdf": "fresh-1.pdf",
+      "page": 7,
+      "owner_basis": "Model-specific packet title and nameplate data table.",
+      "owners": {
+        "1": {
+          "registry_type": "INDUCTION_MOTOR",
+          "exact_tag": null
+        }
+      },
+      "opportunities": [
+        {
+          "owner": "1",
+          "attribute": "model",
+          "value": "CDRX282524T-5",
+          "unit": null,
+          "location": "Packet header",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_active_power",
+          "value": "25",
+          "unit": "hp",
+          "location": "Nameplate output row and HP heading",
+          "condition": "nameplate",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_voltage",
+          "value": "575",
+          "unit": "V",
+          "location": "Nameplate voltage row",
+          "condition": "single voltage, 60 Hz",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "full_load_current",
+          "value": "23",
+          "unit": "A",
+          "location": "Nameplate full-load current row",
+          "condition": "nameplate, 575 V at 60 Hz",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "full_load_current",
+          "value": "22.7",
+          "unit": "A",
+          "location": "Load Characteristics table, line-amperes row, 100% column",
+          "condition": "100% rated load; typical performance",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_speed",
+          "value": "3520",
+          "unit": "rpm",
+          "location": "Nameplate speed row",
+          "condition": "60 Hz, rated condition",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "efficiency",
+          "value": "91.7",
+          "unit": "%",
+          "location": "Nameplate efficiency row",
+          "condition": "nominal efficiency",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "phase_count",
+          "value": 3,
+          "unit": null,
+          "location": "Nameplate frequency and phase row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "service_factor",
+          "value": "1",
+          "unit": null,
+          "location": "Nameplate service factor row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "pole_count",
+          "value": 2,
+          "unit": null,
+          "location": "Induction motor header, 60 Hz and 3520 rpm rated rows",
+          "condition": "60 Hz, rated motoring",
+          "origin": "INFERRED",
+          "rationale": "At 60 Hz the rated motoring speed lies just below the two-pole synchronous speed and exceeds the synchronous speed possible with four or more poles."
+        }
+      ],
+      "negative_controls": [
+        "Nameplate full-load current and the 100% typical performance current have distinct rating bases.",
+        "A starting-current line does not independently establish a locked-rotor current on the registry basis.",
+        "Winding, frame and enclosure identifiers do not replace the complete model."
+      ]
+    },
+    "F02": {
+      "document": "STAMFORD S1L2-J Winding 14",
+      "pdf": "fresh-2.pdf",
+      "page": 2,
+      "owner_basis": "Alternator model and winding heading; one model-specific subject, multiple configurations.",
+      "owners": {
+        "1": {
+          "registry_type": "SYNCHRONOUS_GENERATOR",
+          "exact_tag": null
+        }
+      },
+      "opportunities": [
+        {
+          "owner": "1",
+          "attribute": "model",
+          "value": "S1L2-J Winding 14",
+          "unit": null,
+          "location": "Full model/winding title",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "pole_count",
+          "value": 4,
+          "unit": null,
+          "location": "Electrical data pole-count row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "reactance_base_power",
+          "value": "43.8",
+          "unit": "kVA",
+          "location": "All populated columns of Class H base row",
+          "condition": "60 Hz, Class H, three listed base configurations",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "tdo_transient",
+          "value": "0.556",
+          "unit": "s",
+          "location": "Time constant table, open-circuit field row and seconds heading",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_speed",
+          "value": "1800",
+          "unit": "rpm",
+          "location": "Four poles and Electrical Data 60 Hz heading",
+          "condition": "60 Hz",
+          "origin": "CALCULATED",
+          "rationale": "120 times frequency in Hz divided by the pole count gives synchronous rpm."
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_voltage",
+          "value": "380",
+          "unit": "V",
+          "location": "Series Star voltage row, populated column 1",
+          "condition": "60 Hz, series star",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "xd_subtransient",
+          "value": "0.104",
+          "unit": "p.u.",
+          "location": "Saturated direct-axis subtransient row, column 1 and matching series-star base voltage column",
+          "condition": "saturated, 60 Hz, 380 V series-star base and 43.8 kVA base",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "xd_subtransient",
+          "value": "0.122",
+          "unit": "p.u.",
+          "location": "Unsaturated direct-axis subtransient row, column 1 and matching series-star base voltage column",
+          "condition": "unsaturated, 60 Hz, 380 V series-star base and 43.8 kVA base",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_voltage",
+          "value": "400",
+          "unit": "V",
+          "location": "Series Star voltage row, populated column 2",
+          "condition": "60 Hz, series star",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "xd_subtransient",
+          "value": "0.094",
+          "unit": "p.u.",
+          "location": "Saturated direct-axis subtransient row, column 2 and matching series-star base voltage column",
+          "condition": "saturated, 60 Hz, 400 V series-star base and 43.8 kVA base",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "xd_subtransient",
+          "value": "0.110",
+          "unit": "p.u.",
+          "location": "Unsaturated direct-axis subtransient row, column 2 and matching series-star base voltage column",
+          "condition": "unsaturated, 60 Hz, 400 V series-star base and 43.8 kVA base",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_voltage",
+          "value": "416",
+          "unit": "V",
+          "location": "Series Star voltage row, populated column 3",
+          "condition": "60 Hz, series star",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "xd_subtransient",
+          "value": "0.087",
+          "unit": "p.u.",
+          "location": "Saturated direct-axis subtransient row, column 3 and matching series-star base voltage column",
+          "condition": "saturated, 60 Hz, 416 V series-star base and 43.8 kVA base",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "xd_subtransient",
+          "value": "0.102",
+          "unit": "p.u.",
+          "location": "Unsaturated direct-axis subtransient row, column 3 and matching series-star base voltage column",
+          "condition": "unsaturated, 60 Hz, 416 V series-star base and 43.8 kVA base",
+          "origin": "EXTRACTED",
+          "rationale": null
+        }
+      ],
+      "negative_controls": [
+        "Base kVA is distinct from an installed nameplate capacity.",
+        "Do not select a single voltage from the series-star, parallel-star and series-delta options.",
+        "Short-circuit transient time constant is distinct from the open-circuit field time constant."
+      ]
+    },
+    "F03": {
+      "document": "Schneider Square D PowerPacT JGL36250",
+      "pdf": "fresh-3.pdf",
+      "page": 1,
+      "owner_basis": "Specific orderable breaker on the product sheet; the order code is not an equipment tag.",
+      "owners": {
+        "1": {
+          "registry_type": "LV_BREAKER",
+          "exact_tag": null
+        }
+      },
+      "opportunities": [
+        {
+          "owner": "1",
+          "attribute": "model",
+          "value": "PowerPacT J",
+          "unit": null,
+          "location": "Product-name field",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "catalog_number",
+          "value": "JGL36250",
+          "unit": null,
+          "location": "Orderable product identifier under the title",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "pole_count",
+          "value": 3,
+          "unit": null,
+          "location": "Number of Poles row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_voltage",
+          "value": "600",
+          "unit": "V",
+          "location": "Rated operational voltage row",
+          "condition": "AC, 50/60 Hz",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "trip_unit_type",
+          "value": "THERMAL_MAGNETIC",
+          "unit": null,
+          "location": "Trip unit technology row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "interrupting_rating",
+          "value": "65",
+          "unit": "kA",
+          "location": "Breaking capacity table line for 240 V AC",
+          "condition": "UL 489, 240 V AC",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "interrupting_rating",
+          "value": "35",
+          "unit": "kA",
+          "location": "Breaking capacity table line for 480 V AC",
+          "condition": "UL 489, 480 V AC",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "interrupting_rating",
+          "value": "18",
+          "unit": "kA",
+          "location": "Breaking capacity table line for 600 V AC",
+          "condition": "UL 489, 600 V AC",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "interrupting_rating",
+          "value": "20",
+          "unit": "kA",
+          "location": "Breaking capacity table line for 250 V DC",
+          "condition": "UL 489, 250 V DC",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "interrupting_rating",
+          "value": "20",
+          "unit": "kA",
+          "location": "Breaking capacity table line for 500 V DC",
+          "condition": "UL 489, 500 V DC",
+          "origin": "EXTRACTED",
+          "rationale": null
+        }
+      ],
+      "negative_controls": [
+        "Line-rated current, 80-percent continuous loading, magnetic hold and magnetic tripping have different roles.",
+        "Operational voltage is distinct from impulse and insulation withstand.",
+        "IEC Ics and UL breaking ratings remain separately conditioned."
+      ]
+    },
+    "F04": {
+      "document": "ASCO Series 300 selected transfer-switch submittal",
+      "pdf": "fresh-4.pdf",
+      "page": 1,
+      "owner_basis": "Quantity two in the selected item header. The item number and order code are shared identifiers, with no per-unit tags.",
+      "owners": {
+        "1": {
+          "registry_type": "DOUBLE_THROW_SWITCH",
+          "exact_tag": null
+        },
+        "2": {
+          "registry_type": "DOUBLE_THROW_SWITCH",
+          "exact_tag": null
+        }
+      },
+      "opportunities": [
+        {
+          "owner": "1",
+          "attribute": "model",
+          "value": "Series 300",
+          "unit": null,
+          "location": "Product row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "continuous_current_rating",
+          "value": "200",
+          "unit": "A",
+          "location": "Selected switch current in schedule header and frame note",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_voltage",
+          "value": "208",
+          "unit": "V",
+          "location": "Service Voltage / Hz row",
+          "condition": "three-phase, four-wire, 60 Hz",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "pole_count",
+          "value": 4,
+          "unit": null,
+          "location": "Switched pole count and service/neutral rows",
+          "condition": "total switched poles including neutral",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "neutral_pole_type",
+          "value": "SWITCHED",
+          "unit": null,
+          "location": "Neutral Configuration row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "operation_type",
+          "value": "AUTOMATIC",
+          "unit": null,
+          "location": "Selected Product Description row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "transition_type",
+          "value": "OPEN_TRANSITION",
+          "unit": null,
+          "location": "Selected Product Description row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "2",
+          "attribute": "model",
+          "value": "Series 300",
+          "unit": null,
+          "location": "Product row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "2",
+          "attribute": "continuous_current_rating",
+          "value": "200",
+          "unit": "A",
+          "location": "Selected switch current in schedule header and frame note",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "2",
+          "attribute": "rated_voltage",
+          "value": "208",
+          "unit": "V",
+          "location": "Service Voltage / Hz row",
+          "condition": "three-phase, four-wire, 60 Hz",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "2",
+          "attribute": "pole_count",
+          "value": 4,
+          "unit": null,
+          "location": "Switched pole count and service/neutral rows",
+          "condition": "total switched poles including neutral",
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "2",
+          "attribute": "neutral_pole_type",
+          "value": "SWITCHED",
+          "unit": null,
+          "location": "Neutral Configuration row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "2",
+          "attribute": "operation_type",
+          "value": "AUTOMATIC",
+          "unit": null,
+          "location": "Selected Product Description row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        },
+        {
+          "owner": "2",
+          "attribute": "transition_type",
+          "value": "OPEN_TRANSITION",
+          "unit": null,
+          "location": "Selected Product Description row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "rationale": null
+        }
+      ],
+      "negative_controls": [
+        "The source selects two independent occurrences with a common configuration.",
+        "Controller and heater options are subordinate. Their voltage scope does not establish a switch rating.",
+        "Four total switched poles include the switched neutral. Do not assert four phase poles.",
+        "A reference to a withstand-current ratings table cannot establish a scalar without the applicable entry."
+      ]
+    },
+    "F05": {
+      "document": "ASCO Series 300 reference outline",
+      "pdf": "fresh-4.pdf",
+      "page": 2,
+      "owner_basis": "Equipment-family outline with repeat views, alternative ratings and no selected equipment identity on this page.",
+      "owners": {},
+      "opportunities": [],
+      "negative_controls": [
+        "The solid-neutral three-pole switch is explicitly drawn for reference.",
+        "Front and side views are views of the same outline, not separately supplied items.",
+        "The family range and enclosure options do not establish the selected configuration from p1."
+      ]
+    }
+  }
+}

@@ -49,3 +49,24 @@ def test_general_spelling_and_numeric_denominator(literal, canonical):
     assert simple_unit_quantity(f"65 {literal}") == (Decimal(65), literal)
     assert matches_proposal(literal, canonical, (canonical,))
     assert not matches_proposal(literal, canonical, ())
+
+
+@pytest.mark.parametrize(
+    ("proposal", "allowed", "expected"),
+    [
+        ("Hp", ("hp", "kW"), "hp"),
+        ("KV", ("V", "kV"), "kV"),
+        ("uF", ("µF",), "µF"),
+        ("μF", ("µF",), "µF"),
+        ("Ω / 1000 ft", ("Ω/1000 ft",), "Ω/1000 ft"),
+        ("MV", ("mV",), None),
+        ("mW", ("MW",), None),
+        ("Hp", ("kVA",), None),
+        ("V/A", ("V", "A"), None),
+        ("", ("V",), None),
+    ],
+)
+def test_registry_aware_proposal_aliases(proposal, allowed, expected):
+    from powerforge_extraction.unit_notation import resolve_proposed_unit
+
+    assert resolve_proposed_unit(proposal, allowed) == expected
