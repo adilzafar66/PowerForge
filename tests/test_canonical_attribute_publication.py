@@ -402,3 +402,85 @@ def test_private_minio_audit_with_restricted_operator(page, s3_scratch_storage):
         with engine.begin() as db:
             db.exec_driver_sql(f"DROP OWNED BY {role}")
             db.exec_driver_sql(f"DROP ROLE {role}")
+
+
+def test_published_ratio_retains_proposals_and_does_not_normalize_unknown_scale(operation_context):
+    from types import SimpleNamespace
+
+    ctx = operation_context
+    ctx["settings"].extraction_use_fake_provider = False
+    source = new_source(ctx, "ratio-attribute-fixture.pdf", native_pdf())
+    _, _, units = admitted_page(ctx, source)
+    audit_store = InMemoryObjectStorage()
+
+    def provider(request):
+        if request.stage == "EQUIPMENT_RECOGNITION":
+            result = FakeExtractionProvider("success").execute(request)
+            row = json.loads(result.output_text)["equipment"][0]
+            return replace(
+                result,
+                output_text=json.dumps(
+                    {
+                        "equipment": [
+                            row | {"type": "INDUCTION_MOTOR", "tag": None, "tag_locations": []}
+                        ]
+                    }
+                ).encode(),
+            )
+        return AttributeOutput(
+            json.dumps(
+                {
+                    "assertions": [
+                        canonical_attribute(
+                            attribute_key="power_factor",
+                            proposal={"value": value, "unit": unit},
+                            source={"kind": "LITERAL", "expression": expression},
+                        )
+                        for value, unit, expression in (
+                            ("90", "%", "Power Factor: 90%"),
+                            ("90", None, "Power Factor: 90"),
+                            ("90", "%", "Power Factor: 90"),
+                        )
+                    ]
+                }
+            ).encode(),
+            ExecutionUsage(input_tokens=40, output_tokens=20),
+            request,
+        )
+
+    for stage in ("EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"):
+        assert execute_unit(
+            units[stage],
+            ctx["factory"],
+            ctx["storage"],
+            ctx["settings"],
+            lambda _: SimpleNamespace(execute=provider),
+            audit_storage=audit_store,
+        )
+
+    stage_id = units["ATTRIBUTE_EXTRACTION"]
+    with ctx["factory"]() as session:
+        audit = session.get(ResponseAudit, stage_id)
+        assert (audit.received, audit.accepted, audit.quarantined) == (3, 3, 0)
+        result = session.get(StageResult, stage_id).payload["assertions"]
+        rows = session.scalars(
+            select(Candidate).where(Candidate.work_unit_id == stage_id).order_by(Candidate.ordinal)
+        ).all()
+        assert result[0]["canonical_value"] == {
+            "value_type": "NUMBER",
+            "value": "0.90",
+            "unit": None,
+        }
+        assert result[1]["canonical_value"] is None
+        assert result[2]["canonical_value"] is None
+        assert "NUMERIC_OUT_OF_BOUNDS" in result[1]["review_reasons"]
+        assert "SCALE_UNVERIFIED" in result[2]["review_reasons"]
+        assert [row.proposed_value for row in rows] == ["90", "90", "90"]
+        assert [row.proposed_unit for row in rows] == ["%", None, "%"]
+        assert [
+            str(row.value_number) if row.value_number is not None else None for row in rows
+        ] == [
+            "0.90",
+            None,
+            None,
+        ]

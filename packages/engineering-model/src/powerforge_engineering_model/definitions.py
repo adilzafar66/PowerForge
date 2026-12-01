@@ -17,6 +17,19 @@ type AttributeValue = Decimal | int | str | bool
 
 
 @dataclass(frozen=True, slots=True)
+class NumericSourceRepresentation:
+    unit: str
+    canonical_factor: Decimal
+
+
+@dataclass(frozen=True, slots=True)
+class NumericConstraints:
+    minimum: Decimal | None = None
+    maximum: Decimal | None = None
+    source_representations: tuple[NumericSourceRepresentation, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class AttributeDefinition:
     key: str
     display_name: str
@@ -29,6 +42,7 @@ class AttributeDefinition:
     display_order: int
     requirement_group: str | None = None
     requirement_condition: str | None = None
+    numeric_constraints: NumericConstraints | None = None
 
 
 @dataclass(frozen=True, slots=True)

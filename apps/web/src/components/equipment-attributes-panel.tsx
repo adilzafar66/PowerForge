@@ -264,6 +264,7 @@ function AttributeRow({
               disabled={!editable}
               onValueChange={(unit) => setDraft({ ...draft, unit })}
             >
+              {definition.canonical_unit === null && <option value="">Ratio</option>}
               {units.map((unit) => (
                 <option key={unit} value={unit}>
                   {unit}

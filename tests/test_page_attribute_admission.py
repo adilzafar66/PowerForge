@@ -101,16 +101,73 @@ def support(result, assertion, **change):
 
 
 def test_provider_schema_projects_closed_objects_without_server_metadata():
-    schema = structured_schema(PageAttributeProviderResponse.model_json_schema())
+    schema = structured_schema(
+        PageAttributeProviderResponse.model_json_schema(), attribute_constraints=True
+    )
     assert schema["required"] == ["assertions"]
     assert schema["additionalProperties"] is False
-    assert set(schema["$defs"]["AttributeProviderAssertion"]["required"]) == set(extracted())
-    for child in schema["$defs"].values():
+    branches = schema["$defs"]["AttributeProviderAssertion"]["anyOf"]
+    assert len(branches) == 12
+    for child in branches:
+        assert set(child["required"]) == set(extracted())
+        properties = child["properties"]
+        matches = {
+            "INDIVIDUAL": (1, 1),
+            "SHARED": (2, 16),
+            "UNCERTAIN": (1, 16),
+            "UNASSIGNED": (0, 0),
+        }
+        cardinality = matches[properties["owner_mode"]["enum"][0]]
+        assert tuple(properties["owner_refs"][k] for k in ("minItems", "maxItems")) == cardinality
+        origin = properties["origin"]["enum"][0]
+        assert ("anyOf" in properties["proposal"]) == (origin == "EXTRACTED")
+        if origin == "CALCULATED":
+            assert properties["inputs"]["minItems"] == 1
+        else:
+            assert properties["inputs"]["maxItems"] == 0
+        if origin == "EXTRACTED" or properties["owner_mode"]["enum"] == ["UNASSIGNED"]:
+            assert "anyOf" not in properties["source"]
+    for child in [*branches, *(v for v in schema["$defs"].values() if v.get("type") == "object")]:
         assert child["additionalProperties"] is False
         assert set(child["required"]) == set(child["properties"])
     assert schema["$defs"]["RecognitionRegion"]["properties"]["x"]["type"] == "string"
     carriers = schema["$defs"]["ClaimProposal"]["properties"]["value"]["anyOf"]
     assert {carrier["type"] for carrier in carriers} == {"string", "integer", "boolean"}
+    assert next(carrier for carrier in carriers if carrier["type"] == "string")["pattern"] == r"\S"
+
+
+@pytest.mark.parametrize(
+    ("raw", "value", "unit", "canonical", "reason"),
+    [
+        ("90%", "90", "%", "0.90", None),
+        ("Power Factor: 90 percent", "90", "percent", "0.90", None),
+        ("Power Factor (%) 90", "90", "%", "0.90", None),
+        ("-0.900", "-0.900", None, "-0.900", None),
+        ("90", "90", None, None, "NUMERIC_OUT_OF_BOUNDS"),
+        ("90", "90", "%", None, "SCALE_UNVERIFIED"),
+        ("90", "0.9", None, None, "UNIT_AMBIGUOUS"),
+        ("Power Factor: 90 (typical)", "0.9", None, None, "UNIT_AMBIGUOUS"),
+        ("0.8 to 0.9", "0.8", None, None, "UNIT_AMBIGUOUS"),
+        ("0.900 (typical)", "0.900", None, "0.900", None),
+        ("90%", "0.9", None, None, "UNIT_AMBIGUOUS"),
+        ("90%", "0.9", "%", None, "UNIT_AMBIGUOUS"),
+        ("105%", "105", "%", None, "NUMERIC_OUT_OF_BOUNDS"),
+        ("90% / 95%", "90", "%", None, "UNIT_AMBIGUOUS"),
+    ],
+)
+def test_ratio_projection_requires_explicit_scale_and_preserves_source(
+    raw, value, unit, canonical, reason
+):
+    original = extracted("power_factor", value, unit, source={"kind": "LITERAL", "expression": raw})
+    result = run(original, types=("INDUCTION_MOTOR",))
+    assert not result.rejected
+    (claim,) = result.result.assertions
+    assert claim.source.expression == raw
+    assert claim.proposal.value == value and claim.proposal.unit == unit
+    if canonical is None:
+        assert claim.canonical_value is None and reason in claim.review_reasons
+    else:
+        assert (claim.canonical_value.value, claim.canonical_value.unit) == (canonical, None)
 
 
 def test_partial_quarantine_preserves_bytes_positions_and_sanitizes_errors():

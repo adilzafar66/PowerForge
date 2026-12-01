@@ -1,6 +1,6 @@
 """Public lookup and value normalization boundary for registry-v1."""
 
-from decimal import Decimal
+from decimal import Context, Decimal, DecimalException, Inexact, localcontext
 from fractions import Fraction
 
 from powerforge_engineering_model.definitions import (
@@ -13,6 +13,7 @@ from powerforge_engineering_model.errors import (
     IncompatibleUnit,
     InvalidAttributeValue,
     InvalidEnumValue,
+    NumericConstraintViolation,
     UnknownAttribute,
     UnknownEquipmentType,
 )
@@ -69,6 +70,9 @@ def supported_input_units(
     attribute_key: str,
 ) -> tuple[str, ...]:
     attribute = get_attribute_definition(equipment_type, attribute_key)
+    if constraints := attribute.numeric_constraints:
+        if constraints.source_representations:
+            return tuple(item.unit for item in constraints.source_representations)
     if attribute.canonical_unit is None:
         return ()
     for family in REGISTRY.unit_families:
@@ -86,6 +90,19 @@ def supported_input_units(
     return ()  # Startup validation rejects missing unit-family definitions.
 
 
+def _representation_factor(attribute: AttributeDefinition, input_unit: str | None):
+    if not attribute.numeric_constraints:
+        return None
+    return next(
+        (
+            item.canonical_factor
+            for item in attribute.numeric_constraints.source_representations
+            if item.unit == input_unit
+        ),
+        None,
+    )
+
+
 def exact_attribute_quantity(
     equipment_type: EquipmentType | str,
     attribute_key: str,
@@ -94,6 +111,8 @@ def exact_attribute_quantity(
 ) -> Fraction:
     """Compare numeric registry values using the normalizer's exact unit factors."""
     attribute = get_attribute_definition(equipment_type, attribute_key)
+    if (factor := _representation_factor(attribute, input_unit)) is not None:
+        return Fraction(value) * Fraction(factor)
     return exact_canonical_quantity(
         value,
         input_unit,
@@ -112,13 +131,38 @@ def normalize_attribute_value(
     attribute = get_attribute_definition(equipment_type, attribute_key)
     unit = attribute.canonical_unit if input_unit is None else input_unit
     if attribute.value_type in (AttributeValueType.NUMBER, AttributeValueType.INTEGER):
-        normalized = normalize_value(
-            value,
-            unit,
-            attribute.canonical_unit,
-            semantic_context=_semantic_context(equipment_type, attribute_key),
-        )
-        number = as_decimal(normalized)
+        if (factor := _representation_factor(attribute, unit)) is not None:
+            parsed = as_decimal(value)
+            digits = len(parsed.as_tuple().digits) + len(factor.as_tuple().digits)
+            try:
+                with localcontext(Context(prec=digits)) as context:
+                    context.traps[Inexact] = True
+                    number = parsed * factor
+            except DecimalException:
+                raise InvalidAttributeValue(
+                    "Scaled quantity exceeds the conversion range"
+                ) from None
+        else:
+            number = as_decimal(
+                normalize_value(
+                    value,
+                    unit,
+                    attribute.canonical_unit,
+                    semantic_context=_semantic_context(equipment_type, attribute_key),
+                )
+            )
+        if constraints := attribute.numeric_constraints:
+            exact = (
+                number
+                if unit == attribute.canonical_unit or factor is not None
+                else exact_attribute_quantity(
+                    equipment_type, attribute_key, as_decimal(value), unit
+                )
+            )
+            if (constraints.minimum is not None and exact < constraints.minimum) or (
+                constraints.maximum is not None and exact > constraints.maximum
+            ):
+                raise NumericConstraintViolation(f"{attribute_key} is outside its canonical bounds")
         if attribute.value_type == AttributeValueType.INTEGER:
             if number != number.to_integral_value():
                 raise InvalidAttributeValue(f"{attribute_key} requires an integer")

@@ -125,6 +125,38 @@ def validate_registry(registry: RegistryDefinition = REGISTRY) -> None:
                 ),
                 "Non-numeric attribute has a unit",
             )
+            if constraints := attr.numeric_constraints:
+                _require(
+                    attr.value_type in (AttributeValueType.NUMBER, AttributeValueType.INTEGER),
+                    "Numerical constraints require a numeric attribute",
+                )
+                for limit in (constraints.minimum, constraints.maximum):
+                    _require(limit is None or limit.is_finite(), "Nonfinite numerical bound")
+                _require(
+                    constraints.minimum is None
+                    or constraints.maximum is None
+                    or constraints.minimum <= constraints.maximum,
+                    "Inverted numerical bounds",
+                )
+                representations = constraints.source_representations
+                _require(
+                    not representations
+                    or (
+                        attr.value_type == AttributeValueType.NUMBER and attr.canonical_unit is None
+                    ),
+                    "Scaled representations require a unitless NUMBER",
+                )
+                _require(
+                    len({item.unit for item in representations}) == len(representations),
+                    "Duplicate source representation",
+                )
+                for item in representations:
+                    _require(
+                        item.unit in known_units
+                        and item.canonical_factor.is_finite()
+                        and item.canonical_factor > 0,
+                        "Invalid numerical source representation",
+                    )
         expected = tuple(
             row
             for row in registry.requirement_rules

@@ -3,6 +3,7 @@
 from pydantic import BaseModel, ConfigDict
 
 from powerforge_engineering_model.definitions import (
+    NumericConstraints,
     RequirementNotice,
     RequirementRule,
     UnitFamilyDefinition,
@@ -25,6 +26,7 @@ class AttributeDefinitionResponse(BaseModel):
     requirement_group: str | None
     requirement_condition: str | None
     supported_input_units: tuple[str, ...] = ()
+    numeric_constraints: NumericConstraints | None = None
 
 
 class EquipmentDefinitionResponse(BaseModel):

@@ -5,7 +5,7 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 
 import { useExtractionStatuses } from "@/components/document-extraction-panel";
-import { EvidencePagination, PanelMessage, readableKey } from "@/components/extraction-evidence-ui";
+import { attributeSummaryValue, EvidencePagination, PanelMessage, readableKey } from "@/components/extraction-evidence-ui";
 import { ExtractionRunHistory } from "@/components/extraction-run-history";
 import { StatusChip, docButtonClass } from "@/components/documents-ui";
 import { Select } from "@/components/ui/select";
@@ -305,7 +305,7 @@ function CandidateCard({ candidate, expanded, browser, highlighted, onSelect, on
 }) {
   const attribute = candidate.kind === "ATTRIBUTE" ? candidate : null;
   const title = candidate.kind === "EQUIPMENT" ? candidate.display_name : candidate.attribute_display_name;
-  const value = attribute?.canonical_value ?? attribute?.proposal;
+  const summaryValue = attribute ? attributeSummaryValue(attribute) : null;
   return (
     <article className={card}>
       <button type="button" aria-expanded={expanded} onClick={onSelect}
@@ -315,7 +315,7 @@ function CandidateCard({ candidate, expanded, browser, highlighted, onSelect, on
           {candidate.kind === "EQUIPMENT" && candidate.tag !== null &&
             <span className="block text-workspace-caption text-muted">{candidate.registry_display_name}</span>}
           {attribute && <span className="block text-workspace-caption text-muted">
-            {value ? `${String(value.value)}${value.unit ? ` ${value.unit}` : ""} · ` : attribute.source ? `${attribute.source.expression} · ` : ""}
+            {summaryValue ? `${summaryValue} · ` : ""}
             {readableKey(attribute.origin)}
           </span>}
         </span>

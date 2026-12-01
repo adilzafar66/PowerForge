@@ -24,3 +24,9 @@ archive=evals/extraction/private/f1c6/live
 cmp "$probe_dir/source-recoverability.json" evals/phase6r/f1c7/source-recoverability.json
 cmp "$probe_dir/admission-replay.json" evals/phase6r/f1c7/admission-replay.json
 ```
+
+The admission replay in this document reproduces the F1-C6 policy using the runtime
+at commit c07e5be. Use that checkout and its editable packages for the original
+byte-for-byte comparison. F1-C7 deliberately changes the normalization result for
+out-of-bounds ratios. The frozen F1-C6 outputs and scores remain authoritative for
+that campaign.

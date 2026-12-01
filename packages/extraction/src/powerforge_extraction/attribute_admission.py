@@ -1,13 +1,19 @@
 """Bounded Stage 2 envelope admission and assertion quarantine."""
 
 import json
+import re
 from dataclasses import dataclass, field
+from decimal import Decimal
 from hashlib import sha256
 
 from pydantic import Field, ValidationError
 
 from powerforge_ai.extraction import ValidationIssue
-from powerforge_engineering_model.errors import EngineeringModelError, UnknownAttribute
+from powerforge_engineering_model.errors import (
+    EngineeringModelError,
+    NumericConstraintViolation,
+    UnknownAttribute,
+)
 from powerforge_engineering_model.registry import get_attribute_definition, supported_input_units
 from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.response_diagnostics import (
@@ -35,7 +41,12 @@ from powerforge_extraction.stage_contracts import (
     SourceSupport,
     contract_hash,
 )
-from powerforge_extraction.unit_notation import matches_proposal, simple_unit_quantity
+from powerforge_extraction.unit_notation import (
+    SCALAR,
+    matches_proposal,
+    numeric_unit_spans,
+    simple_unit_quantity,
+)
 from powerforge_extraction.value_proposal import (
     canonical_registry_scalar,
     normalize_canonical_scalar,
@@ -197,6 +208,9 @@ def _validate_claim(claim, definitions):
             continue
         try:
             normalize_canonical_scalar(kind, definition, scalar, unit)
+        except NumericConstraintViolation:
+            # Keep a valid source observation and its proposal available for review.
+            continue
         except (EngineeringModelError, ValueError):
             raise AssertionRejected(
                 "registry_proposal_value", "proposal", "value", category="FIELD_CONSTRAINT"
@@ -239,6 +253,66 @@ def _usable_ordinals(decisions):
     return {item.ordinal for item in decisions if item.locator is not None}
 
 
+def _scaled_source_reason(claim, definition, scalar, unit, supported, observed_units):
+    """Require express scale before projecting a unitless quantity from a scaled source."""
+    literal = None
+    if claim.origin == "EXTRACTED" and claim.source.kind == "LITERAL":
+        text = claim.source.expression.strip()
+        for label in (
+            definition.display_name,
+            definition.key,
+        ):
+            if text.casefold().startswith(label.casefold()):
+                suffix = text[len(label) :]
+                if suffix and (suffix[0].isspace() or suffix[0] in ":="):
+                    text = suffix.lstrip().lstrip(":=").strip()
+                    break
+        for source_unit in supported:
+            marker = f"({source_unit})"
+            if text.startswith(marker):
+                number = text[len(marker) :].lstrip().lstrip(":=").strip()
+                if len(number) <= 128 and SCALAR.fullmatch(number) and "e" not in number.lower():
+                    text = f"{number} {source_unit}"
+                break
+        literal = simple_unit_quantity(text)
+        if literal is None:
+            if number := SCALAR.match(text):
+                spelling = number.group()
+                tail = text[number.end() :]
+                # Compare an identifiable leading quantity without stripping its qualifiers.
+                if (
+                    len(spelling) <= 128
+                    and "e" not in spelling.lower()
+                    and (not tail or not (tail[0].isalnum() or tail[0] in "._"))
+                    and (
+                        scalar != Decimal(spelling)
+                        or re.match(r"\s*(?:[/–—]|-(?=\s*\d)|(?:to|or)\b)", tail, re.I)
+                    )
+                ):
+                    return "UNIT_AMBIGUOUS"
+            if any(
+                start == 0
+                and any(
+                    matches_proposal(raw.split("/", 1)[0].strip(), allowed, supported)
+                    for allowed in supported
+                )
+                for (start, _), _, raw in numeric_unit_spans(text)
+            ):
+                # A scaled compound does not authorize selecting a scalar.
+                return "UNIT_AMBIGUOUS"
+    if literal is not None:
+        magnitude, spelling = literal
+        if unit is None or scalar != magnitude or not matches_proposal(spelling, unit, supported):
+            return "UNIT_AMBIGUOUS"
+    if observed_units and (
+        unit is None or any(not matches_proposal(raw, unit, supported) for raw in observed_units)
+    ):
+        return "UNIT_AMBIGUOUS"
+    if unit is not None and literal is None and not observed_units:
+        return "SCALE_UNVERIFIED"
+    return None
+
+
 def _assessment(claim, definitions, quantity, evidence, inputs, support=None):
     reasons = []
     source_support = support.source_support if support else "UNVERIFIED"
@@ -251,11 +325,22 @@ def _assessment(claim, definitions, quantity, evidence, inputs, support=None):
         reasons.append("LITERAL_ONLY")
     elif definition:
         scalar, unit = quantity
+        constraints = definition.numeric_constraints
         if definition.canonical_unit is not None and unit is None:
             reasons.append("UNIT_MISSING")
         else:
             observed_units = support.literal_units if support else ()
-            if definition.canonical_unit is not None:
+            if constraints and constraints.source_representations:
+                if reason := _scaled_source_reason(
+                    claim,
+                    definition,
+                    scalar,
+                    unit,
+                    supported_input_units(kind, definition.key),
+                    observed_units,
+                ):
+                    reasons.append(reason)
+            elif definition.canonical_unit is not None:
                 # A single unambiguous transcription can reveal an internal
                 # unit contradiction. It cannot corroborate its own proposal.
                 literal = (
@@ -272,16 +357,20 @@ def _assessment(claim, definitions, quantity, evidence, inputs, support=None):
                     reasons.append("UNIT_AMBIGUOUS")
                 elif not observed_units:
                     reasons.append("UNIT_UNVERIFIED")
-            if "UNIT_AMBIGUOUS" not in reasons:
-                value = normalize_canonical_scalar(kind, definition, scalar, unit)
-                if value is None:
-                    reasons.append("INEXACT_CONVERSION")
+            if not {"UNIT_AMBIGUOUS", "SCALE_UNVERIFIED"}.intersection(reasons):
+                try:
+                    value = normalize_canonical_scalar(kind, definition, scalar, unit)
+                except NumericConstraintViolation:
+                    reasons.append("NUMERIC_OUT_OF_BOUNDS")
                 else:
-                    normalized = CanonicalAttributeValue(
-                        value_type=definition.value_type,
-                        value=value,
-                        unit=definition.canonical_unit,
-                    )
+                    if value is None:
+                        reasons.append("INEXACT_CONVERSION")
+                    else:
+                        normalized = CanonicalAttributeValue(
+                            value_type=definition.value_type,
+                            value=value,
+                            unit=definition.canonical_unit,
+                        )
     has_locator = bool(_usable_ordinals(evidence)) or any(
         _usable_ordinals(item.evidence) for item in inputs
     )

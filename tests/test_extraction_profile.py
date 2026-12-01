@@ -109,11 +109,11 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
         == "b658174f990b0ee6a4c217131793a52bb4a1291f2e8452c0b7459c7fd586decb"
     )
     assert identity["transport_schema_hash"] == (
-        "48e0c013c1c4f7bc6c8fca0926ff392d5b80b31a982b7efcb06d4c6ff28c7e6c"
+        "303e512a11819a80ad0cbc76d86321807371d403626a192929a255a2a79c0e38"
     )
-    assert identity["publication_policy"] == "attribute-publication-v3"
+    assert identity["publication_policy"] == "attribute-publication-v4"
     assert identity["source_support_policy"] == "attribute-source-support-v3"
-    assert identity["admission_policy"] == "attribute-admission-v2"
+    assert identity["admission_policy"] == "attribute-admission-v3"
     assert identity["unit_interpretation_version"] == "source-unit-interpretation-v4"
     for key in (
         "admission_policy",

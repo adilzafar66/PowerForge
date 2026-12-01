@@ -87,7 +87,7 @@ def test_prior_head_upgrade_is_scoped(operation_context, monkeypatch, obsolete_r
     with ctx["factory"]() as session:
         assert before == hashes(session, preserve)
         assert session.scalar(text("SELECT version_num FROM alembic_version")) == (
-            "6r_0014n_recognition_persistence" if obsolete_run else "6r_0014p_attribute_quality"
+            "6r_0014n_recognition_persistence" if obsolete_run else "6r_0014q_numeric_policy"
         )
         columns = session.scalars(
             text(

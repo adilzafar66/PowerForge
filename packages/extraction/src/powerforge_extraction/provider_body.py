@@ -63,7 +63,9 @@ def responses_body(request, model):
                     else "attribute_assertions_v1"
                 ),
                 "strict": True,
-                "schema": structured_schema(model.model_json_schema()),
+                "schema": structured_schema(
+                    model.model_json_schema(), attribute_constraints=request.stage == STAGES[1]
+                ),
             }
         },
         "max_output_tokens": request.max_output_tokens,

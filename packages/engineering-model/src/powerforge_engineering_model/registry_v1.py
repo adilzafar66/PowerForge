@@ -4,9 +4,13 @@ No runtime reference-file loading or English condition parsing.
 Changes require review against the independent snapshot test.
 """
 
+from decimal import Decimal
+
 from powerforge_engineering_model.definitions import (
     AttributeDefinition,
     EquipmentDefinition,
+    NumericConstraints,
+    NumericSourceRepresentation,
     RegistryDefinition,
     RequirementCondition,
     RequirementNotice,
@@ -18,6 +22,14 @@ from powerforge_engineering_model.enums import (
     ConditionType,
     EquipmentType,
     RequirementRuleType,
+)
+
+# Allow either signed or magnitude values within the physical ratio envelope.
+# The registry does not infer a sign convention from leading/lagging wording.
+_POWER_FACTOR_RATIO = NumericConstraints(
+    minimum=Decimal("-1"),
+    maximum=Decimal("1"),
+    source_representations=(NumericSourceRepresentation("%", Decimal("0.01")),),
 )
 
 REQUIREMENT_ROWS = (
@@ -1073,6 +1085,7 @@ EQUIPMENT_DEFINITIONS = (
             ),
             AttributeDefinition(
                 key="rated_power_factor",
+                numeric_constraints=_POWER_FACTOR_RATIO,
                 display_name="Rated Power Factor",
                 value_type=AttributeValueType.NUMBER,
                 canonical_unit=None,
@@ -3772,6 +3785,7 @@ EQUIPMENT_DEFINITIONS = (
             ),
             AttributeDefinition(
                 key="power_factor",
+                numeric_constraints=_POWER_FACTOR_RATIO,
                 display_name="Power Factor",
                 value_type=AttributeValueType.NUMBER,
                 canonical_unit=None,
@@ -3826,6 +3840,7 @@ EQUIPMENT_DEFINITIONS = (
             ),
             AttributeDefinition(
                 key="locked_rotor_power_factor",
+                numeric_constraints=_POWER_FACTOR_RATIO,
                 display_name="Locked Rotor Power Factor",
                 value_type=AttributeValueType.NUMBER,
                 canonical_unit=None,
@@ -3984,6 +3999,7 @@ EQUIPMENT_DEFINITIONS = (
             ),
             AttributeDefinition(
                 key="power_factor",
+                numeric_constraints=_POWER_FACTOR_RATIO,
                 display_name="Power Factor",
                 value_type=AttributeValueType.NUMBER,
                 canonical_unit=None,
@@ -4105,6 +4121,7 @@ EQUIPMENT_DEFINITIONS = (
             ),
             AttributeDefinition(
                 key="power_factor",
+                numeric_constraints=_POWER_FACTOR_RATIO,
                 display_name="Power Factor",
                 value_type=AttributeValueType.NUMBER,
                 canonical_unit=None,

@@ -17,6 +17,10 @@ class InvalidAttributeValue(EngineeringModelError):
     pass
 
 
+class NumericConstraintViolation(InvalidAttributeValue):
+    pass
+
+
 class InvalidEnumValue(InvalidAttributeValue):
     pass
 

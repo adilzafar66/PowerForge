@@ -80,6 +80,9 @@ class AttributeDefinitionView(Contract):
     supported_units: tuple[Short, ...]
     allowed_values: tuple[Short, ...]
     notes: Raw | None
+    numeric_bounds: tuple[str | None, str | None] | None = Field(
+        default=None, exclude_if=lambda bounds: bounds is None
+    )
 
 
 class ImageRecognitionRequest(Contract):
@@ -130,6 +133,17 @@ def attribute_catalog_for_types(
             supported_units=supported_input_units(key, attribute.key),
             allowed_values=attribute.allowed_values,
             notes=attribute.notes,
+            numeric_bounds=(
+                tuple(
+                    str(value) if value is not None else None
+                    for value in (
+                        attribute.numeric_constraints.minimum,
+                        attribute.numeric_constraints.maximum,
+                    )
+                )
+                if attribute.numeric_constraints
+                else None
+            ),
         )
         for key in sorted(equipment_types)
         for attribute in sorted(get_equipment_definition(key).attributes, key=lambda item: item.key)
@@ -190,7 +204,8 @@ def validate_request(
 
 
 ATTRIBUTE_ASSERTIONS_VERSION = "attribute-assertions-v1"
-ATTRIBUTE_PUBLICATION_VERSION = "attribute-publication-v3"
+ATTRIBUTE_PUBLICATION_VERSION = "attribute-publication-v4"
+ATTRIBUTE_ADMISSION_VERSION = "attribute-admission-v3"
 CANONICAL_NUMBER_PATTERN = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
 
 
@@ -285,7 +300,47 @@ class AttributeClaim(Contract):
         )
 
 
+def _attribute_transport_branches(schema):
+    """Express the existing cross-field shape as disjoint closed objects."""
+    properties = schema["properties"]
+
+    def required_value(key):
+        return next(item for item in properties[key]["anyOf"] if item.get("type") != "null")
+
+    variants = []
+    for origin in ("EXTRACTED", "CALCULATED", "INFERRED"):
+        for mode, (minimum, maximum) in OWNER_CARDINALITY.items():
+            fields = {
+                **properties,
+                "origin": {"type": "string", "const": origin},
+                "owner_mode": {"type": "string", "const": mode},
+                "owner_refs": properties["owner_refs"]
+                | {
+                    "minItems": minimum,
+                    "maxItems": maximum,
+                },
+                "inputs": properties["inputs"]
+                | ({"minItems": 1} if origin == "CALCULATED" else {"maxItems": 0}),
+            }
+            if origin == "EXTRACTED" or mode == "UNASSIGNED":
+                fields["source"] = required_value("source")
+            if origin != "EXTRACTED":
+                fields["proposal"] = required_value("proposal")
+                fields["rationale"] = required_value("rationale")
+            variants.append(
+                {
+                    "type": "object",
+                    "properties": fields,
+                    "required": list(fields),
+                    "additionalProperties": False,
+                }
+            )
+    schema.clear()
+    schema["anyOf"] = variants
+
+
 class AttributeProviderAssertion(AttributeClaim):
+    model_config = {"json_schema_extra": _attribute_transport_branches}
     inputs: tuple[ProviderCalculationInput, ...] = Field(max_length=8)
     evidence: tuple[ClaimLocator, ...] = Field(max_length=MAX_CITATIONS)
 
@@ -339,6 +394,8 @@ ReviewReason = Literal[
     "UNIT_MISSING",
     "UNIT_UNVERIFIED",
     "UNIT_AMBIGUOUS",
+    "SCALE_UNVERIFIED",
+    "NUMERIC_OUT_OF_BOUNDS",
     "INEXACT_CONVERSION",
     "SOURCE_MISMATCH",
     "INSUFFICIENT_LOCATOR",

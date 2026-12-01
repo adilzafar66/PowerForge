@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 from dataclasses import asdict, replace
+from decimal import Decimal, localcontext
 from pathlib import Path
 
 import pytest
@@ -15,12 +16,15 @@ from powerforge_engineering_model import (
     get_attribute_definition,
     get_equipment_definition,
     list_equipment_definitions,
+    normalize_attribute_value,
     validate_registry,
 )
 from powerforge_engineering_model.definitions import RequirementRule
 from powerforge_engineering_model.enums import AttributeValueType
 from powerforge_engineering_model.errors import (
+    InvalidAttributeValue,
     InvalidRegistryDefinition,
+    NumericConstraintViolation,
     UnknownAttribute,
     UnknownEquipmentType,
 )
@@ -33,12 +37,20 @@ REFERENCE = ROOT / "docs/specs/registry/PowerForge_registry-v1_reference.json"
 def test_registry_matches_independent_approved_snapshot() -> None:
     reference = json.loads(REFERENCE.read_text())
     revised_notes = set()
+    bounded = set()
     equipment = []
     for definition in REGISTRY.equipment_types:
         item = asdict(definition)
         item.pop("requirements")
         for attribute in item["attributes"]:
             key = (definition.key, attribute["key"])
+            if constraints := attribute.pop("numeric_constraints"):
+                assert constraints == {
+                    "minimum": Decimal("-1"),
+                    "maximum": Decimal("1"),
+                    "source_representations": ({"unit": "%", "canonical_factor": Decimal(".01")},),
+                }
+                bounded.add(key)
             if key in LEGACY_ATTRIBUTE_NOTES:
                 assert attribute["notes"] != LEGACY_ATTRIBUTE_NOTES[key]
                 attribute["notes"] = LEGACY_ATTRIBUTE_NOTES[key]
@@ -56,7 +68,14 @@ def test_registry_matches_independent_approved_snapshot() -> None:
         "requirement_rules": rows,
     }
     assert revised_notes == LEGACY_ATTRIBUTE_NOTES.keys()
-    # The only approved difference from the historical snapshot is current attribute prose.
+    assert bounded == {
+        ("SYNCHRONOUS_GENERATOR", "rated_power_factor"),
+        ("INDUCTION_MOTOR", "power_factor"),
+        ("INDUCTION_MOTOR", "locked_rotor_power_factor"),
+        ("STATIC_LOAD", "power_factor"),
+        ("LUMPED_LOAD", "power_factor"),
+    }
+    # The independent reference retains the original fields and prose.
     assert json.loads(json.dumps(snapshot)) == {key: reference[key] for key in snapshot}
     validate_registry()
     assert len(REGISTRY.equipment_types) == 20
@@ -65,6 +84,25 @@ def test_registry_matches_independent_approved_snapshot() -> None:
     assert sum(isinstance(r, RequirementRule) for r in REGISTRY.requirement_rules) == 41
     assert len(REGISTRY.unit_families) == 17
     assert list_equipment_definitions() is REGISTRY.equipment_types
+
+
+def test_power_factor_bounds_and_explicit_percent_keep_exact_decimal_precision():
+    scope = ("INDUCTION_MOTOR", "power_factor")
+    for value in ("-1", "0", "1"):
+        assert normalize_attribute_value(*scope, value) == Decimal(value)
+    with localcontext() as ctx:
+        ctx.prec = 3
+        normalized = normalize_attribute_value(
+            *scope, "90.123456789012345678901234567890123456", "%"
+        )
+    assert normalized == Decimal("0.90123456789012345678901234567890123456")
+    with pytest.raises(NumericConstraintViolation):
+        normalize_attribute_value(*scope, "90")
+    with pytest.raises(NumericConstraintViolation):
+        normalize_attribute_value(*scope, "100.0000000000000000000000000000000000001", "%")
+    with pytest.raises(InvalidAttributeValue, match="conversion range"):
+        normalize_attribute_value(*scope, "1e-1000002", "%")
+    assert normalize_attribute_value("INDUCTION_MOTOR", "service_factor", "1.15") == Decimal("1.15")
 
 
 def test_registry_semantics_and_canonical_units() -> None:

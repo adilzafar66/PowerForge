@@ -1,12 +1,35 @@
 import type { ReactNode } from "react";
 
 import { docButtonClass } from "@/components/documents-ui";
+import type { Candidate } from "@/lib/extraction";
 import { cn } from "@/lib/utils";
 
 const card = "rounded-[var(--pf-radius-control)] border border-border bg-panel";
 
 export function readableKey(value: string) {
   return value.toLowerCase().replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
+}
+
+type AttributeDisplay = Pick<Extract<Candidate, { kind: "ATTRIBUTE" }>, "canonical_value" | "proposal" | "source" | "origin">;
+
+export function attributeSummaryValue(attribute: AttributeDisplay) {
+  const { canonical_value: canonical, proposal, source } = attribute;
+  if (canonical?.value_type === "NUMBER" || canonical?.value_type === "INTEGER") {
+    const converted = proposal && proposal.unit !== canonical.unit;
+    const literal = source?.kind === "LITERAL" ? source.expression : null;
+    // Use the source printing instead of inventing significant figures from a decimal.
+    if (attribute.origin === "EXTRACTED" && literal &&
+        (converted || /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[ \t]*[^\d\s]+)?$/.test(literal.trim()))) {
+      return literal;
+    }
+    if (converted) return formatValue(proposal);
+  }
+  const value = canonical ?? proposal;
+  return value ? formatValue(value) : source?.expression ?? null;
+}
+
+function formatValue(value: NonNullable<AttributeDisplay["proposal"]>) {
+  return value.unit ? `${String(value.value)} ${value.unit}` : String(value.value);
 }
 
 export function PanelMessage({ children, error, retry }: { children: ReactNode; error?: boolean; retry?: () => void }) {

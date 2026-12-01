@@ -33,7 +33,7 @@ def test_registry_endpoint_is_deterministic_and_matches_domain() -> None:
             assert attr.pop("supported_input_units") == list(
                 supported_input_units(expected.key, definition.key)
             )
-            assert attr == json.loads(json.dumps(asdict(definition)))
+            assert attr == json.loads(json.dumps(asdict(definition), default=str))
 
 
 def test_registry_is_read_only_and_has_typed_openapi_contract() -> None:

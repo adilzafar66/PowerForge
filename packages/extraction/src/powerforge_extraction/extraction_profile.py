@@ -19,6 +19,7 @@ from powerforge_extraction.recognition import INPUT_VERSION as RECOGNITION_INPUT
 from powerforge_extraction.recognition import VERSION as RECOGNITION_VERSION
 from powerforge_extraction.recognition import instructions as recognition_instructions
 from powerforge_extraction.stage_contracts import (
+    ATTRIBUTE_ADMISSION_VERSION,
     ATTRIBUTE_ASSERTIONS_VERSION,
     ATTRIBUTE_PAGE_INPUT_VERSION,
     ATTRIBUTE_PUBLICATION_VERSION,
@@ -107,16 +108,20 @@ class ExtractionProfile(ExecutionProfile):
         return identity_hash(self.model_dump(mode="json", exclude=exclude))
 
 
-def structured_schema(value: dict) -> dict:
-    """Project the live-tested shape. The configured model rejects the extended schema."""
+def structured_schema(value: dict, *, attribute_constraints=False) -> dict:
+    """Use the provider subset, with targeted constraints only for Stage 2."""
     properties = {}
+
+    def project(child):
+        return structured_schema(child, attribute_constraints=attribute_constraints)
+
     for name, child in value.items():
         if name in {"properties", "$defs"}:
-            properties[name] = {key: structured_schema(item) for key, item in child.items()}
+            properties[name] = {key: project(item) for key, item in child.items()}
         elif name in {"items"}:
-            properties[name] = structured_schema(child)
+            properties[name] = project(child)
         elif name == "anyOf":
-            properties[name] = [structured_schema(item) for item in child]
+            properties[name] = [project(item) for item in child]
         elif name == "const":
             properties["enum"] = [child]
         elif name in {
@@ -126,6 +131,11 @@ def structured_schema(value: dict) -> dict:
             "title",
             "description",
         }:
+            properties[name] = child
+        elif attribute_constraints and (
+            (name in {"minItems", "maxItems"} and value.get("title") in {"Owner Refs", "Inputs"})
+            or (name == "pattern" and child == r"\S")
+        ):
             properties[name] = child
     if properties.get("type") == "object":
         properties["required"] = list(properties.get("properties", ()))
@@ -165,10 +175,12 @@ def manifest():
                 "registry_hash": identity_hash(catalog),
                 "equipment_guidance_version": EQUIPMENT_EXTRACTION_GUIDANCE_VERSION,
                 "schema_hash": identity_hash(schema),
-                "transport_schema_hash": identity_hash(structured_schema(schema)),
+                "transport_schema_hash": identity_hash(
+                    structured_schema(schema, attribute_constraints=True)
+                ),
                 "request_digest_version": BODY_DIGEST_VERSION,
                 "assertion_identity_policy": "response-ordinal-v1",
-                "admission_policy": "attribute-admission-v2",
+                "admission_policy": ATTRIBUTE_ADMISSION_VERSION,
                 "unit_interpretation_version": UNIT_INTERPRETATION_VERSION,
                 "source_support_policy": ATTRIBUTE_SUPPORT_POLICY,
                 "publication_policy": ATTRIBUTE_PUBLICATION_VERSION,

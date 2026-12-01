@@ -40,7 +40,11 @@ from powerforge_engineering_model import (
     get_equipment_definition,
     normalize_attribute_value,
 )
-from powerforge_engineering_model.errors import EngineeringModelError, InvalidAttributeValue
+from powerforge_engineering_model.errors import (
+    EngineeringModelError,
+    InvalidAttributeValue,
+    NumericConstraintViolation,
+)
 from powerforge_persistence import Project, ProjectRevision
 from powerforge_persistence.engineering import Equipment, EquipmentAttribute, EquipmentLineage
 
@@ -119,7 +123,13 @@ def validate_equipment_consistency(equipment: Equipment) -> None:
                 slot = SLOT_BY_TYPE[attr.value_type]
                 if populated != [slot]:
                     raise InconsistentEquipment(f"Invalid typed value slots for {attr.key}")
-                normalize_attribute_value(equipment.equipment_type, attr.key, getattr(row, slot))
+                try:
+                    normalize_attribute_value(
+                        equipment.equipment_type, attr.key, getattr(row, slot)
+                    )
+                except NumericConstraintViolation:
+                    # Keep prior authored data readable. All new writes validate the bounds.
+                    pass
             elif populated:
                 raise InconsistentEquipment(f"Non-PRESENT attribute {attr.key} contains a value")
     except EngineeringModelError as exc:
