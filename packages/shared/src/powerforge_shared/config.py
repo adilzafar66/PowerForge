@@ -70,7 +70,8 @@ class Settings(BaseSettings):
     extraction_model: str = "gpt-6-luna"
     extraction_attribute_reasoning_effort: AttributeReasoningEffort = "medium"
     extraction_max_pages: int = Field(default=50, ge=1, le=1000)
-    extraction_max_input_bytes: int = Field(default=2_000_000, ge=1, le=16_000_000)
+    extraction_max_input_bytes: int = Field(default=12 * 1024 * 1024, ge=1, le=16_000_000)
+    extraction_lossless_image_rendition: bool = True
     extraction_max_image_pixels: int = Field(default=20_000_000, ge=1)
     extraction_operation_max_documents: int = Field(default=20, ge=1, le=50)
     extraction_operation_max_pages: int = Field(default=150, ge=1, le=500)
@@ -79,7 +80,7 @@ class Settings(BaseSettings):
     extraction_operation_max_concurrent_documents: int = Field(default=2, ge=1, le=10)
     extraction_max_document_bytes: int = Field(default=262_144_000, ge=1)
     extraction_max_output_tokens: int = Field(default=16384, ge=16, le=32768)
-    extraction_max_request_bytes: int = Field(default=4 * 1024 * 1024, ge=1, le=32_000_000)
+    extraction_max_request_bytes: int = Field(default=20 * 1024 * 1024, ge=1, le=32_000_000)
     extraction_max_attempts: int = Field(default=3, ge=1, le=10)
     extraction_max_calls: int = Field(default=150, ge=1, le=10000)
     extraction_max_concurrent_per_run: int = Field(default=2, ge=1, le=32)

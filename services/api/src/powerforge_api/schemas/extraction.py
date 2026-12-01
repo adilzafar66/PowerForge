@@ -12,6 +12,7 @@ from powerforge_extraction.enums import (
     ExtractionRunStatus,
     WorkUnitStatus,
 )
+from powerforge_extraction.performance import InputCapacity
 
 
 class ReadModel(BaseModel):
@@ -63,6 +64,7 @@ class UnitResponse(ReadModel):
     error_code: str | None
     output_counts: dict[str, int]
     validation_diagnostics: list[ValidationIssue] = Field(default_factory=list)
+    input_capacity: InputCapacity | None = None
     assertion_validation: "AssertionValidation | None" = None
     stage_diagnostics: list[dict] = Field(default_factory=list)
     result_sha256: str | None = None

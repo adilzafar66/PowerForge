@@ -83,6 +83,12 @@ class RequestMetrics(Metrics):
     schema_bytes: Count
 
 
+class InputCapacity(Metrics):
+    kind: Literal["image", "encoded_request"]
+    actual_bytes: Count
+    limit_bytes: Count
+
+
 class AttemptPerformance(Metrics):
     version: Literal[2] = 2
     output_version: Literal[ATTRIBUTE_ASSERTIONS_VERSION] | None = None
@@ -117,11 +123,23 @@ class AttemptPerformance(Metrics):
     prompt_sha256: Digest | None = None
     schema_sha256: Digest | None = None
     request: RequestMetrics | None = None
+    input_capacity: InputCapacity | None = None
 
 
 active_performance: ContextVar[AttemptPerformance | None] = ContextVar(
     "active_extraction_performance", default=None
 )
+
+
+def require_input_bytes(kind: Literal["image", "encoded_request"], actual: int, limit: int):
+    if actual <= limit:
+        return
+    if (performance := active_performance.get()) is not None:
+        performance.input_capacity = InputCapacity(
+            kind=kind, actual_bytes=actual, limit_bytes=limit
+        )
+    label = "Extraction image" if kind == "image" else "Encoded extraction request"
+    raise ValueError(f"{label} is {actual:,} bytes and exceeds the {limit:,}-byte limit")
 
 
 @contextmanager

@@ -2,8 +2,10 @@
 
 from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, localcontext
+from io import BytesIO
 from uuid import UUID
 
+from PIL import Image, ImageChops
 from sqlalchemy import select
 
 from powerforge_document_processing.layout_derive import admit_layout, preparation_reference
@@ -13,6 +15,8 @@ from powerforge_extraction.enrichment_models import RunSourceEnrichmentBinding
 from powerforge_extraction.layout_models import SourceSpatialResult
 from powerforge_extraction.layout_sources import load_prepared, successful_prepared
 from powerforge_extraction.models import ExtractionRun, ExtractionWorkUnit
+from powerforge_extraction.performance import require_input_bytes
+from powerforge_extraction.stage_contracts import MAX_REQUEST_BYTES
 from powerforge_provenance.layout_observations import SpatialLayout
 from powerforge_provenance.spatial_base import canonical_json
 from powerforge_provenance.spatial_sources import load_positioned_text
@@ -148,15 +152,8 @@ def load_bound(snapshot, storage, unit, profile):
     image = read_exact(
         storage, snapshot.image_key, snapshot.image.size_bytes, snapshot.image.sha256
     )
-    if (
-        len(image) > profile.max_input_bytes
-        or snapshot.image.width_px * snapshot.image.height_px > profile.max_image_pixels
-    ):
-        raise ValueError("Pinned analysis image exceeds profile bounds")
-    from io import BytesIO
-
-    from PIL import Image
-
+    if snapshot.image.width_px * snapshot.image.height_px > profile.max_image_pixels:
+        raise ValueError("Pinned analysis image exceeds profile pixel bounds")
     with Image.open(BytesIO(image)) as decoded:
         if decoded.format != "PNG" or decoded.size != (
             snapshot.image.width_px,
@@ -164,15 +161,63 @@ def load_bound(snapshot, storage, unit, profile):
         ):
             raise ValueError("Pinned image format/dimensions differ")
         decoded.verify()
+    dispatched_image = rendition_bytes(image, profile)
     return PinnedSources(
         snapshot,
         geometry,
         text,
         bodies,
         tuple(readings),
-        image,
+        dispatched_image,
         unit.run_id,
         unit.id,
         unit.unit_key,
         unit.stage,
     )
+
+
+def rendition_bytes(image: bytes, profile) -> bytes:
+    """Choose a bounded PNG after validating the pinned source's size and format."""
+    chosen = image
+    # Reserve room for Stage 2 JSON context after escaping and for either stage's
+    # instructions, schema and envelope. Both stages must select the same PNG.
+    request_overhead = 2 * MAX_REQUEST_BYTES + 128 * 1024
+    if profile.image_rendition is not None and (
+        len(image) > min(2_000_000, profile.max_input_bytes)
+        or 4 * ((len(image) + 2) // 3) + request_overhead > profile.max_transport_bytes
+    ):
+        with Image.open(BytesIO(image)) as original:
+            # Quantization is only attempted when the set of source RGB colors fits
+            # an indexed PNG. Prove decoded equality before selecting the rendition.
+            if (
+                original.mode == "RGB"
+                and "transparency" not in original.info
+                and original.getcolors(maxcolors=256) is not None
+            ):
+                with original.quantize(colors=256, dither=Image.Dither.NONE) as indexed:
+                    output = BytesIO()
+                    indexed.save(output, format="PNG", icc_profile=original.info.get("icc_profile"))
+                if output.tell() < len(image):
+                    with Image.open(output) as decoded:
+                        if _same_pixels(original, decoded):
+                            chosen = output.getvalue()
+    require_input_bytes("image", len(chosen), profile.max_input_bytes)
+    return chosen
+
+
+def _same_pixels(original: Image.Image, decoded: Image.Image) -> bool:
+    # Keep the decoded comparison's scratch space to a strip rather than another
+    # pair of full-page RGB rasters.
+    if original.size != decoded.size:
+        return False
+    for top in range(0, original.height, 128):
+        region = (0, top, original.width, min(top + 128, original.height))
+        with (
+            original.crop(region) as reference,
+            decoded.crop(region) as indexed,
+            indexed.convert("RGB") as restored,
+            ImageChops.difference(reference, restored) as difference,
+        ):
+            if difference.getbbox() is not None:
+                return False
+    return True

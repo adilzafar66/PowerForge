@@ -43,6 +43,11 @@ def configure(ctx):
         assert session.scalar(text("SELECT version_num FROM alembic_version")) == HEAD
     settings = ctx["settings"]
     settings.extraction_use_fake_provider = False
+    # Preserve the original profile independently of production defaults.
+    settings.extraction_lossless_image_rendition = False
+    settings.extraction_max_input_bytes = 2_000_000
+    settings.extraction_max_request_bytes = 4 * 1024**2
+    settings.extraction_max_image_pixels = 20_000_000
     settings.extraction_max_attempts = 1
     settings.extraction_operation_max_concurrent_documents = 2
     settings.extraction_recovery_interval_seconds = 15

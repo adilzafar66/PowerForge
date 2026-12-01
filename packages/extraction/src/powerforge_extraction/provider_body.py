@@ -1,8 +1,13 @@
 """Assemble the exact JSON body used for dispatch and offline reconstruction."""
 
 import base64
+from dataclasses import dataclass, field
 from hashlib import sha256
+from weakref import ReferenceType, ref
 
+from pydantic import PrivateAttr
+
+from powerforge_ai.extraction import ExtractionRequest
 from powerforge_extraction.extraction_profile import (
     BODY_DIGEST_VERSION,
     STAGES,
@@ -82,5 +87,42 @@ def encoded_body(body):
     return canonical_json(body).encode()
 
 
+@dataclass(frozen=True)
+class EncodedExtractionBody:
+    content: bytes = field(repr=False)
+    sha256: str
+    schema_bytes: int
+
+
+class WorkerExtractionRequest(ExtractionRequest):
+    _encoded: tuple[ReferenceType, EncodedExtractionBody] | None = PrivateAttr(default=None)
+
+    def encode(self) -> EncodedExtractionBody:
+        cached = self._encoded
+        # Pydantic model_copy copies private state. Only the original immutable
+        # request may reuse its encoding, even on a copy with updated fields.
+        if cached is not None and cached[0]() is self:
+            return cached[1]
+        body = _encode_request(self)
+        self._encoded = (ref(self), body)
+        return body
+
+
+def _encode_request(request) -> EncodedExtractionBody:
+    body = responses_body(request, request.response_model)
+    content = encoded_body(body)
+    return EncodedExtractionBody(
+        content,
+        sha256(content).hexdigest(),
+        len(encoded_body(body["text"]["format"]["schema"])),
+    )
+
+
+def encode_request(request) -> EncodedExtractionBody:
+    if isinstance(request, WorkerExtractionRequest):
+        return request.encode()
+    return _encode_request(request)
+
+
 def dispatch_hash(request):
-    return sha256(encoded_body(responses_body(request, request.response_model))).hexdigest()
+    return encode_request(request).sha256

@@ -72,6 +72,9 @@ class ExtractionProfile(ExecutionProfile):
     source_rules: str
     max_transport_bytes: int = Field(gt=0)
     response_audit_retention_days: int = Field(ge=1, le=365)
+    image_rendition: Literal["lossless-indexed-png-v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     attribute_reasoning: AttributeReasoningPolicy | None = None
 
@@ -210,6 +213,9 @@ def extraction_profile(settings):
         max_input_bytes=min(MAX_IMAGE_BYTES, settings.extraction_max_input_bytes),
         max_image_pixels=min(MAX_IMAGE_PIXELS, settings.extraction_max_image_pixels),
         max_transport_bytes=settings.extraction_max_request_bytes,
+        image_rendition=(
+            "lossless-indexed-png-v1" if settings.extraction_lossless_image_rendition else None
+        ),
         response_audit_retention_days=settings.extraction_response_audit_retention_days,
         max_output_tokens=settings.extraction_max_output_tokens,
         max_attempts=settings.extraction_max_attempts,

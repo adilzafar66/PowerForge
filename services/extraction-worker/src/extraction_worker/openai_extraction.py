@@ -2,7 +2,6 @@
 
 import json
 import logging
-from hashlib import sha256
 from typing import Any
 
 import openai
@@ -20,7 +19,6 @@ from powerforge_ai.extraction import (
     ValidationIssue,
 )
 from powerforge_extraction.extraction_profile import STAGES, provider_available, require_profile
-from powerforge_extraction.identities import canonical_json
 from powerforge_extraction.performance import (
     EFFORTS,
     RESPONSE_STATUSES,
@@ -29,7 +27,7 @@ from powerforge_extraction.performance import (
     measure,
     request_metrics,
 )
-from powerforge_extraction.provider_body import encoded_body, responses_body
+from powerforge_extraction.provider_body import encode_request
 from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES, stage_schema_version
 from powerforge_shared.config import Settings
 
@@ -69,10 +67,10 @@ class OpenAIExtractionProvider:
         performance = active_performance.get()
         with measure("request_build"):
             try:
-                body = responses_body(request, model)
+                body = encode_request(request)
             except ValueError:
                 raise ProviderFailure(ErrorCode.INPUT) from None
-            encoded = encoded_body(body)
+            encoded = body.content
             body_size = len(encoded)
             if body_size > self.profile.max_transport_bytes:
                 raise ProviderFailure(ErrorCode.INPUT)
@@ -80,14 +78,12 @@ class OpenAIExtractionProvider:
                 try:
                     performance.request = request_metrics(
                         json.loads(request.text) if request.text is not None else None,
-                        image_only_digest=sha256(encoded).hexdigest()
-                        if request.text is None
-                        else None,
+                        image_only_digest=body.sha256 if request.text is None else None,
                         body_bytes=body_size,
                         encoded_image_bytes=4 * ((len(request.image or b"") + 2) // 3),
                         image_detail=request.image_detail,
                         instructions=request.instructions,
-                        schema_bytes=len(canonical_json(body["text"]["format"]["schema"]).encode()),
+                        schema_bytes=body.schema_bytes,
                     )
                 except (ValueError, KeyError, IndexError, TypeError):
                     logger.warning("extraction request metrics unavailable")

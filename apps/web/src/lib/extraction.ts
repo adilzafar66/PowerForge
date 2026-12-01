@@ -112,6 +112,7 @@ export type RunAttempt = {
   usage: { input_tokens: number; output_tokens: number } | null;
   estimated_cost: { amount: string; currency: string; pricing_version: string } | null;
   validation_diagnostics: { category: string; error_type: string; path: (string | number)[] }[];
+  input_capacity?: { kind: "image" | "encoded_request"; actual_bytes: number; limit_bytes: number } | null;
   assertion_validation?: {
     state: "VALIDATED" | "PARTIALLY_VALIDATED" | "REJECTED";
     counts: AssertionCounts | null;

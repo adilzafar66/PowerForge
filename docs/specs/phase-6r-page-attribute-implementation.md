@@ -83,3 +83,22 @@ Deploy the updated profile and the publication guard at `6r_0014p_attribute_qual
 ## F1-C7 numerical and provider policy update
 
 Coordinate the Stage 2 execution profile and additive `6r_0014q_numeric_policy` guard migration. The guard admits `attribute-admission-v3` and `attribute-publication-v4` results. Previously published results remain immutable. The Stage 1 contract and evidence localization are unchanged. [Implementation verification](../../evals/phase6r/f1c7/IMPLEMENTATION.md) · [Approved engineering conventions](../../evals/phase6r/f1c7/ENGINEERING-CONVENTIONS.md)
+
+## Lossless rendition for large extraction images
+
+Normal extraction uses the `lossless-indexed-png-v1` policy. It selects a smaller indexed PNG when the source fits a 256-color palette and decoding proves exact RGB equality at the original dimensions. Other images use the original PNG if it fits the dispatch limits. The two stages derive the same PNG from the pinned source. The internal page identity includes the selected rendition digest and byte count when a rendition is used. Stage 2 verifies the exact Stage 1 prerequisite and each stage verifies the encoded request. Evidence uses the original analysis image and its coordinate space. The policy needs no separate persisted image or database migration.
+
+The API and extraction services share these defaults. Existing environment overrides take precedence:
+
+```dotenv
+EXTRACTION_LOSSLESS_IMAGE_RENDITION=true
+EXTRACTION_MAX_INPUT_BYTES=12582912
+EXTRACTION_MAX_REQUEST_BYTES=20971520
+EXTRACTION_MAX_IMAGE_PIXELS=20000000
+```
+
+The 12 MiB cap applies to the dispatch image and the 20 MiB cap applies to the full encoded JSON body, including Base64, schema and context. Preflight uses the existing source artifact cap of 32 MiB and the pinned pixel limit when the policy is enabled. Whether a larger raster fits the lossless rendition and transport budgets is determined locally during request construction, before provider dispatch. True-color images that still exceed the limits fail without resizing or reducing colors. Frozen live-validation launchers explicitly pin their original direct PNG path and limits.
+
+In a read-only offline check, the reported 4,032 × 3,024 analysis PNG shrank from 14,583,542 to 6,759,922 bytes. Two encodes produced identical bytes in about 1.3 seconds each. Peak process RSS was about 286 MiB during the first encode, including the runtime and loaded source. A separate PostgreSQL regression exercised both stages with the approved caps and verified identical dispatch pixels, exact request hashes and unchanged evidence bindings.
+
+RGB PNGs with color-key transparency keep their original bytes. Rendition selection reserves room for the non-image request content, and the worker checks the exact canonical body size. Capacity failures preserve the measured byte count and limit in run history. Each worker request stores its encoded body and digest in memory for reuse through dispatch, audit and publication.

@@ -27,6 +27,7 @@ from powerforge_extraction.identities import canonical_json, identity_hash
 from powerforge_extraction.recognition import VERSION as RECOGNITION_VERSION
 from powerforge_extraction.recognition import ImageRecognitionResult, RecognitionRegion
 from powerforge_provenance.layout_observations import SpatialLayout
+from powerforge_provenance.spatial_base import POLICY as SOURCE_LIMITS
 from powerforge_provenance.spatial_sources import PageOwner
 
 ATTRIBUTE_PAGE_INPUT_VERSION = "attribute-page-image-v1"
@@ -50,18 +51,38 @@ class ReadingText(Contract):
     alternate_texts: Annotated[tuple[Raw, ...], Field(max_length=7)]
 
 
+class DispatchImage(Contract):
+    sha256: Hash
+    size_bytes: int = Field(gt=0, le=MAX_IMAGE_BYTES)
+
+
 class PinnedPageContext(Contract):
     owner: PageOwner
     source_sha256: Hash
     page_image_id: UUID
     image_sha256: Hash
-    image_bytes: int = Field(gt=0, le=MAX_IMAGE_BYTES)
+    image_bytes: int = Field(gt=0, le=SOURCE_LIMITS["max_raster_bytes"])
     image_width: int = Field(gt=0)
     image_height: int = Field(gt=0)
     preparation_sha256: Hash
     layout_sha256: Hash
     layout: SpatialLayout
     readings: tuple[ReadingText, ...]
+    dispatch_image: DispatchImage | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def check_dispatch_image(self):
+        if self.dispatch_image is None:
+            if self.image_bytes > MAX_IMAGE_BYTES:
+                raise ValueError("Analysis image exceeds the direct dispatch byte ceiling")
+        elif (
+            self.dispatch_image.size_bytes >= self.image_bytes
+            or self.dispatch_image.sha256 == self.image_sha256
+        ):
+            raise ValueError("Lossless dispatch rendition must be a distinct smaller image")
+        return self
 
 
 class EquipmentDefinitionView(Contract):

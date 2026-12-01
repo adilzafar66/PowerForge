@@ -176,6 +176,7 @@ function SourceLayoutDetails({ scope, binding }: { scope: DocumentScope; binding
 function Attempt({ attempt }: { attempt: RunAttempt }) {
   const validation = attempt.assertion_validation;
   const counts = validation?.counts;
+  const capacity = attempt.input_capacity;
   return (
     <li className="rounded-md border border-border p-2">
       <strong>{label(attempt.stage)}</strong>
@@ -191,6 +192,10 @@ function Attempt({ attempt }: { attempt: RunAttempt }) {
       )}
       {attempt.stage_outcome === "NO_ELIGIBLE_ATTRIBUTES" && <p>Skipped: no recognized equipment eligible for attributes.</p>}
       {attempt.error_code && <p className="text-warning">{readableKey(attempt.error_code)}</p>}
+      {capacity && <p className="text-warning">
+        {capacity.kind === "image" ? "Extraction image" : "Encoded extraction request"} is{" "}
+        {capacity.actual_bytes.toLocaleString()} bytes. The limit is {capacity.limit_bytes.toLocaleString()} bytes.
+      </p>}
       {validation?.state === "PARTIALLY_VALIDATED" && <p className="text-warning">Partially validated</p>}
       {counts && <p>{counts.received} received · {counts.accepted} schema-valid · {counts.quarantined} quarantined</p>}
       {!counts && attempt.stage === "ATTRIBUTE_EXTRACTION" && attempt.provider_calls > 0 &&

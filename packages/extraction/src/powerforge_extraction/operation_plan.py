@@ -25,6 +25,7 @@ from powerforge_extraction.layout_profiles import layout_profile
 from powerforge_extraction.layout_sources import successful_prepared
 from powerforge_extraction.models import ExtractionRun, ExtractionWorkUnit
 from powerforge_extraction.pinned_sources import selected_snapshot
+from powerforge_provenance.spatial_base import POLICY as SOURCE_LIMITS
 
 Mode = Literal["ensure", "reextract"]
 MAX_DOCUMENTS = 50
@@ -224,9 +225,18 @@ def plan_document(session, source, selection, layout, profile):
     if len(selection.pages) > min(layout.max_pages, profile.max_pages):
         raise ExtractionError("The selected pages exceed the profile page limit.")
     pages = {
-        page.page_number: page
-        for page in session.scalars(
-            select(DocumentPage).where(
+        page.page_number: (page, image)
+        for page, image in session.execute(
+            select(DocumentPage, PageArtifact)
+            .outerjoin(
+                PageArtifact,
+                and_(
+                    PageArtifact.document_page_id == DocumentPage.id,
+                    PageArtifact.processing_run_id == processing.id,
+                    PageArtifact.artifact_type == "ANALYSIS_IMAGE",
+                ),
+            )
+            .where(
                 DocumentPage.document_id == document.id,
                 DocumentPage.page_number.in_(selection.pages),
             )
@@ -236,17 +246,32 @@ def plan_document(session, source, selection, layout, profile):
         raise ExtractionError("One or more selected pages are outside the processed source.")
 
     planned = []
+    max_bytes = SOURCE_LIMITS["max_raster_bytes"]
+    if profile.image_rendition is None:
+        max_bytes = min(profile.max_input_bytes, max_bytes)
+    max_pixels = min(profile.max_image_pixels, SOURCE_LIMITS["max_raster_pixels"])
     for number in selection.pages:
-        page = pages[number]
+        page, image = pages[number]
+        if image is not None:
+            exceeded = []
+            if image.size_bytes > max_bytes:
+                exceeded.append(
+                    f"size {image.size_bytes:,} bytes exceeds the {max_bytes:,}-byte limit"
+                )
+            if image.width_px is not None and image.height_px is not None:
+                pixels = image.width_px * image.height_px
+                if pixels > max_pixels:
+                    exceeded.append(
+                        f"resolution {image.width_px:,} × {image.height_px:,} "
+                        f"({pixels:,} pixels) exceeds the {max_pixels:,}-pixel limit"
+                    )
+            if exceeded:
+                raise ExtractionError(
+                    f"Page {number} cannot be extracted. Its analysis image "
+                    + " and ".join(exceeded)
+                    + "."
+                )
         owner, original, base, _ = source_snapshot(session, document, processing, page)
-        image = next(a for a in base if a.role == "ANALYSIS_IMAGE")
-        if (
-            image.size_bytes > profile.max_input_bytes
-            or image.width_px * image.height_px > profile.max_image_pixels
-        ):
-            raise ExtractionError(
-                f"Page {number} exceeds the image limits for the selected profile."
-            )
         preparation = preparation_identity(
             layout.preparation, original, base, force_ocr=number in selection.force_ocr_pages
         )

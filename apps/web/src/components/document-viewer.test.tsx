@@ -615,7 +615,8 @@ describe("DocumentViewer", () => {
       }, ...([
         { id: "empty", status: "COMPLETED", stage_outcome: "RESULT", output_counts: { candidates: 0 } },
         { id: "partial", status: "COMPLETED", stage_outcome: "RESULT", output_counts: { candidates: 1, recognition_ineligible_locations: 1 } },
-        { id: "failed", status: "FAILED", stage_outcome: null, output_counts: {} },
+        { id: "failed", status: "FAILED", stage_outcome: null, output_counts: {},
+          input_capacity: { kind: "encoded_request", actual_bytes: 23, limit_bytes: 20 } },
       ] as const).map(item => ({
         stage: "EQUIPMENT_RECOGNITION", page_numbers: [1], attempt_number: 1, retryable: false,
         error_code: null, provider_calls: 1, latency_ms: 100, result_sha256: null, usage: null,
@@ -635,6 +636,7 @@ describe("DocumentViewer", () => {
     expect(screen.getByText("No equipment recognized.")).toBeVisible();
     expect(screen.getByText(/Recognition completed with incomplete evidence.*1 ineligible/)).toBeVisible();
     expect(screen.getByText("Recognition failed.")).toBeVisible();
+    expect(screen.getByText("Encoded extraction request is 23 bytes. The limit is 20 bytes.")).toBeVisible();
     expect(screen.getByText("2 received · 1 schema-valid · 1 quarantined")).toBeVisible();
     await user.click(screen.getByText("Quarantined assertions"));
     expect(screen.getByText(/assertions.0.source/)).toBeVisible();

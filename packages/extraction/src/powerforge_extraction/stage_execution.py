@@ -11,7 +11,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 from powerforge_ai.extraction import (
     AttributeOutput,
     ExecutionUsage,
-    ExtractionRequest,
     RecognitionOutput,
 )
 from powerforge_extraction.controls import UnitExecution
@@ -20,9 +19,13 @@ from powerforge_extraction.extraction_profile import (
 )
 from powerforge_extraction.identities import canonical_json
 from powerforge_extraction.models import ExtractionWorkUnit
-from powerforge_extraction.performance import active_performance, measure
+from powerforge_extraction.performance import active_performance, measure, require_input_bytes
 from powerforge_extraction.pinned_sources import bound_snapshot, load_bound
-from powerforge_extraction.provider_body import dispatch_hash, encoded_body, responses_body
+from powerforge_extraction.provider_body import (
+    WorkerExtractionRequest,
+    dispatch_hash,
+    encode_request,
+)
 from powerforge_extraction.recognition import INPUT_VERSION as RECOGNITION_INPUT_VERSION
 from powerforge_extraction.recognition import ImageRecognitionResult
 from powerforge_extraction.run_planning import metadata
@@ -30,6 +33,7 @@ from powerforge_extraction.stage_contracts import (
     ATTRIBUTE_ASSERTIONS_VERSION,
     ATTRIBUTE_PAGE_INPUT_VERSION,
     MAX_REQUEST_BYTES,
+    DispatchImage,
     ImageRecognitionRequest,
     NoEligibleAttributes,
     PageAttributeRequest,
@@ -137,6 +141,11 @@ def project_page(source):
         image_bytes=snapshot.image.size_bytes,
         image_width=snapshot.image.width_px,
         image_height=snapshot.image.height_px,
+        dispatch_image=(
+            DispatchImage(sha256=sha256(source.image).hexdigest(), size_bytes=len(source.image))
+            if len(source.image) != snapshot.image.size_bytes
+            else None
+        ),
         preparation_sha256=source.prepared.identity_hash,
         layout_sha256=source.layout.identity_hash,
         layout=source.layout,
@@ -255,7 +264,7 @@ def _build_request(unit, parent, owner, source, claim):
     payload = None if recognition else canonical_json(provider_input(wire))
     if payload is not None and len(payload.encode()) > MAX_REQUEST_BYTES:
         raise ValueError("Stage 2 context exceeds its text budget")
-    request = ExtractionRequest(
+    request = WorkerExtractionRequest(
         work_unit_id=claim.unit_id,
         unit_key=claim.unit_key,
         attempt_number=claim.attempt_number,
@@ -276,13 +285,15 @@ def _build_request(unit, parent, owner, source, claim):
     )
 
     validate_dispatch_binding(unit, wire, request)
-    encoded_size = len(encoded_body(responses_body(request, request.response_model)))
-    if encoded_size > profile.max_transport_bytes:
-        raise ValueError("Encoded extraction input exceeds its transport budget")
+    require_input_bytes(
+        "encoded_request", len(encode_request(request).content), profile.max_transport_bytes
+    )
     return wire, request, source
 
 
 def validate_dispatch_binding(unit, wire, request):
+    page = wire.page
+    selected = page.dispatch_image
     if (
         request is None
         or request.work_unit_id != unit.id
@@ -296,8 +307,8 @@ def validate_dispatch_binding(unit, wire, request):
             canonical_json(provider_input(wire)) if isinstance(wire, PageAttributeRequest) else None
         )
         or request.image is None
-        or len(request.image) != wire.page.image_bytes
-        or sha256(request.image).hexdigest() != wire.page.image_sha256
+        or len(request.image) != (selected.size_bytes if selected else page.image_bytes)
+        or sha256(request.image).hexdigest() != (selected.sha256 if selected else page.image_sha256)
     ):
         raise ValueError("Request differs from its authorized attempt, context or image")
 
@@ -333,6 +344,9 @@ def store_result(
         or wire.page.source_sha256 != snapshot.prepared.manifest.original.sha256
         or wire.page.page_image_id != snapshot.image.id
         or wire.page.image_sha256 != snapshot.image.sha256
+        or wire.page.image_bytes != snapshot.image.size_bytes
+        or (wire.page.image_width, wire.page.image_height)
+        != (snapshot.image.width_px, snapshot.image.height_px)
         or contract_hash(wire.page) != wire.page_context_hash
     ):
         raise ValueError("Publication differs from the authorized page snapshot")

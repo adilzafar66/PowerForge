@@ -227,6 +227,7 @@ class ExtractionReadService:
             "estimated_cost",
             "stage_diagnostics",
             "validation_diagnostics",
+            "input_capacity",
             "assertion_validation",
         }
         audits = {
@@ -253,6 +254,7 @@ class ExtractionReadService:
                         "effective": r.status == WorkUnitStatus.COMPLETED,
                         "stage_outcome": results[r.id].outcome if r.id in results else None,
                         "stage_diagnostics": results[r.id].diagnostics if r.id in results else [],
+                        "input_capacity": (r.performance or {}).get("input_capacity"),
                         "assertion_validation": _assertion_validation(audits.get(r.id)),
                         "retryable": bool(
                             profile

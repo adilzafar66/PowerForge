@@ -480,26 +480,45 @@ class ExtractionCoordinator:
             or request.reasoning_effort != unit.execution_metadata.get("attribute_reasoning_effort")
         ):
             raise ValueError("Request differs from its pinned extraction stage")
-        if request.stage == "ATTRIBUTE_EXTRACTION":
-            from powerforge_extraction.stage_contracts import PageAttributeRequest, validate_request
+        if request.stage == "ATTRIBUTE_EXTRACTION" or profile.image_rendition is not None:
+            from powerforge_extraction.stage_contracts import (
+                ImageRecognitionRequest,
+                PageAttributeRequest,
+                validate_request,
+            )
 
-            if not isinstance(wire, PageAttributeRequest):
-                raise ValueError("Stage 2 dispatch requires the authorized page and prerequisite")
+            expected = (
+                PageAttributeRequest
+                if request.stage == "ATTRIBUTE_EXTRACTION"
+                else ImageRecognitionRequest
+            )
+            if not isinstance(wire, expected):
+                raise ValueError("Provider dispatch requires the authorized page context")
             snapshot = validate_plan(self.session, unit, profile)
             validate_request(wire, expected_owner=snapshot.layout.owner)
             validate_dispatch_binding(unit, wire, request)
-            parent = prerequisite_result(self.session, unit)
             if (
-                parent is None
-                or recognition_result(parent) != wire.upstream
-                or parent.result_hash != wire.upstream_hash
-                or snapshot.layout.identity_hash != wire.page.layout_sha256
+                snapshot.layout.identity_hash != wire.page.layout_sha256
                 or snapshot.image.sha256 != wire.page.image_sha256
                 or snapshot.image.id != wire.page.page_image_id
+                or snapshot.image.size_bytes != wire.page.image_bytes
+                or (snapshot.image.width_px, snapshot.image.height_px)
+                != (wire.page.image_width, wire.page.image_height)
+                or wire.page.image_width * wire.page.image_height > profile.max_image_pixels
+                or len(request.image) > profile.max_input_bytes
+                or (wire.page.dispatch_image is not None and profile.image_rendition is None)
                 or snapshot.prepared.manifest.identity_hash != wire.page.preparation_sha256
                 or snapshot.prepared.manifest.original.sha256 != wire.page.source_sha256
             ):
-                raise ValueError("Stage 2 dispatch differs from the pinned source or prerequisite")
+                raise ValueError("Provider dispatch differs from the pinned source")
+            if isinstance(wire, PageAttributeRequest):
+                parent = prerequisite_result(self.session, unit)
+                if (
+                    parent is None
+                    or recognition_result(parent) != wire.upstream
+                    or parent.result_hash != wire.upstream_hash
+                ):
+                    raise ValueError("Stage 2 dispatch differs from the pinned prerequisite")
         delivery.provider_request_hash = dispatch_hash(request)
         delivery.provider_started_at = self.now()
         self.session.flush()

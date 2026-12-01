@@ -156,7 +156,7 @@ def test_image_recognition_request_retains_prepared_readings_without_transmittin
     from powerforge_document_processing.layout_readings import selected_readings
     from powerforge_extraction.extraction_profile import STAGES, extraction_profile
     from powerforge_extraction.pinned_sources import PinnedSources
-    from powerforge_extraction.provider_body import dispatch_hash, responses_body
+    from powerforge_extraction.provider_body import dispatch_hash, encoded_body, responses_body
     from powerforge_extraction.recognition import INPUT_VERSION
     from powerforge_extraction.stage_execution import _build_request, publication_request_hash
     from powerforge_shared.config import Settings
@@ -217,9 +217,95 @@ def test_image_recognition_request_retains_prepared_readings_without_transmittin
         _build_request(
             unit, None, layout.owner.model_copy(update={"document_page_id": uuid4()}), source, claim
         )
-    claim.profile = profile.model_copy(update={"max_transport_bytes": 1})
-    with pytest.raises(ValueError, match="transport budget"):
+    exact_size = len(encoded_body(responses_body(request, request.response_model)))
+    claim.profile = profile.model_copy(update={"max_transport_bytes": exact_size})
+    _build_request(unit, None, layout.owner, source, claim)
+    claim.profile = profile.model_copy(update={"max_transport_bytes": exact_size - 1})
+    with pytest.raises(ValueError, match=f"exceeds the {exact_size - 1:,}-byte limit"):
         _build_request(unit, None, layout.owner, source, claim)
+
+
+def test_lossless_rendition_keeps_transparency_and_accounts_for_json_overhead(canonical_dispatch):
+    from io import BytesIO
+    from random import Random
+
+    from PIL import Image
+
+    from powerforge_extraction.extraction_profile import extraction_profile
+    from powerforge_extraction.pinned_sources import rendition_bytes
+    from powerforge_extraction.provider_body import encode_request
+    from powerforge_shared.config import Settings
+
+    rgb = BytesIO()
+    transparent = BytesIO()
+    colors = [(i, i * 101 % 256, i * 71 % 256) for i in range(128)]
+    palette = bytes(channel for color in colors for channel in color)
+    with Image.frombytes(
+        "P", (384, 384), Random(7).randbytes(384**2).translate(bytes(i % 128 for i in range(256)))
+    ) as indexed:
+        indexed.putpalette(palette)
+        with indexed.convert("RGB") as image:
+            image.save(rgb, "PNG")
+            image.save(transparent, "PNG", transparency=colors[9])
+    original, color_key = rgb.getvalue(), transparent.getvalue()
+    profile = extraction_profile(Settings(_env_file=None))
+    # Raw Base64 fits by itself. Including the JSON envelope requires compression.
+    raw_base64_bytes = 4 * ((len(original) + 2) // 3)
+    profile = profile.model_copy(update={"max_transport_bytes": raw_base64_bytes})
+    assert len(original) < 2_000_000
+    compressed = rendition_bytes(original, profile)
+    assert len(compressed) < len(original)
+    assert rendition_bytes(color_key, profile) == color_key
+    *_, request = canonical_dispatch
+    direct = len(encode_request(request.model_copy(update={"image": original})).content)
+    lossless = len(encode_request(request.model_copy(update={"image": compressed})).content)
+    assert lossless <= raw_base64_bytes < direct
+
+
+def test_lossless_rendition_keeps_true_color_and_enforces_exact_byte_limit():
+    from io import BytesIO
+    from random import Random
+
+    from PIL import Image
+
+    from powerforge_extraction.extraction_profile import extraction_profile
+    from powerforge_extraction.pinned_sources import rendition_bytes
+    from powerforge_shared.config import Settings
+
+    buffer = BytesIO()
+    with Image.frombytes("RGB", (64, 64), Random(11).randbytes(64 * 64 * 3)) as raster:
+        assert raster.getcolors(maxcolors=256) is None
+        raster.save(buffer, "PNG")
+    original = buffer.getvalue()
+    profile = extraction_profile(Settings(_env_file=None, extraction_lossless_image_rendition=True))
+    profile = profile.model_copy(update={"max_input_bytes": len(original)})
+    assert rendition_bytes(original, profile) == original
+    profile = profile.model_copy(update={"max_input_bytes": len(original) - 1})
+    with pytest.raises(ValueError, match=f"exceeds the {len(original) - 1:,}-byte limit"):
+        rendition_bytes(original, profile)
+
+
+def test_worker_request_caches_body_but_copied_requests_rebind(canonical_dispatch, monkeypatch):
+    from powerforge_extraction import provider_body
+
+    *_, request = canonical_dispatch
+    expected = provider_body.encode_request(request)
+    original = provider_body.responses_body
+    builds = []
+
+    def observed(candidate, model):
+        builds.append(candidate)
+        return original(candidate, model)
+
+    monkeypatch.setattr(provider_body, "responses_body", observed)
+    assert provider_body.encode_request(request) is expected
+    assert provider_body.dispatch_hash(request) == expected.sha256
+    assert not builds
+    altered = request.model_copy(update={"image": request.image + b"changed"})
+    actual = provider_body.encode_request(altered)
+    assert actual.sha256 != expected.sha256 and actual.content != expected.content
+    assert provider_body.encode_request(altered) is actual
+    assert len(builds) == 1 and builds[0] is altered
 
 
 @pytest.fixture

@@ -83,7 +83,7 @@ def plan_extraction_run(coordinator, document_id, revision_document_id, pages, m
         image = s.image
         if (
             s.layout.algorithm_sha256 != profile.source_rules
-            or image.size_bytes > profile.max_input_bytes
+            or (profile.image_rendition is None and image.size_bytes > profile.max_input_bytes)
             or image.width_px * image.height_px > profile.max_image_pixels
         ):
             raise ExtractionConflict("Enrichment is incompatible with the selected bounded profile")

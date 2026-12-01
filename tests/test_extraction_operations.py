@@ -253,6 +253,151 @@ def test_publication_profile_change_stops_old_run_and_preserves_published_rows(
             coordinator.retry(run_id)
 
 
+@pytest.mark.parametrize("exceeded", ["bytes", "pixels", "both"])
+def test_preview_reports_analysis_image_measurements(operation_context, exceeded):
+    ctx = operation_context
+    source = new_source(ctx, "analysis-image-limits.pdf")
+    with ctx["factory"]() as session:
+        image = session.scalar(
+            select(PageArtifact).where(
+                PageArtifact.processing_run_id == UUID(source["processing_run_id"]),
+                PageArtifact.artifact_type == "ANALYSIS_IMAGE",
+            )
+        )
+        size, width, height = image.size_bytes, image.width_px, image.height_px
+    pixels = width * height
+    ctx["settings"].extraction_lossless_image_rendition = False
+    ctx["settings"].extraction_max_input_bytes = size - (exceeded in {"bytes", "both"})
+    ctx["settings"].extraction_max_image_pixels = pixels - (exceeded in {"pixels", "both"})
+
+    plan, _ = reviewed(ctx, [source])
+    assert plan["review_hash"] is None
+    assert not ctx["delivery"].ids
+    (item,) = plan["items"]
+    error = item["error"]
+    assert error.startswith("Page 1 cannot be extracted. Its analysis image ")
+    size_error = f"size {size:,} bytes exceeds the {size - 1:,}-byte limit"
+    pixel_error = (
+        f"resolution {width:,} × {height:,} ({pixels:,} pixels) "
+        f"exceeds the {pixels - 1:,}-pixel limit"
+    )
+    assert (size_error in error) is (exceeded in {"bytes", "both"})
+    assert (pixel_error in error) is (exceeded in {"pixels", "both"})
+
+    ctx["settings"].extraction_max_input_bytes = size
+    ctx["settings"].extraction_max_image_pixels = pixels
+    at_limits, _ = reviewed(ctx, [source])
+    assert at_limits["review_hash"] is not None
+
+
+def test_large_page_reuses_lossless_png_across_both_stages(operation_context):
+    from hashlib import sha256
+    from random import Random
+
+    from PIL import Image
+
+    from powerforge_extraction.provider_body import dispatch_hash, encoded_body, responses_body
+    from powerforge_extraction.publication_records import Fragment
+    from powerforge_extraction.stage_execution import FakeExtractionProvider, StageResult
+
+    ctx = operation_context
+    settings = ctx["settings"]
+    assert settings.extraction_lossless_image_rendition
+    assert settings.extraction_max_input_bytes == 12 * 1024**2
+    assert settings.extraction_max_request_bytes == 20 * 1024**2
+
+    # A dense, reproducible grayscale image exceeds the direct RGB PNG budget.
+    # Native fixture text keeps this test focused on extraction instead of OCR.
+    noise = BytesIO()
+    with Image.frombytes("L", (3200, 3200), Random(7).randbytes(3200**2)) as raster:
+        raster.save(noise, "PNG")
+    with pymupdf.open(stream=native_pdf()) as doc:
+        page = doc[0]
+        page.set_mediabox(pymupdf.Rect(0, 0, 1152, 1152))
+        page.insert_image(page.rect, stream=noise.getvalue(), overlay=False)
+        pdf = doc.tobytes(garbage=4, deflate=True)
+    source = new_source(ctx, "large-lossless-page.pdf", pdf)
+    with ctx["factory"]() as session:
+        artifact = session.scalar(
+            select(PageArtifact).where(
+                PageArtifact.processing_run_id == UUID(source["processing_run_id"]),
+                PageArtifact.artifact_type == "ANALYSIS_IMAGE",
+            )
+        )
+        artifact_id, original_key, original_hash = (
+            artifact.id,
+            artifact.storage_key,
+            artifact.sha256,
+        )
+        assert artifact.size_bytes > settings.extraction_max_input_bytes
+        assert artifact.width_px * artifact.height_px <= 20_000_000
+
+    _, run_id, units = admitted_page(ctx, source)
+    dispatched = []
+
+    class Capture(FakeExtractionProvider):
+        def execute(self, request):
+            dispatched.append(request)
+            return super().execute(request)
+
+    for stage in ("EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"):
+        assert execute_unit(
+            units[stage], ctx["factory"], ctx["storage"], settings, lambda _: Capture("success")
+        )
+    recognition, attribute = dispatched
+    assert recognition.image == attribute.image
+    assert 0 < len(recognition.image) <= settings.extraction_max_input_bytes
+    assert sha256(recognition.image).hexdigest() != original_hash
+    with (
+        ctx["storage"].get(original_key) as stream,
+        Image.open(BytesIO(stream.read())) as original,
+        Image.open(BytesIO(recognition.image)) as rendition,
+    ):
+        assert rendition.format == "PNG" and rendition.mode == "P"
+        assert rendition.size == original.size
+        assert rendition.convert("RGB").tobytes() == original.tobytes()
+    with ctx["factory"]() as session:
+        completed = [session.get(StageResult, request.work_unit_id) for request in dispatched]
+        assert completed[0].page_context_hash == completed[1].page_context_hash
+        assert completed[1].upstream_hash == completed[0].result_hash
+        for request, result in zip(dispatched, completed, strict=True):
+            assert result.request_hash == dispatch_hash(request)
+            body_size = len(encoded_body(responses_body(request, request.response_model)))
+            assert 4 * 1024**2 < body_size <= settings.extraction_max_request_bytes
+        assert session.get(PageArtifact, artifact_id).sha256 == original_hash
+        evidence = session.scalars(select(Fragment).where(Fragment.run_id == run_id)).all()
+        assert evidence and {row.page_image_id for row in evidence} == {artifact_id}
+
+
+@pytest.mark.parametrize(
+    ("setting", "kind"),
+    [("extraction_max_input_bytes", "image"), ("extraction_max_request_bytes", "encoded_request")],
+)
+def test_local_capacity_failure_reports_measured_bytes_in_history(operation_context, setting, kind):
+    ctx = operation_context
+    setattr(ctx["settings"], setting, 1)
+    source = new_source(ctx, f"capacity-{kind}.pdf")
+    _, run_id, units = admitted_page(ctx, source)
+    assert execute_unit(
+        units["EQUIPMENT_RECOGNITION"],
+        ctx["factory"],
+        ctx["storage"],
+        ctx["settings"],
+        lambda _: pytest.fail("Local capacity failure must precede provider dispatch"),
+    )
+    base = ctx["operation_base"].removesuffix("/extraction")
+    reply = client.get(
+        f"{base}/documents/{source['revision_document_id']}/extraction/runs/{run_id}"
+    )
+    assert reply.status_code == 200, reply.text
+    attempt = next(a for a in reply.json()["attempts"] if a["stage"] == "EQUIPMENT_RECOGNITION")
+    assert attempt["error_code"] == "INVALID_SOURCE_INPUT"
+    assert attempt["provider_calls"] == 0
+    capacity = attempt["input_capacity"]
+    assert capacity["kind"] == kind
+    assert capacity["limit_bytes"] == 1 and capacity["actual_bytes"] > 1
+
+
 def test_preview_expiry_and_revalidation_preserve_idempotent_replay(operation_context):
     from powerforge_extraction.operation_models import OperationPreview
 
@@ -723,7 +868,7 @@ def test_expired_recognition_lease_is_fenced_and_reconciled(operation_context):
     wire, request, _ = request_for(ctx["factory"], ctx["storage"], claim)
     with ctx["factory"].begin() as session:
         ExtractionCoordinator(session, ctx["settings"]).mark_provider_started(
-            recognition, claim.token, request
+            recognition, claim.token, request, wire=wire
         )
         session.get(ExtractionWorkUnit, recognition).lease_expires_at = now(session) - timedelta(
             seconds=1
@@ -999,10 +1144,10 @@ def test_unknown_provider_outcome_requires_acknowledgement_and_keeps_limits(
     with ctx["factory"].begin() as session:
         claim = ExtractionCoordinator(session, settings).claim(recognition)
         assert claim is not None
-    _, request, _ = request_for(ctx["factory"], ctx["storage"], claim)
+    wire, request, _ = request_for(ctx["factory"], ctx["storage"], claim)
     with ctx["factory"].begin() as session:
         coordinator = ExtractionCoordinator(session, settings)
-        coordinator.mark_provider_started(recognition, claim.token, request)
+        coordinator.mark_provider_started(recognition, claim.token, request, wire=wire)
         session.get(ExtractionWorkUnit, recognition).lease_expires_at = now(session) - timedelta(
             seconds=1
         )
@@ -1613,7 +1758,7 @@ def test_recognition_image_binding_rejects_foreign_dispatch(operation_context):
     assert request.image == pinned.image
     with ctx["factory"].begin() as session:
         coordinator = ExtractionCoordinator(session, ctx["settings"])
-        coordinator.mark_provider_started(unit_id, claim.token, request)
+        coordinator.mark_provider_started(unit_id, claim.token, request, wire=wire)
 
     with ctx["factory"].begin() as session:
         unit = session.get(ExtractionWorkUnit, unit_id)
@@ -1662,7 +1807,7 @@ def test_recognition_admission_audit_uses_the_fenced_dispatch_receipt(operation_
     wire, request, _ = request_for(ctx["factory"], ctx["storage"], claim)
     with ctx["factory"].begin() as session:
         ExtractionCoordinator(session, ctx["settings"]).mark_provider_started(
-            unit_id, claim.token, request
+            unit_id, claim.token, request, wire=wire
         )
 
     store = InMemoryObjectStorage()
@@ -1800,7 +1945,7 @@ def test_canonical_recognition_persistence(operation_context, mutation):
     wire, request, source = request_for(ctx["factory"], ctx["storage"], claim)
     with ctx["factory"].begin() as session:
         ExtractionCoordinator(session, ctx["settings"]).mark_provider_started(
-            unit_id, claim.token, request
+            unit_id, claim.token, request, wire=wire
         )
 
     box = {
@@ -2168,7 +2313,7 @@ def test_recognition_cutover_rejects_incompatible_execution(
     if boundary == "publication":
         with ctx["factory"].begin() as session:
             ExtractionCoordinator(session, ctx["settings"]).mark_provider_started(
-                unit_id, claim.token, request
+                unit_id, claim.token, request, wire=wire
             )
         retained = retain_output(
             InMemoryObjectStorage(),
@@ -2208,7 +2353,7 @@ def test_recognition_cutover_rejects_incompatible_execution(
                 coordinator.retry(run_id)
         elif boundary == "dispatch":
             with pytest.raises(ValueError, match=expected):
-                coordinator.mark_provider_started(unit_id, claim.token, request)
+                coordinator.mark_provider_started(unit_id, claim.token, request, wire=wire)
         else:
             with pytest.raises(ValueError, match=expected):
                 coordinator.complete_stage(

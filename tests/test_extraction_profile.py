@@ -25,6 +25,29 @@ def test_profile_round_trips_and_rejects_pinned_manifest_drift():
     ).identity_hash != (profile.identity_hash)
 
 
+def test_lossless_rendition_is_default_and_frozen_settings_remain_pinnable():
+    settings = Settings(_env_file=None)
+    default = extraction_profile(settings)
+    frozen = extraction_profile(
+        settings.model_copy(
+            update={
+                "extraction_lossless_image_rendition": False,
+                "extraction_max_input_bytes": 2_000_000,
+                "extraction_max_request_bytes": 4 * 1024**2,
+            }
+        )
+    )
+    assert default.image_rendition == "lossless-indexed-png-v1"
+    assert default.max_input_bytes == 12 * 1024**2
+    assert default.max_transport_bytes == 20 * 1024**2
+    assert frozen.max_image_pixels == default.max_image_pixels == 20_000_000
+    assert frozen.manifest == default.manifest
+    assert frozen.identity_hash != default.identity_hash
+    assert "image_rendition" not in frozen.model_dump(mode="json")
+    assert read_profile(frozen.model_dump(mode="json")) == frozen
+    assert read_profile(default.model_dump(mode="json")) == default
+
+
 @pytest.mark.parametrize("version", [f"execution-profile-v{i}" for i in range(1, 7)])
 def test_legacy_profile_versions_are_not_readable(version):
     with pytest.raises(ValueError, match="Unsupported pinned"):
