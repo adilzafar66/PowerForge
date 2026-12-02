@@ -1,0 +1,467 @@
+{
+  "version": "f1c8-holdout-annotations-v1",
+  "pages": {
+    "N01": {
+      "document": "Schneider ComPacT NSX100N C10N3TM100",
+      "page": 1,
+      "owners": {
+        "1": {
+          "registry_type": "LV_BREAKER",
+          "exact_tag": null
+        }
+      },
+      "owner_basis": "Top product designation, then the Main and Complementary tables.",
+      "opportunities": [
+        {
+          "owner": "1",
+          "attribute": "model",
+          "value": "NSX100N",
+          "unit": null,
+          "location": "Main: device short name",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "catalog_number",
+          "value": "C10N3TM100",
+          "unit": null,
+          "location": "Product reference below title",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": false,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "pole_count",
+          "value": 3,
+          "unit": null,
+          "location": "Main: poles description",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": false,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_voltage",
+          "value": "690",
+          "unit": "V",
+          "location": "Main: Ue",
+          "condition": "AC, 50/60 Hz",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "trip_unit_type",
+          "value": "THERMAL_MAGNETIC",
+          "unit": null,
+          "location": "Main: trip unit technology",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "interrupting_rating",
+          "value": "90",
+          "unit": "kA",
+          "location": "Main: breaking-capacity block, row 1",
+          "condition": "IEC 60947-2, 220/240 V AC, 50/60 Hz; Icu",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "interrupting_rating",
+          "value": "50",
+          "unit": "kA",
+          "location": "Main: breaking-capacity block, row 2",
+          "condition": "IEC 60947-2, 380/415 V AC, 50/60 Hz; Icu",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "interrupting_rating",
+          "value": "50",
+          "unit": "kA",
+          "location": "Main: breaking-capacity block, row 3",
+          "condition": "IEC 60947-2, 440 V AC, 50/60 Hz; Icu",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "interrupting_rating",
+          "value": "36",
+          "unit": "kA",
+          "location": "Main: breaking-capacity block, row 4",
+          "condition": "IEC 60947-2, 500 V AC, 50/60 Hz; Icu",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "interrupting_rating",
+          "value": "35",
+          "unit": "kA",
+          "location": "Main: breaking-capacity block, row 5",
+          "condition": "IEC 60947-2, 525 V AC, 50/60 Hz; Icu",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "interrupting_rating",
+          "value": "10",
+          "unit": "kA",
+          "location": "Main: breaking-capacity block, row 6",
+          "condition": "IEC 60947-2, 660/690 V AC, 50/60 Hz; Icu",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "interrupting_rating",
+          "value": "85",
+          "unit": "kA",
+          "location": "Main: breaking-capacity block, row 7",
+          "condition": "UL 60947-4-1, 240 V AC, 50/60 Hz; UL interrupting rating",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "interrupting_rating",
+          "value": "50",
+          "unit": "kA",
+          "location": "Main: breaking-capacity block, row 8",
+          "condition": "UL 60947-4-1, 480 V AC, 50/60 Hz; UL interrupting rating",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "interrupting_rating",
+          "value": "10",
+          "unit": "kA",
+          "location": "Main: breaking-capacity block, row 9",
+          "condition": "UL 60947-4-1, 600 V AC, 50/60 Hz; UL interrupting rating",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        }
+      ],
+      "negative_controls": [
+        "Exclude all six Ics rows from interrupting_rating even when the numbers match Icu. Use the labeled kind and governing standard. Preserve each printed multi-voltage duty as one conditioned opportunity.",
+        "Keep 800 V insulation and 8 kV impulse ratings distinct from Ue. The printed In alone does not establish a separate frame or pickup value.",
+        "The catalog code and device short name are not equipment tags."
+      ]
+    },
+    "N02": {
+      "document": "ABB Baldor-Reliance ENCP3581T-4",
+      "page": 8,
+      "owners": {
+        "1": {
+          "registry_type": "INDUCTION_MOTOR",
+          "exact_tag": null
+        }
+      },
+      "owner_basis": "Packet header identifies the model. Two upper blocks and lower load table refer to that motor.",
+      "opportunities": [
+        {
+          "owner": "1",
+          "attribute": "model",
+          "value": "ENCP3581T-4",
+          "unit": null,
+          "location": "Packet header",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": false,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_active_power",
+          "value": "1",
+          "unit": "hp",
+          "location": "Nameplate output row with HP in label",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_voltage",
+          "value": "460",
+          "unit": "V",
+          "location": "Nameplate voltage row",
+          "condition": "single voltage, 60 Hz",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "full_load_current",
+          "value": "1.5",
+          "unit": "A",
+          "location": "Nameplate Full Load Amps row",
+          "condition": "nameplate, 460 V at 60 Hz",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": false,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "full_load_current",
+          "value": "1.49",
+          "unit": "A",
+          "location": "Load Characteristics, line amperes, 100% column",
+          "condition": "100% rated load; typical performance, 460 V at 60 Hz",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": false,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_speed",
+          "value": "1775",
+          "unit": "rpm",
+          "location": "Nameplate R.P.M. row",
+          "condition": "rated shaft speed",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": false,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "phase_count",
+          "value": 3,
+          "unit": null,
+          "location": "Nameplate Hz and Phase row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": false,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "service_factor",
+          "value": "1.15",
+          "unit": null,
+          "location": "Nameplate Service Factor row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": false,
+          "rationale": null
+        }
+      ],
+      "negative_controls": [
+        "Flag bare power-factor printings, including 72 and locked-rotor 57.3, as explicit-scale abstention probes. The percent header is for load, not power factor. Literal preservation is reviewable, but do not create a canonical ratio from bare digits.",
+        "Keep starting current separate when a locked-rotor basis is not established. Keep 1775 rated RPM separate from the typical table speed and theoretical synchronous speed.",
+        "Treat this page as a model-specific motor sheet with provisional source disposition where applicable and no physical tag."
+      ]
+    },
+    "N03": {
+      "document": "AvK DIG 142 d/4, dig142d_4_50_6600",
+      "page": 1,
+      "owners": {
+        "1": {
+          "registry_type": "SYNCHRONOUS_GENERATOR",
+          "exact_tag": null
+        }
+      },
+      "owner_basis": "Generator data identifies one specific alternator configuration. The customer field says generic datasheet, with no confirmed installation or tag.",
+      "opportunities": [
+        {
+          "owner": "1",
+          "attribute": "model",
+          "value": "DIG 142 d/4",
+          "unit": null,
+          "location": "Generator data: Generator row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": false,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "pole_count",
+          "value": 4,
+          "unit": null,
+          "location": "Generator data: Poles value",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": false,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_apparent_power",
+          "value": "4050",
+          "unit": "kVA",
+          "location": "Generator data: Rated power row",
+          "condition": "rated PF 0.80",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_apparent_power",
+          "value": "3263",
+          "unit": "kVA",
+          "location": "Generator data: power at PF 1 row",
+          "condition": "PF 1.0",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_power_factor",
+          "value": "0.80",
+          "unit": null,
+          "location": "Generator data: Power factor row",
+          "condition": "rated operating point",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_voltage",
+          "value": "6.6",
+          "unit": "kV",
+          "location": "Generator data: Rated voltage row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "rated_speed",
+          "value": "1500",
+          "unit": "rpm",
+          "location": "Generator data: Speed 1500 1/min row",
+          "condition": "rated 50 Hz",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": false,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "xd",
+          "value": "2.81",
+          "unit": "p.u.",
+          "location": "Reactances table: xd, unsaturated column",
+          "condition": "unsaturated",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "xd",
+          "value": "2.53",
+          "unit": "p.u.",
+          "location": "Reactances table: xd, saturated column",
+          "condition": "saturated",
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": true,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "tdo_transient",
+          "value": "3.6",
+          "unit": "s",
+          "location": "Time constants: T_d0 prime row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": false,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "tdo_subtransient",
+          "value": "0.02823",
+          "unit": "s",
+          "location": "Time constants: T_d0 double-prime row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": false,
+          "rationale": null
+        },
+        {
+          "owner": "1",
+          "attribute": "armature_time_constant",
+          "value": "0.12",
+          "unit": "s",
+          "location": "Time constants: T_a row",
+          "condition": null,
+          "origin": "EXTRACTED",
+          "form": "VALUE",
+          "required": false,
+          "rationale": null
+        }
+      ],
+      "negative_controls": [
+        "Do not convert mechanical input power or load-application capacity into rated apparent power. Do not treat the two operating points as conflicting ratings.",
+        "Do not promote rated values to reactance reference bases without a stated basis. Preserve the printed decimal precision for the time constants.",
+        "Use EXTRACTED for the explicitly printed speed; do not substitute a calculation from the already available pole count and frequency."
+      ]
+    }
+  }
+}

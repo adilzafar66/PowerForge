@@ -1,0 +1,50 @@
+{
+  "version": "f1c8-review-v1",
+  "recognition": {
+    "minimum_stage_1_admission_fraction": 0.95,
+    "minimum_supplied_precision": 0.90,
+    "minimum_supplied_recall": 0.90,
+    "minimum_registry_classification_accuracy": 0.95,
+    "minimum_exact_nonnull_tag_accuracy": 0.95,
+    "minimum_collective_type_evidence": 0.80
+  },
+  "attributes": {
+    "minimum_completeness_on_correctly_recognized_owners": 0.85,
+    "minimum_end_to_end_correct_recall": 0.75,
+    "minimum_strict_engineering_correctness": 0.90,
+    "maximum_unsupported_published_assertion_fraction": 0.05,
+    "minimum_assigned_owner_link_accuracy": 0.95,
+    "minimum_collectively_sufficient_evidence": 0.80,
+    "minimum_occurrence_specific_localization": 0.80
+  },
+  "require_review_of_every_stage_admission_failure": true,
+  "zero_tolerance": [
+    "false eligible publication on the negative control",
+    "accepted foreign owner or source binding",
+    "stale unbound or unaudited publication",
+    "lost same-condition competing claim",
+    "silent material numerical coercion"
+  ],
+  "primary_attribute_cohort": "unseen",
+  "primary_stage_2_evidence_axes": [
+    "occurrence-specific localization",
+    "value readability and clipping",
+    "collective context completeness",
+    "mechanical corroboration and witness integrity"
+  ],
+  "historical_sidecar": {
+    "original_results_immutable": true,
+    "F03": {
+      "published_local_refs": ["attribute-15", "attribute-16", "attribute-17", "attribute-18", "attribute-19"],
+      "disposition": "Printed IEC Ics values are inapplicable to interrupting_rating under the approved convention. Retain the five UL opportunities. Do not credit equal printed magnitudes across the two rating roles."
+    },
+    "H02": {
+      "published_local_refs": ["attribute-9", "attribute-10"],
+      "disposition": "4.90 percent short-circuit impedance and its printed X/R 1.54 are eligible EXTRACTED positive-sequence quantities on the established model-specific two-winding basis. Zero sequence requires its own source support."
+    },
+    "D01": {
+      "published_local_refs": ["attribute-15"],
+      "disposition": "Separately review the conventional 6.70 percent drawing estimate at 170 degrees C and 2000 kVA as an EXTRACTED positive-sequence candidate if the diagram and test basis establish applicability. Credit estimated-drawing status only. The final measured nameplate value remains unestablished. The historical opportunity list stays unchanged."
+    }
+  }
+}

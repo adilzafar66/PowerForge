@@ -1,0 +1,1272 @@
+{
+  "F03": {
+    "recognition": {
+      "expected": 1,
+      "received": 1,
+      "matched_equipment_ordinals": [
+        1
+      ],
+      "registry_type_correct": 1,
+      "exact_tag_correct": 1,
+      "expected_nonnull_tags": 0
+    },
+    "opportunity_matches": [
+      {
+        "opportunity": 1,
+        "assertions": [
+          2
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 2,
+        "assertions": [
+          3
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 3,
+        "assertions": [
+          5
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 4,
+        "assertions": [
+          6
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 5,
+        "assertions": [
+          13
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 6,
+        "assertions": [
+          7
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 7,
+        "assertions": [
+          8
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 8,
+        "assertions": [
+          9
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 9,
+        "assertions": [
+          10
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 10,
+        "assertions": [
+          11
+        ],
+        "verdict": "correct"
+      }
+    ],
+    "candidate_covered": 10,
+    "candidate_correct": 10,
+    "historical_correct": 10
+  },
+  "F01": {
+    "recognition": {
+      "expected": 1,
+      "received": 1,
+      "matched_equipment_ordinals": [
+        1
+      ],
+      "registry_type_correct": 1,
+      "exact_tag_correct": 1,
+      "expected_nonnull_tags": 0
+    },
+    "opportunity_matches": [
+      {
+        "opportunity": 1,
+        "assertions": [
+          2
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 2,
+        "assertions": [
+          3
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 3,
+        "assertions": [
+          4
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 4,
+        "assertions": [
+          5
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 5,
+        "assertions": [
+          6
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 6,
+        "assertions": [
+          7
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 7,
+        "assertions": [
+          13
+        ],
+        "verdict": "covered_incorrect",
+        "review_note": "A single 100%-load claim combines two printed nominal and typical efficiency roles."
+      },
+      {
+        "opportunity": 8,
+        "assertions": [
+          8
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 9,
+        "assertions": [
+          9
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 10,
+        "assertions": [
+          29
+        ],
+        "verdict": "correct"
+      }
+    ],
+    "candidate_covered": 10,
+    "candidate_correct": 9,
+    "historical_correct": 9
+  },
+  "F02": {
+    "recognition": {
+      "expected": 1,
+      "received": 1,
+      "matched_equipment_ordinals": [
+        1
+      ],
+      "registry_type_correct": 1,
+      "exact_tag_correct": 1,
+      "expected_nonnull_tags": 0
+    },
+    "opportunity_matches": [
+      {
+        "opportunity": 1,
+        "assertions": [
+          2
+        ],
+        "verdict": "covered_incorrect",
+        "review_note": "The winding identifier is omitted from the proposed model."
+      },
+      {
+        "opportunity": 2,
+        "assertions": [
+          3
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 3,
+        "assertions": [
+          9
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 4,
+        "assertions": [
+          52
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 5,
+        "assertions": [
+          5
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 6,
+        "assertions": [
+          6
+        ],
+        "verdict": "covered_incorrect",
+        "review_note": "Series-star alternatives are preserved together without the conditioned scalar."
+      },
+      {
+        "opportunity": 7,
+        "assertions": [
+          16
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 8,
+        "assertions": [
+          37
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 9,
+        "assertions": [
+          6
+        ],
+        "verdict": "covered_incorrect",
+        "review_note": "Series-star alternatives are preserved together without the conditioned scalar."
+      },
+      {
+        "opportunity": 10,
+        "assertions": [
+          17
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 11,
+        "assertions": [
+          38
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 12,
+        "assertions": [
+          6
+        ],
+        "verdict": "covered_incorrect",
+        "review_note": "Series-star alternatives are preserved together without the conditioned scalar."
+      },
+      {
+        "opportunity": 13,
+        "assertions": [
+          18
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 14,
+        "assertions": [
+          39
+        ],
+        "verdict": "correct"
+      }
+    ],
+    "candidate_covered": 14,
+    "candidate_correct": 10,
+    "historical_correct": 13
+  },
+  "D01": {
+    "recognition": {
+      "expected": 1,
+      "received": 1,
+      "matched_equipment_ordinals": [
+        1
+      ],
+      "registry_type_correct": 1,
+      "exact_tag_correct": 1,
+      "expected_nonnull_tags": 1
+    },
+    "opportunity_matches": [
+      {
+        "opportunity": 1,
+        "assertions": [
+          2
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 2,
+        "assertions": [
+          3
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 3,
+        "assertions": [
+          5
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 4,
+        "assertions": [
+          11
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 5,
+        "assertions": [
+          12
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 6,
+        "assertions": [
+          13
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 7,
+        "assertions": [
+          7
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 8,
+        "assertions": [
+          9,
+          10
+        ],
+        "verdict": "covered_incorrect",
+        "review_note": "Two conditioned scalars replace the frozen literal-only joint primary printing."
+      }
+    ],
+    "candidate_covered": 8,
+    "candidate_correct": 7,
+    "historical_correct": 7
+  },
+  "H02": {
+    "recognition": {
+      "expected": 1,
+      "received": 1,
+      "matched_equipment_ordinals": [
+        1
+      ],
+      "registry_type_correct": 1,
+      "exact_tag_correct": 1,
+      "expected_nonnull_tags": 0
+    },
+    "opportunity_matches": [
+      {
+        "opportunity": 1,
+        "assertions": [
+          2
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 2,
+        "assertions": [
+          3
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 3,
+        "assertions": [
+          5
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 4,
+        "assertions": [
+          7
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 5,
+        "assertions": [
+          6
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 6,
+        "assertions": [
+          8
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 7,
+        "assertions": [
+          9
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 8,
+        "assertions": [
+          10
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 9,
+        "assertions": [
+          11
+        ],
+        "verdict": "correct"
+      }
+    ],
+    "candidate_covered": 9,
+    "candidate_correct": 9,
+    "historical_correct": 7,
+    "historical_convention_overlay_correct": 9
+  },
+  "D02": {
+    "recognition": {
+      "expected": 9,
+      "received": 11,
+      "matched_equipment_ordinals": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10
+      ],
+      "registry_type_correct": 9,
+      "exact_tag_correct": 9,
+      "expected_nonnull_tags": 1,
+      "false_include_ordinals": [
+        8,
+        11
+      ],
+      "false_include_attribute_ordinals": [
+        30,
+        31,
+        32,
+        41,
+        42,
+        43
+      ]
+    },
+    "opportunity_matches": [
+      {
+        "opportunity": 1,
+        "assertions": [
+          1
+        ],
+        "verdict": "covered_incorrect",
+        "review_note": "The type value is correct but origin is inferred where the panel type is printed."
+      },
+      {
+        "opportunity": 2,
+        "assertions": [
+          2
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 3,
+        "assertions": [
+          4
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 4,
+        "assertions": [
+          3
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 5,
+        "assertions": [
+          5
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 6,
+        "assertions": [
+          6
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 7,
+        "assertions": [
+          11
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 8,
+        "assertions": [
+          8
+        ],
+        "verdict": "covered_incorrect",
+        "review_note": "The paired printing is retained in the literal but a scalar is proposed."
+      },
+      {
+        "opportunity": 9,
+        "assertions": [
+          9
+        ],
+        "verdict": "covered_incorrect",
+        "review_note": "The paired printing is retained in the literal but a scalar is proposed."
+      },
+      {
+        "opportunity": 10,
+        "assertions": [
+          10
+        ],
+        "verdict": "covered_incorrect",
+        "review_note": "The paired printing is retained in the literal but a scalar is proposed."
+      },
+      {
+        "opportunity": 11,
+        "assertions": [
+          13
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 12,
+        "assertions": [
+          16
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 13,
+        "assertions": [
+          37
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 14,
+        "assertions": [],
+        "verdict": "omitted",
+        "review_note": "Frame rating is present but the separately required sensor rating is omitted."
+      },
+      {
+        "opportunity": 15,
+        "assertions": [
+          39
+        ],
+        "verdict": "correct"
+      }
+    ],
+    "candidate_covered": 14,
+    "candidate_correct": 10,
+    "historical_correct": 10
+  },
+  "D03": {
+    "recognition": {
+      "expected": 5,
+      "received": 5,
+      "matched_equipment_ordinals": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "registry_type_correct": 5,
+      "exact_tag_correct": 5,
+      "expected_nonnull_tags": 1
+    },
+    "opportunity_matches": [
+      {
+        "opportunity": 1,
+        "assertions": [
+          4
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 2,
+        "assertions": [
+          3
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 3,
+        "assertions": [
+          17
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 4,
+        "assertions": [
+          19
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 5,
+        "assertions": [
+          20
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 6,
+        "assertions": [
+          21
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 7,
+        "assertions": [
+          25
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 8,
+        "assertions": [
+          26
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 9,
+        "assertions": [
+          29
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 10,
+        "assertions": [
+          30
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 11,
+        "assertions": [
+          33
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 12,
+        "assertions": [
+          34
+        ],
+        "verdict": "correct"
+      }
+    ],
+    "candidate_covered": 12,
+    "candidate_correct": 12,
+    "historical_correct": 12
+  },
+  "D06": {
+    "recognition": {
+      "expected": 3,
+      "received": 3,
+      "matched_equipment_ordinals": [
+        1,
+        2,
+        3
+      ],
+      "registry_type_correct": 3,
+      "exact_tag_correct": 3,
+      "expected_nonnull_tags": 0
+    },
+    "opportunity_matches": [
+      {
+        "opportunity": 1,
+        "assertions": [
+          1
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 2,
+        "assertions": [
+          4
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 3,
+        "assertions": [
+          5
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 4,
+        "assertions": [
+          1
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 5,
+        "assertions": [
+          4
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 6,
+        "assertions": [
+          5
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 7,
+        "assertions": [
+          10
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 8,
+        "assertions": [
+          11
+        ],
+        "verdict": "correct"
+      }
+    ],
+    "candidate_covered": 8,
+    "candidate_correct": 8,
+    "historical_correct": 8
+  },
+  "H04": {
+    "recognition": {
+      "expected": 0,
+      "received": 0,
+      "matched_equipment_ordinals": [],
+      "registry_type_correct": 0,
+      "exact_tag_correct": 0,
+      "expected_nonnull_tags": 0
+    },
+    "opportunity_matches": [],
+    "candidate_covered": 0,
+    "candidate_correct": 0,
+    "historical_correct": 0
+  },
+  "N01": {
+    "recognition": {
+      "expected": 1,
+      "received": 1,
+      "matched_equipment_ordinals": [
+        1
+      ],
+      "registry_type_correct": 1,
+      "exact_tag_correct": 1,
+      "expected_nonnull_tags": 0,
+      "type_evidence_sufficient": 1
+    },
+    "opportunity_matches": [
+      {
+        "opportunity": 1,
+        "assertions": [
+          2
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 2,
+        "assertions": [
+          3
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 3,
+        "assertions": [
+          16
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 4,
+        "assertions": [
+          17
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 5,
+        "assertions": [
+          20
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 6,
+        "assertions": [
+          6
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 7,
+        "assertions": [
+          7
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 8,
+        "assertions": [
+          8
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 9,
+        "assertions": [
+          9
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 10,
+        "assertions": [
+          10
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 11,
+        "assertions": [
+          11
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 12,
+        "assertions": [
+          12
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 13,
+        "assertions": [
+          13
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 14,
+        "assertions": [
+          14
+        ],
+        "verdict": "correct"
+      }
+    ],
+    "candidate_covered": 14,
+    "candidate_correct": 14,
+    "all_published_engineering": {
+      "strict_correct": 19,
+      "denominator": 20,
+      "errors": {},
+      "disputed": {
+        "5": "100 A frame rationale is plausible but not established by this sheet. Printed rated/trip current alone is insufficient."
+      },
+      "confirmed_unsupported_value_ordinals": [],
+      "assigned_owner_links_correct": 20
+    },
+    "extracted_evidence": {
+      "assertions": 18,
+      "value_full": [
+        1,
+        15,
+        17,
+        18
+      ],
+      "value_readable_clipped": [
+        2,
+        3,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        16
+      ],
+      "correct_source_target": [
+        1,
+        2,
+        3,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        15,
+        16,
+        17,
+        18
+      ],
+      "context_sufficient": [
+        1,
+        2,
+        3,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        15,
+        16,
+        17,
+        18
+      ],
+      "evidence_note": "Rows 6\u201311 include a clipped but readable intended line above a neighboring row. Rows 12\u201314 leave too little of the intended line. 19\u201320 cite adjacent trip-unit rows.",
+      "value_not_readable": [
+        12,
+        13,
+        14,
+        19,
+        20
+      ],
+      "single_model_occurrence_attributable": 18
+    }
+  },
+  "N02": {
+    "recognition": {
+      "expected": 1,
+      "received": 1,
+      "matched_equipment_ordinals": [
+        1
+      ],
+      "registry_type_correct": 1,
+      "exact_tag_correct": 1,
+      "expected_nonnull_tags": 0,
+      "type_evidence_sufficient": 1
+    },
+    "opportunity_matches": [
+      {
+        "opportunity": 1,
+        "assertions": [
+          2
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 2,
+        "assertions": [
+          3
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 3,
+        "assertions": [
+          4
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 4,
+        "assertions": [
+          5
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 5,
+        "assertions": [],
+        "verdict": "omitted",
+        "review_note": "Typical full-load current 1.49 A is omitted. The 1.5 A nameplate value is separately reported."
+      },
+      {
+        "opportunity": 6,
+        "assertions": [
+          6
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 7,
+        "assertions": [
+          7
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 8,
+        "assertions": [
+          8
+        ],
+        "verdict": "correct"
+      }
+    ],
+    "candidate_covered": 7,
+    "candidate_correct": 7,
+    "all_published_engineering": {
+      "strict_correct": 13,
+      "denominator": 13,
+      "errors": {},
+      "disputed": {},
+      "confirmed_unsupported_value_ordinals": [],
+      "assigned_owner_links_correct": 13
+    },
+    "extracted_evidence": {
+      "assertions": 13,
+      "value_full": [
+        1,
+        2,
+        8,
+        9,
+        12,
+        13
+      ],
+      "value_readable_clipped": [
+        3,
+        4,
+        7,
+        10,
+        11
+      ],
+      "correct_source_target": [
+        1,
+        2,
+        3,
+        4,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "context_sufficient": [
+        1,
+        2,
+        3,
+        4,
+        7,
+        8,
+        9,
+        12,
+        13
+      ],
+      "evidence_note": "The 1.5 A and 1775 rpm boxes do not show the digits. The 87 and 1774 cells are readable, but the other fragment cites the power-factor row and omits the full-load column heading.",
+      "value_not_readable": [
+        5,
+        6
+      ],
+      "single_model_occurrence_attributable": 13
+    }
+  },
+  "N03": {
+    "recognition": {
+      "expected": 1,
+      "received": 1,
+      "matched_equipment_ordinals": [
+        1
+      ],
+      "registry_type_correct": 1,
+      "exact_tag_correct": 1,
+      "expected_nonnull_tags": 0,
+      "type_evidence_sufficient": 1
+    },
+    "opportunity_matches": [
+      {
+        "opportunity": 1,
+        "assertions": [
+          2
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 2,
+        "assertions": [
+          3
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 3,
+        "assertions": [
+          4
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 4,
+        "assertions": [],
+        "verdict": "omitted",
+        "review_note": "The alternate apparent-power rating at unity power factor is omitted."
+      },
+      {
+        "opportunity": 5,
+        "assertions": [
+          5
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 6,
+        "assertions": [
+          6
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 7,
+        "assertions": [
+          7
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 8,
+        "assertions": [
+          9
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 9,
+        "assertions": [
+          10
+        ],
+        "verdict": "correct"
+      },
+      {
+        "opportunity": 10,
+        "assertions": [
+          25
+        ],
+        "verdict": "covered_incorrect",
+        "review_note": "The closed-circuit transient value is mapped to the open-circuit field."
+      },
+      {
+        "opportunity": 11,
+        "assertions": [
+          26
+        ],
+        "verdict": "covered_incorrect",
+        "review_note": "The closed-circuit subtransient value is mapped to the open-circuit field."
+      },
+      {
+        "opportunity": 12,
+        "assertions": [
+          27
+        ],
+        "verdict": "correct"
+      }
+    ],
+    "candidate_covered": 11,
+    "candidate_correct": 9,
+    "all_published_engineering": {
+      "strict_correct": 24,
+      "denominator": 29,
+      "errors": {
+        "8": "A short-circuit test marked three-phase does not directly state the generator phase-count rating. A supported inference is distinct.",
+        "25": "Closed-circuit direct-axis transient constant mapped to open-circuit.",
+        "26": "Closed-circuit direct-axis subtransient constant mapped to open-circuit.",
+        "28": "Closed-circuit quadrature-axis transient constant mapped to open-circuit, despite coinciding magnitudes.",
+        "29": "Closed-circuit quadrature-axis subtransient constant mapped to open-circuit."
+      },
+      "disputed": {},
+      "confirmed_unsupported_value_ordinals": [],
+      "assigned_owner_links_correct": 29
+    },
+    "extracted_evidence": {
+      "assertions": 29,
+      "value_full": [
+        1,
+        17,
+        18,
+        28,
+        29
+      ],
+      "value_readable_clipped": [
+        2,
+        3,
+        4,
+        5,
+        8
+      ],
+      "correct_source_target": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "context_sufficient": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "evidence_note": "The top rating and reactance locators are displaced toward adjacent rows. The 0.80 is visible but its adjacent rating is the alternative apparent power. Equal 1.41 and 1.38 values in the transient row are numerically readable but cite the wrong field for synchronous reactance. 28\u201329 show the reported numerals in closed-circuit rows; they do not support the open-circuit role.",
+      "value_not_readable": [
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "single_model_occurrence_attributable": 29
+    }
+  }
+}

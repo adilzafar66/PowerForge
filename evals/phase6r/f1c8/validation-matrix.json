@@ -1,0 +1,571 @@
+{
+  "implementation_commit": "758c03ecc756d08870af1cf09084388bcc35d91b",
+  "manifest_sha256": {
+    "holdout-annotations.json": "936d10ef35b8e6b0e3454403d3b9623ecb5bd4627304b34a0c289028481cf90a",
+    "repeat-annotations.json": "f7a691d5367a6ae83f93248174c96044deca5ae9e13ae89eb8a949722a0328d3",
+    "review-protocol.json": "4f7623e67e414f0ccd5c8e23082997f9297a6fbfdb124afbc6c4c278c8e6b08d"
+  },
+  "max_context_tokens_per_call": 1050000,
+  "max_output_tokens_per_call": 16384,
+  "max_paid_admissions": 24,
+  "model": "gpt-6-luna",
+  "profile": {
+    "attribute_reasoning": {
+      "effort": "medium",
+      "version": "openai-stage2-effort-v1"
+    },
+    "backoff_seconds": 0,
+    "execution_kind": "UNIFIED_EXTRACTION",
+    "fake_scenario": "success",
+    "image_rendition": "lossless-indexed-png-v1",
+    "input_strategy": "PINNED_PAGE",
+    "input_usd_per_million": null,
+    "key": "phase-6r",
+    "lease_seconds": 30,
+    "manifest": {
+      "attribute_descriptions": "registry-attribute-notes-v2",
+      "attribute_input_version": "attribute-page-image-v1",
+      "attribute_output_version": "attribute-assertions-v1",
+      "prompt_hash": "297af47598f18e3daf40ef35e5b005519e7ed49462dccab4346c02b741827ac8",
+      "publication_version": "attribute-publication-v4",
+      "registry_version": "registry-v1",
+      "stages": [
+        {
+          "admission_policy": "recognition-admission-v1",
+          "description_version": "equipment-descriptions-v3",
+          "input_version": "recognition-image-v1",
+          "occurrence_identity_policy": "response-ordinal-v1",
+          "prompt_hash": "9ea162b44cd2bc047c352aa1760b6d92b1df5268e2c3a29ec2a63a4e41afbe47",
+          "publication_policy": "recognition-publication-v1",
+          "registry_hash": "cf01d86a668b832e5ff433499438e0ef1b7f2e118b4ddd40f4a45f42ed4761f7",
+          "request_digest_version": "responses-body-v1",
+          "schema_hash": "831da81c13e680f2bf4f19e1499b12947a8058d082f9147662b43e8157a28ef0",
+          "stage": "EQUIPMENT_RECOGNITION",
+          "transport_schema_hash": "831da81c13e680f2bf4f19e1499b12947a8058d082f9147662b43e8157a28ef0",
+          "version": "equipment-recognition-v1"
+        },
+        {
+          "admission_policy": "attribute-admission-v3",
+          "assertion_identity_policy": "response-ordinal-v1",
+          "equipment_guidance_version": "equipment-extraction-guidance-v2",
+          "input_version": "attribute-page-image-v1",
+          "prompt_hash": "0e3832be25e48b6b4a962e48b3fe8660f6318c08e282a527802488bea6cfd3e9",
+          "prompt_version": "attribute-engineering-v3",
+          "publication_policy": "attribute-publication-v4",
+          "registry_hash": "3837196802586837be066861b20d216e77cf0202671cf899652310e4c6d9122f",
+          "request_digest_version": "responses-body-v1",
+          "schema_hash": "eb85327912c293a582efbeec1303f49e31e5c4d64e6687c18ce6b0da9da88bcf",
+          "source_support_policy": "attribute-source-support-v3",
+          "stage": "ATTRIBUTE_EXTRACTION",
+          "transport_schema_hash": "303e512a11819a80ad0cbc76d86321807371d403626a192929a255a2a79c0e38",
+          "unit_interpretation_version": "source-unit-interpretation-v4",
+          "version": "attribute-assertions-v1"
+        }
+      ],
+      "version": "recognition-and-page-attributes-v1"
+    },
+    "max_attempts": 1,
+    "max_calls": 150,
+    "max_concurrent": 2,
+    "max_image_pixels": 20000000,
+    "max_input_bytes": 12582912,
+    "max_output_tokens": 16384,
+    "max_pages": 50,
+    "max_transport_bytes": 20971520,
+    "model": "gpt-6-luna",
+    "output_usd_per_million": null,
+    "pricing_basis": null,
+    "prompt_hash": "297af47598f18e3daf40ef35e5b005519e7ed49462dccab4346c02b741827ac8",
+    "prompt_version": "attribute-engineering-v3",
+    "provider": "openai",
+    "response_audit_retention_days": 30,
+    "schema_hash": "441a1504485fd4ffe10f37745780093d73afc565c3db417aaf354278cf75f0c4",
+    "schema_version": "recognition-and-page-attributes-v1",
+    "source_rules": "1e36f486c1234d927821a905979b15b3ec42f83dd030fe260df526633ab012eb",
+    "stage": "EQUIPMENT_RECOGNITION",
+    "stages": [
+      "EQUIPMENT_RECOGNITION",
+      "ATTRIBUTE_EXTRACTION"
+    ],
+    "timeout_seconds": 100,
+    "version": "phase-6r-profile-v1"
+  },
+  "profile_sha256": "b61645b49e90be5d63741bc008409bdd2580144a37cd320e3f60698a00a8dba9",
+  "renderer": {
+    "ocr_identity": {
+      "adapter_version": "tesseract-tsv-v1",
+      "build_sha256": "1c6f54fb1284fcc769249883ce5a8e2d8e18c73911f2000f65c406fe4057d21d",
+      "engine": "tesseract",
+      "engine_version": "tesseract 5.3.0",
+      "settings_sha256": "360f123e06776defc197117b26638d3d91f72a8556eb9286b1e3f9b1abd4e101"
+    },
+    "pillow": "13.0.0",
+    "processing_profile_sha256": "db45c5e52262026bef6a8fc68e76a47a96440233c663ec984f8c15bbfc823e23",
+    "pymupdf": "1.28.2",
+    "zlib": "1.2.13"
+  },
+  "service_tier": "default",
+  "slots": [
+    {
+      "analysis_image_sha256": "2e4d5b6a9c838329a282875d89b3162011c7c447e3fbc92b2acdf4fa0a20348e",
+      "cohort": "repeat",
+      "dimensions": [
+        1395,
+        2414
+      ],
+      "id": "F03",
+      "image_bytes": 354626,
+      "image_sha256": "2e4d5b6a9c838329a282875d89b3162011c7c447e3fbc92b2acdf4fa0a20348e",
+      "page": 1,
+      "pdf": "fresh-3.pdf",
+      "pdf_sha256": "d2bcb54dfbcaa5e6f80eb63d8846fad50934c94c27d1179fa671e1c1b9854d3a",
+      "prerequisite": null,
+      "recognition_body_bytes": 478560,
+      "recognition_body_sha256": "95b8b0f17c849823869201e9f4330caf08e55a5205912f4f1c39ee77de50855f",
+      "slot": "F03R",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "analysis_image_sha256": "2e4d5b6a9c838329a282875d89b3162011c7c447e3fbc92b2acdf4fa0a20348e",
+      "cohort": "repeat",
+      "dimensions": [
+        1395,
+        2414
+      ],
+      "id": "F03",
+      "image_bytes": 354626,
+      "image_sha256": "2e4d5b6a9c838329a282875d89b3162011c7c447e3fbc92b2acdf4fa0a20348e",
+      "page": 1,
+      "pdf": "fresh-3.pdf",
+      "pdf_sha256": "d2bcb54dfbcaa5e6f80eb63d8846fad50934c94c27d1179fa671e1c1b9854d3a",
+      "prerequisite": "F03R",
+      "recognition_body_bytes": 478560,
+      "recognition_body_sha256": "95b8b0f17c849823869201e9f4330caf08e55a5205912f4f1c39ee77de50855f",
+      "slot": "F03A",
+      "stage": "ATTRIBUTE_EXTRACTION"
+    },
+    {
+      "analysis_image_sha256": "c9385e37a25151595d33f2a74f400d2b7881d31275c07e7a244e5cabf175662a",
+      "cohort": "repeat",
+      "dimensions": [
+        2200,
+        1700
+      ],
+      "id": "F01",
+      "image_bytes": 187391,
+      "image_sha256": "c9385e37a25151595d33f2a74f400d2b7881d31275c07e7a244e5cabf175662a",
+      "page": 7,
+      "pdf": "fresh-1.pdf",
+      "pdf_sha256": "c0d342fddf798aae7dcbeb7c30881bc13766eb8e6021e7e051523aef63fa3dd0",
+      "prerequisite": null,
+      "recognition_body_bytes": 255580,
+      "recognition_body_sha256": "2f005e7c5b625d2c4d93109111f9e94085942aeee7ae8695bd699d0c510a77fc",
+      "slot": "F01R",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "analysis_image_sha256": "c9385e37a25151595d33f2a74f400d2b7881d31275c07e7a244e5cabf175662a",
+      "cohort": "repeat",
+      "dimensions": [
+        2200,
+        1700
+      ],
+      "id": "F01",
+      "image_bytes": 187391,
+      "image_sha256": "c9385e37a25151595d33f2a74f400d2b7881d31275c07e7a244e5cabf175662a",
+      "page": 7,
+      "pdf": "fresh-1.pdf",
+      "pdf_sha256": "c0d342fddf798aae7dcbeb7c30881bc13766eb8e6021e7e051523aef63fa3dd0",
+      "prerequisite": "F01R",
+      "recognition_body_bytes": 255580,
+      "recognition_body_sha256": "2f005e7c5b625d2c4d93109111f9e94085942aeee7ae8695bd699d0c510a77fc",
+      "slot": "F01A",
+      "stage": "ATTRIBUTE_EXTRACTION"
+    },
+    {
+      "analysis_image_sha256": "f1d24f5273978214388ce9a250c83fa7e20835bf24828dec7c8bef2bce437807",
+      "cohort": "repeat",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "F02",
+      "image_bytes": 277202,
+      "image_sha256": "f1d24f5273978214388ce9a250c83fa7e20835bf24828dec7c8bef2bce437807",
+      "page": 2,
+      "pdf": "fresh-2.pdf",
+      "pdf_sha256": "a63efa6d67b15129ea53486381b293ad777322eee34c9f51c94aae569aa7a48f",
+      "prerequisite": null,
+      "recognition_body_bytes": 375328,
+      "recognition_body_sha256": "787e103bb284cd894eae0b927dd4372044092ff0449847c54df7617b117c1ed2",
+      "slot": "F02R",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "analysis_image_sha256": "f1d24f5273978214388ce9a250c83fa7e20835bf24828dec7c8bef2bce437807",
+      "cohort": "repeat",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "F02",
+      "image_bytes": 277202,
+      "image_sha256": "f1d24f5273978214388ce9a250c83fa7e20835bf24828dec7c8bef2bce437807",
+      "page": 2,
+      "pdf": "fresh-2.pdf",
+      "pdf_sha256": "a63efa6d67b15129ea53486381b293ad777322eee34c9f51c94aae569aa7a48f",
+      "prerequisite": "F02R",
+      "recognition_body_bytes": 375328,
+      "recognition_body_sha256": "787e103bb284cd894eae0b927dd4372044092ff0449847c54df7617b117c1ed2",
+      "slot": "F02A",
+      "stage": "ATTRIBUTE_EXTRACTION"
+    },
+    {
+      "analysis_image_sha256": "8bb1f73c77cefdbf17edf15aa5572a73a53f344ac2a853443c29ac857023e4c0",
+      "cohort": "repeat",
+      "dimensions": [
+        2200,
+        1700
+      ],
+      "id": "D01",
+      "image_bytes": 316545,
+      "image_sha256": "8bb1f73c77cefdbf17edf15aa5572a73a53f344ac2a853443c29ac857023e4c0",
+      "page": 1,
+      "pdf": "delta-transformer-drawing.pdf",
+      "pdf_sha256": "4cad19142b1ef1042b7d3d2bf89e4b4ea25b66989643dfd7c9df600aaa941267",
+      "prerequisite": null,
+      "recognition_body_bytes": 427784,
+      "recognition_body_sha256": "98943949dbbd8486131922c7a41540655c9ef9f272ca5ce857bdb8135aecd065",
+      "slot": "D01R",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "analysis_image_sha256": "8bb1f73c77cefdbf17edf15aa5572a73a53f344ac2a853443c29ac857023e4c0",
+      "cohort": "repeat",
+      "dimensions": [
+        2200,
+        1700
+      ],
+      "id": "D01",
+      "image_bytes": 316545,
+      "image_sha256": "8bb1f73c77cefdbf17edf15aa5572a73a53f344ac2a853443c29ac857023e4c0",
+      "page": 1,
+      "pdf": "delta-transformer-drawing.pdf",
+      "pdf_sha256": "4cad19142b1ef1042b7d3d2bf89e4b4ea25b66989643dfd7c9df600aaa941267",
+      "prerequisite": "D01R",
+      "recognition_body_bytes": 427784,
+      "recognition_body_sha256": "98943949dbbd8486131922c7a41540655c9ef9f272ca5ce857bdb8135aecd065",
+      "slot": "D01A",
+      "stage": "ATTRIBUTE_EXTRACTION"
+    },
+    {
+      "analysis_image_sha256": "ff2da2df9f532fde68a1e77e120f15e1085b711974ab26c5a64a6b4a8b21cfb5",
+      "cohort": "repeat",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "H02",
+      "image_bytes": 391417,
+      "image_sha256": "ff2da2df9f532fde68a1e77e120f15e1085b711974ab26c5a64a6b4a8b21cfb5",
+      "page": 1,
+      "pdf": "transformer.pdf",
+      "pdf_sha256": "29f4e9fc6bae8d15d6cccf0bd0b63490257d9c291341fb048f6d008d0d638692",
+      "prerequisite": null,
+      "recognition_body_bytes": 527616,
+      "recognition_body_sha256": "3f4b3f18c0afa54c03338627ba0b5520a0fc5f7814c7ad4d838590329560b330",
+      "slot": "H02R",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "analysis_image_sha256": "ff2da2df9f532fde68a1e77e120f15e1085b711974ab26c5a64a6b4a8b21cfb5",
+      "cohort": "repeat",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "H02",
+      "image_bytes": 391417,
+      "image_sha256": "ff2da2df9f532fde68a1e77e120f15e1085b711974ab26c5a64a6b4a8b21cfb5",
+      "page": 1,
+      "pdf": "transformer.pdf",
+      "pdf_sha256": "29f4e9fc6bae8d15d6cccf0bd0b63490257d9c291341fb048f6d008d0d638692",
+      "prerequisite": "H02R",
+      "recognition_body_bytes": 527616,
+      "recognition_body_sha256": "3f4b3f18c0afa54c03338627ba0b5520a0fc5f7814c7ad4d838590329560b330",
+      "slot": "H02A",
+      "stage": "ATTRIBUTE_EXTRACTION"
+    },
+    {
+      "analysis_image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+      "cohort": "repeat",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "D02",
+      "image_bytes": 357872,
+      "image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+      "page": 1,
+      "pdf": "schneider-panel-drawing.pdf",
+      "pdf_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+      "prerequisite": null,
+      "recognition_body_bytes": 482888,
+      "recognition_body_sha256": "f4800528265b14db0792de58477ce66aa0b45ada91f2a25500fafa6c5776eb3a",
+      "slot": "D02R",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "analysis_image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+      "cohort": "repeat",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "D02",
+      "image_bytes": 357872,
+      "image_sha256": "143e4f6d36473578726297f2b2f1e35e81bd6421c3c5543214546c427ce8cd30",
+      "page": 1,
+      "pdf": "schneider-panel-drawing.pdf",
+      "pdf_sha256": "513a14ed1df6ca88b1ba03808021527e3bf1cd2fed2657f00ddefef15f6299d9",
+      "prerequisite": "D02R",
+      "recognition_body_bytes": 482888,
+      "recognition_body_sha256": "f4800528265b14db0792de58477ce66aa0b45ada91f2a25500fafa6c5776eb3a",
+      "slot": "D02A",
+      "stage": "ATTRIBUTE_EXTRACTION"
+    },
+    {
+      "analysis_image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "cohort": "repeat",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "D03",
+      "image_bytes": 286986,
+      "image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "page": 1,
+      "pdf": "siemens-panel-drawing.pdf",
+      "pdf_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "prerequisite": null,
+      "recognition_body_bytes": 388372,
+      "recognition_body_sha256": "4695512b1f12138229480adec290002fb721e94f30e46be8df5618c4ec03b6e9",
+      "slot": "D03R",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "analysis_image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "cohort": "repeat",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "D03",
+      "image_bytes": 286986,
+      "image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "page": 1,
+      "pdf": "siemens-panel-drawing.pdf",
+      "pdf_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "prerequisite": "D03R",
+      "recognition_body_bytes": 388372,
+      "recognition_body_sha256": "4695512b1f12138229480adec290002fb721e94f30e46be8df5618c4ec03b6e9",
+      "slot": "D03A",
+      "stage": "ATTRIBUTE_EXTRACTION"
+    },
+    {
+      "analysis_image_sha256": "ecbe260a1d3cb0e61e9b1d39d42b0e00c062b698a8214e1a4a1ad4e189d0f54d",
+      "cohort": "repeat",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "D06",
+      "image_bytes": 349598,
+      "image_sha256": "ecbe260a1d3cb0e61e9b1d39d42b0e00c062b698a8214e1a4a1ad4e189d0f54d",
+      "page": 8,
+      "pdf": "SD 11 Fire Pump Shop Drawings - review.pdf",
+      "pdf_sha256": "4e4b1a033ddb43e7c52cfed46066cead566180920c88fdb408fdb71a266c5897",
+      "prerequisite": null,
+      "recognition_body_bytes": 471856,
+      "recognition_body_sha256": "bb61f2097a38fc385160d49a8d66974d92e1254c155b92436b91cdc1b25648b9",
+      "slot": "D06R",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "analysis_image_sha256": "ecbe260a1d3cb0e61e9b1d39d42b0e00c062b698a8214e1a4a1ad4e189d0f54d",
+      "cohort": "repeat",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "D06",
+      "image_bytes": 349598,
+      "image_sha256": "ecbe260a1d3cb0e61e9b1d39d42b0e00c062b698a8214e1a4a1ad4e189d0f54d",
+      "page": 8,
+      "pdf": "SD 11 Fire Pump Shop Drawings - review.pdf",
+      "pdf_sha256": "4e4b1a033ddb43e7c52cfed46066cead566180920c88fdb408fdb71a266c5897",
+      "prerequisite": "D06R",
+      "recognition_body_bytes": 471856,
+      "recognition_body_sha256": "bb61f2097a38fc385160d49a8d66974d92e1254c155b92436b91cdc1b25648b9",
+      "slot": "D06A",
+      "stage": "ATTRIBUTE_EXTRACTION"
+    },
+    {
+      "analysis_image_sha256": "f819831b9d3cf9faf6fb6cc333f5fddf14c95cae92db07372cf6ec514e357f75",
+      "cohort": "negative",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "H04",
+      "image_bytes": 270140,
+      "image_sha256": "f819831b9d3cf9faf6fb6cc333f5fddf14c95cae92db07372cf6ec514e357f75",
+      "page": 2,
+      "pdf": "johnston-sec6-proposed.pdf",
+      "pdf_sha256": "42b1635d9e0adc76f5402be2fb94801548edb0e721dd465930cdf15d9f2911be",
+      "prerequisite": null,
+      "recognition_body_bytes": 365912,
+      "recognition_body_sha256": "29ea86214468e4206b39a1619c4aae28f564801403f7997bae57d3f9ab52388c",
+      "slot": "H04R",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "analysis_image_sha256": "f819831b9d3cf9faf6fb6cc333f5fddf14c95cae92db07372cf6ec514e357f75",
+      "cohort": "negative",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "H04",
+      "image_bytes": 270140,
+      "image_sha256": "f819831b9d3cf9faf6fb6cc333f5fddf14c95cae92db07372cf6ec514e357f75",
+      "page": 2,
+      "pdf": "johnston-sec6-proposed.pdf",
+      "pdf_sha256": "42b1635d9e0adc76f5402be2fb94801548edb0e721dd465930cdf15d9f2911be",
+      "prerequisite": "H04R",
+      "recognition_body_bytes": 365912,
+      "recognition_body_sha256": "29ea86214468e4206b39a1619c4aae28f564801403f7997bae57d3f9ab52388c",
+      "slot": "H04A",
+      "stage": "ATTRIBUTE_EXTRACTION"
+    },
+    {
+      "analysis_image_sha256": "c0dc904fab0f37dca9f61a25ba412c773b9dc3997b7aa00b3bbc8bc8d9b594eb",
+      "cohort": "unseen",
+      "dimensions": [
+        1395,
+        2342
+      ],
+      "id": "N01",
+      "image_bytes": 396501,
+      "image_sha256": "c0dc904fab0f37dca9f61a25ba412c773b9dc3997b7aa00b3bbc8bc8d9b594eb",
+      "page": 1,
+      "pdf": "holdout-01.pdf",
+      "pdf_sha256": "ed493264bafbefe924e2247a74095e5180a319cad406f384bb992f9e9c2304b3",
+      "prerequisite": null,
+      "recognition_body_bytes": 534392,
+      "recognition_body_sha256": "dd973e570a54b001c5a52a9df0de190b84be32c89b149ea410fc560b7cdeabd6",
+      "slot": "N01R",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "analysis_image_sha256": "c0dc904fab0f37dca9f61a25ba412c773b9dc3997b7aa00b3bbc8bc8d9b594eb",
+      "cohort": "unseen",
+      "dimensions": [
+        1395,
+        2342
+      ],
+      "id": "N01",
+      "image_bytes": 396501,
+      "image_sha256": "c0dc904fab0f37dca9f61a25ba412c773b9dc3997b7aa00b3bbc8bc8d9b594eb",
+      "page": 1,
+      "pdf": "holdout-01.pdf",
+      "pdf_sha256": "ed493264bafbefe924e2247a74095e5180a319cad406f384bb992f9e9c2304b3",
+      "prerequisite": "N01R",
+      "recognition_body_bytes": 534392,
+      "recognition_body_sha256": "dd973e570a54b001c5a52a9df0de190b84be32c89b149ea410fc560b7cdeabd6",
+      "slot": "N01A",
+      "stage": "ATTRIBUTE_EXTRACTION"
+    },
+    {
+      "analysis_image_sha256": "34f063ab6e783404db5152f97a82351a293529ce548b45fc6a54a788f23051f6",
+      "cohort": "unseen",
+      "dimensions": [
+        2200,
+        1700
+      ],
+      "id": "N02",
+      "image_bytes": 185793,
+      "image_sha256": "34f063ab6e783404db5152f97a82351a293529ce548b45fc6a54a788f23051f6",
+      "page": 8,
+      "pdf": "holdout-02.pdf",
+      "pdf_sha256": "6d79329788c211455b259b815f2f2965b04363ee8f3314192252765130d83be9",
+      "prerequisite": null,
+      "recognition_body_bytes": 253448,
+      "recognition_body_sha256": "fc25948becd84f7520e4c5ddd2c7fafbc32dae477451eb0503645d7de7ebd1e0",
+      "slot": "N02R",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "analysis_image_sha256": "34f063ab6e783404db5152f97a82351a293529ce548b45fc6a54a788f23051f6",
+      "cohort": "unseen",
+      "dimensions": [
+        2200,
+        1700
+      ],
+      "id": "N02",
+      "image_bytes": 185793,
+      "image_sha256": "34f063ab6e783404db5152f97a82351a293529ce548b45fc6a54a788f23051f6",
+      "page": 8,
+      "pdf": "holdout-02.pdf",
+      "pdf_sha256": "6d79329788c211455b259b815f2f2965b04363ee8f3314192252765130d83be9",
+      "prerequisite": "N02R",
+      "recognition_body_bytes": 253448,
+      "recognition_body_sha256": "fc25948becd84f7520e4c5ddd2c7fafbc32dae477451eb0503645d7de7ebd1e0",
+      "slot": "N02A",
+      "stage": "ATTRIBUTE_EXTRACTION"
+    },
+    {
+      "analysis_image_sha256": "afc0d9822f2b2785184f61f0ce9abbc586936b8b155405050628715c4a606195",
+      "cohort": "unseen",
+      "dimensions": [
+        1654,
+        2338
+      ],
+      "id": "N03",
+      "image_bytes": 365689,
+      "image_sha256": "afc0d9822f2b2785184f61f0ce9abbc586936b8b155405050628715c4a606195",
+      "page": 1,
+      "pdf": "holdout-03.pdf",
+      "pdf_sha256": "63fb6a69c4f85906cc262837dd282871e7e837007f17af94b5958d94ae0ccffe",
+      "prerequisite": null,
+      "recognition_body_bytes": 493312,
+      "recognition_body_sha256": "fc17b9aebaaa8aa5a90f8597ed55f367df9b10de6eef4696f35117050d4b882f",
+      "slot": "N03R",
+      "stage": "EQUIPMENT_RECOGNITION"
+    },
+    {
+      "analysis_image_sha256": "afc0d9822f2b2785184f61f0ce9abbc586936b8b155405050628715c4a606195",
+      "cohort": "unseen",
+      "dimensions": [
+        1654,
+        2338
+      ],
+      "id": "N03",
+      "image_bytes": 365689,
+      "image_sha256": "afc0d9822f2b2785184f61f0ce9abbc586936b8b155405050628715c4a606195",
+      "page": 1,
+      "pdf": "holdout-03.pdf",
+      "pdf_sha256": "63fb6a69c4f85906cc262837dd282871e7e837007f17af94b5958d94ae0ccffe",
+      "prerequisite": "N03R",
+      "recognition_body_bytes": 493312,
+      "recognition_body_sha256": "fc17b9aebaaa8aa5a90f8597ed55f367df9b10de6eef4696f35117050d4b882f",
+      "slot": "N03A",
+      "stage": "ATTRIBUTE_EXTRACTION"
+    }
+  ],
+  "state": "OFFLINE_PREFLIGHT_LIVE_NOT_AUTHORIZED",
+  "tariff": {
+    "proposed_hard_cap_usd": "13.00",
+    "reserved_per_call_usd": "0.537288"
+  }
+}
