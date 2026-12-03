@@ -1,5 +1,4 @@
 """PowerForge v2 prototype regression tests."""
-import pytest
 from playwright.sync_api import expect
 from conftest import choose, ROOT
 
@@ -159,7 +158,6 @@ def test_revision_metadata(load):
 
 
 
-@pytest.mark.xfail(strict=True, reason="Known prototype regression: duplicate Active Revision card and empty-rail layout from v1; restore the approved unified overview")
 def test_no_duplicate_active_revision_card(load):
     page = load("projects")
     page.locator("tbody tr").first.click()

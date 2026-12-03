@@ -18,8 +18,4 @@ If using an installed Chromium binary, set `CHROMIUM_EXECUTABLE` to its path. Te
 - `test_documents.py`: register, metadata, filters, coverage, page ranges, consent, bulk selection/cancellation, retry, preparation failure, read-only, narrow viewport and simulated viewer handoff.
 - `test_document_viewer.py`: sidebar hierarchy, scoped search/counts, context preservation, page navigation, sidebar resizing, historical runs, re-extraction, progress, pagination, conditional ratings and evidence/ownership distinctions.
 
-## Known regression
-
-`test_no_duplicate_active_revision_card` is a strict expected failure: the current Projects prototype still has the duplicate Active Revision card that the supplied earlier acceptance test prohibited. The existing prototype was not modified by this QA update. Resolve the design discrepancy and remove the xfail marker once corrected. An unexpected pass is treated as a failure so the marker cannot become stale.
-
 These are prototype regression tests, not production integration, security, or engineering-validation tests. Existing application tests remain separate.
