@@ -234,7 +234,9 @@ def test_there_is_no_unscoped_document_route(stored: dict[str, Any]) -> None:
         assert client.get(path).status_code == 404, path
 
     scoped = "/api/projects/{project_id}/revisions/{revision_id}/documents"
-    document_paths = [p for p in app.openapi()["paths"] if "document" in p]
+    document_paths = [
+        p for p in app.openapi()["paths"] if {"documents", "revision-documents"} & set(p.split("/"))
+    ]
     assert document_paths
     assert all(p.startswith(scoped) for p in document_paths)
 

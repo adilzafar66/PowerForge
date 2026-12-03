@@ -127,8 +127,22 @@ class ExtractionReadService:
                 next_cursor = encode_cursor(scope, "next", (rows[-1].created_at, rows[-1].id))
             if (backwards and extra) or (anchor and not backwards):
                 previous_cursor = encode_cursor(scope, "previous", (rows[0].created_at, rows[0].id))
+        counts = {
+            row.run_id: {"equipment_count": row.equipment, "attribute_count": row.attributes}
+            for row in self.session.execute(
+                select(
+                    Candidate.run_id,
+                    func.count().filter(Candidate.kind == "EQUIPMENT").label("equipment"),
+                    func.count().filter(Candidate.kind == "ATTRIBUTE").label("attributes"),
+                )
+                .where(Candidate.run_id.in_([run.id for run in rows]))
+                .group_by(Candidate.run_id)
+            )
+        }
         return RunList(
-            items=[RunResponse.model_validate(r) for r in rows],
+            items=[
+                RunResponse.model_validate(r).model_copy(update=counts.get(r.id, {})) for r in rows
+            ],
             total=total,
             next_cursor=next_cursor,
             previous_cursor=previous_cursor,

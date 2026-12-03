@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from sqlalchemy import and_, exists, func, or_, select, true
+from sqlalchemy import and_, case, exists, func, or_, select, true
 from sqlalchemy.orm import Session, aliased
 
 from powerforge_api.exceptions import ProjectError, RevisionNotFound
@@ -67,8 +67,39 @@ def register_status(
             OperationItem.revision_document_id == RevisionDocument.id,
             OperationItem.document_id == RevisionDocument.document_id,
             OperationItem.blocked_reason.is_(None),
+            OperationItem.cancel_requested_at.is_(None),
             OperationItem.extraction_run_id.is_(None),
             or_(layout.id.is_(None), layout.status.in_(["PENDING", "RUNNING", "COMPLETED"])),
+        )
+        .order_by(ExtractionOperation.created_at.desc(), ExtractionOperation.id.desc())
+        .limit(1)
+        .correlate(RevisionDocument)
+        .lateral()
+    )
+    pre_run = (
+        select(
+            ExtractionOperation.created_at.label("created_at"),
+            case(
+                (
+                    or_(
+                        OperationItem.cancel_requested_at.is_not(None),
+                        ExtractionOperation.cancel_requested_at.is_not(None),
+                    ),
+                    "CANCELLED",
+                ),
+                (layout.status.in_(("FAILED", "PARTIALLY_COMPLETED")), "FAILED"),
+                (OperationItem.blocked_reason.is_not(None), "BLOCKED"),
+                else_=None,
+            ).label("outcome"),
+        )
+        .join(OperationItem, OperationItem.operation_id == ExtractionOperation.id)
+        .outerjoin(layout, layout.id == OperationItem.layout_run_id)
+        .where(
+            ExtractionOperation.revision_id == revision_id,
+            ExtractionOperation.project_id == project_id,
+            OperationItem.revision_document_id == RevisionDocument.id,
+            OperationItem.document_id == RevisionDocument.document_id,
+            OperationItem.extraction_run_id.is_(None),
         )
         .order_by(ExtractionOperation.created_at.desc(), ExtractionOperation.id.desc())
         .limit(1)
@@ -87,6 +118,8 @@ def register_status(
             ).label("has_image"),
             pending.c.operation_id,
             pending.c.preparing,
+            pre_run.c.outcome,
+            pre_run.c.created_at,
         )
         .outerjoin(
             processing,
@@ -98,6 +131,7 @@ def register_status(
             ),
         )
         .outerjoin(pending, true())
+        .outerjoin(pre_run, true())
         .where(
             RevisionDocument.project_id == project_id,
             RevisionDocument.revision_id == revision_id,
@@ -107,7 +141,16 @@ def register_status(
     status_by_id = {}
     included = {}
     processing_ids = []
-    for association, processing_id, has_image, operation_id, preparing in associations:
+    pre_run_dates = {}
+    for (
+        association,
+        processing_id,
+        has_image,
+        operation_id,
+        preparing,
+        outcome,
+        date,
+    ) in associations:
         reason = None
         if association.status != "INCLUDED":
             reason = "REMOVED"
@@ -121,10 +164,13 @@ def register_status(
                 reason = "PROCESSING_REQUIRED"
             elif not has_image:
                 reason = "NO_PAGE_ARTIFACTS"
+        if date:
+            pre_run_dates[association.id] = date
         status_by_id[association.id] = DocumentExtractionStatus(
             revision_document_id=association.id,
             processing_run_id=processing_id if association.status == "INCLUDED" else None,
             ineligible_reason=reason,
+            pre_admission_outcome=outcome if reason != "REMOVED" else None,
             pending_operation=(
                 PendingOperation(id=operation_id, preparing=bool(preparing))
                 if operation_id and reason != "REMOVED"
@@ -137,6 +183,24 @@ def register_status(
 
     run = ExtractionRun
     order = (run.created_at.desc(), run.id.desc())
+
+    def result_columns():
+        return (
+            func.jsonb_array_length(run.selected_pages).label("requested_pages"),
+            run.pages_processed.label("pages_succeeded"),
+            *(
+                select(func.count(Candidate.id))
+                .where(Candidate.run_id == run.id, Candidate.kind == kind)
+                .correlate(run)
+                .scalar_subquery()
+                .label(label)
+                for kind, label in (
+                    ("EQUIPMENT", "equipment_count"),
+                    ("ATTRIBUTE", "attribute_count"),
+                )
+            ),
+        )
+
     ranked = (
         select(
             run.id,
@@ -146,6 +210,7 @@ def register_status(
             run.created_at,
             PROFILE_KEY.label("profile_key"),
             run.execution_purpose,
+            *result_columns(),
             and_(
                 run.execution_purpose == "EXTRACTION",
                 run.status == "COMPLETED",
@@ -173,6 +238,8 @@ def register_status(
             status.enrichment = value
         else:
             status.extraction.latest_attempt = value
+            if pre_run_dates.get(status.revision_document_id, row.created_at) <= row.created_at:
+                status.pre_admission_outcome = None
 
     published = (
         select(
@@ -183,6 +250,7 @@ def register_status(
             run.created_at,
             PROFILE_KEY.label("profile_key"),
             func.row_number().over(partition_by=run.document_id, order_by=order).label("rank"),
+            *result_columns(),
         )
         .join(RunExecution, RunExecution.run_id == run.id)
         .where(

@@ -46,6 +46,8 @@ class RunResponse(ReadModel):
     started_at: datetime | None
     finished_at: datetime | None
     error_code: str | None
+    equipment_count: int = 0
+    attribute_count: int = 0
     # Error details are not trusted as safe provider-independent API text.
 
 
@@ -171,6 +173,10 @@ class RegisterRun(ReadModel):
     created_at: datetime
     profile_key: str
     recognition_empty: bool = False
+    requested_pages: int = 0
+    pages_succeeded: int = 0
+    equipment_count: int = 0
+    attribute_count: int = 0
 
 
 class ExtractionRuns(BaseModel):
@@ -192,6 +198,7 @@ class DocumentExtractionStatus(BaseModel):
     extraction: ExtractionRuns = Field(default_factory=ExtractionRuns)
     enrichment: RegisterRun | None = None
     pending_operation: PendingOperation | None = None
+    pre_admission_outcome: Literal["FAILED", "BLOCKED", "CANCELLED"] | None = None
 
 
 class ExtractionRegisterStatus(BaseModel):

@@ -35,6 +35,9 @@ class CandidateQuery(BaseModel):
     equipment_type: str | None = Field(default=None, max_length=96)
     normalization: Normalization | None = None
     kind: CandidateKind | None = None
+    origin: CanonicalOrigin | None = None
+    owner_mode: OwnerMode | None = None
+    review_only: bool | None = None
     limit: int | None = Field(default=None, ge=1, le=100)
     cursor: str | None = Field(default=None, max_length=512)
 
@@ -105,6 +108,13 @@ class BrowserPage[T](BaseModel):
     previous_cursor: str | None
 
 
+class GroupsPage(BrowserPage[Group]):
+    equipment_total: int
+    matching_equipment_total: int
+    matching_attribute_total: int
+    matching_equipment_by_type: dict[str, int]
+
+
 class MembersPage(BrowserPage[CandidateItem]):
     group: Group
     identification: EquipmentCandidate | None
@@ -120,12 +130,14 @@ class PinnedRunPage(BaseModel):
     spatial_result_id: UUID
     prepared_manifest_hash: str
     spatial_manifest_hash: str
+    force_ocr: bool
     preparation_producer_run_id: UUID
     layout_producer_run_id: UUID
     text_coverage: Literal["UNKNOWN"]
     printed_text_independently_verified: Literal[False] = False
     page_context_hash: str | None
     assertion_counts: AssertionCounts | None = None
+    extraction_state: Literal["EXTRACTED", "NO_EQUIPMENT", "FAILED", "CANCELLED", "NOT_COMPLETED"]
 
 
 class RunSources(BaseModel):
@@ -137,6 +149,12 @@ class SignedArtifact(BaseModel):
     sha256: str
     url: str
     expires_seconds: int
+
+
+class PinnedPageImage(BaseModel):
+    page_image: SignedArtifact
+    page_image_width: int
+    page_image_height: int
 
 
 class EvidenceBase(BaseModel):

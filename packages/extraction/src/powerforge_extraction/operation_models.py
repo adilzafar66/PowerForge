@@ -53,6 +53,7 @@ class OperationItem(Base):
     extraction_run_id: Mapped[UUID | None]
     owns_extraction: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     blocked_reason: Mapped[str | None] = mapped_column(Text)
+    cancel_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 UNKNOWN_PROVIDER_OUTCOME = "EXTRACTION_PROVIDER_OUTCOME_UNKNOWN"

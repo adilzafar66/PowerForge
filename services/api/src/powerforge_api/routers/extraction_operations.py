@@ -30,6 +30,7 @@ from powerforge_extraction.operation_plan import (
 from powerforge_extraction.operations import (
     admit_operation,
     cancel_operation,
+    cancel_operation_item,
     get_operation,
     issue_preview,
     retry_operation_item,
@@ -68,7 +69,7 @@ class StartRequest(Contract):
 
 class RetryRequest(Contract):
     revision_document_id: UUID
-    step: Literal["layout", "resume"] | None = None
+    step: Literal["layout", "resume", "auto"] | None = None
     stage: Literal["EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"] | None = None
     page_id: UUID | None = None
     expected_attempt: StrictInt | None = Field(default=None, ge=1)
@@ -146,24 +147,37 @@ def start(
 
 
 @router.get("")
-def recent(project_id: UUID, revision_id: UUID, revision_document_id: UUID, session: SessionDep):
+def recent(
+    project_id: UUID,
+    revision_id: UUID,
+    session: SessionDep,
+    revision_document_id: UUID | None = None,
+):
     with model_api_errors():
         revision_read_only(session, project_id, revision_id)
-        rows = session.execute(
+        stmt = (
             select(ExtractionOperation.id, ExtractionOperation.created_at)
+            .distinct()
             .join(OperationItem, OperationItem.operation_id == ExtractionOperation.id)
             .join(RevisionDocument, RevisionDocument.id == OperationItem.revision_document_id)
             .where(
                 ExtractionOperation.project_id == project_id,
                 ExtractionOperation.revision_id == revision_id,
-                RevisionDocument.id == revision_document_id,
                 RevisionDocument.project_id == project_id,
                 RevisionDocument.revision_id == revision_id,
                 RevisionDocument.status == "INCLUDED",
                 RevisionDocument.document_id == OperationItem.document_id,
             )
-            .order_by(ExtractionOperation.created_at.desc(), ExtractionOperation.id.desc())
-            .limit(10)
+        )
+        stmt = (
+            stmt.where(RevisionDocument.id == revision_document_id)
+            if revision_document_id
+            else stmt.where(ExtractionOperation.next_check_at.is_not(None))
+        )
+        rows = session.execute(
+            stmt.order_by(
+                ExtractionOperation.created_at.desc(), ExtractionOperation.id.desc()
+            ).limit(10 if revision_document_id else MAX_DOCUMENTS)
         )
         return {"items": [{"id": row.id, "created_at": row.created_at} for row in rows]}
 
@@ -195,6 +209,23 @@ def cancel(
         operation = get_operation(session, project_id, revision_id, operation_id, lock=True)
         if operation_detail(session, settings, operation, can_write=True)["can_cancel"]:
             cancel_operation(session, settings, operation)
+        session.commit()
+        return operation_detail(session, settings, operation, can_write=True)
+
+
+@router.post("/{operation_id}/items/{revision_document_id}/cancel")
+def cancel_document(
+    project_id: UUID,
+    revision_id: UUID,
+    operation_id: UUID,
+    revision_document_id: UUID,
+    session: SessionDep,
+    settings: SettingsDep,
+):
+    with action_errors(session):
+        lock_writable_revision(session, project_id, revision_id)
+        operation = get_operation(session, project_id, revision_id, operation_id, lock=True)
+        cancel_operation_item(session, settings, operation, revision_document_id)
         session.commit()
         return operation_detail(session, settings, operation, can_write=True)
 

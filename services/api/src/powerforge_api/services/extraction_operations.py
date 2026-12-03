@@ -9,7 +9,12 @@ from powerforge_extraction.extraction_profile import provider_available
 from powerforge_extraction.models import ExtractionWorkUnit
 from powerforge_extraction.operation_models import UNKNOWN_PROVIDER_OUTCOME
 from powerforge_extraction.operation_plan import OperationPolicy, PlannedDocument
-from powerforge_extraction.operations import child_runs, included, items_for
+from powerforge_extraction.operations import (
+    RESUMABLE_OPERATION_REASONS,
+    child_runs,
+    included,
+    items_for,
+)
 from powerforge_extraction.orchestration import ACTIVE
 from powerforge_extraction.profiles import read_profile
 from powerforge_extraction.stage_execution import StageResult
@@ -27,7 +32,13 @@ def describe_run(session, run, settings, can_write):
         profile = None
         enabled = False
     keys = retryable_keys(units, profile.max_attempts) if profile else set()
-    latest = latest_units(units).values()
+    latest = list(latest_units(units).values())
+    finished_pages = {
+        unit.page_numbers[0]
+        for unit in latest
+        if unit.stage == "ATTRIBUTE_EXTRACTION"
+        and unit.status in {"COMPLETED", "FAILED", "CANCELLED"}
+    }
     stages = []
     for stage in ("EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"):
         page_attempts = [unit for unit in latest if unit.stage == stage]
@@ -46,6 +57,8 @@ def describe_run(session, run, settings, can_write):
         "status": run.status,
         "error_code": run.error_code,
         "attempts": len(units),
+        "pages_succeeded": run.pages_processed,
+        "pages_finished": len(finished_pages),
         "stage_progress": stages,
         "retry_targets": [
             {
@@ -85,6 +98,8 @@ def pending_step(status):
         "status": status,
         "error_code": None,
         "attempts": 0,
+        "pages_succeeded": 0,
+        "pages_finished": 0,
         "stage_progress": [],
         "retry_targets": [],
         "stage_outcomes": [],
@@ -105,6 +120,8 @@ def item_status(layout, extraction, blocked, cancelled):
         return "PARTIAL"
     if cancelled or all(status == "CANCELLED" for status in statuses):
         return "CANCELLED"
+    if not extraction["run_id"] and layout["status"] in {"FAILED", "PARTIALLY_COMPLETED"}:
+        return "FAILED"
     if blocked:
         return "BLOCKED"
     if any(status in {"FAILED", "CANCELLED"} for status in statuses):
@@ -165,13 +182,23 @@ def operation_detail(session, settings, operation, *, can_write):
         local_ready = all(page.spatial_result_id for page in planned.pages)
         layout_blocked = layout and layout["status"] not in (*ACTIVE, "COMPLETED")
         blocked = item.blocked_reason or ("PREPARATION_UNSUCCESSFUL" if layout_blocked else None)
-        waiting = "CANCELLED" if cancelled else "BLOCKED" if blocked else "WAITING"
+        item_cancelled = cancelled or item.cancel_requested_at is not None
+        waiting = "CANCELLED" if item_cancelled else "BLOCKED" if blocked else "WAITING"
         if layout is None:
             layout = pending_step("REUSED" if local_ready else waiting)
         extraction = descriptions.get(item.extraction_run_id, pending_step(waiting))
-        can_cancel |= waiting == "WAITING" and (
-            not extraction["run_id"] or (item.owns_extraction and extraction["status"] in ACTIVE)
+        if item_cancelled:
+            layout = {**layout, "can_retry": False}
+            extraction = {**extraction, "can_retry": False}
+        item_can_cancel = (
+            can_write
+            and waiting == "WAITING"
+            and (
+                not extraction["run_id"]
+                or (item.owns_extraction and extraction["status"] in ACTIVE)
+            )
         )
+        can_cancel |= item_can_cancel
         items.append(
             {
                 "revision_document_id": item.revision_document_id,
@@ -179,17 +206,16 @@ def operation_detail(session, settings, operation, *, can_write):
                 "processing_run_id": item.processing_run_id,
                 "pages": planned.selection.pages,
                 "force_ocr_pages": planned.selection.force_ocr_pages,
-                "status": item_status(layout, extraction, blocked, cancelled),
+                "status": "CANCELLED"
+                if item.cancel_requested_at
+                or (cancelled and (not extraction["run_id"] or extraction["status"] in ACTIVE))
+                else item_status(layout, extraction, blocked, cancelled),
+                "can_cancel": item_can_cancel,
                 "blocked_reason": blocked,
                 "can_resume": can_write
-                and not cancelled
-                and item.blocked_reason
-                in {
-                    "PROCESSING_DISABLED",
-                    "PROVIDER_UNAVAILABLE",
-                    "EXACT_SOURCE_REQUIRED",
-                    "SOURCE_ARTIFACT_UNAVAILABLE",
-                },
+                and not item_cancelled
+                and not item.extraction_run_id
+                and item.blocked_reason in RESUMABLE_OPERATION_REASONS,
                 "layout": layout,
                 "extraction": extraction,
             }

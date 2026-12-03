@@ -24,8 +24,9 @@ from powerforge_api.schemas.extraction_publication import (
     CandidateItem,
     CandidateQuery,
     EvidenceItem,
-    Group,
+    GroupsPage,
     MembersPage,
+    PinnedPageImage,
     RunSources,
 )
 from powerforge_api.services import extraction_publication
@@ -158,11 +159,25 @@ def run_sources(reader: Service, run_id: UUID):
 
 @router.get(
     "/runs/{run_id}/candidates",
-    response_model=MembersPage | BrowserPage[Group] | BrowserPage[CandidateItem],
+    response_model=MembersPage | GroupsPage | BrowserPage[CandidateItem],
 )
 def run_candidates(reader: Service, run_id: UUID, query: Annotated[CandidateQuery, Query()]):
     with model_api_errors():
         return extraction_publication.candidates(reader, run_id, query)
+
+
+@router.get("/runs/{run_id}/sources/{page_id}/image", response_model=PinnedPageImage)
+def run_page_image(
+    reader: Service,
+    run_id: UUID,
+    page_id: UUID,
+    settings: SettingsDep,
+    storage: Annotated[ObjectStorage, Depends(get_object_storage)],
+):
+    with model_api_errors():
+        return extraction_publication.run_page_image(
+            reader, run_id, page_id, storage, settings.s3_signed_url_expires_seconds
+        )
 
 
 @router.get("/evidence/{evidence_id}", response_model=EvidenceItem)

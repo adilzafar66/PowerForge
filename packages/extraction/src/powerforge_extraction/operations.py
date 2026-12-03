@@ -113,6 +113,12 @@ def admit_operation(
             ExtractionOperation.cancel_requested_at.is_(None),
         )
     )
+    if operation is not None and any(
+        item.cancel_requested_at for item in items_for(session, operation)
+    ):
+        raise ExtractionConflict(
+            "The matching batch is still settling. Review again once it finishes."
+        )
     if operation is None:
         operation = ExtractionOperation(
             project_id=project_id,
@@ -196,6 +202,7 @@ def live_admission_authorized(session, run, profile):
     policy = OperationPolicy.model_validate(operation.policy)
     return (
         operation.cancel_requested_at is None
+        and item.cancel_requested_at is None
         and policy.profile_hash == profile.identity_hash
         and run.profile_hash == profile.identity_hash
         and included(association, operation, item)
@@ -234,7 +241,7 @@ def active_child(item, runs):
 
 
 def ready_to_admit(item, runs):
-    if item.blocked_reason or item.extraction_run_id:
+    if item.cancel_requested_at or item.blocked_reason or item.extraction_run_id:
         return False
     return item.layout_run_id is None or runs[item.layout_run_id].status == "COMPLETED"
 
@@ -476,6 +483,8 @@ def reconcile_operation(session, settings, operation_id, project_id, revision_id
     active = sum(active_child(item, runs) for item in items)
     slots = max(0, policy.parallel_documents - active)
     for item in items:
+        if item.cancel_requested_at:
+            continue
         association = session.get(RevisionDocument, item.revision_document_id)
         if not included(association, operation, item):
             item.blocked_reason = "SOURCE_UNAVAILABLE"
@@ -543,6 +552,29 @@ def cancel_operation(session, settings, operation):
         operation.next_check_at = None
 
 
+def cancel_operation_item(session, settings, operation, revision_document_id):
+    item = session.get(OperationItem, (operation.id, revision_document_id))
+    association = session.get(RevisionDocument, revision_document_id)
+    if item is None or not included(association, operation, item):
+        raise ExtractionNotFound("Extraction operation source not found.")
+    if operation.cancel_requested_at or item.cancel_requested_at:
+        return
+    if item.extraction_run_id:
+        coordinator = ExtractionCoordinator(session, settings)
+        run = coordinator._run(item.extraction_run_id)
+        if run.status not in ACTIVE:
+            raise ExtractionConflict("This operation has no active extraction it can cancel.")
+        if item.owns_extraction:
+            coordinator.cancel(run.id)
+    else:
+        layout = child_runs(session, [item]).get(item.layout_run_id)
+        if item.blocked_reason or (layout and layout.status not in (*ACTIVE, "COMPLETED")):
+            raise ExtractionConflict("This document is no longer awaiting extraction.")
+    # Preparation artifacts can be shared. Fence admission without cancelling that run.
+    item.cancel_requested_at = now(session)
+    operation.next_check_at = now(session)
+
+
 def lock_retry_operations(session, run_id):
     """Serialize a restart with the scheduler of every operation sharing the run."""
     try:
@@ -582,6 +614,16 @@ def check_retry_slots(session, operations, run_id):
             )
 
 
+RESUMABLE_OPERATION_REASONS = frozenset(
+    {
+        "PROCESSING_DISABLED",
+        "PROVIDER_UNAVAILABLE",
+        "EXACT_SOURCE_REQUIRED",
+        "SOURCE_ARTIFACT_UNAVAILABLE",
+    }
+)
+
+
 def retry_operation_item(
     session,
     settings,
@@ -601,6 +643,17 @@ def retry_operation_item(
     association = session.get(RevisionDocument, revision_document_id)
     if item is None or not included(association, operation, item):
         raise ExtractionNotFound("Extraction operation source not found.")
+    if item.cancel_requested_at:
+        raise ExtractionConflict("A cancelled document cannot be retried.")
+    if step == "auto":
+        step = (
+            "extraction"
+            if item.extraction_run_id
+            else "layout"
+            if item.layout_run_id and not item.blocked_reason
+            else "resume"
+        )
+        expected_attempts = None
     if operation.next_check_at is None and session.scalar(
         select(ExtractionOperation.id).where(
             ExtractionOperation.id != operation.id,
@@ -612,12 +665,7 @@ def retry_operation_item(
     ):
         raise ExtractionConflict("An identical operation is already active.")
     if step == "resume":
-        if item.blocked_reason not in {
-            "PROCESSING_DISABLED",
-            "PROVIDER_UNAVAILABLE",
-            "EXACT_SOURCE_REQUIRED",
-            "SOURCE_ARTIFACT_UNAVAILABLE",
-        }:
+        if item.extraction_run_id or item.blocked_reason not in RESUMABLE_OPERATION_REASONS:
             raise ExtractionConflict("This source requires a new review before it can be started.")
         item.blocked_reason = None
     else:
@@ -629,6 +677,7 @@ def retry_operation_item(
         coordinator = ExtractionCoordinator(session, settings)
         if (
             stage is None
+            and expected_attempts is not None
             and session.scalar(
                 select(func.count())
                 .select_from(ExtractionWorkUnit)

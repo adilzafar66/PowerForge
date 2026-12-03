@@ -14,7 +14,9 @@ from powerforge_api.schemas.extraction_publication import (
     CandidateItem,
     EquipmentCandidate,
     Group,
+    GroupsPage,
     MembersPage,
+    PinnedPageImage,
     PinnedRunPage,
     ProposedOwner,
     ReportedPageEvidence,
@@ -27,9 +29,11 @@ from powerforge_api.services.extraction_cursor import decode_cursor, encode_curs
 from powerforge_document_processing.models import DocumentPage
 from powerforge_document_processing.storage import StorageError
 from powerforge_engineering_model.registry import list_equipment_definitions
+from powerforge_extraction.dependencies import latest_units
 from powerforge_extraction.enrichment_execution import read_exact
 from powerforge_extraction.enrichment_models import RunSourceEnrichmentBinding as Binding
 from powerforge_extraction.identities import identity_hash
+from powerforge_extraction.models import ExtractionWorkUnit
 from powerforge_extraction.pinned_sources import selected_snapshot
 from powerforge_extraction.publication_records import AttributeOwner, Candidate, Fragment
 from powerforge_extraction.response_audit import ResponseAudit
@@ -195,6 +199,9 @@ def _candidate_rows(run_id, query, term):
     for column, value in (
         (Candidate.kind, query.kind),
         (Candidate.normalization, query.normalization),
+        (Candidate.attribute_origin, query.origin),
+        (Candidate.owner_mode, query.owner_mode),
+        (Candidate.reconciliation_eligibility, "REVIEW_ONLY" if query.review_only else None),
         (Candidate.document_page_id, query.page_id),
         (func.coalesce(Candidate.registry_type, owner.registry_type), query.equipment_type),
     ):
@@ -296,7 +303,37 @@ def candidates(reader, run_id, query):
         )
         total = session.scalar(select(func.count()).select_from(counts))
         batch, cursors = _page(session, query, scope, limit, stmt)
-        return BrowserPage[Group](items=[_group(*row[:7]) for row in batch], total=total, **cursors)
+        equipment_total = session.scalar(
+            select(func.count(Candidate.id)).where(
+                Candidate.run_id == run_id, Candidate.kind == "EQUIPMENT"
+            )
+        )
+        matching_equipment, matching_attributes = session.execute(
+            select(
+                func.count(matching.c.group_id.distinct()),
+                func.count(matching.c.candidate_id.distinct()).filter(
+                    matching.c.kind == "ATTRIBUTE"
+                ),
+            )
+        ).one()
+        matching_equipment_by_type = dict(
+            session.execute(
+                select(owner.registry_type, func.count())
+                .select_from(counts)
+                .join(owner, owner.id == counts.c.group_id)
+                .where(owner.registry_type.is_not(None))
+                .group_by(owner.registry_type)
+            ).all()
+        )
+        return GroupsPage(
+            items=[_group(*row[:7]) for row in batch],
+            total=total,
+            equipment_total=equipment_total,
+            matching_equipment_total=matching_equipment,
+            matching_attribute_total=matching_attributes,
+            matching_equipment_by_type=matching_equipment_by_type,
+            **cursors,
+        )
 
     stmt = select(
         matching.c.candidate_id,
@@ -340,6 +377,9 @@ def candidates(reader, run_id, query):
                             query.model_copy(
                                 update={
                                     "search": None,
+                                    "origin": None,
+                                    "owner_mode": None,
+                                    "review_only": None,
                                     "normalization": None,
                                     "kind": None,
                                     "page_id": None,
@@ -484,9 +524,38 @@ def sources(reader, run_id):
             )
         )
     }
+    units = latest_units(
+        reader.session.scalars(
+            select(ExtractionWorkUnit).where(ExtractionWorkUnit.run_id == run_id)
+        ).all()
+    ).values()
+    results = dict(
+        reader.session.execute(
+            select(StageResult.work_unit_id, StageResult.outcome).where(
+                StageResult.run_id == run_id, StageResult.stage == "ATTRIBUTE_EXTRACTION"
+            )
+        ).all()
+    )
+    states = {}
+    for unit in units:
+        if unit.stage != "ATTRIBUTE_EXTRACTION":
+            continue
+        outcome = results.get(unit.id)
+        states[unit.page_numbers[0]] = (
+            "NO_EQUIPMENT"
+            if outcome == "NO_ELIGIBLE_ATTRIBUTES"
+            else "EXTRACTED"
+            if outcome == "RESULT"
+            else unit.status
+            if unit.status in ("FAILED", "CANCELLED")
+            else "NOT_COMPLETED"
+        )
     pages = []
     for binding, number, context_hash in rows:
         snapshot = _snapshot(reader.session, binding)
+        producer = reader.session.get(
+            ExtractionWorkUnit, snapshot.prepared.manifest.producer_work_unit_id
+        )
         pages.append(
             PinnedRunPage(
                 document_id=binding.document_id,
@@ -498,11 +567,13 @@ def sources(reader, run_id):
                 spatial_result_id=binding.spatial_result_id,
                 prepared_manifest_hash=binding.manifest_hash,
                 spatial_manifest_hash=binding.spatial_manifest_hash,
+                force_ocr=producer.execution_metadata.get("force_ocr") is True,
                 preparation_producer_run_id=snapshot.prepared.manifest.producer_run_id,
                 layout_producer_run_id=snapshot.layout.producer_run_id,
                 text_coverage=snapshot.prepared.manifest.text_coverage,
                 page_context_hash=context_hash,
                 assertion_counts=counts.get(binding.document_page_id),
+                extraction_state=states.get(number, "NOT_COMPLETED"),
             )
         )
     return RunSources(items=pages)
@@ -522,6 +593,30 @@ def _snapshot(session, binding):
     except ValueError:
         raise StorageDownloadFailed("Pinned page unavailable") from None
     return snapshot
+
+
+def _signed_page(snapshot, storage, expires):
+    ref, key = snapshot.image, snapshot.image_key
+    try:
+        read_exact(storage, key, ref.size_bytes, ref.sha256)
+        url = storage.create_download_url(key, str(ref.id), "image/png", "inline", expires)
+    except (StorageError, ValueError):
+        raise StorageDownloadFailed("Pinned evidence source unavailable") from None
+    return PinnedPageImage(
+        page_image=SignedArtifact(id=ref.id, sha256=ref.sha256, url=url, expires_seconds=expires),
+        page_image_width=ref.width_px,
+        page_image_height=ref.height_px,
+    )
+
+
+def run_page_image(reader, run_id, page_id, storage, expires):
+    reader._run(run_id)
+    binding = reader.session.scalar(
+        select(Binding).where(Binding.run_id == run_id, Binding.document_page_id == page_id)
+    )
+    if binding is None:
+        raise RevisionDocumentNotFound("Pinned page not found")
+    return _signed_page(_snapshot(reader.session, binding), storage, expires)
 
 
 def evidence(reader, evidence_id, storage, expires):
@@ -546,15 +641,7 @@ def evidence(reader, evidence_id, storage, expires):
     if snapshot.image.id != row.page_image_id:
         raise StorageDownloadFailed("Pinned evidence source unavailable")
 
-    def signed(ref, key, mime_type):
-        try:
-            data = read_exact(storage, key, ref.size_bytes, ref.sha256)
-            url = storage.create_download_url(key, str(ref.id), mime_type, "inline", expires)
-        except (StorageError, ValueError):
-            raise StorageDownloadFailed("Pinned evidence source unavailable") from None
-        return SignedArtifact(id=ref.id, sha256=ref.sha256, url=url, expires_seconds=expires), data
-
-    page_image, _ = signed(snapshot.image, snapshot.image_key, "image/png")
+    image = _signed_page(snapshot, storage, expires)
     common = dict(
         id=row.id,
         candidate_id=row.candidate_id,
@@ -562,9 +649,7 @@ def evidence(reader, evidence_id, storage, expires):
         input_ordinal=row.input_ordinal,
         page_id=row.document_page_id,
         page_image_id=row.page_image_id,
-        page_image=page_image,
-        page_image_width=snapshot.image.width_px,
-        page_image_height=snapshot.image.height_px,
+        **image.model_dump(),
         candidate_source_support=(value_source_support or "UNVERIFIED")
         if kind == "ATTRIBUTE"
         else None,
