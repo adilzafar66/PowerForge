@@ -28,6 +28,7 @@ export type AdvancedDocumentFilters = {
   /** `NONE` matches a document that has never been processed. */
   processing: ProcessingRunStatus | "NONE" | "";
   classification: ClassificationAttemptState | "";
+  extraction?: string;
 };
 
 export type QuickViewCounts = {

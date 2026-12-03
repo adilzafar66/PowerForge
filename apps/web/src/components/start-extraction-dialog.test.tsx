@@ -10,7 +10,7 @@ vi.mock("@/lib/extraction-operations", async (importOriginal) => ({
   startExtractionOperation: vi.fn(),
 }));
 
-import { StartExtractionWizard } from "@/components/start-extraction-wizard";
+import { StartExtractionDialog } from "@/components/start-extraction-dialog";
 import {
   getOperationSources, previewExtractionOperation, startExtractionOperation,
   type OperationPreview, type OperationSelection,
@@ -52,59 +52,58 @@ beforeEach(() => {
   vi.mocked(startExtractionOperation).mockResolvedValue({ id: "operation" });
 });
 
-it("validates source and OCR pages, and starts only after consent", async () => {
+function launch(onStarted = vi.fn()) {
+  render(<StartExtractionDialog scope={scope} launch={{ documentIds: ["source"] }} onClose={vi.fn()} onStarted={onStarted} />);
+  return within(screen.getByRole("dialog", { name: "Start extraction" }));
+}
+
+it("reviews explicit page ranges and starts only after consent", async () => {
   const user = userEvent.setup();
   const started = vi.fn();
-  render(<StartExtractionWizard scope={scope} launch={{ documentIds: ["source"] }} onClose={vi.fn()} onStarted={started} />);
-  const modal = within(screen.getByRole("dialog", { name: "AI Engineering Extraction" }));
+  const modal = launch(started);
   const pages = await modal.findByRole("textbox", { name: "Pages for schedule.pdf" });
   await user.clear(pages);
   await user.type(pages, "1, 1");
   expect(modal.getByText("Page 1 is listed more than once.")).toBeVisible();
-  expect(modal.getByRole("button", { name: "Continue to enrichment" })).toBeDisabled();
+  const start = modal.getByRole("button", { name: "Start extraction" });
+  expect(start).toBeDisabled();
   await user.clear(pages);
   await user.type(pages, "1–2");
-  await user.click(modal.getByRole("button", { name: "Continue to enrichment" }));
-  await user.click(modal.getByText("Advanced OCR override (optional)"));
-  const ocr = modal.getByRole("textbox", { name: "Force OCR pages for schedule.pdf" });
-  await user.type(ocr, "3");
-  expect(modal.getByText("Page 3 is outside the available pages.")).toBeVisible();
-  expect(modal.getByRole("button", { name: "Continue to extraction" })).toBeDisabled();
-  await user.clear(ocr);
-  await user.type(ocr, "2");
-  await waitFor(() => expect(modal.getByRole("button", { name: "Continue to extraction" })).toBeEnabled());
-  await user.click(modal.getByRole("button", { name: "Continue to extraction" }));
-  expect(modal.getByText("Unified extraction")).toBeVisible();
-  expect(await modal.findByText("1 extraction run requested")).toBeVisible();
-  expect(startExtractionOperation).not.toHaveBeenCalled();
-  expect(modal.getByRole("button", { name: "AI Engineering Extraction" })).toBeDisabled();
-  await user.click(modal.getByRole("checkbox", { name: /I authorize.*OpenAI/ }));
-  await user.click(modal.getByRole("button", { name: "AI Engineering Extraction" }));
+  const consent = modal.getByRole("checkbox", { name: /I authorize/ });
+  await waitFor(() => expect(consent).toBeEnabled());
+  expect(start).toBeDisabled();
+  await user.click(consent);
+  await user.click(start);
   expect(startExtractionOperation).toHaveBeenCalledWith(scope, {
-    documents: [{ revision_document_id: "source", processing_run_id: "processing-version", pages: [1, 2], force_ocr_pages: [2] }],
+    documents: [{ revision_document_id: "source", processing_run_id: "processing-version", pages: [1, 2], force_ocr_pages: [] }],
     mode: "ensure",
   }, "reviewed", expect.any(String));
   expect(started).toHaveBeenCalledWith("operation", "source");
 });
 
+it("shows the server limit after an explicit All pages selection", async () => {
+  vi.mocked(getOperationSources).mockResolvedValue({
+    items: [source], max_pages_per_document: 2, max_documents: 20, max_pages: 150, read_only: false,
+  });
+  const modal = launch();
+  expect(await modal.findByText("Initially limited to 2 pages.")).toBeVisible();
+  await userEvent.click(modal.getByRole("button", { name: "All pages" }));
+  expect(modal.getByRole("textbox", { name: "Pages for schedule.pdf" })).toHaveValue("1–3");
+  expect(modal.getByRole("alert")).toHaveTextContent("Select at most 2 pages.");
+  expect(modal.getByRole("button", { name: "Start extraction" })).toBeDisabled();
+});
+
 it.each([
   { reason: "an operation-wide validation error", errors: [admissionError] },
   { reason: "no review hash", errors: [] },
-])("blocks advancement when the preview has $reason", async ({ errors }) => {
+])("blocks submission when the preview has $reason", async ({ errors }) => {
   vi.mocked(previewExtractionOperation).mockImplementationOnce(async (_scope, selection) => ({
     ...makePreview(selection), errors, review_hash: null,
   }));
-  const user = userEvent.setup();
-  render(<StartExtractionWizard scope={scope} launch={{ documentIds: ["source"] }} onClose={vi.fn()} onStarted={vi.fn()} />);
-  const modal = within(screen.getByRole("dialog", { name: "AI Engineering Extraction" }));
-  await modal.findByRole("textbox", { name: "Pages for schedule.pdf" });
-  await user.click(modal.getByRole("button", { name: "Continue to enrichment" }));
-  expect(await modal.findByText("Will prepare automatically")).toBeVisible();
+  const modal = launch();
+  await modal.findByText("Extraction summary");
   if (errors.length) expect(modal.getByRole("alert")).toHaveTextContent(admissionError);
-  const advance = modal.getByRole("button", { name: "Continue to extraction" });
-  expect(advance).toBeDisabled();
-  await user.click(advance);
-  expect(modal.queryByRole("button", { name: "AI Engineering Extraction" })).toBeNull();
+  expect(modal.getByRole("button", { name: "Start extraction" })).toBeDisabled();
   expect(startExtractionOperation).not.toHaveBeenCalled();
 });
 
@@ -113,32 +112,35 @@ it("clears consent when refreshing a stale review returns a blocked plan", async
   vi.mocked(startExtractionOperation).mockRejectedValueOnce(Object.assign(new Error(conflict), {
     status: 409, apiError: { detail: conflict },
   }));
-  vi.mocked(previewExtractionOperation)
-    .mockImplementationOnce(async (_scope, selection) => makePreview(selection))
-    .mockImplementationOnce(async (_scope, selection) => ({
-      ...makePreview(selection), errors: [admissionError], review_hash: null,
-    }));
   const user = userEvent.setup();
   const started = vi.fn();
-  render(<StartExtractionWizard scope={scope} launch={{ documentIds: ["source"] }} onClose={vi.fn()} onStarted={started} />);
-  const modal = within(screen.getByRole("dialog", { name: "AI Engineering Extraction" }));
-  await modal.findByRole("textbox", { name: "Pages for schedule.pdf" });
-  await user.click(modal.getByRole("button", { name: "Continue to enrichment" }));
-  const advance = modal.getByRole("button", { name: "Continue to extraction" });
-  await waitFor(() => expect(advance).toBeEnabled());
-  await user.click(advance);
-  const consent = modal.getByRole("checkbox", { name: /I authorize/ });
-  const start = modal.getByRole("button", { name: "AI Engineering Extraction" });
+  const modal = launch(started);
+  const consent = await modal.findByRole("checkbox", { name: /I authorize/ });
+  await waitFor(() => expect(consent).toBeEnabled());
+  vi.mocked(previewExtractionOperation).mockImplementationOnce(async (_scope, selection) => ({
+    ...makePreview(selection), errors: [admissionError], review_hash: null,
+  }));
   await user.click(consent);
-  await user.click(start);
-
+  await user.click(modal.getByRole("button", { name: "Start extraction" }));
   expect(await modal.findByText(admissionError)).toBeVisible();
   expect(modal.getByText(conflict)).toBeVisible();
   expect(consent).not.toBeChecked();
   expect(consent).toBeDisabled();
-  expect(start).toBeDisabled();
-  await user.click(start);
   expect(startExtractionOperation).toHaveBeenCalledTimes(1);
   expect(started).not.toHaveBeenCalled();
+});
 
+it("checks an ambiguous submission with the original reviewed request key", async () => {
+  vi.mocked(startExtractionOperation).mockRejectedValueOnce(new TypeError("Network failure"));
+  const user = userEvent.setup();
+  const started = vi.fn();
+  const modal = launch(started);
+  const consent = await modal.findByRole("checkbox", { name: /I authorize/ });
+  await waitFor(() => expect(consent).toBeEnabled());
+  await user.click(consent);
+  await user.click(modal.getByRole("button", { name: "Start extraction" }));
+  await user.click(await modal.findByRole("button", { name: "Check submission" }));
+  expect(startExtractionOperation).toHaveBeenCalledTimes(2);
+  expect(vi.mocked(startExtractionOperation).mock.calls[1]).toEqual(vi.mocked(startExtractionOperation).mock.calls[0]);
+  expect(started).toHaveBeenCalledWith("operation", "source");
 });

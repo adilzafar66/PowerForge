@@ -5,7 +5,7 @@ const processing_run_id = id(1, 1);
 const run = {
   id: id(2, 1), status: "COMPLETED", processing_run_id, created_at, profile_key: "phase-6r",
   selected_pages: [1, 2], pages_processed: 2, model: "Synthetic extraction", profile_version: "phase-6r-profile-v1",
-  profile_hash: "digest", error_code: null,
+  profile_hash: "digest", error_code: null, requested_pages: 2, pages_succeeded: 2, equipment_count: 29, attribute_count: 30,
 };
 const enrichment = { ...run, id: id(4, 1), profile_key: "source-layout-v1" };
 const groups = Array.from({ length: 30 }, (_, index) => ({
@@ -80,8 +80,17 @@ export function extractionResponse(url, tail) {
     };
   }
   if (!tail.startsWith(`/extraction/runs/${run.id}`)) return undefined;
+  const pinned = tail.match(/\/sources\/([^/]+)\/image$/);
+  if (pinned) {
+    const pageNumber = [1, 2].find((number) => pinned[1] === id(1, number + 10));
+    if (!pageNumber) return { __status: 404, detail: "Source unavailable" };
+    return {
+      page_image: { id: id(9, pageNumber), url: `${url.origin}/fixture-assets/page-${pageNumber}.svg`, expires_seconds: 90, sha256: "digest" },
+      page_image_width: 1200, page_image_height: 840,
+    };
+  }
   if (tail.endsWith("/sources")) return { items: [1, 2].map((page_number) => ({
-    page_number, page_id: id(1, page_number + 10), page_image_id: id(9, page_number),
+    page_number, page_id: id(1, page_number + 10), page_image_id: id(9, page_number), extraction_state: "EXTRACTED",
     prepared_result_id: id(4, page_number), spatial_result_id: id(4, page_number + 10),
     prepared_manifest_hash: "digest", spatial_manifest_hash: "digest", layout_producer_run_id: enrichment.id,
   })) };
@@ -92,7 +101,12 @@ export function extractionResponse(url, tail) {
         && (!params.has("page_id") || params.get("page_id") === item.page_id)
         && (!params.has("normalization") || params.get("normalization") === item.normalization);
     });
-    if (params.get("view") === "groups") return page(match, params, 25);
+    if (params.get("view") === "groups") return {
+      ...page(match, params, 25), equipment_total: groups.filter((group) => group.kind === "EQUIPMENT").length,
+      matching_equipment_total: match.filter((group) => group.kind === "EQUIPMENT").length,
+      matching_attribute_total: match.length,
+      matching_equipment_by_type: { TWO_WINDING_TRANSFORMER: match.filter((group) => group.kind === "EQUIPMENT").length },
+    };
     const group = groups.find((item) => item.group_id === params.get("group_id"));
     if (!group) return { __status: 404, detail: "Group unavailable" };
     return { ...page(match.includes(group) ? [candidateFor(group)] : [], params, 20), group, identification: group.kind === "UNASSIGNED" ? null : {
@@ -157,7 +171,7 @@ export function operationsFixture(url, body, documents, revision) {
         }),
       })),
       profile: { key: run.profile_key, provider: "openai", model: "Fixture model", enabled: true },
-      errors: [], review_hash: "a".repeat(64), consent_version: "external-openai-v1", review_expires_at: "2026-01-20T12:00:00Z",
+      errors: [], review_hash: "a".repeat(64), consent_version: "external-openai-v1", review_expires_at: "2026-01-20T12:10:00Z",
       planned_runs: body.documents.length,
       provider_admissions: body.documents.reduce((total, item) => total + item.pages.length, 0) * 6,
       ocr_attempts: 84, parallel_documents: 2,
@@ -172,12 +186,12 @@ export function operationsFixture(url, body, documents, revision) {
   }
   if (tail === "") {
     const documentId = url.searchParams.get("revision_document_id");
-    return { items: submittedSelection?.documents.some((item) => item.revision_document_id === documentId)
+    return { items: submittedSelection?.documents.some((item) => !documentId || item.revision_document_id === documentId)
       ? [{ id: operationId, created_at }] : [] };
   }
   if (tail === `/${operationId}` && submittedSelection) {
     const step = (status, run_id = null) => ({
-      run_id, status, error_code: null, attempts: run_id ? 2 : 0,
+      run_id, status, error_code: null, attempts: run_id ? 2 : 0, pages_succeeded: status === "COMPLETED" ? 2 : 0,
       unknown_provider_outcome: false, can_retry: false, retry_targets: [], stage_outcomes: [],
     });
     return {
@@ -187,7 +201,7 @@ export function operationsFixture(url, body, documents, revision) {
         const ready = item.revision_document_id === "doc";
         return {
           ...item, filename: byId(item.revision_document_id).document.original_filename,
-          status: "RUNNING", blocked_reason: null, can_resume: false,
+          status: ready ? "COMPLETED" : "RUNNING", blocked_reason: null, can_resume: false, can_cancel: !ready,
           layout: ready ? step("REUSED") : step("RUNNING", enrichment.id),
           extraction: ready ? step("COMPLETED", run.id) : step("WAITING"),
         };

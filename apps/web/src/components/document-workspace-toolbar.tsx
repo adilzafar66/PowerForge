@@ -71,6 +71,7 @@ export function activeAdvancedFilterCount(
     filters.origin,
     filters.processing,
     filters.classification,
+    filters.extraction,
   ].filter(Boolean).length;
 }
 
@@ -491,6 +492,20 @@ export function DocumentFiltersPopover({
                   {option.label}
                 </option>
               ))}
+            </FilterSelect>
+            <FilterSelect
+              id={`${classificationId}-extraction`} label="AI extraction"
+              value={filters.extraction ?? ""}
+              onChange={(extraction) => onChange({ ...filters, extraction })}
+            >
+              <option value="">Any extraction status</option>
+              <option value="none">Not extracted</option>
+              <option value="active">Active</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="PARTIALLY_COMPLETED">Partially completed</option>
+              <option value="FAILED">Failed</option>
+              <option value="BLOCKED">Blocked</option>
+              <option value="CANCELLED">Cancelled</option>
             </FilterSelect>
           </div>
         </div>

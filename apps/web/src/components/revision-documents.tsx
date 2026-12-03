@@ -7,8 +7,8 @@ import { keys } from "@/lib/query-keys";
 import { isRunning, jobInterval } from "@/lib/query-hooks";
 
 import { useExtractionStatuses } from "@/components/document-extraction-panel";
-import { ExtractionOperationToast } from "@/components/extraction-operation-panel";
-import { StartExtractionWizard, type WizardLaunch } from "@/components/start-extraction-wizard";
+import { BatchExtraction } from "@/components/extraction-lifecycle";
+import { StartExtractionDialog, type ExtractionLaunch } from "@/components/start-extraction-dialog";
 import { DocumentInspector } from "@/components/document-inspector";
 import { DocumentList, type DocumentEmptyState } from "@/components/document-list";
 import { DocumentUploadDialog } from "@/components/document-upload";
@@ -22,7 +22,6 @@ import {
 import { docButtonClass, DocumentsDialog } from "@/components/documents-ui";
 import { ReuseDocumentDialog } from "@/components/reuse-document-dialog";
 import { useUploadQueue } from "@/components/use-upload-queue";
-import { Select } from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { apiErrorOf } from "@/lib/api";
 import {
@@ -36,7 +35,6 @@ import {
   type QuickViewCounts,
 } from "@/lib/document-presentation";
 import {
-  DOCUMENT_TYPE_OPTIONS,
   getDocument,
   acceptClassification,
   isReadOnlyErrorCode,
@@ -50,7 +48,7 @@ import {
   type DocumentUpdateInput,
   type RevisionDocument,
 } from "@/lib/documents";
-import { getExtractionStatuses, ineligibleLabel } from "@/lib/extraction";
+import { extractionFilter, getExtractionStatuses, ineligibleLabel } from "@/lib/extraction";
 import { guardNavigation, useNavigationBlocker } from "@/lib/navigation-guard";
 import { cn } from "@/lib/utils";
 import { documentViewerHref, revisionHref } from "@/lib/workspace-navigation";
@@ -132,8 +130,6 @@ export function RevisionDocuments({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const documentParam = searchParams.get("document");
-  const operationParam = searchParams.get("operation");
-  const launchParam = searchParams.get("extract");
   const routeQuery = searchParams.toString();
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -141,29 +137,7 @@ export function RevisionDocuments({
     useState<AdvancedDocumentFilters>(EMPTY_ADVANCED_FILTERS);
   const [quickView, setQuickView] = useState<DocumentQuickView>("all");
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [wizard, setWizard] = useState<WizardLaunch | null>(null);
-  const [operationToast, setOperationToast] = useState<{ id: string; documentId: string } | null>(null);
-  const consumedLaunch = useRef<string | null>(null);
-  useEffect(() => {
-    if (!launchParam) {
-      consumedLaunch.current = null;
-      return;
-    }
-    if (!canMutate || !documentParam || !["ensure", "reextract"].includes(launchParam)
-      || consumedLaunch.current === routeQuery) return;
-    consumedLaunch.current = routeQuery;
-    const query = new URLSearchParams(routeQuery);
-    setWizard({
-      documentIds: [documentParam],
-      mode: launchParam === "reextract" ? "reextract" : "ensure",
-      initialPages: query.get("extractPages") ?? undefined,
-      sourceVersion: query.get("extractSource") ?? undefined,
-    });
-    query.delete("extract");
-    query.delete("extractPages");
-    query.delete("extractSource");
-    router.replace(`${pathname}?${query}`, { scroll: false });
-  }, [canMutate, documentParam, launchParam, pathname, routeQuery, router]);
+  const [extractionLaunch, setExtractionLaunch] = useState<ExtractionLaunch | null>(null);
   const [manualRefresh, setManualRefresh] = useState(false);
   const client = useQueryClient();
   // Processing commits before classification is enqueued. Briefly bridge that real API gap.
@@ -497,22 +471,31 @@ export function RevisionDocuments({
   }
 
   const all = items ?? [];
-  const narrowed = all.filter((row) =>
-    matchesAdvancedFilters(row, advancedFilters),
-  );
-  const counts = countQuickViews(narrowed);
-  const totals = countQuickViews(all);
-  const visible = narrowed.filter((row) => matchesQuickView(row, quickView));
   const extractionIds = all.map((row) => row.id).sort();
   const extractionStatus = useExtractionStatuses(projectId, revisionId, extractionIds);
   const statuses = extractionStatus.data ?? {};
+  const hasExtractionIssue = (row: RevisionDocument) => row.status === "INCLUDED" &&
+    ["FAILED", "PARTIALLY_COMPLETED", "BLOCKED"].includes(extractionFilter(statuses[row.id]));
+  const narrowed = all.filter((row) =>
+    matchesAdvancedFilters(row, advancedFilters) &&
+    (!advancedFilters.extraction || extractionFilter(statuses[row.id]) === advancedFilters.extraction),
+  );
+  const counts = countQuickViews(narrowed);
+  counts.issues += narrowed.filter((row) => hasExtractionIssue(row) && !matchesQuickView(row, "issues")).length;
+  const totals = countQuickViews(all);
+  totals.issues += all.filter((row) => hasExtractionIssue(row) && !matchesQuickView(row, "issues")).length;
+  const visible = narrowed.filter((row) =>
+    matchesQuickView(row, quickView) || (quickView === "issues" && hasExtractionIssue(row)));
+  const visibleIds = new Set(visible.map((row) => row.id));
+  const hiddenChecked = [...checkedIds].filter((id) => !visibleIds.has(id)).length;
   const eligibleChecked = new Set([...checkedIds].filter((id) =>
-    canMutate && (statuses[id]?.ineligible_reason ?? null) === null
+    canMutate && (statuses[id]?.ineligible_reason ?? null) === null && extractionFilter(statuses[id]) !== "active"
   ));
   const newlySkipped = all.flatMap((row) => {
     const reason = statuses[row.id]?.ineligible_reason;
-    return checkedIds.has(row.id) && reason
-      ? [{ id: row.id, name: row.document.original_filename, reason: ineligibleLabel[reason] }]
+    const message = reason ? ineligibleLabel[reason] : extractionFilter(statuses[row.id]) === "active" ? "Extraction already active" : null;
+    return checkedIds.has(row.id) && message
+      ? [{ id: row.id, name: row.document.original_filename, reason: message }]
       : [];
   });
   const skippedRows = [...new Map([...skipped, ...newlySkipped].map((item) => [item.id, item])).values()];
@@ -528,29 +511,24 @@ export function RevisionDocuments({
     });
   }
 
-  async function selectScope(scope: string) {
+  async function selectAllEligible() {
     const sequence = ++scopeRequest.current;
     setScopeError(null);
     setScopePending(true);
     try {
-      const rows = scope === "filtered"
-        ? visible
-        : search
-          ? await client.fetchQuery({
-              queryKey: keys.documentList(projectId, revisionId, ""),
-              queryFn: () => listDocuments(projectId, revisionId, { status: "ALL" }),
-            })
-          : all;
-      const candidates = scope.startsWith("type:")
-        ? rows.filter((row) => row.document_type === scope.slice(5))
-        : rows;
+      const candidates = search
+        ? await client.fetchQuery({
+          queryKey: keys.documentList(projectId, revisionId, ""),
+          queryFn: () => listDocuments(projectId, revisionId, { status: "ALL" }),
+        })
+        : all;
       const ids = candidates.map((row) => row.id).sort();
       const scopedStatuses = await client.fetchQuery({
         queryKey: keys.extractionStatus(projectId, revisionId, ids),
         queryFn: ({ signal }) => getExtractionStatuses(projectId, revisionId, ids, signal),
       });
       if (sequence !== scopeRequest.current) return;
-      setCheckedIds(new Set(ids.filter((id) => scopedStatuses[id]?.ineligible_reason === null)));
+      setCheckedIds((previous) => new Set([...previous, ...ids.filter((id) => scopedStatuses[id]?.ineligible_reason === null && extractionFilter(scopedStatuses[id]) !== "active")]));
       setSkipped(candidates.flatMap((row) => {
         const status = scopedStatuses[row.id];
         return status?.ineligible_reason === null ? [] : [{
@@ -650,21 +628,7 @@ export function RevisionDocuments({
       </p>
     ) : null;
 
-  const toast = operationToast ? (
-    <ExtractionOperationToast
-      scope={{ projectId, revisionId }}
-      operation={operationToast}
-      onView={(href) => {
-        const target = new URL(href, window.location.href);
-        const internal = target.pathname + target.search;
-        if (selectedId === operationToast.documentId || !guardNavigation(internal)) {
-          router.push(internal, { scroll: false });
-          setOperationToast(null);
-        }
-      }}
-      onDismiss={() => setOperationToast(null)}
-    />
-  ) : null;
+
 
   return (
     <section aria-label="Documents">
@@ -719,23 +683,11 @@ export function RevisionDocuments({
               if (extractionIds.length) void extractionStatus.refetch();
             }}
             selection={canMutate && items !== null ? (
-              <Select
-                aria-label="Select documents by scope"
-                presentation="workspace"
-                className="w-auto min-w-[172px] max-w-full"
-                value=""
-                disabled={scopePending || search.trim() !== searchInput.trim()}
-                onValueChange={(value) => void selectScope(value)}
-              >
-                <option value="">{scopePending ? "Selecting…" : "Select documents…"}</option>
-                <option value="filtered">Select eligible filtered</option>
-                <option value="all">Select all eligible</option>
-                {DOCUMENT_TYPE_OPTIONS.filter(({ value }) => value !== "UNKNOWN").map(({ value, label }) => (
-                  <option key={value} value={`type:${value}`}>Confirmed type · {label}</option>
-                ))}
-              </Select>
+              <button type="button" className={docButtonClass()} disabled={scopePending || search.trim() !== searchInput.trim()}
+                onClick={() => void selectAllEligible()}>{scopePending ? "Selecting…" : "Select all eligible"}</button>
             ) : undefined}
           />
+          <BatchExtraction scope={{ projectId, revisionId }} canMutate={canMutate} />
           {extractionStatus.error && extractionIds.length > 0 && (
             <div role="alert" className="flex items-center gap-2 border-b border-border px-5 py-2 text-workspace-caption text-danger">
               Extraction statuses could not refresh.
@@ -747,7 +699,7 @@ export function RevisionDocuments({
             <div className="border-b border-border bg-soft/60 px-5 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p role="status" className="m-0 text-workspace-label font-semibold">{eligibleChecked.size} eligible {eligibleChecked.size === 1 ? "document" : "documents"} selected</p>
+                  <p role="status" className="m-0 text-workspace-label font-semibold">{checkedIds.size} selected{hiddenChecked > 0 && ` · ${hiddenChecked} hidden`}{newlySkipped.length > 0 && ` · ${newlySkipped.length} ineligible`}</p>
                   <p className="m-0 mt-0.5 text-workspace-caption text-muted">Only included documents with processed pages can start extraction.</p>
                 </div>
                 <div className="flex gap-2">
@@ -761,8 +713,8 @@ export function RevisionDocuments({
                   {eligibleChecked.size > 0 && (
                     <button
                       type="button" className={docButtonClass("primary")} disabled={scopePending}
-                      onClick={() => setWizard({ documentIds: [...eligibleChecked], skipped: skippedRows })}
-                    >AI Engineering Extraction</button>
+                      onClick={() => setExtractionLaunch({ documentIds: [...eligibleChecked], skipped: skippedRows })}
+                    >Start extraction</button>
                   )}
                 </div>
               </div>
@@ -786,8 +738,8 @@ export function RevisionDocuments({
             selectedId={selected?.id ?? null}
             canMutate={canMutate && !scopePending}
             extractionStatuses={statuses}
-            checkedIds={eligibleChecked}
-            onToggle={(id) => toggleChecked([id], !eligibleChecked.has(id))}
+            checkedIds={checkedIds}
+            onToggle={(id) => toggleChecked([id], !checkedIds.has(id))}
             onToggleVisible={toggleChecked}
             loading={loading}
             error={error}
@@ -885,7 +837,7 @@ export function RevisionDocuments({
           onRemove={() => setRemoving(selected)}
           onRestore={() => restoreRow(selected)}
           onStateChanged={refreshAfterChange}
-          notice={<>{messageLine("border-b border-border px-[21px] py-3")}{toast}</>}
+          notice={<>{messageLine("border-b border-border px-[21px] py-3")}</>}
           onRequestClose={closeDocument}
           onAccept={() => void acceptRow(selected)}
           onReclassify={() => void reclassifyRow(selected)}
@@ -893,27 +845,25 @@ export function RevisionDocuments({
           onRetryProcessing={() => void retryRow(selected)}
           onViewPages={(pageNumber) => openViewer(selected, pageNumber)}
           onNavigate={navigateTo}
-          onStartExtraction={() => setWizard({ documentIds: [selected.id] })}
-          extractionOperationId={operationParam}
+          onStartExtraction={() => setExtractionLaunch({ documentIds: [selected.id] })}
           onSave={(input) => saveRow(selected, input)}
           onDirtyChange={setInspectorDirty}
         />
       ) : null}
-      {wizard && canMutate && (
-        <StartExtractionWizard
+      {extractionLaunch && canMutate && (
+        <StartExtractionDialog
           scope={{ projectId, revisionId }}
-          launch={wizard}
-          onClose={() => setWizard(null)}
-          onStarted={(id, documentId) => {
-            setWizard(null);
-            setOperationToast({ id, documentId });
+          launch={extractionLaunch}
+          onClose={() => setExtractionLaunch(null)}
+          onStarted={() => {
+            setExtractionLaunch(null);
+            setMessage({ text: "Extraction queued.", tone: "success" });
             setCheckedIds(new Set());
             setSkipped([]);
             void client.invalidateQueries({ queryKey: keys.extraction(projectId, revisionId) });
           }}
         />
       )}
-      {!selected && toast}
     </section>
   );
 }

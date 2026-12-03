@@ -49,6 +49,17 @@ vi.mock("@/lib/documents", async (importOriginal) => ({
   getDownloadUrl: vi.fn(),
 }));
 
+vi.mock("@/lib/extraction-operations", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/extraction-operations")>()),
+  recentExtractionOperations: vi.fn().mockResolvedValue({ items: [] }),
+  getOperationSources: vi.fn().mockResolvedValue({
+    items: [{ revision_document_id: "rd-a", filename: "sld.pdf", processing_run_id: "processing",
+      page_count: 2, available_pages: [1, 2], error: null }],
+    max_pages_per_document: 50, max_pages: 150, max_documents: 10, read_only: false,
+  }),
+  previewExtractionOperation: vi.fn(),
+}));
+
 vi.mock("@/lib/extraction", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/extraction")>()),
   getExtractionStatuses: vi.fn(),
@@ -58,6 +69,7 @@ vi.mock("@/lib/extraction", async (importOriginal) => ({
   getHistory: vi.fn(),
   getRunDetail: vi.fn(),
   getRunSources: vi.fn(),
+  getPinnedRunPageImage: vi.fn().mockResolvedValue(null),
 }));
 
 vi.mock("@/lib/engineering-model", async (importOriginal) => ({
@@ -189,7 +201,14 @@ function renderViewer(row = makeRow()) {
 }
 
 beforeEach(() => {
+  vi.spyOn(window.history, "pushState").mockImplementation((_state, _title, url) => nav.push(url, { scroll: false }));
+  vi.spyOn(window.history, "replaceState").mockImplementation((_state, _title, url) => nav.replace(url, { scroll: false }));
   nav.search = "";
+  vi.mocked(getGroups).mockResolvedValue({
+    items: [], total: 0, next_cursor: null, previous_cursor: null,
+    equipment_total: 0, matching_equipment_total: 0, matching_attribute_total: 0,
+  });
+  vi.mocked(getRunSources).mockResolvedValue({ items: [] });
   vi.mocked(getExtractionStatuses).mockResolvedValue({
     "rd-a": {
       revision_document_id: "rd-a",
@@ -215,6 +234,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.clearAllMocks();
 });
 
@@ -226,26 +246,20 @@ describe("DocumentViewer", () => {
       screen.getByRole("heading", { level: 1, name: "E-001 — sld.pdf" }),
     ).toBeInTheDocument();
     expect(screen.getByText("2 pages · PDF · Processed")).toBeInTheDocument();
-    expect(await screen.findByText("1 / 2")).toBeInTheDocument();
+    expect(await screen.findByText("/ 2")).toBeInTheDocument();
     expect(await screen.findByRole("img", { name: "Page 1" })).toHaveAttribute(
       "src",
       expect.stringContaining("ANALYSIS_IMAGE/page-1"),
     );
-    expect(screen.getByText("Page 1 · Native text")).toBeInTheDocument();
-
-    const details = screen.getByRole("complementary", {
-      name: "Document details",
-    });
-    expect(within(details).getByText("Single Line Diagram")).toBeInTheDocument();
-    expect(await within(details).findByText("1.4.0")).toBeInTheDocument();
-    expect(within(details).getByText("2026.1")).toBeInTheDocument();
-    expect(
-      within(details).getByRole("button", { name: "Download page text" }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Page 1 · Not extracted")).toBeInTheDocument();
+    const sidebar = screen.getByRole("complementary", { name: "Extraction sidebar" });
+    expect(await within(sidebar).findByText("Equipment observations")).toBeVisible();
     const launch = screen.getByRole("button", { name: "Run extraction" });
-    expect(launch).toBeEnabled();
+    await waitFor(() => expect(launch).toBeEnabled());
     await userEvent.setup().click(launch);
-    expect(nav.push).toHaveBeenLastCalledWith(`/projects/${P}/revisions/${R}?document=rd-a&extract=ensure`);
+    expect(await screen.findByRole("dialog", { name: "Start extraction" })).toBeVisible();
+    expect(nav.push).not.toHaveBeenCalled();
+
   });
 
   it("reads the page from the URL and writes page changes back", async () => {
@@ -253,9 +267,9 @@ describe("DocumentViewer", () => {
     nav.search = "page=2";
     renderViewer();
 
-    expect(await screen.findByText("2 / 2")).toBeInTheDocument();
+    expect(await screen.findByText("/ 2")).toBeInTheDocument();
     expect(await screen.findByRole("img", { name: "Page 2" })).toBeInTheDocument();
-    expect(screen.getByText("Page 2 · No text layer")).toBeInTheDocument();
+    expect(screen.getByText("Page 2 · Not extracted")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next page" })).toBeDisabled();
     expect(
       screen.getByRole("button", { name: "Page 2" }),
@@ -270,7 +284,7 @@ describe("DocumentViewer", () => {
 
   it("changes pages with the arrow keys, but not while typing", async () => {
     renderViewer();
-    await screen.findByText("1 / 2");
+    await screen.findByRole("img", { name: "Page 1" });
 
     fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(nav.replace).toHaveBeenLastCalledWith(`${BASE}?page=2`, {
@@ -288,7 +302,7 @@ describe("DocumentViewer", () => {
   it("zooms in steps and fits the page or width", async () => {
     const user = userEvent.setup();
     renderViewer();
-    await screen.findByText("1 / 2");
+    await screen.findByRole("img", { name: "Page 1" });
 
     const level = screen.getByLabelText("Zoom level");
     expect(level).toHaveTextContent("34%");
@@ -322,16 +336,35 @@ describe("DocumentViewer", () => {
   it("toggles thumbnails and the details panel", async () => {
     const user = userEvent.setup();
     renderViewer();
-    await screen.findByText("1 / 2");
+    await screen.findByText("/ 2");
 
     await user.click(screen.getByRole("button", { name: "Page thumbnails" }));
     expect(screen.getByRole("navigation", { name: "Pages" })).toHaveClass(
       "hidden",
     );
-    await user.click(screen.getByRole("button", { name: "Details" }));
+    await user.click(screen.getByRole("button", { name: "Toggle viewer sidebar" }));
     expect(
-      screen.getByRole("complementary", { name: "Document details" }),
+      screen.getByRole("complementary", { name: "Extraction sidebar" }),
     ).toHaveClass("hidden");
+  });
+
+  it("supports keyboard sidebar resizing and a validated page jump", async () => {
+    const user = userEvent.setup();
+    renderViewer();
+    await screen.findByRole("img", { name: "Page 1" });
+    const splitter = screen.getByRole("separator", { name: "Resize evidence sidebar" });
+    splitter.focus();
+    await user.keyboard("{ArrowLeft}");
+    expect(splitter).toHaveAttribute("aria-valuenow", "387");
+    expect(nav.replace).not.toHaveBeenCalled();
+    const number = screen.getByRole("textbox", { name: "Page number" });
+    await user.clear(number);
+    await user.type(number, "8{Enter}");
+    expect(number).toHaveAttribute("aria-invalid", "true");
+    expect(nav.replace).not.toHaveBeenCalled();
+    await user.clear(number);
+    await user.type(number, "2{Enter}");
+    expect(nav.replace).toHaveBeenLastCalledWith(`${BASE}?page=2`, { scroll: false });
   });
 
   it("requests a fresh image URL once when the signed URL has expired", async () => {
@@ -380,18 +413,18 @@ describe("DocumentViewer", () => {
     renderViewer();
 
     const panel = screen.getByRole("complementary", {
-      name: "Extraction evidence",
+      name: "Extraction sidebar",
     });
     expect(
-      await within(panel).findByText("No published candidates. Check run history for extraction progress."),
+      await within(panel).findByText("No published equipment observations. Check Run Logs for extraction progress."),
     ).toBeInTheDocument();
     expect(within(panel).queryByText(/confidence/i)).toBeNull();
     expect(
-      screen.getByRole("button", { name: "Extraction Evidence" }),
-    ).toHaveAttribute("aria-pressed", "true");
+      screen.getByRole("tab", { name: "Equipment" }),
+    ).toHaveAttribute("aria-selected", "true");
 
-    await user.click(screen.getByRole("button", { name: "Document" }));
-    expect(nav.replace).toHaveBeenLastCalledWith(BASE, { scroll: false });
+    await user.click(screen.getByRole("tab", { name: "Run Logs" }));
+    expect(nav.push).toHaveBeenLastCalledWith(`${BASE}?mode=evidence&evidenceTab=history`, { scroll: false });
   });
 
   it("identifies earlier published candidates when the latest recognition is empty", async () => {
@@ -404,18 +437,18 @@ describe("DocumentViewer", () => {
       extraction: { latest_attempt: latest, effective_result: earlier }, enrichment: null,
     } });
     vi.mocked(getGroups).mockResolvedValue({
-      total: 1, next_cursor: null, previous_cursor: null, items: [{
+      equipment_total: 1, matching_equipment_total: 1, matching_attribute_total: 0, total: 1, next_cursor: null, previous_cursor: null, items: [{
         group_id: "30000000-0000-4000-8000-000000000003", kind: "EQUIPMENT", label: "Earlier breaker",
         tag: null, registry_type: "LV_BREAKER", page_numbers: [1],
         matching_candidate_count: 1, matching_attribute_count: 0, matching_identification_count: 1,
       }],
     });
-    nav.search = "mode=evidence";
+    nav.search = `mode=evidence&extractionRun=${earlier.id}`;
     renderViewer();
-    const panel = within(screen.getByRole("complementary", { name: "Extraction evidence" }));
+    const panel = within(screen.getByRole("complementary", { name: "Extraction sidebar" }));
     expect(await panel.findByText("Earlier breaker")).toBeVisible();
-    expect(panel.getByText("Previous run 10000000")).toBeVisible();
-    expect(panel.getByText("The latest run recognized no equipment. These candidates are from a previous run.")).toBeVisible();
+    expect(panel.getByText(/Previous results/)).toBeVisible();
+    expect(panel.getByRole("button", { name: "View latest" })).toBeVisible();
     expect(vi.mocked(getGroups).mock.calls.map(([, runId]) => runId)).toEqual([earlier.id]);
   });
 
@@ -472,7 +505,7 @@ describe("DocumentViewer", () => {
       matching_attribute_count: candidate.kind === "ATTRIBUTE" ? 1 : 0, matching_identification_count: candidate.kind === "EQUIPMENT" ? 1 : 0 };
     const paging = { total: 1, next_cursor: null, previous_cursor: null };
     vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": status });
-    vi.mocked(getGroups).mockResolvedValue({ ...paging, items: [group] });
+    vi.mocked(getGroups).mockResolvedValue({ ...paging, equipment_total: 1, matching_equipment_total: 1, matching_attribute_total: candidate.kind === "ATTRIBUTE" ? 1 : 0, items: [group] });
     vi.mocked(getGroupCandidates).mockResolvedValue({ ...paging, items: [candidate], group, identification: candidate.kind === "EQUIPMENT" ? candidate : null });
     vi.mocked(getRunSources).mockResolvedValue({ items: [{
       page_id: "page-two", page_number: 2, page_image_id: "pinned-image", prepared_result_id: "prep",
@@ -488,8 +521,8 @@ describe("DocumentViewer", () => {
     await user.click(await screen.findByRole("button", { name: /TX-009/ }));
     expect(getGroups).toHaveBeenCalledWith(expect.anything(), runId, expect.objectContaining({ search: "TX-009" }), null, expect.anything());
     followLastPush();
-    const valueLabel = inferred ? /Percent Impedance.*5.75 %.*Inferred/ : /Percent Impedance.*5.75 %.*Extracted/;
-    await user.click(await screen.findByRole("button", { name: localization === "PAGE_REPORTED" ? /TX-009/ : valueLabel }));
+    const valueLabel = inferred ? /Percent Impedance.*5.75 %.*Inferred/ : /Percent Impedance.*5.75 %/;
+    await user.click(await screen.findByRole("button", { name: localization === "PAGE_REPORTED" ? /Locate equipment/ : valueLabel }));
     followLastPush();
     if (inferred) {
       expect(await screen.findByText("Example proposal from equipment context.")).toBeVisible();
@@ -507,7 +540,7 @@ describe("DocumentViewer", () => {
       return;
     }
     expect(await screen.findByText("Reported source expression")).toHaveTextContent("Z: 5.750 pct");
-    expect(screen.getByText("Proposal normalized")).toBeVisible();
+    expect(screen.getByText("Normalized proposal")).toBeVisible();
     expect(screen.getByText("Candidate for reconciliation")).toBeVisible();
     const image = await screen.findByRole("img", { name: "Pinned source page 2" });
     expect(image).toHaveAttribute("src", detail.page_image.url);
@@ -517,9 +550,9 @@ describe("DocumentViewer", () => {
     expect(screen.getByText("Uncertain", { exact: true })).toBeVisible();
     expect(screen.queryAllByRole("img", { name: "Grounded source region" })).toHaveLength(0);
     expect(screen.queryAllByRole("img", { name: "Approximate visual region" })).toHaveLength(localization === "VISUAL_REPORTED" ? 1 : 0);
-    await user.click(screen.getByRole("button", { name: "Back to source groups" }));
+    await user.click(screen.getByRole("button", { name: "Back to equipment" }));
     followLastPush();
-    expect(await screen.findByRole("searchbox", { name: "Search source groups" })).toHaveValue("TX-009");
+    expect(await screen.findByRole("searchbox", { name: "Search tag, attribute or value" })).toHaveValue("TX-009");
   });
 
   it("presents a conditional calculation, input provenance, and both proposed owners", async () => {
@@ -574,7 +607,7 @@ describe("DocumentViewer", () => {
       revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
       extraction: { latest_attempt: run, effective_result: run }, enrichment: null,
     } });
-    vi.mocked(getGroups).mockResolvedValue({ items: [], total: 0, next_cursor: null, previous_cursor: null });
+    vi.mocked(getGroups).mockResolvedValue({ items: [], equipment_total: 0, matching_equipment_total: 0, matching_attribute_total: 0, total: 0, next_cursor: null, previous_cursor: null });
     vi.mocked(getRunSources).mockResolvedValue({ items: [{
       page_id: "page-one", page_number: 1, page_image_id: "pinned-image",
       prepared_result_id: "prep", spatial_result_id: "layout", layout_producer_run_id: "producer",
@@ -583,10 +616,10 @@ describe("DocumentViewer", () => {
     }] });
     nav.search = `mode=evidence&extractionRun=${historical}`;
     renderViewer();
-    expect(await screen.findByText("No candidates match these filters.")).toBeVisible();
+    expect(await screen.findByText("No observations match these filters.")).toBeVisible();
     expect(getGroups).toHaveBeenCalledWith(expect.anything(), historical, expect.anything(), null, expect.anything());
     const summary = /3 of 5 assertions passed schema validation/;
-    expect(await screen.findByText(summary)).toHaveTextContent("2 quarantined assertions");
+    expect(await screen.findByText(summary)).toHaveTextContent("2 quarantined");
   });
 
   it("opens run details with quarantine counts and candidates unavailable", async () => {
@@ -626,13 +659,11 @@ describe("DocumentViewer", () => {
     });
     vi.mocked(getRunSources).mockResolvedValue({ items: [] });
     nav.search = "mode=evidence&evidenceTab=history";
-    const view = renderViewer();
-    await user.click(await screen.findByRole("button", { name: /Pages 1/ }));
-    nav.search = nav.push.mock.lastCall?.[0].split("?")[1] ?? "";
-    view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
-    expect(await screen.findByRole("region", { name: "Selected extraction run" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Browse candidates" })).toBeNull();
-    expect(screen.getByText("Partially validated")).toBeVisible();
+    renderViewer();
+    await user.click(await screen.findByText("Run details"));
+    await user.click(await screen.findByText("Technical diagnostics"));
+    expect(await screen.findByText("Latest finished run")).toBeVisible();
+    expect(await screen.findByText("Partially validated")).toBeVisible();
     expect(screen.getByText("No equipment recognized.")).toBeVisible();
     expect(screen.getByText(/Recognition completed with incomplete evidence.*1 ineligible/)).toBeVisible();
     expect(screen.getByText("Recognition failed.")).toBeVisible();
@@ -708,7 +739,7 @@ describe("DocumentViewer", () => {
     ]);
     renderViewer(makeRow({ document_type: "MIXED_DOCUMENT" }));
     expect(
-      await screen.findByText("Page 1 · Panel Schedule · Native text"),
+      await screen.findByText("Page 1 · Panel Schedule · Not extracted"),
     ).toBeInTheDocument();
   });
 

@@ -5,7 +5,7 @@ export type RevisionScope = { projectId: string; revisionId: string };
 export type ExtractionMode = "ensure" | "reextract";
 export type OperationStatus = "QUEUED" | "RUNNING" | "COMPLETED" | "PARTIAL" | "BLOCKED" | "FAILED" | "CANCELLED";
 export type StepStatus = RunStatus | "REUSED" | "BLOCKED" | "WAITING";
-export type OperationStep = "layout" | "extraction" | "resume";
+export type OperationStep = "layout" | "extraction" | "resume" | "auto";
 
 export type SourceOption = {
   revision_document_id: string;
@@ -67,6 +67,8 @@ export type OperationChild = {
   status: StepStatus;
   error_code: string | null;
   attempts: number;
+  pages_succeeded: number;
+  pages_finished?: number;
   retry_targets: RetryTarget[];
   stage_progress?: { stage: AIStage; completed: number; failed: number; active: number; total: number }[];
   stage_outcomes: { page_id: string; stage: AIStage; outcome: "RESULT" | "NO_ELIGIBLE_ATTRIBUTES" }[];
@@ -92,6 +94,7 @@ export type OperationDetail = {
     status: OperationStatus;
     blocked_reason: string | null;
     can_resume: boolean;
+    can_cancel: boolean;
     layout: OperationChild;
     extraction: OperationChild;
   }[];
@@ -130,14 +133,15 @@ export function getExtractionOperation(scope: RevisionScope, id: string, signal?
   return request<OperationDetail>(`${path(scope)}/${encodeURIComponent(id)}`, { signal });
 }
 
-export function recentExtractionOperations(scope: RevisionScope, documentId: string, signal?: AbortSignal) {
+export function recentExtractionOperations(scope: RevisionScope, documentId?: string, signal?: AbortSignal) {
   return request<{ items: OperationLink[] }>(
-    `${path(scope)}?revision_document_id=${encodeURIComponent(documentId)}`, { signal },
+    documentId ? `${path(scope)}?revision_document_id=${encodeURIComponent(documentId)}` : path(scope), { signal },
   );
 }
 
-export function cancelExtractionOperation(scope: RevisionScope, id: string) {
-  return request<OperationDetail>(`${path(scope)}/${encodeURIComponent(id)}/cancel`, { method: "POST" });
+export function cancelExtractionOperation(scope: RevisionScope, id: string, documentId?: string) {
+  const item = documentId ? `/items/${encodeURIComponent(documentId)}` : "";
+  return request<OperationDetail>(`${path(scope)}/${encodeURIComponent(id)}${item}/cancel`, { method: "POST" });
 }
 
 export function retryExtractionOperation(
@@ -154,25 +158,6 @@ export function retryExtractionOperation(
       acknowledge_unknown_outcome: acknowledgeUnknownOutcome,
     }),
   });
-}
-
-export function extractionOperationHref(scope: RevisionScope, documentId: string, operationId: string) {
-  const query = new URLSearchParams({ document: documentId, operation: operationId });
-  return `/projects/${encodeURIComponent(scope.projectId)}/revisions/${encodeURIComponent(scope.revisionId)}?${query}`;
-}
-
-export function extractionWizardHref(
-  scope: RevisionScope,
-  documentId: string,
-  mode: ExtractionMode,
-  source?: { pages: number[]; processingRunId: string },
-) {
-  const query = new URLSearchParams({ document: documentId, extract: mode });
-  if (source) {
-    query.set("extractPages", pageRanges(source.pages));
-    query.set("extractSource", source.processingRunId);
-  }
-  return `/projects/${encodeURIComponent(scope.projectId)}/revisions/${encodeURIComponent(scope.revisionId)}?${query}`;
 }
 
 export function parseExtractionPages(value: string, available: readonly number[], max: number) {

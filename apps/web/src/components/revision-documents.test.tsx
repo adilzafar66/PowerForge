@@ -387,7 +387,7 @@ describe("RevisionDocuments rows", () => {
     await user.keyboard(" ");
     expect(checkbox).toBeChecked();
     expect(queryInspector()).toBeNull();
-    expect(screen.getByRole("button", { name: "AI Engineering Extraction" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Start extraction" })).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Actions for a.pdf" })).toBeNull();
   });
 
@@ -410,7 +410,7 @@ describe("RevisionDocuments rows", () => {
     await waitFor(() => expect(checkbox).toBeEnabled());
   });
 
-  it("reports unified extraction status and selects a confirmed document type", async () => {
+  it("reports unified extraction status and selects every eligible document", async () => {
     const user = userEvent.setup();
     const confirmed = makeRow({ name: "confirmed.pdf", document_type: "SINGLE_LINE_DIAGRAM" });
     const suggested = makeRow({
@@ -432,10 +432,10 @@ describe("RevisionDocuments rows", () => {
     expect(headers.slice(4)).toEqual(["AI classification", "AI Extraction", "Origin"]);
     const row = await screen.findByRole("row", { name: /confirmed\.pdf/ });
     expect(await within(row).findByText("Completed")).toBeInTheDocument();
-    await selectOption(screen.getByRole("combobox", { name: "Select documents by scope" }), "type:SINGLE_LINE_DIAGRAM");
-    expect(await screen.findByText("1 eligible document selected")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Select all eligible" }));
+    expect(await screen.findByText("2 selected")).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "Select confirmed.pdf for extraction" })).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: "Select suggested.pdf for extraction" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Select suggested.pdf for extraction" })).toBeChecked();
     await user.click(screen.getByText("1 skipped"));
     expect(screen.getByText("removed.pdf · Removed from this revision")).toBeVisible();
   });
@@ -471,21 +471,21 @@ describe("RevisionDocuments rows", () => {
       await within(registerRow).findByText(/Failed \(previous result available\)/),
     ).toBeVisible();
     const drawer = await openDrawer(user, "retained.pdf");
-    await user.click(await within(drawer).findByRole("button", { name: "View run history" }));
+    await user.click(await within(drawer).findByRole("button", { name: "View results" }));
     expect(nav.push).toHaveBeenLastCalledWith(
-      `/projects/${P}/revisions/${R}/documents/${row.id}?mode=evidence&evidenceTab=history&extractionRun=completed-run`,
+      `/projects/${P}/revisions/${R}/documents/${row.id}?mode=evidence&extractionRun=completed-run`,
     );
   });
 
 
-  it("resumes a saved operation from the document inspector URL", async () => {
+  it("cancels only the queued document from the inspector", async () => {
     const user = userEvent.setup();
     const row = makeRow({ name: "resumed.pdf" });
     const operationId = "10000000-0000-4000-8000-000000000001";
-    nav.search = new URLSearchParams({ document: row.id, operation: operationId }).toString();
+    nav.search = new URLSearchParams({ document: row.id }).toString();
     list.mockResolvedValue([row]);
     const waiting = {
-      run_id: null, status: "WAITING" as const, error_code: null, attempts: 0,
+      run_id: null, status: "WAITING" as const, error_code: null, attempts: 0, pages_succeeded: 0,
       unknown_provider_outcome: false, can_retry: false,
     };
     const detail: OperationDetail = {
@@ -493,24 +493,24 @@ describe("RevisionDocuments rows", () => {
       cancel_requested: false, can_cancel: true, provider_admissions: 6, unavailable_sources: 0,
       items: [{
         revision_document_id: row.id, filename: "resumed.pdf", processing_run_id: "processing-1",
-        pages: [1], force_ocr_pages: [], status: "QUEUED", blocked_reason: null, can_resume: false,
+        pages: [1], force_ocr_pages: [], status: "QUEUED", blocked_reason: null, can_resume: false, can_cancel: true,
         layout: { ...waiting, retry_targets: [], stage_outcomes: [] },
         extraction: { ...waiting, retry_targets: [], stage_outcomes: [] },
       }],
     };
+    vi.mocked(recentExtractionOperations).mockResolvedValue({ items: [{ id: operationId, created_at: detail.created_at }] });
     vi.mocked(getExtractionOperation).mockResolvedValue(detail);
     vi.mocked(cancelExtractionOperation).mockResolvedValue({
       ...detail, status: "CANCELLED", can_cancel: false, cancel_requested: true,
     });
     renderWorkspace(true);
     const drawer = await findInspector("resumed.pdf");
-    expect(await within(drawer).findByText(`Operation ID · ${operationId}`)).toBeVisible();
-    expect(within(drawer).getByText("Extraction · Waiting")).toBeVisible();
-    await user.click(within(drawer).getByRole("button", { name: "Cancel operation" }));
+    expect(await within(drawer).findByRole("progressbar", { name: "Selected pages finished" })).toBeVisible();
+    await user.click(within(drawer).getByRole("button", { name: "Cancel extraction" }));
     expect(cancelExtractionOperation).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "Stop scheduling" }));
-    expect(await within(drawer).findByText("Scheduling stopped. Already admitted runs may finish.")).toBeVisible();
-    expect(cancelExtractionOperation).toHaveBeenCalledWith(expect.objectContaining({ revisionId: R }), operationId);
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel extraction" }));
+    expect(cancelExtractionOperation).toHaveBeenCalledWith(expect.objectContaining({ revisionId: R }), operationId, row.id);
+
   });
 
 });

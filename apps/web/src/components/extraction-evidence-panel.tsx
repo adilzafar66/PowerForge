@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useQueries, useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 
+import { formatDateShort } from "@/lib/projects";
 import { useExtractionStatuses } from "@/components/document-extraction-panel";
 import { attributeSummaryValue, EvidencePagination, PanelMessage, readableKey } from "@/components/extraction-evidence-ui";
-import { ExtractionRunHistory } from "@/components/extraction-run-history";
+import { clearEvidenceContext, ExtractionRunHistory } from "@/components/extraction-run-history";
 import { StatusChip, docButtonClass } from "@/components/documents-ui";
 import { Select } from "@/components/ui/select";
 import { apiErrorOf } from "@/lib/api";
@@ -25,6 +26,17 @@ type Patch = Record<string, string | number | null>;
 export type UpdateEvidenceRoute = (patch: Patch, method?: "push" | "replace") => void;
 const card = "rounded-[var(--pf-radius-control)] border border-border bg-panel";
 
+function groupBy<T>(items: readonly T[], key: (item: T) => string) {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const id = key(item);
+    const group = groups.get(id);
+    if (group) group.push(item);
+    else groups.set(id, [item]);
+  }
+  return groups;
+}
+
 function uuid(value: string | null) {
   return value && /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value) ? value : null;
 }
@@ -33,18 +45,19 @@ export function useViewerEvidence(scope: DocumentScope, params: Params, active: 
   const key = keys.extractionDocument(scope.projectId, scope.revisionId, scope.documentId);
   const statuses = useExtractionStatuses(scope.projectId, scope.revisionId, active ? [scope.documentId] : []);
   const status = statuses.data?.[scope.documentId];
-  const latest = status?.extraction.effective_result?.id ?? null;
+  const lastRun = status?.extraction.latest_attempt;
+  const latest = lastRun?.recognition_empty ? lastRun.id : status?.extraction.effective_result?.id ?? null;
   const explicitRun = uuid(params.get("extractionRun"));
   const runId = explicitRun ?? latest;
   const history = params.get("evidenceTab") === "history";
   const groupParam = params.get("equipmentGroup");
   const groupId = groupParam === "unassigned" ? groupParam : uuid(groupParam);
   const candidateId = uuid(params.get("candidate"));
-  const opened = !!(runId && groupId && !history);
+  const opened = !!(runId && groupId);
   const sources = useQuery({
     queryKey: [...key, "sources", runId],
     queryFn: ({ signal }) => getRunSources(scope, runId!, signal),
-    enabled: active && !!runId && !history,
+    enabled: active && !!runId,
   });
   const selection = useQuery({
     queryKey: [...key, "candidate", runId, groupId, candidateId],
@@ -53,30 +66,27 @@ export function useViewerEvidence(scope: DocumentScope, params: Params, active: 
   });
   const candidate = selection.data?.items[0];
   const binding = sources.data?.items.find((item) => item.page_id === candidate?.page_id);
-  const fragments = useQueries({
-    queries: (active && opened ? candidate?.evidence_ids ?? [] : []).map((id) => ({
-      queryKey: [...key, "evidence", runId, candidate!.id, id],
-      queryFn: async ({ signal }: { signal: AbortSignal }) => {
-        const evidence = await getEvidence(scope, id, signal);
-        if (evidence.id !== id || evidence.candidate_id !== candidate!.id || evidence.page_id !== candidate!.page_id) {
-          throw new Error("Evidence belongs to a different candidate.");
-        }
-        return evidence;
-      },
-      retry: 1,
-      staleTime: 0,
-      gcTime: 0,
-      refetchOnWindowFocus: false,
-    })),
-  });
   const selectedFragment = params.get("fragment");
   const index = selectedFragment ? candidate?.evidence_ids.indexOf(selectedFragment) ?? -1 : 0;
-  const source = fragments[index];
+  const fragmentId = candidate?.evidence_ids[index];
+  const invalidFragment = !!(candidate && selectedFragment && index < 0);
+  const source = useQuery({
+    queryKey: [...key, "evidence", runId, candidate?.id, fragmentId],
+    queryFn: async ({ signal }) => {
+      const evidence = await getEvidence(scope, fragmentId!, signal);
+      if (evidence.id !== fragmentId || evidence.candidate_id !== candidate!.id || evidence.page_id !== candidate!.page_id) {
+        throw new Error("Evidence belongs to a different candidate.");
+      }
+      return evidence;
+    },
+    enabled: active && opened && !!fragmentId,
+    retry: 1, staleTime: 0, gcTime: 0, refetchOnWindowFocus: false,
+  });
   const pinned = binding && source?.data?.page_image_id === binding.page_image_id ? source.data : null;
   const refresh = () => { if (source) void source.refetch(); };
   return {
-    key, statuses, status, explicitRun, runId, history, groupId, opened, candidateId,
-    candidate, selection, binding, sources, fragments, selectedFragment, pinned, refresh,
+    key, statuses, status, explicitRun, latest, runId, history, groupId, opened, candidateId,
+    candidate, selection, binding, sources, source, selectedFragment, invalidFragment, pinned, refresh,
     loading: selection.isFetching || sources.isFetching || !!source?.isFetching,
   };
 }
@@ -87,41 +97,23 @@ export function ExtractionEvidencePanel({
   scope, params, browser, update, page, highlighted, canMutate, onReextract,
 }: {
   scope: DocumentScope; params: Params; browser: Browser; update: UpdateEvidenceRoute;
-  page: number; highlighted: boolean; canMutate: boolean; onReextract: (run: HistoryRun) => void;
+  page: number; highlighted: boolean; canMutate: boolean; onReextract: (run: HistoryRun, forceOcrPages: number[]) => void;
 }) {
-  const tab = browser.history ? "history" : "candidates";
-  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  return (
-    <div className="space-y-3.5">
-      <div role="tablist" aria-label="Extraction evidence sections" className={cn(card, "flex gap-1 bg-soft p-1")}>
-        {(["candidates", "history"] as const).map((value, index) => (
-          <button key={value} id={`evidence-tab-${value}`} type="button" role="tab"
-            aria-selected={tab === value} aria-controls="extraction-tab-panel"
-            tabIndex={tab === value ? 0 : -1}
-            ref={(element) => { buttons.current[index] = element; }}
-            className={cn(docButtonClass("tiny"), "flex-1", tab === value && "bg-panel text-accent shadow-xs")}
-            onClick={() => update({ evidenceTab: value === "history" ? "history" : null })}
-            onKeyDown={(event) => {
-              if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-              event.preventDefault();
-              const next = event.key === "Home" ? 0 : event.key === "End" ? 1 : 1 - index;
-              buttons.current[next]?.focus();
-              buttons.current[next]?.click();
-            }}
-          >{value === "candidates" ? "Candidates" : "Run history"}</button>
-        ))}
-      </div>
-      <section id="extraction-tab-panel" role="tabpanel" aria-labelledby={`evidence-tab-${tab}`}>
-        {browser.history ? (
-          <ExtractionRunHistory scope={scope} runId={browser.explicitRun} update={update}
-            canMutate={canMutate} currentProcessingId={browser.status?.processing_run_id} onReextract={onReextract} />
-        ) : (
-          <CandidateBrowser scope={scope} params={params} browser={browser} update={update}
-            page={page} highlighted={highlighted} />
-        )}
-      </section>
-    </div>
-  );
+  const run = browser.runId;
+  const [visitedHistory, setVisitedHistory] = useState(browser.history);
+  if (browser.history && !visitedHistory) setVisitedHistory(true);
+  return <>
+    <section id="viewer-equipment" role="tabpanel" aria-labelledby="viewer-tab-equipment"
+      className={cn("min-h-0 flex-1 overflow-auto px-4 py-4", browser.history && "hidden")}>
+      <CandidateBrowser key={run} scope={scope} params={params} browser={browser}
+        update={update} page={page} highlighted={highlighted} />
+    </section>
+    <section id="viewer-history" role="tabpanel" aria-labelledby="viewer-tab-history"
+      className={cn("min-h-0 flex-1 overflow-auto px-4 py-4", !browser.history && "hidden")}>
+      {visitedHistory && <ExtractionRunHistory scope={scope} runId={run} update={update} canMutate={canMutate}
+        currentProcessingId={browser.status?.processing_run_id} onReextract={onReextract} />}
+    </section>
+  </>;
 }
 
 function CandidateBrowser({ scope, params, browser, update, page, highlighted }: {
@@ -129,9 +121,11 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
   page: number; highlighted: boolean;
 }) {
   const { key, runId, groupId, opened, status, statuses } = browser;
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [closedTypes, setClosedTypes] = useState<Set<string>>(() => new Set());
   const lastRun = status?.extraction.latest_attempt;
   const latestEmpty = lastRun?.recognition_empty === true;
-  const reviewingEarlier = !!(runId && lastRun && runId !== lastRun.id);
+  const reviewingEarlier = !!(runId && (status?.pending_operation || (lastRun && runId !== lastRun.id)));
   const currentOnly = params.get("pageScope") === "current";
   const returnPage = Number(params.get("returnPage")) || page;
   const mapping = params.get("mapping");
@@ -150,24 +144,43 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
     equipment_type: params.get("equipmentType") || undefined,
     normalization: mapping === "NORMALIZED" || mapping === "UNRESOLVED" ? mapping : undefined,
     kind: kind === "EQUIPMENT" || kind === "ATTRIBUTE" ? kind : undefined,
+    origin: ["EXTRACTED", "CALCULATED", "INFERRED"].includes(params.get("origin") ?? "") ? params.get("origin")! : undefined,
+    owner_mode: ["INDIVIDUAL", "SHARED", "UNCERTAIN", "UNASSIGNED"].includes(params.get("ownership") ?? "") ? params.get("ownership")! : undefined,
+    review_only: params.get("review") === "only" ? true : undefined,
   };
-  const cursor = params.get(opened ? "memberCursor" : "groupCursor");
+  const cursor = params.get("memberCursor");
   const mayList = !!runId && (!currentOnly || !!selectedPage);
-  const query = useQuery({
-    queryKey: [...key, opened ? "members" : "groups", runId, groupId, filters, cursor],
-    queryFn: async ({ signal }) => opened
-      ? { members: await getGroupCandidates(scope, runId!, groupId!, filters, cursor, signal) }
-      : { groups: await getGroups(scope, runId!, filters, cursor, signal) },
+  const groupsQuery = useInfiniteQuery({
+    queryKey: [...key, "groups", runId, filters],
+    queryFn: ({ signal, pageParam }) => getGroups(scope, runId!, filters, pageParam, signal),
     enabled: mayList,
+    initialPageParam: params.get("groupCursor"),
+    getNextPageParam: (page) => page.next_cursor,
     refetchInterval: ({ state }) => jobInterval(isRunning(status?.extraction.latest_attempt?.status), state.fetchFailureCount),
   });
+  const query = useQuery({
+    queryKey: [...key, "members", runId, groupId, filters, cursor],
+    queryFn: ({ signal }) => getGroupCandidates(scope, runId!, groupId!, filters, cursor, signal),
+    enabled: mayList && opened,
+  });
   const registry = useQuery({ queryKey: keys.registry, queryFn: getEngineeringRegistry, enabled: !!runId });
-  const groups = query.data?.groups;
-  const members = query.data?.members;
+  const groups = groupsQuery.data?.pages[0];
+  const groupItems = groupsQuery.data?.pages.flatMap((page) => page.items) ?? [];
+  const types = groupBy(groupItems, (group) => group.registry_type ?? "unassigned");
+  const members = query.data;
   const selected = browser.candidate;
   const items = members?.items ?? [];
   const candidates = selected && !items.some((item) => item.id === selected.id) ? [selected, ...items] : items;
   const identification = members?.identification;
+  const equipmentTotal = groups?.equipment_total ?? (browser.latest === runId ? status?.extraction.effective_result?.equipment_count : undefined);
+  const constrained = currentOnly || Object.values(filters).some(Boolean);
+  const attributes = groupBy(candidates.filter((item) => item.kind === "ATTRIBUTE"), (item) => item.attribute_key);
+  const listRef = useRef<HTMLDivElement>(null);
+  const listScroll = useRef(0);
+  useEffect(() => {
+    const panel = listRef.current?.closest("[role=tabpanel]");
+    if (panel) panel.scrollTop = opened ? 0 : listScroll.current;
+  }, [opened]);
   const filter = (patch: Patch) => update({ ...patch, groupCursor: null, memberCursor: null }, "replace");
 
   function pick(candidate: Candidate) {
@@ -179,97 +192,139 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
   }
 
   return (
-    <div className="space-y-3">
+    <div ref={listRef} className="space-y-3">
       {opened ? (
         <button type="button" className={docButtonClass("ghost", "tiny")} onClick={() => update({
           equipmentGroup: null, candidate: null, fragment: null, memberCursor: null, page: returnPage, returnPage: null,
-        })}><ArrowLeft aria-hidden /> Back to source groups</button>
-      ) : <h3 className="text-workspace-label font-bold text-ink">Source groups</h3>}
-      {runId && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-workspace-caption text-muted">
-          <span title={runId}>{reviewingEarlier ? "Previous run" : "Run"} {runId.slice(0, 8)}</span>
-          {browser.explicitRun && <button type="button" className="text-accent hover:underline" onClick={() => update({
-            extractionRun: null, equipmentGroup: null, candidate: null, fragment: null, groupCursor: null, memberCursor: null,
-          })}>View current results</button>}
-        </div>
-      )}
-      {latestEmpty && <PanelMessage>
-        {reviewingEarlier
-          ? "The latest run recognized no equipment. These candidates are from a previous run."
-          : "The latest run recognized no equipment."}
+        })}><ArrowLeft aria-hidden /> Back to equipment</button>
+      ) : <header className="-mx-4 -mt-4 space-y-1 border-b border-border px-4 pt-4 pb-3.5">
+        <h2 className="m-0 text-[15px] font-bold">Equipment observations</h2>
+        <p className="m-0 text-workspace-caption text-muted">Page-local results · Not engineer-verified</p>
+        {groups && <p className="m-0 text-workspace-label font-semibold">
+          {constrained ? `${groups.matching_equipment_total} of ${groups.equipment_total}` : groups.equipment_total} equipment · {groups.matching_attribute_total} attributes
+        </p>}
+        {currentOnly && !mayList && equipmentTotal !== undefined && <p className="m-0 text-workspace-label font-semibold">0 of {equipmentTotal} equipment · 0 attributes</p>}
+      </header>}
+      {reviewingEarlier && <PanelMessage>
+        Previous results{status?.extraction.effective_result?.id === runId ? ` · ${formatDateShort(status.extraction.effective_result.created_at)}` : ""}
+        {browser.sources.data?.items.length ? ` · Pages ${browser.sources.data.items.map((item) => item.page_number).join(", ")} · Pinned source` : ""}
+        {browser.explicitRun && browser.latest !== runId && <button type="button" className={docButtonClass("ghost", "tiny")}
+          onClick={() => update({ ...clearEvidenceContext, extractionRun: null })}>View latest</button>}
       </PanelMessage>}
+      {latestEmpty && (!runId || runId === lastRun?.id) && <PanelMessage>No equipment recognized on the selected pages.</PanelMessage>}
       {statuses.error && <PanelMessage error retry={() => void statuses.refetch()}>{apiErrorOf(statuses.error).detail}</PanelMessage>}
+      {browser.sources.error && <PanelMessage error retry={() => void browser.sources.refetch()}>Pinned run sources are unavailable.</PanelMessage>}
       {assertionCounts.quarantined > 0 && <PanelMessage>
-        Partially validated. {assertionCounts.accepted} of {assertionCounts.received} assertions passed schema validation.
-        {" "}{assertionCounts.quarantined} quarantined assertions have no candidates. See Run history for details.
+        Partially validated · {assertionCounts.accepted} of {assertionCounts.received} assertions passed schema validation.
+        {" "}{assertionCounts.quarantined} quarantined. See Run Logs.
       </PanelMessage>}
-
-      {!runId && !latestEmpty && !statuses.isPending && <PanelMessage>No published candidates. Check run history for extraction progress.</PanelMessage>}
-      {runId && (
-        <div className="grid grid-cols-2 gap-2">
-          <GroupSearch key={runId} value={search} onCommit={(value) => filter({ search: value || null })} />
-          <Select aria-label="Page scope" presentation="workspace" size="sm" value={currentOnly ? "current" : "all"}
-            onValueChange={(value) => filter({ pageScope: value === "current" ? "current" : null })}>
-            <option value="all">All pages</option><option value="current">Current page</option>
-          </Select>
+      {!runId && !latestEmpty && !statuses.isPending && <PanelMessage>No published equipment observations. Check Run Logs for extraction progress.</PanelMessage>}
+      {!opened && !!runId && <>
+        <div role="group" aria-label="Page scope" className="flex rounded-md bg-soft p-1">
+          {["all", "current"].map((value) => <button type="button" key={value}
+            aria-pressed={currentOnly === (value === "current")} className={cn(docButtonClass("tiny", "ghost"), "flex-1", currentOnly === (value === "current") && "bg-panel text-ink")}
+            onClick={() => filter({ pageScope: value === "current" ? "current" : null })}>
+            {value === "current" ? "Current page" : "All pages"}
+          </button>)}
+        </div>
+        <div className="flex gap-2">
+          <GroupSearch value={search} onCommit={(value) => filter({ search: value || null })} />
+          <button type="button" className={docButtonClass("tiny")} aria-expanded={filtersOpen} aria-controls="equipment-filters"
+            onClick={() => setFiltersOpen((open) => !open)}>Filters{Object.values(filters).filter(Boolean).length - Number(!!filters.search) - Number(!!filters.page_id) > 0 ? " · Active" : ""}</button>
+        </div>
+        {filtersOpen && <div id="equipment-filters" className="grid grid-cols-2 gap-2 rounded-md border border-border p-2">
           <Select aria-label="Equipment type" presentation="workspace" size="sm" value={filters.equipment_type ?? "all"}
             onValueChange={(value) => filter({ equipmentType: value === "all" ? null : value })}>
             <option value="all">All equipment types</option>
             {registry.data?.equipment_types.map((item) => <option key={item.key} value={item.key}>{item.display_name}</option>)}
           </Select>
-          <Select aria-label="Proposal normalization" presentation="workspace" size="sm" value={filters.normalization ?? "all"}
-            onValueChange={(value) => filter({ mapping: value === "all" ? null : value })}>
-            <option value="all">All normalization states</option><option value="NORMALIZED">Proposal normalized</option>
-            <option value="UNRESOLVED">Value unresolved</option>
+          <Select aria-label="Attribute review" presentation="workspace" size="sm" value={filters.review_only ? "only" : filters.normalization ?? "all"}
+            onValueChange={(value) => filter({ review: value === "only" ? value : null, mapping: value === "NORMALIZED" || value === "UNRESOLVED" ? value : null })}>
+            <option value="all">All review states</option><option value="only">Review only</option>
+            <option value="NORMALIZED">Proposal normalized</option><option value="UNRESOLVED">Value unresolved</option>
           </Select>
-          <Select aria-label="Observation type" presentation="workspace" size="sm" value={filters.kind ?? "all"}
-            onValueChange={(value) => filter({ kind: value === "all" ? null : value })}>
-            <option value="all">All observations</option><option value="EQUIPMENT">Equipment</option>
-            <option value="ATTRIBUTE">Attributes</option>
+          <Select aria-label="Attribute origin" presentation="workspace" size="sm" value={filters.origin ?? "all"}
+            onValueChange={(value) => filter({ origin: value === "all" ? null : value })}>
+            <option value="all">All origins</option>
+            {["EXTRACTED", "CALCULATED", "INFERRED"].map((value) => <option key={value} value={value}>{readableKey(value)}</option>)}
           </Select>
-        </div>
-      )}
+          <Select aria-label="Attribute ownership" presentation="workspace" size="sm" value={filters.owner_mode ?? "all"}
+            onValueChange={(value) => filter({ ownership: value === "all" ? null : value })}>
+            <option value="all">All ownership</option>
+            {["INDIVIDUAL", "SHARED", "UNCERTAIN", "UNASSIGNED"].map((value) => <option key={value} value={value}>{readableKey(value)}</option>)}
+          </Select>
+          <button type="button" className={docButtonClass("ghost", "tiny")}
+            onClick={() => filter({ equipmentType: null, mapping: null, kind: null, review: null, origin: null, ownership: null })}>Clear filters</button>
+        </div>}
+      </>}
       {currentOnly && !mayList && runId && browser.sources.isSuccess && <PanelMessage>This page is outside the selected run.</PanelMessage>}
-      {mayList && query.isPending && <p role="status" className="text-workspace-caption text-muted">Loading candidates…</p>}
-      {query.error && <PanelMessage error retry={() => void query.refetch()}>{apiErrorOf(query.error).detail}</PanelMessage>}
-      {members && <h3 className="break-words text-workspace-label font-bold text-ink">{members.group.label}</h3>}
-      {query.data && !candidates.length && !groups?.items.length && <PanelMessage>No candidates match these filters.</PanelMessage>}
-      {groups?.items.map((group) => (
-        <button key={group.group_id} type="button" className={cn(card, "flex w-full items-center justify-between gap-2 p-3 text-left hover:bg-soft focus-visible:ring-2 focus-visible:ring-ring")}
-          onClick={() => update({ extractionRun: runId, equipmentGroup: group.group_id, returnPage: page, candidate: null, fragment: null, memberCursor: null })}>
-          <span className="min-w-0">
-            <strong className="block break-words text-workspace-label text-ink">{group.label}</strong>
-            <span className="block text-workspace-caption text-muted">
-              Page {group.page_numbers.join(", ")} · {group.matching_attribute_count} attributes
-            </span>
-          </span>
-          <ChevronRight aria-hidden className="size-4 shrink-0 text-muted" />
-        </button>
+      {mayList && (opened ? query.isPending : groupsQuery.isPending) && <p role="status" className="text-workspace-caption text-muted">Loading observations…</p>}
+      {(opened ? query.error : groupsQuery.error) && <PanelMessage error retry={() => void (opened ? query : groupsQuery).refetch()}>
+        {apiErrorOf(opened ? query.error : groupsQuery.error).detail}
+      </PanelMessage>}
+      {members && opened && <div><h3 className="break-words text-workspace-label font-bold text-ink">{members.group.label}</h3>
+        <p className="m-0 text-workspace-caption text-muted">{identification?.registry_display_name ?? "Unassigned or uncertain ownership"}
+          {" · "}Page {members.group.page_numbers.join(", ")} · {members.group.matching_attribute_count} attributes</p></div>}
+      {!opened && groups && !groupItems.length && !latestEmpty && <PanelMessage>No observations match these filters.</PanelMessage>}
+      {!opened && [...types.entries()].map(([type, entries]) => (
+        <details key={type} open={!closedTypes.has(type)} className={cn(card, "overflow-hidden")}
+          onToggle={(event) => {
+            const closed = !event.currentTarget.open;
+            setClosedTypes((previous) => {
+              if (previous.has(type) === closed) return previous;
+              const next = new Set(previous);
+              if (closed) next.add(type);
+              else next.delete(type);
+              return next;
+            });
+          }}>
+          <summary className="cursor-pointer bg-soft px-3 py-2 text-workspace-caption font-bold">
+            {registry.data?.equipment_types.find((item) => item.key === type)?.display_name ??
+              (type === "unassigned" ? "Unassigned attributes" : readableKey(type))}
+            <span className="float-right font-medium text-muted">{type === "unassigned" ? 1 : groups?.matching_equipment_by_type?.[type]}</span>
+          </summary>
+          <div className="divide-y divide-border">
+            {entries.map((group) => <button key={group.group_id} type="button" className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-soft"
+              onClick={() => {
+                listScroll.current = listRef.current?.closest("[role=tabpanel]")?.scrollTop ?? 0;
+                update({ extractionRun: runId, equipmentGroup: group.group_id, returnPage: page, candidate: null, fragment: null, memberCursor: null });
+              }}>
+              <span className="min-w-0"><strong className="block break-words text-workspace-label">{group.label}</strong>
+                <span className="block text-workspace-caption text-muted">Page {group.page_numbers.join(", ")}{group.kind === "EQUIPMENT" && !group.tag && " · No tag"} · {group.matching_attribute_count} {group.matching_attribute_count === 1 ? "attribute" : "attributes"}</span></span>
+              <ChevronRight aria-hidden className="size-4 shrink-0 text-muted" />
+            </button>)}
+          </div>
+        </details>
       ))}
+      {!opened && groups && groupItems.length > 0 && <p className="m-0 text-workspace-caption text-muted">Showing {groupItems.length} of {groups.total} matching items</p>}
+      {!opened && groupsQuery.hasNextPage && <button type="button" className={docButtonClass("tiny")}
+        disabled={groupsQuery.isFetchingNextPage} onClick={() => void groupsQuery.fetchNextPage()}>
+        {groupsQuery.isFetchingNextPage ? "Loading…" : "Load more equipment"}
+      </button>}
+      {browser.invalidFragment && opened && <button type="button" className={docButtonClass("tiny")} onClick={() => update({ fragment: null })}>Show first location</button>}
       {browser.selection.error && <PanelMessage error retry={() => void browser.selection.refetch()}>The selected candidate is unavailable.</PanelMessage>}
-      {identification && <section aria-label="Equipment identification" className="space-y-2">
-        <h3 className="text-workspace-label font-bold text-ink">Equipment identification</h3>
+      {opened && identification && identification.evidence_ids.length > 0 && <section aria-label="Equipment identification" className="space-y-2">
+
         <CandidateCard candidate={identification} expanded={identification.id === browser.candidateId}
           browser={browser} highlighted={highlighted} onSelect={() => pick(identification)}
           onLocate={(id) => update({ fragment: id, page: browser.binding?.page_number ?? page })} />
       </section>}
-      {candidates.some((item) => item.kind === "ATTRIBUTE") && (
+      {opened && attributes.size > 0 && (
         <section aria-label="Registry attributes" className="space-y-2">
           <h3 className="text-workspace-label font-bold text-ink">Registry attributes</h3>
-          {candidates.filter((item) => item.kind === "ATTRIBUTE").map((candidate) => (
-            <CandidateCard key={candidate.id} candidate={candidate} expanded={candidate.id === browser.candidateId}
+          {[...attributes.entries()].map(([attributeKey, assertions]) => <div key={attributeKey} className="space-y-1">
+            {assertions.length > 1 && <p className="m-0 text-workspace-caption font-semibold text-muted">{assertions[0].attribute_display_name} · {assertions.length} assertions</p>}
+            {assertions.map((candidate) => <CandidateCard key={candidate.id} candidate={candidate} expanded={candidate.id === browser.candidateId}
               browser={browser} highlighted={highlighted} onSelect={() => pick(candidate)}
               onOwner={(id) => update({
                 equipmentGroup: id, memberCursor: null, fragment: null,
                 candidate: candidate.owner_mode === "UNCERTAIN" ? null : candidate.id,
               })}
-              onLocate={(id) => update({ fragment: id, page: browser.binding?.page_number ?? page })} />
-          ))}
+              onLocate={(id) => update({ fragment: id, page: browser.binding?.page_number ?? page })} />)}
+          </div>)}
         </section>
       )}
-      {(groups || members) && <EvidencePagination page={(groups ?? members)!} onChange={(next) => update(
-        opened ? { extractionRun: runId, memberCursor: next } : { extractionRun: runId, groupCursor: next },
-      )} />}
+      {opened && members && <EvidencePagination page={members} onChange={(next) => update({ memberCursor: next })} />}
     </div>
   );
 }
@@ -293,9 +348,9 @@ function GroupSearch({ value, onCommit }: { value: string; onCommit: (value: str
     return () => clearTimeout(delay);
   }, [draft]);
   return (
-    <input type="search" aria-label="Search source groups" placeholder="Search tag, attribute or value…"
+    <input type="search" aria-label="Search tag, attribute or value" placeholder="Search tag, attribute or value…"
       value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={200}
-      className="col-span-2 h-[38px] min-w-0 rounded-[var(--pf-radius-control)] border border-border bg-panel px-3 text-workspace-caption text-ink focus-visible:ring-2 focus-visible:ring-ring" />
+      className="flex-1 h-[36px] min-w-0 rounded-[var(--pf-radius-control)] border border-border bg-panel px-3 text-workspace-caption text-ink focus-visible:ring-2 focus-visible:ring-ring" />
   );
 }
 
@@ -306,22 +361,24 @@ function CandidateCard({ candidate, expanded, browser, highlighted, onSelect, on
   const attribute = candidate.kind === "ATTRIBUTE" ? candidate : null;
   const title = candidate.kind === "EQUIPMENT" ? candidate.display_name : candidate.attribute_display_name;
   const summaryValue = attribute ? attributeSummaryValue(attribute) : null;
+  const locationIndex = Math.max(0, candidate.evidence_ids.indexOf(browser.selectedFragment ?? ""));
   return (
     <article className={card}>
       <button type="button" aria-expanded={expanded} onClick={onSelect}
-        className="flex w-full items-start justify-between gap-2 p-3 text-left text-workspace-label text-ink hover:bg-soft">
+        className="flex w-full items-start justify-between gap-2 px-3 py-2 text-left text-workspace-label text-ink hover:bg-soft">
         <span className="min-w-0 break-words">
-          <strong className="block">{title}</strong>
+          <strong className="block">{candidate.kind === "EQUIPMENT" ? "Locate equipment" : title}</strong>
           {candidate.kind === "EQUIPMENT" && candidate.tag !== null &&
             <span className="block text-workspace-caption text-muted">{candidate.registry_display_name}</span>}
           {attribute && <span className="block text-workspace-caption text-muted">
-            {summaryValue ? `${summaryValue} · ` : ""}
-            {readableKey(attribute.origin)}
+            {summaryValue}
+            {attribute.origin !== "EXTRACTED" && ` · ${readableKey(attribute.origin)}`}
+            {attribute.owner_mode !== "INDIVIDUAL" && ` · ${readableKey(attribute.owner_mode)}`}
+            {attribute.disposition !== "SPECIFIED" && ` · ${readableKey(attribute.disposition)}`}
+            {attribute.condition && <span className="block">{attribute.condition}</span>}
           </span>}
         </span>
-        {attribute && <StatusChip tone={attribute.normalization === "NORMALIZED" ? "blue" : "yellow"}>
-          {attribute.normalization === "NORMALIZED" ? "Proposal normalized" : "Value unresolved"}
-        </StatusChip>}
+        {attribute?.normalization === "UNRESOLVED" && <StatusChip tone="yellow">Unresolved</StatusChip>}
       </button>
       {expanded && (
         <div className="space-y-2 border-t border-border p-3 text-workspace-caption text-muted">
@@ -353,9 +410,18 @@ function CandidateCard({ candidate, expanded, browser, highlighted, onSelect, on
               : !candidate.evidence_ids.length && <p>No usable source location was reported.</p>}
             {!!attribute.support_trace?.competing_refs.length && <p>Possible competing assertions {attribute.support_trace.competing_refs.join(", ")}</p>}
           </>}
-          {!!candidate.evidence_ids.length && <ol className="m-0 list-none space-y-2 p-0" aria-label="Evidence fragments">
+          {!browser.invalidFragment && candidate.evidence_ids.length > 1 && <div className="flex items-center gap-2" aria-label="Evidence locations">
+            <button type="button" aria-label="Previous location" className={docButtonClass("tiny")}
+              disabled={locationIndex <= 0} onClick={() => onLocate(candidate.evidence_ids[locationIndex - 1])}><ChevronLeft /></button>
+            <span>Location {locationIndex + 1}/{candidate.evidence_ids.length}</span>
+            <button type="button" aria-label="Next location" className={docButtonClass("tiny")}
+              disabled={locationIndex >= candidate.evidence_ids.length - 1} onClick={() => onLocate(candidate.evidence_ids[locationIndex + 1])}><ChevronRight /></button>
+          </div>}
+          {browser.invalidFragment && <PanelMessage error>The selected location is unavailable for this assertion.</PanelMessage>}
+          {!browser.invalidFragment && !!candidate.evidence_ids.length && <ol className="m-0 list-none space-y-2 p-0" aria-label="Evidence fragments">
             {candidate.evidence_ids.map((id, index) => {
-              const result = browser.fragments[index];
+              if (index !== locationIndex) return null;
+              const result = browser.source;
               return (
                 <li key={id} className={cn(card, "p-2")}>
                   {result?.data ? <EvidenceFragment fragment={result.data}

@@ -90,7 +90,7 @@ const child = spawn(
   process.execPath,
   [
     path.resolve("node_modules/next/dist/bin/next"),
-    "dev",
+    process.env.VISUAL_PRODUCTION ? "start" : "dev",
     "--hostname",
     "127.0.0.1",
     "--port",
@@ -278,24 +278,47 @@ try {
       if (process.env.VISUAL_EXTRACTION_OPERATIONS) {
         await go(r);
         await page.getByRole("checkbox", { name: "Select eligible visible documents" }).check();
-        await page.getByRole("button", { name: "AI Engineering Extraction", exact: true }).click();
-        const wizard = page.getByRole("dialog", { name: "AI Engineering Extraction" });
-        await wizard.getByRole("textbox", { name: "Pages for Substation_SLD.pdf" }).waitFor();
-        await shot(`extraction-source-${width}`);
-        await wizard.getByRole("button", { name: "Continue to enrichment" }).click();
-        await wizard.getByRole("button", { name: "Continue to extraction" }).click();
-        const submit = wizard.getByRole("button", { name: "AI Engineering Extraction", exact: true });
+        await page.getByRole("button", { name: "Start extraction", exact: true }).click();
+        const dialog = page.getByRole("dialog", { name: "Start extraction" });
+        await dialog.getByRole("textbox", { name: "Pages for Substation_SLD.pdf" }).waitFor();
+        await dialog.getByText("Extraction summary").waitFor();
+        await shot(`documents-start-extraction-${width}`);
+        const submit = dialog.getByRole("button", { name: "Start extraction", exact: true });
         assert(await submit.isDisabled());
-        await wizard.getByRole("checkbox", { name: /I authorize sending/ }).check();
+        await dialog.getByRole("checkbox", { name: /I authorize sending/ }).check();
         await submit.click();
-        await page.getByRole("link", { name: "View operation" }).click();
-        await page.getByRole("heading", { name: "Extraction operation" }).waitFor();
-        await shot(`extraction-operation-${width}`);
-      } else {
-        await go(r + "/documents/doc?mode=evidence");
+        await page.getByText("Batch extraction", { exact: true }).waitFor();
+        await shot(`documents-batch-progress-${width}`);
+        await page.getByRole("row", { name: /Substation_SLD.pdf/ }).click();
+        await page.getByRole("button", { name: "View results", exact: true }).waitFor();
+        await shot(`documents-inspector-${width}`);
+        await page.getByRole("button", { name: "View results", exact: true }).click();
+        await page.getByRole("heading", { name: "Equipment observations" }).waitFor();
+        assert.match(page.url(), /\/documents\/doc\?.*extractionRun=/);
+      }
+      if (process.env.VISUAL_EXTRACTION) {
+        resetOperationsFixture();
+        await go(r + "/documents/doc");
+        await page.getByText("29 equipment · 30 attributes").waitFor();
+        await shot(`equipment-browser-${width}`);
+        await page.getByRole("button", { name: "Load more equipment" }).click();
+        await page.getByRole("button", { name: /TX-030/ }).waitFor();
+        assert.equal(await page.getByText("29 equipment · 30 attributes").count(), 1);
+        await page.getByRole("button", { name: "Current page" }).click();
+        try {
+          await page.getByText("29 of 29 equipment · 29 attributes").waitFor({ timeout: 6000 });
+        } catch (error) {
+          await page.screenshot({ path: path.join(output, "scope-failure.png") });
+          console.error(page.url(), (await page.locator("#viewer-equipment").innerText()).slice(0, 900));
+          throw error;
+        }
+        await page.getByRole("button", { name: "All pages" }).click();
+        await page.getByText("29 equipment · 30 attributes", { exact: true }).waitFor();
         const candidate = page.getByRole("button", { name: /Rated Apparent Power/ });
         await page.getByRole("button", { name: /TX-001/ }).click();
+        await page.waitForURL(/equipmentGroup=/);
         await candidate.click();
+        await page.waitForURL(/candidate=/);
         await page.getByText("Matches cited text", { exact: true }).waitFor();
         const image = page.getByRole("img", { name: "Pinned source page 1" });
         await image.waitFor();
@@ -307,18 +330,26 @@ try {
         await page.reload();
         assert.equal(page.url(), link);
         await page.getByText(/Reported page context/).waitFor();
-        await page.getByRole("button", { name: "Back to source groups" }).click();
+        await page.getByRole("button", { name: "Back to equipment" }).click();
         await page.getByRole("button", { name: /TX-003/ }).click();
         await candidate.click();
         await visual.waitFor();
         assert.equal(await visual.count(), 1);
         await shot(`extraction-approximate-${width}`);
-        const tab = page.getByRole("tab", { name: "Candidates" });
+        const tab = page.getByRole("tab", { name: "Equipment" });
         await tab.focus();
         await tab.press("ArrowRight");
-        await page.getByRole("button", { name: /Pages 1–2/ }).click();
-        await page.getByText("Equipment recognition", { exact: true }).waitFor();
+        await page.getByText("Latest finished run").waitFor();
+        await page.getByText("Run details", { exact: true }).click();
+        await page.getByText(/Equipment recognition ·/).waitFor();
         await shot(`extraction-history-${width}`);
+        await page.getByRole("tab", { name: "Equipment" }).click();
+        await visual.waitFor();
+        assert.match(page.url(), /candidate=/);
+        await go(p + "/revisions/old/documents/doc");
+        assert(await page.getByRole("button", { name: "Run extraction" }).isDisabled());
+        await page.getByRole("heading", { name: "Equipment observations" }).waitFor();
+        await shot(`extraction-read-only-${width}`);
       }
     }
   } else {

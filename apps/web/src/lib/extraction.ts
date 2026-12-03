@@ -11,6 +11,10 @@ export type RegisterRun = {
   created_at: string;
   profile_key: string;
   recognition_empty?: boolean;
+  requested_pages?: number;
+  pages_succeeded?: number;
+  equipment_count?: number;
+  attribute_count?: number;
 };
 export type ExtractionRuns = {
   latest_attempt: RegisterRun | null;
@@ -22,6 +26,7 @@ export type ExtractionStatus = {
   ineligible_reason: "REMOVED" | "READ_ONLY" | "PROCESSING_REQUIRED" | "NO_PAGE_ARTIFACTS" | null;
   extraction: ExtractionRuns;
   enrichment: RegisterRun | null;
+  pre_admission_outcome?: "FAILED" | "BLOCKED" | "CANCELLED" | null;
   pending_operation?: { id: string; preparing: boolean } | null;
 };
 export type CursorPage<T> = { items: T[]; total: number; next_cursor: string | null; previous_cursor: string | null };
@@ -46,15 +51,17 @@ export const valueSourceSupportLabel: Record<ValueSourceSupport, string> = {
   TEXT_MISMATCH: "Cited value differs",
   UNVERIFIED: "Not verified",
 };
-export type EvidenceDetail = {
+export type PinnedSourceImage = {
+  page_image: { id: string; sha256: string; url: string; expires_seconds: number };
+  page_image_width: number;
+  page_image_height: number;
+};
+export type EvidenceDetail = PinnedSourceImage & {
   id: string;
   candidate_id: string;
   role: string;
   page_id: string;
   page_image_id: string;
-  page_image: { id: string; sha256: string; url: string; expires_seconds: number };
-  page_image_width: number;
-  page_image_height: number;
   candidate_source_support: ValueSourceSupport | null;
   input_ordinal: number | null;
 } & (
@@ -136,7 +143,9 @@ export type SourceBinding = {
   prepared_manifest_hash: string; spatial_manifest_hash: string;
   layout_producer_run_id: string;
   page_context_hash: string | null;
+  force_ocr?: boolean;
   assertion_counts?: AssertionCounts | null;
+  extraction_state?: "EXTRACTED" | "NO_EQUIPMENT" | "FAILED" | "CANCELLED" | "NOT_COMPLETED";
 };
 export type SourceLayout = {
   manifest: {
@@ -150,6 +159,7 @@ export type SourceLayout = {
 export type EvidenceFilters = {
   search?: string; page_id?: string; equipment_type?: string;
   normalization?: Normalization; kind?: Candidate["kind"];
+  origin?: string; owner_mode?: string; review_only?: boolean;
 };
 export type DocumentScope = { projectId: string; revisionId: string; documentId: string };
 
@@ -164,7 +174,7 @@ const runStates: Record<RunStatus, CellState> = {
   PENDING: { label: "Queued", tone: "pending" },
   RUNNING: { label: "Running", tone: "running" },
   COMPLETED: { label: "Completed", tone: "ready" },
-  PARTIALLY_COMPLETED: { label: "Partial", tone: "review" },
+  PARTIALLY_COMPLETED: { label: "Partially completed", tone: "review" },
   FAILED: { label: "Failed", tone: "failed" },
   CANCELLED: { label: "Cancelled", tone: "neutral" },
 };
@@ -178,6 +188,10 @@ export function extractionCell(item?: ExtractionStatus): CellState {
   if (!item) return { label: "Unknown", tone: "neutral" };
   if (item.ineligible_reason === "REMOVED") return { label: "Unavailable", tone: "neutral", detail: ineligibleLabel.REMOVED };
   const { latest_attempt: run, effective_result: result } = item.extraction;
+  if (!item.pending_operation && item.pre_admission_outcome) {
+    const outcome = item.pre_admission_outcome;
+    return outcome === "BLOCKED" ? { label: "Blocked", tone: "review" } : runStates[outcome];
+  }
   if (!run && !item.pending_operation) {
     if (item.ineligible_reason === "NO_PAGE_ARTIFACTS" || item.ineligible_reason === "PROCESSING_REQUIRED") {
       return { label: "Unavailable", tone: "neutral", detail: ineligibleLabel[item.ineligible_reason] };
@@ -192,11 +206,19 @@ export function extractionCell(item?: ExtractionStatus): CellState {
   if (item.pending_operation) {
     return {
       ...runStates[item.pending_operation.preparing ? "RUNNING" : "PENDING"],
+      label: item.pending_operation.preparing ? "Preparing sources" : "Queued",
       detail: `Waiting for exact source bindings${detail ? ` · ${detail}` : ""}`,
     };
   }
-  if (earlier && run?.status === "COMPLETED") return { ...runStates.PARTIALLY_COMPLETED, detail };
+  if (earlier && run?.status === "COMPLETED") return { ...runStates.COMPLETED, label, detail };
   return { ...runState(run), label, detail };
+}
+
+export function extractionFilter(item?: ExtractionStatus) {
+  if (!item || item.ineligible_reason === "REMOVED") return "";
+  const status = item.extraction.latest_attempt?.status;
+  if (item.pending_operation || status === "PENDING" || status === "RUNNING") return "active";
+  return item.pre_admission_outcome ?? status ?? "none";
 }
 
 function revisionPath(projectId: string, revisionId: string) {
@@ -234,7 +256,10 @@ function runPath(scope: DocumentScope, runId: string) {
 }
 
 export function getGroups(scope: DocumentScope, runId: string, filters: EvidenceFilters, cursor: string | null, signal?: AbortSignal) {
-  return request<CursorPage<EvidenceGroup>>(
+  return request<CursorPage<EvidenceGroup> & {
+    equipment_total: number; matching_equipment_total: number; matching_attribute_total: number;
+    matching_equipment_by_type?: Record<string, number>;
+  }>(
     `${runPath(scope, runId)}/candidates${queryString({ view: "groups", ...filters, cursor })}`, { signal },
   );
 }
@@ -282,9 +307,17 @@ export function getRunSources(scope: DocumentScope, runId: string, signal?: Abor
   return request<{ items: SourceBinding[] }>(`${runPath(scope, runId)}/sources`, { signal });
 }
 
+export function getPinnedRunPageImage(scope: DocumentScope, runId: string, pageId: string, signal?: AbortSignal) {
+  return request<PinnedSourceImage>(`${runPath(scope, runId)}/sources/${encodeURIComponent(pageId)}/image`, { signal });
+}
+
 export function getSourceLayout(scope: DocumentScope, binding: SourceBinding, signal?: AbortSignal) {
   const root = `${revisionPath(scope.projectId, scope.revisionId)}/documents/${encodeURIComponent(scope.documentId)}/source-enrichment`;
   return request<SourceLayout>(`${root}/runs/${encodeURIComponent(binding.layout_producer_run_id)}/spatial-results/${encodeURIComponent(binding.spatial_result_id)}`, { signal });
+}
+
+export function extractionResultsHref(scope: DocumentScope, id: string) {
+  return `${documentViewerHref(scope.projectId, scope.revisionId, scope.documentId, { mode: "evidence" })}&extractionRun=${encodeURIComponent(id)}`;
 }
 
 export function extractionHistoryHref(scope: DocumentScope, runId?: string) {

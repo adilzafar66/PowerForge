@@ -57,7 +57,6 @@ export function DocumentInspector({
   onViewPages,
   onNavigate,
   onStartExtraction,
-  extractionOperationId,
   onSave,
   onDirtyChange,
 }: {
@@ -83,7 +82,6 @@ export function DocumentInspector({
   onViewPages: (pageNumber?: number) => void;
   onNavigate: (href: string) => void;
   onStartExtraction: () => void;
-  extractionOperationId?: string | null;
   onSave: (input: DocumentUpdateInput) => Promise<void>;
   onDirtyChange: (dirty: boolean) => void;
 }) {
@@ -213,7 +211,6 @@ export function DocumentInspector({
           canMutate={canMutate}
           onNavigate={onNavigate}
           onStart={onStartExtraction}
-          operationId={extractionOperationId}
         />
         <DocumentMetadataPanel
           row={row}

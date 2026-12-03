@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   Suspense,
   useEffect,
@@ -15,8 +15,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronLeft,
   ChevronRight,
-  Download,
-  ExternalLink,
   FileText,
   Minus,
   PanelLeft,
@@ -31,7 +29,6 @@ import {
   useViewerEvidence,
   type UpdateEvidenceRoute,
 } from "@/components/extraction-evidence-panel";
-import { useOriginalFile } from "@/components/document-actions";
 import {
   docButtonClass,
   Overline,
@@ -42,11 +39,9 @@ import { AsyncState } from "@/components/ui/async-state";
 import { apiErrorOf } from "@/lib/api";
 import {
   canMutate as canMutateDocuments,
-  canOpenInline,
   documentTypeLabel,
   getDocument,
   getPageArtifactUrl,
-  getProcessing,
   listClassificationPages,
   listPages,
   retryProcessing,
@@ -55,9 +50,9 @@ import {
   type ProcessingSummary,
   type RevisionDocument,
 } from "@/lib/documents";
-import { extractionWizardHref } from "@/lib/extraction-operations";
-import { evidenceArtifactUrl, type Region } from "@/lib/extraction";
-import { classificationCell } from "@/lib/document-presentation";
+import { StartExtractionDialog, type ExtractionLaunch } from "@/components/start-extraction-dialog";
+import { pageRanges } from "@/lib/extraction-operations";
+import { evidenceArtifactUrl, getPinnedRunPageImage, type Region } from "@/lib/extraction";
 import {
   getProject,
   getRevision,
@@ -71,7 +66,6 @@ import { cn } from "@/lib/utils";
 import {
   documentViewerHref,
   revisionHref,
-  type ViewerMode,
 } from "@/lib/workspace-navigation";
 
 const ZOOM_MIN = 0.3;
@@ -166,6 +160,7 @@ export function DocumentViewerPage({
         {row ? (
           <Suspense fallback={null}>
             <DocumentViewer
+              key={`${p}:${revision.id}:${row.id}`}
               projectId={p}
               revision={revision}
               row={row}
@@ -232,11 +227,6 @@ function pageSize(page: DocumentPage | null) {
   return { width, height };
 }
 
-function textSource(page: DocumentPage | null) {
-  if (!page) return null;
-  return page.native_text_char_count > 0 ? "Native text" : "No text layer";
-}
-
 export function DocumentViewer({
   projectId,
   revision,
@@ -248,28 +238,36 @@ export function DocumentViewer({
   row: RevisionDocument;
   canMutate?: boolean;
 }) {
-  const router = useRouter();
   const params = useSearchParams();
   const queryClient = useQueryClient();
   const revisionId = revision.id;
   const docKey = keys.document(projectId, revisionId, row.id);
-  const mode: ViewerMode =
-    params.get("mode") === "evidence" ? "evidence" : "document";
   const requestedPage = Math.max(
     1,
     Number.parseInt(params.get("page") ?? "1", 10) || 1,
   );
   const scope = { projectId, revisionId, documentId: row.id };
-  const browser = useViewerEvidence(scope, params, mode === "evidence" && row.status === "INCLUDED");
-  const pinnedRequired = mode === "evidence" && !browser.history && !!browser.candidateId
-    && (!browser.binding || browser.binding.page_number === requestedPage);
-  const pinned = pinnedRequired ? browser.pinned : null;
+  const browser = useViewerEvidence(scope, params, row.status === "INCLUDED");
+  const [launch, setLaunch] = useState<ExtractionLaunch | null>(null);
+  const selectedSource = browser.sources.data?.items.find((item) => item.page_number === requestedPage);
+  const pageBindingId = selectedSource?.page_id;
+  const selectedFragment = browser.binding?.page_number === requestedPage ? browser.pinned : null;
+  const pinnedPage = useQuery({
+    queryKey: [...browser.key, "pinned-image", browser.runId, pageBindingId],
+    queryFn: ({ signal }) => getPinnedRunPageImage(scope, browser.runId!, pageBindingId!, signal),
+    enabled: !!pageBindingId && !!browser.runId && !selectedFragment && row.status === "INCLUDED",
+    staleTime: 0, gcTime: 0, refetchOnWindowFocus: false,
+  });
+  const boundImage = pinnedPage.data?.page_image.id === selectedSource?.page_image_id ? pinnedPage.data : null;
+  const historical = !!browser.explicitRun && browser.explicitRun !== browser.status?.extraction.latest_attempt?.id;
+  const pinnedRequired = !!browser.runId && (!!selectedSource || historical || !!browser.candidateId);
+  const pinned = selectedFragment ?? boundImage;
   const pinnedUrl = evidenceArtifactUrl(pinned?.page_image.url ?? null);
   const [loadedPinnedUrl, setLoadedPinnedUrl] = useState<string | null>(null);
   const pinnedRegions = useMemo(() => {
-    if (pinned?.localization === "VISUAL_REPORTED") return [evidenceRegionStyle(pinned.region)].filter(Boolean);
+    if (selectedFragment?.localization === "VISUAL_REPORTED") return [evidenceRegionStyle(selectedFragment.region)].filter(Boolean);
     return [];
-  }, [pinned]);
+  }, [selectedFragment]);
 
   const processing = row.processing;
   const complete = processing?.status === "COMPLETED";
@@ -302,18 +300,14 @@ export function DocumentViewer({
         ?.predicted_type
     : undefined;
 
-  const processingInfo = useQuery({
-    queryKey: [...docKey, "processing"],
-    queryFn: () => getProcessing(projectId, revisionId, row.id),
-    enabled: processing !== null,
-  });
-
   const [thumbsOpen, setThumbsOpen] = useState(true);
   const [panelOpen, setPanelOpen] = useState(true);
-  const openEvidenceInitially = useRef(mode === "evidence");
-  useEffect(() => {
-    if (window.matchMedia?.("(max-width: 800px)").matches && !openEvidenceInitially.current) setPanelOpen(false);
-  }, []);
+  const [panelWidth, setPanelWidth] = useState(367);
+  const [pageDraft, setPageDraft] = useState<string | null>(null);
+  const [jumpError, setJumpError] = useState(false);
+  const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
+  const resize = useRef<{ x: number; width: number } | null>(null);
+  const changeWidth = (width: number) => setPanelWidth(clamp(width, 300, 580));
 
   const [zoom, setZoom] = useState<Zoom>("page");
   const [canvas, setCanvas] = useState({ width: 0, height: 0 });
@@ -341,15 +335,28 @@ export function DocumentViewer({
       }
     }
     const base = documentViewerHref(projectId, revisionId, row.id);
-    router[method](query.size ? `${base}?${query}` : base, { scroll: false });
+    // Viewer query parameters drive client-side browsing only. Retain the mounted
+    // canvas and independent sidebar scroll when updating the browser history.
+    const href = query.size ? `${base}?${query}` : base;
+    if (method === "replace") window.history.replaceState(null, "", href);
+    else window.history.pushState(null, "", href);
   };
-  function go(next: { page?: number; mode?: ViewerMode }) {
-    if (next.mode === "evidence") setPanelOpen(true);
+  function go(next: { page: number }) {
+    setPageDraft(null);
+    setJumpError(false);
     updateEvidenceRoute({
-      page: next.page ?? page?.page_number ?? requestedPage,
-      mode: next.mode ?? mode,
-      ...(next.page && !browser.opened && params.get("pageScope") === "current" ? { groupCursor: null, memberCursor: null } : {}),
+      page: next.page,
+      ...(!browser.opened && params.get("pageScope") === "current" ? { groupCursor: null, memberCursor: null } : {}),
     }, "replace");
+  }
+  function jump() {
+    if (pageDraft === null) return;
+    const value = Number(pageDraft);
+    if (!Number.isInteger(value) || value < 1 || value > (pageCount ?? 0)) {
+      setJumpError(true);
+      return;
+    }
+    go({ page: value });
   }
   function step(delta: number) {
     if (!pages || pageIndex < 0) return;
@@ -412,7 +419,19 @@ export function DocumentViewer({
   const pageId = page?.id;
   useEffect(() => {
     scrollRef.current?.scrollTo?.({ top: 0, left: 0 });
-  }, [pageId, pinned?.id]);
+  }, [pageId, requestedPage]);
+  const activeRegion = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!selectedFragment || !pinnedUrl || loadedPinnedUrl !== pinnedUrl) return;
+    const region = activeRegion.current;
+    const viewport = scrollRef.current;
+    if (!region || !viewport) return;
+    const box = region.getBoundingClientRect();
+    const visible = viewport.getBoundingClientRect();
+    const dx = box.left < visible.left || box.right > visible.right ? box.left - visible.left - 16 : 0;
+    const dy = box.top < visible.top || box.bottom > visible.bottom ? box.top - visible.top - 16 : 0;
+    if (dx || dy) viewport.scrollBy?.({ left: dx, top: dy });
+  }, [selectedFragment, pinnedUrl, loadedPinnedUrl]);
 
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(
     null,
@@ -469,23 +488,16 @@ export function DocumentViewer({
   ]
     .filter(Boolean)
     .join(" · ");
-  const pageLabel = pinnedUrl && pinned
-    ? `Page ${requestedPage} · Pinned source`
-    : page
-    ? [`Page ${page.page_number}`, pageType ? documentTypeLabel(pageType) : null, textSource(page)]
-        .filter(Boolean)
-        .join(" · ")
-    : null;
+  const pageState = pageExtractionLabel(selectedSource?.extraction_state, !!browser.runId);
+  const pageLabel = page && pageType ? `Page ${page.page_number} · ${documentTypeLabel(pageType)} · ${pageState}`
+    : page ? `Page ${page.page_number} · ${pageState}` : null;
 
   return (
     <>
-      <header className="shrink-0 border-b border-border bg-panel px-[29px] pt-[21px] pb-[18px] max-[1250px]:px-5 max-[1250px]:py-4 max-[800px]:p-[13px]">
-        <Overline as="p" className="mb-1.5">
-          Revision documents / Document viewer
-        </Overline>
+      <header className="shrink-0 border-b border-border bg-panel px-[29px] py-[19px] max-[1250px]:px-5 max-[1250px]:py-4 max-[800px]:p-[13px]">
         <div className="flex items-center justify-between gap-4 max-[1250px]:flex-col max-[1250px]:items-start max-[1250px]:gap-3">
           <div className="min-w-0">
-            <h1 className="m-0 mb-[5px] text-workspace-title leading-[1.2] font-bold tracking-[-0.75px] break-words max-[800px]:text-workspace-editor">
+            <h1 className="m-0 mb-[5px] text-[24px] leading-[1.2] font-bold tracking-[-0.65px] break-words max-[800px]:text-workspace-editor">
               {title}
             </h1>
             <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-workspace-caption leading-[1.4] text-muted">
@@ -496,47 +508,31 @@ export function DocumentViewer({
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-[9px] max-[1050px]:gap-1">
-            <div
-              role="group"
-              aria-label="Viewer mode"
-              className="flex w-max gap-[3px] rounded-[var(--pf-radius-control)] bg-soft p-[3px]"
-            >
-              {(
-                [
-                  ["document", "Document"],
-                  ["evidence", "Extraction Evidence"],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={mode === value}
-                  onClick={() => go({ mode: value })}
-                  className={cn(
-                    "cursor-pointer rounded-[6px] border-0 bg-transparent px-[13px] py-[7px] text-workspace-caption font-semibold text-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(36,85,122,0.24)]",
-                    mode === value &&
-                      "bg-panel text-ink shadow-[0_1px_2px_rgba(24,38,56,0.06)]",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
+            <div role="tablist" aria-label="Viewer sidebar" className="flex w-max gap-[3px] rounded-[var(--pf-radius-control)] bg-soft p-[3px]">
+              {(["equipment", "history"] as const).map((value, index) => {
+                const selected = browser.history === (value === "history");
+                return <button key={value} ref={(element) => { tabButtons.current[index] = element; }}
+                  id={`viewer-tab-${value}`} role="tab" type="button" aria-selected={selected}
+                  aria-controls={`viewer-${value}`} tabIndex={selected ? 0 : -1}
+                  onClick={() => { setPanelOpen(true); updateEvidenceRoute({ evidenceTab: value === "history" ? "history" : null }); }}
+                  onKeyDown={(event) => {
+                    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+                    event.preventDefault();
+                    const next = event.key === "Home" ? 0 : event.key === "End" ? 1 : 1 - index;
+                    tabButtons.current[next]?.focus();
+                    tabButtons.current[next]?.click();
+                  }}
+                  className={cn(docButtonClass("tiny", "ghost"), selected && "bg-panel text-ink")}>
+                  {value === "equipment" ? "Equipment" : "Run Logs"}
+                </button>;
+              })}
             </div>
             <button
               type="button"
-              aria-pressed={panelOpen}
-              onClick={() => setPanelOpen((open) => !open)}
-              className={cn(
-                docButtonClass(),
-                "max-[1050px]:px-[9px] max-[800px]:hidden",
-              )}
-            >
-              Details
-            </button>
-            <button
-              type="button"
-              disabled={!canMutate || row.status !== "INCLUDED" || !complete}
-              onClick={() => router.push(extractionWizardHref(scope, row.id, "ensure"))}
+              disabled={!canMutate || row.status !== "INCLUDED" || !complete || !browser.status ||
+                !!browser.status.ineligible_reason || !!browser.status.pending_operation ||
+                isRunning(browser.status.extraction.latest_attempt?.status)}
+              onClick={() => setLaunch({ documentIds: [row.id] })}
               className={cn(
                 docButtonClass(),
                 "max-[1050px]:px-[9px] max-[800px]:h-8",
@@ -570,12 +566,15 @@ export function DocumentViewer({
           >
             <ChevronLeft />
           </ToolButton>
-          <span
-            aria-live="polite"
-            className="min-w-[52px] text-center text-workspace-caption tabular-nums"
-          >
-            {page && pages ? `${pageIndex + 1} / ${pages.length}` : "– / –"}
-          </span>
+          <form className="flex items-center gap-1 text-workspace-caption tabular-nums"
+            onSubmit={(event) => { event.preventDefault(); jump(); }}>
+            <input aria-label="Page number" aria-invalid={jumpError} value={pageDraft ?? page?.page_number ?? requestedPage}
+              disabled={!pageCount} inputMode="numeric" className="h-7 w-9 rounded border border-border bg-panel text-center"
+              onChange={(event) => { setPageDraft(event.target.value); setJumpError(false); }}
+              onBlur={jump} />
+            <span>/ {pageCount ?? "–"}</span>
+            {jumpError && <span role="alert" className="text-danger">Enter 1–{pageCount}</span>}
+          </form>
           <ToolButton
             label="Next page"
             disabled={!pages || pageIndex < 0 || pageIndex >= pages.length - 1}
@@ -627,12 +626,13 @@ export function DocumentViewer({
         </div>
         <div className="flex items-center gap-1.5">
           {pageLabel ? (
-            <span className="rounded-full bg-soft px-[9px] py-[5px] text-workspace-overline font-semibold whitespace-nowrap text-muted max-[1050px]:hidden">
-              {pageLabel}
+            <span title={pageLabel} className="inline-flex items-center gap-1.5 text-workspace-caption whitespace-nowrap max-[1050px]:hidden">
+              <PageStatusDot state={pageState} />{pageState}
+              <span className="sr-only">{pageLabel}</span>
             </span>
           ) : null}
           <ToolButton
-            label={mode === "evidence" ? "Evidence panel" : "Details panel"}
+            label="Toggle viewer sidebar"
             pressed={panelOpen}
             onClick={() => setPanelOpen((open) => !open)}
           >
@@ -662,6 +662,8 @@ export function DocumentViewer({
                     documentId={row.id}
                     page={item}
                     active={item.id === page?.id}
+                    extractionState={pageExtractionLabel(browser.sources.data?.items.find(
+                      (source) => source.page_number === item.page_number)?.extraction_state, !!browser.runId)}
                     typeLabel={
                       pageTypes.data?.find(
                         (prediction) =>
@@ -700,20 +702,23 @@ export function DocumentViewer({
                 >
                   {pinnedUrl && pinned ? (
                     <PinnedPageImage
-                      key={pinned.id}
+                      key={pinned.page_image.id}
                       url={pinnedUrl}
                       pageNumber={requestedPage}
                       regions={pinnedRegions}
                       onLoad={() => setLoadedPinnedUrl(pinnedUrl)}
                       onFailure={() => setLoadedPinnedUrl(null)}
-                      refresh={browser.refresh}
+                      refresh={selectedFragment ? browser.refresh : () => void pinnedPage.refetch()}
+                      regionRef={activeRegion}
                     />
                   ) : pinnedRequired ? (
                     <div className="flex size-full flex-col items-center justify-center gap-2 bg-panel p-4 text-center text-workspace-caption text-muted">
-                      {browser.loading ? <p role="status">Loading pinned source page…</p> : (
+                      {browser.loading || pinnedPage.isFetching ? <p role="status">Loading pinned source page…</p> : (
                         <>
-                          <p role="alert">The pinned source page is unavailable.</p>
-                          <button type="button" className={docButtonClass("tiny")} onClick={browser.refresh}>Retry source image</button>
+                          <p role="status">{!selectedSource && historical && browser.sources.isSuccess
+                            ? "This page was not selected for the historical run." : "The pinned source page is unavailable."}</p>
+                          {selectedSource && <button type="button" className={docButtonClass("tiny")}
+                            onClick={selectedFragment ? browser.refresh : () => void pinnedPage.refetch()}>Retry source image</button>}
                         </>
                       )}
                     </div>
@@ -746,54 +751,44 @@ export function DocumentViewer({
           )}
         </div>
 
-        <aside
-          aria-label={mode === "evidence" ? "Extraction evidence" : "Document details"}
-          className={cn(
-            "flex w-[var(--pf-viewer-panel)] shrink-0 flex-col border-l border-border bg-panel max-[1250px]:w-[var(--pf-viewer-panel-compact)] max-[1050px]:w-[var(--pf-viewer-panel-narrow)] max-[800px]:absolute max-[800px]:inset-y-0 max-[800px]:right-0 max-[800px]:z-[3] max-[800px]:max-w-[calc(100%-40px)] max-[800px]:shadow-[-8px_0_30px_rgba(0,0,0,0.12)]",
-            !panelOpen && "hidden",
+        <aside aria-label="Extraction sidebar"
+          style={{ width: `min(${panelWidth}px, var(--viewer-sidebar-limit, 46vw))` }}
+          className={cn("relative flex shrink-0 flex-col border-l border-border bg-panel max-[800px]:absolute max-[800px]:inset-y-0 max-[800px]:right-0 max-[800px]:z-[3] max-[800px]:[--viewer-sidebar-limit:calc(100%-25px)]",
+            !panelOpen && "hidden")}>
+          <div role="separator" aria-label="Resize evidence sidebar" aria-orientation="vertical"
+            aria-valuemin={300} aria-valuemax={580} aria-valuenow={panelWidth} tabIndex={0}
+            className="absolute -left-1 inset-y-0 z-[4] w-2 cursor-ew-resize touch-none focus-visible:bg-accent/40 max-[800px]:hidden"
+            onPointerDown={(event) => {
+              resize.current = { x: event.clientX, width: panelWidth };
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={(event) => { if (resize.current) changeWidth(resize.current.width + resize.current.x - event.clientX); }}
+            onLostPointerCapture={() => { resize.current = null; }}
+            onKeyDown={(event) => {
+              const next = event.key === "ArrowLeft" ? panelWidth + 20 : event.key === "ArrowRight" ? panelWidth - 20
+                : event.key === "Home" ? 300 : event.key === "End" ? 580 : null;
+              if (next !== null) { event.preventDefault(); changeWidth(next); }
+            }} />
+          {row.status === "REMOVED" ? (
+            <p className="p-4 text-workspace-caption text-muted">This document has been removed from the revision. Extraction evidence is unavailable.</p>
+          ) : (
+            <ExtractionEvidencePanel scope={scope} params={params} browser={browser} update={updateEvidenceRoute}
+              page={requestedPage} highlighted={!!(pinnedRegions.length && pinnedUrl && loadedPinnedUrl === pinnedUrl)}
+              canMutate={canMutate && browser.status?.ineligible_reason !== "READ_ONLY"}
+              onReextract={(run, forceOcrPages) => setLaunch({
+                documentIds: [row.id], mode: "reextract", initialPages: pageRanges(run.selected_pages),
+                sourceVersion: run.processing_run_id, forceOcrPages,
+              })} />
           )}
-        >
-          <div className="shrink-0 border-b border-border px-5 pt-[19px] pb-[17px]">
-            <h2 className="m-0 mb-[5px] text-workspace-subheading leading-[1.3] font-bold tracking-[-0.3px]">
-              {mode === "evidence" ? "Extraction evidence" : "Document details"}
-            </h2>
-            <p className="m-0 text-workspace-caption text-muted">
-              {mode === "evidence"
-                ? "Source-grounded candidates · Run history"
-                : "Source, classification, and processing"}
-            </p>
-          </div>
-          <div className="min-h-0 flex-1 overflow-auto px-5 pt-[18px] pb-7">
-            {mode === "evidence" ? (
-              row.status === "REMOVED" ? (
-                <Hint>This document has been removed from the revision. Extraction evidence is unavailable.</Hint>
-              ) : (
-                <ExtractionEvidencePanel
-                  scope={scope}
-                  params={params}
-                  browser={browser}
-                  update={updateEvidenceRoute}
-                  page={requestedPage}
-                  highlighted={!!(pinnedRegions.length && pinnedUrl && loadedPinnedUrl === pinnedUrl)}
-                  canMutate={canMutate && !!browser.status && browser.status.ineligible_reason !== "READ_ONLY"}
-                  onReextract={(run) => router.push(extractionWizardHref(scope, row.id, "reextract", {
-                    pages: run.selected_pages, processingRunId: run.processing_run_id,
-                  }))}
-                />
-              )
-            ) : (
-              <DetailsPanel
-                projectId={projectId}
-                revision={revision}
-                row={row}
-                page={page}
-                processorVersion={processingInfo.data?.processor_version ?? null}
-                profileVersion={processingInfo.data?.profile_version ?? null}
-              />
-            )}
-          </div>
         </aside>
       </div>
+      {launch && <StartExtractionDialog scope={scope} launch={launch} onClose={() => setLaunch(null)}
+        onStarted={() => {
+          setLaunch(null);
+          setPanelOpen(true);
+          updateEvidenceRoute({ evidenceTab: "history" });
+          void queryClient.invalidateQueries({ queryKey: keys.extraction(projectId, revisionId) });
+        }} />}
     </>
   );
 }
@@ -930,12 +925,30 @@ function PageImage({
   );
 }
 
+function pageExtractionLabel(state: string | undefined, hasRun: boolean) {
+  switch (state) {
+    case "EXTRACTED": return "Extracted";
+    case "NO_EQUIPMENT": return "No equipment";
+    case "FAILED": return "Failed";
+    case "CANCELLED": return "Cancelled";
+    case "NOT_COMPLETED": return "Not completed";
+    default: return hasRun ? "Not selected" : "Not extracted";
+  }
+}
+
+function PageStatusDot({ state }: { state: string }) {
+  return <span aria-hidden className={cn("inline-block size-1.5 shrink-0 rounded-full bg-border",
+    (state === "Extracted" || state === "No equipment") && "bg-positive",
+    state === "Failed" && "bg-danger", state === "Not completed" && "bg-warning")} />;
+}
+
 function Thumbnail({
   projectId,
   revisionId,
   documentId,
   page,
   active,
+  extractionState,
   typeLabel,
   onSelect,
 }: {
@@ -944,6 +957,7 @@ function Thumbnail({
   documentId: string;
   page: DocumentPage;
   active: boolean;
+  extractionState?: string;
   typeLabel?: RevisionDocument["document_type"];
   onSelect: () => void;
 }) {
@@ -1009,6 +1023,7 @@ function Thumbnail({
       <span className="max-w-full truncate text-workspace-overline font-semibold text-muted">
         {caption}
       </span>
+      {extractionState && <span title={extractionState} className="flex max-w-full items-center gap-1 truncate text-workspace-caption font-semibold text-muted"><PageStatusDot state={extractionState} />{extractionState}</span>}
     </button>
   );
 }
@@ -1151,200 +1166,6 @@ function ViewerNotice({
   );
 }
 
-function PanelGroup({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="mb-[23px] last:mb-0">
-      <Overline className="mb-2.5">{title}</Overline>
-      {children}
-    </section>
-  );
-}
-
-function Facts({ items }: { items: [string, ReactNode][] }) {
-  return (
-    <dl className="m-0">
-      {items.map(([label, value]) => (
-        <div
-          key={label}
-          className="flex items-start justify-between gap-3.5 border-b border-[#eff2f5] py-[9px] last:border-b-0"
-        >
-          <dt className="text-workspace-caption text-muted">{label}</dt>
-          <dd className="m-0 max-w-[190px] text-right text-workspace-caption font-semibold [overflow-wrap:anywhere]">
-            {value}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function Hint({ children }: { children: ReactNode }) {
-  return (
-    <div className="rounded-[var(--pf-radius-control)] bg-canvas px-[13px] py-3 text-workspace-caption leading-[1.6] text-muted [&_strong]:text-ink">
-      {children}
-    </div>
-  );
-}
-
-const STATUS_DOT: Record<string, string> = {
-  COMPLETED: "bg-positive",
-  RUNNING: "bg-accent",
-  PENDING: "bg-[#a3b1bd]",
-  FAILED: "bg-danger",
-};
-
-function DetailsPanel({
-  projectId,
-  revision,
-  row,
-  page,
-  processorVersion,
-  profileVersion,
-}: {
-  projectId: string;
-  revision: Revision;
-  row: RevisionDocument;
-  page: DocumentPage | null;
-  processorVersion: string | null;
-  profileVersion: string | null;
-}) {
-  const file = row.document;
-  const original = useOriginalFile(projectId, revision.id, row.id);
-  const [textBusy, setTextBusy] = useState(false);
-  const [textError, setTextError] = useState<string | null>(null);
-  const hasText = artifact(page, "NATIVE_TEXT") !== null;
-  const classification = classificationCell(row);
-  const status = row.processing?.status;
-
-  async function downloadText() {
-    if (!page) return;
-    setTextBusy(true);
-    setTextError(null);
-    try {
-      const { url } = await getPageArtifactUrl(
-        projectId,
-        revision.id,
-        row.id,
-        page.id,
-        "NATIVE_TEXT",
-      );
-      window.location.assign(url);
-    } catch (error) {
-      setTextError(apiErrorOf(error).detail);
-    } finally {
-      setTextBusy(false);
-    }
-  }
-
-  return (
-    <>
-      <PanelGroup title="Source classification">
-        <p className="m-0 mb-1 flex items-center gap-2 text-workspace-caption text-muted">
-          <span
-            aria-hidden
-            className={cn(
-              "size-[7px] rounded-full",
-              STATUS_DOT[status ?? ""] ?? "bg-[#a3b1bd]",
-            )}
-          />
-          {row.status === "REMOVED" ? "Removed · " : "Included · "}
-          {processingLabel(row.processing)}
-        </p>
-        <Facts
-          items={[
-            ["Confirmed type", documentTypeLabel(row.document_type)],
-            [
-              "Classification",
-              classification.detail
-                ? `${classification.label} · ${classification.detail}`
-                : classification.label,
-            ],
-            [
-              "Pages",
-              row.processing?.pages_total != null
-                ? `${row.processing.pages_total} ${row.processing.pages_total === 1 ? "page" : "pages"}`
-                : "—",
-            ],
-          ]}
-        />
-      </PanelGroup>
-      <PanelGroup title="Document metadata">
-        <Facts
-          items={[
-            ...(row.document_number
-              ? ([["Document no.", row.document_number]] as [string, ReactNode][])
-              : []),
-            ["File", file.original_filename],
-            ["Format", file.mime_type],
-            ["Revision", revision.identifier],
-            ["Processing", processingLabel(row.processing)],
-            ["Text source", textSource(page) ?? "—"],
-          ]}
-        />
-      </PanelGroup>
-      <PanelGroup title="Viewer actions">
-        <div className="flex flex-wrap gap-2">
-          {canOpenInline(file) ? (
-            <button
-              type="button"
-              disabled={original.busy !== null}
-              onClick={() => void original.run("inline")}
-              className={docButtonClass("tiny")}
-            >
-              <ExternalLink aria-hidden />
-              {original.busy === "inline" ? "Opening…" : "Open original"}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            disabled={original.busy !== null}
-            onClick={() => void original.run("attachment")}
-            className={docButtonClass("tiny")}
-          >
-            <Download aria-hidden />
-            {original.busy === "attachment" ? "Preparing…" : "Download"}
-          </button>
-          {hasText ? (
-            <button
-              type="button"
-              disabled={textBusy}
-              onClick={() => void downloadText()}
-              className={docButtonClass("tiny")}
-            >
-              <FileText aria-hidden />
-              {textBusy ? "Preparing…" : "Download page text"}
-            </button>
-          ) : null}
-        </div>
-        {original.error || textError ? (
-          <p role="alert" className="m-0 mt-2 text-workspace-caption text-danger">
-            {original.error ?? textError}
-          </p>
-        ) : null}
-        <div className="mt-3">
-          <Hint>
-            Page images and text come straight from processing and stay
-            separate from AI interpretations.
-          </Hint>
-        </div>
-      </PanelGroup>
-      <PanelGroup title="Source version">
-        {processorVersion || profileVersion ? (
-          <Facts
-            items={[
-              ["Processor", processorVersion ?? "—"],
-              ["Profile", profileVersion ?? "—"],
-            ]}
-          />
-        ) : (
-          <Hint>No processing version is recorded for this document yet.</Hint>
-        )}
-      </PanelGroup>
-    </>
-  );
-}
-
-// Evidence regions are normalized to the upright frame of the signed analysis image.
 function evidenceRegionStyle(region: Region) {
   const x = Number(region.x);
   const y = Number(region.y);
@@ -1361,7 +1182,7 @@ function evidenceRegionStyle(region: Region) {
 }
 
 function PinnedPageImage({
-  url, pageNumber, regions, onLoad, onFailure, refresh,
+  url, pageNumber, regions, onLoad, onFailure, refresh, regionRef,
 }: {
   url: string;
   pageNumber: number;
@@ -1369,18 +1190,12 @@ function PinnedPageImage({
   onLoad: () => void;
   onFailure: () => void;
   refresh: () => void;
+  regionRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const [attempt, setAttempt] = useState(0);
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const [retried, setRetried] = useState(false);
-  const regionRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (regions.length && loadedUrl === url) {
-      regionRef.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-    }
-  }, [regions.length, loadedUrl, url]);
-
   function retry() {
     setFailedUrl(null);
     setAttempt((value) => value + 1);

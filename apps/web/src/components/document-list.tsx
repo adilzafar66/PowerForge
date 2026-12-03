@@ -25,7 +25,7 @@ import {
   originLabel,
   type RevisionDocument,
 } from "@/lib/documents";
-import { extractionCell, ineligibleLabel, type ExtractionStatus } from "@/lib/extraction";
+import { extractionCell, extractionFilter, ineligibleLabel, type ExtractionStatus } from "@/lib/extraction";
 import { formatDateShort } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
@@ -211,7 +211,24 @@ function DocumentRow({
         <CellStateView state={classificationCell(row)} />
       </td>
       <td className={TD}>
-        <CellStateView state={extractionCell(extractionStatus)} />
+        {(() => {
+          const run = extractionStatus?.extraction.latest_attempt;
+          const status = extractionCell(extractionStatus);
+          const active = run?.status === "RUNNING" || run?.status === "PENDING";
+          const total = run?.processing_run_id === extractionStatus?.processing_run_id ? row.processing?.pages_total : null;
+          const showCoverage = run && !!run.requested_pages &&
+            !extractionStatus?.pending_operation && !extractionStatus?.pre_admission_outcome;
+          const selectedOnly = showCoverage && run.status === "COMPLETED" && total && (run.pages_succeeded ?? 0) < total;
+          return <>
+            <CellStateView state={selectedOnly && !run.recognition_empty ? { ...status, label: "Completed · selected pages" } : status} />
+            {showCoverage && <div className="mt-1 space-y-0.5 text-workspace-caption text-muted">
+              {!active && !!total && <p className="m-0">{run.pages_succeeded}/{total} document pages</p>}
+              {(active || !total || run.status !== "COMPLETED") &&
+                <p className="m-0">{run.pages_succeeded}/{run.requested_pages} {active ? "selected" : "requested"} pages succeeded</p>}
+            </div>}
+          </>;
+        })()}
+
       </td>
       <td className={cn(TD, "text-ink")}>
         <p className="m-0">{originLabel(row.origin)}</p>
@@ -271,7 +288,7 @@ export function DocumentList({
   onReuse: () => void;
 }) {
   const eligible = canMutate ? (rows ?? []).filter((row) =>
-    extractionStatuses[row.id]?.ineligible_reason === null
+    extractionStatuses[row.id]?.ineligible_reason === null && extractionFilter(extractionStatuses[row.id]) !== "active"
   ).map((row) => row.id) : [];
   const eligibleSet = new Set(eligible);
   const allChecked = eligible.length > 0 && eligible.every((id) => checkedIds.has(id));
