@@ -1,0 +1,136 @@
+"""Equipment observations, evidence inspection and extraction Run Logs."""
+from playwright.sync_api import expect
+from conftest import choose
+
+
+def test_sidebar_hierarchy_and_counts(load):
+    page = load('document-evidence')
+    expect(page.locator('#panel-title')).to_have_text('Equipment observations')
+    expect(page.locator('#panel-subtitle')).to_have_text('Page-local results · Not engineer-verified')
+    expect(page.locator('#panel-count')).to_have_text('4 equipment · 19 attributes')
+    assert page.locator('#panel-count').bounding_box()['y'] > page.locator('#panel-subtitle').bounding_box()['y']
+    assert page.locator('.pf20-scope-control').bounding_box()['y'] < page.locator('#pf20-evidence-search').bounding_box()['y']
+    page.locator('[data-v="scope"][data-value="current"]').click()
+    expect(page.locator('#panel-count')).to_have_text('1 of 4 equipment · 3 attributes')
+    page.locator('#pf20-evidence-search').fill('missing tag example')
+    expect(page.locator('#panel-count')).to_have_text('0 of 4 equipment · 0 attributes')
+    page.locator('[data-v="clear-search"]').click()
+    page.locator('[data-v="scope"][data-value="all"]').click()
+    page.locator('[data-v="filters"]').click()
+    choose(page, '#pf20-type-filter', 'Transformer')
+    expect(page.locator('#panel-count')).to_have_text('2 of 4 equipment · 10 attributes')
+    page.locator('#tab-logs').click()
+    expect(page.locator('#panel-title')).to_have_text('Extraction runs')
+    expect(page.locator('#panel-subtitle')).to_have_text('Monitor progress and review previous runs')
+    expect(page.locator('#panel-count')).to_have_text('2 runs')
+    page.locator('#tab-equipment').click()
+    expect(page.locator('#pf20-type-filter')).to_have_value('Transformer')
+    expect(page.locator('#panel-count')).to_have_text('2 of 4 equipment · 10 attributes')
+
+
+def test_evidence_selection_and_context(load):
+    page = load('document-evidence')
+    page.locator('#pf20-evidence-search').fill('TX-101')
+    page.locator('[data-v="group"]').first.click()
+    page.locator('[data-v="attribute"]').first.click()
+    selected = page.locator('[data-v="attribute"][aria-pressed="true"]')
+    attr = selected.get_attribute('data-id')
+    page.locator('#zoom-in').click()
+    before = page.locator('#pf20-jump').input_value()
+    page.locator('#tab-logs').click()
+    page.locator('#tab-equipment').click()
+    expect(selected).to_have_attribute('data-id', attr)
+    expect(page.locator('#pf20-jump')).to_have_value(before)
+    expect(page.locator('#panel-content')).to_contain_text('ORIGINAL SOURCE EXPRESSION', ignore_case=True)
+    page.locator('[data-v="back"]').click()
+    expect(page.locator('#pf20-evidence-search')).to_have_value('TX-101')
+    page.locator('#pf20-jump').fill('3')
+    page.locator('#pf20-jump').press('Enter')
+    expect(page.locator('#pf20-jump')).to_have_value('3')
+    page.locator('#panel-toggle').click()
+    expect(page.locator('#panel')).to_have_class(__import__('re').compile('closed'))
+    page.locator('#panel-toggle').click()
+    splitter = page.get_by_role('separator', name='Resize evidence sidebar')
+    old = int(splitter.get_attribute('aria-valuenow'))
+    splitter.focus(); splitter.press('ArrowLeft')
+    assert int(splitter.get_attribute('aria-valuenow')) != old
+
+
+def test_historical_selection_and_reextract(load):
+    page = load('document-evidence')
+    expect(page.locator('#run-extract')).to_have_text('Run extraction')
+    page.locator('#tab-logs').click()
+    expect(page.get_by_text('Operation details', exact=True)).to_have_count(0)
+    page.locator('[data-history="run-02"] summary').first.click()
+    page.locator('[data-v="reextract"][data-id="run-02"]').click()
+    expect(page.locator('#pf20-title')).to_have_text('Re-extract document')
+    expect(page.locator('[data-range="d1"]')).to_have_value('1–2')
+    expect(page.locator('input[name="pf20-mode"][value="reextract"]')).to_be_checked()
+    page.keyboard.press('Escape')
+    page.locator('[data-v="run"][data-id="run-02"]').click()
+    expect(page.locator('#panel-content')).to_contain_text('Viewing previous run')
+    expect(page.locator('#panel-count')).to_have_text('2 equipment · 10 attributes')
+    page.locator('[data-v="latest"]').click()
+    expect(page.locator('#panel-count')).to_have_text('4 equipment · 19 attributes')
+
+
+def test_active_run_transition_and_previous_results(load):
+    page = load('document-evidence')
+    page.locator('#run-extract').click()
+    page.locator('input[name="pf20-mode"][value="reextract"]').check()
+    page.locator('[data-range="d1"]').fill('1–2')
+    page.locator('#pf20-consent').check()
+    page.locator('#pf20-launch').click()
+    expect(page.locator('#run-extract')).to_be_disabled()
+    expect(page.locator('#run-extract')).to_have_text('Run extraction')
+    expect(page.locator('#panel-count')).to_have_text('1 active · 2 previous runs')
+    expect(page.locator('#panel-content')).to_contain_text('Current operation')
+    page.locator('#tab-equipment').click()
+    expect(page.locator('#panel-content')).to_contain_text('Viewing available results')
+    page.locator('#tab-logs').click()
+    for _ in range(5):
+        page.locator('[data-pf20="advance"]').click()
+    expect(page.locator('#panel-count')).to_have_text('3 runs')
+    expect(page.locator('#run-extract')).to_be_enabled()
+    expect(page.get_by_text('Current operation',exact=True)).to_have_count(0)
+
+
+def test_large_equipment_list_and_readonly(load):
+    page = load('document-evidence',query='?doc=d2')
+    expect(page.locator('#panel-count')).to_have_text('32 equipment · 64 attributes')
+    expect(page.locator('[data-v="group"]')).to_have_count(15)
+    page.locator('[data-v="more"]').click()
+    expect(page.locator('[data-v="group"]')).to_have_count(30)
+    page.locator('[data-v="more"]').click()
+    expect(page.locator('[data-v="group"]')).to_have_count(32)
+    page = load('document-evidence',query='?doc=d1&readonly=1')
+    expect(page.locator('#run-extract')).to_be_disabled()
+    page.locator('#tab-logs').click()
+    expect(page.locator('[data-pf20="retry-run"]')).to_have_count(0)
+    expect(page.locator('[data-v="reextract"]')).to_have_count(0)
+
+
+def test_conditional_ratings_and_distinct_ownership(load):
+    page = load('document-evidence')
+    page.locator('#pf20-jump').fill('3')
+    page.locator('#pf20-jump').press('Enter')
+    page.locator('[data-v="scope"][data-value="current"]').click()
+    expect(page.locator('#panel-count')).to_have_text('2 of 4 equipment · 9 attributes')
+    page.locator('[data-v="group"][data-id="cb11"]').click()
+    expect(page.locator('.pf20-attribute-heading')).to_have_text('Interrupting rating')
+    for voltage, rating in [(240, '65 kA'), (480, '35 kA'), (600, '18 kA')]:
+        row = page.locator(f'[data-v="attribute"][data-id="cb-icu-{voltage}"]')
+        expect(row).to_contain_text(f'{voltage} V AC')
+        expect(row).to_contain_text(rating)
+    page.locator('[data-v="attribute"][data-id="cb-icu-240"]').click()
+    expect(page.locator('.pf20-expanded')).to_contain_text('Region 1 of 2')
+    page.get_by_role('button', name='Next evidence region').click()
+    expect(page.locator('.pf20-expanded')).to_contain_text('Region 2 of 2')
+    page.locator('[data-v="attribute"][data-id="cb11-voltage"]').click()
+    expect(page.locator('.pf20-expanded')).to_contain_text('No canonical scalar established')
+    page.locator('[data-v="attribute"][data-id="cb-frame-unknown"]').click()
+    expect(page.locator('.pf20-expanded')).to_contain_text('Owner not established')
+    page.locator('[data-v="back"]').click()
+    page.locator('[data-v="group"][data-id="unassigned"]').click()
+    page.locator('[data-v="attribute"]').click()
+    expect(page.locator('.pf20-expanded')).to_contain_text('No equipment owner assigned')

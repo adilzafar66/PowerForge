@@ -39,6 +39,7 @@
 .unified-overview .project-summary-grid{display:grid;grid-template-columns:1fr auto;gap:13px;font-size:12px}
 .unified-overview .project-summary-grid dt{color:var(--muted)}
 .unified-overview .project-summary-grid dd{margin:0;text-align:right;font-weight:700}
+.unified-overview .revision-activity-stack{width:calc(100% - 330px)}
 .unified-overview .revision-work-card{padding:22px 24px}
 .unified-overview .revision-work-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
 .unified-overview .revision-work-head h2{font-size:19px;letter-spacing:-.4px;margin:6px 0 7px}
@@ -60,14 +61,10 @@
 .unified-overview .status-chip.ACTIVE{background:#E9F6F2;color:#0F766E}
 .unified-overview .status-chip.DRAFT{background:#F2EEFB;color:#7858AB}
 .unified-overview .status-chip.SUPERSEDED{background:#EEF1F4;color:#617082}
-.unified-overview .revision-side-name{font-size:19px;font-weight:750;margin:6px 0 9px}
 .unified-overview .muted-paragraph{font-size:12px;color:var(--muted);line-height:1.65}
-.unified-overview .rail-meta-row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #E8EDF1;font-size:11px}
-.unified-overview .rail-meta-row span{color:var(--muted)}
-.unified-overview .rail-meta-row strong{color:var(--text)}
 .unified-overview .rail-panel .btn{width:auto}
-@media(max-width:1120px){.unified-overview .overview-columns{grid-template-columns:minmax(0,1fr) 275px}}
-@media(max-width:900px){.unified-overview .overview-columns{grid-template-columns:1fr}.unified-overview .overview-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1120px){.unified-overview .overview-columns{grid-template-columns:minmax(0,1fr) 275px}.unified-overview .revision-activity-stack{width:calc(100% - 295px)}}
+@media(max-width:900px){.unified-overview .revision-activity-stack{width:100%}.unified-overview .overview-columns{grid-template-columns:1fr}.unified-overview .overview-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:630px){.unified-overview .overview-block .card-top{align-items:flex-start;flex-wrap:wrap}.unified-overview .overview-aside{display:flex}.unified-overview .revision-stats .btn{margin-left:0;width:100%}.unified-overview .history-right{gap:7px}.unified-overview .history-row{padding:13px}}
 </style><style id="powerforge-controls-styles">
 /* PowerForge UX-9.1 — custom selection control specimens. Native input state is preserved. */
@@ -196,13 +193,10 @@ function projectOverview(){
    </div>
  </section>
  <section class="overview-block" aria-label="Revision activity"><h2 class="overview-section-heading">Revision activity</h2>
-   <div class="overview-columns">
-    <div class="stack">
+   <div class="stack revision-activity-stack">
       <article class="card revision-work-card"><div class="revision-work-head"><div><span class="overline">CURRENT WORK</span><h2>${r?'Continue with '+esc(r.identifier):'No active revision'}</h2><p>${r?`${esc(r.description)} · Ready for document review and engineering model work.`:'Create or activate a revision to begin engineering work.'}</p></div>${r?revisionStatus(r.status):''}</div>
       <div class="revision-stats"><div class="revision-stat"><strong>${r?.docs??'—'}</strong><small>Documents</small></div><div class="revision-stat"><strong>${r?.equipment??'—'}</strong><small>Equipment</small></div><div class="revision-stat"><strong>${r?.connections??'—'}</strong><small>Connections</small></div><button class="btn primary" data-action="${r?'open-revision-workspace':'open-revisions'}">${r?'Open workspace':'Manage revisions'} ${icon('arrow',13)}</button></div></article>
       <article class="card revision-history-card"><header class="card-top"><div><h2>Revision history</h2><p>Recent revisions for this project</p></div><button class="btn small" data-action="open-revisions">All revisions ${icon('arrow',13)}</button></header>${revisionHistoryRows(rows)}</article>
-    </div>
-    <aside class="overview-aside"><article class="rail-panel"><span class="overline">ACTIVE REVISION</span>${r?`<div class="revision-side-name mono">${esc(r.identifier)}</div>${revisionStatus(r.status)}<p class="muted-paragraph">${esc(r.description)}</p><div class="rail-meta-row"><span>Updated</span><strong>${esc(r.updated)}</strong></div><div style="margin-top:17px"><button class="btn small" data-action="open-active-revision">View revision details ${icon('arrow',13)}</button></div>`:`<p class="muted-paragraph">There is no active revision.</p><button class="btn small" data-action="open-revisions">View revisions ${icon('arrow',13)}</button>`}</article></aside>
    </div>
  </section>
  <p class="help">All counts and revision details here are illustrative. Production values and lifecycle rules come from PowerForge APIs.</p>
