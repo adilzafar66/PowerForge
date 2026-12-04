@@ -181,6 +181,8 @@ class RegisterRun(ReadModel):
 
 class ExtractionRuns(BaseModel):
     latest_attempt: RegisterRun | None = None
+    active_runs: list[RegisterRun] = Field(default_factory=list)
+    previous_populated_result: RegisterRun | None = None
     effective_result: RegisterRun | None = None
 
 

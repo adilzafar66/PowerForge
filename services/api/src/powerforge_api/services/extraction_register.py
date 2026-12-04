@@ -201,7 +201,11 @@ def register_status(
             ),
         )
 
-    ranked = (
+    has_candidates = exists().where(Candidate.run_id == run.id)
+    active = run.status.in_(("PENDING", "RUNNING"))
+    published = and_(run.execution_purpose == "EXTRACTION", has_candidates)
+    empty = and_(run.execution_purpose == "EXTRACTION", run.status == "COMPLETED", ~has_candidates)
+    scoped = (
         select(
             run.id,
             run.document_id,
@@ -211,14 +215,24 @@ def register_status(
             PROFILE_KEY.label("profile_key"),
             run.execution_purpose,
             *result_columns(),
-            and_(
-                run.execution_purpose == "EXTRACTION",
-                run.status == "COMPLETED",
-                ~exists().where(Candidate.run_id == run.id),
-            ).label("recognition_empty"),
+            active.label("active"),
+            published.label("populated"),
+            empty.label("recognition_empty"),
             func.row_number()
             .over(partition_by=(run.document_id, run.execution_purpose), order_by=order)
             .label("attempt_rank"),
+            func.row_number()
+            .over(
+                partition_by=(run.document_id, published),
+                order_by=(active, *order),
+            )
+            .label("populated_rank"),
+            func.row_number()
+            .over(
+                partition_by=(run.document_id, or_(published, empty)),
+                order_by=(active, *order),
+            )
+            .label("result_rank"),
         )
         .join(RunExecution, RunExecution.run_id == run.id)
         .where(
@@ -231,39 +245,40 @@ def register_status(
         )
         .subquery()
     )
-    for row in session.execute(select(ranked).where(ranked.c.attempt_rank == 1)):
+    rows = session.execute(
+        select(scoped)
+        .where(
+            or_(
+                scoped.c.attempt_rank == 1,
+                and_(scoped.c.active, scoped.c.execution_purpose == "EXTRACTION"),
+                and_(scoped.c.populated, scoped.c.populated_rank == 1),
+                and_(
+                    or_(scoped.c.populated, scoped.c.recognition_empty), scoped.c.result_rank == 1
+                ),
+            )
+        )
+        .order_by(scoped.c.created_at.desc(), scoped.c.id.desc())
+    )
+    for row in rows:
         status = status_by_id[included[row.document_id]]
         value = RegisterRun.model_validate(row)
         if row.execution_purpose == PURPOSE:
             status.enrichment = value
-        else:
-            status.extraction.latest_attempt = value
+            continue
+        runs = status.extraction
+        if row.attempt_rank == 1:
+            runs.latest_attempt = value
             if pre_run_dates.get(status.revision_document_id, row.created_at) <= row.created_at:
                 status.pre_admission_outcome = None
-
-    published = (
-        select(
-            run.id,
-            run.document_id,
-            run.status,
-            run.processing_run_id,
-            run.created_at,
-            PROFILE_KEY.label("profile_key"),
-            func.row_number().over(partition_by=run.document_id, order_by=order).label("rank"),
-            *result_columns(),
-        )
-        .join(RunExecution, RunExecution.run_id == run.id)
-        .where(
-            run.document_id.in_(included),
-            run.execution_purpose == "EXTRACTION",
-            or_(run.context_revision_id.is_(None), run.context_revision_id == revision_id),
-            exists().where(Candidate.run_id == run.id),
-        )
-        .subquery()
-    )
-    for row in session.execute(select(published).where(published.c.rank == 1)):
-        status_by_id[
-            included[row.document_id]
-        ].extraction.effective_result = RegisterRun.model_validate(row)
+        if row.active:
+            runs.active_runs.append(value)
+        if row.result_rank == 1 and (row.populated or row.recognition_empty):
+            runs.effective_result = value
+        if row.populated and row.populated_rank == 1:
+            runs.previous_populated_result = value
+    for status in status_by_id.values():
+        runs = status.extraction
+        if not (runs.effective_result and runs.effective_result.recognition_empty):
+            runs.previous_populated_result = None
 
     return [status_by_id[id_] for id_ in dict.fromkeys(ids) if id_ in status_by_id]

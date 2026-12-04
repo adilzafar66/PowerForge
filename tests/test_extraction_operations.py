@@ -745,7 +745,8 @@ def test_unified_operation_finishes_with_immutable_page_results(operation_contex
     assert pin.json()["page_image"]["id"] == pages[0]["page_image_id"]
     assert client.get(f"{sources_path}/{uuid4()}/image").status_code == 404
     effective = status["extraction"]["effective_result"]
-    assert effective is None if scenario == "empty" else effective["id"] == str(run_id)
+    assert effective["id"] == str(run_id)
+    assert effective["recognition_empty"] is (scenario == "empty")
 
 
 @pytest.mark.parametrize("cancel", [False, True])
@@ -2231,7 +2232,8 @@ def test_empty_reextraction_keeps_earlier_candidates_under_their_own_run(operati
     (row,) = register.json()["items"]
     assert row["extraction"]["latest_attempt"]["id"] == str(latest)
     assert row["extraction"]["latest_attempt"]["recognition_empty"] is True
-    assert row["extraction"]["effective_result"]["id"] == str(earlier)
+    assert row["extraction"]["effective_result"]["id"] == str(latest)
+    assert row["extraction"]["previous_populated_result"]["id"] == str(earlier)
     base = ctx["operation_base"].removesuffix("/extraction")
     path = f"{base}/documents/{source['revision_document_id']}/extraction/runs"
     latest_reply = client.get(f"{path}/{latest}")
@@ -2529,6 +2531,18 @@ def test_group_totals_count_shared_and_unassigned_assertions_once(operation_cont
                             owner_mode="SHARED", owner_refs=["equipment-1", "equipment-2"]
                         ),
                         canonical_attribute(owner_mode="UNASSIGNED", owner_refs=[]),
+                        canonical_attribute(
+                            attribute_key="secondary_voltage",
+                            proposal={"value": "120", "unit": "V"},
+                            source={"kind": "LITERAL", "expression": "120 V"},
+                        ),
+                        canonical_attribute(
+                            attribute_key="secondary_voltage",
+                            owner_mode="UNASSIGNED",
+                            owner_refs=[],
+                            proposal={"value": "240", "unit": "V"},
+                            source={"kind": "LITERAL", "expression": "240 V"},
+                        ),
                     ]
                 }
             return replace(result, output_text=json.dumps(payload).encode())
@@ -2548,24 +2562,42 @@ def test_group_totals_count_shared_and_unassigned_assertions_once(operation_cont
     page = browse()
     assert page["total"] == 3
     assert page["equipment_total"] == page["matching_equipment_total"] == 2
-    assert page["matching_attribute_total"] == 2
+    assert page["matching_attribute_total"] == 4
     assert page["matching_equipment_by_type"] == {"TWO_WINDING_TRANSFORMER": 2}
     next_page = browse(cursor=page["next_cursor"])
-    assert next_page["matching_attribute_total"] == 2
-    unassigned = browse(owner_mode="UNASSIGNED", origin="EXTRACTED")
+    assert next_page["matching_attribute_total"] == 4
+    unassigned = browse(owner_mode="UNASSIGNED", origin="EXTRACTED", search="600 v")
     assert unassigned["matching_equipment_total"] == 0
     assert unassigned["matching_attribute_total"] == 1
     assert unassigned["items"][0]["group_id"] == "unassigned"
     shared = browse(owner_mode="SHARED")
     assert shared["matching_equipment_total"] == 2 and shared["matching_attribute_total"] == 1
+    hits = browse(search="600 v")
+    assert (hits["matching_equipment_total"], hits["matching_attribute_total"]) == (2, 3)
+    assert browse(search="600 v", cursor=hits["next_cursor"])["matching_attribute_total"] == 3
+    first, second = hits["items"][0], browse(search="600 v", cursor=hits["next_cursor"])["items"][0]
+    group = next(row["group_id"] for row in (first, second) if row["matching_attribute_count"] == 2)
+
+    def member_keys(**filters):
+        reply = client.get(url, params={"view": "members", "group_id": group, **filters})
+        assert reply.status_code == 200, reply.text
+        return {row["attribute_key"] for row in reply.json()["items"] if row["kind"] == "ATTRIBUTE"}
+
+    assert member_keys(search="600 v") == {"primary_voltage", "secondary_voltage"}
+    assert member_keys(search="600 v", owner_mode="SHARED") == {"primary_voltage"}
+    assert browse(search="600 v", owner_mode="SHARED")["matching_attribute_total"] == 1
+    assert browse(search="600 v", owner_mode="INDIVIDUAL")["matching_attribute_total"] == 1
 
 
-def test_cancelling_reused_item_leaves_owning_operation_active(operation_context):
+@pytest.mark.parametrize("cancel_batch", [False, True])
+def test_cancelling_reused_item_leaves_owning_operation_active(operation_context, cancel_batch):
+    from powerforge_extraction.stage_execution import FakeExtractionProvider
+
     ctx = operation_context
     ctx["settings"].extraction_operation_max_concurrent_documents = 2
     original = new_source(ctx, "owned.pdf")
     second = new_source(ctx, "other.pdf", native_pdf().replace(b"%%EOF", b"% other\n%%EOF"))
-    owner, owned_run, _ = admitted_page(ctx, original)
+    owner, owned_run, units = admitted_page(ctx, original)
     preparation(ctx, second)
     _, body = reviewed(ctx, [original, second])
     reply = start_operation(ctx, body)
@@ -2578,12 +2610,103 @@ def test_cancelling_reused_item_leaves_owning_operation_active(operation_context
         item = session.get(OperationItem, (UUID(observer), UUID(doc_id)))
         assert item.extraction_run_id == owned_run
         assert not item.owns_extraction
-    response = client.post(ctx["operation_base"] + f"/operations/{observer}/items/{doc_id}/cancel")
+
+    def observed(detail):
+        return next(item for item in detail["items"] if item["revision_document_id"] == doc_id)
+
+    assert observed(detail_operation(ctx, observer))["can_cancel"]
+    cancel_path = f"/operations/{observer}"
+    if not cancel_batch:
+        cancel_path += f"/items/{doc_id}"
+    response = client.post(ctx["operation_base"] + cancel_path + "/cancel")
     assert response.status_code == 200, response.text
-    assert (
-        next(item for item in response.json()["items"] if item["revision_document_id"] == doc_id)[
-            "status"
-        ]
-        == "CANCELLED"
+    item = observed(response.json())
+    assert item["status"] == item["extraction"]["status"] == "CANCELLED"
+    assert not item["can_cancel"] and not item["extraction"]["can_retry"]
+    assert item["extraction"]["stage_progress"] == []
+    retry = client.post(
+        ctx["operation_base"] + f"/operations/{observer}/retry",
+        json={"revision_document_id": doc_id, "step": "auto"},
     )
+    assert retry.status_code == 409
     assert detail_operation(ctx, owner)["items"][0]["status"] in ("QUEUED", "RUNNING")
+    for unit in units.values():
+        wait_for_availability(ctx, unit)
+        assert execute_unit(
+            unit,
+            ctx["factory"],
+            ctx["storage"],
+            ctx["settings"],
+            lambda _: FakeExtractionProvider("success"),
+        )
+    advance(ctx, owner)
+    assert detail_operation(ctx, owner)["items"][0]["status"] == "COMPLETED"
+    detached = observed(detail_operation(ctx, observer))
+    assert detached["status"] == detached["extraction"]["status"] == "CANCELLED"
+    assert detached["extraction"]["pages_succeeded"] == 0
+    other = next(
+        item
+        for item in detail_operation(ctx, observer)["items"]
+        if item["revision_document_id"] == second["revision_document_id"]
+    )
+    assert other["status"] in ({"CANCELLED"} if cancel_batch else {"QUEUED", "RUNNING"})
+
+
+def test_retry_older_run_keeps_latest_attempt_and_empty_result_distinct(operation_context):
+    from powerforge_extraction.stage_execution import FakeExtractionProvider
+
+    ctx = operation_context
+    source = new_source(ctx, "historical-retry.pdf")
+    _, older, units = admitted_page(ctx, source)
+
+    def settle(unit_id, scenario):
+        wait_for_availability(ctx, unit_id)
+        assert execute_unit(
+            unit_id,
+            ctx["factory"],
+            ctx["storage"],
+            ctx["settings"],
+            lambda _: FakeExtractionProvider(scenario),
+        )
+
+    def reextract(*scenarios):
+        _, body = reviewed(ctx, [source], mode="reextract")
+        item_op = start_operation(ctx, body)
+        assert item_op.status_code == 202, item_op.text
+        op_id = item_op.json()["id"]
+        advance(ctx, op_id)
+        run_id = detail_operation(ctx, op_id)["items"][0]["extraction"]["run_id"]
+        with ctx["factory"]() as session:
+            new_units = list(
+                session.scalars(
+                    select(ExtractionWorkUnit)
+                    .where(ExtractionWorkUnit.run_id == UUID(run_id))
+                    .order_by(ExtractionWorkUnit.stage.desc())
+                )
+            )
+        for unit, scenario in zip(new_units, scenarios, strict=False):
+            settle(unit.id, scenario)
+        advance(ctx, op_id)
+        return run_id
+
+    settle(units["EQUIPMENT_RECOGNITION"], "success")
+    settle(units["ATTRIBUTE_EXTRACTION"], "permanent")
+    successful_empty = reextract("empty", "empty")
+    latest_failure = reextract("permanent")
+    root = ctx["operation_base"].removesuffix("/extraction")
+    retry = client.post(
+        f"{root}/documents/{source['revision_document_id']}/extraction/runs/{older}/retry",
+        json={},
+    )
+    assert retry.status_code == 202, retry.text
+    response = client.get(
+        ctx["operation_base"] + "/status",
+        params={"revision_document_ids": source["revision_document_id"]},
+    )
+    assert response.status_code == 200, response.text
+    runs = response.json()["items"][0]["extraction"]
+    assert runs["latest_attempt"]["id"] == latest_failure
+    assert runs["latest_attempt"]["status"] == "FAILED"
+    assert [run["id"] for run in runs["active_runs"]] == [str(older)]
+    assert runs["effective_result"]["id"] == successful_empty
+    assert runs["effective_result"]["recognition_empty"]

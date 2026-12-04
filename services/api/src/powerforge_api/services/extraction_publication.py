@@ -265,7 +265,38 @@ def candidates(reader, run_id, query):
         )
     )
     limit = query.limit or (25 if query.view == "groups" else 20)
-    matching = _candidate_rows(run_id, query, term).subquery()
+    # Text selects observations. Explicit filters select the assertions available
+    # inside each observation. Unassigned assertions have no observation to expand.
+    member_term = "" if query.view == "members" and query.group_id != "unassigned" else term
+    eligible = _candidate_rows(run_id, query, member_term if query.view != "groups" else "")
+    matching = eligible.subquery()
+    if query.view == "groups" and term:
+        search_scope = query.model_copy(
+            update={
+                "normalization": None,
+                "origin": None,
+                "owner_mode": None,
+                "review_only": None,
+                "kind": None,
+            }
+        )
+        hits = _candidate_rows(run_id, search_scope, term).cte("text_hits")
+        matching = (
+            select(matching)
+            .where(
+                exists(select(1).where(hits.c.group_id == matching.c.group_id))
+                | (
+                    matching.c.group_id.is_(None)
+                    & exists(
+                        select(1).where(
+                            hits.c.group_id.is_(None),
+                            hits.c.candidate_id == matching.c.candidate_id,
+                        )
+                    )
+                )
+            )
+            .subquery()
+        )
 
     if query.view == "groups":
         owner = aliased(Candidate)

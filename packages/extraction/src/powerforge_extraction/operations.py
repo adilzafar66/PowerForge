@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from uuid import UUID
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
 from powerforge_document_processing.models import (
@@ -234,7 +234,7 @@ def child_runs(session, items):
 
 
 def active_child(item, runs):
-    return any(
+    return not item.cancel_requested_at and any(
         run_id in runs and runs[run_id].status in ACTIVE
         for run_id in (item.layout_run_id, item.extraction_run_id)
     )
@@ -544,11 +544,19 @@ def cancel_operation(session, settings, operation):
     if operation.cancel_requested_at is None and operation.next_check_at is not None:
         operation.cancel_requested_at = now(session)
         coordinator = ExtractionCoordinator(session, settings)
-        for item in items_for(session, operation):
+        items = items_for(session, operation)
+        runs = child_runs(session, items)
+        for item in items:
             if item.owns_extraction:
                 run = coordinator._run(item.extraction_run_id)
                 if run.status in ACTIVE:
                     coordinator.cancel(run.id)
+            elif (
+                not item.cancel_requested_at
+                and (run := runs.get(item.extraction_run_id)) is not None
+                and run.status in ACTIVE
+            ):
+                item.cancel_requested_at = operation.cancel_requested_at
         operation.next_check_at = None
 
 
@@ -584,8 +592,11 @@ def lock_retry_operations(session, run_id):
                 .where(
                     ExtractionOperation.id.in_(
                         select(OperationItem.operation_id).where(
-                            (OperationItem.extraction_run_id == run_id)
-                            | (OperationItem.layout_run_id == run_id)
+                            or_(
+                                OperationItem.extraction_run_id == run_id,
+                                OperationItem.layout_run_id == run_id,
+                            ),
+                            OperationItem.cancel_requested_at.is_(None),
                         )
                     ),
                     ExtractionOperation.cancel_requested_at.is_(None),
@@ -606,7 +617,9 @@ def check_retry_slots(session, operations, run_id):
         runs = child_runs(session, items)
         active = sum(active_child(item, runs) for item in items)
         if active >= policy.parallel_documents and any(
-            run_id in (item.layout_run_id, item.extraction_run_id) and not active_child(item, runs)
+            not item.cancel_requested_at
+            and run_id in (item.layout_run_id, item.extraction_run_id)
+            and not active_child(item, runs)
             for item in items
         ):
             raise ExtractionConflict(

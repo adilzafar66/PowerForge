@@ -193,11 +193,18 @@ def operation_detail(session, settings, operation, *, can_write):
         item_can_cancel = (
             can_write
             and waiting == "WAITING"
-            and (
-                not extraction["run_id"]
-                or (item.owns_extraction and extraction["status"] in ACTIVE)
-            )
+            and (not extraction["run_id"] or extraction["status"] in ACTIVE)
         )
+        if item.cancel_requested_at and not item.owns_extraction:
+            # The shared run has its own progress and lifecycle outside this item.
+            extraction = {
+                **extraction,
+                "status": "CANCELLED",
+                "stage_progress": [],
+                "stage_outcomes": [],
+                "pages_finished": 0,
+                "pages_succeeded": 0,
+            }
         can_cancel |= item_can_cancel
         items.append(
             {
