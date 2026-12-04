@@ -214,7 +214,7 @@ beforeEach(() => {
       revision_document_id: "rd-a",
       processing_run_id: "processing",
       ineligible_reason: null,
-      extraction: { latest_attempt: null, effective_result: null },
+      extraction: { latest_attempt: null, effective_result: null, active_runs: [], previous_populated_result: null },
       enrichment: null,
     },
   });
@@ -427,29 +427,46 @@ describe("DocumentViewer", () => {
     expect(nav.push).toHaveBeenLastCalledWith(`${BASE}?mode=evidence&evidenceTab=history`, { scroll: false });
   });
 
-  it("identifies earlier published candidates when the latest recognition is empty", async () => {
+  it("defaults to a successful empty result and keeps the earlier result accessible", async () => {
+    const user = userEvent.setup();
     const earlier = { id: "10000000-0000-4000-8000-000000000001", status: "COMPLETED" as const,
       processing_run_id: "processing", profile_key: "recognition", created_at: "2026-01-20T12:00:00Z" };
     const latest = { ...earlier, id: "20000000-0000-4000-8000-000000000002",
       created_at: "2026-01-21T12:00:00Z", recognition_empty: true };
     vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
       revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
-      extraction: { latest_attempt: latest, effective_result: earlier }, enrichment: null,
+      extraction: { latest_attempt: latest, effective_result: latest, active_runs: [], previous_populated_result: earlier }, enrichment: null,
     } });
-    vi.mocked(getGroups).mockResolvedValue({
+    const earlierGroups = {
       equipment_total: 1, matching_equipment_total: 1, matching_attribute_total: 0, total: 1, next_cursor: null, previous_cursor: null, items: [{
         group_id: "30000000-0000-4000-8000-000000000003", kind: "EQUIPMENT", label: "Earlier breaker",
         tag: null, registry_type: "LV_BREAKER", page_numbers: [1],
         matching_candidate_count: 1, matching_attribute_count: 0, matching_identification_count: 1,
       }],
+    } as const;
+    vi.mocked(getGroups).mockImplementation(async (_scope, runId) => runId === earlier.id
+      ? { ...earlierGroups, items: [...earlierGroups.items].map((item) => ({ ...item, page_numbers: [...item.page_numbers] })) }
+      : { items: [], total: 0, next_cursor: null, previous_cursor: null, equipment_total: 0,
+        matching_equipment_total: 0, matching_attribute_total: 0 });
+    vi.mocked(getRunDetail).mockResolvedValue({
+      run: { ...earlier, profile_version: "v1", profile_hash: "hash", model: "fake",
+        selected_pages: [1], pages_processed: 1, error_code: null },
+      attempts: [], coverage: { required_units: 1, completed_required_units: 1 },
+      can_browse_candidates: true, can_retry: false, can_cancel: false, execution: null,
     });
-    nav.search = `mode=evidence&extractionRun=${earlier.id}`;
-    renderViewer();
+    nav.search = "mode=evidence";
+    const view = renderViewer();
     const panel = within(screen.getByRole("complementary", { name: "Extraction sidebar" }));
+    const previous = await panel.findByRole("button", { name: /previous/i });
+    expect(panel.getByText("No equipment recognized on the selected pages.")).toBeVisible();
+    expect(panel.queryByText("Earlier breaker")).toBeNull();
+    await user.click(previous);
+    nav.search = new URL(String(nav.push.mock.lastCall?.[0]), "http://localhost").search;
+    view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
     expect(await panel.findByText("Earlier breaker")).toBeVisible();
     expect(panel.getByText(/Previous results/)).toBeVisible();
     expect(panel.getByRole("button", { name: "View latest" })).toBeVisible();
-    expect(vi.mocked(getGroups).mock.calls.map(([, runId]) => runId)).toEqual([earlier.id]);
+    expect(vi.mocked(getGroups).mock.calls.map(([, runId]) => runId)).toEqual([latest.id, earlier.id]);
   });
 
   it.each([
@@ -466,7 +483,7 @@ describe("DocumentViewer", () => {
     const run = { id: runId, status: "COMPLETED" as const, processing_run_id: "processing", profile_key: "phase-6r", created_at: "2026-01-20T12:00:00Z" };
     const status: ExtractionStatus = {
       revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
-      extraction: { latest_attempt: run, effective_result: run }, enrichment: null,
+      extraction: { latest_attempt: run, effective_result: run, active_runs: [], previous_populated_result: null }, enrichment: null,
     };
     const candidate: Candidate = localization === "PAGE_REPORTED" ? {
       id: candidateId, page_id: "page-two", attempt_id: "attempt", kind: "EQUIPMENT",
@@ -524,6 +541,7 @@ describe("DocumentViewer", () => {
     const valueLabel = inferred ? /Percent Impedance.*5.75 %.*Inferred/ : /Percent Impedance.*5.75 %/;
     await user.click(await screen.findByRole("button", { name: localization === "PAGE_REPORTED" ? /Locate equipment/ : valueLabel }));
     followLastPush();
+    if (localization !== "PAGE_REPORTED") await user.click(await screen.findByText("Provenance and technical details"));
     if (inferred) {
       expect(await screen.findByText("Example proposal from equipment context.")).toBeVisible();
       expect(screen.queryByText("Original PDF label")).toBeNull();
@@ -582,7 +600,7 @@ describe("DocumentViewer", () => {
       matching_candidate_count: 1, matching_attribute_count: 1, matching_identification_count: 0 };
     vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
       revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
-      extraction: { latest_attempt: run, effective_result: run }, enrichment: null,
+      extraction: { latest_attempt: run, effective_result: run, active_runs: [], previous_populated_result: null }, enrichment: null,
     } });
     vi.mocked(getRunSources).mockResolvedValue({ items: [] });
     vi.mocked(getGroupCandidates).mockResolvedValue({
@@ -592,6 +610,7 @@ describe("DocumentViewer", () => {
     renderViewer();
     const registry = within(await screen.findByRole("region", { name: "Registry attributes" }));
     expect(registry.getByRole("button", { name: /Rated Speed.*1800 rpm.*Calculated/ })).toBeVisible();
+    await userEvent.click(registry.getByText("Provenance and technical details"));
     expect(registry.getByRole("list", { name: "Calculation inputs" })).toHaveTextContent("Inferred · Uncertain");
     expect(registry.getByText("Candidate for reconciliation")).toBeVisible();
     expect(registry.getByText("13 reported locations exceeded the evidence limit.")).toBeVisible();
@@ -605,7 +624,7 @@ describe("DocumentViewer", () => {
     const run = { id: latest, status: "COMPLETED" as const, processing_run_id: "processing", profile_key: "phase-6r", created_at: "2026-01-20T12:00:00Z" };
     vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
       revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
-      extraction: { latest_attempt: run, effective_result: run }, enrichment: null,
+      extraction: { latest_attempt: run, effective_result: run, active_runs: [], previous_populated_result: null }, enrichment: null,
     } });
     vi.mocked(getGroups).mockResolvedValue({ items: [], equipment_total: 0, matching_equipment_total: 0, matching_attribute_total: 0, total: 0, next_cursor: null, previous_cursor: null });
     vi.mocked(getRunSources).mockResolvedValue({ items: [{
@@ -622,6 +641,31 @@ describe("DocumentViewer", () => {
     expect(await screen.findByText(summary)).toHaveTextContent("2 quarantined");
   });
 
+  it("shows an older retried run as active even off the current history page", async () => {
+    const run = {
+      id: "running-older", status: "RUNNING" as const, processing_run_id: "processing",
+      profile_key: "recognition", created_at: "2026-01-19T10:00:00Z", model: "fake", profile_version: "v1",
+      profile_hash: "hash", selected_pages: [1], pages_processed: 0, error_code: null,
+    };
+    const latest = { ...run, id: "latest-failed", status: "FAILED" as const, created_at: "2026-01-20T10:00:00Z" };
+    vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
+      revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
+      extraction: { latest_attempt: latest, effective_result: null, active_runs: [run], previous_populated_result: null }, enrichment: null,
+    } });
+    vi.mocked(getHistory).mockResolvedValue({ items: [latest], total: 2, next_cursor: "next", previous_cursor: null });
+    vi.mocked(getRunDetail).mockImplementation(async (_scope, id) => ({
+      run: id === run.id ? run : latest, attempts: [], coverage: { required_units: 1, completed_required_units: 0 },
+      can_browse_candidates: false, can_retry: false, can_cancel: id === run.id, execution: null,
+    }));
+    nav.search = "mode=evidence&evidenceTab=history";
+    renderViewer();
+    expect(await screen.findByText("1 active · 1 previous run")).toBeVisible();
+    expect(await screen.findByText("Current operation")).toBeVisible();
+    expect(screen.getByText("Latest finished run")).toBeVisible();
+    expect(getRunDetail).toHaveBeenCalledWith(expect.anything(), run.id, expect.anything());
+    expect(screen.getByRole("button", { name: "Run extraction" })).toBeDisabled();
+  });
+
   it("opens run details with quarantine counts and candidates unavailable", async () => {
     const user = userEvent.setup();
     const historical = "10000000-0000-4000-8000-000000000001";
@@ -632,7 +676,7 @@ describe("DocumentViewer", () => {
     };
     vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
       revision_document_id: "rd-a", processing_run_id: "current-processing", ineligible_reason: null,
-      extraction: { latest_attempt: run, effective_result: null }, enrichment: null,
+      extraction: { latest_attempt: run, effective_result: null, active_runs: [], previous_populated_result: null }, enrichment: null,
     } });
     vi.mocked(getHistory).mockResolvedValue({ items: [run], total: 1, next_cursor: null, previous_cursor: null });
     vi.mocked(getRunDetail).mockResolvedValue({

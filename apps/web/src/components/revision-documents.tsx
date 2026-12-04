@@ -48,7 +48,7 @@ import {
   type DocumentUpdateInput,
   type RevisionDocument,
 } from "@/lib/documents";
-import { extractionFilter, getExtractionStatuses, ineligibleLabel } from "@/lib/extraction";
+import { extractionEligibility, extractionFilter, getExtractionStatuses, type ExtractionStatus } from "@/lib/extraction";
 import { guardNavigation, useNavigationBlocker } from "@/lib/navigation-guard";
 import { cn } from "@/lib/utils";
 import { documentViewerHref, revisionHref } from "@/lib/workspace-navigation";
@@ -130,7 +130,6 @@ export function RevisionDocuments({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const documentParam = searchParams.get("document");
-  const routeQuery = searchParams.toString();
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [advancedFilters, setAdvancedFilters] =
@@ -188,6 +187,7 @@ export function RevisionDocuments({
   const error = documents.error ? apiErrorOf(documents.error).detail : null;
   const [message, setMessage] = useState<Message | null>(null);
   const [checkedIds, setCheckedIds] = useState<Set<string>>(() => new Set());
+  const [selectionNames, setSelectionNames] = useState<Record<string, string>>({});
   const [skipped, setSkipped] = useState<{ id: string; name: string; reason: string }[]>([]);
   const [scopeError, setScopeError] = useState<string | null>(null);
   const [scopePending, setScopePending] = useState(false);
@@ -471,7 +471,7 @@ export function RevisionDocuments({
   }
 
   const all = items ?? [];
-  const extractionIds = all.map((row) => row.id).sort();
+  const extractionIds = [...new Set([...checkedIds, ...all.map((row) => row.id)])].sort();
   const extractionStatus = useExtractionStatuses(projectId, revisionId, extractionIds);
   const statuses = extractionStatus.data ?? {};
   const hasExtractionIssue = (row: RevisionDocument) => row.status === "INCLUDED" &&
@@ -488,19 +488,46 @@ export function RevisionDocuments({
     matchesQuickView(row, quickView) || (quickView === "issues" && hasExtractionIssue(row)));
   const visibleIds = new Set(visible.map((row) => row.id));
   const hiddenChecked = [...checkedIds].filter((id) => !visibleIds.has(id)).length;
-  const eligibleChecked = new Set([...checkedIds].filter((id) =>
-    canMutate && (statuses[id]?.ineligible_reason ?? null) === null && extractionFilter(statuses[id]) !== "active"
-  ));
-  const newlySkipped = all.flatMap((row) => {
-    const reason = statuses[row.id]?.ineligible_reason;
-    const message = reason ? ineligibleLabel[reason] : extractionFilter(statuses[row.id]) === "active" ? "Extraction already active" : null;
-    return checkedIds.has(row.id) && message
-      ? [{ id: row.id, name: row.document.original_filename, reason: message }]
-      : [];
-  });
-  const skippedRows = [...new Map([...skipped, ...newlySkipped].map((item) => [item.id, item])).values()];
+  const checkedName = (id: string) => selectionNames[id] ??
+    all.find((row) => row.id === id)?.document.original_filename ?? "Selected document";
+  const resolvedSelection = (statuses: Record<string, ExtractionStatus>) =>
+    [...checkedIds].map((id) => ({
+      id, name: checkedName(id), reason: extractionEligibility(statuses[id]),
+    }));
+  const checked = resolvedSelection(statuses);
+  const newlySkipped = checked.flatMap(({ id, name, reason }) => reason ? [{ id, name, reason }] : []);
+  const skippedRows = [...new Map([...skipped.filter(({ id }) => !checkedIds.has(id)),
+    ...newlySkipped].map((item) => [item.id, item])).values()];
+
+  async function launchSelected() {
+    const sequence = ++scopeRequest.current;
+    setScopePending(true);
+    setScopeError(null);
+    try {
+      const refreshed = await getExtractionStatuses(projectId, revisionId, [...checkedIds].sort());
+      if (sequence !== scopeRequest.current) return;
+      const selection = resolvedSelection(refreshed);
+      const ids = selection.filter(({ reason }) => reason === null).map(({ id }) => id);
+      const exclusions = selection.flatMap(({ id, name, reason }) => reason ? [{ id, name, reason }] : []);
+      client.setQueryData(keys.extractionStatus(projectId, revisionId, extractionIds),
+        (previous: Record<string, ExtractionStatus> | undefined) => ({
+          ...Object.fromEntries(Object.entries(previous ?? {}).filter(([id]) => !checkedIds.has(id))),
+          ...refreshed,
+        }));
+      if (ids.length) setExtractionLaunch({ documentIds: ids, skipped: [...skipped.filter(({ id }) => !checkedIds.has(id)), ...exclusions] });
+      else setScopeError("No selected documents are currently eligible.");
+    } catch (error) {
+      if (sequence === scopeRequest.current) setScopeError(apiErrorOf(error).detail);
+    } finally {
+      if (sequence === scopeRequest.current) setScopePending(false);
+    }
+  }
 
   function toggleChecked(ids: string[], checked: boolean) {
+    if (checked) setSelectionNames((previous) => ({
+      ...previous, ...Object.fromEntries(all.filter((row) => ids.includes(row.id))
+        .map((row) => [row.id, row.document.original_filename])),
+    }));
     setCheckedIds((previous) => {
       const next = new Set(previous);
       for (const id of ids) {
@@ -528,14 +555,13 @@ export function RevisionDocuments({
         queryFn: ({ signal }) => getExtractionStatuses(projectId, revisionId, ids, signal),
       });
       if (sequence !== scopeRequest.current) return;
-      setCheckedIds((previous) => new Set([...previous, ...ids.filter((id) => scopedStatuses[id]?.ineligible_reason === null && extractionFilter(scopedStatuses[id]) !== "active")]));
+      setCheckedIds((previous) => new Set([...previous, ...ids.filter((id) => extractionEligibility(scopedStatuses[id]) === null)]));
+      setSelectionNames((previous) => ({
+        ...previous, ...Object.fromEntries(candidates.map((row) => [row.id, row.document.original_filename])),
+      }));
       setSkipped(candidates.flatMap((row) => {
-        const status = scopedStatuses[row.id];
-        return status?.ineligible_reason === null ? [] : [{
-          id: row.id,
-          name: row.document.original_filename,
-          reason: status?.ineligible_reason ? ineligibleLabel[status.ineligible_reason] : "Eligibility unavailable",
-        }];
+        const reason = extractionEligibility(scopedStatuses[row.id]);
+        return reason ? [{ id: row.id, name: row.document.original_filename, reason }] : [];
       }));
       if (!ids.length) setScopeError("No documents match this selection.");
     } catch (error) {
@@ -695,7 +721,7 @@ export function RevisionDocuments({
             </div>
           )}
           {scopeError && <p role="status" className="m-0 border-b border-border px-5 py-2 text-workspace-caption text-muted">{scopeError}</p>}
-          {canMutate && (eligibleChecked.size > 0 || skippedRows.length > 0) && (
+          {canMutate && (checkedIds.size > 0 || skippedRows.length > 0) && (
             <div className="border-b border-border bg-soft/60 px-5 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -707,13 +733,14 @@ export function RevisionDocuments({
                     scopeRequest.current++;
                     setScopePending(false);
                     setCheckedIds(new Set());
+                    setSelectionNames({});
                     setSkipped([]);
                     setScopeError(null);
                   }}>Clear selection</button>
-                  {eligibleChecked.size > 0 && (
+                  {checkedIds.size > 0 && (
                     <button
-                      type="button" className={docButtonClass("primary")} disabled={scopePending}
-                      onClick={() => setExtractionLaunch({ documentIds: [...eligibleChecked], skipped: skippedRows })}
+                      type="button" className={docButtonClass("primary")} disabled={scopePending || !checked.some(({ reason }) => reason === null)}
+                      onClick={() => void launchSelected()}
                     >Start extraction</button>
                   )}
                 </div>
@@ -859,6 +886,7 @@ export function RevisionDocuments({
             setExtractionLaunch(null);
             setMessage({ text: "Extraction queued.", tone: "success" });
             setCheckedIds(new Set());
+            setSelectionNames({});
             setSkipped([]);
             void client.invalidateQueries({ queryKey: keys.extraction(projectId, revisionId) });
           }}

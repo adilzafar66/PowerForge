@@ -13,11 +13,11 @@ import { Select } from "@/components/ui/select";
 import { apiErrorOf } from "@/lib/api";
 import { getEngineeringRegistry } from "@/lib/engineering-model";
 import {
-  getEvidence, getGroupCandidates, getGroups, getRunSources, valueSourceSupportLabel,
+  activeExtractionRuns, getEvidence, getGroupCandidates, getGroups, getRunDetail, getRunSources, valueSourceSupportLabel,
   type Candidate, type DocumentScope, type EvidenceDetail, type EvidenceFilters,
   type HistoryRun,
 } from "@/lib/extraction";
-import { isRunning, jobInterval } from "@/lib/query-hooks";
+import { jobInterval } from "@/lib/query-hooks";
 import { keys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 
@@ -45,8 +45,7 @@ export function useViewerEvidence(scope: DocumentScope, params: Params, active: 
   const key = keys.extractionDocument(scope.projectId, scope.revisionId, scope.documentId);
   const statuses = useExtractionStatuses(scope.projectId, scope.revisionId, active ? [scope.documentId] : []);
   const status = statuses.data?.[scope.documentId];
-  const lastRun = status?.extraction.latest_attempt;
-  const latest = lastRun?.recognition_empty ? lastRun.id : status?.extraction.effective_result?.id ?? null;
+  const latest = status?.extraction.effective_result?.id ?? null;
   const explicitRun = uuid(params.get("extractionRun"));
   const runId = explicitRun ?? latest;
   const history = params.get("evidenceTab") === "history";
@@ -110,7 +109,7 @@ export function ExtractionEvidencePanel({
     </section>
     <section id="viewer-history" role="tabpanel" aria-labelledby="viewer-tab-history"
       className={cn("min-h-0 flex-1 overflow-auto px-4 py-4", !browser.history && "hidden")}>
-      {visitedHistory && <ExtractionRunHistory scope={scope} runId={run} update={update} canMutate={canMutate}
+      {visitedHistory && <ExtractionRunHistory scope={scope} runId={run} update={update} canMutate={canMutate} status={browser.status}
         currentProcessingId={browser.status?.processing_run_id} onReextract={onReextract} />}
     </section>
   </>;
@@ -124,8 +123,19 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [closedTypes, setClosedTypes] = useState<Set<string>>(() => new Set());
   const lastRun = status?.extraction.latest_attempt;
-  const latestEmpty = lastRun?.recognition_empty === true;
-  const reviewingEarlier = !!(runId && (status?.pending_operation || (lastRun && runId !== lastRun.id)));
+  const result = status?.extraction.effective_result;
+  const active = activeExtractionRuns(status);
+  const selectedRunEmpty = (runId === result?.id && result?.recognition_empty) ||
+    (!!browser.sources.data?.items.length &&
+      browser.sources.data.items.every((item) => item.extraction_state === "NO_EQUIPMENT"));
+  const reviewingEarlier = !!(runId && (runId !== browser.latest || status?.pending_operation ||
+    active.length || status?.pre_admission_outcome || (lastRun && lastRun.id !== runId)));
+  const historicalRun = useQuery({
+    queryKey: [...key, "run", runId],
+    queryFn: ({ signal }) => getRunDetail(scope, runId!, signal),
+    enabled: !!runId && runId !== result?.id,
+  });
+  const displayDate = runId === result?.id ? result?.created_at : historicalRun.data?.run.created_at;
   const currentOnly = params.get("pageScope") === "current";
   const returnPage = Number(params.get("returnPage")) || page;
   const mapping = params.get("mapping");
@@ -156,7 +166,7 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
     enabled: mayList,
     initialPageParam: params.get("groupCursor"),
     getNextPageParam: (page) => page.next_cursor,
-    refetchInterval: ({ state }) => jobInterval(isRunning(status?.extraction.latest_attempt?.status), state.fetchFailureCount),
+    refetchInterval: ({ state }) => jobInterval(active.some((run) => run.id === runId), state.fetchFailureCount),
   });
   const query = useQuery({
     queryKey: [...key, "members", runId, groupId, filters, cursor],
@@ -206,19 +216,25 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
         {currentOnly && !mayList && equipmentTotal !== undefined && <p className="m-0 text-workspace-label font-semibold">0 of {equipmentTotal} equipment · 0 attributes</p>}
       </header>}
       {reviewingEarlier && <PanelMessage>
-        Previous results{status?.extraction.effective_result?.id === runId ? ` · ${formatDateShort(status.extraction.effective_result.created_at)}` : ""}
+        Previous results{displayDate ? ` · ${formatDateShort(displayDate)}` : ""}
         {browser.sources.data?.items.length ? ` · Pages ${browser.sources.data.items.map((item) => item.page_number).join(", ")} · Pinned source` : ""}
         {browser.explicitRun && browser.latest !== runId && <button type="button" className={docButtonClass("ghost", "tiny")}
           onClick={() => update({ ...clearEvidenceContext, extractionRun: null })}>View latest</button>}
       </PanelMessage>}
-      {latestEmpty && (!runId || runId === lastRun?.id) && <PanelMessage>No equipment recognized on the selected pages.</PanelMessage>}
+      {selectedRunEmpty && <PanelMessage>
+        No equipment recognized on the selected pages.
+        {runId === browser.latest && status?.extraction.previous_populated_result && <button type="button"
+          className={docButtonClass("ghost", "tiny")} onClick={() => update({
+            ...clearEvidenceContext, extractionRun: status.extraction.previous_populated_result!.id,
+          })}>View previous populated results</button>}
+      </PanelMessage>}
       {statuses.error && <PanelMessage error retry={() => void statuses.refetch()}>{apiErrorOf(statuses.error).detail}</PanelMessage>}
       {browser.sources.error && <PanelMessage error retry={() => void browser.sources.refetch()}>Pinned run sources are unavailable.</PanelMessage>}
       {assertionCounts.quarantined > 0 && <PanelMessage>
         Partially validated · {assertionCounts.accepted} of {assertionCounts.received} assertions passed schema validation.
         {" "}{assertionCounts.quarantined} quarantined. See Run Logs.
       </PanelMessage>}
-      {!runId && !latestEmpty && !statuses.isPending && <PanelMessage>No published equipment observations. Check Run Logs for extraction progress.</PanelMessage>}
+      {!runId && !selectedRunEmpty && !statuses.isPending && <PanelMessage>No published equipment observations. Check Run Logs for extraction progress.</PanelMessage>}
       {!opened && !!runId && <>
         <div role="group" aria-label="Page scope" className="flex rounded-md bg-soft p-1">
           {["all", "current"].map((value) => <button type="button" key={value}
@@ -265,7 +281,7 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted }:
       {members && opened && <div><h3 className="break-words text-workspace-label font-bold text-ink">{members.group.label}</h3>
         <p className="m-0 text-workspace-caption text-muted">{identification?.registry_display_name ?? "Unassigned or uncertain ownership"}
           {" · "}Page {members.group.page_numbers.join(", ")} · {members.group.matching_attribute_count} attributes</p></div>}
-      {!opened && groups && !groupItems.length && !latestEmpty && <PanelMessage>No observations match these filters.</PanelMessage>}
+      {!opened && groups && !groupItems.length && !selectedRunEmpty && <PanelMessage>No observations match these filters.</PanelMessage>}
       {!opened && [...types.entries()].map(([type, entries]) => (
         <details key={type} open={!closedTypes.has(type)} className={cn(card, "overflow-hidden")}
           onToggle={(event) => {
@@ -387,28 +403,31 @@ function CandidateCard({ candidate, expanded, browser, highlighted, onSelect, on
               {attribute.source.kind === "LITERAL" ? "Reported source expression" : "Depicted source"}
               {" "}<strong className="whitespace-pre-wrap">{attribute.source.expression}</strong>
             </p>}
-            {attribute.proposal && <p>Proposed value <strong>{String(attribute.proposal.value)} {attribute.proposal.unit}</strong></p>}
-            {attribute.canonical_value && <p>Normalized proposal <strong>{String(attribute.canonical_value.value)} {attribute.canonical_value.unit}</strong></p>}
-            <p>Disposition <strong>{readableKey(attribute.disposition)}</strong></p>
-            {attribute.condition && <p>Condition <strong>{attribute.condition}</strong></p>}
-            {attribute.rationale && <p>Rationale <strong>{attribute.rationale}</strong></p>}
-            {!!attribute.inputs.length && <ol className="list-decimal pl-4" aria-label="Calculation inputs">
-              {attribute.inputs.map((input, index) => <li key={index}>
-                {input.name}: {String(input.value)} {input.unit} · {readableKey(input.origin)}{input.uncertain ? " · Uncertain" : ""}
-              </li>)}
-            </ol>}
-            <p>Source corroboration <strong>{valueSourceSupportLabel[attribute.source_support]}</strong></p>
-            <p>Proposed ownership <strong>{readableKey(attribute.owner_mode)}</strong></p>
-            {!!attribute.proposed_owners.length && <ul aria-label="Proposed equipment">
-              {attribute.proposed_owners.map((owner) => <li key={owner.equipment_id}>
-                <button type="button" className={docButtonClass("ghost", "tiny")} onClick={() => onOwner?.(owner.equipment_id)}>{owner.local_ref}</button>
-              </li>)}
-            </ul>}
-            <p>{attribute.reconciliation_eligibility === "RECONCILIATION_ELIGIBLE" ? "Candidate for reconciliation" : "Review context"}</p>
-            {!!attribute.review_reasons.length && <p>{attribute.review_reasons.map(readableKey).join(" · ")}</p>}
-            {attribute.locator_overflow ? <p>{attribute.locator_count} reported locations exceeded the evidence limit.</p>
-              : !candidate.evidence_ids.length && <p>No usable source location was reported.</p>}
-            {!!attribute.support_trace?.competing_refs.length && <p>Possible competing assertions {attribute.support_trace.competing_refs.join(", ")}</p>}
+            <details>
+              <summary className="cursor-pointer font-semibold">Provenance and technical details</summary>
+              {attribute.proposal && <p>Proposed value <strong>{String(attribute.proposal.value)} {attribute.proposal.unit}</strong></p>}
+              {attribute.canonical_value && <p>Normalized proposal <strong>{String(attribute.canonical_value.value)} {attribute.canonical_value.unit}</strong></p>}
+              <p>Disposition <strong>{readableKey(attribute.disposition)}</strong></p>
+              {attribute.condition && <p>Condition <strong>{attribute.condition}</strong></p>}
+              {attribute.rationale && <p>Rationale <strong>{attribute.rationale}</strong></p>}
+              {!!attribute.inputs.length && <ol className="list-decimal pl-4" aria-label="Calculation inputs">
+                {attribute.inputs.map((input, index) => <li key={index}>
+                  {input.name}: {String(input.value)} {input.unit} · {readableKey(input.origin)}{input.uncertain ? " · Uncertain" : ""}
+                </li>)}
+              </ol>}
+              <p>Source corroboration <strong>{valueSourceSupportLabel[attribute.source_support]}</strong></p>
+              <p>Proposed ownership <strong>{readableKey(attribute.owner_mode)}</strong></p>
+              {!!attribute.proposed_owners.length && <ul aria-label="Proposed equipment">
+                {attribute.proposed_owners.map((owner) => <li key={owner.equipment_id}>
+                  <button type="button" className={docButtonClass("ghost", "tiny")} onClick={() => onOwner?.(owner.equipment_id)}>{owner.local_ref}</button>
+                </li>)}
+              </ul>}
+              <p>{attribute.reconciliation_eligibility === "RECONCILIATION_ELIGIBLE" ? "Candidate for reconciliation" : "Review context"}</p>
+              {!!attribute.review_reasons.length && <p>{attribute.review_reasons.map(readableKey).join(" · ")}</p>}
+              {attribute.locator_overflow ? <p>{attribute.locator_count} reported locations exceeded the evidence limit.</p>
+                : !candidate.evidence_ids.length && <p>No usable source location was reported.</p>}
+              {!!attribute.support_trace?.competing_refs.length && <p>Possible competing assertions {attribute.support_trace.competing_refs.join(", ")}</p>}
+            </details>
           </>}
           {!browser.invalidFragment && candidate.evidence_ids.length > 1 && <div className="flex items-center gap-2" aria-label="Evidence locations">
             <button type="button" aria-label="Previous location" className={docButtonClass("tiny")}

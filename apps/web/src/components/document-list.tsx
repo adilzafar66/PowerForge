@@ -25,7 +25,7 @@ import {
   originLabel,
   type RevisionDocument,
 } from "@/lib/documents";
-import { extractionCell, extractionFilter, ineligibleLabel, type ExtractionStatus } from "@/lib/extraction";
+import { activeExtractionRuns, extractionCell, extractionEligibility, ineligibleLabel, type ExtractionStatus } from "@/lib/extraction";
 import { formatDateShort } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
@@ -212,12 +212,13 @@ function DocumentRow({
       </td>
       <td className={TD}>
         {(() => {
-          const run = extractionStatus?.extraction.latest_attempt;
+          const activeRun = activeExtractionRuns(extractionStatus)[0];
+          const run = activeRun ?? extractionStatus?.extraction.latest_attempt;
           const status = extractionCell(extractionStatus);
           const active = run?.status === "RUNNING" || run?.status === "PENDING";
           const total = run?.processing_run_id === extractionStatus?.processing_run_id ? row.processing?.pages_total : null;
           const showCoverage = run && !!run.requested_pages &&
-            !extractionStatus?.pending_operation && !extractionStatus?.pre_admission_outcome;
+            !extractionStatus?.pending_operation && (activeRun || !extractionStatus?.pre_admission_outcome);
           const selectedOnly = showCoverage && run.status === "COMPLETED" && total && (run.pages_succeeded ?? 0) < total;
           return <>
             <CellStateView state={selectedOnly && !run.recognition_empty ? { ...status, label: "Completed · selected pages" } : status} />
@@ -288,7 +289,7 @@ export function DocumentList({
   onReuse: () => void;
 }) {
   const eligible = canMutate ? (rows ?? []).filter((row) =>
-    extractionStatuses[row.id]?.ineligible_reason === null && extractionFilter(extractionStatuses[row.id]) !== "active"
+    extractionEligibility(extractionStatuses[row.id]) === null
   ).map((row) => row.id) : [];
   const eligibleSet = new Set(eligible);
   const allChecked = eligible.length > 0 && eligible.every((id) => checkedIds.has(id));

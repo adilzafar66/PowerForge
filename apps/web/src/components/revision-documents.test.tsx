@@ -76,10 +76,13 @@ vi.mock("@/lib/extraction-operations", async (importOriginal) => ({
   recentExtractionOperations: vi.fn(),
   getExtractionOperation: vi.fn(),
   cancelExtractionOperation: vi.fn(),
+  getOperationSources: vi.fn(),
+  previewExtractionOperation: vi.fn(),
 }));
 
 import {
   cancelExtractionOperation, getExtractionOperation, recentExtractionOperations,
+  getOperationSources, previewExtractionOperation,
   type OperationDetail,
 } from "@/lib/extraction-operations";
 import { getExtractionStatuses, type ExtractionStatus } from "@/lib/extraction";
@@ -206,7 +209,7 @@ function extractionFor(id: string, changes: Partial<ExtractionStatus> = {}): Ext
     revision_document_id: id,
     processing_run_id: "processing-1",
     ineligible_reason: null,
-    extraction: { latest_attempt: null, effective_result: null },
+    extraction: { latest_attempt: null, effective_result: null, active_runs: [], previous_populated_result: null },
     enrichment: null,
     ...changes,
   };
@@ -422,7 +425,7 @@ describe("RevisionDocuments rows", () => {
     const completed = { id: "run", status: "COMPLETED" as const, processing_run_id: "processing-1", profile_key: "engineering-openai-enriched-v1", created_at: "2026-01-20T12:00:00Z" };
     list.mockResolvedValue([confirmed, suggested, removed]);
     extractionStatus.mockImplementation(async (_project, _revision, ids) => Object.fromEntries(ids.map((id) => [
-      id, extractionFor(id, id === confirmed.id ? { extraction: { latest_attempt: completed, effective_result: completed } }
+      id, extractionFor(id, id === confirmed.id ? { extraction: { latest_attempt: completed, effective_result: completed, active_runs: [], previous_populated_result: null } }
         : id === removed.id ? { ineligible_reason: "REMOVED" } : {}),
     ])));
     renderWorkspace(true);
@@ -438,6 +441,45 @@ describe("RevisionDocuments rows", () => {
     expect(screen.getByRole("checkbox", { name: "Select suggested.pdf for extraction" })).toBeChecked();
     await user.click(screen.getByText("1 skipped"));
     expect(screen.getByText("removed.pdf · Removed from this revision")).toBeVisible();
+  });
+
+  it("rechecks hidden selections and excludes an unknown document from preview and consent", async () => {
+    const user = userEvent.setup();
+    const visible = makeRow({ name: "visible.pdf" });
+    const hidden = makeRow({ name: "hidden.pdf" });
+    let available = true;
+    list.mockImplementation(async (_project, _revision, filters) =>
+      filters?.search ? [visible] : [visible, hidden]);
+    extractionStatus.mockImplementation(async (_project, _revision, ids) => Object.fromEntries(
+      ids.filter((id) => available || id !== hidden.id).map((id) => [id, extractionFor(id)]),
+    ));
+    vi.mocked(getOperationSources).mockResolvedValue({
+      items: [{ revision_document_id: visible.id, filename: "visible.pdf", processing_run_id: "processing-1",
+        page_count: 1, available_pages: [1], error: null }],
+      max_pages_per_document: 50, max_pages: 150, max_documents: 10, read_only: false,
+    });
+    vi.mocked(previewExtractionOperation).mockRejectedValue(new Error("Preview unavailable"));
+    renderWorkspace(true);
+
+    for (const name of ["visible.pdf", "hidden.pdf"]) {
+      const checkbox = await screen.findByRole("checkbox", { name: `Select ${name} for extraction` });
+      await waitFor(() => expect(checkbox).toBeEnabled());
+      await user.click(checkbox);
+    }
+    await user.type(screen.getByLabelText("Search"), "visible");
+    expect(await screen.findByText("2 selected · 1 hidden")).toBeVisible();
+    available = false;
+    await user.click(screen.getByRole("button", { name: "Start extraction" }));
+    const exclusions = await screen.findByText("1 document excluded");
+    expect(within(exclusions.parentElement!).getByText(/hidden.pdf.*Eligibility unavailable/)).toBeVisible();
+    expect(extractionStatus).toHaveBeenLastCalledWith(P, R, [hidden.id, visible.id]);
+    expect(getOperationSources).toHaveBeenCalledWith({ projectId: P, revisionId: R }, [visible.id], expect.anything());
+    await waitFor(() => expect(previewExtractionOperation).toHaveBeenCalledWith(
+      expect.anything(), expect.objectContaining({ documents: [
+        { revision_document_id: visible.id, processing_run_id: "processing-1", pages: [1], force_ocr_pages: [] },
+      ] }), expect.anything(),
+    ));
+    expect(screen.getByRole("checkbox", { name: /I authorize/i })).toBeDisabled();
   });
 
   it("keeps a compatible extraction result visible after a later attempt fails", async () => {
@@ -461,6 +503,8 @@ describe("RevisionDocuments rows", () => {
             created_at: "2026-01-21T12:00:00Z",
           },
           effective_result: completed,
+          active_runs: [],
+          previous_populated_result: null,
         },
       }),
     });
@@ -471,12 +515,41 @@ describe("RevisionDocuments rows", () => {
       await within(registerRow).findByText(/Failed \(previous result available\)/),
     ).toBeVisible();
     const drawer = await openDrawer(user, "retained.pdf");
-    await user.click(await within(drawer).findByRole("button", { name: "View results" }));
+    await user.click(await within(drawer).findByRole("button", { name: "View previous results" }));
     expect(nav.push).toHaveBeenLastCalledWith(
       `/projects/${P}/revisions/${R}/documents/${row.id}?mode=evidence&extractionRun=completed-run`,
     );
   });
 
+
+  it("shows an older active retry separately from the latest attempt and usable result", async () => {
+    const user = userEvent.setup();
+    const row = makeRow({ name: "active-retry.pdf" });
+    const active = {
+      id: "active-retry", status: "RUNNING" as const, processing_run_id: "processing-1",
+      profile_key: "recognition", created_at: "2026-01-19T10:00:00Z", requested_pages: 2, pages_succeeded: 1,
+    };
+    const latest = { ...active, id: "newer-failure", status: "FAILED" as const, created_at: "2026-01-21T10:00:00Z" };
+    const effective = {
+      ...active, id: "completed-empty", status: "COMPLETED" as const, recognition_empty: true,
+      created_at: "2026-01-20T10:00:00Z", requested_pages: 1,
+    };
+    list.mockResolvedValue([row]);
+    extractionStatus.mockResolvedValue({ [row.id]: extractionFor(row.id, {
+      extraction: { latest_attempt: latest, effective_result: effective, active_runs: [active], previous_populated_result: null },
+    }) });
+    renderWorkspace(true);
+    const register = within(await screen.findByRole("row", { name: /active-retry.pdf/ }));
+    expect(await register.findByText(/Running.*previous result available/)).toBeVisible();
+    expect(register.getByText("1/2 selected pages succeeded")).toBeVisible();
+    expect(register.getByRole("checkbox")).toBeDisabled();
+    const drawer = within(await openDrawer(user, "active-retry.pdf"));
+    expect(await drawer.findByText(/Previous results/)).toBeVisible();
+    expect(drawer.getByText("No equipment recognized")).toBeVisible();
+    expect(drawer.queryByRole("button", { name: /^(Start|Run) extraction$/ })).toBeNull();
+    await user.click(drawer.getByRole("button", { name: "View previous results" }));
+    expect(nav.push.mock.lastCall?.[0]).toContain("extractionRun=completed-empty");
+  });
 
   it("cancels only the queued document from the inspector", async () => {
     const user = userEvent.setup();

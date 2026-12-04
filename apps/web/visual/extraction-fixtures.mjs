@@ -20,7 +20,7 @@ const numberOf = (group) => group.group_id === "unassigned" ? 4 : Number(group.g
 const candidateFor = (group) => {
   const number = numberOf(group);
   return {
-    id: id(6, number), page_id: id(1, group.page_numbers[0] + 10), attempt_id: id(8, 1),
+    id: id(6, number), page_id: id(1, group.page_numbers[0] + 10), attempt_id: id(8, (group.page_numbers[0] - 1) * 2 + 1),
     kind: "ATTRIBUTE", attribute_key: "rated_apparent_power", attribute_display_name: "Rated Apparent Power (kVA)",
     owner_mode: number === 4 ? "UNASSIGNED" : "INDIVIDUAL",
     proposed_owners: number === 4 ? [] : [{ equipment_id: group.group_id, local_ref: "equipment-1" }],
@@ -53,7 +53,7 @@ export function extractionStatus(documents, params, revision) {
       processing_run_id: row.processing?.status === "COMPLETED" ? processing_run_id : null,
       ineligible_reason: row.status === "REMOVED" ? "REMOVED" : revision === "old" ? "READ_ONLY"
         : row.processing?.status !== "COMPLETED" ? "PROCESSING_REQUIRED" : null,
-      extraction: { latest_attempt: current ? run : null, effective_result: current ? run : null },
+      extraction: { latest_attempt: current ? run : null, effective_result: current ? run : null, active_runs: [], previous_populated_result: null },
       enrichment: current ? enrichment : null,
     }];
   }) };
@@ -117,11 +117,13 @@ export function extractionResponse(url, tail) {
     } };
   }
   return {
-    run, attempts: ["EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"].map((stage, index) => ({
-      id: id(8, index), stage, page_numbers: [1], attempt_number: 1, status: "COMPLETED",
+    run, attempts: run.selected_pages.flatMap((pageNumber) => [
+      "EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION",
+    ].map((stage, index) => ({
+      id: id(8, (pageNumber - 1) * 2 + index), stage, page_numbers: [pageNumber], attempt_number: 1, status: "COMPLETED",
       provider_calls: 1, usage: { input_tokens: 200, output_tokens: 60 }, estimated_cost: null,
       validation_diagnostics: [], stage_diagnostics: [],
-    })), coverage: { required_units: 4, completed_required_units: 4 }, execution: null,
+    }))), coverage: { required_units: 4, completed_required_units: 4 }, execution: null,
     can_retry: false, can_cancel: false, can_browse_candidates: true,
   };
 }

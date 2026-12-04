@@ -57,8 +57,8 @@ export function OperationProgress({ item }: { item: OperationItem }) {
   </div>;
 }
 
-export function OperationAction({ scope, operation, item, action }: {
-  scope: RevisionScope; operation: OperationDetail; item?: OperationItem; action: "cancel" | "retry";
+export function OperationAction({ scope, operation, item, action, secondary = false }: {
+  scope: RevisionScope; operation: OperationDetail; item?: OperationItem; action: "cancel" | "retry"; secondary?: boolean;
 }) {
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -86,11 +86,11 @@ export function OperationAction({ scope, operation, item, action }: {
   }
 
   return <>
-    <button type="button" className={docButtonClass(cancel ? "tiny" : "primary", "tiny")}
+    <button type="button" className={docButtonClass(cancel || secondary ? "tiny" : "primary", "tiny")}
       onClick={() => { setAck(false); setError(null); setOpen(true); }}>{label}</button>
     {open && <ConfirmDialog presentation="workspace" title={`${label}?`} danger={cancel}
       message={cancel
-        ? `Stop remaining work for ${item ? item.filename + " only" : "all documents in this batch"}? Published results remain accessible. Calls already sent may still incur charges.`
+        ? `Stop remaining work for ${item ? item.filename + " only" : "all documents in this batch"}? Published results remain accessible. Shared work can continue in another operation. Calls already sent may still incur charges.`
         : "Resume eligible unfinished work on the existing run or preparation operation. Successful work and pinned sources are retained."}
       confirmLabel={busy ? "Submitting…" : label} confirmDisabled={busy || (unknown && !ack)}
       onCancel={() => { if (!busy) setOpen(false); }} onConfirm={() => void submit()}

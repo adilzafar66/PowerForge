@@ -18,6 +18,8 @@ export type RegisterRun = {
 };
 export type ExtractionRuns = {
   latest_attempt: RegisterRun | null;
+  active_runs: RegisterRun[];
+  previous_populated_result: RegisterRun | null;
   effective_result: RegisterRun | null;
 };
 export type ExtractionStatus = {
@@ -184,11 +186,24 @@ export function runState(run?: { status: RunStatus } | null): CellState {
   return run ? runStates[run.status] : notExtracted;
 }
 
+export function activeExtractionRuns(item?: ExtractionStatus): RegisterRun[] {
+  return item?.extraction.active_runs ?? [];
+}
+
+export function extractionEligibility(item?: ExtractionStatus) {
+  if (!item) return "Eligibility unavailable";
+  if (item.ineligible_reason) return ineligibleLabel[item.ineligible_reason];
+  if (item.pending_operation || activeExtractionRuns(item).length) return "Extraction already active";
+  return null;
+}
+
 export function extractionCell(item?: ExtractionStatus): CellState {
   if (!item) return { label: "Unknown", tone: "neutral" };
   if (item.ineligible_reason === "REMOVED") return { label: "Unavailable", tone: "neutral", detail: ineligibleLabel.REMOVED };
-  const { latest_attempt: run, effective_result: result } = item.extraction;
-  if (!item.pending_operation && item.pre_admission_outcome) {
+  const active = activeExtractionRuns(item)[0];
+  const run = active ?? item.extraction.latest_attempt;
+  const result = item.extraction.effective_result;
+  if (!item.pending_operation && !active && item.pre_admission_outcome) {
     const outcome = item.pre_admission_outcome;
     return outcome === "BLOCKED" ? { label: "Blocked", tone: "review" } : runStates[outcome];
   }
@@ -217,7 +232,7 @@ export function extractionCell(item?: ExtractionStatus): CellState {
 export function extractionFilter(item?: ExtractionStatus) {
   if (!item || item.ineligible_reason === "REMOVED") return "";
   const status = item.extraction.latest_attempt?.status;
-  if (item.pending_operation || status === "PENDING" || status === "RUNNING") return "active";
+  if (item.pending_operation || activeExtractionRuns(item).length) return "active";
   return item.pre_admission_outcome ?? status ?? "none";
 }
 

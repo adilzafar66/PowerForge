@@ -319,6 +319,7 @@ try {
         await page.waitForURL(/equipmentGroup=/);
         await candidate.click();
         await page.waitForURL(/candidate=/);
+        await page.getByText("Provenance and technical details", { exact: true }).click();
         await page.getByText("Matches cited text", { exact: true }).waitFor();
         const image = page.getByRole("img", { name: "Pinned source page 1" });
         await image.waitFor();
@@ -342,6 +343,8 @@ try {
         await page.getByText("Latest finished run").waitFor();
         await page.getByText("Run details", { exact: true }).click();
         await page.getByText(/Equipment recognition ·/).waitFor();
+        await page.getByText("Equipment recognition · 2/2", { exact: true }).waitFor();
+        await page.getByText("Attribute extraction · 2/2", { exact: true }).waitFor();
         await shot(`extraction-history-${width}`);
         await page.getByRole("tab", { name: "Equipment" }).click();
         await visual.waitFor();

@@ -8,7 +8,9 @@ import { docButtonClass, InspectorSection, StatusChip } from "@/components/docum
 import { AsyncState } from "@/components/ui/async-state";
 import { apiErrorOf } from "@/lib/api";
 import {
+  activeExtractionRuns,
   extractionCell,
+  extractionEligibility,
   extractionHistoryHref,
   getExtractionStatuses,
   ineligibleLabel,
@@ -27,15 +29,15 @@ export function useExtractionStatuses(projectId: string, revisionId: string, ids
     retry: 1,
     refetchInterval: (query) => jobInterval(
       Object.values(query.state.data ?? {}).some((item) => !!item.pending_operation || [
-        item.extraction.latest_attempt, item.enrichment,
+        ...activeExtractionRuns(item), item.enrichment,
       ].some((run) => isRunning(run?.status))),
       query.state.fetchFailureCount,
     ),
   });
 }
 
-export function DocumentExtractionPanel({ scope, canMutate, onNavigate, onStart }: {
-  scope: DocumentScope; canMutate: boolean; onNavigate: (href: string) => void; onStart: () => void;
+export function DocumentExtractionPanel({ scope, canMutate, onNavigate, onStart, documentPages }: {
+  scope: DocumentScope; canMutate: boolean; documentPages?: number | null; onNavigate: (href: string) => void; onStart: () => void;
 }) {
   const status = useExtractionStatuses(scope.projectId, scope.revisionId, [scope.documentId]);
   const data = status.data?.[scope.documentId];
@@ -43,12 +45,16 @@ export function DocumentExtractionPanel({ scope, canMutate, onNavigate, onStart 
   const entries = operations.items.flatMap((operation) => operation.items
     .filter((item) => item.revision_document_id === scope.documentId).map((item) => ({ operation, item })));
   const run = data?.extraction.latest_attempt;
-  const result = data?.extraction.effective_result ?? (run?.recognition_empty ? run : null);
-  const current = entries.find(({ item }) => itemActive(item)) ?? entries.find(({ operation, item }) =>
+  const result = data?.extraction.effective_result;
+  const previous = data?.extraction.previous_populated_result;
+  const activeRun = activeExtractionRuns(data)[0];
+  const current = entries.find(({ item }) => itemActive(item) && (!activeRun || !item.extraction.run_id || item.extraction.run_id === activeRun.id)) ?? entries.find(({ operation, item }) =>
     !item.extraction.run_id && (!run || operation.created_at >= run.created_at)) ??
     entries.find(({ item }) => !!run && item.extraction.run_id === run.id);
-  const active = !!current && itemActive(current.item);
-  const canStart = canMutate && !data?.ineligible_reason && !active && !data?.pending_operation && !isRunning(run?.status);
+  const active = !!activeRun || (!!current && itemActive(current.item));
+  const showingPrevious = active || result?.id !== run?.id || !!(current && !current.item.extraction.run_id);
+  const operationState = current && (itemActive(current.item) || (!activeRun && !current.item.extraction.run_id));
+  const canStart = canMutate && !status.error && extractionEligibility(data) === null && !active;
   const retry = current && !active && (current.item.can_resume || current.item.layout.can_retry || current.item.extraction.can_retry);
 
   return <InspectorSection title="AI Extraction">
@@ -57,29 +63,39 @@ export function DocumentExtractionPanel({ scope, canMutate, onNavigate, onStart 
       {status.isRefetchError && <p role="alert" className="text-workspace-caption text-danger">
         Extraction status could not refresh. {apiErrorOf(status.error).detail}
       </p>}
-      {current ? <StatusChip tone={active ? "blue" : "gray"}>{itemLabel(current.item)}</StatusChip> :
+      {operationState ? <StatusChip tone={active ? "blue" : "gray"}>{itemLabel(current.item)}</StatusChip> :
         <CellStateView state={extractionCell(data)} />}
-      {current && active && <OperationProgress item={current.item} />}
+      {current && itemActive(current.item) ? <OperationProgress item={current.item} /> :
+        activeRun && <p className="m-0 text-workspace-caption text-muted">{activeRun.pages_succeeded}/{activeRun.requested_pages} selected pages succeeded</p>}
       {current?.item.blocked_reason && !active && <p className="m-0 text-workspace-caption text-warning">
         {current.item.blocked_reason.toLowerCase().replaceAll("_", " ")}
       </p>}
       {result && <div className="text-workspace-caption text-muted">
-        {active || result.id !== run?.id || (current && !current.item.extraction.run_id) ? "Previous results" : "Latest results"} · {formatDateShort(result.created_at)}
+        {showingPrevious ? "Previous results" : "Latest results"} · {formatDateShort(result.created_at)}
+        {documentPages && result.processing_run_id === data.processing_run_id &&
+          <p className="m-0">{result.pages_succeeded}/{documentPages} document pages</p>}
         <p className="m-0">{result.pages_succeeded}/{result.requested_pages} requested pages succeeded</p>
-        <p className="m-0">{result.equipment_count} equipment · {result.attribute_count} attributes</p>
+        <p className="m-0">{result.recognition_empty ? "No equipment recognized" : `${result.equipment_count ?? 0} equipment · ${result.attribute_count ?? 0} attributes`}</p>
       </div>}
+      {run && result && run.id !== result.id && !active && <p className="m-0 text-workspace-caption text-muted">
+        Latest attempt · {formatDateShort(run.created_at)}
+      </p>}
       {data.ineligible_reason && <p className="m-0 text-workspace-caption text-muted">{ineligibleLabel[data.ineligible_reason]}</p>}
-      {data.ineligible_reason !== "REMOVED" && <div className="flex flex-wrap gap-2">
-        {canStart && <button type="button" className={docButtonClass(result ? "tiny" : "primary")} onClick={onStart}>
-          {result || run ? "Run extraction" : "Start extraction"}
-        </button>}
-        {result && <button type="button" className={docButtonClass("tiny")}
-          onClick={() => onNavigate(extractionResultsHref(scope, result.id))}>View results</button>}
-        {(run || current || data.pending_operation) && <button type="button" className={docButtonClass("tiny")}
+      {data.ineligible_reason !== "REMOVED" && <>
+        <div className="flex flex-wrap gap-2">
+          {result && <button type="button" className={docButtonClass(active ? "tiny" : "primary", "tiny")}
+            onClick={() => onNavigate(extractionResultsHref(scope, result.id))}>{showingPrevious ? "View previous results" : "View results"}</button>}
+          {canMutate && retry && <OperationAction scope={scope} {...current} action="retry" secondary={!!result} />}
+          {canStart && <button type="button" className={docButtonClass(result || retry ? "tiny" : "primary")} onClick={onStart}>
+            {result || run ? "Run extraction" : "Start extraction"}
+          </button>}
+          {canMutate && current && current.item.can_cancel && <OperationAction scope={scope} {...current} action="cancel" />}
+          {previous && <button type="button" className={docButtonClass("ghost", "tiny")}
+            onClick={() => onNavigate(extractionResultsHref(scope, previous.id))}>View previous populated results</button>}
+        </div>
+        {(run || current || data.pending_operation) && <button type="button" className={docButtonClass("ghost", "tiny")}
           onClick={() => onNavigate(extractionHistoryHref(scope))}>Run Logs</button>}
-        {canMutate && current && current.item.can_cancel && <OperationAction scope={scope} {...current} action="cancel" />}
-        {canMutate && retry && <OperationAction scope={scope} {...current} action="retry" />}
-      </div>}
+      </>}
     </div>}
   </InspectorSection>;
 }

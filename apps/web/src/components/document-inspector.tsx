@@ -207,6 +207,7 @@ export function DocumentInspector({
           ) : null}
         </DocumentClassificationPanel>
         <DocumentExtractionPanel
+          documentPages={row.processing?.pages_total}
           scope={{ projectId, revisionId, documentId: row.id }}
           canMutate={canMutate}
           onNavigate={onNavigate}

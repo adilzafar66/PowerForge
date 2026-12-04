@@ -52,7 +52,7 @@ import {
 } from "@/lib/documents";
 import { StartExtractionDialog, type ExtractionLaunch } from "@/components/start-extraction-dialog";
 import { pageRanges } from "@/lib/extraction-operations";
-import { evidenceArtifactUrl, getPinnedRunPageImage, type Region } from "@/lib/extraction";
+import { evidenceArtifactUrl, extractionEligibility, getPinnedRunPageImage, type Region } from "@/lib/extraction";
 import {
   getProject,
   getRevision,
@@ -259,7 +259,7 @@ export function DocumentViewer({
     staleTime: 0, gcTime: 0, refetchOnWindowFocus: false,
   });
   const boundImage = pinnedPage.data?.page_image.id === selectedSource?.page_image_id ? pinnedPage.data : null;
-  const historical = !!browser.explicitRun && browser.explicitRun !== browser.status?.extraction.latest_attempt?.id;
+  const historical = !!browser.explicitRun && browser.explicitRun !== browser.latest;
   const pinnedRequired = !!browser.runId && (!!selectedSource || historical || !!browser.candidateId);
   const pinned = selectedFragment ?? boundImage;
   const pinnedUrl = evidenceArtifactUrl(pinned?.page_image.url ?? null);
@@ -529,9 +529,8 @@ export function DocumentViewer({
             </div>
             <button
               type="button"
-              disabled={!canMutate || row.status !== "INCLUDED" || !complete || !browser.status ||
-                !!browser.status.ineligible_reason || !!browser.status.pending_operation ||
-                isRunning(browser.status.extraction.latest_attempt?.status)}
+              disabled={!canMutate || row.status !== "INCLUDED" || !complete || !!browser.statuses.error ||
+                extractionEligibility(browser.status) !== null}
               onClick={() => setLaunch({ documentIds: [row.id] })}
               className={cn(
                 docButtonClass(),
