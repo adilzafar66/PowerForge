@@ -18,7 +18,7 @@ import { Select } from "@/components/ui/select";
 import { apiErrorOf } from "@/lib/api";
 import { getEngineeringRegistry } from "@/lib/engineering-model";
 import {
-  activeExtractionRuns, getEvidence, getGroupCandidates, getGroups, getRunDetail, getRunSources, valueSourceSupportLabel,
+  activeExtractionRuns, getEvidence, getGroupCandidates, getGroups, getRunDetail, getRunSources,
   type Candidate, type DocumentScope, type EvidenceDetail, type EvidenceFilters,
   type HistoryRun,
 } from "@/lib/extraction";
@@ -342,9 +342,9 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
           <section aria-label="Equipment attributes" className="divide-y divide-border overflow-hidden rounded-[9px] border border-border bg-panel">
             {[...attributes.entries()].map(([attributeKey, assertions]) => <div key={attributeKey} className="divide-y divide-border">
               {assertions.length > 1 && <p className="m-0 bg-[var(--pf-surface-subtle)] px-[11px] py-2 text-workspace-caption font-bold text-ink">
-                {assertions[0].attribute_display_name} · {assertions.length} assertions
+                {assertions[0].attribute_display_name} <span className="ml-1 font-medium text-muted">· {assertions.length} values</span>
               </p>}
-              {assertions.map((candidate) => <AttributeRow key={candidate.id} candidate={candidate} expanded={candidate.id === browser.candidateId}
+              {assertions.map((candidate) => <AttributeRow key={candidate.id} grouped={assertions.length > 1} candidate={candidate} expanded={candidate.id === browser.candidateId}
                 browser={browser} highlighted={highlighted} onSelect={() => pick(candidate)}
                 onOwner={(id) => update({
                   equipmentGroup: id, memberCursor: null, fragment: null,
@@ -385,8 +385,18 @@ function GroupSearch({ value, onCommit }: { value: string; onCommit: (value: str
     className="min-w-0 flex-1" label="Search tag, attribute or value" placeholder="Search tag, attribute or value…" />;
 }
 
-function AttributeRow({ candidate, expanded, browser, highlighted, onSelect, onLocate, onOwner }: {
-  candidate: Extract<Candidate, { kind: "ATTRIBUTE" }>; expanded: boolean; browser: Browser; highlighted: boolean;
+const engineeringWarnings: Readonly<Record<string, string>> = {
+  UNIT_MISSING: "No source unit was established.",
+  UNIT_UNVERIFIED: "The proposed unit could not be verified.",
+  UNIT_AMBIGUOUS: "The source unit is ambiguous.",
+  SCALE_UNVERIFIED: "The source scale could not be verified.",
+  NUMERIC_OUT_OF_BOUNDS: "The proposed value falls outside the registry bounds.",
+  INEXACT_CONVERSION: "The unit conversion could not be represented exactly.",
+  UNRESOLVED_DEFINITION: "Registry applicability could not be established.",
+};
+
+function AttributeRow({ candidate, grouped, expanded, browser, highlighted, onSelect, onLocate, onOwner }: {
+  candidate: Extract<Candidate, { kind: "ATTRIBUTE" }>; grouped: boolean; expanded: boolean; browser: Browser; highlighted: boolean;
   onSelect: () => void; onLocate: (id: string) => void; onOwner: (id: string) => void;
 }) {
   const a = candidate;
@@ -398,30 +408,30 @@ function AttributeRow({ candidate, expanded, browser, highlighted, onSelect, onL
     ...(a.proposal ? [["Proposed value", [a.proposal.value, a.proposal.unit].filter((value) => value != null).join(" ")] as [string, string]] : []),
     ["Normalized proposal", a.canonical_value ? [a.canonical_value.value, a.canonical_value.unit].filter((value) => value != null).join(" ") : "Unresolved"],
     ["Ownership", ownership],
-    ["Source corroboration", valueSourceSupportLabel[a.source_support]],
     ["Disposition", readableKey(a.disposition)],
     ...(a.condition ? [["Condition", a.condition] as [string, string]] : []),
-    ["Definition compatibility", readableKey(a.definition_compatibility)],
-    ["Reconciliation", a.reconciliation_eligibility === "RECONCILIATION_ELIGIBLE" ? "Candidate for reconciliation" : "Review context"],
   ];
+  const qualifiers = [
+    a.origin !== "EXTRACTED" ? readableKey(a.origin) : null,
+    a.owner_mode !== "INDIVIDUAL" ? ownershipUncertain ? `${ownership} owner` : ownership : null,
+    a.disposition !== "SPECIFIED" ? readableKey(a.disposition) : null,
+  ].filter(Boolean).join(" · ");
+  const value = <>
+    {attributeSummaryValue(a) ?? "Value unavailable"}
+    {unresolved && <span className="mt-1 block text-workspace-caption font-semibold text-warning">Unresolved</span>}
+  </>;
+  const warnings = a.review_reasons.flatMap((reason) => engineeringWarnings[reason] ? [engineeringWarnings[reason]] : []);
   return <article>
     <button type="button" aria-expanded={expanded} onClick={onSelect}
-      className={cn("flex w-full items-start justify-between gap-3 px-3 py-[11px] text-left text-workspace-label text-ink hover:bg-[var(--pf-surface-subtle)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
+      className={cn("flex w-full items-start gap-3 px-3 py-[11px] text-left text-workspace-label text-ink hover:bg-[var(--pf-surface-subtle)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
+        grouped ? "pl-6" : "justify-between",
         expanded && "bg-[var(--pf-selection-subtle)] shadow-[inset_3px_0_var(--pf-action)]")}>
       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-        <strong className="block">{a.attribute_display_name}</strong>
-        {a.condition && <span className="mt-0.5 block text-workspace-caption text-muted">{a.condition}</span>}
-        {(a.origin !== "EXTRACTED" || a.owner_mode !== "INDIVIDUAL" || a.disposition !== "SPECIFIED") &&
-          <span className="mt-1 block text-workspace-caption font-semibold text-muted">
-            {[a.origin !== "EXTRACTED" ? readableKey(a.origin) : null, a.owner_mode !== "INDIVIDUAL"
-              ? ownershipUncertain ? `${ownership} owner` : ownership : null,
-              a.disposition !== "SPECIFIED" ? readableKey(a.disposition) : null].filter(Boolean).join(" · ")}
-          </span>}
+        {grouped ? <strong className="block">{value}</strong> : <strong className="block">{a.attribute_display_name}</strong>}
+        {grouped && a.condition && <span className="mt-0.5 block text-workspace-caption text-muted">{a.condition}</span>}
+        {qualifiers && <span className="mt-1 block text-workspace-caption font-semibold text-muted">{qualifiers}</span>}
       </span>
-      <span className="min-w-0 max-w-[52%] text-right font-bold [overflow-wrap:anywhere]">
-        {attributeSummaryValue(a)}
-        {unresolved && <span className="mt-1 block text-workspace-caption font-semibold text-warning">Unresolved</span>}
-      </span>
+      {!grouped && <span className="min-w-0 max-w-[52%] text-right font-bold [overflow-wrap:anywhere]">{value}</span>}
     </button>
     {expanded && <div className="space-y-2.5 border-t border-border bg-[var(--pf-surface-subtle)] px-3 py-[11px] text-workspace-caption text-muted">
       {a.source && <div className="[overflow-wrap:anywhere]">
@@ -435,6 +445,7 @@ function AttributeRow({ candidate, expanded, browser, highlighted, onSelect, onL
         {a.owner_mode === "UNCERTAIN" ? "Owner not established; plausible equipment only."
           : a.owner_mode === "UNASSIGNED" ? "No equipment owner assigned." : null}
       </p>}
+      {a.source_support === "TEXT_MISMATCH" && <p className={extractionWarning}>Cited value differs from the reported value.</p>}
       <EvidenceLocations candidate={a} browser={browser} highlighted={highlighted} onLocate={onLocate} />
       <Disclosure label="Attribute details">
         <div className="mt-2 space-y-2.5">
@@ -455,7 +466,8 @@ function AttributeRow({ candidate, expanded, browser, highlighted, onSelect, onL
               </li>)}
             </ul>
           </div>}
-          {!!a.review_reasons.length && <p className="m-0">{a.review_reasons.map(readableKey).join(" · ")}</p>}
+          {warnings.map((warning) => <p key={warning} className={extractionWarning}>{warning}</p>)}
+          {a.inputs.some((input) => input.uncertain) && <p className={extractionWarning}>The calculation uses uncertain inputs.</p>}
           {!!a.support_trace?.competing_refs.length && <p className="m-0 [overflow-wrap:anywhere]">Possible competing assertions {a.support_trace.competing_refs.join(", ")}</p>}
         </div>
       </Disclosure>
@@ -485,11 +497,10 @@ function EvidenceLocations({ candidate, browser, highlighted, onLocate }: {
         onClick={() => onLocate(candidate.evidence_ids[current])}>Locate</button>
     </div>
     {fragment ? <div className="border-t border-border pt-2 [overflow-wrap:anywhere]">
-      <strong className="text-ink">{fragment.input_ordinal ? `Calculation input ${fragment.input_ordinal}` : readableKey(fragment.role)} · {
-        fragment.localization === "VISUAL_REPORTED" ? "Approximate visual region"
-          : fragment.localization === "PAGE_REPORTED" ? "Reported page context" : "Unresolved · page context"
-      }{browser.binding && ` · Page ${browser.binding.page_number}`}</strong>
-      {fragment.localization === "PAGE_REPORTED" && <p className="m-0">{fragment.page_basis}</p>}
+      {fragment.input_ordinal != null && <p className="m-0 font-semibold text-ink">Calculation input {fragment.input_ordinal}</p>}
+      {fragment.localization === "PAGE_REPORTED" && <p className="m-0">
+        Reported page context. {fragment.page_basis}
+      </p>}
       {fragment.localization === "UNRESOLVED" && <p className="m-0">{({
         MISSING_TYPE_LOCATION: "No equipment type location was reported.",
         MISSING_TAG_LOCATION: "No tag location was reported.",

@@ -5,7 +5,7 @@ const processing_run_id = id(1, 1);
 const run = {
   id: id(2, 1), status: "COMPLETED", processing_run_id, created_at, profile_key: "phase-6r",
   selected_pages: [1, 2], pages_processed: 2, model: "Synthetic extraction", profile_version: "phase-6r-profile-v1",
-  profile_hash: "digest", error_code: null, requested_pages: 2, pages_succeeded: 2, equipment_count: 29, attribute_count: 30,
+  profile_hash: "digest", error_code: null, requested_pages: 2, pages_succeeded: 2, equipment_count: 29, attribute_count: 32,
 };
 const failed = {
   ...run, id: id(2, 2), status: "FAILED", created_at: "2026-01-22T14:08:00Z", pages_processed: 0,
@@ -23,8 +23,8 @@ const groups = Array.from({ length: 30 }, (_, index) => ({
   kind: index === 3 ? "UNASSIGNED" : "EQUIPMENT", label: index === 3 ? "Ungrouped observations" : `TX-${String(index + 1).padStart(3, "0")}`,
   tag: index === 3 ? null : `TX-${String(index + 1).padStart(3, "0")}`,
   registry_type: index === 3 ? null : "TWO_WINDING_TRANSFORMER",
-  page_numbers: [index === 3 ? 2 : 1], matching_candidate_count: index === 3 ? 1 : 2,
-  matching_attribute_count: 1, matching_identification_count: index === 3 ? 0 : 1,
+  page_numbers: [index === 3 ? 2 : 1], matching_candidate_count: index === 3 ? 1 : index === 2 ? 4 : 2,
+  matching_attribute_count: index === 2 ? 3 : 1, matching_identification_count: index === 3 ? 0 : 1,
 }));
 const numberOf = (group) => group.group_id === "unassigned" ? 4 : Number(group.group_id.slice(-12));
 const candidateFor = (group) => {
@@ -57,6 +57,19 @@ const candidateFor = (group) => {
     ...variants,
   };
 };
+const candidatesFor = (group) => {
+  const base = candidateFor(group);
+  if (numberOf(group) !== 3) return [base];
+  return [
+    base,
+    { ...base, id: id(6, 103), condition: "With forced-air cooling when connected for the alternate operating configuration",
+      origin: "EXTRACTED", source: { kind: "LITERAL", expression: "750 kVA" }, rationale: null, inputs: [],
+      evidence_ids: [id(7, 203)], locator_count: 1, source_support: "TEXT_MISMATCH", review_reasons: ["SOURCE_MISMATCH"] },
+    { ...base, id: id(6, 203), condition: "When operating in bypass mode",
+      canonical_value: null, proposal: { value: "1196.123456789123456789123456789123456", unit: "kVA" },
+      normalization: "UNRESOLVED", evidence_ids: [], locator_count: 0 },
+  ];
+};
 function page(items, params, defaultLimit) {
   const limit = Number(params.get("limit") || defaultLimit);
   const cursor = Number(params.get("cursor") || 0);
@@ -87,9 +100,9 @@ export function extractionResponse(url, tail) {
   }
   const evidenceMatch = tail.match(/^\/extraction\/evidence\/([^/]+)$/);
   if (evidenceMatch) {
-    const group = groups.find((group) => candidateFor(group).evidence_ids.includes(evidenceMatch[1]));
+    const group = groups.find((group) => candidatesFor(group).some((candidate) => candidate.evidence_ids.includes(evidenceMatch[1])));
     if (!group) return { __status: 404, detail: "Evidence unavailable" };
-    const candidate = candidateFor(group);
+    const candidate = candidatesFor(group).find((candidate) => candidate.evidence_ids.includes(evidenceMatch[1]));
     const number = numberOf(group);
     const pageNumber = group.page_numbers[0];
     const image = id(9, pageNumber);
@@ -129,12 +142,14 @@ export function extractionResponse(url, tail) {
     if (params.get("view") === "groups") return {
       ...page(match, params, 25), equipment_total: groups.filter((group) => group.kind === "EQUIPMENT").length,
       matching_equipment_total: match.filter((group) => group.kind === "EQUIPMENT").length,
-      matching_attribute_total: match.length,
+      matching_attribute_total: match.reduce((sum, group) => sum + group.matching_attribute_count, 0),
       matching_equipment_by_type: { TWO_WINDING_TRANSFORMER: match.filter((group) => group.kind === "EQUIPMENT").length },
     };
     const group = groups.find((item) => item.group_id === params.get("group_id"));
     if (!group) return { __status: 404, detail: "Group unavailable" };
-    return { ...page(match.includes(group) ? [candidateFor(group)] : [], params, 20), group, identification: group.kind === "UNASSIGNED" ? null : {
+    const candidateId = params.get("candidate_id");
+    const items = match.includes(group) ? candidatesFor(group) : [];
+    return { ...page(candidateId ? items.filter((candidate) => candidate.id === candidateId) : items, params, 20), group, identification: group.kind === "UNASSIGNED" ? null : {
       id: group.group_id, page_id: candidateFor(group).page_id, attempt_id: id(8, 0),
       kind: "EQUIPMENT", display_name: group.label, registry_display_name: "Transformer",
       registry_type: group.registry_type, tag: group.tag,

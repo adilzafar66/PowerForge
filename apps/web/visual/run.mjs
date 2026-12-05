@@ -309,21 +309,21 @@ try {
       if (process.env.VISUAL_EXTRACTION) {
         resetOperationsFixture();
         await go(r + "/documents/doc");
-        await page.getByText("29 equipment · 30 attributes").waitFor();
+        await page.getByText("29 equipment · 32 attributes").waitFor();
         await shot(`equipment-browser-${width}`);
         await page.getByRole("button", { name: "Load more equipment" }).click();
         await page.getByRole("button", { name: /TX-030/ }).waitFor();
-        assert.equal(await page.getByText("29 equipment · 30 attributes").count(), 1);
+        assert.equal(await page.getByText("29 equipment · 32 attributes").count(), 1);
         await page.getByRole("button", { name: "Current page" }).click();
         try {
-          await page.getByText("29 of 29 equipment · 29 attributes").waitFor({ timeout: 6000 });
+          await page.getByText("29 of 29 equipment · 31 attributes").waitFor({ timeout: 6000 });
         } catch (error) {
           await page.screenshot({ path: path.join(output, "scope-failure.png") });
           console.error(page.url(), (await page.locator("#viewer-equipment").innerText()).slice(0, 900));
           throw error;
         }
         await page.getByRole("button", { name: "All pages" }).click();
-        await page.getByText("29 equipment · 30 attributes", { exact: true }).waitFor();
+        await page.getByText("29 equipment · 32 attributes", { exact: true }).waitFor();
         const candidate = page.getByRole("button", { name: /Rated Apparent Power/ });
         await page.getByRole("button", { name: /TX-001/ }).click();
         await page.waitForURL(/equipmentGroup=/);
@@ -332,7 +332,7 @@ try {
         await candidate.click();
         await page.waitForURL(/candidate=/);
         await page.getByText("Attribute details", { exact: true }).click();
-        await page.getByText("Matches cited text", { exact: true }).waitFor();
+        await page.getByText("Normalized proposal", { exact: true }).waitFor();
         const image = page.getByRole("img", { name: "Pinned source page 1" });
         await image.waitFor();
         const visual = page.getByRole("img", { name: "Approximate visual region" });
@@ -345,7 +345,12 @@ try {
         await page.getByText(/Reported page context/).waitFor();
         await page.getByRole("button", { name: "Back to equipment" }).click();
         await page.getByRole("button", { name: /TX-003/ }).click();
-        await candidate.click();
+        await page.getByText("· 3 values", { exact: true }).waitFor();
+        const attributeList = page.getByRole("region", { name: "Equipment attributes" });
+        assert.equal(await attributeList.getByRole("button", { name: /750 kVA/ }).count(), 2);
+        assert(await attributeList.evaluate((list) => list.scrollWidth <= list.clientWidth));
+        await shot(`attribute-group-${width}`);
+        await page.getByRole("button", { name: /750 kVA.*At 480 V AC/ }).click();
         await visual.waitFor();
         assert.equal(await visual.count(), 1);
         await page.getByText("Region 1 of 2", { exact: true }).waitFor();
@@ -355,6 +360,10 @@ try {
         await page.getByText("Attribute details").click();
         await page.getByRole("list", { name: "Calculation inputs" }).waitFor();
         await shot(`extraction-approximate-${width}`);
+        await page.getByRole("button", { name: /With forced-air cooling/ }).click();
+        await page.getByText("Cited value differs from the reported value.", { exact: true }).waitFor();
+        await page.getByText("Region 1 of 1", { exact: true }).waitFor();
+        await shot(`attribute-group-and-mismatch-${width}`);
         await page.getByRole("button", { name: "Back to equipment" }).click();
         await page.getByRole("button", { name: /TX-002/ }).click();
         await candidate.click();
@@ -363,7 +372,8 @@ try {
         await shot(`extraction-inferred-${width}`);
         await page.getByRole("button", { name: "Back to equipment" }).click();
         await page.getByRole("button", { name: /TX-003/ }).click();
-        await candidate.click();
+        await page.getByText("· 3 values", { exact: true }).waitFor();
+        await page.getByRole("button", { name: /750 kVA.*At 480 V AC/ }).click();
         await visual.waitFor();
         const tab = page.getByRole("tab", { name: "Equipment" });
         await tab.focus();
@@ -379,6 +389,10 @@ try {
         await page.getByRole("tab", { name: "Equipment" }).click();
         await visual.waitFor();
         assert.match(page.url(), /candidate=/);
+        await page.getByRole("button", { name: "Back to equipment" }).click();
+        await page.getByRole("button", { name: /Ungrouped observations/ }).click();
+        await candidate.click();
+        await page.getByText("No equipment owner assigned.", { exact: false }).waitFor();
         await go(p + "/revisions/old/documents/doc");
         assert(await page.getByRole("button", { name: "Run extraction" }).isDisabled());
         await page.getByRole("heading", { name: "Equipment observations" }).waitFor();

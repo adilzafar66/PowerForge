@@ -471,8 +471,8 @@ describe("DocumentViewer", () => {
 
   it.each([
     { localization: "PAGE_REPORTED", label: "Printed schedule identifies this breaker.", support: "UNVERIFIED", inferred: false },
-    { localization: "VISUAL_REPORTED", label: "Cited value differs", support: "TEXT_MISMATCH", inferred: false },
-    { localization: "UNRESOLVED", label: "Not verified", support: "UNVERIFIED", inferred: false },
+    { localization: "VISUAL_REPORTED", label: "Cited value differs from the reported value.", support: "TEXT_MISMATCH", inferred: false },
+    { localization: "UNRESOLVED", label: "No citation", support: "UNVERIFIED", inferred: false },
     { localization: "UNRESOLVED", label: "Inferred without a direct citation", support: "UNVERIFIED", inferred: true },
   ] as const)("shows $label with the appropriate source context", async ({ localization, label, support, inferred }) => {
     const user = userEvent.setup();
@@ -550,7 +550,7 @@ describe("DocumentViewer", () => {
       return;
     }
     if (localization === "PAGE_REPORTED") {
-      expect(await screen.findByText(label)).toBeVisible();
+      expect(await screen.findByText(`Reported page context. ${label}`)).toBeVisible();
       const pinned = await screen.findByRole("img", { name: "Pinned source page 2" });
       fireEvent.load(pinned);
       expect(screen.queryByRole("img", { name: "Grounded source region" })).toBeNull();
@@ -561,7 +561,9 @@ describe("DocumentViewer", () => {
     expect(screen.getByText("Z: 5.750 pct", { exact: true })).toBeVisible();
     expect(screen.getByText("Region 1 of 1")).toBeVisible();
     expect(screen.getByText("Normalized proposal")).toBeVisible();
-    expect(screen.getByText("Candidate for reconciliation")).toBeVisible();
+    expect(screen.queryByText("Reconciliation")).toBeNull();
+    expect(screen.queryByText("Source corroboration")).toBeNull();
+    expect(screen.queryByText("Definition compatibility")).toBeNull();
     const image = await screen.findByRole("img", { name: "Pinned source page 2" });
     expect(image).toHaveAttribute("src", detail.page_image.url);
     expect(screen.queryByRole("img", { name: "Grounded source region" })).toBeNull();
@@ -575,7 +577,7 @@ describe("DocumentViewer", () => {
     expect(await screen.findByRole("searchbox", { name: "Search tag, attribute or value" })).toHaveValue("TX-009");
   });
 
-  it("presents a conditional calculation, input provenance, and both proposed owners", async () => {
+  it.each([false, true])("keeps conditions, calculations and owners with grouped=%s", async (grouped) => {
     const runId = "10000000-0000-4000-8000-000000000001";
     const groupId = "30000000-0000-4000-8000-000000000003";
     const secondId = "30000000-0000-4000-8000-000000000008";
@@ -595,7 +597,7 @@ describe("DocumentViewer", () => {
       normalization: "NORMALIZED", canonical_value: { value_type: "NUMBER", value: "1800", unit: "rpm" },
       definition_compatibility: "APPLICABLE", source_support: "UNVERIFIED",
       reconciliation_eligibility: "RECONCILIATION_ELIGIBLE", review_reasons: ["UNCERTAIN_DERIVATION"],
-      support_trace: null, locator_count: 13, locator_overflow: true, evidence_ids: [],
+      support_trace: { witnesses: [], competing_refs: ["attribute-4"] }, locator_count: 13, locator_overflow: true, evidence_ids: [],
     };
     const group = { group_id: groupId, kind: "EQUIPMENT" as const, label: "Assembly",
       tag: null, registry_type: "BUS", page_numbers: [2],
@@ -605,18 +607,39 @@ describe("DocumentViewer", () => {
       extraction: { latest_attempt: run, effective_result: run, active_runs: [], previous_populated_result: null }, enrichment: null,
     } });
     vi.mocked(getRunSources).mockResolvedValue({ items: [] });
-    vi.mocked(getGroupCandidates).mockResolvedValue({
-      total: 1, next_cursor: null, previous_cursor: null, group, items: [candidate], identification: null,
-    });
+    const secondAssertion = { ...candidate, id: "40000000-0000-4000-8000-000000000009",
+      condition: "At 50 Hz under the alternate operating configuration indicated in the source schedule" };
+    const thirdAssertion = { ...candidate, id: "40000000-0000-4000-8000-000000000010",
+      condition: "In bypass mode", canonical_value: { value_type: "NUMBER", value: "1900", unit: "rpm" } } as const;
+    const items = grouped ? [candidate, secondAssertion, thirdAssertion] : [candidate];
+    vi.mocked(getGroupCandidates).mockImplementation(async (_scope, _run, _group, _filters, _cursor, _signal, selected) => ({
+      total: items.length, next_cursor: null, previous_cursor: null, group,
+      items: selected ? items.filter(({ id }) => id === selected) : items, identification: null,
+    }));
     nav.search = `mode=evidence&extractionRun=${runId}&equipmentGroup=${groupId}&candidate=${candidateId}`;
-    renderViewer();
+    const view = renderViewer();
     const registry = within(await screen.findByRole("region", { name: "Equipment attributes" }));
     expect(screen.getByRole("heading", { name: "Equipment observations" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Back to equipment" })).toBeVisible();
-    expect(registry.getByRole("button", { name: /Rated Speed.*Calculated.*1800 rpm/ })).toBeVisible();
+    if (grouped) {
+      expect(registry.getByText("Rated Speed")).toBeVisible();
+      expect(registry.getByText("· 3 values")).toBeVisible();
+      expect(registry.getAllByRole("button", { name: /^1800 rpm/ })).toHaveLength(2);
+      expect(registry.getByRole("button", { name: /1900 rpm.*In bypass mode/ })).toBeVisible();
+      const peer = registry.getByRole("button", { name: /1800 rpm.*alternate operating/ });
+      await userEvent.click(peer);
+      expect(nav.push.mock.lastCall?.[0]).toContain(`candidate=${secondAssertion.id}`);
+      nav.search = nav.push.mock.lastCall?.[0].split("?")[1] ?? "";
+      view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
+      expect(peer).toHaveAttribute("aria-expanded", "true");
+    } else {
+      expect(registry.getByRole("button", { name: /Rated Speed.*Calculated.*1800 rpm/ })).not.toHaveTextContent("At 60 Hz");
+    }
     await userEvent.click(registry.getByText("Attribute details"));
     expect(registry.getByRole("list", { name: "Calculation inputs" })).toHaveTextContent("Inferred · Uncertain");
-    expect(registry.getByText("Candidate for reconciliation")).toBeVisible();
+    expect(registry.getByText("Condition", { exact: true })).toBeVisible();
+    expect(registry.getByText("Possible competing assertions attribute-4")).toBeVisible();
+    expect(registry.getByText("The calculation uses uncertain inputs.")).toBeVisible();
     expect(registry.getByText("13 reported locations exceeded the evidence limit.")).toBeVisible();
     await userEvent.click(registry.getByRole("button", { name: "equipment-2" }));
     expect(nav.push.mock.lastCall?.[0]).toContain(`equipmentGroup=${secondId}`);

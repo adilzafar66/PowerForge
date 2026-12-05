@@ -18,21 +18,10 @@ export function readableKey(value: string) {
   return value.toLowerCase().replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
 }
 
-type AttributeDisplay = Pick<Extract<Candidate, { kind: "ATTRIBUTE" }>, "canonical_value" | "proposal" | "source" | "origin">;
+type AttributeDisplay = Pick<Extract<Candidate, { kind: "ATTRIBUTE" }>, "canonical_value" | "proposal" | "source">;
 
-export function attributeSummaryValue(attribute: AttributeDisplay) {
-  const { canonical_value: canonical, proposal, source } = attribute;
-  if (canonical?.value_type === "NUMBER" || canonical?.value_type === "INTEGER") {
-    const converted = proposal && proposal.unit !== canonical.unit;
-    const literal = source?.kind === "LITERAL" ? source.expression : null;
-    // Use the source printing instead of inventing significant figures from a decimal.
-    if (attribute.origin === "EXTRACTED" && literal &&
-        (converted || /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[ \t]*[^\d\s]+)?$/.test(literal.trim()))) {
-      return literal;
-    }
-    if (converted) return formatValue(proposal);
-  }
-  const value = canonical ?? proposal;
+export function attributeSummaryValue({ canonical_value, proposal, source }: AttributeDisplay) {
+  const value = canonical_value ?? proposal;
   return value ? formatValue(value) : source?.expression ?? null;
 }
 
