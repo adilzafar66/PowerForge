@@ -13,7 +13,7 @@ def test_profile_round_trips_and_rejects_pinned_manifest_drift():
     settings = Settings(_env_file=None, extraction_use_fake_provider=True)
     profile = resolve_profile(KEY, settings)
     assert profile.provider == "fake"
-    assert profile.prompt_version == "attribute-engineering-v3"
+    assert profile.prompt_version == "attribute-engineering-v4"
     assert profile.stages == STAGES
     assert read_profile(json.loads(profile.model_dump_json())) == profile
     stored = profile.model_dump(mode="json")
@@ -23,6 +23,25 @@ def test_profile_round_trips_and_rejects_pinned_manifest_drift():
     assert extraction_profile(
         settings.model_copy(update={"extraction_max_calls": 2})
     ).identity_hash != (profile.identity_hash)
+
+
+def test_condition_guidance_is_pinned_and_v3_cannot_resume():
+    profile = extraction_profile(Settings(_env_file=None))
+    instructions = " ".join(profile.instructions_for(STAGES[1]).split())
+    assert "when the reported or proposed value applies" in instructions
+    assert "Otherwise return null." in instructions
+    assert (
+        "Keep equipment tags, source locations, table references, diagram callouts, "
+        "evidence descriptions, and general explanatory notes out of condition."
+    ) in instructions
+    assert "Preserve distinct value-specific qualifications as reported" in instructions
+    retired = profile.model_dump(mode="json")
+    retired["prompt_version"] = "attribute-engineering-v3"
+    retired["manifest"]["stages"][1]["prompt_hash"] = (
+        "0e3832be25e48b6b4a962e48b3fe8660f6318c08e282a527802488bea6cfd3e9"
+    )
+    with pytest.raises(ValueError, match="Pinned extraction resources"):
+        read_profile(retired)
 
 
 def test_lossless_rendition_is_default_and_frozen_settings_remain_pinnable():
@@ -129,7 +148,7 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["request_digest_version"] == "responses-body-v1"
     assert (
         identity["prompt_hash"]
-        == "0e3832be25e48b6b4a962e48b3fe8660f6318c08e282a527802488bea6cfd3e9"
+        == "3f49bd1f10beac5056ceaf574c19ca9bc3be850d1b376e0df8908a1a74df6ea2"
     )
     assert identity["transport_schema_hash"] == (
         "303e512a11819a80ad0cbc76d86321807371d403626a192929a255a2a79c0e38"

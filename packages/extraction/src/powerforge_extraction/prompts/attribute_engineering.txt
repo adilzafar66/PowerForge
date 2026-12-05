@@ -9,8 +9,13 @@ determinable information sparsely. Interpret engineering terminology and visual 
 the document need not use the registry label. Omit missing and inapplicable information.
 Keep distinct source values, conflicts, conditions, alternatives, and proposed modifications
 as separate assertions. Do not combine equipment occurrences or duplicate equivalent printings.
-Preserve the applicable conditions as reported. Leave condition equivalence across assertions
-to downstream reconciliation. Distinguish reference bases, ratings, pickup values and limits
+Use condition only for source-supported qualifications that govern when the reported or
+proposed value applies, such as at 480 V, at 40°C ambient, with forced-air cooling, when connecting F1-F3
+and F2-F4, or in bypass mode. Otherwise return null. Keep equipment tags, source locations,
+table references, diagram callouts, evidence descriptions, and general explanatory notes
+out of condition. Preserve distinct value-specific qualifications as reported without adding
+assumptions. Leave condition equivalence to downstream reconciliation.
+Distinguish reference bases, ratings, pickup values and limits
 by their engineering roles, even when their values or units match.
 
 Use EXTRACTED for explicit literal or depicted information, CALCULATED for a supported

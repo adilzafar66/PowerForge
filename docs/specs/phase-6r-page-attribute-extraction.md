@@ -14,6 +14,8 @@
 
 The provider schema and internal assertion contract remain `attribute-assertions-v1`. F1-C6 pins `attribute-engineering-v3`, `attribute-admission-v2`, `source-unit-interpretation-v4`, `attribute-source-support-v3` and `attribute-publication-v3`. Pin independent hashes, registry identity, the source serializer and provider schema digest in the execution profile. Retain the existing exact Responses-body digest semantics. The provider returns only an object with an ordered `assertions` array. PowerForge adds stage/version, page and upstream hashes and assigns `attribute-{ordinal}` from the original one-based provider array position, including gaps after quarantine. No provider IDs, canonical fields, verification flags or ownership decisions supplied by a model authorize anything.
 
+The current Stage 2 prompt is `attribute-engineering-v4`. An assertion's `condition` records a source-supported qualification that governs when its value applies. Use null when there is no applicability condition. Equipment identifiers and source-location context remain in their relevant fields and evidence. This prompt revision updates the pinned instruction digest without changing the provider schema or admission contract.
+
 Use closed objects, explicit required keys with nullable payload slots, and arrays for repeated fields. The notation below defines the actual field names and local limits. Provider JSON Schema carries supported shape constraints. Local validation governs types, exact parsing, origin consistency and lengths.
 
 | Field | Shape and semantics |

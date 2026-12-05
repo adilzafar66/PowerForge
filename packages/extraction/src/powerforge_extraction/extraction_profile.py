@@ -38,7 +38,7 @@ STAGES = ("EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION")
 RESPONSES = dict(
     zip(STAGES, (ImageRecognitionProviderResponse, PageAttributeProviderResponse), strict=True)
 )
-PROMPT_VERSION = "attribute-engineering-v3"
+PROMPT_VERSION = "attribute-engineering-v4"
 SCHEMA_VERSION = "recognition-and-page-attributes-v1"
 BODY_DIGEST_VERSION = "responses-body-v1"
 PROMPTS = {
