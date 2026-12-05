@@ -538,10 +538,10 @@ describe("DocumentViewer", () => {
     await user.click(await screen.findByRole("button", { name: /TX-009/ }));
     expect(getGroups).toHaveBeenCalledWith(expect.anything(), runId, expect.objectContaining({ search: "TX-009" }), null, expect.anything());
     followLastPush();
-    const valueLabel = inferred ? /Percent Impedance.*5.75 %.*Inferred/ : /Percent Impedance.*5.75 %/;
+    const valueLabel = inferred ? /Percent Impedance.*Inferred.*5.75 %/ : /Percent Impedance.*5.75 %/;
     await user.click(await screen.findByRole("button", { name: localization === "PAGE_REPORTED" ? /Locate equipment/ : valueLabel }));
     followLastPush();
-    if (localization !== "PAGE_REPORTED") await user.click(await screen.findByText("Provenance and technical details"));
+    if (localization !== "PAGE_REPORTED") await user.click(await screen.findByText("Attribute details"));
     if (inferred) {
       expect(await screen.findByText("Example proposal from equipment context.")).toBeVisible();
       expect(screen.queryByText("Original PDF label")).toBeNull();
@@ -557,7 +557,9 @@ describe("DocumentViewer", () => {
       expect(screen.queryByRole("img", { name: "Approximate visual region" })).toBeNull();
       return;
     }
-    expect(await screen.findByText("Reported source expression")).toHaveTextContent("Z: 5.750 pct");
+    expect(await screen.findByText("Original source expression")).toBeVisible();
+    expect(screen.getByText("Z: 5.750 pct", { exact: true })).toBeVisible();
+    expect(screen.getByText("Region 1 of 1")).toBeVisible();
     expect(screen.getByText("Normalized proposal")).toBeVisible();
     expect(screen.getByText("Candidate for reconciliation")).toBeVisible();
     const image = await screen.findByRole("img", { name: "Pinned source page 2" });
@@ -608,9 +610,11 @@ describe("DocumentViewer", () => {
     });
     nav.search = `mode=evidence&extractionRun=${runId}&equipmentGroup=${groupId}&candidate=${candidateId}`;
     renderViewer();
-    const registry = within(await screen.findByRole("region", { name: "Registry attributes" }));
-    expect(registry.getByRole("button", { name: /Rated Speed.*1800 rpm.*Calculated/ })).toBeVisible();
-    await userEvent.click(registry.getByText("Provenance and technical details"));
+    const registry = within(await screen.findByRole("region", { name: "Equipment attributes" }));
+    expect(screen.getByRole("heading", { name: "Equipment observations" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Back to equipment" })).toBeVisible();
+    expect(registry.getByRole("button", { name: /Rated Speed.*Calculated.*1800 rpm/ })).toBeVisible();
+    await userEvent.click(registry.getByText("Attribute details"));
     expect(registry.getByRole("list", { name: "Calculation inputs" })).toHaveTextContent("Inferred · Uncertain");
     expect(registry.getByText("Candidate for reconciliation")).toBeVisible();
     expect(registry.getByText("13 reported locations exceeded the evidence limit.")).toBeVisible();
@@ -661,17 +665,18 @@ describe("DocumentViewer", () => {
     renderViewer();
     expect(await screen.findByText("1 active · 1 previous run")).toBeVisible();
     expect(await screen.findByText("Current operation")).toBeVisible();
-    expect(screen.getByText("Latest finished run")).toBeVisible();
+    expect(screen.getByText("Latest run")).toBeVisible();
     expect(getRunDetail).toHaveBeenCalledWith(expect.anything(), run.id, expect.anything());
     expect(screen.getByRole("button", { name: "Run extraction" })).toBeDisabled();
   });
 
-  it("opens run details with quarantine counts and candidates unavailable", async () => {
+  it("shows recorded run aggregates and keeps attempt telemetry out of Technical details", async () => {
     const user = userEvent.setup();
     const historical = "10000000-0000-4000-8000-000000000001";
     const run = {
       id: historical, status: "COMPLETED" as const, processing_run_id: "historic-processing",
       profile_key: "phase-6r", created_at: "2026-01-19T10:00:00Z", model: "fake", profile_version: "v1",
+      started_at: "2026-01-19T10:00:01Z", finished_at: "2026-01-19T10:01:24Z",
       profile_hash: "hash", selected_pages: [1], pages_processed: 1, error_code: null,
     };
     vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
@@ -680,7 +685,7 @@ describe("DocumentViewer", () => {
     } });
     vi.mocked(getHistory).mockResolvedValue({ items: [run], total: 1, next_cursor: null, previous_cursor: null });
     vi.mocked(getRunDetail).mockResolvedValue({
-      run, attempts: [{
+      run, operation_id: "op-11111111-1111-1111-1111-111111111111", attempts: [{
         id: "attempt", stage: "ATTRIBUTE_EXTRACTION", status: "COMPLETED", page_numbers: [1],
         attempt_number: 1, retryable: false, error_code: null, provider_calls: 1,
         latency_ms: 2000, stage_outcome: "RESULT", result_sha256: "hash", usage: null,
@@ -692,29 +697,37 @@ describe("DocumentViewer", () => {
       }, ...([
         { id: "empty", status: "COMPLETED", stage_outcome: "RESULT", output_counts: { candidates: 0 } },
         { id: "partial", status: "COMPLETED", stage_outcome: "RESULT", output_counts: { candidates: 1, recognition_ineligible_locations: 1 } },
-        { id: "failed", status: "FAILED", stage_outcome: null, output_counts: {},
+        { id: "failed", status: "FAILED", stage_outcome: null, output_counts: {}, attempt_number: 2, error_code: "PROVIDER_TIMEOUT",
           input_capacity: { kind: "encoded_request", actual_bytes: 23, limit_bytes: 20 } },
       ] as const).map(item => ({
         stage: "EQUIPMENT_RECOGNITION", page_numbers: [1], attempt_number: 1, retryable: false,
-        error_code: null, provider_calls: 1, latency_ms: 100, result_sha256: null, usage: null,
+        error_code: null, provider_calls: 1, latency_ms: 100, result_sha256: null, usage: { input_tokens: 70, output_tokens: 22 },
         estimated_cost: null, validation_diagnostics: [], stage_diagnostics: [], ...item,
       }))], coverage: { required_units: 1, completed_required_units: 1 },
-      can_browse_candidates: false, can_retry: false, can_cancel: false, execution: null,
+      can_browse_candidates: false, can_retry: false, can_cancel: false, execution: {
+        calls_admitted: 3, provider_calls_started: 3, unreported_provider_calls: 0, call_budget: 4, estimated_cost_usd: "0.0123",
+      },
     });
     vi.mocked(getRunSources).mockResolvedValue({ items: [] });
     nav.search = "mode=evidence&evidenceTab=history";
     renderViewer();
-    await user.click(await screen.findByText("Run details"));
-    await user.click(await screen.findByText("Technical diagnostics"));
-    expect(await screen.findByText("Latest finished run")).toBeVisible();
-    expect(await screen.findByText("Partially validated")).toBeVisible();
-    expect(screen.getByText("No equipment recognized.")).toBeVisible();
-    expect(screen.getByText(/Recognition completed with incomplete evidence.*1 ineligible/)).toBeVisible();
-    expect(screen.getByText("Recognition failed.")).toBeVisible();
+    expect(await screen.findByText("Latest run")).toBeVisible();
+    expect(screen.queryByText("Assertions quarantined")).toBeNull();
+    await user.click(screen.getByText("Run details"));
+    expect(await screen.findByText("Assertions quarantined")).toBeVisible();
+    expect(screen.getByText("1 min 23 s")).toBeVisible();
+    expect(screen.getByText("USD 0.0123")).toBeVisible();
+    expect(screen.getByText("UTC", { exact: false })).toBeVisible();
+    expect(screen.getByText("The extraction provider timed out.")).toBeVisible();
     expect(screen.getByText("Encoded extraction request is 23 bytes. The limit is 20 bytes.")).toBeVisible();
-    expect(screen.getByText("2 received · 1 schema-valid · 1 quarantined")).toBeVisible();
-    await user.click(screen.getByText("Quarantined assertions"));
-    expect(screen.getByText(/assertions.0.source/)).toBeVisible();
+    const technical = screen.getByText("Technical details");
+    expect(technical.closest("details")).not.toHaveAttribute("open");
+    await user.click(technical);
+    expect(screen.getByText(historical)).toBeVisible();
+    expect(screen.getByText("op-11111111-1111-1111-1111-111111111111")).toBeVisible();
+    for (const text of [/assertions.0.source/, /Tokens|Attempt 1|Processing source/]) {
+      expect(screen.queryByText(text)).toBeNull();
+    }
   });
 
   it("explains running processing without requesting pages", async () => {

@@ -1,9 +1,10 @@
 "use client";
 
+import { KeyValueList } from "@/components/ui/key-value-list";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { docButtonClass, MiniGrid, StatusChip } from "@/components/documents-ui";
+import { docButtonClass, ProgressBar, StatusChip } from "@/components/documents-ui";
 import { readableKey } from "@/components/extraction-evidence-ui";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { apiErrorOf } from "@/lib/api";
@@ -47,9 +48,9 @@ export function OperationProgress({ item }: { item: OperationItem }) {
   const complete = item.extraction.pages_finished ?? item.extraction.pages_succeeded ?? 0;
   return <div className="space-y-2 text-workspace-caption text-muted">
     <p className="m-0">Pages {pageRanges(item.pages)} · {complete}/{item.pages.length} selected pages finished</p>
-    <progress aria-label="Selected pages finished" className="block h-1.5 w-full accent-accent" value={complete} max={item.pages.length} />
     {!item.extraction.run_id && <p className="m-0">{item.status === "RUNNING" ? "Preparing source pages automatically…" : "Waiting to start…"}</p>}
-    {!!stages?.length && <MiniGrid items={stages.map((stage) => [
+    <ProgressBar label="Selected pages finished" value={100 * complete / Math.max(item.pages.length, 1)} className="mt-0 h-1.5 max-w-none" />
+    {!!stages?.length && <KeyValueList items={stages.map((stage) => [
       readableKey(stage.stage), `${stage.completed}/${stage.total}${stage.failed ? ` · ${stage.failed} failed` : ""}`,
     ])} />}
     {item.extraction.stage_outcomes.some((stage) => stage.outcome === "NO_ELIGIBLE_ATTRIBUTES") &&

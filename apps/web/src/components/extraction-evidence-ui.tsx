@@ -1,10 +1,18 @@
 import type { ReactNode } from "react";
 
 import { docButtonClass } from "@/components/documents-ui";
+import type { ChipTone } from "@/components/documents-ui";
 import type { Candidate } from "@/lib/extraction";
 import { cn } from "@/lib/utils";
 
 const card = "rounded-[var(--pf-radius-control)] border border-border bg-panel";
+
+export const extractionWarning = "m-0 rounded-[var(--pf-radius-control)] border border-warning/25 bg-warning-tint px-3 py-2 text-workspace-caption leading-relaxed text-warning";
+
+export function extractionChipTone(tone: string): ChipTone {
+  return tone === "ready" ? "green" : tone === "review" || tone === "failed" ? "yellow"
+    : tone === "running" || tone === "pending" ? "blue" : "gray";
+}
 
 export function readableKey(value: string) {
   return value.toLowerCase().replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());

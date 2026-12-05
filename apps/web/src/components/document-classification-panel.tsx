@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyValueList } from "@/components/ui/key-value-list";
 import { Check, RefreshCw } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -7,7 +8,6 @@ import { CellStateView } from "@/components/document-list";
 import {
   docButtonClass,
   InspectorSection,
-  MiniGrid,
 } from "@/components/documents-ui";
 import { classificationCell } from "@/lib/document-presentation";
 import {
@@ -72,7 +72,7 @@ export function DocumentClassificationPanel({
       ) : null}
       {suggestion ? (
         <>
-          <MiniGrid
+          <KeyValueList layout="label-column"
             className="mt-[13px]"
             items={[
               [

@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { docButtonClass, DocumentsDialog } from "@/components/documents-ui";
 import { AsyncState } from "@/components/ui/async-state";
+import { KeyValueList } from "@/components/ui/key-value-list";
 import { apiErrorOf } from "@/lib/api";
 import {
   getOperationSources, pageRanges, parseExtractionPages, previewExtractionOperation,
@@ -151,8 +152,8 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
             <li key={id}>{name} · {reason}</li>)}</ul>
         </div>}
         {rows.length > 0 && <>
-          <p className={`m-0 ${note}`}>Choose the pages to extract. PowerForge prepares the source automatically, recognizes equipment, then extracts applicable attributes.</p>
-          <fieldset aria-label="Extraction mode" className="flex flex-wrap gap-x-5 gap-y-2" disabled={locked}>
+          <p className={`m-0 ${note}`}>Choose the pages to extract. PowerForge automatically prepares the selected pages, then recognizes equipment.</p>
+          <fieldset aria-label="Extraction mode" className="flex flex-wrap gap-x-5 gap-y-2 pt-2 pb-1" disabled={locked}>
             {([
               ["ensure", "Extract / reuse compatible results"],
               ["reextract", "Re-extract (new run)"],
@@ -164,7 +165,7 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
           </fieldset>
         </>}
         {rows.map(({ source, range, parsed, limited }) => (
-          <div key={source.revision_document_id} className={`${surface} flex flex-wrap items-center justify-between gap-2`}>
+          <div key={source.revision_document_id} className={`${surface} flex flex-wrap items-center justify-between gap-3 py-4`}>
             <div className="min-w-0">
               <strong className="block break-words text-workspace-label">{source.filename}</strong>
               <span className={note}>{source.available_pages.length} available pages</span>
@@ -188,14 +189,14 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
         {limitError && <p role="alert" className="text-workspace-caption text-danger">{limitError}</p>}
         <AsyncState pending={!!selection && !receipt && (!plan || preview.isFetching) && !preview.isError}
           error={serialized === debounced ? preview.error : null} retry={preview.refetch} />
-        {plan && <div className={`${surface} bg-soft ${note}`}>
-          <div className="flex justify-between gap-2"><strong className="text-ink">Extraction summary</strong><span>{total} selected pages</span></div>
-          <dl className="mb-2 grid grid-cols-2 gap-1">
-            <dt>Document runs</dt><dd className="m-0 text-right font-semibold text-ink">{plan.planned_runs}</dd>
-            <dt>Potential AI admissions</dt><dd className="m-0 text-right font-semibold text-ink">{plan.provider_admissions ?? "Unavailable"}</dd>
-            <dt>Source preparation</dt><dd className="m-0 text-right font-semibold text-ink">{plan.items.flatMap((item) => item.pages).filter((page) => page.reuse_layout).length} ready to reuse</dd>
-          </dl>
-          <span>Source preparation is automatic. {mode === "reextract" ? "New extraction may incur additional charges." : "Compatible results may be reused."}</span>
+        {plan && <div className={`${surface} space-y-2.5 bg-canvas ${note}`}>
+          <div className="flex justify-between gap-2"><strong className="font-semibold">Extraction summary</strong><span>{total} selected pages</span></div>
+          <KeyValueList items={[
+            ["Document runs", plan.planned_runs],
+            ["Potential AI admissions", plan.provider_admissions ?? "Unavailable"],
+            ["Source preparation", `${plan.items.flatMap((item) => item.pages).filter((page) => page.reuse_layout).length} ready to reuse`],
+          ]} />
+          <p className="m-0">Source preparation is automatic. Attribute extraction runs only for pages with eligible recognized equipment. Actual OpenAI costs depend on usage and server budgets apply. {mode === "reextract" ? "A new run may incur additional charges." : "Compatible results may be reused."}</p>
           {[...new Set([...plan.errors, ...plan.items.flatMap((item) => item.error ? [item.error] : [])])].map(
             (message) => <p role="alert" key={message} className="mb-0 text-danger">{message}</p>,
           )}
@@ -205,7 +206,7 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
             checked={consent || !!receipt} onChange={(event) => setConsentHash(event.target.checked ? hash! : null)} />
           <span>{plan?.profile.provider === "fake"
             ? "I authorize the reviewed local test extraction."
-            : "I authorize sending the selected source content to OpenAI after automatic preparation."}
+            : "I authorize sending the selected source page images and applicable engineering context to OpenAI for extraction."}
             {" "}Extracted observations require engineering verification.</span>
         </label>}
         {error && <p role="alert" className="text-workspace-caption text-danger">{error}</p>}

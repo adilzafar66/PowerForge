@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { itemActive, itemLabel, OperationAction, OperationProgress, useExtractionOperations } from "@/components/extraction-lifecycle";
-import { CellStateView } from "@/components/document-list";
+import { extractionChipTone } from "@/components/extraction-evidence-ui";
 import { docButtonClass, InspectorSection, StatusChip } from "@/components/documents-ui";
 import { AsyncState } from "@/components/ui/async-state";
 import { apiErrorOf } from "@/lib/api";
@@ -13,10 +13,14 @@ import {
   extractionEligibility,
   extractionHistoryHref,
   getExtractionStatuses,
+  getRunDetail,
+  currentRunAttempts,
+  failedRunPages,
   ineligibleLabel,
   extractionResultsHref,
   type DocumentScope,
 } from "@/lib/extraction";
+import { pageRanges } from "@/lib/extraction-operations";
 import { formatDateShort } from "@/lib/projects";
 import { isRunning, jobInterval } from "@/lib/query-hooks";
 import { keys } from "@/lib/query-keys";
@@ -57,28 +61,41 @@ export function DocumentExtractionPanel({ scope, canMutate, onNavigate, onStart,
   const canStart = canMutate && !status.error && extractionEligibility(data) === null && !active;
   const retry = current && !active && (current.item.can_resume || current.item.layout.can_retry || current.item.extraction.can_retry);
 
-  return <InspectorSection title="AI Extraction">
+  const failedRunId = !active && (run?.status === "FAILED" || run?.status === "PARTIALLY_COMPLETED") ? run.id : null;
+  const failedRun = useQuery({
+    queryKey: [...keys.extractionDocument(scope.projectId, scope.revisionId, scope.documentId), "run", failedRunId],
+    queryFn: ({ signal }) => getRunDetail(scope, failedRunId!, signal),
+    enabled: !!failedRunId && data?.ineligible_reason !== "REMOVED",
+  });
+  const failedPages = failedRunPages(currentRunAttempts(failedRun.data?.attempts ?? []));
+  const state = extractionCell(data);
+  const chip = operationState && current
+    ? <StatusChip tone={active ? "blue" : extractionChipTone(state.tone)}>{itemLabel(current.item)}</StatusChip>
+    : <StatusChip tone={extractionChipTone(state.tone)}>{state.label}</StatusChip>;
+
+  return <InspectorSection title="AI Extraction" accessory={data ? chip : undefined}>
     <AsyncState pending={status.isPending} error={!data ? status.error : null} retry={status.refetch} />
     {data && <div className="space-y-3">
       {status.isRefetchError && <p role="alert" className="text-workspace-caption text-danger">
         Extraction status could not refresh. {apiErrorOf(status.error).detail}
       </p>}
-      {operationState ? <StatusChip tone={active ? "blue" : "gray"}>{itemLabel(current.item)}</StatusChip> :
-        <CellStateView state={extractionCell(data)} />}
       {current && itemActive(current.item) ? <OperationProgress item={current.item} /> :
         activeRun && <p className="m-0 text-workspace-caption text-muted">{activeRun.pages_succeeded}/{activeRun.requested_pages} selected pages succeeded</p>}
       {current?.item.blocked_reason && !active && <p className="m-0 text-workspace-caption text-warning">
         {current.item.blocked_reason.toLowerCase().replaceAll("_", " ")}
       </p>}
-      {result && <div className="text-workspace-caption text-muted">
-        {showingPrevious ? "Previous results" : "Latest results"} · {formatDateShort(result.created_at)}
+      {failedPages.length > 0 && <p className="m-0 text-workspace-caption text-warning">Failed pages {pageRanges(failedPages)}</p>}
+      {result && <div className="space-y-1 text-workspace-caption text-muted">
         {documentPages && result.processing_run_id === data.processing_run_id &&
-          <p className="m-0">{result.pages_succeeded}/{documentPages} document pages</p>}
+          <p className="m-0">{result.pages_succeeded} of {documentPages} document pages</p>}
         <p className="m-0">{result.pages_succeeded}/{result.requested_pages} requested pages succeeded</p>
-        <p className="m-0">{result.recognition_empty ? "No equipment recognized" : `${result.equipment_count ?? 0} equipment · ${result.attribute_count ?? 0} attributes`}</p>
+        <p className="m-0 pt-1 text-workspace-label font-bold text-ink">
+          {result.recognition_empty ? "No equipment recognized" : `${result.equipment_count ?? 0} equipment observations · ${result.attribute_count ?? 0} attributes`}
+        </p>
+        <p className="m-0">{showingPrevious ? "Previous results" : "Latest results"} · <time dateTime={result.created_at}>{formatDateShort(result.created_at, true)}</time></p>
       </div>}
       {run && result && run.id !== result.id && !active && <p className="m-0 text-workspace-caption text-muted">
-        Latest attempt · {formatDateShort(run.created_at)}
+        Latest attempt · <time dateTime={run.created_at}>{formatDateShort(run.created_at, true)}</time>
       </p>}
       {data.ineligible_reason && <p className="m-0 text-workspace-caption text-muted">{ineligibleLabel[data.ineligible_reason]}</p>}
       {data.ineligible_reason !== "REMOVED" && <>
@@ -93,7 +110,7 @@ export function DocumentExtractionPanel({ scope, canMutate, onNavigate, onStart,
           {previous && <button type="button" className={docButtonClass("ghost", "tiny")}
             onClick={() => onNavigate(extractionResultsHref(scope, previous.id))}>View previous populated results</button>}
         </div>
-        {(run || current || data.pending_operation) && <button type="button" className={docButtonClass("ghost", "tiny")}
+        {(run || current || data.pending_operation) && <button type="button" className="w-fit rounded-sm text-workspace-caption font-bold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
           onClick={() => onNavigate(extractionHistoryHref(scope))}>Run Logs</button>}
       </>}
     </div>}

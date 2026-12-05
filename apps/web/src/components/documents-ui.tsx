@@ -44,37 +44,14 @@ export function Overline({
   );
 }
 
-/** Two-column facts list from the prototype inspector. */
-export function MiniGrid({
-  items,
-  className,
-}: {
-  items: [label: string, value: ReactNode][];
-  className?: string;
-}) {
-  return (
-    <dl
-      className={cn(
-        "m-0 grid grid-cols-[110px_1fr] gap-x-2 gap-y-[9px] text-workspace-caption",
-        className,
-      )}
-    >
-      {items.map(([label, value]) => (
-        <div key={label} className="contents">
-          <dt className="text-muted">{label}</dt>
-          <dd className="m-0 text-ink [overflow-wrap:anywhere]">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 export function InspectorSection({
   title,
   children,
   className,
+  accessory,
 }: {
   title?: string;
+  accessory?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -82,7 +59,9 @@ export function InspectorSection({
     <section
       className={cn("border-b border-border py-5 last:border-b-0", className)}
     >
-      {title ? <Overline>{title}</Overline> : null}
+      {title && (accessory ? <div className="mb-3 flex items-center justify-between gap-2">
+        <Overline className="mb-0">{title}</Overline>{accessory}
+      </div> : <Overline>{title}</Overline>)}
       {children}
     </section>
   );

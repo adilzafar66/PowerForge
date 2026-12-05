@@ -69,6 +69,7 @@ vi.mock("@/lib/projects", async (importOriginal) => ({
 vi.mock("@/lib/extraction", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/extraction")>()),
   getExtractionStatuses: vi.fn(),
+  getRunDetail: vi.fn().mockRejectedValue(new Error("Run details not in fixture")),
 }));
 
 vi.mock("@/lib/extraction-operations", async (importOriginal) => ({

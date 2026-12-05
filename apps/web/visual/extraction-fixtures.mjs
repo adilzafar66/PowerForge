@@ -7,6 +7,16 @@ const run = {
   selected_pages: [1, 2], pages_processed: 2, model: "Synthetic extraction", profile_version: "phase-6r-profile-v1",
   profile_hash: "digest", error_code: null, requested_pages: 2, pages_succeeded: 2, equipment_count: 29, attribute_count: 30,
 };
+const failed = {
+  ...run, id: id(2, 2), status: "FAILED", created_at: "2026-01-22T14:08:00Z", pages_processed: 0,
+  error_code: "UNSUCCESSFUL_WORK_UNITS", equipment_count: 0, attribute_count: 0,
+};
+const partial = {
+  ...run, id: id(2, 3), status: "PARTIALLY_COMPLETED", created_at: "2026-01-21T11:14:00Z", pages_processed: 1,
+  equipment_count: 1, attribute_count: 1,
+};
+let additionalHistory = false;
+export function showExtractionHistoryVariants() { additionalHistory = true; }
 const enrichment = { ...run, id: id(4, 1), profile_key: "source-layout-v1" };
 const groups = Array.from({ length: 30 }, (_, index) => ({
   group_id: index === 3 ? "unassigned" : id(5, index + 1),
@@ -19,6 +29,16 @@ const groups = Array.from({ length: 30 }, (_, index) => ({
 const numberOf = (group) => group.group_id === "unassigned" ? 4 : Number(group.group_id.slice(-12));
 const candidateFor = (group) => {
   const number = numberOf(group);
+  const variants = number === 2 ? {
+    origin: "INFERRED", source: null, rationale: "Proposed from the named configuration.",
+    evidence_ids: [], locator_count: 0, source_support: "UNVERIFIED",
+  } : number === 3 ? {
+    origin: "CALCULATED", source: null, rationale: "Calculated from the stated nameplate quantities.",
+    condition: "At 480 V AC", owner_mode: "UNCERTAIN", disposition: "PROVISIONAL",
+    review_reasons: ["UNRESOLVED_OWNER"], proposed_owners: [{ equipment_id: group.group_id, local_ref: "equipment-3" }],
+    inputs: [{ name: "Rated current", value: "902", unit: "A", origin: "EXTRACTED", uncertain: false }],
+    evidence_ids: [id(7, 3), id(7, 103)], locator_count: 2, source_support: "UNVERIFIED",
+  } : {};
   return {
     id: id(6, number), page_id: id(1, group.page_numbers[0] + 10), attempt_id: id(8, (group.page_numbers[0] - 1) * 2 + 1),
     kind: "ATTRIBUTE", attribute_key: "rated_apparent_power", attribute_display_name: "Rated Apparent Power (kVA)",
@@ -34,6 +54,7 @@ const candidateFor = (group) => {
     reconciliation_eligibility: "RECONCILIATION_ELIGIBLE", support_trace: null,
     locator_count: 1, locator_overflow: false,
     evidence_ids: [id(7, number)],
+    ...variants,
   };
 };
 function page(items, params, defaultLimit) {
@@ -53,17 +74,20 @@ export function extractionStatus(documents, params, revision) {
       processing_run_id: row.processing?.status === "COMPLETED" ? processing_run_id : null,
       ineligible_reason: row.status === "REMOVED" ? "REMOVED" : revision === "old" ? "READ_ONLY"
         : row.processing?.status !== "COMPLETED" ? "PROCESSING_REQUIRED" : null,
-      extraction: { latest_attempt: current ? run : null, effective_result: current ? run : null, active_runs: [], previous_populated_result: null },
+      extraction: { latest_attempt: current ? (additionalHistory ? failed : run) : null, effective_result: current ? (additionalHistory ? partial : run) : null, active_runs: [], previous_populated_result: null },
       enrichment: current ? enrichment : null,
     }];
   }) };
 }
 export function extractionResponse(url, tail) {
   const params = url.searchParams;
-  if (tail === "/extraction/runs") return page([run], params, 10);
+  if (tail === "/extraction/runs") {
+    const runs = url.pathname.includes("/documents/doc/") ? (additionalHistory ? [failed, partial, run] : [run]) : [];
+    return page(runs, params, 10);
+  }
   const evidenceMatch = tail.match(/^\/extraction\/evidence\/([^/]+)$/);
   if (evidenceMatch) {
-    const group = groups.find((group) => candidateFor(group).evidence_ids[0] === evidenceMatch[1]);
+    const group = groups.find((group) => candidateFor(group).evidence_ids.includes(evidenceMatch[1]));
     if (!group) return { __status: 404, detail: "Evidence unavailable" };
     const candidate = candidateFor(group);
     const number = numberOf(group);
@@ -79,7 +103,8 @@ export function extractionResponse(url, tail) {
           : { localization: "PAGE_REPORTED", page_basis: "The rating appears in the source schedule." }),
     };
   }
-  if (!tail.startsWith(`/extraction/runs/${run.id}`)) return undefined;
+  const selectedRun = [run, failed, partial].find((item) => tail.startsWith(`/extraction/runs/${item.id}`));
+  if (!selectedRun) return undefined;
   const pinned = tail.match(/\/sources\/([^/]+)\/image$/);
   if (pinned) {
     const pageNumber = [1, 2].find((number) => pinned[1] === id(1, number + 10));
@@ -117,14 +142,20 @@ export function extractionResponse(url, tail) {
     } };
   }
   return {
-    run, attempts: run.selected_pages.flatMap((pageNumber) => [
+    run: { ...selectedRun, started_at: selectedRun.created_at, finished_at: new Date(Date.parse(selectedRun.created_at) + 73000).toISOString() },
+    operation_id: operationId, attempts: selectedRun.selected_pages.flatMap((pageNumber) => [
       "EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION",
     ].map((stage, index) => ({
-      id: id(8, (pageNumber - 1) * 2 + index), stage, page_numbers: [pageNumber], attempt_number: 1, status: "COMPLETED",
+      id: id(8, (pageNumber - 1) * 2 + index), stage, page_numbers: [pageNumber], attempt_number: 1, status: selectedRun === failed || (selectedRun === partial && pageNumber === 2) ? "FAILED" : "COMPLETED",
+      error_code: selectedRun === failed ? "PROVIDER_TIMEOUT" : null,
+      ...(stage === "ATTRIBUTE_EXTRACTION" && selectedRun !== failed && {
+        assertion_validation: { counts: { received: 3, accepted: 2, quarantined: 1 } },
+      }),
       provider_calls: 1, usage: { input_tokens: 200, output_tokens: 60 }, estimated_cost: null,
       validation_diagnostics: [], stage_diagnostics: [],
-    }))), coverage: { required_units: 4, completed_required_units: 4 }, execution: null,
-    can_retry: false, can_cancel: false, can_browse_candidates: true,
+    }))), coverage: { required_units: 4, completed_required_units: selectedRun.pages_processed * 2 },
+    execution: { estimated_cost_usd: "0.0123" },
+    can_retry: selectedRun !== run, can_cancel: false, can_browse_candidates: selectedRun !== failed,
   };
 }
 
@@ -134,6 +165,7 @@ let submittedSelection = null;
 
 export function resetOperationsFixture() {
   reviewedSelection = null;
+  additionalHistory = false;
   submittedSelection = null;
 }
 

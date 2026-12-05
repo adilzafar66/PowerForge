@@ -221,7 +221,7 @@ export function formatDate(value: string | null): string {
   }).format(new Date(value));
 }
 
-export function formatDateShort(value: string | null): string {
+export function formatDateShort(value: string | null, includeTime = false): string {
   if (!value) {
     return "—";
   }
@@ -229,6 +229,7 @@ export function formatDateShort(value: string | null): string {
     year: "numeric",
     month: "short",
     day: "numeric",
+    ...(includeTime ? { hour: "numeric", minute: "2-digit", timeZoneName: "short" } : {}),
     timeZone: "UTC",
   }).format(new Date(value));
 }

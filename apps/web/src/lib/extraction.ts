@@ -111,6 +111,8 @@ export type HistoryRun = Omit<RegisterRun, "profile_key"> & {
   profile_hash: string;
   error_code: string | null;
   pages_processed: number;
+  started_at?: string | null;
+  finished_at?: string | null;
 };
 export type RunAttempt = {
   id: string; stage: string; status: RunStatus; page_numbers: number[]; attempt_number: number;
@@ -129,12 +131,27 @@ export type RunAttempt = {
   } | null;
   stage_diagnostics: { code: string; ref?: string; citation?: number; omitted?: number }[];
 };
+export function currentRunAttempts(attempts: RunAttempt[]) {
+  const latest = new Map<string, RunAttempt>();
+  for (const attempt of attempts) {
+    const key = `${attempt.stage}:${attempt.page_numbers.join(",")}`;
+    if ((latest.get(key)?.attempt_number ?? 0) < attempt.attempt_number) latest.set(key, attempt);
+  }
+  return [...latest.values()];
+}
+
+export function failedRunPages(attempts: RunAttempt[]) {
+  return [...new Set(attempts.filter((attempt) => attempt.status === "FAILED")
+    .flatMap((attempt) => attempt.page_numbers))].sort((a, b) => a - b);
+}
+
 export type AssertionCounts = { received: number; accepted: number; quarantined: number };
 export type RunDetail = {
   run: HistoryRun;
+  operation_id?: string | null;
   attempts: RunAttempt[];
   coverage: { required_units: number; completed_required_units: number };
-  execution: { calls_admitted: number; provider_calls_started: number; unreported_provider_calls: number; call_budget: number } | null;
+  execution: { calls_admitted: number; provider_calls_started: number; unreported_provider_calls: number; call_budget: number; estimated_cost_usd?: string | null } | null;
   can_retry: boolean;
   can_cancel: boolean;
   can_browse_candidates: boolean;

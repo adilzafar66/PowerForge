@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyValueList } from "@/components/ui/key-value-list";
 import { Select } from "@/components/ui/select";
 
 import { Pencil } from "lucide-react";
@@ -9,7 +10,6 @@ import { changedFields } from "@/components/document-editor";
 import {
   docButtonClass,
   InspectorSection,
-  MiniGrid,
 } from "@/components/documents-ui";
 import { Mono } from "@/components/ui/mono";
 import { apiErrorOf } from "@/lib/api";
@@ -221,7 +221,7 @@ export function DocumentMetadataPanel({
 
   return (
     <InspectorSection title="Document metadata">
-      <MiniGrid
+      <KeyValueList layout="label-column"
         className="mb-4"
         items={[
           ["Document no.", row.document_number || "—"],

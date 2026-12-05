@@ -50,6 +50,7 @@ import {
   type ProcessingSummary,
   type RevisionDocument,
 } from "@/lib/documents";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StartExtractionDialog, type ExtractionLaunch } from "@/components/start-extraction-dialog";
 import { pageRanges } from "@/lib/extraction-operations";
 import { evidenceArtifactUrl, extractionEligibility, getPinnedRunPageImage, type Region } from "@/lib/extraction";
@@ -305,7 +306,6 @@ export function DocumentViewer({
   const [panelWidth, setPanelWidth] = useState(367);
   const [pageDraft, setPageDraft] = useState<string | null>(null);
   const [jumpError, setJumpError] = useState(false);
-  const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const resize = useRef<{ x: number; width: number } | null>(null);
   const changeWidth = (width: number) => setPanelWidth(clamp(width, 300, 580));
 
@@ -421,6 +421,7 @@ export function DocumentViewer({
     scrollRef.current?.scrollTo?.({ top: 0, left: 0 });
   }, [pageId, requestedPage]);
   const activeRegion = useRef<HTMLDivElement>(null);
+  const [locateRequest, setLocateRequest] = useState(0);
   useEffect(() => {
     if (!selectedFragment || !pinnedUrl || loadedPinnedUrl !== pinnedUrl) return;
     const region = activeRegion.current;
@@ -431,7 +432,7 @@ export function DocumentViewer({
     const dx = box.left < visible.left || box.right > visible.right ? box.left - visible.left - 16 : 0;
     const dy = box.top < visible.top || box.bottom > visible.bottom ? box.top - visible.top - 16 : 0;
     if (dx || dy) viewport.scrollBy?.({ left: dx, top: dy });
-  }, [selectedFragment, pinnedUrl, loadedPinnedUrl]);
+  }, [selectedFragment, pinnedUrl, loadedPinnedUrl, locateRequest]);
 
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(
     null,
@@ -508,25 +509,13 @@ export function DocumentViewer({
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-[9px] max-[1050px]:gap-1">
-            <div role="tablist" aria-label="Viewer sidebar" className="flex w-max gap-[3px] rounded-[var(--pf-radius-control)] bg-soft p-[3px]">
-              {(["equipment", "history"] as const).map((value, index) => {
-                const selected = browser.history === (value === "history");
-                return <button key={value} ref={(element) => { tabButtons.current[index] = element; }}
-                  id={`viewer-tab-${value}`} role="tab" type="button" aria-selected={selected}
-                  aria-controls={`viewer-${value}`} tabIndex={selected ? 0 : -1}
-                  onClick={() => { setPanelOpen(true); updateEvidenceRoute({ evidenceTab: value === "history" ? "history" : null }); }}
-                  onKeyDown={(event) => {
-                    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-                    event.preventDefault();
-                    const next = event.key === "Home" ? 0 : event.key === "End" ? 1 : 1 - index;
-                    tabButtons.current[next]?.focus();
-                    tabButtons.current[next]?.click();
-                  }}
-                  className={cn(docButtonClass("tiny", "ghost"), selected && "bg-panel text-ink")}>
-                  {value === "equipment" ? "Equipment" : "Run Logs"}
-                </button>;
-              })}
-            </div>
+            <SegmentedControl label="Viewer sidebar" value={browser.history ? "history" : "equipment"}
+              tabs={{ tabPrefix: "viewer-tab-", panelPrefix: "viewer-" }}
+              options={[{ value: "equipment", label: "Equipment" }, { value: "history", label: "Run Logs" }]}
+              onChange={(value) => {
+                setPanelOpen(true);
+                updateEvidenceRoute({ evidenceTab: value === "history" ? "history" : null });
+              }} />
             <button
               type="button"
               disabled={!canMutate || row.status !== "INCLUDED" || !complete || !!browser.statuses.error ||
@@ -773,6 +762,7 @@ export function DocumentViewer({
           ) : (
             <ExtractionEvidencePanel scope={scope} params={params} browser={browser} update={updateEvidenceRoute}
               page={requestedPage} highlighted={!!(pinnedRegions.length && pinnedUrl && loadedPinnedUrl === pinnedUrl)}
+              onLocate={() => setLocateRequest((request) => request + 1)}
               canMutate={canMutate && browser.status?.ineligible_reason !== "READ_ONLY"}
               onReextract={(run, forceOcrPages) => setLaunch({
                 documentIds: [row.id], mode: "reextract", initialPages: pageRanges(run.selected_pages),
