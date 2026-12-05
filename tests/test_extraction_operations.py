@@ -713,6 +713,7 @@ def test_unified_operation_finishes_with_immutable_page_results(operation_contex
         f"{root}/documents/{source['revision_document_id']}/extraction/runs/{run_id}"
     )
     assert reply.status_code == 200, reply.text
+    assert reply.json()["operation_id"] == operation_id
     assert reply.json()["can_browse_candidates"] is (scenario != "empty")
     for attempt in reply.json()["attempts"]:
         assert attempt["result_sha256"]

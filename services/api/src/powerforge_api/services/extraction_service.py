@@ -38,6 +38,7 @@ from powerforge_extraction.models import (
     ExtractionRun,
     ExtractionWorkUnit,
 )
+from powerforge_extraction.operation_models import OperationItem
 from powerforge_extraction.profiles import read_profile
 from powerforge_extraction.publication_records import Candidate
 from powerforge_extraction.response_audit import ResponseAudit
@@ -252,6 +253,15 @@ class ExtractionReadService:
         }
         return RunDetail(
             run=RunResponse.model_validate(run),
+            operation_id=self.session.scalar(
+                select(OperationItem.operation_id)
+                .where(
+                    OperationItem.revision_document_id == self.revision_document_id,
+                    OperationItem.extraction_run_id == run.id,
+                    OperationItem.owns_extraction,
+                )
+                .limit(1)
+            ),
             coverage=coverage,
             execution=execution,
             can_browse_candidates=self.session.scalar(

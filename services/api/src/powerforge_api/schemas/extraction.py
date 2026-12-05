@@ -117,6 +117,7 @@ class Coverage(BaseModel):
 
 class RunDetail(BaseModel):
     run: RunResponse
+    operation_id: UUID | None = None
     coverage: Coverage
     attempts: list[UnitResponse]
     execution: "ExecutionSummary | None" = None
