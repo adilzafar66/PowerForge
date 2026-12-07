@@ -13,7 +13,7 @@ def test_profile_round_trips_and_rejects_pinned_manifest_drift():
     settings = Settings(_env_file=None, extraction_use_fake_provider=True)
     profile = resolve_profile(KEY, settings)
     assert profile.provider == "fake"
-    assert profile.prompt_version == "attribute-engineering-v5"
+    assert profile.prompt_version == "attribute-engineering-v4"
     assert profile.stages == STAGES
     assert read_profile(json.loads(profile.model_dump_json())) == profile
     stored = profile.model_dump(mode="json")
@@ -25,7 +25,7 @@ def test_profile_round_trips_and_rejects_pinned_manifest_drift():
     ).identity_hash != (profile.identity_hash)
 
 
-def test_condition_guidance_is_retained():
+def test_condition_guidance_is_pinned_and_v3_cannot_resume():
     profile = extraction_profile(Settings(_env_file=None))
     instructions = " ".join(profile.instructions_for(STAGES[1]).split())
     assert "when the reported or proposed value applies" in instructions
@@ -35,19 +35,11 @@ def test_condition_guidance_is_retained():
         "evidence descriptions, and general explanatory notes out of condition."
     ) in instructions
     assert "Preserve distinct value-specific qualifications as reported" in instructions
-
-
-@pytest.mark.parametrize(
-    ("stage_index", "old_hash"),
-    [
-        (0, "9ea162b44cd2bc047c352aa1760b6d92b1df5268e2c3a29ec2a63a4e41afbe47"),
-        (1, "3f49bd1f10beac5056ceaf574c19ca9bc3be850d1b376e0df8908a1a74df6ea2"),
-    ],
-)
-def test_previous_source_eligibility_stage_pin_cannot_resume(stage_index, old_hash):
-    profile = extraction_profile(Settings(_env_file=None))
     retired = profile.model_dump(mode="json")
-    retired["manifest"]["stages"][stage_index]["prompt_hash"] = old_hash
+    retired["prompt_version"] = "attribute-engineering-v3"
+    retired["manifest"]["stages"][1]["prompt_hash"] = (
+        "0e3832be25e48b6b4a962e48b3fe8660f6318c08e282a527802488bea6cfd3e9"
+    )
     with pytest.raises(ValueError, match="Pinned extraction resources"):
         read_profile(retired)
 
@@ -149,14 +141,14 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert profile.instructions_for(STAGES[0]) == instructions()
     recognition, identity = manifest()["stages"]
     assert recognition["prompt_hash"] == (
-        "2ebc40f795101473bb32504a8fa5bbab45e51595aa2652dfba3b07e0e88a6519"
+        "9ea162b44cd2bc047c352aa1760b6d92b1df5268e2c3a29ec2a63a4e41afbe47"
     )
     assert identity["version"] == "attribute-assertions-v1"
     assert identity["input_version"] == "attribute-page-image-v1"
     assert identity["request_digest_version"] == "responses-body-v1"
     assert (
         identity["prompt_hash"]
-        == "e27d3993c3232d8fba6b7f589b7c9e6cb43161623de79160eb1ed6f7c8ee430b"
+        == "3f49bd1f10beac5056ceaf574c19ca9bc3be850d1b376e0df8908a1a74df6ea2"
     )
     assert identity["transport_schema_hash"] == (
         "303e512a11819a80ad0cbc76d86321807371d403626a192929a255a2a79c0e38"
@@ -166,7 +158,6 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["admission_policy"] == "attribute-admission-v3"
     assert identity["unit_interpretation_version"] == "source-unit-interpretation-v4"
     for key in (
-        "prompt_hash",
         "admission_policy",
         "unit_interpretation_version",
         "publication_policy",

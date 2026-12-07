@@ -10,7 +10,7 @@ The extraction process shall maximize the completeness and accuracy of registry-
 
 ## 2. Attribute extraction scope
 
-Phase 6R equipment extraction applies to equipment shop drawings, manufacturer submittals, model-specific datasheets and equipment nameplates. Both stages use independently presented textual engineering information. Stage 1 excludes diagrams and their associated annotations, dimensions and callouts. Stage 2 excludes the same content, with a narrow exception for equipment-specific winding connection symbols and phasor diagrams of recognized transformers, motors and generators. These may establish registry-applicable winding configurations or phase relationships when the equipment association and meaning are unambiguous. Connection types alone do not establish a phase relationship. The eligibility policy also applies to documentary inputs, ownership, conditions, conflicts and evidence. Standalone consultant single-line diagrams and system-level electrical distribution drawings belong to topology extraction and are outside Phase 6R acceptance.
+Phase 6R equipment extraction applies to equipment shop drawings, manufacturer submittals, model-specific datasheets and equipment nameplates. Equipment-specific diagrams within manufacturer shop drawings are in scope when they establish properties of the identified equipment. Standalone consultant single-line diagrams and system-level electrical distribution drawings belong to topology extraction and are outside Phase 6R acceptance.
 
 Stage 1 establishes the supplied equipment scope for Stage 2. Generic requirements, blank schedules, placeholders and external references do not establish a supplied occurrence. A model-specific datasheet may establish its identified product configuration without a project tag. A generic specification may be used as a negative control with no expected equipment or attributes.
 
@@ -60,7 +60,7 @@ The initial application shall support three conceptual attribute origin classifi
 
 ### EXTRACTED
 
-The attribute value is explicitly established by eligible textual information or by a graphic permitted by the Stage 2 exception in Section 2. Use the existing DEPICTED source kind for attributes established by the graphical exception.
+The attribute value is explicitly established by the supplied source document through text, tables, diagrams, symbols, annotations or other source representations.
 
 Semantic interpretation, engineering notation interpretation and decomposition of explicitly provided compound expressions shall not, by themselves, constitute calculation or inference.
 

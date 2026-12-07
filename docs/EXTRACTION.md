@@ -74,14 +74,6 @@ profiles cannot resume. The earlier [working-environment cutover](EXTRACTION_CUT
 documents the one-time cleanup for the architecture transition. Provider and audit-writer
 credentials belong on the extraction worker.
 
-The source eligibility prompt correction requires no new migration. Before a coordinated
-upgrade, let compatible in-flight runs settle on the current build. Rebuild and recreate
-the API, extraction worker, extraction scheduler and extraction control worker together.
-Existing published results and audits stay available. An older pinned run or preview cannot
-execute under the revised instructions. Use a fresh reviewed operation when re-extracting
-under the new policy. The [source eligibility preflight](specs/phase-6r-source-eligibility-validation.md)
-describes the offline checks and proposed live cases.
-
 The `powerforge-eval-spatial` command measures local native/OCR and layout behavior.
 The held-out extraction evaluation is documented separately.
 

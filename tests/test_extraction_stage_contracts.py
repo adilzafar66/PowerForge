@@ -153,15 +153,11 @@ def test_attribute_request_rejects_recognition_from_another_page(attribute_reque
 def test_image_recognition_request_retains_prepared_readings_without_transmitting_them():
     from types import SimpleNamespace
 
-    import httpx
-    import openai
-
-    from extraction_worker.openai_extraction import OpenAIExtractionProvider
     from powerforge_document_processing.layout_readings import selected_readings
     from powerforge_extraction.extraction_profile import STAGES, extraction_profile
     from powerforge_extraction.pinned_sources import PinnedSources
     from powerforge_extraction.provider_body import dispatch_hash, encoded_body, responses_body
-    from powerforge_extraction.recognition import INPUT_VERSION, recognition_catalog_text
+    from powerforge_extraction.recognition import INPUT_VERSION
     from powerforge_extraction.stage_execution import _build_request, publication_request_hash
     from powerforge_shared.config import Settings
 
@@ -192,7 +188,7 @@ def test_image_recognition_request_retains_prepared_readings_without_transmittin
         unit.unit_key,
         unit.stage,
     )
-    settings = Settings(_env_file=None, extraction_external_enabled=True)
+    settings = Settings(_env_file=None, extraction_use_fake_provider=True)
     profile = extraction_profile(settings)
     claim = SimpleNamespace(
         profile=profile, unit_id=unit.id, unit_key=unit.unit_key, attempt_number=unit.attempt_number
@@ -204,38 +200,6 @@ def test_image_recognition_request_retains_prepared_readings_without_transmittin
     content = responses_body(request, request.response_model)["input"][0]["content"]
     assert [item["type"] for item in content] == ["input_image"]
     assert publication_request_hash(unit, wire, request) == dispatch_hash(request)
-    captured = []
-
-    def respond(http_request):
-        captured.append(http_request.content)
-        return httpx.Response(
-            200,
-            json={
-                "id": "offline",
-                "status": "completed",
-                "output": [
-                    {
-                        "type": "message",
-                        "content": [{"type": "output_text", "text": '{"equipment":[]}'}],
-                    }
-                ],
-                "usage": {"input_tokens": 50, "output_tokens": 10},
-            },
-        )
-
-    with httpx.Client(transport=httpx.MockTransport(respond)) as http:
-        sdk = openai.OpenAI(api_key="offline", max_retries=0, http_client=http)
-        OpenAIExtractionProvider(settings, profile, sdk).execute(request)
-
-    (encoded,) = captured
-    assert encoded == encoded_body(responses_body(request, request.response_model))
-    instructions = json.loads(encoded)["instructions"]
-    assert instructions == profile.instructions_for(unit.stage)
-    assert instructions.endswith(recognition_catalog_text())
-    assert "Recognize equipment exclusively from independently presented textual" in instructions
-    assert "Use null if no eligible tag is shown." in instructions
-    assert "Read schedule rows, accessory entries" not in instructions
-
     for update in (
         {"work_unit_id": uuid4()},
         {"unit_key": "foreign"},
@@ -491,18 +455,6 @@ def test_canonical_attribute_request_body_and_exact_binding(canonical_dispatch):
     body = json.loads(encoded)
     assert body["instructions"] == claim.profile.instructions_for(unit.stage)
     instruction_text = " ".join(body["instructions"].split())
-    assert "use only independently presented textual engineering information" in instruction_text
-    assert (
-        "Do not derive phase relationships from winding connection types alone." in instruction_text
-    )
-    assert (
-        "Disregard excluded information, even when it conflicts with eligible information."
-        in instruction_text
-    )
-    assert "permitted by the graphical exception as DEPICTED." in instruction_text
-    assert (
-        "Locate support independently within eligible information on the image." in instruction_text
-    )
     assert "when the reported or proposed value applies" in instruction_text
     assert "Otherwise return null." in instruction_text
     assert "table references, diagram callouts, evidence descriptions" in instruction_text
@@ -619,25 +571,6 @@ def _assess(wire, source, *claims):
     )
     assert admission.result and not admission.rejected
     return assess_page_attribute_evidence(wire, admission.result, source)
-
-
-def test_eligible_winding_symbol_keeps_depicted_extracted_provenance(canonical_dispatch):
-    _, source, *_, wire, _ = canonical_dispatch
-    result = _assess(
-        wire,
-        source,
-        _source_claim(
-            value="DELTA",
-            unit=None,
-            attribute_key="primary_connection",
-            source={"kind": "DEPICTED", "expression": "Primary winding shows a delta connection"},
-        ),
-    )
-    (assertion,) = result.assertions
-    assert assertion.origin == "EXTRACTED"
-    assert assertion.source.kind == "DEPICTED"
-    assert assertion.canonical_value.value == "DELTA"
-    assert assertion.evidence[0].locator.region is not None
 
 
 def test_autonomous_visual_support_and_exact_unit_conversion(canonical_dispatch):
