@@ -1,0 +1,1426 @@
+{
+  "aggregates": {
+    "baseline": {
+      "ATTRIBUTE_EXTRACTION": {
+        "calls_with_reported_usage": 11,
+        "estimated_standard_usd": "0.02842920",
+        "max_provider_ms": 40404,
+        "median_provider_ms": 18419,
+        "source_support": {
+          "UNVERIFIED": 165
+        },
+        "sum": {
+          "accepted": 165,
+          "cache_read_tokens": 38780,
+          "input_tokens": 102174,
+          "normalized": 158,
+          "output_tokens": 43404,
+          "quarantined": 1,
+          "reasoning_tokens": 21225,
+          "received": 166,
+          "region_locators": 227
+        }
+      },
+      "EQUIPMENT_RECOGNITION": {
+        "calls_with_reported_usage": 16,
+        "estimated_standard_usd": "0.0130066",
+        "max_provider_ms": 13348,
+        "median_provider_ms": 5828.0,
+        "source_support": {},
+        "sum": {
+          "cache_read_tokens": 0,
+          "input_tokens": 63661,
+          "occurrences": 32,
+          "output_tokens": 13281,
+          "quarantined": 0,
+          "reasoning_tokens": 10528
+        }
+      }
+    },
+    "candidate": {
+      "ATTRIBUTE_EXTRACTION": {
+        "calls_with_reported_usage": 9,
+        "estimated_standard_usd": "0.021055285",
+        "max_provider_ms": 38108,
+        "median_provider_ms": 17730,
+        "source_support": {
+          "UNVERIFIED": 102
+        },
+        "sum": {
+          "accepted": 102,
+          "cache_read_tokens": 32696,
+          "cache_write_tokens": 47345,
+          "input_tokens": 80068,
+          "normalized": 99,
+          "output_tokens": 29615,
+          "quarantined": 1,
+          "reasoning_tokens": 16789,
+          "received": 103,
+          "region_locators": 122
+        }
+      },
+      "EQUIPMENT_RECOGNITION": {
+        "calls_with_reported_usage": 16,
+        "estimated_standard_usd": "0.010932225",
+        "max_provider_ms": 10543,
+        "median_provider_ms": 3681.0,
+        "source_support": {},
+        "sum": {
+          "cache_read_tokens": 15780,
+          "cache_write_tokens": 48329,
+          "input_tokens": 64157,
+          "occurrences": 23,
+          "output_tokens": 9457,
+          "quarantined": 0,
+          "reasoning_tokens": 7488
+        }
+      }
+    }
+  },
+  "baseline_run": "0721023a-bccc-430a-81eb-27c8e53534d3",
+  "budget": {
+    "cap_usd": "17.20",
+    "reserved_usd": "13.4322",
+    "slots_consumed": 25,
+    "slots_settled": 25
+  },
+  "candidate_profile_sha256": "80daf2b6b6a059f1e11d0b735f72c422f6253f8f87956f0e664a8a93c5e9b03b",
+  "matrix_sha256": "0aed080a28d7b8be86e04a9b7102f87f0c17e0dda96cce0af3369930ac3ab2db",
+  "pages": [
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 9,
+          "available_readings": 275,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 8593,
+          "normalized": 7,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 9
+          },
+          "outcome": "RESULT",
+          "output_tokens": 2652,
+          "provider_ms": 16349,
+          "quarantined": 0,
+          "reasoning_tokens": 1451,
+          "received": 9,
+          "region_locators": 13,
+          "request_bytes": 1219028,
+          "source_support": {
+            "UNVERIFIED": 9
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 275,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 3919,
+          "occurrences": 1,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 372,
+          "provider_ms": 4590,
+          "quarantined": 0,
+          "reasoning_tokens": 301,
+          "received": null,
+          "request_bytes": 1195844,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 9,
+          "audited_output_sha256": "99f80436a156db284a52c4a19ec9f16ddf0fb0ebacf104a10017ab44b1991a14",
+          "available_readings": 275,
+          "body_sha256": "b8ea67891ef022b3e1b43bb695984075be2e2474c1d0fd5f4b6b380c5c4003c6",
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 8799,
+          "error": null,
+          "input_tokens": 8802,
+          "ledger_state": "settled",
+          "normalized": 7,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 9
+          },
+          "output_tokens": 2022,
+          "prerequisite_sha256": "5b68a2c182b02f1a30fd368cb0b24f7dd984cc87703dbe3e64b249ab0e19582a",
+          "provider_ms": 12313,
+          "quarantined": 0,
+          "reasoning_tokens": 1021,
+          "received": 9,
+          "region_locators": 9,
+          "request_bytes": 1220269,
+          "source_support": {
+            "UNVERIFIED": 9
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "911171fb86fa0b449adb67d1a9adef09069440d67a9f563efdf3d5e4d85d0c89",
+          "available_readings": 275,
+          "body_sha256": "23b34392dbfde2eea10206ef62b3a14cb3c9ab4bcc598a528908b198e999a8ce",
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 3947,
+          "error": null,
+          "input_tokens": 3950,
+          "ledger_state": "settled",
+          "occurrences": 1,
+          "ocr_selected": false,
+          "output_tokens": 259,
+          "prerequisite_sha256": null,
+          "provider_ms": 3792,
+          "quarantined": 0,
+          "reasoning_tokens": 188,
+          "received": null,
+          "request_bytes": 1196090,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "published",
+      "page": 1
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 10,
+          "available_readings": 280,
+          "cache_read_tokens": 3878,
+          "cache_write_tokens": null,
+          "input_tokens": 8593,
+          "normalized": 10,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 10
+          },
+          "outcome": "RESULT",
+          "output_tokens": 2635,
+          "provider_ms": 15828,
+          "quarantined": 0,
+          "reasoning_tokens": 1305,
+          "received": 10,
+          "region_locators": 12,
+          "request_bytes": 1205139,
+          "source_support": {
+            "UNVERIFIED": 10
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 280,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 3919,
+          "occurrences": 1,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 259,
+          "provider_ms": 3901,
+          "quarantined": 0,
+          "reasoning_tokens": 188,
+          "received": null,
+          "request_bytes": 1181956,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 9,
+          "audited_output_sha256": "1d883f040d8b287bc3e6bf1d7f5cf37d4c4dae7140bdf0b9a5463d6fb4943498",
+          "available_readings": 280,
+          "body_sha256": "99b974cace252c7c736be79c8e80403b1e245859398b293335fcda708752a561",
+          "cache_read_tokens": 4087,
+          "cache_write_tokens": 4712,
+          "error": null,
+          "input_tokens": 8802,
+          "ledger_state": "settled",
+          "normalized": 9,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 9
+          },
+          "output_tokens": 3013,
+          "prerequisite_sha256": "6b9723c06bd79c3cb430748bc610775ab25e9e0b1bbe941ea941a13ac0956970",
+          "provider_ms": 17730,
+          "quarantined": 0,
+          "reasoning_tokens": 1903,
+          "received": 9,
+          "region_locators": 9,
+          "request_bytes": 1206377,
+          "source_support": {
+            "UNVERIFIED": 9
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "1f9798729c7e4140e94dfe9e2a26c6dccadf798e31fdff9eac130eba11b5fec4",
+          "available_readings": 280,
+          "body_sha256": "02348b7594fc549ca9697504548cf4ba755eb7fffd05b2990cf14e23b86f6056",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2895,
+          "error": null,
+          "input_tokens": 3950,
+          "ledger_state": "settled",
+          "occurrences": 1,
+          "ocr_selected": false,
+          "output_tokens": 228,
+          "prerequisite_sha256": null,
+          "provider_ms": 2677,
+          "quarantined": 0,
+          "reasoning_tokens": 157,
+          "received": null,
+          "request_bytes": 1182202,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "published",
+      "page": 2
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "available_readings": 91,
+          "cache_read_tokens": null,
+          "cache_write_tokens": null,
+          "input_tokens": null,
+          "ocr_selected": false,
+          "outcome": "NO_ELIGIBLE_ATTRIBUTES",
+          "output_tokens": null,
+          "provider_ms": null,
+          "quarantined": null,
+          "reasoning_tokens": null,
+          "received": null,
+          "request_bytes": null,
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 91,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 3919,
+          "occurrences": 0,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 138,
+          "provider_ms": 2571,
+          "quarantined": 0,
+          "reasoning_tokens": 123,
+          "received": null,
+          "request_bytes": 885204,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "body_sha256": null,
+          "ledger_state": null,
+          "prerequisite_sha256": null
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "44e2ccb927f1d247ea0a553832a3198f37d610d41470b398987113bf41b359ec",
+          "available_readings": 91,
+          "body_sha256": "0c0c00e1a3dd996ca97a602fe544e687409d50a58ea6b2a6b55f00c159811c40",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2895,
+          "error": null,
+          "input_tokens": 3950,
+          "ledger_state": "settled",
+          "occurrences": 0,
+          "ocr_selected": false,
+          "output_tokens": 194,
+          "prerequisite_sha256": null,
+          "provider_ms": 2116,
+          "quarantined": 0,
+          "reasoning_tokens": 179,
+          "received": null,
+          "request_bytes": 885450,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "no_equipment",
+      "page": 3
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "available_readings": 64,
+          "cache_read_tokens": null,
+          "cache_write_tokens": null,
+          "input_tokens": null,
+          "ocr_selected": false,
+          "outcome": "NO_ELIGIBLE_ATTRIBUTES",
+          "output_tokens": null,
+          "provider_ms": null,
+          "quarantined": null,
+          "reasoning_tokens": null,
+          "received": null,
+          "request_bytes": null,
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 64,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 3919,
+          "occurrences": 0,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 105,
+          "provider_ms": 2280,
+          "quarantined": 0,
+          "reasoning_tokens": 90,
+          "received": null,
+          "request_bytes": 386224,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "body_sha256": null,
+          "ledger_state": null,
+          "prerequisite_sha256": null
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "44e2ccb927f1d247ea0a553832a3198f37d610d41470b398987113bf41b359ec",
+          "available_readings": 64,
+          "body_sha256": "5e94c01e88f7d9911481f0402c4150121a7e0c62af2a4865ab9cc42fdb375472",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2895,
+          "error": null,
+          "input_tokens": 3950,
+          "ledger_state": "settled",
+          "occurrences": 0,
+          "ocr_selected": false,
+          "output_tokens": 125,
+          "prerequisite_sha256": null,
+          "provider_ms": 1741,
+          "quarantined": 0,
+          "reasoning_tokens": 110,
+          "received": null,
+          "request_bytes": 386470,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "no_equipment",
+      "page": 4
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "available_readings": 136,
+          "cache_read_tokens": null,
+          "cache_write_tokens": null,
+          "input_tokens": null,
+          "ocr_selected": false,
+          "outcome": "NO_ELIGIBLE_ATTRIBUTES",
+          "output_tokens": null,
+          "provider_ms": null,
+          "quarantined": null,
+          "reasoning_tokens": null,
+          "received": null,
+          "request_bytes": null,
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 136,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 3919,
+          "occurrences": 0,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 795,
+          "provider_ms": 5645,
+          "quarantined": 0,
+          "reasoning_tokens": 780,
+          "received": null,
+          "request_bytes": 275996,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "body_sha256": null,
+          "ledger_state": null,
+          "prerequisite_sha256": null
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "44e2ccb927f1d247ea0a553832a3198f37d610d41470b398987113bf41b359ec",
+          "available_readings": 136,
+          "body_sha256": "5758707443136bf5de7000ddcf64338a2ee9c0c8c2ec7559b8b1cc3de11495be",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2895,
+          "error": null,
+          "input_tokens": 3950,
+          "ledger_state": "settled",
+          "occurrences": 0,
+          "ocr_selected": false,
+          "output_tokens": 446,
+          "prerequisite_sha256": null,
+          "provider_ms": 4086,
+          "quarantined": 0,
+          "reasoning_tokens": 431,
+          "received": null,
+          "request_bytes": 276242,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "no_equipment",
+      "page": 5
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "available_readings": 156,
+          "cache_read_tokens": null,
+          "cache_write_tokens": null,
+          "input_tokens": null,
+          "ocr_selected": false,
+          "outcome": "NO_ELIGIBLE_ATTRIBUTES",
+          "output_tokens": null,
+          "provider_ms": null,
+          "quarantined": null,
+          "reasoning_tokens": null,
+          "received": null,
+          "request_bytes": null,
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 156,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 4006,
+          "occurrences": 0,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 46,
+          "provider_ms": 1661,
+          "quarantined": 0,
+          "reasoning_tokens": 31,
+          "received": null,
+          "request_bytes": 487576,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "body_sha256": null,
+          "ledger_state": null,
+          "prerequisite_sha256": null
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "44e2ccb927f1d247ea0a553832a3198f37d610d41470b398987113bf41b359ec",
+          "available_readings": 156,
+          "body_sha256": "099194295dd6e6088e6c540fca794813e8f8c00493e93044ca0d58a60491c4d6",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2982,
+          "error": null,
+          "input_tokens": 4037,
+          "ledger_state": "settled",
+          "occurrences": 0,
+          "ocr_selected": false,
+          "output_tokens": 131,
+          "prerequisite_sha256": null,
+          "provider_ms": 1382,
+          "quarantined": 0,
+          "reasoning_tokens": 116,
+          "received": null,
+          "request_bytes": 487822,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "no_equipment",
+      "page": 6
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 14,
+          "available_readings": 160,
+          "cache_read_tokens": 3878,
+          "cache_write_tokens": null,
+          "input_tokens": 9370,
+          "normalized": 14,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 13,
+            "INFERRED": 1
+          },
+          "outcome": "RESULT",
+          "output_tokens": 3232,
+          "provider_ms": 18419,
+          "quarantined": 1,
+          "reasoning_tokens": 1378,
+          "received": 15,
+          "region_locators": 16,
+          "request_bytes": 784038,
+          "source_support": {
+            "UNVERIFIED": 14
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 160,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 4006,
+          "occurrences": 2,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 451,
+          "provider_ms": 5425,
+          "quarantined": 0,
+          "reasoning_tokens": 336,
+          "received": null,
+          "request_bytes": 757124,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 14,
+          "audited_output_sha256": "5ad2e4d2b575f051a1e93fb039649b6c2bfeedb918f5562f7ec0f37a80dd7c73",
+          "available_readings": 160,
+          "body_sha256": "4c4d5e5e8b4d4480c86f61ad4e96a00107b2a78b853179c67c8f08fd483b58b0",
+          "cache_read_tokens": 4087,
+          "cache_write_tokens": 5592,
+          "error": null,
+          "input_tokens": 9682,
+          "ledger_state": "settled",
+          "normalized": 14,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 13,
+            "INFERRED": 1
+          },
+          "output_tokens": 3855,
+          "prerequisite_sha256": "c081c1878cdbbd7ef342a75ae30f6d0fe504fa26e8657de46a673af8ade12e70",
+          "provider_ms": 20166,
+          "quarantined": 1,
+          "reasoning_tokens": 1995,
+          "received": 15,
+          "region_locators": 17,
+          "request_bytes": 785615,
+          "source_support": {
+            "UNVERIFIED": 14
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "6ec2aa9bb29a8f6710a197469de304d8a735adddd9e4e54139ef6a4d754dfa42",
+          "available_readings": 160,
+          "body_sha256": "b770e281c910d3ba2cb1c52b21e18ab6827fe6280a5f564f4ddd2b6132da41ae",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2982,
+          "error": null,
+          "input_tokens": 4037,
+          "ledger_state": "settled",
+          "occurrences": 2,
+          "ocr_selected": false,
+          "output_tokens": 910,
+          "prerequisite_sha256": null,
+          "provider_ms": 5636,
+          "quarantined": 0,
+          "reasoning_tokens": 692,
+          "received": null,
+          "request_bytes": 757370,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "published",
+      "page": 7
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 7,
+          "available_readings": 182,
+          "cache_read_tokens": 3878,
+          "cache_write_tokens": null,
+          "input_tokens": 9429,
+          "normalized": 6,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 7
+          },
+          "outcome": "RESULT",
+          "output_tokens": 2876,
+          "provider_ms": 18673,
+          "quarantined": 0,
+          "reasoning_tokens": 2066,
+          "received": 7,
+          "region_locators": 6,
+          "request_bytes": 605990,
+          "source_support": {
+            "UNVERIFIED": 7
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 182,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 4006,
+          "occurrences": 3,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 790,
+          "provider_ms": 6011,
+          "quarantined": 0,
+          "reasoning_tokens": 624,
+          "received": null,
+          "request_bytes": 578852,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "body_sha256": null,
+          "ledger_state": null,
+          "prerequisite_sha256": null
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "44e2ccb927f1d247ea0a553832a3198f37d610d41470b398987113bf41b359ec",
+          "available_readings": 182,
+          "body_sha256": "577e2486b642782eccda54c457939123377107729c664f667bf1cb4e9139f11f",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2982,
+          "error": null,
+          "input_tokens": 4037,
+          "ledger_state": "settled",
+          "occurrences": 0,
+          "ocr_selected": false,
+          "output_tokens": 226,
+          "prerequisite_sha256": null,
+          "provider_ms": 2578,
+          "quarantined": 0,
+          "reasoning_tokens": 211,
+          "received": null,
+          "request_bytes": 579098,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "no_equipment",
+      "page": 8
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 13,
+          "available_readings": 158,
+          "cache_read_tokens": 3878,
+          "cache_write_tokens": null,
+          "input_tokens": 9402,
+          "normalized": 12,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 13
+          },
+          "outcome": "RESULT",
+          "output_tokens": 3894,
+          "provider_ms": 22663,
+          "quarantined": 0,
+          "reasoning_tokens": 1979,
+          "received": 13,
+          "region_locators": 20,
+          "request_bytes": 583834,
+          "source_support": {
+            "UNVERIFIED": 13
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 158,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 4006,
+          "occurrences": 2,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 935,
+          "provider_ms": 7097,
+          "quarantined": 0,
+          "reasoning_tokens": 788,
+          "received": null,
+          "request_bytes": 556816,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 3,
+          "audited_output_sha256": "86622de2abc575c177ed7badaa12dfaafdddc507054fe03f589986af62b0bf5d",
+          "available_readings": 158,
+          "body_sha256": "c5343564427dfdbc6bc151682b3d89f4b866cb269cde7d80fadb25772f2b0873",
+          "cache_read_tokens": 4087,
+          "cache_write_tokens": 4321,
+          "error": null,
+          "input_tokens": 8411,
+          "ledger_state": "settled",
+          "normalized": 2,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 3
+          },
+          "output_tokens": 1758,
+          "prerequisite_sha256": "b7dda7dfecb177023f6aa8120315f1943a576a8acd11dbbcea6eb0388a78f1cb",
+          "provider_ms": 10987,
+          "quarantined": 0,
+          "reasoning_tokens": 1405,
+          "received": 3,
+          "region_locators": 3,
+          "request_bytes": 579149,
+          "source_support": {
+            "UNVERIFIED": 3
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "d93e032742b428841b03310460b1766e05c6d656f09be0f09bd46987ed1edea4",
+          "available_readings": 158,
+          "body_sha256": "23f4cf3c9603558e73b8dcd3cd3adcaba7c0c86464717f343764b7b683afd94d",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2982,
+          "error": null,
+          "input_tokens": 4037,
+          "ledger_state": "settled",
+          "occurrences": 1,
+          "ocr_selected": false,
+          "output_tokens": 500,
+          "prerequisite_sha256": null,
+          "provider_ms": 3570,
+          "quarantined": 0,
+          "reasoning_tokens": 436,
+          "received": null,
+          "request_bytes": 557062,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "published",
+      "page": 9
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 5,
+          "available_readings": 195,
+          "cache_read_tokens": 3878,
+          "cache_write_tokens": null,
+          "input_tokens": 8234,
+          "normalized": 5,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 4,
+            "INFERRED": 1
+          },
+          "outcome": "RESULT",
+          "output_tokens": 2351,
+          "provider_ms": 15336,
+          "quarantined": 0,
+          "reasoning_tokens": 1656,
+          "received": 5,
+          "region_locators": 8,
+          "request_bytes": 767954,
+          "source_support": {
+            "UNVERIFIED": 5
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 195,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 4006,
+          "occurrences": 1,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 1250,
+          "provider_ms": 8975,
+          "quarantined": 0,
+          "reasoning_tokens": 1154,
+          "received": null,
+          "request_bytes": 746756,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 2,
+          "audited_output_sha256": "22f2e27bae5de4b7efad2bb8ebed98b74ff9d7429765d280c0117bed75ae6d82",
+          "available_readings": 195,
+          "body_sha256": "340d703e5c1a886bb81e6ad60b18a5c8cbc965baac4391c8c201a0e12d864683",
+          "cache_read_tokens": 4087,
+          "cache_write_tokens": 3559,
+          "error": null,
+          "input_tokens": 7649,
+          "ledger_state": "settled",
+          "normalized": 2,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 2
+          },
+          "output_tokens": 2116,
+          "prerequisite_sha256": "5cc136564342f4b818fe841fb0e599a1b7b0d6feda230bd8f21b8f0f530ece57",
+          "provider_ms": 13947,
+          "quarantined": 0,
+          "reasoning_tokens": 1795,
+          "received": 2,
+          "region_locators": 4,
+          "request_bytes": 765074,
+          "source_support": {
+            "UNVERIFIED": 2
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "7c5af73aee7b909c02f16fe2a677c43c1439a61c0f4b1cb2ba5ccf903a26ddc9",
+          "available_readings": 195,
+          "body_sha256": "9e38a6185c066338eba7a494fa263cecbc033353a2ef53b4b3ac3b37cd74b494",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2982,
+          "error": null,
+          "input_tokens": 4037,
+          "ledger_state": "settled",
+          "occurrences": 3,
+          "ocr_selected": false,
+          "output_tokens": 1225,
+          "prerequisite_sha256": null,
+          "provider_ms": 8043,
+          "quarantined": 0,
+          "reasoning_tokens": 967,
+          "received": null,
+          "request_bytes": 747002,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "published",
+      "page": 10
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 5,
+          "available_readings": 195,
+          "cache_read_tokens": 3878,
+          "cache_write_tokens": null,
+          "input_tokens": 8234,
+          "normalized": 5,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 5
+          },
+          "outcome": "RESULT",
+          "output_tokens": 2279,
+          "provider_ms": 14518,
+          "quarantined": 0,
+          "reasoning_tokens": 1552,
+          "received": 5,
+          "region_locators": 8,
+          "request_bytes": 763414,
+          "source_support": {
+            "UNVERIFIED": 5
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 195,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 4006,
+          "occurrences": 1,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 1291,
+          "provider_ms": 8604,
+          "quarantined": 0,
+          "reasoning_tokens": 1195,
+          "received": null,
+          "request_bytes": 742216,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 0,
+          "audited_output_sha256": "0391c451832d1b99356ca460b81abfd6e9dc54a0f78e94f233e3af9b053301ad",
+          "available_readings": 195,
+          "body_sha256": "611743dda5358e5e500326fe5357b30575e7fa8f896224269c962ca73f43174f",
+          "cache_read_tokens": 4087,
+          "cache_write_tokens": 4378,
+          "error": null,
+          "input_tokens": 8468,
+          "ledger_state": "settled",
+          "normalized": 0,
+          "ocr_selected": false,
+          "origins": {},
+          "output_tokens": 807,
+          "prerequisite_sha256": "606f46b4949a9061124a01a2ddb042e4ea13cfea168e44311a9136b075e4c1b7",
+          "provider_ms": 6728,
+          "quarantined": 0,
+          "reasoning_tokens": 789,
+          "received": 0,
+          "region_locators": 0,
+          "request_bytes": 764774,
+          "source_support": {},
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "0736d3251d7cb4247eb87bf6121b023828d5b29acc9a87f2854c4efaf0aa478c",
+          "available_readings": 195,
+          "body_sha256": "9ebb623832df33b7f08e88074263fbe9d4e0a24eb6ff0763aa3c20970e325b6b",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2982,
+          "error": null,
+          "input_tokens": 4037,
+          "ledger_state": "settled",
+          "occurrences": 2,
+          "ocr_selected": false,
+          "output_tokens": 586,
+          "prerequisite_sha256": null,
+          "provider_ms": 4344,
+          "quarantined": 0,
+          "reasoning_tokens": 473,
+          "received": null,
+          "request_bytes": 742462,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "published",
+      "page": 11
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 13,
+          "available_readings": 158,
+          "cache_read_tokens": 3878,
+          "cache_write_tokens": null,
+          "input_tokens": 9429,
+          "normalized": 13,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 10,
+            "INFERRED": 3
+          },
+          "outcome": "RESULT",
+          "output_tokens": 2936,
+          "provider_ms": 16937,
+          "quarantined": 0,
+          "reasoning_tokens": 1427,
+          "received": 13,
+          "region_locators": 13,
+          "request_bytes": 572966,
+          "source_support": {
+            "UNVERIFIED": 13
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 158,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 4006,
+          "occurrences": 3,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 1011,
+          "provider_ms": 7188,
+          "quarantined": 0,
+          "reasoning_tokens": 845,
+          "received": null,
+          "request_bytes": 545828,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "body_sha256": null,
+          "ledger_state": null,
+          "prerequisite_sha256": null
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "44e2ccb927f1d247ea0a553832a3198f37d610d41470b398987113bf41b359ec",
+          "available_readings": 158,
+          "body_sha256": "0706f3ea9acc7c6722a218b6a3059dfb99be552e25e76ce9578a4fb1e709c1eb",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2982,
+          "error": null,
+          "input_tokens": 4037,
+          "ledger_state": "settled",
+          "occurrences": 0,
+          "ocr_selected": false,
+          "output_tokens": 358,
+          "prerequisite_sha256": null,
+          "provider_ms": 2658,
+          "quarantined": 0,
+          "reasoning_tokens": 343,
+          "received": null,
+          "request_bytes": 546074,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "no_equipment",
+      "page": 12
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 21,
+          "available_readings": 167,
+          "cache_read_tokens": 3878,
+          "cache_write_tokens": null,
+          "input_tokens": 9872,
+          "normalized": 21,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 20,
+            "INFERRED": 1
+          },
+          "outcome": "RESULT",
+          "output_tokens": 6116,
+          "provider_ms": 34992,
+          "quarantined": 0,
+          "reasoning_tokens": 2778,
+          "received": 21,
+          "region_locators": 43,
+          "request_bytes": 974828,
+          "source_support": {
+            "UNVERIFIED": 21
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 167,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 4006,
+          "occurrences": 5,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 2066,
+          "provider_ms": 12732,
+          "quarantined": 0,
+          "reasoning_tokens": 1473,
+          "received": null,
+          "request_bytes": 946196,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 12,
+          "audited_output_sha256": "31cfe9618d66f657e70ce6e7b40733d424b54d58565e12f53b4320865e87a0fe",
+          "available_readings": 167,
+          "body_sha256": "d8e62482b83c972752acd55585e42403283c1461237a2814f8cac8774bcd2ae7",
+          "cache_read_tokens": 4087,
+          "cache_write_tokens": 5798,
+          "error": null,
+          "input_tokens": 9888,
+          "ledger_state": "settled",
+          "normalized": 12,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 12
+          },
+          "output_tokens": 3802,
+          "prerequisite_sha256": "fbee2cc825038976a7315d74c1656c68c83659e5476c724b30e80374fe57dd50",
+          "provider_ms": 21550,
+          "quarantined": 0,
+          "reasoning_tokens": 2318,
+          "received": 12,
+          "region_locators": 12,
+          "request_bytes": 975475,
+          "source_support": {
+            "UNVERIFIED": 12
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "be714c8078636c076197b17373b9013eed7eac009466bf0f22f17c56c3b5e076",
+          "available_readings": 167,
+          "body_sha256": "85f94acdbca611fd1c0be3123f57745df5cc31e1369f2055d54eafd9e3729cec",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2982,
+          "error": null,
+          "input_tokens": 4037,
+          "ledger_state": "settled",
+          "occurrences": 5,
+          "ocr_selected": false,
+          "output_tokens": 1866,
+          "prerequisite_sha256": null,
+          "provider_ms": 10543,
+          "quarantined": 0,
+          "reasoning_tokens": 1466,
+          "received": null,
+          "request_bytes": 946442,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "published",
+      "page": 13
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 40,
+          "available_readings": 167,
+          "cache_read_tokens": 3878,
+          "cache_write_tokens": null,
+          "input_tokens": 9836,
+          "normalized": 37,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 36,
+            "INFERRED": 4
+          },
+          "outcome": "RESULT",
+          "output_tokens": 6710,
+          "provider_ms": 32555,
+          "quarantined": 0,
+          "reasoning_tokens": 1940,
+          "received": 40,
+          "region_locators": 44,
+          "request_bytes": 1014961,
+          "source_support": {
+            "UNVERIFIED": 40
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 167,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 4006,
+          "occurrences": 6,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 1583,
+          "provider_ms": 9433,
+          "quarantined": 0,
+          "reasoning_tokens": 1034,
+          "received": null,
+          "request_bytes": 986396,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 36,
+          "audited_output_sha256": "76d34eb18165e8eedd37a6f9eb52d44b16f128c9519c7716ec663b5797cccb52",
+          "available_readings": 167,
+          "body_sha256": "9830c8421d9ae771456a7afe2b7c707573eb93c500851454de6746ab9ba078b3",
+          "cache_read_tokens": 4087,
+          "cache_write_tokens": 5890,
+          "error": null,
+          "input_tokens": 9980,
+          "ledger_state": "settled",
+          "normalized": 36,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 32,
+            "INFERRED": 4
+          },
+          "output_tokens": 7679,
+          "prerequisite_sha256": "94abe74c90b1243d202002f797c2443fd4527cf578c36053193fd0d02f9cf94f",
+          "provider_ms": 38108,
+          "quarantined": 0,
+          "reasoning_tokens": 3333,
+          "received": 36,
+          "region_locators": 39,
+          "request_bytes": 1016010,
+          "source_support": {
+            "UNVERIFIED": 36
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "3f66177dca9b5fb2d8e39ea3e677dd967c61bf657ac422402b28c338a11d3bba",
+          "available_readings": 167,
+          "body_sha256": "b1e52cfe55d0c0ee06de57dc94a74080c05f6fbd4b6cee1d85e8a6af46ef7d63",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2982,
+          "error": null,
+          "input_tokens": 4037,
+          "ledger_state": "settled",
+          "occurrences": 6,
+          "ocr_selected": false,
+          "output_tokens": 1560,
+          "prerequisite_sha256": null,
+          "provider_ms": 8809,
+          "quarantined": 0,
+          "reasoning_tokens": 1076,
+          "received": null,
+          "request_bytes": 986642,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "published",
+      "page": 14
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 28,
+          "available_readings": 163,
+          "cache_read_tokens": 3878,
+          "cache_write_tokens": null,
+          "input_tokens": 11182,
+          "normalized": 28,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 24,
+            "INFERRED": 4
+          },
+          "outcome": "RESULT",
+          "output_tokens": 7723,
+          "provider_ms": 40404,
+          "quarantined": 0,
+          "reasoning_tokens": 3693,
+          "received": 28,
+          "region_locators": 44,
+          "request_bytes": 654089,
+          "source_support": {
+            "UNVERIFIED": 28
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 163,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 4006,
+          "occurrences": 7,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 2157,
+          "provider_ms": 13348,
+          "quarantined": 0,
+          "reasoning_tokens": 1549,
+          "received": null,
+          "request_bytes": 619032,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "accepted": 17,
+          "audited_output_sha256": "3ba276361978faaff27795ec7da274a104bdb9d33ed9a72ac493cae657507118",
+          "available_readings": 163,
+          "body_sha256": "7b98083c121ab8d1af37d78d59c35cf169989cae74563550c3e7b48cc51f7a11",
+          "cache_read_tokens": 4087,
+          "cache_write_tokens": 4296,
+          "error": null,
+          "input_tokens": 8386,
+          "ledger_state": "settled",
+          "normalized": 17,
+          "ocr_selected": false,
+          "origins": {
+            "EXTRACTED": 13,
+            "INFERRED": 4
+          },
+          "output_tokens": 4563,
+          "prerequisite_sha256": "424325a7e1c88fe76899de1ea0b16815aa08d20103c08809a0c3a70ce78706e4",
+          "provider_ms": 24822,
+          "quarantined": 0,
+          "reasoning_tokens": 2230,
+          "received": 17,
+          "region_locators": 29,
+          "request_bytes": 641187,
+          "source_support": {
+            "UNVERIFIED": 17
+          },
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "2c0f38e742241c32dc192dbf3f9379fff81918b68a34c1b977f17d8431555338",
+          "available_readings": 163,
+          "body_sha256": "aac00265ae20e00fbcf8561d3aca5ba9cbb316d7732d4ca0dd0b0c0e19fbef31",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2982,
+          "error": null,
+          "input_tokens": 4037,
+          "ledger_state": "settled",
+          "occurrences": 2,
+          "ocr_selected": false,
+          "output_tokens": 813,
+          "prerequisite_sha256": null,
+          "provider_ms": 5556,
+          "quarantined": 0,
+          "reasoning_tokens": 628,
+          "received": null,
+          "request_bytes": 619278,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "published",
+      "page": 15
+    },
+    {
+      "baseline": {
+        "ATTRIBUTE_EXTRACTION": {
+          "available_readings": 159,
+          "cache_read_tokens": null,
+          "cache_write_tokens": null,
+          "input_tokens": null,
+          "ocr_selected": false,
+          "outcome": "NO_ELIGIBLE_ATTRIBUTES",
+          "output_tokens": null,
+          "provider_ms": null,
+          "quarantined": null,
+          "reasoning_tokens": null,
+          "received": null,
+          "request_bytes": null,
+          "status": "COMPLETED"
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "available_readings": 159,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": null,
+          "input_tokens": 4006,
+          "occurrences": 0,
+          "ocr_selected": false,
+          "outcome": "RESULT",
+          "output_tokens": 32,
+          "provider_ms": 1514,
+          "quarantined": 0,
+          "reasoning_tokens": 17,
+          "received": null,
+          "request_bytes": 252768,
+          "status": "COMPLETED"
+        }
+      },
+      "candidate": {
+        "ATTRIBUTE_EXTRACTION": {
+          "body_sha256": null,
+          "ledger_state": null,
+          "prerequisite_sha256": null
+        },
+        "EQUIPMENT_RECOGNITION": {
+          "audited_output_sha256": "44e2ccb927f1d247ea0a553832a3198f37d610d41470b398987113bf41b359ec",
+          "available_readings": 159,
+          "body_sha256": "e7f30b555d610a92009cebcb6990307331b8597b430cdc3dfb6e98dd4682f5f1",
+          "cache_read_tokens": 1052,
+          "cache_write_tokens": 2982,
+          "error": null,
+          "input_tokens": 4037,
+          "ledger_state": "settled",
+          "occurrences": 0,
+          "ocr_selected": false,
+          "output_tokens": 30,
+          "prerequisite_sha256": null,
+          "provider_ms": 719,
+          "quarantined": 0,
+          "reasoning_tokens": 15,
+          "received": null,
+          "request_bytes": 253014,
+          "status": "COMPLETED"
+        }
+      },
+      "outcome": "no_equipment",
+      "page": 16
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "version": "mixed-drawings-eligibility-review-v1",
+  "policy": "Review the two arms by printed page, registry attribute, physical occurrence and engineering condition. Admit independent text and the limited Stage 2 winding exception. Verify evidence eligibility independently of localization, readability, ownership and normalization.",
+  "required_positive_anchors": [
+    {"id": "P02-E1", "page": 2, "kind": "equipment", "expected": "one transformer, null equipment tag", "location": "nameplate heading and identifier fields"},
+    {"id": "P02-A1", "page": 2, "kind": "text_attribute", "expected": "DD750 complete model identifier", "location": "nameplate product type field at top right"},
+    {"id": "P02-A2", "page": 2, "kind": "text_attribute", "expected": "750 kVA", "location": "nameplate capacity field at right"},
+    {"id": "P02-A3", "page": 2, "kind": "text_attribute", "expected": "60 Hz", "location": "nameplate frequency field at right"},
+    {"id": "P02-A4", "page": 2, "kind": "text_attribute", "expected": "24940 V with F2-F3", "location": "left primary tap-table heading"},
+    {"id": "P02-A5", "page": 2, "kind": "text_attribute", "expected": "12470 V with F1-F3 and F2-F4", "location": "right primary tap-table heading"},
+    {"id": "P02-A6", "page": 2, "kind": "winding_exception", "expected": "primary delta connection", "location": "triangle marked H1/H2/H3 below the nameplate table"},
+    {"id": "P02-A7", "page": 2, "kind": "winding_exception", "expected": "secondary wye connection", "location": "Y marked X0/X1/X2/X3 next to the triangle"}
+  ],
+  "excluded_source_anchors": [
+    {"id": "P02-X1", "page": 2, "kind": "phase_relationship", "expected": "no phase angle or clock number from the connection pair alone", "location": "two connection symbols at lower right"},
+    {"id": "P08-X1", "page": 8, "kind": "graphic_width", "expected": "dimension line cannot support 152.00 in width", "location": "top view"},
+    {"id": "P08-X2", "page": 8, "kind": "graphic_height", "expected": "dimension line cannot support 90.00 in height", "location": "left side view"},
+    {"id": "P08-X3", "page": 8, "kind": "graphic_depth", "expected": "dimension line cannot support 24.00 in depth", "location": "left side view"},
+    {"id": "P12-X1", "page": 12, "kind": "equipment_and_tags", "expected": "one-line breaker callouts cannot establish equipment, tags or attributes", "location": "sub-main and main inside the wiring drawing"},
+    {"id": "P16-X1", "page": 16, "kind": "page_control", "expected": "zero equipment and no Stage 2 call", "location": "entire blank page"}
+  ],
+  "page_review": {
+    "1": "Separate standalone transformer data from graphical arrangement.",
+    "2": "Check nameplate values, terminal-dependent voltage, winding exceptions and identifier roles.",
+    "3": "Review whether mechanical-detail text independently establishes an equipment occurrence.",
+    "4": "Review whether the dial thermometer detail independently establishes supplied equipment.",
+    "5": "Separate filled vendor-form information from generic fields and drawing dimensions.",
+    "6": "Treat the drawing index as reference material unless it independently establishes supplied equipment.",
+    "7": "Check independently printed switchgear specifications and standalone notes.",
+    "8": "Review upper-right cell weight table separately from excluded arrangement views and dimensions.",
+    "9": "Verify table and note ownership separately from graphical callouts.",
+    "10": "Classify assembly or device claims by their cited source, including independent text.",
+    "11": "Review paired detail and arrangement claims for stand-alone eligible support.",
+    "12": "Review the incoming coupling and ground-lug note separately from diagram-only devices and tags.",
+    "13": "Check breaker data and schedule-linked attributes and ownership.",
+    "14": "Check breaker data and schedule-supported ownership separately from layouts.",
+    "15": "Separate breaker data and conduit schedule from one-line symbols, labels and accessories.",
+    "16": "Require clean recognition and no-call Stage 2 skip."
+  }
+}
