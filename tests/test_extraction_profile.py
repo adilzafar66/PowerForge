@@ -1,10 +1,12 @@
 """The installed Phase 6R profile owns the only AI execution manifest."""
 
 import json
+from pathlib import Path
 
 import pytest
 
 from powerforge_extraction.extraction_profile import KEY, STAGES, extraction_profile
+from powerforge_extraction.identities import content_hash
 from powerforge_extraction.profiles import read_profile, resolve_profile
 from powerforge_shared.config import Settings
 
@@ -133,6 +135,37 @@ def test_retired_recognition_variant_manifest_cannot_execute():
         read_profile(retired)
 
 
+def test_recognition_source_paragraph_is_the_only_instruction_change():
+    paragraph = (
+        "Recognize equipment exclusively from independently presented textual engineering "
+        "information, such as schedules, tables, bills of materials, nameplates, summaries, list "
+        "and standalone notes. Exclude any diagrams, schematics, layouts, and graphical equipment "
+        "representations and their associated labels, dimensions and callouts."
+    )
+    profile = extraction_profile(Settings(_env_file=None))
+    instructions = profile.instructions_for(STAGES[0])
+    opening, inserted, remainder = instructions.split("\n\n", 2)
+    assert inserted == paragraph
+    previous_recognition = "9ea162b44cd2bc047c352aa1760b6d92b1df5268e2c3a29ec2a63a4e41afbe47"
+    assert content_hash(f"{opening}\n\n{remainder}") == previous_recognition
+    snapshot = (
+        Path(__file__).resolve().parents[1] / "docs/specs/phase-6r-equipment-recognition-prompt.txt"
+    )
+    assert snapshot.read_text(encoding="utf-8").removesuffix("\n") == instructions
+
+    assert profile.prompt_hash == (
+        "71c8bd5222caae79abc9d805c29f0d385c942c7a8483c59ec9c1b17793756c6d"
+    )
+    retired = profile.model_dump(mode="json")
+    retired["prompt_hash"] = retired["manifest"]["prompt_hash"] = (
+        "535a37b0757cf9f1440fa5f0cd17d20e7e72fca6134eecbe5057daadf03c5541"
+    )
+    retired["schema_hash"] = "40c316be418f0dfe7ca94cc3f6e0d537d0bb4fa771081c8871b99a0aa8d8cdc5"
+    retired["manifest"]["stages"][0]["prompt_hash"] = previous_recognition
+    with pytest.raises(ValueError, match="Pinned extraction resources"):
+        read_profile(retired)
+
+
 def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     from powerforge_extraction.extraction_profile import manifest
     from powerforge_extraction.recognition import instructions
@@ -141,7 +174,7 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert profile.instructions_for(STAGES[0]) == instructions()
     recognition, identity = manifest()["stages"]
     assert recognition["prompt_hash"] == (
-        "9ea162b44cd2bc047c352aa1760b6d92b1df5268e2c3a29ec2a63a4e41afbe47"
+        "5560098b7d88f0be87a93d4447107c19ee658bde4b8c04d80f73971a0bdc9d74"
     )
     assert identity["version"] == "attribute-assertions-v1"
     assert identity["input_version"] == "attribute-page-image-v1"

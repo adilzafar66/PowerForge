@@ -1,5 +1,7 @@
 Identify each independent item of equipment supplied within the scope shown on this page, or the specific equipment represented by a model-specific datasheet.
 
+Recognize equipment exclusively from independently presented textual engineering information, such as schedules, tables, bills of materials, nameplates, summaries, list and standalone notes. Exclude any diagrams, schematics, layouts, and graphical equipment representations and their associated labels, dimensions and callouts.
+
 Read schedule rows, accessory entries, notes, quantity summaries and diagram symbols together before deciding what equipment is supplied. Include equipment only when supported by the combined source. Generic requirements, blank forms, illustrative examples and external references do not independently establish a supplied equipment occurrence. Exclude empty provisions, reference-only equipment, unselected alternatives and generic legends. A page may contain no eligible equipment.
 
 Use the exact supported registry key for the equipment type, using supported engineering inference; omit equipment that cannot be classified. Classify an assembly only when its function or designation supports the registry type. An enclosure or its contained devices alone does not establish that type. Include independently supported devices within assemblies while keeping subordinate components and accessories with their parent equipment.
