@@ -3,15 +3,11 @@
   "name": "equipment_recognition",
   "strict": true,
   "schema": {
-    "type": "object",
     "properties": {
       "equipment": {
-        "type": "array",
         "items": {
-          "type": "object",
           "properties": {
             "type": {
-              "type": "string",
               "enum": [
                 "BUS",
                 "CABLE",
@@ -33,7 +29,8 @@
                 "UPS",
                 "UTILITY_SOURCE",
                 "VFD"
-              ]
+              ],
+              "type": "string"
             },
             "tag": {
               "type": [
@@ -42,20 +39,17 @@
               ]
             },
             "type_locations": {
-              "type": "array",
               "items": {
                 "anyOf": [
                   {
-                    "type": "object",
                     "properties": {
                       "kind": {
-                        "type": "string",
                         "enum": [
                           "REGION"
-                        ]
+                        ],
+                        "type": "string"
                       },
                       "region": {
-                        "type": "object",
                         "properties": {
                           "x": {
                             "type": "string"
@@ -70,6 +64,7 @@
                             "type": "string"
                           }
                         },
+                        "type": "object",
                         "required": [
                           "x",
                           "y",
@@ -79,6 +74,7 @@
                         "additionalProperties": false
                       }
                     },
+                    "type": "object",
                     "required": [
                       "kind",
                       "region"
@@ -86,18 +82,18 @@
                     "additionalProperties": false
                   },
                   {
-                    "type": "object",
                     "properties": {
                       "kind": {
-                        "type": "string",
                         "enum": [
                           "PAGE"
-                        ]
+                        ],
+                        "type": "string"
                       },
                       "basis": {
                         "type": "string"
                       }
                     },
+                    "type": "object",
                     "required": [
                       "kind",
                       "basis"
@@ -105,23 +101,21 @@
                     "additionalProperties": false
                   }
                 ]
-              }
+              },
+              "type": "array"
             },
             "tag_locations": {
-              "type": "array",
               "items": {
                 "anyOf": [
                   {
-                    "type": "object",
                     "properties": {
                       "kind": {
-                        "type": "string",
                         "enum": [
                           "REGION"
-                        ]
+                        ],
+                        "type": "string"
                       },
                       "region": {
-                        "type": "object",
                         "properties": {
                           "x": {
                             "type": "string"
@@ -136,6 +130,7 @@
                             "type": "string"
                           }
                         },
+                        "type": "object",
                         "required": [
                           "x",
                           "y",
@@ -145,6 +140,7 @@
                         "additionalProperties": false
                       }
                     },
+                    "type": "object",
                     "required": [
                       "kind",
                       "region"
@@ -152,18 +148,18 @@
                     "additionalProperties": false
                   },
                   {
-                    "type": "object",
                     "properties": {
                       "kind": {
-                        "type": "string",
                         "enum": [
                           "PAGE"
-                        ]
+                        ],
+                        "type": "string"
                       },
                       "basis": {
                         "type": "string"
                       }
                     },
+                    "type": "object",
                     "required": [
                       "kind",
                       "basis"
@@ -171,19 +167,104 @@
                     "additionalProperties": false
                   }
                 ]
-              }
+              },
+              "type": "array"
+            },
+            "parent_row": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "parent_tag": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "parent_locations": {
+              "items": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "REGION"
+                        ],
+                        "type": "string"
+                      },
+                      "region": {
+                        "properties": {
+                          "x": {
+                            "type": "string"
+                          },
+                          "y": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "type": "string"
+                          },
+                          "height": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object",
+                        "required": [
+                          "x",
+                          "y",
+                          "width",
+                          "height"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "type": "object",
+                    "required": [
+                      "kind",
+                      "region"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "PAGE"
+                        ],
+                        "type": "string"
+                      },
+                      "basis": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object",
+                    "required": [
+                      "kind",
+                      "basis"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "type": "array"
             }
           },
+          "type": "object",
           "required": [
             "type",
             "tag",
             "type_locations",
-            "tag_locations"
+            "tag_locations",
+            "parent_row",
+            "parent_tag",
+            "parent_locations"
           ],
           "additionalProperties": false
-        }
+        },
+        "type": "array"
       }
     },
+    "type": "object",
     "required": [
       "equipment"
     ],

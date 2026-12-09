@@ -339,3 +339,72 @@ def test_retained_recoverable_response_reports_admission_counts():
     assert perf.recognition_missing_locations == 1
     assert perf.recognition_invalid_locations == 1
     assert perf.recognition_diagnostics_omitted == 0
+
+
+def test_assembly_relationships_preserve_multiplicity_and_nested_forward_references():
+    child = OBSERVATION | {"tag": None, "parent_row": 3, "parent_locations": [BOX, None]}
+    panel = OBSERVATION | {"type": "BUS", "tag": None, "parent_row": 4, "parent_locations": [PAGE]}
+    switchboard = OBSERVATION | {"type": "BUS", "tag": "SWBD"}
+    remote = OBSERVATION | {"parent_tag": "SWBD", "parent_locations": [BOX]}
+    admission = admit(child, child, panel, switchboard, remote)
+    assert admission.result is not None
+    assert [(row.parent_ref, row.parent_tag) for row in admission.result.equipment] == [
+        ("equipment-3", None),
+        ("equipment-3", None),
+        ("equipment-4", None),
+        (None, None),
+        (None, "SWBD"),
+    ]
+    assert [(item.role, item.kind) for item in admission.result.equipment[0].evidence] == [
+        ("EQUIPMENT", "UNRESOLVED"),
+        ("PARENT", "REGION"),
+        ("PARENT", "UNRESOLVED"),
+    ]
+    assert admission.invalid_locations == 2
+
+
+@pytest.mark.parametrize(
+    "proposal, code",
+    [
+        ({"parent_row": 1}, "SELF_PARENT"),
+        ({"parent_row": 0}, "INVALID_PARENT_ROW"),
+        ({"parent_row": 3}, "INVALID_PARENT_ROW"),
+        ({"parent_row": True}, "INVALID_PARENT_ROW"),
+        ({"parent_row": "2"}, "INVALID_PARENT_ROW"),
+        ({"parent_row": 2.0}, "INVALID_PARENT_ROW"),
+        ({"parent_row": 2, "parent_tag": "TX"}, "CONFLICTING_PARENT_FIELDS"),
+        ({"parent_tag": ["TX"]}, "INVALID_PARENT_TAG"),
+        ({"parent_tag": " TX"}, "INVALID_PARENT_TAG"),
+        ({"parent_tag": "\ud800"}, "INVALID_PARENT_TAG"),
+        ({"parent_row": 2, "parent_locations": []}, "PARENT_EVIDENCE_UNAVAILABLE"),
+        ({"parent_row": 2, "parent_locations": [None]}, "PARENT_EVIDENCE_UNAVAILABLE"),
+        ({"parent_row": 2, "parent_locations": {}}, "INVALID_PARENT_LOCATIONS"),
+        ({"parent_row": 2, "parent_locations": [BOX] * 13}, "PARENT_LOCATOR_CAPACITY"),
+        ({}, "INELIGIBLE_PARENT_LOCATION"),
+    ],
+)
+def test_invalid_parent_proposal_is_recoverable(proposal, code):
+    admission = admit(OBSERVATION | {"parent_locations": [BOX]} | proposal, OBSERVATION)
+    assert admission.result and len(admission.result.equipment) == 2
+    child = admission.result.equipment[0]
+    assert child.parent_ref is None and child.parent_tag is None
+    assert all(item.role != "PARENT" for item in child.evidence)
+    assert code in {item["code"] for item in admission.diagnostics}
+
+
+def test_only_edges_in_the_cycle_are_removed():
+    rows = [OBSERVATION | {"parent_row": target, "parent_locations": [BOX]} for target in (2, 1, 1)]
+    admission = admit(*rows)
+    assert [row.parent_ref for row in admission.result.equipment] == [None, None, "equipment-1"]
+    assert [d["ref"] for d in admission.diagnostics if d["code"] == "CYCLIC_PARENT"] == [
+        "equipment-1",
+        "equipment-2",
+    ]
+    pinned = admission.result.model_dump()
+    pinned["equipment"][0]["parent_ref"] = "equipment-3"
+    pinned["equipment"][0]["evidence"] += (pinned["equipment"][2]["evidence"][-1],)
+    with pytest.raises(ValidationError, match="same result"):
+        ImageRecognitionResult.model_validate(pinned)
+    pinned["equipment"][0]["parent_ref"] = "equipment-128"
+    with pytest.raises(ValidationError, match="same result"):
+        ImageRecognitionResult.model_validate(pinned)

@@ -147,7 +147,7 @@ def test_recognition_instructions_and_previous_catalog_pin():
     opening, inserted, remainder = instructions.split("\n\n", 2)
     assert inserted == paragraph
     assert content_hash(f"{opening}\n\n{remainder}") == (
-        "9030e2b9018ef2554447221dfe84dbcedb533b21bcef0cadef31c7565c139e43"
+        "6e8c64b7e086670d41b42f7642e1108e75a8b6333837bc063f530fd9b2b315d3"
     )
     snapshot = (
         Path(__file__).resolve().parents[1] / "docs/specs/phase-6r-equipment-recognition-prompt.txt"
@@ -155,7 +155,7 @@ def test_recognition_instructions_and_previous_catalog_pin():
     assert snapshot.read_text(encoding="utf-8").removesuffix("\n") == instructions
 
     assert profile.prompt_hash == (
-        "a3968576bf2d544abda6ad74171803debc307a8250467c287e5c6900afb0648e"
+        "63ed1e0440cf5125269ca332c89d8365350b8f7d06a2bffd9f33918dc31b2ea1"
     )
     retired = profile.model_dump(mode="json")
     retired["prompt_hash"] = retired["manifest"]["prompt_hash"] = (
@@ -179,7 +179,7 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert profile.instructions_for(STAGES[0]) == instructions()
     recognition, identity = manifest()["stages"]
     assert recognition["prompt_hash"] == (
-        "1100553f497110c0efce9e8476c36fb28dd206826bb60e06cc4985e2046c7e0f"
+        "cf9aa10f079a4628f9ef55ff47b6f2e20052287c8d6f2a66218a0bde5115b4c3"
     )
     assert identity["version"] == "attribute-assertions-v1"
     assert identity["input_version"] == "attribute-page-image-v1"

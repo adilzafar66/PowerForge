@@ -26,7 +26,7 @@ MAX_OCCURRENCES = 128
 MAX_LOCATORS = 12
 MAX_TAG_LENGTH = 128
 MAX_PAGE_BASIS_LENGTH = 512
-Role = Literal["EQUIPMENT", "TAG"]
+Role = Literal["EQUIPMENT", "TAG", "PARENT"]
 Tag = Annotated[str, StringConstraints(min_length=1, max_length=MAX_TAG_LENGTH)]
 
 
@@ -60,6 +60,9 @@ _EQUIPMENT_SCHEMA = {
         tag={"type": ["string", "null"]},
         type_locations=_LOCATORS,
         tag_locations=_LOCATORS,
+        parent_row={"type": ["integer", "null"]},
+        parent_tag={"type": ["string", "null"]},
+        parent_locations=_LOCATORS,
     ),
 }
 
@@ -83,6 +86,10 @@ class RecognitionIdentity(Contract):
     tag: Tag | None
     type_locations: tuple[object, ...]
     tag_locations: tuple[object, ...]
+    # The wire schema is strict. Local admission isolates malformed relationship proposals.
+    parent_row: object = None
+    parent_tag: object = None
+    parent_locations: object = None
 
     _exact_tag = field_validator("tag")(_validate_tag)
 
@@ -182,19 +189,40 @@ class RecognitionOccurrence(Contract):
     registry_type: EquipmentType
     tag: Tag | None
     evidence: Annotated[tuple[RecognitionEvidence, ...], Field(max_length=MAX_LOCATORS + 1)]
+    parent_ref: Annotated[str, StringConstraints(pattern=r"^equipment-[1-9][0-9]{0,2}$")] | None = (
+        None
+    )
+    parent_tag: Tag | None = None
 
     _exact_tag = field_validator("tag")(_validate_tag)
+
+    _exact_parent_tag = field_validator("parent_tag")(_validate_tag)
 
     @model_validator(mode="after")
     def require_role_evidence(self):
         by_role = {
             role: tuple(item for item in self.evidence if item.role == role)
-            for role in MISSING_LOCATIONS
+            for role in ("EQUIPMENT", "TAG", "PARENT")
         }
-        if self.evidence != by_role["EQUIPMENT"] + by_role["TAG"]:
-            raise ValueError("Recognition evidence must follow type and tag role order")
+        if self.evidence != tuple(item for fragments in by_role.values() for item in fragments):
+            raise ValueError("Recognition evidence must follow type, tag and parent role order")
+        if self.parent_ref is not None and self.parent_tag is not None:
+            raise ValueError("Recognition parent reference and tag are mutually exclusive")
+        parents = by_role["PARENT"]
+        if self.parent_ref is not None or self.parent_tag is not None:
+            if not any(not isinstance(item, UnresolvedEvidence) for item in parents):
+                raise ValueError("Recognition parent requires usable evidence")
+        elif parents:
+            raise ValueError("Recognition parent evidence requires an established relationship")
+        if any(
+            isinstance(item, UnresolvedEvidence)
+            and item.reason_code != "INVALID_RECOGNITION_LOCATOR"
+            for item in parents
+        ):
+            raise ValueError("Invalid unresolved recognition parent evidence")
         supplied = len(self.evidence)
-        for role, fragments in by_role.items():
+        for role in MISSING_LOCATIONS:
+            fragments = by_role[role]
             if role == "TAG" and self.tag is None:
                 if fragments:
                     raise ValueError("An absent tag cannot have canonical tag evidence")
@@ -216,7 +244,15 @@ class RecognitionOccurrence(Contract):
         return self
 
     @classmethod
-    def from_identity(cls, ordinal: int, identity: RecognitionIdentity, evidence):
+    def from_identity(
+        cls,
+        ordinal: int,
+        identity: RecognitionIdentity,
+        evidence,
+        *,
+        parent_ref=None,
+        parent_tag=None,
+    ):
         if not 0 <= ordinal < MAX_OCCURRENCES:
             raise ValueError("Recognition ordinal exceeds capacity")
         return cls(
@@ -224,6 +260,8 @@ class RecognitionOccurrence(Contract):
             registry_type=identity.type,
             tag=identity.tag,
             evidence=tuple(evidence),
+            parent_ref=parent_ref,
+            parent_tag=parent_tag,
         )
 
 
@@ -241,7 +279,29 @@ class ImageRecognitionResult(Contract):
             item.local_ref != f"equipment-{index}" for index, item in enumerate(self.equipment, 1)
         ):
             raise ValueError("Recognition references must follow the admitted provider order")
+        refs = {item.local_ref for item in self.equipment}
+        parents = {
+            item.local_ref: item.parent_ref
+            for item in self.equipment
+            if item.parent_ref is not None
+        }
+        if not set(parents.values()) <= refs or cyclic_children(parents):
+            raise ValueError("Recognition parents must form a forest within the same result")
         return self
+
+
+def cyclic_children(parents: dict[str, str]) -> set[str]:
+    """Return only cycle members, including self loops, in a one-parent graph."""
+    visited, cyclic = set(), set()
+    for ref in parents:
+        path = {}
+        while ref in parents and ref not in visited and ref not in path:
+            path[ref] = len(path)
+            ref = parents[ref]
+        if ref in path:
+            cyclic.update(list(path)[path[ref] :])
+        visited.update(path)
+    return cyclic
 
 
 def recognition_catalog_text() -> str:

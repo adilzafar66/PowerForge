@@ -7,12 +7,16 @@ from pydantic import TypeAdapter, ValidationError
 from powerforge_ai.extraction import ValidationIssue
 from powerforge_extraction.identities import canonical_json
 from powerforge_extraction.recognition import (
+    MAX_LOCATORS,
     MISSING_LOCATIONS,
     ImageRecognitionProviderResponse,
     ImageRecognitionResult,
     RecognitionEvidence,
     RecognitionOccurrence,
+    Tag,
     UnresolvedEvidence,
+    _validate_tag,
+    cyclic_children,
 )
 from powerforge_extraction.response_diagnostics import (
     ResponseNestingLimit,
@@ -22,6 +26,7 @@ from powerforge_extraction.response_diagnostics import (
 from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES, ImageRecognitionRequest
 
 _LOCATOR = TypeAdapter(RecognitionEvidence)
+_TAG = TypeAdapter(Tag)
 MAX_RECOGNITION_DIAGNOSTICS = 128
 
 
@@ -49,6 +54,25 @@ def _locator(value, role):
         return None
 
 
+def _parent_proposal(identity, ordinal, count):
+    """Return validated endpoints independently of the equipment identity."""
+    row, tag = identity.parent_row, identity.parent_tag
+    if row is not None and tag is not None:
+        return None, None, "CONFLICTING_PARENT_FIELDS"
+    if row is not None:
+        if type(row) is not int or not 1 <= row <= count:
+            return None, None, "INVALID_PARENT_ROW"
+        if row == ordinal + 1:
+            return None, None, "SELF_PARENT"
+        return f"equipment-{row}", None, None
+    if tag is not None:
+        try:
+            return None, _validate_tag(_TAG.validate_python(tag, strict=True)), None
+        except (ValueError, UnicodeError):
+            return None, None, "INVALID_PARENT_TAG"
+    return None, None, None
+
+
 def admit_recognition(wire: ImageRecognitionRequest, raw: bytes) -> RecognitionAdmission:
     if len(raw) > MAX_RESPONSE_BYTES:
         return RecognitionAdmission(
@@ -71,8 +95,7 @@ def admit_recognition(wire: ImageRecognitionRequest, raw: bytes) -> RecognitionA
     except ValidationError as exc:
         return RecognitionAdmission(fatal=validation_issues(exc, recognition=True))
 
-    occurrences, diagnostics = [], []
-    exact_rows = {}
+    rows, diagnostics, parents = [], [], {}
     missing = invalid = ineligible = 0
     for ordinal, identity in enumerate(payload.equipment):
         ref = f"equipment-{ordinal + 1}"
@@ -104,12 +127,74 @@ def admit_recognition(wire: ImageRecognitionRequest, raw: bytes) -> RecognitionA
                     diagnostics.append(dict(ref=ref, role=role, locator=index, code=code))
                 evidence.append(locator)
 
-        occurrence = RecognitionOccurrence.from_identity(ordinal, identity, evidence)
-        occurrences.append(occurrence)
-        if invalid + ineligible == invalid_before and (
-            identity.type_locations or identity.tag_locations
+        parent_ref, parent_tag, issue = _parent_proposal(identity, ordinal, len(payload.equipment))
+        parent_evidence = []
+        locations = identity.parent_locations
+        if locations is None and "parent_locations" not in identity.model_fields_set:
+            locations = []
+        if not isinstance(locations, list):
+            invalid += 1
+            diagnostics.append(dict(ref=ref, role="PARENT", code="INVALID_PARENT_LOCATIONS"))
+            locations = []
+        if len(locations) > MAX_LOCATORS - len(identity.type_locations) - len(
+            identity.tag_locations
         ):
-            key = canonical_json(identity.model_dump(mode="json"))
+            ineligible += len(locations)
+            diagnostics.append(dict(ref=ref, role="PARENT", code="PARENT_LOCATOR_CAPACITY"))
+            locations = []
+        if issue:
+            diagnostics.append(dict(ref=ref, role="PARENT", code=issue))
+        if parent_ref is None and parent_tag is None:
+            if locations:
+                ineligible += len(locations)
+                diagnostics.append(dict(ref=ref, role="PARENT", code="INELIGIBLE_PARENT_LOCATION"))
+        else:
+            for index, value in enumerate(locations):
+                locator = _locator(value, "PARENT")
+                if locator is None:
+                    code = "INVALID_RECOGNITION_LOCATOR"
+                    invalid += 1
+                    locator = UnresolvedEvidence(kind="UNRESOLVED", role="PARENT", reason_code=code)
+                    diagnostics.append(dict(ref=ref, role="PARENT", locator=index, code=code))
+                parent_evidence.append(locator)
+            if not any(not isinstance(item, UnresolvedEvidence) for item in parent_evidence):
+                if not locations:
+                    missing += 1
+                diagnostics.append(dict(ref=ref, role="PARENT", code="PARENT_EVIDENCE_UNAVAILABLE"))
+                parent_ref, parent_tag, parent_evidence = None, None, []
+            elif parent_ref:
+                parents[ref] = parent_ref
+        rows.append(
+            (
+                identity,
+                evidence,
+                parent_evidence,
+                parent_ref,
+                parent_tag,
+                invalid_before == invalid + ineligible and not issue,
+            )
+        )
+
+    cyclic = cyclic_children(parents)
+    occurrences, exact_rows = [], {}
+    for ordinal, (identity, evidence, parent_evidence, parent_ref, parent_tag, clean) in enumerate(
+        rows
+    ):
+        ref = f"equipment-{ordinal + 1}"
+        if ref in cyclic:
+            diagnostics.append(dict(ref=ref, role="PARENT", code="CYCLIC_PARENT"))
+            parent_ref, parent_evidence = None, []
+            clean = False
+        occurrence = RecognitionOccurrence.from_identity(
+            ordinal,
+            identity,
+            evidence + parent_evidence,
+            parent_ref=parent_ref,
+            parent_tag=parent_tag,
+        )
+        occurrences.append(occurrence)
+        if clean and (identity.type_locations or identity.tag_locations or parent_evidence):
+            key = canonical_json(occurrence.model_dump(mode="json", exclude={"local_ref"}))
             earlier = exact_rows.setdefault(key, ref)
             if earlier != ref:
                 diagnostics.append(dict(ref=ref, related_ref=earlier, code="EXACT_REPEATED_ROW"))
