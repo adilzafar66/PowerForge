@@ -155,17 +155,17 @@ def test_recognition_instructions_and_previous_catalog_pin():
     assert snapshot.read_text(encoding="utf-8").removesuffix("\n") == instructions
 
     assert profile.prompt_hash == (
-        "2c42dcb29b8ce50a820601612208fb23efe941c09094cd1558b39133eead3288"
-    )
-    expanded = profile.model_dump(mode="json")
-    expanded["prompt_hash"] = expanded["manifest"]["prompt_hash"] = (
         "c00bf66d2a704a5b75a0d65680a16545ef8d2ccf516e8ea99c021e161c1405ae"
     )
-    expanded["manifest"]["stages"][0]["prompt_hash"] = (
-        "6d676d47e879b7f226054574ab8f0f83fc59d472dffa4f312e79ce8382b6dec0"
+    partial = profile.model_dump(mode="json")
+    partial["prompt_hash"] = partial["manifest"]["prompt_hash"] = (
+        "2c42dcb29b8ce50a820601612208fb23efe941c09094cd1558b39133eead3288"
+    )
+    partial["manifest"]["stages"][0]["prompt_hash"] = (
+        "02a2df9854512943ab80e2b845bab18b32a88efe97ca9a6d314c15aa974b621d"
     )
     with pytest.raises(ValueError, match="Pinned extraction resources"):
-        read_profile(expanded)
+        read_profile(partial)
 
     retired = profile.model_dump(mode="json")
     retired["prompt_hash"] = retired["manifest"]["prompt_hash"] = (
@@ -189,7 +189,7 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert profile.instructions_for(STAGES[0]) == instructions()
     recognition, identity = manifest()["stages"]
     assert recognition["prompt_hash"] == (
-        "02a2df9854512943ab80e2b845bab18b32a88efe97ca9a6d314c15aa974b621d"
+        "6d676d47e879b7f226054574ab8f0f83fc59d472dffa4f312e79ce8382b6dec0"
     )
     assert identity["version"] == "attribute-assertions-v1"
     assert identity["input_version"] == "attribute-page-image-v2"
