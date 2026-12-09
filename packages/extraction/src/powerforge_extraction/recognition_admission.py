@@ -137,9 +137,13 @@ def admit_recognition(wire: ImageRecognitionRequest, raw: bytes) -> RecognitionA
             invalid += 1
             diagnostics.append(dict(ref=ref, role="PARENT", code="INVALID_PARENT_LOCATIONS"))
             locations = []
-        if len(locations) > MAX_LOCATORS - len(identity.type_locations) - len(
-            identity.tag_locations
-        ):
+        # Preserve both missing-role placeholders when they are needed, while
+        # keeping the canonical result inside its existing overall ceiling.
+        remaining = min(
+            MAX_LOCATORS - len(identity.type_locations) - len(identity.tag_locations),
+            MAX_LOCATORS + 1 - len(evidence),
+        )
+        if len(locations) > remaining:
             ineligible += len(locations)
             diagnostics.append(dict(ref=ref, role="PARENT", code="PARENT_LOCATOR_CAPACITY"))
             locations = []

@@ -84,7 +84,10 @@ The [approved design](specs/phase-6r-extraction-redesign.md) uses two AI stages 
 the same pinned source page and publishes immutable candidates for review.
 The [implementation plan](PHASE6R_IMPLEMENTATION_PLAN.md) tracks the milestone
 sequence, held-out evaluation and authorized cutover. Evaluate reading and raster
-capacity and dense-sheet legibility in the held-out work.
+capacity and dense-sheet legibility in the held-out work. Phase 6R captures page-local
+assembly membership as recognition provenance. Phase 8 establishes electrical connectivity.
+Cross-page and cross-document assembly context stays unresolved until reconciliation.
+[Assembly relationship verification](../evals/phase6r/ASSEMBLY-RELATIONSHIPS-VERIFICATION.md)
 
 Spreadsheet ingestion follows extraction acceptance and precedes entity resolution.
 

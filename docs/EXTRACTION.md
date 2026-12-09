@@ -28,6 +28,13 @@ acknowledgement before retry. Completed recognition stays available when
 attribute extraction fails. Publication and retry keep their pinned profile,
 source and prerequisite identities.
 
+
+### Equipment assembly relationships
+
+Stage 1 may report one immediate parent per occurrence. A same-page parent uses a server-resolved occurrence reference. An explicitly reported parent tag with no local reference remains unresolved. Both forms require usable relationship evidence. Stage 2 receives the admitted relationship as equipment context while preserving ordinary attribute ownership and evidence rules. The Documents viewer links to the resolved parent and locates membership evidence separately. This relationship describes assembly membership. Phase 8 handles electrical connectivity. Cross-page and cross-document identity and relationship resolution belong to reconciliation.
+
+Deployment requires additive migration `6r_0014s_assembly` and a coordinated rebuild of the API, extraction worker, and extraction control worker. Rebuild the web application for the parent assembly section and restart the Extraction Debugger after updating its backend and frontend. Let pending runs finish before deploying. Runs pinned to the previous recognition or Stage 2 projection cannot resume with the new resources. Existing published results remain readable. The migration preserves existing records and source artifacts. [Verification report](../evals/phase6r/ASSEMBLY-RELATIONSHIPS-VERIFICATION.md)
+
 ## Review
 
 The evidence browser opens one run at a time. Grouping uses equipment observation

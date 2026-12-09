@@ -409,3 +409,13 @@ def test_only_edges_in_the_cycle_are_removed():
     pinned["equipment"][0]["parent_ref"] = "equipment-128"
     with pytest.raises(ValidationError, match="same result"):
         ImageRecognitionResult.model_validate(pinned)
+
+
+def test_parent_locators_leave_room_for_both_missing_identity_roles():
+    accepted = admit(OBSERVATION | {"parent_tag": "Panel", "parent_locations": [BOX] * 11})
+    assert accepted.result.equipment[0].parent_tag == "Panel"
+    assert len(accepted.result.equipment[0].evidence) == 13
+    rejected = admit(OBSERVATION | {"parent_tag": "Panel", "parent_locations": [BOX] * 12})
+    assert rejected.result.equipment[0].parent_tag is None
+    assert len(rejected.result.equipment[0].evidence) == 2
+    assert rejected.rejected_relationships == 1
