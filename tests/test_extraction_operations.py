@@ -2562,7 +2562,8 @@ def test_group_totals_count_shared_and_unassigned_assertions_once(operation_cont
                 }
             return replace(result, output_text=json.dumps(payload).encode())
 
-    for unit in units.values():
+    for stage in ("EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"):
+        unit = units[stage]
         assert execute_unit(
             unit, ctx["factory"], ctx["storage"], ctx["settings"], lambda _: Fixture()
         )
@@ -2645,7 +2646,8 @@ def test_cancelling_reused_item_leaves_owning_operation_active(operation_context
     )
     assert retry.status_code == 409
     assert detail_operation(ctx, owner)["items"][0]["status"] in ("QUEUED", "RUNNING")
-    for unit in units.values():
+    for stage in ("EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"):
+        unit = units[stage]
         wait_for_availability(ctx, unit)
         assert execute_unit(
             unit,
