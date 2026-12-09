@@ -81,6 +81,9 @@ export type Candidate = CandidateBase & (
   | {
       kind: "EQUIPMENT"; display_name: string; registry_display_name: string; registry_type: string;
       tag: string | null;
+      parent_equipment: { id: string; registry_display_name: string; tag: string | null } | null;
+      parent_tag: string | null;
+      parent_evidence_ids: string[];
     }
   | {
       kind: "ATTRIBUTE"; attribute_key: string; attribute_display_name: string;

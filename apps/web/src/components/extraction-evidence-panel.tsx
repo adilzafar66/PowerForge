@@ -187,6 +187,11 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
   const items = members?.items ?? [];
   const candidates = selected && !items.some((item) => item.id === selected.id) ? [selected, ...items] : items;
   const identification = members?.identification;
+  const parent = identification?.parent_equipment;
+  const parentEvidence = identification?.parent_evidence_ids ?? [];
+  const identificationEvidence = identification?.evidence_ids.filter((id) => !parentEvidence.includes(id)) ?? [];
+  const showingParentEvidence = !!identification && identification.id === browser.candidateId
+    && parentEvidence.includes(browser.selectedFragment ?? "");
   const equipmentTotal = groups?.equipment_total ?? (browser.latest === runId ? status?.extraction.effective_result?.equipment_count : undefined);
   const constrained = currentOnly || Object.values(filters).some(Boolean);
   const attributes = groupBy(candidates.filter((item) => item.kind === "ATTRIBUTE"), (item) => item.attribute_key);
@@ -198,17 +203,23 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
   }, [opened]);
   const filter = (patch: Patch) => update({ ...patch, groupCursor: null, memberCursor: null }, "replace");
 
-  function pick(candidate: Candidate, locate = false) {
+  function pick(candidate: Candidate) {
     const nextPage = browser.sources.data?.items.find((item) => item.page_id === candidate.page_id);
     update({
-      extractionRun: runId, candidate: !locate && browser.candidateId === candidate.id ? null : candidate.id,
-      fragment: locate && browser.candidateId === candidate.id ? browser.selectedFragment : null, page: nextPage?.page_number ?? page,
+      extractionRun: runId, candidate: browser.candidateId === candidate.id ? null : candidate.id,
+      fragment: null, page: nextPage?.page_number ?? page,
     });
-    if (locate) onLocate();
   }
 
   function locateFragment(id: string) {
     update({ fragment: id, page: browser.binding?.page_number ?? page });
+    onLocate();
+  }
+
+  function locateEquipmentFragment(id: string) {
+    if (!identification) return;
+    const pinnedPage = browser.sources.data?.items.find((item) => item.page_id === identification.page_id);
+    update({ extractionRun: runId, candidate: identification.id, fragment: id, page: pinnedPage?.page_number ?? page });
     onLocate();
   }
 
@@ -223,8 +234,9 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
             equipmentGroup: null, candidate: null, fragment: null, memberCursor: null, page: returnPage, returnPage: null,
           })}><ArrowLeft aria-hidden /> Back to equipment</button>
           {groupId !== "unassigned" && <button type="button" className={docButtonClass("ghost", "tiny")}
-            disabled={!identification?.evidence_ids.length} aria-expanded={!!identification && identification.id === browser.candidateId}
-            onClick={() => identification && pick(identification, true)}>Locate equipment</button>}
+            disabled={!identificationEvidence.length}
+            aria-expanded={!!identification && identification.id === browser.candidateId && !showingParentEvidence}
+            onClick={() => locateEquipmentFragment(identificationEvidence[0])}>Locate equipment</button>}
         </div>}
         {reviewingEarlier && <PanelMessage>
           Previous results{displayDate ? ` · ${formatDateShort(displayDate)}` : ""}
@@ -294,6 +306,24 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
             {members.group.matching_attribute_count} {members.group.matching_attribute_count === 1 ? "attribute" : "attributes"}
           </p>
         </div>}
+        {opened && identification && (parent || identification.parent_tag) &&
+          <section aria-label="Parent assembly" className={cn(card, "space-y-2 p-3 [overflow-wrap:anywhere]")}>
+            <h4 className="m-0 text-workspace-label font-bold text-ink">Parent assembly</h4>
+            {parent ? <button type="button" className={docButtonClass("ghost", "tiny")}
+              onClick={() => update({ extractionRun: runId, equipmentGroup: parent.id, candidate: null, fragment: null, memberCursor: null })}>
+              {parent.registry_display_name}{parent.tag ? ` · ${parent.tag}` : ""}<ChevronRight aria-hidden />
+            </button> : <div>
+              <p className="m-0 text-workspace-label text-ink">{identification.parent_tag}</p>
+              <p className="m-0 text-workspace-caption text-muted">Reported parent tag · Unresolved</p>
+            </div>}
+            {parentEvidence.length > 0 && <button type="button" className={docButtonClass("ghost", "tiny")}
+              aria-expanded={showingParentEvidence} onClick={() => locateEquipmentFragment(parentEvidence[0])}>
+              Locate assembly evidence
+            </button>}
+            {showingParentEvidence &&
+              <EvidenceLocations candidate={identification} evidenceIds={parentEvidence}
+                browser={browser} highlighted={highlighted} onLocate={locateEquipmentFragment} />}
+          </section>}
         {!opened && groups && !groupItems.length && !selectedRunEmpty && <PanelMessage>No observations match these filters.</PanelMessage>}
         {!opened && [...types.entries()].map(([type, entries]) => (
           <details key={type} open={!closedTypes.has(type)} className={cn(card, "group/type overflow-hidden rounded-[9px]")}
@@ -333,9 +363,9 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
         </button>}
         {browser.invalidFragment && opened && <button type="button" className={docButtonClass("tiny")} onClick={() => update({ fragment: null })}>Show first location</button>}
         {browser.selection.error && <PanelMessage error retry={() => void browser.selection.refetch()}>The selected candidate is unavailable.</PanelMessage>}
-        {opened && identification && identification.id === browser.candidateId &&
+        {opened && identification && identification.id === browser.candidateId && !showingParentEvidence &&
           <section aria-label="Equipment identification" className={cn(card, "p-3")}>
-            <EvidenceLocations candidate={identification} browser={browser} highlighted={highlighted}
+            <EvidenceLocations candidate={identification} evidenceIds={identificationEvidence} browser={browser} highlighted={highlighted}
               onLocate={locateFragment} />
           </section>}
         {opened && attributes.size > 0 && (
@@ -475,11 +505,11 @@ function AttributeRow({ candidate, grouped, expanded, browser, highlighted, onSe
   </article>;
 }
 
-function EvidenceLocations({ candidate, browser, highlighted, onLocate }: {
-  candidate: Candidate; browser: Browser; highlighted: boolean; onLocate: (id: string) => void;
+function EvidenceLocations({ candidate, evidenceIds = candidate.evidence_ids, browser, highlighted, onLocate }: {
+  candidate: Candidate; evidenceIds?: string[]; browser: Browser; highlighted: boolean; onLocate: (id: string) => void;
 }) {
-  const count = candidate.evidence_ids.length;
-  const current = Math.max(0, candidate.evidence_ids.indexOf(browser.selectedFragment ?? ""));
+  const count = evidenceIds.length;
+  const current = Math.max(0, evidenceIds.indexOf(browser.selectedFragment ?? ""));
   const source = browser.source;
   const fragment: EvidenceDetail | undefined = source.data;
   if (browser.invalidFragment) return <PanelMessage error>The selected location is unavailable for this assertion.</PanelMessage>;
@@ -489,12 +519,12 @@ function EvidenceLocations({ candidate, browser, highlighted, onLocate }: {
   return <div className="space-y-2 text-workspace-caption text-muted">
     <div className="flex flex-wrap items-center justify-between gap-1" aria-label="Evidence locations">
       <button type="button" aria-label="Previous evidence region" className={docButtonClass("tiny")}
-        disabled={current === 0} onClick={() => onLocate(candidate.evidence_ids[current - 1])}><ChevronLeft aria-hidden /></button>
+        disabled={current === 0} onClick={() => onLocate(evidenceIds[current - 1])}><ChevronLeft aria-hidden /></button>
       <span className="text-center tabular-nums">Region {current + 1} of {count}</span>
       <button type="button" aria-label="Next evidence region" className={docButtonClass("tiny")}
-        disabled={current === count - 1} onClick={() => onLocate(candidate.evidence_ids[current + 1])}><ChevronRight aria-hidden /></button>
+        disabled={current === count - 1} onClick={() => onLocate(evidenceIds[current + 1])}><ChevronRight aria-hidden /></button>
       <button type="button" className={docButtonClass("ghost", "tiny")} disabled={!browser.pinned}
-        onClick={() => onLocate(candidate.evidence_ids[current])}>Locate</button>
+        onClick={() => onLocate(evidenceIds[current])}>Locate</button>
     </div>
     {fragment ? <div className="border-t border-border pt-2 [overflow-wrap:anywhere]">
       {fragment.input_ordinal != null && <p className="m-0 font-semibold text-ink">Calculation input {fragment.input_ordinal}</p>}

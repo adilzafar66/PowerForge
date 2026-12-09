@@ -329,6 +329,15 @@ try {
         await page.waitForURL(/equipmentGroup=/);
         await candidate.waitFor();
         await shot(`equipment-detail-${width}`);
+        const assembly = page.getByRole("region", { name: "Parent assembly" });
+        await assembly.getByRole("button", { name: "Locate assembly evidence" }).click();
+        await page.getByRole("img", { name: "Approximate visual region" }).waitFor();
+        await shot(`equipment-assembly-evidence-${width}`);
+        await assembly.getByRole("button", { name: "Bus · SWBD-01" }).click();
+        await page.getByRole("heading", { name: "SWBD-01" }).waitFor();
+        assert.equal(await assembly.count(), 0);
+        await page.getByRole("button", { name: "Back to equipment" }).click();
+        await page.getByRole("button", { name: /TX-001/ }).click();
         await candidate.click();
         await page.waitForURL(/candidate=/);
         await page.getByText("Attribute details", { exact: true }).click();
@@ -366,6 +375,9 @@ try {
         await shot(`attribute-group-and-mismatch-${width}`);
         await page.getByRole("button", { name: "Back to equipment" }).click();
         await page.getByRole("button", { name: /TX-002/ }).click();
+        await assembly.getByText("Reported parent tag · Unresolved").waitFor();
+        assert.equal(await assembly.getByRole("button", { name: "External Assembly A" }).count(), 0);
+        await shot(`equipment-assembly-unresolved-${width}`);
         await candidate.click();
         await page.getByText("Attribute details").click();
         await page.getByText("Proposed from the named configuration.", { exact: false }).waitFor();

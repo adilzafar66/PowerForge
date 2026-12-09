@@ -27,6 +27,20 @@ const groups = Array.from({ length: 30 }, (_, index) => ({
   matching_attribute_count: index === 2 ? 3 : 1, matching_identification_count: index === 3 ? 0 : 1,
 }));
 const numberOf = (group) => group.group_id === "unassigned" ? 4 : Number(group.group_id.slice(-12));
+groups[4] = { ...groups[4], label: "SWBD-01", tag: "SWBD-01", registry_type: "BUS" };
+const identificationFor = (group) => {
+  if (group.kind === "UNASSIGNED") return null;
+  const number = numberOf(group);
+  const parentEvidence = [1, 2].includes(number) ? [id(7, 300 + number)] : [];
+  return {
+    id: group.group_id, page_id: id(1, group.page_numbers[0] + 10), attempt_id: id(8, 0),
+    kind: "EQUIPMENT", display_name: group.label, registry_display_name: number === 5 ? "Bus" : "Transformer",
+    registry_type: group.registry_type, tag: group.tag,
+    evidence_ids: parentEvidence, parent_evidence_ids: parentEvidence,
+    parent_equipment: number === 1 ? { id: groups[4].group_id, registry_display_name: "Bus", tag: "SWBD-01" } : null,
+    parent_tag: number === 2 ? "External Assembly A" : null,
+  };
+};
 const candidateFor = (group) => {
   const number = numberOf(group);
   const variants = number === 2 ? {
@@ -100,6 +114,17 @@ export function extractionResponse(url, tail) {
   }
   const evidenceMatch = tail.match(/^\/extraction\/evidence\/([^/]+)$/);
   if (evidenceMatch) {
+    const parentGroup = groups.find((group) => identificationFor(group)?.parent_evidence_ids.includes(evidenceMatch[1]));
+    if (parentGroup) {
+      const page = parentGroup.page_numbers[0], image = id(9, page);
+      return {
+        id: evidenceMatch[1], candidate_id: parentGroup.group_id, role: "PARENT",
+        page_id: id(1, page + 10), page_image_id: image,
+        page_image: { id: image, url: `${url.origin}/fixture-assets/page-${page}.svg`, expires_seconds: 90, sha256: "digest" },
+        page_image_width: 1200, page_image_height: 840, candidate_source_support: null, input_ordinal: null,
+        localization: "VISUAL_REPORTED", region: { x: "0.18", y: "0.32", width: "0.45", height: "0.11" },
+      };
+    }
     const group = groups.find((group) => candidatesFor(group).some((candidate) => candidate.evidence_ids.includes(evidenceMatch[1])));
     if (!group) return { __status: 404, detail: "Evidence unavailable" };
     const candidate = candidatesFor(group).find((candidate) => candidate.evidence_ids.includes(evidenceMatch[1]));
@@ -143,18 +168,15 @@ export function extractionResponse(url, tail) {
       ...page(match, params, 25), equipment_total: groups.filter((group) => group.kind === "EQUIPMENT").length,
       matching_equipment_total: match.filter((group) => group.kind === "EQUIPMENT").length,
       matching_attribute_total: match.reduce((sum, group) => sum + group.matching_attribute_count, 0),
-      matching_equipment_by_type: { TWO_WINDING_TRANSFORMER: match.filter((group) => group.kind === "EQUIPMENT").length },
+      matching_equipment_by_type: Object.fromEntries(["TWO_WINDING_TRANSFORMER", "BUS"].map((type) =>
+        [type, match.filter((group) => group.registry_type === type).length])),
     };
     const group = groups.find((item) => item.group_id === params.get("group_id"));
     if (!group) return { __status: 404, detail: "Group unavailable" };
     const candidateId = params.get("candidate_id");
-    const items = match.includes(group) ? candidatesFor(group) : [];
-    return { ...page(candidateId ? items.filter((candidate) => candidate.id === candidateId) : items, params, 20), group, identification: group.kind === "UNASSIGNED" ? null : {
-      id: group.group_id, page_id: candidateFor(group).page_id, attempt_id: id(8, 0),
-      kind: "EQUIPMENT", display_name: group.label, registry_display_name: "Transformer",
-      registry_type: group.registry_type, tag: group.tag,
-      evidence_ids: [],
-    } };
+    const identification = identificationFor(group);
+    const items = candidateId === identification?.id ? [identification] : match.includes(group) ? candidatesFor(group) : [];
+    return { ...page(candidateId ? items.filter((candidate) => candidate.id === candidateId) : items, params, 20), group, identification };
   }
   return {
     run: { ...selectedRun, started_at: selectedRun.created_at, finished_at: new Date(Date.parse(selectedRun.created_at) + 73000).toISOString() },

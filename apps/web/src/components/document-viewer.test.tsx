@@ -489,6 +489,7 @@ describe("DocumentViewer", () => {
       id: candidateId, page_id: "page-two", attempt_id: "attempt", kind: "EQUIPMENT",
       display_name: "TX-009", registry_display_name: "LV Breaker", registry_type: "LV_BREAKER",
       tag: "TX-009", evidence_ids: [evidenceId],
+      parent_equipment: null, parent_tag: null, parent_evidence_ids: [],
     } : {
       id: candidateId, page_id: "page-two", attempt_id: "attempt", kind: "ATTRIBUTE",
       owner_mode: "UNCERTAIN", proposed_owners: [{ equipment_id: groupId, local_ref: "equipment-1" }],
@@ -850,5 +851,71 @@ describe("DocumentViewerPage", () => {
     expect(
       screen.getByRole("link", { name: "Back to documents" }),
     ).toHaveAttribute("href", `/projects/${P}/revisions/${R}`);
+  });
+});
+
+describe("assembly relationships", () => {
+  it.each(["resolved", "reported", "none"])("presents %s parent information independently of identification", async (state) => {
+    const runId = "10000000-0000-4000-8000-000000000001";
+    const childId = "30000000-0000-4000-8000-000000000003";
+    const parentId = "30000000-0000-4000-8000-000000000004";
+    const identityId = "50000000-0000-4000-8000-000000000004";
+    const evidenceId = "50000000-0000-4000-8000-000000000005";
+    const run = { id: runId, status: "COMPLETED" as const, processing_run_id: "processing", profile_key: "phase-6r", created_at: "2026-01-20T12:00:00Z" };
+    const child: Candidate = {
+      id: childId, page_id: "page-two", attempt_id: "attempt", kind: "EQUIPMENT",
+      display_name: "LV Breaker 1", registry_display_name: "LV Breaker", registry_type: "LV_BREAKER",
+      tag: null, parent_equipment: state === "resolved" ? {
+        id: parentId, registry_display_name: "Bus", tag: "PANEL-A",
+      } : null, parent_tag: state === "reported" ? "PANEL-B" : null,
+      evidence_ids: state === "none" ? [identityId] : [identityId, evidenceId],
+      parent_evidence_ids: state === "none" ? [] : [evidenceId],
+    };
+    const group = { group_id: childId, kind: "EQUIPMENT" as const, label: child.display_name,
+      tag: null, registry_type: "LV_BREAKER", page_numbers: [2], matching_candidate_count: 1,
+      matching_attribute_count: 0, matching_identification_count: 1 };
+    const pinned = { id: "pinned-image", url: "https://files.example/pinned-page.png", sha256: "digest", expires_seconds: 90 };
+    vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
+      revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
+      extraction: { latest_attempt: run, effective_result: run, active_runs: [], previous_populated_result: null }, enrichment: null,
+    } });
+    vi.mocked(getGroupCandidates).mockResolvedValue({ total: 1, next_cursor: null, previous_cursor: null, items: [child], group, identification: child });
+    vi.mocked(getRunSources).mockResolvedValue({ items: [{
+      page_id: "page-two", page_number: 2, page_image_id: pinned.id, prepared_result_id: "prep",
+      spatial_result_id: "layout", layout_producer_run_id: "producer", prepared_manifest_hash: "hash", spatial_manifest_hash: "hash", page_context_hash: "page-hash",
+    }] });
+    vi.mocked(getEvidence).mockResolvedValue({
+      id: evidenceId, candidate_id: childId, role: "PARENT", input_ordinal: null,
+      page_id: "page-two", page_image_id: pinned.id, page_image: pinned,
+      page_image_width: 1200, page_image_height: 800, candidate_source_support: null,
+      localization: "PAGE_REPORTED", page_basis: "Schedule identifies the parent assembly.",
+    });
+    nav.search = `mode=evidence&extractionRun=${runId}&equipmentGroup=${childId}&search=breaker`;
+    const view = renderViewer();
+    await screen.findByRole("heading", { name: child.display_name });
+    if (state === "none") {
+      expect(screen.queryByRole("region", { name: "Parent assembly" })).toBeNull();
+      return;
+    }
+    const panel = within(screen.getByRole("region", { name: "Parent assembly" }));
+    if (state === "reported") {
+      expect(panel.getByText("PANEL-B")).toBeVisible();
+      expect(panel.getByText(/Unresolved/)).toBeVisible();
+      expect(panel.queryByRole("button", { name: /PANEL-B/ })).toBeNull();
+    }
+    await userEvent.click(panel.getByRole("button", { name: "Locate assembly evidence" }));
+    nav.search = nav.push.mock.lastCall?.[0].split("?")[1] ?? "";
+    expect(nav.search).toContain(`fragment=${evidenceId}`);
+    view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
+    expect(await panel.findByText(/Schedule identifies the parent assembly/)).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Equipment identification" })).toBeNull();
+    if (state === "resolved") {
+      await userEvent.click(panel.getByRole("button", { name: "Bus · PANEL-A" }));
+      const target = nav.push.mock.lastCall?.[0];
+      expect(target).toContain(`equipmentGroup=${parentId}`);
+      expect(target).toContain(`extractionRun=${runId}`);
+      expect(target).toContain("search=breaker");
+      expect(target).not.toContain("fragment=");
+    }
   });
 });
