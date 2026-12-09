@@ -171,6 +171,7 @@
               "type": "array"
             },
             "parent_row": {
+              "minimum": 1,
               "type": [
                 "integer",
                 "null"

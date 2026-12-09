@@ -6,7 +6,7 @@ Read schedule rows, accessory entries, notes, quantity summaries and diagram sym
 
 Use the exact supported registry key for the equipment type, using supported engineering inference; omit equipment that cannot be classified. Classify an assembly only when its function or designation supports the registry type. An enclosure or its contained devices alone does not establish that type. Include independently supported devices within assemblies while keeping subordinate components and accessories with their parent equipment.
 
-Establish parent equipment relationships where the source identifies an equipment occurrence as belonging to an assembly. Reference the parent by its row number when it is recognized on the same page; otherwise preserve its explicitly reported equipment tag, if available. Give source locations supporting the relationship. Do not invent parent relationships.
+Establish parent equipment relationships where the source identifies or reasonably implies that an equipment occurrence belongs to an assembly. Reference the parent by its one-based row number (starting at 1) when it is recognized on the same page; otherwise preserve its explicitly reported equipment tag, if available. Provide source locations supporting the relationship where identifiable. Do not invent parent relationships.
 
 Preserve the equipment tag exactly as shown, including capitalization. Use null if no tag is shown. Schedule positions and model numbers are not equipment tags. Return one row per occurrence.
 

@@ -1938,7 +1938,7 @@ def test_recognition_admission_audit_uses_the_fenced_dispatch_receipt(operation_
         "fragment_order",
         "foreign_parent",
         "parent_cycle",
-        "parent_without_evidence",
+        "self_parent_without_evidence",
         "missing_candidate",
         "missing_fragment",
     ],
@@ -2092,11 +2092,11 @@ def test_canonical_recognition_persistence(operation_context, mutation):
                     }
                 if mutation == "thirteen":
                     fragments[-1]["reason_code"] = "INVALID_RECOGNITION_LOCATOR"
-                if mutation in {"foreign_parent", "parent_cycle", "parent_without_evidence"}:
+                if mutation in {"foreign_parent", "parent_cycle", "self_parent_without_evidence"}:
                     item["parent_ref"] = (
                         "equipment-99" if mutation == "foreign_parent" else "equipment-1"
                     )
-                    if mutation != "parent_without_evidence":
+                    if mutation != "self_parent_without_evidence":
                         fragments[-2] = fragments[-1]
                         fragments[-1] = {
                             "kind": "PAGE",
@@ -2758,8 +2758,8 @@ def test_assembly_relationship_survives_dispatch_publication_and_signed_evidence
         {
             "equipment": [
                 row | dict(parent_row=4, parent_locations=[relationship]),
-                row | dict(parent_row=4, parent_locations=[relationship]),
-                row | dict(parent_tag="Other-Panel", parent_locations=[relationship]),
+                row | dict(parent_row=4),
+                row | dict(parent_tag="Other-Panel", parent_locations=[None]),
                 row | dict(type="BUS"),
             ]
         }
@@ -2825,7 +2825,10 @@ def test_assembly_relationship_survives_dispatch_publication_and_signed_evidence
     assert sum((item["parent_equipment"] or {}).get("id") == parent["id"] for item in breakers) == 2
     (unresolved,) = [item for item in breakers if not item["parent_equipment"]]
     assert unresolved["parent_tag"] == "Other-Panel"
+    assert sum(not breaker["parent_evidence_ids"] for breaker in breakers) == 2
     for breaker in breakers:
+        if not breaker["parent_evidence_ids"]:
+            continue
         (evidence_id,) = breaker["parent_evidence_ids"]
         evidence = client.get(f"{path}/evidence/{evidence_id}")
         assert evidence.status_code == 200, evidence.text

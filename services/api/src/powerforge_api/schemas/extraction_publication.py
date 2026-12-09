@@ -63,7 +63,10 @@ class EquipmentCandidate(CandidateBase):
     tag: str | None
     parent_equipment: ParentEquipment | None = None
     parent_tag: str | None = None
-    parent_evidence_ids: list[UUID] = Field(default_factory=list)
+    parent_evidence_ids: list[UUID] = Field(
+        default_factory=list,
+        description="Association fragments. Empty when no usable locations were supplied.",
+    )
 
 
 class ProposedOwner(BaseModel):

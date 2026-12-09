@@ -112,7 +112,7 @@ class ExtractionProfile(ExecutionProfile):
 
 
 def structured_schema(value: dict, *, attribute_constraints=False) -> dict:
-    """Use the provider subset, with targeted constraints only for Stage 2."""
+    """Use the provider subset and the constraints supported by each stage."""
     properties = {}
 
     def project(child):
@@ -134,6 +134,12 @@ def structured_schema(value: dict, *, attribute_constraints=False) -> dict:
             "title",
             "description",
         }:
+            properties[name] = child
+        elif (
+            not attribute_constraints
+            and name == "minimum"
+            and value.get("type") == ["integer", "null"]
+        ):
             properties[name] = child
         elif attribute_constraints and (
             (name in {"minItems", "maxItems"} and value.get("title") in {"Owner Refs", "Inputs"})

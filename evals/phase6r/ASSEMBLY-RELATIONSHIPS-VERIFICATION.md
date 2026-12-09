@@ -36,3 +36,13 @@ The [source-reviewed preflight](ASSEMBLY-RELATIONSHIPS-PREFLIGHT.md) freezes 12 
 The subsequent [authorized live evaluation](assembly/REPORT.md) verified provider integration and fell short on relationship precision, recall, evidence quality and downstream ownership.
 
 Assembly membership is separate from Phase 8 connectivity and does not cause attribute inheritance or cross-page reconciliation.
+
+## Follow-up correction
+
+The recognition prompt explicitly numbers equipment rows from 1, and the provider schema sets `minimum: 1` on the nullable parent row. The existing local integer, range, endpoint, exclusivity and cycle checks remain authoritative. The prompt now permits a relationship based on document structure or engineering context. A missing, malformed or over-budget locator does not invalidate the relationship. Valid locators are retained, and malformed locator submissions remain visible through bounded diagnostics and the original response audit.
+
+Migration `6r_0014t_parent_evidence` updates the recognition publication guard without rewriting rows. The canonical result format stays at v2, with admission and publication policies advanced to v3. A disposable clone of the earlier assembly campaign had identical row checksums before and after the migration for 66 stage results, 324 candidates, 434 evidence fragments and 48 response audits. The Stage 2 stage manifest matched the frozen live campaign exactly. The API continues to return an empty association-evidence list when no locators are available. The viewer keeps the parent visible and hides evidence controls in that case. The Debugger explicitly reports the absence of association evidence.
+
+The completed campaign retains its original thresholds and scores. Follow-up evaluations will report association evidence quality as informational. No paid provider calls were made for this correction.
+
+Offline checks passed 192 contract, profile, transport and publication tests (17 integration selections skipped), 106 disposable PostgreSQL/API tests (three prior-head cutover cases skipped), 375 web tests, and 15 Debugger frontend tests. The Debugger backend passed 10 tests with the optional MinIO fixture skipped. Python lint/format checks, web lint and production build, and Debugger TypeScript and production build passed.

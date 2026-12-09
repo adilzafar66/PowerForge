@@ -20,8 +20,8 @@ from powerforge_extraction.contract_base import Contract, Hash
 VERSION = "equipment-recognition-v2"
 INPUT_VERSION = "recognition-image-v1"
 OCCURRENCE_IDENTITY_POLICY = "response-ordinal-v1"
-ADMISSION_POLICY = "recognition-admission-v2"
-PUBLICATION_POLICY = "recognition-publication-v2"
+ADMISSION_POLICY = "recognition-admission-v3"
+PUBLICATION_POLICY = "recognition-publication-v3"
 MAX_OCCURRENCES = 128
 MAX_LOCATORS = 12
 MAX_TAG_LENGTH = 128
@@ -60,7 +60,7 @@ _EQUIPMENT_SCHEMA = {
         tag={"type": ["string", "null"]},
         type_locations=_LOCATORS,
         tag_locations=_LOCATORS,
-        parent_row={"type": ["integer", "null"]},
+        parent_row={"type": ["integer", "null"], "minimum": 1},
         parent_tag={"type": ["string", "null"]},
         parent_locations=_LOCATORS,
     ),
@@ -209,11 +209,10 @@ class RecognitionOccurrence(Contract):
         if self.parent_ref is not None and self.parent_tag is not None:
             raise ValueError("Recognition parent reference and tag are mutually exclusive")
         parents = by_role["PARENT"]
-        if self.parent_ref is not None or self.parent_tag is not None:
-            if not any(not isinstance(item, UnresolvedEvidence) for item in parents):
-                raise ValueError("Recognition parent requires usable evidence")
-        elif parents:
+        if parents and self.parent_ref is None and self.parent_tag is None:
             raise ValueError("Recognition parent evidence requires an established relationship")
+        if parents and all(isinstance(item, UnresolvedEvidence) for item in parents):
+            raise ValueError("Recognition parent evidence must include a usable locator")
         if any(
             isinstance(item, UnresolvedEvidence)
             and item.reason_code != "INVALID_RECOGNITION_LOCATOR"

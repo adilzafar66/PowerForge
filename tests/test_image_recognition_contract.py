@@ -43,8 +43,8 @@ def test_canonical_resources_match_the_approved_contract():
     assert manifest["input_version"] == INPUT_VERSION
     assert manifest["request_digest_version"] == "responses-body-v1"
     assert manifest["occurrence_identity_policy"] == "response-ordinal-v1"
-    assert manifest["admission_policy"] == "recognition-admission-v2"
-    assert manifest["publication_policy"] == "recognition-publication-v2"
+    assert manifest["admission_policy"] == "recognition-admission-v3"
+    assert manifest["publication_policy"] == "recognition-publication-v3"
 
 
 @pytest.mark.parametrize(
@@ -376,10 +376,6 @@ def test_assembly_relationships_preserve_multiplicity_and_nested_forward_referen
         ({"parent_tag": ["TX"]}, "INVALID_PARENT_TAG"),
         ({"parent_tag": " TX"}, "INVALID_PARENT_TAG"),
         ({"parent_tag": "\ud800"}, "INVALID_PARENT_TAG"),
-        ({"parent_row": 2, "parent_locations": []}, "PARENT_EVIDENCE_UNAVAILABLE"),
-        ({"parent_row": 2, "parent_locations": [None]}, "PARENT_EVIDENCE_UNAVAILABLE"),
-        ({"parent_row": 2, "parent_locations": {}}, "INVALID_PARENT_LOCATIONS"),
-        ({"parent_row": 2, "parent_locations": [BOX] * 13}, "PARENT_LOCATOR_CAPACITY"),
         ({}, "INELIGIBLE_PARENT_LOCATION"),
     ],
 )
@@ -394,7 +390,7 @@ def test_invalid_parent_proposal_is_recoverable(proposal, code):
 
 
 def test_only_edges_in_the_cycle_are_removed():
-    rows = [OBSERVATION | {"parent_row": target, "parent_locations": [BOX]} for target in (2, 1, 1)]
+    rows = [OBSERVATION | {"parent_row": target, "parent_locations": []} for target in (2, 1, 1)]
     admission = admit(*rows)
     assert [row.parent_ref for row in admission.result.equipment] == [None, None, "equipment-1"]
     assert [d["ref"] for d in admission.diagnostics if d["code"] == "CYCLIC_PARENT"] == [
@@ -403,7 +399,6 @@ def test_only_edges_in_the_cycle_are_removed():
     ]
     pinned = admission.result.model_dump()
     pinned["equipment"][0]["parent_ref"] = "equipment-3"
-    pinned["equipment"][0]["evidence"] += (pinned["equipment"][2]["evidence"][-1],)
     with pytest.raises(ValidationError, match="same result"):
         ImageRecognitionResult.model_validate(pinned)
     pinned["equipment"][0]["parent_ref"] = "equipment-128"
@@ -415,7 +410,28 @@ def test_parent_locators_leave_room_for_both_missing_identity_roles():
     accepted = admit(OBSERVATION | {"parent_tag": "Panel", "parent_locations": [BOX] * 11})
     assert accepted.result.equipment[0].parent_tag == "Panel"
     assert len(accepted.result.equipment[0].evidence) == 13
-    rejected = admit(OBSERVATION | {"parent_tag": "Panel", "parent_locations": [BOX] * 12})
-    assert rejected.result.equipment[0].parent_tag is None
-    assert len(rejected.result.equipment[0].evidence) == 2
-    assert rejected.rejected_relationships == 1
+    over_budget = admit(OBSERVATION | {"parent_tag": "Panel", "parent_locations": [BOX] * 12})
+    assert over_budget.result.equipment[0].parent_tag == "Panel"
+    assert len(over_budget.result.equipment[0].evidence) == 2
+    assert over_budget.rejected_relationships == 0
+    assert over_budget.ineligible_locations == 12
+
+
+@pytest.mark.parametrize(
+    "locations, diagnostic",
+    [
+        ([], None),
+        ([None], "INVALID_RECOGNITION_LOCATOR"),
+        ({}, "INVALID_PARENT_LOCATIONS"),
+        ([BOX] * 13, "PARENT_LOCATOR_CAPACITY"),
+    ],
+)
+def test_local_parent_survives_unavailable_association_evidence(locations, diagnostic):
+    admission = admit(OBSERVATION | {"parent_row": 2, "parent_locations": locations}, OBSERVATION)
+    child = admission.result.equipment[0]
+    assert child.parent_ref == "equipment-2"
+    assert not any(item.role == "PARENT" for item in child.evidence)
+    assert admission.rejected_relationships == 0
+    assert [item["code"] for item in admission.diagnostics if item.get("role") == "PARENT"] == (
+        [diagnostic] if diagnostic else []
+    )

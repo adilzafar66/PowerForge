@@ -855,21 +855,22 @@ describe("DocumentViewerPage", () => {
 });
 
 describe("assembly relationships", () => {
-  it.each(["resolved", "reported", "none"])("presents %s parent information independently of identification", async (state) => {
+  it.each(["resolved", "reported", "resolved without evidence", "reported without evidence", "none"])("presents %s parent information independently of identification", async (state) => {
     const runId = "10000000-0000-4000-8000-000000000001";
     const childId = "30000000-0000-4000-8000-000000000003";
     const parentId = "30000000-0000-4000-8000-000000000004";
     const identityId = "50000000-0000-4000-8000-000000000004";
     const evidenceId = "50000000-0000-4000-8000-000000000005";
     const run = { id: runId, status: "COMPLETED" as const, processing_run_id: "processing", profile_key: "phase-6r", created_at: "2026-01-20T12:00:00Z" };
+    const hasEvidence = state === "resolved" || state === "reported";
     const child: Candidate = {
       id: childId, page_id: "page-two", attempt_id: "attempt", kind: "EQUIPMENT",
       display_name: "LV Breaker 1", registry_display_name: "LV Breaker", registry_type: "LV_BREAKER",
-      tag: null, parent_equipment: state === "resolved" ? {
+      tag: null, parent_equipment: state.startsWith("resolved") ? {
         id: parentId, registry_display_name: "Bus", tag: "PANEL-A",
-      } : null, parent_tag: state === "reported" ? "PANEL-B" : null,
-      evidence_ids: state === "none" ? [identityId] : [identityId, evidenceId],
-      parent_evidence_ids: state === "none" ? [] : [evidenceId],
+      } : null, parent_tag: state.startsWith("reported") ? "PANEL-B" : null,
+      evidence_ids: hasEvidence ? [identityId, evidenceId] : [identityId],
+      parent_evidence_ids: hasEvidence ? [evidenceId] : [],
     };
     const group = { group_id: childId, kind: "EQUIPMENT" as const, label: child.display_name,
       tag: null, registry_type: "LV_BREAKER", page_numbers: [2], matching_candidate_count: 1,
@@ -898,10 +899,15 @@ describe("assembly relationships", () => {
       return;
     }
     const panel = within(screen.getByRole("region", { name: "Parent assembly" }));
-    if (state === "reported") {
+    if (state.startsWith("reported")) {
       expect(panel.getByText("PANEL-B")).toBeVisible();
       expect(panel.getByText(/Unresolved/)).toBeVisible();
       expect(panel.queryByRole("button", { name: /PANEL-B/ })).toBeNull();
+    }
+    if (!hasEvidence) {
+      expect(panel.queryByRole("button", { name: "Locate assembly evidence" })).toBeNull();
+      if (state.startsWith("resolved")) expect(panel.getByRole("button", { name: "Bus · PANEL-A" })).toBeVisible();
+      return;
     }
     await userEvent.click(panel.getByRole("button", { name: "Locate assembly evidence" }));
     nav.search = nav.push.mock.lastCall?.[0].split("?")[1] ?? "";

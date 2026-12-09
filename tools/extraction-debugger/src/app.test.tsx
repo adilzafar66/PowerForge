@@ -185,7 +185,7 @@ it("filters and inspects recognition without assertion metrics", async () => {
       received: null, accepted: null, quarantined: 0,
     },
     rejections: [],
-    validated: { equipment: [{ local_ref: "equipment-1", registry_type: "LV_BREAKER", tag: "CB-01", evidence: [] }] },
+    validated: { equipment: [{ local_ref: "equipment-1", registry_type: "LV_BREAKER", tag: "CB-01", parent_tag: "Panel", evidence: [] }] },
     recognition_diagnostics: [{ ref: "equipment-1", code: "MISSING_TYPE_LOCATION" }],
     candidates: [{ ...detail.candidates[0], local_ref: "equipment-1", ordinal: 0, registry_type: "LV_BREAKER", tag: "CB-01" }],
     performance: {
@@ -219,5 +219,6 @@ it("filters and inspects recognition without assertion metrics", async () => {
   fireEvent.click(screen.getByText("Provider position 1 · equipment-1 · LV_BREAKER · CB-01"));
   expect(screen.getByText("Original provider occurrence")).toBeTruthy();
   expect(screen.getByText("Published equipment and evidence")).toBeTruthy();
+  expect(screen.getByText("Parent reported without association evidence.")).toBeTruthy();
   expect(screen.getByText("Recognition locator diagnostics")).toBeTruthy();
 });

@@ -241,12 +241,20 @@ function AttemptView({ id }: { id: string }) {
         const positions = object(parsed)?.equipment;
         const original = Array.isArray(positions) ? positions[ordinal] : undefined;
         const published = detail.candidates.find(candidate => candidate.ordinal === ordinal && candidate.local_ref === admitted?.local_ref);
+        const hasParent = typeof admitted?.parent_ref === "string" || typeof admitted?.parent_tag === "string";
+        const evidence = Array.isArray(admitted?.evidence) ? admitted.evidence : [];
+        const hasParentEvidence = evidence.some(locator => {
+          const fragment = object(locator);
+          return fragment?.role === "PARENT" && (fragment.kind === "REGION" || fragment.kind === "PAGE");
+        });
         return <details key={ordinal}>
           <summary>{`Provider position ${ordinal + 1} · ${String(admitted?.local_ref)} · ${String(admitted?.registry_type)}`}{typeof admitted?.tag === "string" && ` · ${admitted.tag}`}</summary>
           <div className="comparison">
             <section>{original === undefined ? <p>Original occurrence unavailable.</p>
               : <JsonTree value={original} name="Original provider occurrence" />}</section>
-            <section><JsonTree value={occurrence} name="Admitted occurrence and evidence" />
+            <section>{hasParent && !hasParentEvidence &&
+              <p className="muted">Parent reported without association evidence.</p>}
+              <JsonTree value={occurrence} name="Admitted occurrence and evidence" />
               {published && <JsonTree value={published} name="Published equipment and evidence" />}</section>
           </div>
         </details>;

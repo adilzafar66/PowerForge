@@ -164,12 +164,8 @@ def admit_recognition(wire: ImageRecognitionRequest, raw: bytes) -> RecognitionA
                     diagnostics.append(dict(ref=ref, role="PARENT", locator=index, code=code))
                 parent_evidence.append(locator)
             if not any(not isinstance(item, UnresolvedEvidence) for item in parent_evidence):
-                rejected.add(ref)
-                if not locations:
-                    missing += 1
-                diagnostics.append(dict(ref=ref, role="PARENT", code="PARENT_EVIDENCE_UNAVAILABLE"))
-                parent_ref, parent_tag, parent_evidence = None, None, []
-            elif parent_ref:
+                parent_evidence = []
+            if parent_ref:
                 parents[ref] = parent_ref
         rows.append(
             (

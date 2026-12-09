@@ -673,7 +673,7 @@ def dispatch_boundary(canonical_dispatch, monkeypatch):
         UnitExecution: delivery,
     }[model]
     # This is the only head where the successor may spend a provider call.
-    session.scalars.return_value.all.return_value = ["6r_0014s_assembly"]
+    session.scalars.return_value.all.return_value = ["6r_0014t_parent_evidence"]
     coordinator = ExtractionCoordinator(
         session, Settings(_env_file=None, extraction_external_enabled=True)
     )
