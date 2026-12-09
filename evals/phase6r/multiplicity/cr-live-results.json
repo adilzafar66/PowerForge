@@ -1,0 +1,974 @@
+{
+  "aggregate": {
+    "development_baseline": {
+      "cost_estimate_usd": "0.011959580",
+      "input_tokens": 42094,
+      "output_tokens": 19425,
+      "provider_latency": {
+        "max_ms": 21622,
+        "median_ms": 11931.5,
+        "n": 10,
+        "p90_nearest_rank_ms": 15206
+      },
+      "settled": 10
+    },
+    "development_expanded": {
+      "cost_estimate_usd": "0.011330075",
+      "input_tokens": 43024,
+      "output_tokens": 18126,
+      "provider_latency": {
+        "max_ms": 19140,
+        "median_ms": 11629.5,
+        "n": 10,
+        "p90_nearest_rank_ms": 14151
+      },
+      "settled": 10
+    },
+    "development_partial": {
+      "cost_estimate_usd": "0.011216160",
+      "input_tokens": 42214,
+      "output_tokens": 17933,
+      "provider_latency": {
+        "max_ms": 20677,
+        "median_ms": 10469.5,
+        "n": 10,
+        "p90_nearest_rank_ms": 16372
+      },
+      "settled": 10
+    },
+    "holdout_baseline": {
+      "cost_estimate_usd": "0",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider_latency": null,
+      "settled": 0
+    },
+    "holdout_expanded": {
+      "cost_estimate_usd": "0",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider_latency": null,
+      "settled": 0
+    },
+    "holdout_partial": {
+      "cost_estimate_usd": "0",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider_latency": null,
+      "settled": 0
+    }
+  },
+  "dispatches": 30,
+  "matrix_sha256": "3027c79ce29386e66e687a34371a4c8ca58b1e41fa16f4ca315a5bbfc15d8cf6",
+  "pages": {
+    "E01": {
+      "baseline": {
+        "1": {
+          "admitted": 3,
+          "admitted_relationships": 2,
+          "attempt_duration_ms": 12579,
+          "audit_sha256": "ad6e7334d3c2f7306d11f4116997686dc880a6cefe8f96a3234508314f4aac5a",
+          "cost_estimate_usd": "0.001163615",
+          "cost_upper_estimate_usd": "0.00152549",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 6
+          },
+          "provider_duration_ms": 11787,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 2,
+          "relationships_with_evidence": 2,
+          "request_bytes": 403771,
+          "request_sha256": "bfa404e48eaaac537a7638a5c5f2f9376f9e3f144d7f8017383a67afef7c8279",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1294,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2895,
+            "input_tokens": 4192,
+            "output_tokens": 1577,
+            "reasoning_tokens": 1273
+          }
+        },
+        "2": {
+          "admitted": 3,
+          "admitted_relationships": 2,
+          "attempt_duration_ms": 7828,
+          "audit_sha256": "7e3906ff96c9e2371a964d7fe0505911e4349cd2c30870af067f3aaea242181d",
+          "cost_estimate_usd": "0.00052769",
+          "cost_upper_estimate_usd": "0.00052769",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 5
+          },
+          "provider_duration_ms": 7051,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 2,
+          "relationships_with_evidence": 2,
+          "request_bytes": 403771,
+          "request_sha256": "bfa404e48eaaac537a7638a5c5f2f9376f9e3f144d7f8017383a67afef7c8279",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4189,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4192,
+            "output_tokens": 971,
+            "reasoning_tokens": 699
+          }
+        }
+      },
+      "expanded": {
+        "1": {
+          "admitted": 3,
+          "admitted_relationships": 2,
+          "attempt_duration_ms": 8754,
+          "audit_sha256": "8009ac1fb70c675ed7dc79e9b69a0326abef6caa39ec2945f9f0a8fd569e86b1",
+          "cost_estimate_usd": "0.000973545",
+          "cost_upper_estimate_usd": "0.00133542",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 6
+          },
+          "provider_duration_ms": 7947,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 2,
+          "relationships_with_evidence": 2,
+          "request_bytes": 404406,
+          "request_sha256": "dc5fd4e138883f7934d04e80fc11ad9947c196d54c0a57933683c16edab2d797",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1387,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2895,
+            "input_tokens": 4285,
+            "output_tokens": 1195,
+            "reasoning_tokens": 887
+          }
+        },
+        "2": {
+          "admitted": 3,
+          "admitted_relationships": 2,
+          "attempt_duration_ms": 12800,
+          "audit_sha256": "522921d1525a54e7cfccf5e3f1c980a1eb155d0760197650b2d0dc8365f5462b",
+          "cost_estimate_usd": "0.00097512",
+          "cost_upper_estimate_usd": "0.00097512",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 10
+          },
+          "provider_duration_ms": 12015,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 4,
+          "relationships_with_evidence": 2,
+          "request_bytes": 404406,
+          "request_sha256": "dc5fd4e138883f7934d04e80fc11ad9947c196d54c0a57933683c16edab2d797",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4282,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4285,
+            "output_tokens": 1864,
+            "reasoning_tokens": 1428
+          }
+        }
+      },
+      "partial": {
+        "1": {
+          "admitted": 3,
+          "admitted_relationships": 2,
+          "attempt_duration_ms": 11296,
+          "audit_sha256": "01c281d4ebba07c3d6ce4fc5cd17eff7c7431e86b53e6a610bea6f22b507a809",
+          "cost_estimate_usd": "0.000989735",
+          "cost_upper_estimate_usd": "0.00135161",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 6
+          },
+          "provider_duration_ms": 10486,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 2,
+          "relationships_with_evidence": 2,
+          "request_bytes": 403865,
+          "request_sha256": "1d959be309912e80940516ed4600e583f87b9d76775e64aeb006a6ba46c3b0c3",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1306,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2895,
+            "input_tokens": 4204,
+            "output_tokens": 1229,
+            "reasoning_tokens": 921
+          }
+        },
+        "2": {
+          "admitted": 3,
+          "admitted_relationships": 2,
+          "attempt_duration_ms": 9142,
+          "audit_sha256": "8a6711638241977054b7c4b48444e2e0621eb4b9359ccc883bc25cedff39bc08",
+          "cost_estimate_usd": "0.00061631",
+          "cost_upper_estimate_usd": "0.00061631",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 6
+          },
+          "provider_duration_ms": 8347,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 2,
+          "relationships_with_evidence": 2,
+          "request_bytes": 403865,
+          "request_sha256": "1d959be309912e80940516ed4600e583f87b9d76775e64aeb006a6ba46c3b0c3",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4201,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4204,
+            "output_tokens": 1148,
+            "reasoning_tokens": 840
+          }
+        }
+      }
+    },
+    "L33": {
+      "baseline": {
+        "1": {
+          "admitted": 8,
+          "admitted_relationships": 7,
+          "attempt_duration_ms": 14647,
+          "audit_sha256": "0ca1e47c207acf10ed8333f690b7da54d012386d5edd6b50cf0c62092599f2b1",
+          "cost_estimate_usd": "0.001599425",
+          "cost_upper_estimate_usd": "0.00212305",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 23
+          },
+          "provider_duration_ms": 13855,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 7,
+          "relationships_with_evidence": 7,
+          "request_bytes": 384911,
+          "request_sha256": "40a628a9cf55d1eae3abcf98fe463afdef317b7b4a210ee4b4ee439043b38826",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 4189,
+            "input_tokens": 4192,
+            "output_tokens": 2151,
+            "reasoning_tokens": 1134
+          }
+        },
+        "2": {
+          "admitted": 8,
+          "admitted_relationships": 7,
+          "attempt_duration_ms": 13620,
+          "audit_sha256": "641d9b124e9699b5f3ff58bb82a8b9e7839eb6fb1676f6dec4226b5357294c86",
+          "cost_estimate_usd": "0.00104569",
+          "cost_upper_estimate_usd": "0.00104569",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 17
+          },
+          "provider_duration_ms": 12893,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 7,
+          "relationships_with_evidence": 7,
+          "request_bytes": 384911,
+          "request_sha256": "40a628a9cf55d1eae3abcf98fe463afdef317b7b4a210ee4b4ee439043b38826",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4189,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4192,
+            "output_tokens": 2007,
+            "reasoning_tokens": 1182
+          }
+        }
+      },
+      "expanded": {
+        "1": {
+          "admitted": 8,
+          "admitted_relationships": 7,
+          "attempt_duration_ms": 12506,
+          "audit_sha256": "65c85ba1752bb825c75b4c76a66027a056665505b79cfbd74c9a434aa6a2e02c",
+          "cost_estimate_usd": "0.00143105",
+          "cost_upper_estimate_usd": "0.0019663",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 15
+          },
+          "provider_duration_ms": 11715,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 7,
+          "relationships_with_evidence": 7,
+          "request_bytes": 385546,
+          "request_sha256": "a0e32d0bbb8f19edbbd3e6789e9e46fd0c9efb12b40d507e2a58d16971ebbdae",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 4282,
+            "input_tokens": 4285,
+            "output_tokens": 1791,
+            "reasoning_tokens": 1034
+          }
+        },
+        "2": {
+          "admitted": 8,
+          "admitted_relationships": 7,
+          "attempt_duration_ms": 14183,
+          "audit_sha256": "013a04f83cc4de923fd6a52925b577ede883d90a93962700c2f7b6e37c33fbff",
+          "cost_estimate_usd": "0.00112712",
+          "cost_upper_estimate_usd": "0.00112712",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 16
+          },
+          "provider_duration_ms": 13450,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 7,
+          "relationships_with_evidence": 7,
+          "request_bytes": 385546,
+          "request_sha256": "a0e32d0bbb8f19edbbd3e6789e9e46fd0c9efb12b40d507e2a58d16971ebbdae",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4282,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4285,
+            "output_tokens": 2168,
+            "reasoning_tokens": 1375
+          }
+        }
+      },
+      "partial": {
+        "1": {
+          "admitted": 8,
+          "admitted_relationships": 7,
+          "attempt_duration_ms": 14105,
+          "audit_sha256": "864e56a0995f26ce69fe0a103f2da5618e8879cf4515af7bdead4152f1c9fb04",
+          "cost_estimate_usd": "0.001592925",
+          "cost_upper_estimate_usd": "0.00211805",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 23
+          },
+          "provider_duration_ms": 13318,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 7,
+          "relationships_with_evidence": 7,
+          "request_bytes": 385005,
+          "request_sha256": "e6902c96f9ea76ffaa37725da5b453ddb94924eaf99c83f40f0b9e452618b87c",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 4201,
+            "input_tokens": 4204,
+            "output_tokens": 2135,
+            "reasoning_tokens": 1118
+          }
+        },
+        "2": {
+          "admitted": 8,
+          "admitted_relationships": 7,
+          "attempt_duration_ms": 14274,
+          "audit_sha256": "390687122ab2c3e9d81fa3373fcf9d0eb069cc6e6c25ef7c77225aa05611c699",
+          "cost_estimate_usd": "0.00103481",
+          "cost_upper_estimate_usd": "0.00103481",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 16
+          },
+          "provider_duration_ms": 13486,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 7,
+          "relationships_with_evidence": 7,
+          "request_bytes": 385005,
+          "request_sha256": "e6902c96f9ea76ffaa37725da5b453ddb94924eaf99c83f40f0b9e452618b87c",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4201,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4204,
+            "output_tokens": 1985,
+            "reasoning_tokens": 1192
+          }
+        }
+      }
+    },
+    "L34": {
+      "baseline": {
+        "1": {
+          "admitted": 22,
+          "admitted_relationships": 21,
+          "attempt_duration_ms": 21978,
+          "audit_sha256": "9e9e5377f6c1abf53d7c1ca89e40fc42d00e90ccd7da65e0f1a1939e116df86d",
+          "cost_estimate_usd": "0.002358615",
+          "cost_upper_estimate_usd": "0.00272049",
+          "error": null,
+          "localization": {
+            "PAGE_REPORTED": 42,
+            "VISUAL_REPORTED": 24
+          },
+          "provider_duration_ms": 21622,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 21,
+          "relationships_with_evidence": 21,
+          "request_bytes": 194651,
+          "request_sha256": "7e74ae4fb404661e678bd4afac2be389af4d9525038676f0c24903d2b9323c70",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1294,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2895,
+            "input_tokens": 4192,
+            "output_tokens": 3967,
+            "reasoning_tokens": 1405
+          }
+        },
+        "2": {
+          "admitted": 8,
+          "admitted_relationships": 7,
+          "attempt_duration_ms": 15581,
+          "audit_sha256": "b1bfd4dcfba3e784f8885a244e178b62bcbb7de56067fb5de6b33b55a4b0f7d4",
+          "cost_estimate_usd": "0.00124819",
+          "cost_upper_estimate_usd": "0.00124819",
+          "error": null,
+          "localization": {
+            "UNRESOLVED": 1,
+            "VISUAL_REPORTED": 23
+          },
+          "provider_duration_ms": 15206,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 14,
+          "relationships_with_evidence": 7,
+          "request_bytes": 194651,
+          "request_sha256": "7e74ae4fb404661e678bd4afac2be389af4d9525038676f0c24903d2b9323c70",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4189,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4192,
+            "output_tokens": 2412,
+            "reasoning_tokens": 1363
+          }
+        }
+      },
+      "expanded": {
+        "1": {
+          "admitted": 22,
+          "admitted_relationships": 21,
+          "attempt_duration_ms": 19540,
+          "audit_sha256": "542ff8a3be20ec72e83b51031c7cac70ccf844fc1a24bd591e841858d1f9ef69",
+          "cost_estimate_usd": "0.002241045",
+          "cost_upper_estimate_usd": "0.00260292",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 45
+          },
+          "provider_duration_ms": 19140,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 21,
+          "relationships_with_evidence": 21,
+          "request_bytes": 195286,
+          "request_sha256": "093be991e635d1dae0976d1f627d776a2a1359435833180f3a3b457b7ea3fce0",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1387,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2895,
+            "input_tokens": 4285,
+            "output_tokens": 3730,
+            "reasoning_tokens": 1547
+          }
+        },
+        "2": {
+          "admitted": 8,
+          "admitted_relationships": 7,
+          "attempt_duration_ms": 14489,
+          "audit_sha256": "b82e252865e5f0b38b2d1299808d360963397955829c4cd03d2f13b608e1d381",
+          "cost_estimate_usd": "0.00121662",
+          "cost_upper_estimate_usd": "0.00121662",
+          "error": null,
+          "localization": {
+            "UNRESOLVED": 1,
+            "VISUAL_REPORTED": 17
+          },
+          "provider_duration_ms": 14151,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 7,
+          "relationships_with_evidence": 7,
+          "request_bytes": 195286,
+          "request_sha256": "093be991e635d1dae0976d1f627d776a2a1359435833180f3a3b457b7ea3fce0",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4282,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4285,
+            "output_tokens": 2347,
+            "reasoning_tokens": 1490
+          }
+        }
+      },
+      "partial": {
+        "1": {
+          "admitted": 22,
+          "admitted_relationships": 21,
+          "attempt_duration_ms": 21039,
+          "audit_sha256": "c5c8403a50a0022ac160fb9ef8a5c2a724c4667928125d2ffc7abe2467a36010",
+          "cost_estimate_usd": "0.002266735",
+          "cost_upper_estimate_usd": "0.00262861",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 44
+          },
+          "provider_duration_ms": 20677,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 21,
+          "relationships_with_evidence": 21,
+          "request_bytes": 194745,
+          "request_sha256": "63b11ca3fc347c210d85fd0ac5198c53e3dc19cebff28f9c7d98df12f0d72d12",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1306,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2895,
+            "input_tokens": 4204,
+            "output_tokens": 3783,
+            "reasoning_tokens": 1632
+          }
+        },
+        "2": {
+          "admitted": 21,
+          "admitted_relationships": 0,
+          "attempt_duration_ms": 16731,
+          "audit_sha256": "0274d1a15bc74002bbad7d14d5736636c1dbd06960661c838755d73205bc9599",
+          "cost_estimate_usd": "0.00125231",
+          "cost_upper_estimate_usd": "0.00125231",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 21
+          },
+          "provider_duration_ms": 16372,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 0,
+          "relationships_with_evidence": 0,
+          "request_bytes": 194745,
+          "request_sha256": "63b11ca3fc347c210d85fd0ac5198c53e3dc19cebff28f9c7d98df12f0d72d12",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4201,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4204,
+            "output_tokens": 2420,
+            "reasoning_tokens": 1007
+          }
+        }
+      }
+    },
+    "L35": {
+      "baseline": {
+        "1": {
+          "admitted": 6,
+          "admitted_relationships": 5,
+          "attempt_duration_ms": 9513,
+          "audit_sha256": "14eba91c2c2a81564ab83033f2af2e4883323535578044f6e048d44cf8310468",
+          "cost_estimate_usd": "0.001082615",
+          "cost_upper_estimate_usd": "0.00144449",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 12
+          },
+          "provider_duration_ms": 8846,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 5,
+          "relationships_with_evidence": 5,
+          "request_bytes": 365607,
+          "request_sha256": "b131572d02f74e9c71bf54c46e82182c71e3d851dfdd50d490722c49e3ebb4e1",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1294,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2895,
+            "input_tokens": 4192,
+            "output_tokens": 1415,
+            "reasoning_tokens": 816
+          }
+        },
+        "2": {
+          "admitted": 6,
+          "admitted_relationships": 5,
+          "attempt_duration_ms": 10830,
+          "audit_sha256": "f89a06695b8301498d37798f737e12726f3ccb65e04770b2711d5c7cb8bd03ad",
+          "cost_estimate_usd": "0.00083719",
+          "cost_upper_estimate_usd": "0.00083719",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 12
+          },
+          "provider_duration_ms": 10097,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 5,
+          "relationships_with_evidence": 5,
+          "request_bytes": 365607,
+          "request_sha256": "b131572d02f74e9c71bf54c46e82182c71e3d851dfdd50d490722c49e3ebb4e1",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4189,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4192,
+            "output_tokens": 1590,
+            "reasoning_tokens": 991
+          }
+        }
+      },
+      "expanded": {
+        "1": {
+          "admitted": 6,
+          "admitted_relationships": 5,
+          "attempt_duration_ms": 10221,
+          "audit_sha256": "b5ca2e7f18f354d5d06d3dc4f44da815d2d3209c4b40d39d0e52422f1e6f56cc",
+          "cost_estimate_usd": "0.000991545",
+          "cost_upper_estimate_usd": "0.00135342",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 11
+          },
+          "provider_duration_ms": 9519,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 5,
+          "relationships_with_evidence": 5,
+          "request_bytes": 366242,
+          "request_sha256": "1793be33ac307145fdb9e1910564e1d1bddb7f5a3bad11f8495bfd36777fdd8b",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1387,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2895,
+            "input_tokens": 4285,
+            "output_tokens": 1231,
+            "reasoning_tokens": 668
+          }
+        },
+        "2": {
+          "admitted": 6,
+          "admitted_relationships": 5,
+          "attempt_duration_ms": 12263,
+          "audit_sha256": "9c90832a0fa327424f8f81aca52d1d9f2d0771dcc9020b1df5cb43561cd7113f",
+          "cost_estimate_usd": "0.00101412",
+          "cost_upper_estimate_usd": "0.00101412",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 17
+          },
+          "provider_duration_ms": 11544,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 5,
+          "relationships_with_evidence": 5,
+          "request_bytes": 366242,
+          "request_sha256": "1793be33ac307145fdb9e1910564e1d1bddb7f5a3bad11f8495bfd36777fdd8b",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4282,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4285,
+            "output_tokens": 1942,
+            "reasoning_tokens": 1183
+          }
+        }
+      },
+      "partial": {
+        "1": {
+          "admitted": 6,
+          "admitted_relationships": 5,
+          "attempt_duration_ms": 11106,
+          "audit_sha256": "f46e9f6023aac4ddac002d692fa3181dbe53cfea4392f6bcd33a08d90d2ea565",
+          "cost_estimate_usd": "0.001111235",
+          "cost_upper_estimate_usd": "0.00147311",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 12
+          },
+          "provider_duration_ms": 10453,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 5,
+          "relationships_with_evidence": 5,
+          "request_bytes": 365701,
+          "request_sha256": "da03b4d1a8fc6bc0898e996f4018a0d3b36ee231b960d68d8ceb711d8157e489",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1306,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2895,
+            "input_tokens": 4204,
+            "output_tokens": 1472,
+            "reasoning_tokens": 873
+          }
+        },
+        "2": {
+          "admitted": 6,
+          "admitted_relationships": 5,
+          "attempt_duration_ms": 9311,
+          "audit_sha256": "4a4b2698bf8dc525f501a4f2d46ab31beac6e82d2faa7b2652bcf855a47209f7",
+          "cost_estimate_usd": "0.00070431",
+          "cost_upper_estimate_usd": "0.00070431",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 12
+          },
+          "provider_duration_ms": 8587,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 5,
+          "relationships_with_evidence": 5,
+          "request_bytes": 365701,
+          "request_sha256": "da03b4d1a8fc6bc0898e996f4018a0d3b36ee231b960d68d8ceb711d8157e489",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4201,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4204,
+            "output_tokens": 1324,
+            "reasoning_tokens": 725
+          }
+        }
+      }
+    },
+    "M10": {
+      "baseline": {
+        "1": {
+          "admitted": 5,
+          "admitted_relationships": 0,
+          "attempt_duration_ms": 11573,
+          "audit_sha256": "35ed56f851c6ef69b120337ca11ccd2444455d8c6626bcc77b529a8bb7a4e9dc",
+          "cost_estimate_usd": "0.00118549",
+          "cost_upper_estimate_usd": "0.00155824",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 8
+          },
+          "provider_duration_ms": 11124,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 0,
+          "relationships_with_evidence": 0,
+          "request_bytes": 748387,
+          "request_sha256": "aaa58b7dd8be2a8f6f6fdb2ff43bbaedc667fb898693062efd2ea85dda5a0ab4",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1294,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2982,
+            "input_tokens": 4279,
+            "output_tokens": 1599,
+            "reasoning_tokens": 1173
+          }
+        },
+        "2": {
+          "admitted": 3,
+          "admitted_relationships": 0,
+          "attempt_duration_ms": 12532,
+          "audit_sha256": "80ef551239cb893cab6dc469b1eae0a6f04358136823a631864d1c83b6fc1a29",
+          "cost_estimate_usd": "0.00091106",
+          "cost_upper_estimate_usd": "0.00091106",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 6
+          },
+          "provider_duration_ms": 12076,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 0,
+          "relationships_with_evidence": 0,
+          "request_bytes": 748387,
+          "request_sha256": "aaa58b7dd8be2a8f6f6fdb2ff43bbaedc667fb898693062efd2ea85dda5a0ab4",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4276,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4279,
+            "output_tokens": 1736,
+            "reasoning_tokens": 1436
+          }
+        }
+      },
+      "expanded": {
+        "1": {
+          "admitted": 0,
+          "admitted_relationships": 0,
+          "attempt_duration_ms": 6898,
+          "audit_sha256": "44e2ccb927f1d247ea0a553832a3198f37d610d41470b398987113bf41b359ec",
+          "cost_estimate_usd": "0.00085542",
+          "cost_upper_estimate_usd": "0.00122817",
+          "error": null,
+          "localization": {},
+          "provider_duration_ms": 6450,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 0,
+          "relationships_with_evidence": 0,
+          "request_bytes": 749022,
+          "request_sha256": "66890345758a34fb75b2ce98037883b75be47a41152e6fd2195dc828147ebbb1",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1387,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2982,
+            "input_tokens": 4372,
+            "output_tokens": 937,
+            "reasoning_tokens": 922
+          }
+        },
+        "2": {
+          "admitted": 2,
+          "admitted_relationships": 0,
+          "attempt_duration_ms": 7000,
+          "audit_sha256": "8d96d39b69d965e3c06a168b72817a016713dda19eabfaff37c60db23952ede8",
+          "cost_estimate_usd": "0.00050449",
+          "cost_upper_estimate_usd": "0.00050449",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 2
+          },
+          "provider_duration_ms": 6557,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 0,
+          "relationships_with_evidence": 0,
+          "request_bytes": 749022,
+          "request_sha256": "66890345758a34fb75b2ce98037883b75be47a41152e6fd2195dc828147ebbb1",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4369,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4372,
+            "output_tokens": 921,
+            "reasoning_tokens": 780
+          }
+        }
+      },
+      "partial": {
+        "1": {
+          "admitted": 0,
+          "admitted_relationships": 0,
+          "attempt_duration_ms": 10186,
+          "audit_sha256": "44e2ccb927f1d247ea0a553832a3198f37d610d41470b398987113bf41b359ec",
+          "cost_estimate_usd": "0.00096711",
+          "cost_upper_estimate_usd": "0.00133986",
+          "error": null,
+          "localization": {},
+          "provider_duration_ms": 9741,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 0,
+          "relationships_with_evidence": 0,
+          "request_bytes": 748481,
+          "request_sha256": "036dfe4168c3a4836c19f532992550fb9ea55d09082b231fd892953c2a3c4251",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1306,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2982,
+            "input_tokens": 4291,
+            "output_tokens": 1162,
+            "reasoning_tokens": 1147
+          }
+        },
+        "2": {
+          "admitted": 3,
+          "admitted_relationships": 0,
+          "attempt_duration_ms": 10845,
+          "audit_sha256": "6b38722e4fae8b4ec552197f6b716a6b015b9668935a7e85037a422e64e524b6",
+          "cost_estimate_usd": "0.00068068",
+          "cost_upper_estimate_usd": "0.00068068",
+          "error": null,
+          "localization": {
+            "VISUAL_REPORTED": 6
+          },
+          "provider_duration_ms": 10336,
+          "rejected_relationships": 0,
+          "relationship_evidence_regions": 0,
+          "relationships_with_evidence": 0,
+          "request_bytes": 748481,
+          "request_sha256": "036dfe4168c3a4836c19f532992550fb9ea55d09082b231fd892953c2a3c4251",
+          "reservation_microusd": 537288,
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 4288,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 0,
+            "input_tokens": 4291,
+            "output_tokens": 1275,
+            "reasoning_tokens": 975
+          }
+        }
+      }
+    }
+  }
+}

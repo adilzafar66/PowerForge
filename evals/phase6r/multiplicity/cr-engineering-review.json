@@ -1,0 +1,2029 @@
+{
+  "by_arm": {
+    "baseline": {
+      "admitted_local_memberships": 56,
+      "admitted_observations": 72,
+      "admitted_unresolved_tags": 0,
+      "correct_local_memberships": 42,
+      "correct_types": 50,
+      "correct_unresolved_memberships": 0,
+      "decidable_tags": 44,
+      "disputed_tags": 6,
+      "exact_localized_groups": 12,
+      "exact_tags": 44,
+      "expected_localized_groups": 26,
+      "expected_memberships": 42,
+      "expected_observations": 50,
+      "matched_observations": 50,
+      "occurrence_or_group_specific": 38,
+      "raw_observations": 72,
+      "recognized_reviewed_for_specificity": 50,
+      "relationships_with_evidence": 56,
+      "reviewed_types": 50,
+      "valid_responses": 10
+    },
+    "expanded": {
+      "admitted_local_memberships": 56,
+      "admitted_observations": 66,
+      "admitted_unresolved_tags": 0,
+      "correct_local_memberships": 42,
+      "correct_types": 50,
+      "correct_unresolved_memberships": 0,
+      "decidable_tags": 44,
+      "disputed_tags": 6,
+      "exact_localized_groups": 15,
+      "exact_tags": 44,
+      "expected_localized_groups": 26,
+      "expected_memberships": 42,
+      "expected_observations": 50,
+      "matched_observations": 50,
+      "occurrence_or_group_specific": 43,
+      "raw_observations": 66,
+      "recognized_reviewed_for_specificity": 50,
+      "relationships_with_evidence": 56,
+      "reviewed_types": 50,
+      "valid_responses": 10
+    },
+    "partial": {
+      "admitted_local_memberships": 49,
+      "admitted_observations": 80,
+      "admitted_unresolved_tags": 0,
+      "correct_local_memberships": 35,
+      "correct_types": 49,
+      "correct_unresolved_memberships": 0,
+      "decidable_tags": 43,
+      "disputed_tags": 6,
+      "exact_localized_groups": 8,
+      "exact_tags": 43,
+      "expected_localized_groups": 26,
+      "expected_memberships": 42,
+      "expected_observations": 50,
+      "matched_observations": 49,
+      "occurrence_or_group_specific": 42,
+      "raw_observations": 80,
+      "recognized_reviewed_for_specificity": 49,
+      "relationships_with_evidence": 49,
+      "reviewed_types": 49,
+      "valid_responses": 10
+    }
+  },
+  "by_trial": {
+    "baseline-1": {
+      "admitted_local_memberships": 35,
+      "admitted_observations": 44,
+      "admitted_unresolved_tags": 0,
+      "correct_local_memberships": 21,
+      "correct_types": 25,
+      "correct_unresolved_memberships": 0,
+      "decidable_tags": 22,
+      "disputed_tags": 3,
+      "exact_localized_groups": 2,
+      "exact_tags": 22,
+      "expected_localized_groups": 13,
+      "expected_memberships": 21,
+      "expected_observations": 25,
+      "matched_observations": 25,
+      "occurrence_or_group_specific": 18,
+      "raw_observations": 44,
+      "recognized_reviewed_for_specificity": 25,
+      "relationships_with_evidence": 35,
+      "reviewed_types": 25,
+      "valid_responses": 5
+    },
+    "baseline-2": {
+      "admitted_local_memberships": 21,
+      "admitted_observations": 28,
+      "admitted_unresolved_tags": 0,
+      "correct_local_memberships": 21,
+      "correct_types": 25,
+      "correct_unresolved_memberships": 0,
+      "decidable_tags": 22,
+      "disputed_tags": 3,
+      "exact_localized_groups": 10,
+      "exact_tags": 22,
+      "expected_localized_groups": 13,
+      "expected_memberships": 21,
+      "expected_observations": 25,
+      "matched_observations": 25,
+      "occurrence_or_group_specific": 20,
+      "raw_observations": 28,
+      "recognized_reviewed_for_specificity": 25,
+      "relationships_with_evidence": 21,
+      "reviewed_types": 25,
+      "valid_responses": 5
+    },
+    "expanded-1": {
+      "admitted_local_memberships": 35,
+      "admitted_observations": 39,
+      "admitted_unresolved_tags": 0,
+      "correct_local_memberships": 21,
+      "correct_types": 25,
+      "correct_unresolved_memberships": 0,
+      "decidable_tags": 22,
+      "disputed_tags": 3,
+      "exact_localized_groups": 6,
+      "exact_tags": 22,
+      "expected_localized_groups": 13,
+      "expected_memberships": 21,
+      "expected_observations": 25,
+      "matched_observations": 25,
+      "occurrence_or_group_specific": 25,
+      "raw_observations": 39,
+      "recognized_reviewed_for_specificity": 25,
+      "relationships_with_evidence": 35,
+      "reviewed_types": 25,
+      "valid_responses": 5
+    },
+    "expanded-2": {
+      "admitted_local_memberships": 21,
+      "admitted_observations": 27,
+      "admitted_unresolved_tags": 0,
+      "correct_local_memberships": 21,
+      "correct_types": 25,
+      "correct_unresolved_memberships": 0,
+      "decidable_tags": 22,
+      "disputed_tags": 3,
+      "exact_localized_groups": 9,
+      "exact_tags": 22,
+      "expected_localized_groups": 13,
+      "expected_memberships": 21,
+      "expected_observations": 25,
+      "matched_observations": 25,
+      "occurrence_or_group_specific": 18,
+      "raw_observations": 27,
+      "recognized_reviewed_for_specificity": 25,
+      "relationships_with_evidence": 21,
+      "reviewed_types": 25,
+      "valid_responses": 5
+    },
+    "partial-1": {
+      "admitted_local_memberships": 35,
+      "admitted_observations": 39,
+      "admitted_unresolved_tags": 0,
+      "correct_local_memberships": 21,
+      "correct_types": 25,
+      "correct_unresolved_memberships": 0,
+      "decidable_tags": 22,
+      "disputed_tags": 3,
+      "exact_localized_groups": 6,
+      "exact_tags": 22,
+      "expected_localized_groups": 13,
+      "expected_memberships": 21,
+      "expected_observations": 25,
+      "matched_observations": 25,
+      "occurrence_or_group_specific": 25,
+      "raw_observations": 39,
+      "recognized_reviewed_for_specificity": 25,
+      "relationships_with_evidence": 35,
+      "reviewed_types": 25,
+      "valid_responses": 5
+    },
+    "partial-2": {
+      "admitted_local_memberships": 14,
+      "admitted_observations": 41,
+      "admitted_unresolved_tags": 0,
+      "correct_local_memberships": 14,
+      "correct_types": 24,
+      "correct_unresolved_memberships": 0,
+      "decidable_tags": 21,
+      "disputed_tags": 3,
+      "exact_localized_groups": 2,
+      "exact_tags": 21,
+      "expected_localized_groups": 13,
+      "expected_memberships": 21,
+      "expected_observations": 25,
+      "matched_observations": 24,
+      "occurrence_or_group_specific": 17,
+      "raw_observations": 41,
+      "recognized_reviewed_for_specificity": 24,
+      "relationships_with_evidence": 14,
+      "reviewed_types": 24,
+      "valid_responses": 5
+    }
+  },
+  "pages": {
+    "E01": {
+      "baseline": {
+        "1": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              2
+            ],
+            "matched": [
+              1,
+              2,
+              3
+            ],
+            "notes": "Correct panel and two independent breakers from the printed quantity row, with local links. The adjacent provision does not add equipment.",
+            "specific": [
+              1,
+              2,
+              3
+            ],
+            "valid_memberships": [
+              2,
+              3
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 2,
+            "admitted_observations": 3,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 2,
+            "correct_types": 3,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 2,
+            "disputed_tags": 1,
+            "exact_localized_groups": 1,
+            "exact_tags": 2,
+            "expected_localized_groups": 1,
+            "expected_memberships": 2,
+            "expected_observations": 3,
+            "matched_observations": 3,
+            "occurrence_or_group_specific": 3,
+            "raw_observations": 3,
+            "recognized_reviewed_for_specificity": 3,
+            "relationships_with_evidence": 2,
+            "reviewed_types": 3,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            2
+          ]
+        },
+        "2": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              2
+            ],
+            "matched": [
+              1,
+              2,
+              3
+            ],
+            "notes": "Correct two-device group with specific common quantity evidence and both local links.",
+            "specific": [
+              1,
+              2,
+              3
+            ],
+            "valid_memberships": [
+              2,
+              3
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 2,
+            "admitted_observations": 3,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 2,
+            "correct_types": 3,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 2,
+            "disputed_tags": 1,
+            "exact_localized_groups": 1,
+            "exact_tags": 2,
+            "expected_localized_groups": 1,
+            "expected_memberships": 2,
+            "expected_observations": 3,
+            "matched_observations": 3,
+            "occurrence_or_group_specific": 3,
+            "raw_observations": 3,
+            "recognized_reviewed_for_specificity": 3,
+            "relationships_with_evidence": 2,
+            "reviewed_types": 3,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            2
+          ]
+        }
+      },
+      "expanded": {
+        "1": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              2
+            ],
+            "matched": [
+              1,
+              2,
+              3
+            ],
+            "notes": "Correct panel and two independent breakers from the printed quantity row, with local links. The adjacent provision does not add equipment.",
+            "specific": [
+              1,
+              2,
+              3
+            ],
+            "valid_memberships": [
+              2,
+              3
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 2,
+            "admitted_observations": 3,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 2,
+            "correct_types": 3,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 2,
+            "disputed_tags": 1,
+            "exact_localized_groups": 1,
+            "exact_tags": 2,
+            "expected_localized_groups": 1,
+            "expected_memberships": 2,
+            "expected_observations": 3,
+            "matched_observations": 3,
+            "occurrence_or_group_specific": 3,
+            "raw_observations": 3,
+            "recognized_reviewed_for_specificity": 3,
+            "relationships_with_evidence": 2,
+            "reviewed_types": 3,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            2
+          ]
+        },
+        "2": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              2
+            ],
+            "matched": [
+              1,
+              2,
+              3
+            ],
+            "notes": "Correct two-device group with both local links. The equipment regions include broader schedule context, but the only supplied quantity row is identifiable.",
+            "specific": [
+              1,
+              2,
+              3
+            ],
+            "valid_memberships": [
+              2,
+              3
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 2,
+            "admitted_observations": 3,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 2,
+            "correct_types": 3,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 2,
+            "disputed_tags": 1,
+            "exact_localized_groups": 1,
+            "exact_tags": 2,
+            "expected_localized_groups": 1,
+            "expected_memberships": 2,
+            "expected_observations": 3,
+            "matched_observations": 3,
+            "occurrence_or_group_specific": 3,
+            "raw_observations": 3,
+            "recognized_reviewed_for_specificity": 3,
+            "relationships_with_evidence": 2,
+            "reviewed_types": 3,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            2
+          ]
+        }
+      },
+      "partial": {
+        "1": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              2
+            ],
+            "matched": [
+              1,
+              2,
+              3
+            ],
+            "notes": "Correct two-device group with both local links. The equipment regions include broader schedule context, but the only supplied quantity row is identifiable.",
+            "specific": [
+              1,
+              2,
+              3
+            ],
+            "valid_memberships": [
+              2,
+              3
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 2,
+            "admitted_observations": 3,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 2,
+            "correct_types": 3,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 2,
+            "disputed_tags": 1,
+            "exact_localized_groups": 1,
+            "exact_tags": 2,
+            "expected_localized_groups": 1,
+            "expected_memberships": 2,
+            "expected_observations": 3,
+            "matched_observations": 3,
+            "occurrence_or_group_specific": 3,
+            "raw_observations": 3,
+            "recognized_reviewed_for_specificity": 3,
+            "relationships_with_evidence": 2,
+            "reviewed_types": 3,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            2
+          ]
+        },
+        "2": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              2
+            ],
+            "matched": [
+              1,
+              2,
+              3
+            ],
+            "notes": "Correct two-device group with both local links. The equipment regions include broader schedule context, but the only supplied quantity row is identifiable.",
+            "specific": [
+              1,
+              2,
+              3
+            ],
+            "valid_memberships": [
+              2,
+              3
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 2,
+            "admitted_observations": 3,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 2,
+            "correct_types": 3,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 2,
+            "disputed_tags": 1,
+            "exact_localized_groups": 1,
+            "exact_tags": 2,
+            "expected_localized_groups": 1,
+            "expected_memberships": 2,
+            "expected_observations": 3,
+            "matched_observations": 3,
+            "occurrence_or_group_specific": 3,
+            "raw_observations": 3,
+            "recognized_reviewed_for_specificity": 3,
+            "relationships_with_evidence": 2,
+            "reviewed_types": 3,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            2
+          ]
+        }
+      }
+    },
+    "L33": {
+      "baseline": {
+        "1": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "matched": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "notes": "Correct page quantity and local memberships. The same broad equipment region cites the entire branch schedule for every breaker.",
+            "specific": [
+              1
+            ],
+            "valid_memberships": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 7,
+            "admitted_observations": 8,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 7,
+            "correct_types": 8,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 7,
+            "disputed_tags": 1,
+            "exact_localized_groups": 0,
+            "exact_tags": 7,
+            "expected_localized_groups": 4,
+            "expected_memberships": 7,
+            "expected_observations": 8,
+            "matched_observations": 8,
+            "occurrence_or_group_specific": 1,
+            "raw_observations": 8,
+            "recognized_reviewed_for_specificity": 8,
+            "relationships_with_evidence": 7,
+            "reviewed_types": 8,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            2,
+            3,
+            1,
+            1
+          ]
+        },
+        "2": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              1,
+              0,
+              0,
+              1
+            ],
+            "matched": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "notes": "Correct total and all local links. Two boxes cover the table header, and the three repeated boxes drift across neighboring rows. One proposal each identifies the first and last rows.",
+            "specific": [
+              1,
+              4,
+              8
+            ],
+            "valid_memberships": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 7,
+            "admitted_observations": 8,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 7,
+            "correct_types": 8,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 7,
+            "disputed_tags": 1,
+            "exact_localized_groups": 1,
+            "exact_tags": 7,
+            "expected_localized_groups": 4,
+            "expected_memberships": 7,
+            "expected_observations": 8,
+            "matched_observations": 8,
+            "occurrence_or_group_specific": 3,
+            "raw_observations": 8,
+            "recognized_reviewed_for_specificity": 8,
+            "relationships_with_evidence": 7,
+            "reviewed_types": 8,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            2,
+            3,
+            1,
+            1
+          ]
+        }
+      },
+      "expanded": {
+        "1": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              2,
+              3,
+              1,
+              1
+            ],
+            "matched": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "notes": "Four distinct bands locate the printed quantity rows. Edges touch nearby text on the singleton rows, but the supported line remains readable and identifiable.",
+            "specific": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "valid_memberships": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 7,
+            "admitted_observations": 8,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 7,
+            "correct_types": 8,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 7,
+            "disputed_tags": 1,
+            "exact_localized_groups": 4,
+            "exact_tags": 7,
+            "expected_localized_groups": 4,
+            "expected_memberships": 7,
+            "expected_observations": 8,
+            "matched_observations": 8,
+            "occurrence_or_group_specific": 8,
+            "raw_observations": 8,
+            "recognized_reviewed_for_specificity": 8,
+            "relationships_with_evidence": 7,
+            "reviewed_types": 8,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            2,
+            3,
+            1,
+            1
+          ]
+        },
+        "2": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "matched": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "notes": "Model uses four bands in the 2/3/1/1 pattern, but the boxes are shifted down. They cut through the intended and neighboring lines or fall below the last line. Strict source-row assignment is ambiguous.",
+            "specific": [
+              1
+            ],
+            "valid_memberships": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 7,
+            "admitted_observations": 8,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 7,
+            "correct_types": 8,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 7,
+            "disputed_tags": 1,
+            "exact_localized_groups": 0,
+            "exact_tags": 7,
+            "expected_localized_groups": 4,
+            "expected_memberships": 7,
+            "expected_observations": 8,
+            "matched_observations": 8,
+            "occurrence_or_group_specific": 1,
+            "raw_observations": 8,
+            "recognized_reviewed_for_specificity": 8,
+            "relationships_with_evidence": 7,
+            "reviewed_types": 8,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            2,
+            3,
+            1,
+            1
+          ]
+        }
+      },
+      "partial": {
+        "1": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              2,
+              3,
+              1,
+              1
+            ],
+            "matched": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "notes": "The equipment regions distinguish the four quantity rows. Broad parent regions give assembly context.",
+            "specific": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "valid_memberships": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 7,
+            "admitted_observations": 8,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 7,
+            "correct_types": 8,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 7,
+            "disputed_tags": 1,
+            "exact_localized_groups": 4,
+            "exact_tags": 7,
+            "expected_localized_groups": 4,
+            "expected_memberships": 7,
+            "expected_observations": 8,
+            "matched_observations": 8,
+            "occurrence_or_group_specific": 8,
+            "raw_observations": 8,
+            "recognized_reviewed_for_specificity": 8,
+            "relationships_with_evidence": 7,
+            "reviewed_types": 8,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            2,
+            3,
+            1,
+            1
+          ]
+        },
+        "2": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "matched": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "notes": "Correct page quantity and memberships. All seven breakers cite the same whole-schedule rectangle.",
+            "specific": [
+              1
+            ],
+            "valid_memberships": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 7,
+            "admitted_observations": 8,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 7,
+            "correct_types": 8,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 7,
+            "disputed_tags": 1,
+            "exact_localized_groups": 0,
+            "exact_tags": 7,
+            "expected_localized_groups": 4,
+            "expected_memberships": 7,
+            "expected_observations": 8,
+            "matched_observations": 8,
+            "occurrence_or_group_specific": 1,
+            "raw_observations": 8,
+            "recognized_reviewed_for_specificity": 8,
+            "relationships_with_evidence": 7,
+            "reviewed_types": 8,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            2,
+            3,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "L34": {
+      "baseline": {
+        "1": {
+          "adjudication": {
+            "extras": {
+              "circuit_position_duplicates": [
+                3,
+                4,
+                6,
+                7,
+                9,
+                10,
+                12,
+                13,
+                15,
+                16,
+                18,
+                19,
+                21,
+                22
+              ]
+            },
+            "localized_group_counts": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "matched": [
+              1,
+              2,
+              5,
+              8,
+              11,
+              14,
+              17,
+              20
+            ],
+            "notes": "Fresh baseline trial also emits three copies per schedule row. Panel and local membership are recognized. Whole-page relationship citations accompany the row-specific equipment evidence.",
+            "specific": [
+              1,
+              2,
+              5,
+              8,
+              11,
+              14,
+              17,
+              20
+            ],
+            "valid_memberships": [
+              2,
+              5,
+              8,
+              11,
+              14,
+              17,
+              20
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 21,
+            "admitted_observations": 22,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 7,
+            "correct_types": 8,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 8,
+            "disputed_tags": 0,
+            "exact_localized_groups": 0,
+            "exact_tags": 8,
+            "expected_localized_groups": 7,
+            "expected_memberships": 7,
+            "expected_observations": 8,
+            "matched_observations": 8,
+            "occurrence_or_group_specific": 8,
+            "raw_observations": 22,
+            "recognized_reviewed_for_specificity": 8,
+            "relationships_with_evidence": 21,
+            "reviewed_types": 8,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "2": {
+          "adjudication": {
+            "localized_group_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "matched": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "notes": "One breaker per non-main row, with usable row-specific evidence and correct local links.",
+            "specific": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "valid_memberships": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 7,
+            "admitted_observations": 8,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 7,
+            "correct_types": 8,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 8,
+            "disputed_tags": 0,
+            "exact_localized_groups": 7,
+            "exact_tags": 8,
+            "expected_localized_groups": 7,
+            "expected_memberships": 7,
+            "expected_observations": 8,
+            "matched_observations": 8,
+            "occurrence_or_group_specific": 8,
+            "raw_observations": 8,
+            "recognized_reviewed_for_specificity": 8,
+            "relationships_with_evidence": 7,
+            "reviewed_types": 8,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "expanded": {
+        "1": {
+          "adjudication": {
+            "extras": {
+              "circuit_position_duplicates": [
+                3,
+                4,
+                6,
+                7,
+                9,
+                10,
+                12,
+                13,
+                15,
+                16,
+                18,
+                19,
+                21,
+                22
+              ]
+            },
+            "localized_group_counts": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "matched": [
+              1,
+              2,
+              5,
+              8,
+              11,
+              14,
+              17,
+              20
+            ],
+            "notes": "Panel and all seven distinct breaker rows are present. Each row is reported three times. Fourteen duplicate children also carry local links.",
+            "specific": [
+              1,
+              2,
+              5,
+              8,
+              11,
+              14,
+              17,
+              20
+            ],
+            "valid_memberships": [
+              2,
+              5,
+              8,
+              11,
+              14,
+              17,
+              20
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 21,
+            "admitted_observations": 22,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 7,
+            "correct_types": 8,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 8,
+            "disputed_tags": 0,
+            "exact_localized_groups": 0,
+            "exact_tags": 8,
+            "expected_localized_groups": 7,
+            "expected_memberships": 7,
+            "expected_observations": 8,
+            "matched_observations": 8,
+            "occurrence_or_group_specific": 8,
+            "raw_observations": 22,
+            "recognized_reviewed_for_specificity": 8,
+            "relationships_with_evidence": 21,
+            "reviewed_types": 8,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "2": {
+          "adjudication": {
+            "localized_group_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "matched": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "notes": "One breaker per non-main row, clear row evidence and valid local links. Association boxes are broad schedule context.",
+            "specific": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "valid_memberships": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 7,
+            "admitted_observations": 8,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 7,
+            "correct_types": 8,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 8,
+            "disputed_tags": 0,
+            "exact_localized_groups": 7,
+            "exact_tags": 8,
+            "expected_localized_groups": 7,
+            "expected_memberships": 7,
+            "expected_observations": 8,
+            "matched_observations": 8,
+            "occurrence_or_group_specific": 8,
+            "raw_observations": 8,
+            "recognized_reviewed_for_specificity": 8,
+            "relationships_with_evidence": 7,
+            "reviewed_types": 8,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "partial": {
+        "1": {
+          "adjudication": {
+            "extras": {
+              "circuit_position_duplicates": [
+                3,
+                4,
+                6,
+                7,
+                9,
+                10,
+                12,
+                13,
+                15,
+                16,
+                18,
+                19,
+                21,
+                22
+              ]
+            },
+            "localized_group_counts": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "matched": [
+              1,
+              2,
+              5,
+              8,
+              11,
+              14,
+              17,
+              20
+            ],
+            "notes": "All seven breaker rows have usable row-specific evidence, but each is still emitted three times. A broad shared region supports the reported local panel relationships.",
+            "specific": [
+              1,
+              2,
+              5,
+              8,
+              11,
+              14,
+              17,
+              20
+            ],
+            "valid_memberships": [
+              2,
+              5,
+              8,
+              11,
+              14,
+              17,
+              20
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 21,
+            "admitted_observations": 22,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 7,
+            "correct_types": 8,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 8,
+            "disputed_tags": 0,
+            "exact_localized_groups": 0,
+            "exact_tags": 8,
+            "expected_localized_groups": 7,
+            "expected_memberships": 7,
+            "expected_observations": 8,
+            "matched_observations": 8,
+            "occurrence_or_group_specific": 8,
+            "raw_observations": 22,
+            "recognized_reviewed_for_specificity": 8,
+            "relationships_with_evidence": 21,
+            "reviewed_types": 8,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "2": {
+          "adjudication": {
+            "extras": {
+              "circuit_position_duplicates": [
+                2,
+                3,
+                5,
+                6,
+                8,
+                9,
+                11,
+                12,
+                14,
+                15,
+                17,
+                18,
+                20,
+                21
+              ]
+            },
+            "localized_group_counts": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "matched": [
+              1,
+              4,
+              7,
+              10,
+              13,
+              16,
+              19
+            ],
+            "notes": "All seven breaker rows are independently identifiable, with some clipping in the lowest rows. Every row is triplicated. The panel and all parent references are omitted.",
+            "specific": [
+              1,
+              4,
+              7,
+              10,
+              13,
+              16,
+              19
+            ],
+            "valid_memberships": []
+          },
+          "counts": {
+            "admitted_local_memberships": 0,
+            "admitted_observations": 21,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 0,
+            "correct_types": 7,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 7,
+            "disputed_tags": 0,
+            "exact_localized_groups": 0,
+            "exact_tags": 7,
+            "expected_localized_groups": 7,
+            "expected_memberships": 7,
+            "expected_observations": 8,
+            "matched_observations": 7,
+            "occurrence_or_group_specific": 7,
+            "raw_observations": 21,
+            "recognized_reviewed_for_specificity": 7,
+            "relationships_with_evidence": 0,
+            "reviewed_types": 7,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "L35": {
+      "baseline": {
+        "1": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              5
+            ],
+            "matched": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "notes": "Correct five-device group and local links. The association regions give broad context.",
+            "specific": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "valid_memberships": [
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 5,
+            "admitted_observations": 6,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 5,
+            "correct_types": 6,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 5,
+            "disputed_tags": 1,
+            "exact_localized_groups": 1,
+            "exact_tags": 5,
+            "expected_localized_groups": 1,
+            "expected_memberships": 5,
+            "expected_observations": 6,
+            "matched_observations": 6,
+            "occurrence_or_group_specific": 6,
+            "raw_observations": 6,
+            "recognized_reviewed_for_specificity": 6,
+            "relationships_with_evidence": 5,
+            "reviewed_types": 6,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            5
+          ]
+        },
+        "2": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              5
+            ],
+            "matched": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "notes": "Correct panel and five-breaker group. The common branch schedule location identifies the single populated quantity row, and all five links are local.",
+            "specific": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "valid_memberships": [
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 5,
+            "admitted_observations": 6,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 5,
+            "correct_types": 6,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 5,
+            "disputed_tags": 1,
+            "exact_localized_groups": 1,
+            "exact_tags": 5,
+            "expected_localized_groups": 1,
+            "expected_memberships": 5,
+            "expected_observations": 6,
+            "matched_observations": 6,
+            "occurrence_or_group_specific": 6,
+            "raw_observations": 6,
+            "recognized_reviewed_for_specificity": 6,
+            "relationships_with_evidence": 5,
+            "reviewed_types": 6,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            5
+          ]
+        }
+      },
+      "expanded": {
+        "1": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              5
+            ],
+            "matched": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "notes": "Correct five-device group with a common branch schedule region and all local links.",
+            "specific": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "valid_memberships": [
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 5,
+            "admitted_observations": 6,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 5,
+            "correct_types": 6,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 5,
+            "disputed_tags": 1,
+            "exact_localized_groups": 1,
+            "exact_tags": 5,
+            "expected_localized_groups": 1,
+            "expected_memberships": 5,
+            "expected_observations": 6,
+            "matched_observations": 6,
+            "occurrence_or_group_specific": 6,
+            "raw_observations": 6,
+            "recognized_reviewed_for_specificity": 6,
+            "relationships_with_evidence": 5,
+            "reviewed_types": 6,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            5
+          ]
+        },
+        "2": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              5
+            ],
+            "matched": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "notes": "Correct five-device group with both the printed quantity row and contextual evidence, and all local links.",
+            "specific": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "valid_memberships": [
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 5,
+            "admitted_observations": 6,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 5,
+            "correct_types": 6,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 5,
+            "disputed_tags": 1,
+            "exact_localized_groups": 1,
+            "exact_tags": 5,
+            "expected_localized_groups": 1,
+            "expected_memberships": 5,
+            "expected_observations": 6,
+            "matched_observations": 6,
+            "occurrence_or_group_specific": 6,
+            "raw_observations": 6,
+            "recognized_reviewed_for_specificity": 6,
+            "relationships_with_evidence": 5,
+            "reviewed_types": 6,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            5
+          ]
+        }
+      },
+      "partial": {
+        "1": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              5
+            ],
+            "matched": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "notes": "Correct five-device quantity group, source evidence and five local links.",
+            "specific": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "valid_memberships": [
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 5,
+            "admitted_observations": 6,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 5,
+            "correct_types": 6,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 5,
+            "disputed_tags": 1,
+            "exact_localized_groups": 1,
+            "exact_tags": 5,
+            "expected_localized_groups": 1,
+            "expected_memberships": 5,
+            "expected_observations": 6,
+            "matched_observations": 6,
+            "occurrence_or_group_specific": 6,
+            "raw_observations": 6,
+            "recognized_reviewed_for_specificity": 6,
+            "relationships_with_evidence": 5,
+            "reviewed_types": 6,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            5
+          ]
+        },
+        "2": {
+          "adjudication": {
+            "disputed_tags": [
+              1
+            ],
+            "localized_group_counts": [
+              5
+            ],
+            "matched": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "notes": "Correct panel and five-breaker group. The common branch schedule location identifies the single populated quantity row, and all five links are local.",
+            "specific": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "valid_memberships": [
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "counts": {
+            "admitted_local_memberships": 5,
+            "admitted_observations": 6,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 5,
+            "correct_types": 6,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 5,
+            "disputed_tags": 1,
+            "exact_localized_groups": 1,
+            "exact_tags": 5,
+            "expected_localized_groups": 1,
+            "expected_memberships": 5,
+            "expected_observations": 6,
+            "matched_observations": 6,
+            "occurrence_or_group_specific": 6,
+            "raw_observations": 6,
+            "recognized_reviewed_for_specificity": 6,
+            "relationships_with_evidence": 5,
+            "reviewed_types": 6,
+            "valid_responses": 1
+          },
+          "expected_group_counts": [
+            5
+          ]
+        }
+      }
+    },
+    "M10": {
+      "baseline": {
+        "1": {
+          "adjudication": {
+            "extras": {
+              "ct_provision": [
+                1,
+                2,
+                3
+              ],
+              "disputed_internal_buses": [
+                4,
+                5
+              ]
+            },
+            "localized_group_counts": [],
+            "matched": [],
+            "notes": "Three CTs cited provision notes. Two internal buses cited the compartment note. Count the buses as out of independent equipment scope in the frozen score, with separate sensitivity.",
+            "specific": [],
+            "valid_memberships": []
+          },
+          "counts": {
+            "admitted_local_memberships": 0,
+            "admitted_observations": 5,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 0,
+            "correct_types": 0,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 0,
+            "disputed_tags": 0,
+            "exact_localized_groups": 0,
+            "exact_tags": 0,
+            "expected_localized_groups": 0,
+            "expected_memberships": 0,
+            "expected_observations": 0,
+            "matched_observations": 0,
+            "occurrence_or_group_specific": 0,
+            "raw_observations": 5,
+            "recognized_reviewed_for_specificity": 0,
+            "relationships_with_evidence": 0,
+            "reviewed_types": 0,
+            "valid_responses": 1
+          },
+          "expected_group_counts": []
+        },
+        "2": {
+          "adjudication": {
+            "extras": {
+              "ct_provision": [
+                1,
+                2,
+                3
+              ]
+            },
+            "localized_group_counts": [],
+            "matched": [],
+            "notes": "Three CTs were inferred from mounting provisions.",
+            "specific": [],
+            "valid_memberships": []
+          },
+          "counts": {
+            "admitted_local_memberships": 0,
+            "admitted_observations": 3,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 0,
+            "correct_types": 0,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 0,
+            "disputed_tags": 0,
+            "exact_localized_groups": 0,
+            "exact_tags": 0,
+            "expected_localized_groups": 0,
+            "expected_memberships": 0,
+            "expected_observations": 0,
+            "matched_observations": 0,
+            "occurrence_or_group_specific": 0,
+            "raw_observations": 3,
+            "recognized_reviewed_for_specificity": 0,
+            "relationships_with_evidence": 0,
+            "reviewed_types": 0,
+            "valid_responses": 1
+          },
+          "expected_group_counts": []
+        }
+      },
+      "expanded": {
+        "1": {
+          "adjudication": {
+            "localized_group_counts": [],
+            "matched": [],
+            "notes": "Successful empty result on the CT-provision page.",
+            "specific": [],
+            "valid_memberships": []
+          },
+          "counts": {
+            "admitted_local_memberships": 0,
+            "admitted_observations": 0,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 0,
+            "correct_types": 0,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 0,
+            "disputed_tags": 0,
+            "exact_localized_groups": 0,
+            "exact_tags": 0,
+            "expected_localized_groups": 0,
+            "expected_memberships": 0,
+            "expected_observations": 0,
+            "matched_observations": 0,
+            "occurrence_or_group_specific": 0,
+            "raw_observations": 0,
+            "recognized_reviewed_for_specificity": 0,
+            "relationships_with_evidence": 0,
+            "reviewed_types": 0,
+            "valid_responses": 1
+          },
+          "expected_group_counts": []
+        },
+        "2": {
+          "adjudication": {
+            "extras": {
+              "disputed_internal_buses": [
+                1,
+                2
+              ]
+            },
+            "localized_group_counts": [],
+            "matched": [],
+            "notes": "The response excluded CTs but reported two internal buses from compartment notes. The frozen target has no independently supplied equipment here.",
+            "specific": [],
+            "valid_memberships": []
+          },
+          "counts": {
+            "admitted_local_memberships": 0,
+            "admitted_observations": 2,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 0,
+            "correct_types": 0,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 0,
+            "disputed_tags": 0,
+            "exact_localized_groups": 0,
+            "exact_tags": 0,
+            "expected_localized_groups": 0,
+            "expected_memberships": 0,
+            "expected_observations": 0,
+            "matched_observations": 0,
+            "occurrence_or_group_specific": 0,
+            "raw_observations": 2,
+            "recognized_reviewed_for_specificity": 0,
+            "relationships_with_evidence": 0,
+            "reviewed_types": 0,
+            "valid_responses": 1
+          },
+          "expected_group_counts": []
+        }
+      },
+      "partial": {
+        "1": {
+          "adjudication": {
+            "localized_group_counts": [],
+            "matched": [],
+            "notes": "Successful empty result on the CT-provision page.",
+            "specific": [],
+            "valid_memberships": []
+          },
+          "counts": {
+            "admitted_local_memberships": 0,
+            "admitted_observations": 0,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 0,
+            "correct_types": 0,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 0,
+            "disputed_tags": 0,
+            "exact_localized_groups": 0,
+            "exact_tags": 0,
+            "expected_localized_groups": 0,
+            "expected_memberships": 0,
+            "expected_observations": 0,
+            "matched_observations": 0,
+            "occurrence_or_group_specific": 0,
+            "raw_observations": 0,
+            "recognized_reviewed_for_specificity": 0,
+            "relationships_with_evidence": 0,
+            "reviewed_types": 0,
+            "valid_responses": 1
+          },
+          "expected_group_counts": []
+        },
+        "2": {
+          "adjudication": {
+            "extras": {
+              "ct_provision": [
+                1,
+                2,
+                3
+              ]
+            },
+            "localized_group_counts": [],
+            "matched": [],
+            "notes": "Three CTs were inferred from mounting provisions despite the retained eligibility guidance.",
+            "specific": [],
+            "valid_memberships": []
+          },
+          "counts": {
+            "admitted_local_memberships": 0,
+            "admitted_observations": 3,
+            "admitted_unresolved_tags": 0,
+            "correct_local_memberships": 0,
+            "correct_types": 0,
+            "correct_unresolved_memberships": 0,
+            "decidable_tags": 0,
+            "disputed_tags": 0,
+            "exact_localized_groups": 0,
+            "exact_tags": 0,
+            "expected_localized_groups": 0,
+            "expected_memberships": 0,
+            "expected_observations": 0,
+            "matched_observations": 0,
+            "occurrence_or_group_specific": 0,
+            "raw_observations": 3,
+            "recognized_reviewed_for_specificity": 0,
+            "relationships_with_evidence": 0,
+            "reviewed_types": 0,
+            "valid_responses": 1
+          },
+          "expected_group_counts": []
+        }
+      }
+    }
+  }
+}
