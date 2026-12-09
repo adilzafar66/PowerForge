@@ -31,6 +31,7 @@ def summarize(archive):
     if [entry[0] for entry in dispatch] != [slot["slot"] for slot in slots[: len(dispatch)]]:
         raise ValueError("Dispatch order differs from the approved prefix")
     pages = {}
+    settled_rows = []
     for row, spec in zip(dispatch, slots, strict=False):
         slot, receipt, wire, reserve, state = row
         pin = json.loads((archive / f"{slot}.request-pin.json").read_bytes())
@@ -67,16 +68,19 @@ def summarize(archive):
                 cost_estimate_usd=str(cost(full["usage"])),
                 cost_upper_estimate_usd=str(cost(full["usage"], upper=True)),
             )
-        pages.setdefault(spec["case"], {})[spec["arm"]] = result
+            settled_rows.append((spec["case"], spec["arm"], result))
+        page = pages.setdefault(spec["case"], {})
+        if "trial" in spec:
+            page.setdefault(spec["arm"], {})[str(spec["trial"])] = result
+        else:
+            page[spec["arm"]] = result
     aggregates = {}
     for cohort in ("development", "holdout"):
         for arm in matrix["arm_profiles"]:
             rows = [
-                pair[arm]
-                for case, pair in pages.items()
-                if case.startswith("H") == (cohort == "holdout")
-                and arm in pair
-                and pair[arm]["state"] == "settled"
+                row
+                for case, row_arm, row in settled_rows
+                if row_arm == arm and case.startswith("H") == (cohort == "holdout")
             ]
             aggregates[f"{cohort}_{arm}"] = {
                 "settled": len(rows),

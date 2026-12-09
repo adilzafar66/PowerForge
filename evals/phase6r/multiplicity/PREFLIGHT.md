@@ -1,10 +1,12 @@
 # Equipment recognition and multiplicity refinement
 
+This is the historical plan for the completed comparison. The targeted follow-up is defined in the [Milestone C-R preflight](C-R-PREFLIGHT.md).
+
 ## Milestones A–B
 
 The supplied eight-paragraph recognition prompt replaced the Stage 1 prompt verbatim. It corrects “list” to “lists,” removes diagram symbols from the supplied-scope reading instruction, adds mounting provisions and conditional specifications to the insufficiency examples, and adds guidance on distinct physical occurrences, quantity groups, multi-pole and circuit-position rows, and repeated descriptions. It moves the one-row instruction into the multiplicity paragraph and clarifies when common location evidence is appropriate. The opening, registry classification and parent assembly paragraphs retain their approved wording.
 
-The [assembled snapshot](../../../docs/specs/phase-6r-equipment-recognition-prompt.txt) contains the exact prompt and original catalog in their original order. The catalog SHA-256 is `41106c6996d88dfb8a92431d844bd71244a3826f7454c3c9ed3e159ab9fb8996`. The assembled instructions repin from `d0753497a03f28da570a755f38fd97917248c531cbf5a2c10e6d8904d5c566f7` to `6d676d47e879b7f226054574ab8f0f83fc59d472dffa4f312e79ce8382b6dec0`. The schema, catalog, policy identities and Stage 2 manifest compare equal to the prior resources. The worker still uses image-only page input.
+The [assembled snapshot](https://github.com/adilzafar66/PowerForge/blob/9b21b47/docs/specs/phase-6r-equipment-recognition-prompt.txt) contains the exact prompt and original catalog in their original order. The catalog SHA-256 is `41106c6996d88dfb8a92431d844bd71244a3826f7454c3c9ed3e159ab9fb8996`. The assembled instructions repin from `d0753497a03f28da570a755f38fd97917248c531cbf5a2c10e6d8904d5c566f7` to `6d676d47e879b7f226054574ab8f0f83fc59d472dffa4f312e79ce8382b6dec0`. The schema, catalog, policy identities and Stage 2 manifest compare equal to the prior resources. The worker still uses image-only page input.
 
 The focused contract, profile, transport and publication selection passed 192 tests, with 17 database or storage tests skipped in that invocation. The fresh disposable PostgreSQL operation, schema and publication selection passed 122 tests. It skipped one optional restricted audit-storage integration. Ruff and the Git whitespace check passed. A read-only check against the disposable historical clone reconstructed all 33 completed recognition and 15 completed attribute results with their original hashes. Previously completed results remain readable. Superseded prompt pins cannot silently resume under the refined instructions. No working deployment or paid provider calls were made.
 

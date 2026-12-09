@@ -1,4 +1,4 @@
-"""Run the paired Stage 1 comparison in an isolated production-path fixture."""
+"""Run the three-arm C-R Stage 1 comparison in an isolated production-path fixture."""
 
 import json
 import os
@@ -26,47 +26,52 @@ from test_extraction_operations import advance, wait_for_availability
 from test_extraction_operations import operation_context as operation_context
 
 HERE = Path(__file__).resolve().parent
-PINS = HERE / "request-pins.json"
-APPROVAL = "AUTHORIZED_MULTIPLICITY_15_IMAGES_30_CALLS_16_15"
+PINS = HERE / "cr-request-pins.json"
+APPROVAL = "AUTHORIZED_MULTIPLICITY_CR_5_IMAGES_30_CALLS_16_15"
 
 
 def profiles(settings, frozen):
     name = "docs/specs/phase-6r-equipment-recognition-prompt.txt"
-    baseline = (
-        subprocess.check_output(["git", "show", f"{frozen['baseline_commit']}:{name}"])
-        .decode()
-        .rstrip("\n")
-    )
-    assert digest(baseline.encode()) == frozen["baseline_prompt_sha256"]
-    candidate_profile = extraction_profile(settings)
-    assert candidate_profile.identity_hash == frozen["candidate_profile_sha256"]
-    with patch.dict(PROMPTS, {RECOGNITION: baseline}):
-        baseline_profile = extraction_profile(settings)
-    assert baseline_profile.manifest["stages"][1] == candidate_profile.manifest["stages"][1]
-    return baseline, {"baseline": baseline_profile, "candidate": candidate_profile}
+    arm_profiles = {}
+    for arm, variant in frozen["variants"].items():
+        commit = variant["commit"]
+        prompt = (
+            subprocess.check_output(["git", "show", f"{commit}:{name}"]).decode().removesuffix("\n")
+            if commit
+            else PROMPTS[RECOGNITION]
+        )
+        assert digest(prompt.encode()) == variant["prompt_sha256"]
+        with patch.dict(PROMPTS, {RECOGNITION: prompt}):
+            profile = extraction_profile(settings)
+        assert profile.identity_hash == variant["profile_sha256"]
+        arm_profiles[arm] = (prompt, profile)
+    return arm_profiles
 
 
 def freeze(archive, frozen, arm_profiles):
     slots = []
-    for index, page in enumerate(frozen["pages"]):
-        arms = ("baseline", "candidate") if index % 2 == 0 else ("candidate", "baseline")
-        for arm in arms:
-            slots.append(
-                {
-                    **page,
-                    "slot": f"{page['case']}-{arm}",
-                    "arm": arm,
-                    "stage": RECOGNITION,
-                    "recognition_body_sha256": page[f"{arm}_body_sha256"],
-                }
-            )
+    for page in frozen["pages"]:
+        order = page["trial_1_order"]
+        assert len(order) == len(arm_profiles) and set(order) == arm_profiles.keys()
+        for trial, arms in enumerate((order, reversed(order)), start=1):
+            for arm in arms:
+                slots.append(
+                    {
+                        **page,
+                        "slot": f"{page['case']}-{arm}-{trial}",
+                        "arm": arm,
+                        "trial": trial,
+                        "stage": RECOGNITION,
+                        "recognition_body_sha256": page["body_sha256"][arm],
+                    }
+                )
     assert len(slots) == 30
     pins = PINS.read_bytes()
     (archive / PINS.name).write_bytes(pins)
     matrix = {
         "manifest_sha256": {PINS.name: digest(pins)},
         "strict_order": True,
-        "arm_profiles": {arm: profile.identity_hash for arm, profile in arm_profiles.items()},
+        "arm_profiles": {arm: profile.identity_hash for arm, (_, profile) in arm_profiles.items()},
         "model": "gpt-6-luna",
         "service_tier": "default",
         "max_paid_admissions": 30,
@@ -91,7 +96,7 @@ def test_multiplicity_campaign(operation_context, monkeypatch):
     archive.mkdir(mode=0o700)
     ctx = operation_context
     with ctx["factory"]() as session:
-        assert session.scalar(text("SELECT current_database()")) == "pf_multiplicity_campaign"
+        assert session.scalar(text("SELECT current_database()")) == "pf_multiplicity_cr"
         assert (
             session.scalar(text("SELECT version_num FROM alembic_version"))
             == "6r_0014t_parent_evidence"
@@ -109,13 +114,13 @@ def test_multiplicity_campaign(operation_context, monkeypatch):
         }
     )
     frozen = json.loads(PINS.read_bytes())
-    baseline, arm_profiles = profiles(settings, frozen)
+    arm_profiles = profiles(settings, frozen)
     matrix, slots = freeze(archive, frozen, arm_profiles)
     if live:
         assert (root / "offline" / "verified.json").is_file()
         assert matrix.read_bytes() == (root / "offline" / "matrix.json").read_bytes()
     audit_reader = verify_audits(
-        ctx, prefix="F1C8_AUDIT_", database="pf_multiplicity_campaign", role="multiplicity_reader"
+        ctx, prefix="F1C8_AUDIT_", database="pf_multiplicity_cr", role="multiplicity_reader"
     )
 
     by_pdf = {}
@@ -123,7 +128,6 @@ def test_multiplicity_campaign(operation_context, monkeypatch):
         by_pdf.setdefault((pin["case"][0], pin["source"], pin["pdf_sha256"]), []).append(
             pin["page"]
         )
-    # The assembly preparer uses prefix + page; the campaign aliases holdout IDs separately.
     import test_live_assembly
 
     monkeypatch.setattr(
@@ -132,13 +136,13 @@ def test_multiplicity_campaign(operation_context, monkeypatch):
         tuple((*key, tuple(numbers)) for key, numbers in by_pdf.items()),
     )
     prepared = prepare_cases(
-        ctx, arm_profiles["candidate"], Path(os.environ["PF_ASSEMBLY_SOURCE_DIR"]), engine
+        ctx, arm_profiles["partial"][1], Path(os.environ["PF_ASSEMBLY_SOURCE_DIR"]), engine
     )
     sources = {}
     for pin in frozen["pages"]:
         source, actual = prepared[f"{pin['case'][0]}{pin['page']:02}"]
         assert all(actual[key] == pin[key] for key in ("analysis_sha256", "image_sha256"))
-        assert actual["recognition_body_sha256"] == pin["candidate_body_sha256"]
+        assert actual["recognition_body_sha256"] == pin["body_sha256"]["partial"]
         sources[pin["case"]] = source
 
     campaign = Campaign(
@@ -149,14 +153,16 @@ def test_multiplicity_campaign(operation_context, monkeypatch):
     )
     store = None if live else InMemoryObjectStorage()
     key = dotenv_values(".env")["OPENAI_API_KEY"] if live else None
+    admitted_units = set()
     for spec in slots:
         slot, arm, case = (spec[name] for name in ("slot", "arm", "case"))
-        profile = arm_profiles[arm]
-        prompt = baseline if arm == "baseline" else profile.instructions_for(RECOGNITION)
+        prompt, profile = arm_profiles[arm]
         with patch.dict(PROMPTS, {RECOGNITION: prompt}):
             operation, run, units = admit(ctx, sources[case])
             screen = Screen(campaign, ctx, archive, expected_profile=profile.identity_hash)
             unit = units[RECOGNITION]
+            assert unit not in admitted_units
+            admitted_units.add(unit)
             wait_for_availability(ctx, unit)
             if live:
                 settled = screen.execute(slot, unit, api_key=key, audit_reader=audit_reader)

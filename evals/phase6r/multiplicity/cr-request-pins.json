@@ -1,0 +1,111 @@
+{
+  "pages": [
+    {
+      "analysis_sha256": "f960ef993993ee20ddf83e380996dfe1df069f728fb76e0e83af1d398f077b11",
+      "body_sha256": {
+        "baseline": "40a628a9cf55d1eae3abcf98fe463afdef317b7b4a210ee4b4ee439043b38826",
+        "expanded": "a0e32d0bbb8f19edbbd3e6789e9e46fd0c9efb12b40d507e2a58d16971ebbdae",
+        "partial": "dff4364b435c24ffc8cc03ec143fa804ed168d255145152269e4c5b7c9a731bb"
+      },
+      "case": "L33",
+      "image_sha256": "f960ef993993ee20ddf83e380996dfe1df069f728fb76e0e83af1d398f077b11",
+      "page": 33,
+      "pdf_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+      "source": "eaton-panel-drawings.pdf",
+      "trial_1_order": [
+        "baseline",
+        "expanded",
+        "partial"
+      ]
+    },
+    {
+      "analysis_sha256": "a8d945d32113cb36a4de170d5013d03498e695c884cb3eba33c354e990748d68",
+      "body_sha256": {
+        "baseline": "7e74ae4fb404661e678bd4afac2be389af4d9525038676f0c24903d2b9323c70",
+        "expanded": "093be991e635d1dae0976d1f627d776a2a1359435833180f3a3b457b7ea3fce0",
+        "partial": "3a59ce1300782baeb3c8b44f79569ccca80af9b316e6328da265f7dcb4c35798"
+      },
+      "case": "L34",
+      "image_sha256": "a8d945d32113cb36a4de170d5013d03498e695c884cb3eba33c354e990748d68",
+      "page": 34,
+      "pdf_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+      "source": "eaton-panel-drawings.pdf",
+      "trial_1_order": [
+        "expanded",
+        "partial",
+        "baseline"
+      ]
+    },
+    {
+      "analysis_sha256": "d2b9e93859ddcf836100508904c91805e26b8fa051ab767d19f22eeee4fcb2f7",
+      "body_sha256": {
+        "baseline": "b131572d02f74e9c71bf54c46e82182c71e3d851dfdd50d490722c49e3ebb4e1",
+        "expanded": "1793be33ac307145fdb9e1910564e1d1bddb7f5a3bad11f8495bfd36777fdd8b",
+        "partial": "55ab593be95bcb7c99dd5d2a06fdf378ae01817aceeeb3aa9ef2e23846d1403e"
+      },
+      "case": "L35",
+      "image_sha256": "d2b9e93859ddcf836100508904c91805e26b8fa051ab767d19f22eeee4fcb2f7",
+      "page": 35,
+      "pdf_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+      "source": "eaton-panel-drawings.pdf",
+      "trial_1_order": [
+        "partial",
+        "baseline",
+        "expanded"
+      ]
+    },
+    {
+      "analysis_sha256": "f96b94ed7ef79d12b9008c0192752097a388d9ca76739507730e53a6e6047100",
+      "body_sha256": {
+        "baseline": "bfa404e48eaaac537a7638a5c5f2f9376f9e3f144d7f8017383a67afef7c8279",
+        "expanded": "dc5fd4e138883f7934d04e80fc11ad9947c196d54c0a57933683c16edab2d797",
+        "partial": "3ffebeb57e1973f260a74fea048a61b864ae582551bd3ed4f1a8a2fb29841004"
+      },
+      "case": "E01",
+      "image_sha256": "f96b94ed7ef79d12b9008c0192752097a388d9ca76739507730e53a6e6047100",
+      "page": 1,
+      "pdf_sha256": "c75de25c8b64e06eac1a28396c807a2b0aadc5bfde33b9e9d83e223be15f38d0",
+      "source": "eaton-panel-drawing.pdf",
+      "trial_1_order": [
+        "baseline",
+        "expanded",
+        "partial"
+      ]
+    },
+    {
+      "analysis_sha256": "8337fea6e6b3b604f8326d893cc36340e84e32d7e80ce4cc4ec5c33a73dd0179",
+      "body_sha256": {
+        "baseline": "aaa58b7dd8be2a8f6f6fdb2ff43bbaedc667fb898693062efd2ea85dda5a0ab4",
+        "expanded": "66890345758a34fb75b2ce98037883b75be47a41152e6fd2195dc828147ebbb1",
+        "partial": "7e9c82e9fb3ecadc4ddc71be438616a04a36cf635f0bdbd7339d1c322598ed90"
+      },
+      "case": "M10",
+      "image_sha256": "8337fea6e6b3b604f8326d893cc36340e84e32d7e80ce4cc4ec5c33a73dd0179",
+      "page": 10,
+      "pdf_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "source": "mixed_drawings.pdf",
+      "trial_1_order": [
+        "expanded",
+        "partial",
+        "baseline"
+      ]
+    }
+  ],
+  "variants": {
+    "baseline": {
+      "commit": "57d0538",
+      "profile_sha256": "c9e021c819167058463754e6f3c8fb0cd21830fd593bbc4637b5318ec4a3be2d",
+      "prompt_sha256": "d0753497a03f28da570a755f38fd97917248c531cbf5a2c10e6d8904d5c566f7"
+    },
+    "expanded": {
+      "commit": "9b21b47",
+      "profile_sha256": "a2f4c998b1d80397c31c78bdf78768d7748a9606d294ff818fab814c6249e22e",
+      "prompt_sha256": "6d676d47e879b7f226054574ab8f0f83fc59d472dffa4f312e79ce8382b6dec0"
+    },
+    "partial": {
+      "commit": null,
+      "profile_sha256": "813c7dc5f248009e99a6ab6b4117372397267935035977b702bf8b4ef1d45567",
+      "prompt_sha256": "a0157639fe326a1f53e2d32c0a10cb82aab5162198b8b9a40f3e3cb627bbd316"
+    }
+  }
+}
