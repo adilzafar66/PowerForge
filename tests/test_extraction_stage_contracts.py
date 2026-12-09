@@ -383,6 +383,13 @@ def canonical_dispatch(request):
         }
     ]
     if getattr(request, "param", False):
+        equipment[0].update(
+            parent_row=2,
+            parent_tag=None,
+            parent_locations=[
+                {"kind": "PAGE", "basis": "Assembly schedule associates both occurrences."}
+            ],
+        )
         equipment.extend(
             {"type": kind, "tag": None, "type_locations": [], "tag_locations": []}
             for kind in ("HV_BREAKER", "LV_BREAKER", "SYNCHRONOUS_GENERATOR", "INDUCTION_MOTOR")
@@ -469,6 +476,9 @@ def test_canonical_attribute_request_body_and_exact_binding(canonical_dispatch):
     assert "page_context_hash" not in model_input and "upstream_hash" not in model_input
     assert "Rated Apparent Power: 9.0 MVA" not in context["text"]
     assert model_input["upstream"]["equipment"][0]["tag"] == "TX-1"
+    assert model_input["upstream"]["equipment"][0]["parent_ref"] == "equipment-2"
+    assert model_input["upstream"]["equipment"][0]["parent_tag"] is None
+    assert "parent_locations" not in model_input["upstream"]["equipment"][0]
     assert model_input["attribute_catalog"] and model_input["equipment_extraction_guidance"]
     notes = {
         (item["equipment_type"], item["key"]): item["notes"]
@@ -663,7 +673,7 @@ def dispatch_boundary(canonical_dispatch, monkeypatch):
         UnitExecution: delivery,
     }[model]
     # This is the only head where the successor may spend a provider call.
-    session.scalars.return_value.all.return_value = ["6r_0014r_document_cancel"]
+    session.scalars.return_value.all.return_value = ["6r_0014s_assembly"]
     coordinator = ExtractionCoordinator(
         session, Settings(_env_file=None, extraction_external_enabled=True)
     )

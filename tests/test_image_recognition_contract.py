@@ -43,8 +43,8 @@ def test_canonical_resources_match_the_approved_contract():
     assert manifest["input_version"] == INPUT_VERSION
     assert manifest["request_digest_version"] == "responses-body-v1"
     assert manifest["occurrence_identity_policy"] == "response-ordinal-v1"
-    assert manifest["admission_policy"] == "recognition-admission-v1"
-    assert manifest["publication_policy"] == "recognition-publication-v1"
+    assert manifest["admission_policy"] == "recognition-admission-v2"
+    assert manifest["publication_policy"] == "recognition-publication-v2"
 
 
 @pytest.mark.parametrize(
@@ -390,6 +390,7 @@ def test_invalid_parent_proposal_is_recoverable(proposal, code):
     assert child.parent_ref is None and child.parent_tag is None
     assert all(item.role != "PARENT" for item in child.evidence)
     assert code in {item["code"] for item in admission.diagnostics}
+    assert admission.rejected_relationships == int(bool(proposal))
 
 
 def test_only_edges_in_the_cycle_are_removed():

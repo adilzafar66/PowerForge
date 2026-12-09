@@ -371,6 +371,7 @@ function PerformanceSection({ detail }: { detail: Detail }) {
         "Missing recognition locators": performance?.recognition_missing_locations,
         "Invalid recognition locators": performance?.recognition_invalid_locations,
         "Ineligible recognition locators": performance?.recognition_ineligible_locations,
+        "Rejected assembly relationships": performance?.recognition_rejected_relationships,
         "Omitted recognition diagnostics": performance?.recognition_diagnostics_omitted,
         "Equipment registry definitions in instructions": request?.registry_definition_count,
       } : { "Registry definitions": request?.registry_definition_count }),

@@ -102,6 +102,7 @@ class AttemptPerformance(Metrics):
     recognition_missing_locations: Count | None = None
     recognition_invalid_locations: Count | None = None
     recognition_ineligible_locations: Count | None = None
+    recognition_rejected_relationships: Count | None = None
     recognition_diagnostics_omitted: Count | None = None
     queue_wait_ms: Count | None = None
     source_load_ms: Count | None = None

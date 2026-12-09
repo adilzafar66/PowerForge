@@ -30,7 +30,7 @@ from powerforge_provenance.layout_observations import SpatialLayout
 from powerforge_provenance.spatial_base import POLICY as SOURCE_LIMITS
 from powerforge_provenance.spatial_sources import PageOwner
 
-ATTRIBUTE_PAGE_INPUT_VERSION = "attribute-page-image-v1"
+ATTRIBUTE_PAGE_INPUT_VERSION = "attribute-page-image-v2"
 MAX_REQUEST_BYTES = 2 * 1024 * 1024
 MAX_RESPONSE_BYTES = 512 * 1024
 MAX_IMAGE_BYTES = 12 * 1024 * 1024

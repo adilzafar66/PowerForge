@@ -13,6 +13,7 @@ export type Attempt = {
 export type Rejection = { collection: Collection; index: number; issues: Issue[] };
 export type PublishedCandidate = {
   ordinal: number; registry_type?: string | null; tag?: string | null; local_ref: string; normalization: string | null;
+  parent_ref?: string | null; parent_tag?: string | null;
   attribute_key: string | null; attribute_origin: string | null; owner_mode: string | null;
   disposition: string | null; source_support: string | null; reconciliation_eligibility: string | null;
   proposed_owners: { equipment_id: string; local_ref: string }[];
@@ -28,6 +29,7 @@ type Performance = {
   available_readings?: number;
   recognition_occurrences?: number;
   recognition_missing_locations?: number;
+  recognition_rejected_relationships?: number;
   recognition_invalid_locations?: number;
   recognition_ineligible_locations?: number;
   recognition_diagnostics_omitted?: number;

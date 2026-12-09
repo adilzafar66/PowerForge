@@ -97,7 +97,7 @@ def recognition_result(row):
 
 def require_extraction_schema(session):
     versions = session.scalars(text("SELECT version_num FROM alembic_version")).all()
-    if versions != ["6r_0014r_document_cancel"]:
+    if versions != ["6r_0014s_assembly"]:
         raise ValueError("Extraction requires the canonical Stage 2 publication database head")
 
 
@@ -171,6 +171,8 @@ def provider_input(wire: PageAttributeRequest) -> dict:
                 "local_ref": occurrence.local_ref,
                 "registry_type": occurrence.registry_type.value,
                 "tag": occurrence.tag,
+                "parent_ref": occurrence.parent_ref,
+                "parent_tag": occurrence.parent_tag,
                 "type_locations": [
                     item.model_dump(mode="json", exclude={"role"})
                     for item in occurrence.evidence
@@ -392,6 +394,7 @@ def store_result(
                     "recognition_missing_locations",
                     "recognition_invalid_locations",
                     "recognition_ineligible_locations",
+                    "recognition_rejected_relationships",
                     "recognition_diagnostics_omitted",
                 )
                 if (value := getattr(metrics, key)) is not None
@@ -420,6 +423,9 @@ class FakeExtractionProvider:
                     tag=None,
                     type_locations=[],
                     tag_locations=[],
+                    parent_row=None,
+                    parent_tag=None,
+                    parent_locations=[],
                 )
             ]
             if self.scenario != "empty"

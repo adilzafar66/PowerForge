@@ -38,6 +38,7 @@ class RecognitionAdmission:
     missing_locations: int = 0
     invalid_locations: int = 0
     ineligible_locations: int = 0
+    rejected_relationships: int = 0
     omitted_diagnostics: int = 0
 
 
@@ -95,7 +96,7 @@ def admit_recognition(wire: ImageRecognitionRequest, raw: bytes) -> RecognitionA
     except ValidationError as exc:
         return RecognitionAdmission(fatal=validation_issues(exc, recognition=True))
 
-    rows, diagnostics, parents = [], [], {}
+    rows, diagnostics, parents, rejected = [], [], {}, set()
     missing = invalid = ineligible = 0
     for ordinal, identity in enumerate(payload.equipment):
         ref = f"equipment-{ordinal + 1}"
@@ -143,6 +144,7 @@ def admit_recognition(wire: ImageRecognitionRequest, raw: bytes) -> RecognitionA
             diagnostics.append(dict(ref=ref, role="PARENT", code="PARENT_LOCATOR_CAPACITY"))
             locations = []
         if issue:
+            rejected.add(ref)
             diagnostics.append(dict(ref=ref, role="PARENT", code=issue))
         if parent_ref is None and parent_tag is None:
             if locations:
@@ -158,6 +160,7 @@ def admit_recognition(wire: ImageRecognitionRequest, raw: bytes) -> RecognitionA
                     diagnostics.append(dict(ref=ref, role="PARENT", locator=index, code=code))
                 parent_evidence.append(locator)
             if not any(not isinstance(item, UnresolvedEvidence) for item in parent_evidence):
+                rejected.add(ref)
                 if not locations:
                     missing += 1
                 diagnostics.append(dict(ref=ref, role="PARENT", code="PARENT_EVIDENCE_UNAVAILABLE"))
@@ -182,6 +185,7 @@ def admit_recognition(wire: ImageRecognitionRequest, raw: bytes) -> RecognitionA
     ):
         ref = f"equipment-{ordinal + 1}"
         if ref in cyclic:
+            rejected.add(ref)
             diagnostics.append(dict(ref=ref, role="PARENT", code="CYCLIC_PARENT"))
             parent_ref, parent_evidence = None, []
             clean = False
@@ -212,5 +216,6 @@ def admit_recognition(wire: ImageRecognitionRequest, raw: bytes) -> RecognitionA
         missing_locations=missing,
         invalid_locations=invalid,
         ineligible_locations=ineligible,
+        rejected_relationships=len(rejected),
         omitted_diagnostics=omitted,
     )

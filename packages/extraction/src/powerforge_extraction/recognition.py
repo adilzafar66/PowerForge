@@ -17,11 +17,11 @@ from pydantic_core import PydanticCustomError
 from powerforge_engineering_model.enums import EquipmentType
 from powerforge_extraction.contract_base import Contract, Hash
 
-VERSION = "equipment-recognition-v1"
+VERSION = "equipment-recognition-v2"
 INPUT_VERSION = "recognition-image-v1"
 OCCURRENCE_IDENTITY_POLICY = "response-ordinal-v1"
-ADMISSION_POLICY = "recognition-admission-v1"
-PUBLICATION_POLICY = "recognition-publication-v1"
+ADMISSION_POLICY = "recognition-admission-v2"
+PUBLICATION_POLICY = "recognition-publication-v2"
 MAX_OCCURRENCES = 128
 MAX_LOCATORS = 12
 MAX_TAG_LENGTH = 128
@@ -268,7 +268,7 @@ class RecognitionOccurrence(Contract):
 class ImageRecognitionResult(Contract):
     model_config = ConfigDict(revalidate_instances="always")
 
-    version: Literal["equipment-recognition-v1"] = VERSION
+    version: Literal["equipment-recognition-v2"] = VERSION
     stage: Literal["EQUIPMENT_RECOGNITION"] = "EQUIPMENT_RECOGNITION"
     page_context_hash: Hash
     equipment: Annotated[tuple[RecognitionOccurrence, ...], Field(max_length=MAX_OCCURRENCES)]

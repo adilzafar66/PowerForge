@@ -167,6 +167,7 @@ def _admit_recognition_output(wire, request, response, usage, audit_storage, cla
             performance.recognition_missing_locations = admission.missing_locations
             performance.recognition_invalid_locations = admission.invalid_locations
             performance.recognition_ineligible_locations = admission.ineligible_locations
+            performance.recognition_rejected_relationships = admission.rejected_relationships
             performance.recognition_diagnostics_omitted = admission.omitted_diagnostics
     audit = (wire, retained, None, request, admission.fatal) if retained is not None else None
     return admission, audit

@@ -42,6 +42,8 @@ def recognition(*types):
                 local_ref=f"equipment-{index}",
                 registry_type=EquipmentType(kind),
                 tag=None,
+                parent_ref=None,
+                parent_tag=None,
                 evidence=(
                     UnresolvedEvidence(
                         kind="UNRESOLVED", role="EQUIPMENT", reason_code="MISSING_TYPE_LOCATION"

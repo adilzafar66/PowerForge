@@ -1936,6 +1936,9 @@ def test_recognition_admission_audit_uses_the_fenced_dispatch_receipt(operation_
         "foreign_page",
         "fragment_role",
         "fragment_order",
+        "foreign_parent",
+        "parent_cycle",
+        "parent_without_evidence",
         "missing_candidate",
         "missing_fragment",
     ],
@@ -2089,6 +2092,17 @@ def test_canonical_recognition_persistence(operation_context, mutation):
                     }
                 if mutation == "thirteen":
                     fragments[-1]["reason_code"] = "INVALID_RECOGNITION_LOCATOR"
+                if mutation in {"foreign_parent", "parent_cycle", "parent_without_evidence"}:
+                    item["parent_ref"] = (
+                        "equipment-99" if mutation == "foreign_parent" else "equipment-1"
+                    )
+                    if mutation != "parent_without_evidence":
+                        fragments[-2] = fragments[-1]
+                        fragments[-1] = {
+                            "kind": "PAGE",
+                            "role": "PARENT",
+                            "basis": "Printed relationship",
+                        }
                 if mutation == "tag_role":
                     item["tag"] = None
                 if mutation == "order":
@@ -2711,3 +2725,110 @@ def test_retry_older_run_keeps_latest_attempt_and_empty_result_distinct(operatio
     assert [run["id"] for run in runs["active_runs"]] == [str(older)]
     assert runs["effective_result"]["id"] == successful_empty
     assert runs["effective_result"]["recognition_empty"]
+
+
+def test_assembly_relationship_survives_dispatch_publication_and_signed_evidence(operation_context):
+    import httpx2
+    import openai
+
+    from extraction_worker.openai_extraction import OpenAIExtractionProvider
+    from powerforge_document_processing.storage import InMemoryObjectStorage
+    from powerforge_extraction.audit_reader import read_audit
+    from powerforge_extraction.stage_execution import StageResult, recognition_result
+
+    ctx = operation_context
+    ctx["settings"].extraction_use_fake_provider = False
+    source = new_source(ctx, "assembly.pdf")
+    _, run_id, units = admitted_page(ctx, source)
+    audit = InMemoryObjectStorage()
+    relationship = {"kind": "PAGE", "basis": "The printed schedule groups these devices."}
+    row = dict(
+        type="LV_BREAKER",
+        tag=None,
+        type_locations=[],
+        tag_locations=[],
+        parent_row=None,
+        parent_tag=None,
+        parent_locations=[],
+    )
+    raw = json.dumps(
+        {
+            "equipment": [
+                row | dict(parent_row=4, parent_locations=[relationship]),
+                row | dict(parent_row=4, parent_locations=[relationship]),
+                row | dict(parent_tag="Other-Panel", parent_locations=[relationship]),
+                row | dict(type="BUS"),
+            ]
+        }
+    )
+    bodies = []
+
+    def respond(request):
+        assert request.url.host == "offline.invalid"
+        body = json.loads(request.content)
+        bodies.append(body)
+        output = raw if len(bodies) == 1 else json.dumps({"assertions": []})
+        return httpx2.Response(
+            200,
+            json={
+                "status": "completed",
+                "output": [
+                    {"type": "message", "content": [{"type": "output_text", "text": output}]}
+                ],
+            },
+        )
+
+    with httpx2.Client(transport=httpx2.MockTransport(respond)) as http:
+        sdk = openai.OpenAI(
+            api_key="offline",
+            max_retries=0,
+            http_client=http,
+            base_url="https://offline.invalid/v1",
+        )
+        for unit_id in units.values():
+            wait_for_availability(ctx, unit_id)
+            assert execute_unit(
+                unit_id,
+                ctx["factory"],
+                ctx["storage"],
+                ctx["settings"],
+                lambda claim: OpenAIExtractionProvider(ctx["settings"], claim.profile, sdk),
+                audit_storage=audit,
+            )
+    recognition, attributes = (
+        units[stage] for stage in ("EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION")
+    )
+    assert len(bodies) == 2
+    assert "Do not invent parent relationships." in bodies[0]["instructions"]
+    assert [entry["type"] for entry in bodies[0]["input"][0]["content"]] == ["input_image"]
+    context = json.loads(bodies[1]["input"][0]["content"][0]["text"])["upstream"]["equipment"]
+    assert [(entry["parent_ref"], entry["parent_tag"]) for entry in context] == [
+        ("equipment-4", None),
+        ("equipment-4", None),
+        (None, "Other-Panel"),
+        (None, None),
+    ]
+    with ctx["factory"]() as session:
+        stored = session.get(StageResult, recognition)
+        assert recognition_result(stored).equipment[0].parent_ref == "equipment-4"
+        assert session.get(StageResult, attributes).upstream_hash == stored.result_hash
+    assert read_audit(ctx["factory"].kw["bind"], audit, recognition) == raw.encode()
+
+    base = ctx["operation_base"].removesuffix("/extraction")
+    path = f"{base}/documents/{source['revision_document_id']}/extraction"
+    response = client.get(f"{path}/runs/{run_id}/candidates")
+    assert response.status_code == 200, response.text
+    items = response.json()["items"]
+    breakers = [item for item in items if item["registry_type"] == "LV_BREAKER"]
+    (parent,) = [item for item in items if item["registry_type"] == "BUS"]
+    assert len(breakers) == 3
+    assert sum((item["parent_equipment"] or {}).get("id") == parent["id"] for item in breakers) == 2
+    (unresolved,) = [item for item in breakers if not item["parent_equipment"]]
+    assert unresolved["parent_tag"] == "Other-Panel"
+    for breaker in breakers:
+        (evidence_id,) = breaker["parent_evidence_ids"]
+        evidence = client.get(f"{path}/evidence/{evidence_id}")
+        assert evidence.status_code == 200, evidence.text
+        result = evidence.json()
+        assert (result["role"], result["page_basis"]) == ("PARENT", relationship["basis"])
+        assert result["page_image"]["url"]

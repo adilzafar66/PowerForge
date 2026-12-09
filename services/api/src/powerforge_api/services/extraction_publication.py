@@ -16,6 +16,7 @@ from powerforge_api.schemas.extraction_publication import (
     Group,
     GroupsPage,
     MembersPage,
+    ParentEquipment,
     PinnedPageImage,
     PinnedRunPage,
     ProposedOwner,
@@ -76,7 +77,7 @@ def _equipment_name(tag, registry_type, occurrence):
     return f"{EQUIPMENT_NAMES[registry_type]} {occurrence}"
 
 
-def _candidate(row, evidence_ids, occurrence, assertion, members):
+def _candidate(row, evidence_ids, occurrence, assertion, members, **assembly):
     common = dict(
         id=row.id,
         page_id=row.document_page_id,
@@ -90,6 +91,7 @@ def _candidate(row, evidence_ids, occurrence, assertion, members):
             registry_type=row.registry_type,
             registry_display_name=EQUIPMENT_NAMES[row.registry_type],
             tag=row.tag,
+            **assembly,
         )
     labels = {
         ATTRIBUTE_NAMES[(definition.equipment_type, assertion.attribute_key)]
@@ -477,15 +479,32 @@ def _load_items(session, run_id, ids):
     if not ids:
         return []
     positions = _equipment_order(run_id)
+    parent = aliased(Candidate)
+    result_occurrence = StageResult.payload["equipment"][Candidate.ordinal]
     rows = {
-        row.id: (row, occurrence)
-        for row, occurrence in session.execute(
-            select(Candidate, positions.c.occurrence)
+        row.id: (row, occurrence, parent_row, parent_tag)
+        for row, occurrence, parent_row, parent_tag in session.execute(
+            select(
+                Candidate, positions.c.occurrence, parent, result_occurrence["parent_tag"].astext
+            )
             .outerjoin(positions, positions.c.id == Candidate.id)
+            .outerjoin(
+                StageResult,
+                (StageResult.work_unit_id == Candidate.work_unit_id)
+                & (Candidate.kind == "EQUIPMENT"),
+            )
+            .outerjoin(
+                parent,
+                (parent.work_unit_id == Candidate.work_unit_id)
+                & (parent.run_id == Candidate.run_id)
+                & (parent.document_page_id == Candidate.document_page_id)
+                & (parent.kind == "EQUIPMENT")
+                & (parent.local_ref == result_occurrence["parent_ref"].astext),
+            )
             .where(Candidate.run_id == run_id, Candidate.id.in_(ids))
         )
     }
-    stage_ids = {row.work_unit_id for row, _ in rows.values() if row.kind == "ATTRIBUTE"}
+    stage_ids = {row.work_unit_id for row, *_ in rows.values() if row.kind == "ATTRIBUTE"}
     stages = {}
     for stage in session.scalars(
         select(StageResult).where(StageResult.work_unit_id.in_(stage_ids))
@@ -505,19 +524,35 @@ def _load_items(session, run_id, ids):
     ):
         members[attribute_id].append(ProposedOwner(equipment_id=equipment_id, local_ref=ref))
     evidence = defaultdict(list)
-    for owner_id, evidence_id in session.execute(
-        select(Fragment.candidate_id, Fragment.id)
+    parent_evidence = defaultdict(list)
+    for owner_id, evidence_id, role in session.execute(
+        select(Fragment.candidate_id, Fragment.id, Fragment.role)
         .where(Fragment.run_id == run_id, Fragment.candidate_id.in_(ids))
         .order_by(Fragment.candidate_id, Fragment.ordinal)
     ):
         evidence[owner_id].append(evidence_id)
+        if role == "PARENT":
+            parent_evidence[owner_id].append(evidence_id)
     items = []
     for id in ids:
-        row, occurrence = rows[id]
+        row, occurrence, parent_row, parent_tag = rows[id]
         assertion = (
             stages[row.work_unit_id].assertions[row.ordinal] if row.kind == "ATTRIBUTE" else None
         )
-        items.append(_candidate(row, evidence[id], occurrence, assertion, members[id]))
+        assembly = {}
+        if row.kind == "EQUIPMENT":
+            assembly.update(
+                parent_equipment=ParentEquipment(
+                    id=parent_row.id,
+                    registry_display_name=EQUIPMENT_NAMES[parent_row.registry_type],
+                    tag=parent_row.tag,
+                )
+                if parent_row
+                else None,
+                parent_tag=parent_tag,
+                parent_evidence_ids=parent_evidence[id],
+            )
+        items.append(_candidate(row, evidence[id], occurrence, assertion, members[id], **assembly))
     return items
 
 

@@ -182,7 +182,7 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
         "cf9aa10f079a4628f9ef55ff47b6f2e20052287c8d6f2a66218a0bde5115b4c3"
     )
     assert identity["version"] == "attribute-assertions-v1"
-    assert identity["input_version"] == "attribute-page-image-v1"
+    assert identity["input_version"] == "attribute-page-image-v2"
     assert identity["request_digest_version"] == "responses-body-v1"
     assert (
         identity["prompt_hash"]

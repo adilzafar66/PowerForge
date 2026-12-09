@@ -54,6 +54,8 @@ class PublishedCandidate(BaseModel):
     ordinal: int
     registry_type: str | None = None
     tag: str | None = None
+    parent_ref: str | None = None
+    parent_tag: str | None = None
     local_ref: str
     normalization: str | None
     attribute_key: str | None
@@ -95,7 +97,8 @@ r.provider, r.model, CASE
         CASE WHEN (u.output_counts->>'candidates')::int = 0 THEN 'empty'
              WHEN COALESCE((u.output_counts->>'recognition_missing_locations')::int,0)
                 + COALESCE((u.output_counts->>'recognition_invalid_locations')::int,0)
-                + COALESCE((u.output_counts->>'recognition_ineligible_locations')::int,0)>0
+                + COALESCE((u.output_counts->>'recognition_ineligible_locations')::int,0)
+                + COALESCE((u.output_counts->>'recognition_rejected_relationships')::int,0)>0
              THEN 'partial' ELSE 'validated' END
     WHEN u.stage='EQUIPMENT_RECOGNITION' AND u.status='FAILED' THEN 'fatal'
     WHEN a.work_unit_id IS NULL THEN NULL
@@ -184,6 +187,8 @@ def attempt_detail(engine, attempt_id):
             conn.execute(
                 text("""
             SELECT ordinal, local_ref, registry_type, tag, normalization, attribute_key,
+              s.payload->'equipment'->c.ordinal->>'parent_ref' AS parent_ref,
+              s.payload->'equipment'->c.ordinal->>'parent_tag' AS parent_tag,
               attribute_origin, owner_mode, disposition, source_support, reconciliation_eligibility,
               proposed_value, proposed_unit,
               coalesce((SELECT jsonb_agg(jsonb_build_object(
@@ -200,7 +205,9 @@ def attempt_detail(engine, attempt_id):
               )
               ORDER BY e.ordinal) FROM extraction_evidence e WHERE e.candidate_id=c.id),
                 '[]'::jsonb) AS evidence
-            FROM extraction_candidates c WHERE c.work_unit_id=:id
+            FROM extraction_candidates c
+            JOIN extraction_stage_results s ON s.work_unit_id=c.work_unit_id
+            WHERE c.work_unit_id=:id
             ORDER BY ordinal LIMIT 528
         """),
                 {"id": attempt_id},

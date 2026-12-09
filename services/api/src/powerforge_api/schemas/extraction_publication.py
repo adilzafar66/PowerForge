@@ -49,12 +49,21 @@ class CandidateBase(BaseModel):
     evidence_ids: list[UUID]
 
 
+class ParentEquipment(BaseModel):
+    id: UUID
+    registry_display_name: str
+    tag: str | None
+
+
 class EquipmentCandidate(CandidateBase):
     kind: Literal["EQUIPMENT"] = "EQUIPMENT"
     display_name: str
     registry_display_name: str
     registry_type: str
     tag: str | None
+    parent_equipment: ParentEquipment | None = None
+    parent_tag: str | None = None
+    parent_evidence_ids: list[UUID] = Field(default_factory=list)
 
 
 class ProposedOwner(BaseModel):
@@ -160,7 +169,7 @@ class PinnedPageImage(BaseModel):
 class EvidenceBase(BaseModel):
     id: UUID
     candidate_id: UUID
-    role: Literal["EQUIPMENT", "TAG", "ATTRIBUTE", "CALCULATION_INPUT"]
+    role: Literal["EQUIPMENT", "TAG", "PARENT", "ATTRIBUTE", "CALCULATION_INPUT"]
     input_ordinal: int | None
     page_id: UUID
     page_image_id: UUID
