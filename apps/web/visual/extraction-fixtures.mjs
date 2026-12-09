@@ -31,13 +31,13 @@ groups[4] = { ...groups[4], label: "SWBD-01", tag: "SWBD-01", registry_type: "BU
 const identificationFor = (group) => {
   if (group.kind === "UNASSIGNED") return null;
   const number = numberOf(group);
-  const parentEvidence = [1, 2].includes(number) ? [id(7, 300 + number)] : [];
+  const parentEvidence = number === 1 ? [id(7, 301), id(7, 311)] : number === 2 ? [id(7, 302)] : [];
   return {
     id: group.group_id, page_id: id(1, group.page_numbers[0] + 10), attempt_id: id(8, 0),
     kind: "EQUIPMENT", display_name: group.label, registry_display_name: number === 5 ? "Bus" : "Transformer",
     registry_type: group.registry_type, tag: group.tag,
     evidence_ids: parentEvidence, parent_evidence_ids: parentEvidence,
-    parent_equipment: number === 1 ? { id: groups[4].group_id, registry_display_name: "Bus", tag: "SWBD-01" } : null,
+    parent_equipment: [1, 3].includes(number) ? { id: groups[4].group_id, registry_display_name: "Bus", tag: "SWBD-01" } : null,
     parent_tag: number === 2 ? "External Assembly A" : null,
   };
 };
@@ -122,7 +122,7 @@ export function extractionResponse(url, tail) {
         page_id: id(1, page + 10), page_image_id: image,
         page_image: { id: image, url: `${url.origin}/fixture-assets/page-${page}.svg`, expires_seconds: 90, sha256: "digest" },
         page_image_width: 1200, page_image_height: 840, candidate_source_support: null, input_ordinal: null,
-        localization: "VISUAL_REPORTED", region: { x: "0.18", y: "0.32", width: "0.45", height: "0.11" },
+        localization: "VISUAL_REPORTED", region: { x: "0.18", y: evidenceMatch[1] === id(7, 311) ? "0.55" : "0.32", width: "0.45", height: "0.11" },
       };
     }
     const group = groups.find((group) => candidatesFor(group).some((candidate) => candidate.evidence_ids.includes(evidenceMatch[1])));

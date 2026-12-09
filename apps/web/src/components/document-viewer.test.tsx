@@ -471,6 +471,7 @@ describe("DocumentViewer", () => {
 
   it.each([
     { localization: "PAGE_REPORTED", label: "Printed schedule identifies this breaker.", support: "UNVERIFIED", inferred: false },
+    { localization: "VISUAL_REPORTED", label: "Single equipment region", support: "UNVERIFIED", inferred: false },
     { localization: "VISUAL_REPORTED", label: "Cited value differs from the reported value.", support: "TEXT_MISMATCH", inferred: false },
     { localization: "UNRESOLVED", label: "No citation", support: "UNVERIFIED", inferred: false },
     { localization: "UNRESOLVED", label: "Inferred without a direct citation", support: "UNVERIFIED", inferred: true },
@@ -485,7 +486,8 @@ describe("DocumentViewer", () => {
       revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
       extraction: { latest_attempt: run, effective_result: run, active_runs: [], previous_populated_result: null }, enrichment: null,
     };
-    const candidate: Candidate = localization === "PAGE_REPORTED" ? {
+    const equipment = localization === "PAGE_REPORTED" || label === "Single equipment region";
+    const candidate: Candidate = equipment ? {
       id: candidateId, page_id: "page-two", attempt_id: "attempt", kind: "EQUIPMENT",
       display_name: "TX-009", registry_display_name: "LV Breaker", registry_type: "LV_BREAKER",
       tag: "TX-009", evidence_ids: [evidenceId],
@@ -505,12 +507,12 @@ describe("DocumentViewer", () => {
       support_trace: null, locator_count: inferred ? 0 : 1, locator_overflow: false,
       evidence_ids: inferred ? [] : [evidenceId],
     };
-    const region = localization === "VISUAL_REPORTED"
+    const region = localization === "VISUAL_REPORTED" && !equipment
       ? { x: "0.9999999999999999", y: "0.3", width: "0.0000000000000001", height: "0.02" }
       : { x: "0.25", y: "0.3", width: "0.15", height: "0.02" };
     const detail: EvidenceDetail = {
       id: evidenceId, candidate_id: candidateId, page_id: "page-two", page_image_id: "pinned-image",
-      role: "ATTRIBUTE", input_ordinal: null, candidate_source_support: support, page_image_width: 1200, page_image_height: 800,
+      role: equipment ? "EQUIPMENT" : "ATTRIBUTE", input_ordinal: null, candidate_source_support: equipment ? null : support, page_image_width: 1200, page_image_height: 800,
       page_image: { id: "pinned-image", url: "https://files.example/pinned-page.png", sha256: "digest", expires_seconds: 90 },
       ...(localization === "VISUAL_REPORTED"
         ? { localization, region }
@@ -540,9 +542,15 @@ describe("DocumentViewer", () => {
     expect(getGroups).toHaveBeenCalledWith(expect.anything(), runId, expect.objectContaining({ search: "TX-009" }), null, expect.anything());
     followLastPush();
     const valueLabel = inferred ? /Percent Impedance.*Inferred.*5.75 %/ : /Percent Impedance.*5.75 %/;
-    await user.click(await screen.findByRole("button", { name: localization === "PAGE_REPORTED" ? /Locate equipment/ : valueLabel }));
+    await user.click(await screen.findByRole("button", { name: equipment ? /Locate equipment/ : valueLabel }));
     followLastPush();
-    if (localization !== "PAGE_REPORTED") await user.click(await screen.findByText("Attribute details"));
+    if (!equipment) await user.click(await screen.findByText("Attribute details"));
+    if (equipment && localization === "VISUAL_REPORTED") {
+      fireEvent.load(await screen.findByRole("img", { name: "Pinned source page 2" }));
+      expect(await screen.findByRole("img", { name: "Approximate visual region" })).toBeVisible();
+      expect(screen.queryByRole("region", { name: "Equipment identification" })).toBeNull();
+      return;
+    }
     if (inferred) {
       expect(await screen.findByText("Example proposal from equipment context.")).toBeVisible();
       expect(screen.queryByText("Original PDF label")).toBeNull();
@@ -855,22 +863,24 @@ describe("DocumentViewerPage", () => {
 });
 
 describe("assembly relationships", () => {
-  it.each(["resolved", "reported", "resolved without evidence", "reported without evidence", "none"])("presents %s parent information independently of identification", async (state) => {
+  it.each(["resolved", "resolved multiple", "reported", "resolved without evidence", "reported without evidence", "none"])("presents %s parent information independently of identification", async (state) => {
     const runId = "10000000-0000-4000-8000-000000000001";
     const childId = "30000000-0000-4000-8000-000000000003";
     const parentId = "30000000-0000-4000-8000-000000000004";
     const identityId = "50000000-0000-4000-8000-000000000004";
     const evidenceId = "50000000-0000-4000-8000-000000000005";
     const run = { id: runId, status: "COMPLETED" as const, processing_run_id: "processing", profile_key: "phase-6r", created_at: "2026-01-20T12:00:00Z" };
-    const hasEvidence = state === "resolved" || state === "reported";
+    const multiple = state === "resolved multiple";
+    const hasEvidence = state === "resolved" || multiple || state === "reported";
+    const evidenceIds = hasEvidence ? [evidenceId, ...(multiple ? ["second-evidence"] : [])] : [];
     const child: Candidate = {
       id: childId, page_id: "page-two", attempt_id: "attempt", kind: "EQUIPMENT",
       display_name: "LV Breaker 1", registry_display_name: "LV Breaker", registry_type: "LV_BREAKER",
       tag: null, parent_equipment: state.startsWith("resolved") ? {
         id: parentId, registry_display_name: "Bus", tag: "PANEL-A",
       } : null, parent_tag: state.startsWith("reported") ? "PANEL-B" : null,
-      evidence_ids: hasEvidence ? [identityId, evidenceId] : [identityId],
-      parent_evidence_ids: hasEvidence ? [evidenceId] : [],
+      evidence_ids: [identityId, ...evidenceIds],
+      parent_evidence_ids: evidenceIds,
     };
     const group = { group_id: childId, kind: "EQUIPMENT" as const, label: child.display_name,
       tag: null, registry_type: "LV_BREAKER", page_numbers: [2], matching_candidate_count: 1,
@@ -905,18 +915,29 @@ describe("assembly relationships", () => {
       expect(panel.queryByRole("button", { name: /PANEL-B/ })).toBeNull();
     }
     if (!hasEvidence) {
-      expect(panel.queryByRole("button", { name: "Locate assembly evidence" })).toBeNull();
-      if (state.startsWith("resolved")) expect(panel.getByRole("button", { name: "Bus · PANEL-A" })).toBeVisible();
+      expect(panel.queryByRole("button", { name: "Locate relationship evidence" })).toBeNull();
+      if (state.startsWith("resolved")) expect(panel.getByRole("button", { name: "PANEL-A Bus" })).toBeVisible();
       return;
     }
-    await userEvent.click(panel.getByRole("button", { name: "Locate assembly evidence" }));
+    expect(panel.getByRole("button", { name: "About this assembly relationship" })).toHaveAccessibleDescription(/AI-reported/);
+    expect(panel.queryByRole("button", { name: "Next evidence region" })).toBeNull();
+    await userEvent.click(panel.getByRole("button", { name: "Locate relationship evidence" }));
     nav.search = nav.push.mock.lastCall?.[0].split("?")[1] ?? "";
     expect(nav.search).toContain(`fragment=${evidenceId}`);
     view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
     expect(await panel.findByText(/Schedule identifies the parent assembly/)).toBeVisible();
     expect(screen.queryByRole("region", { name: "Equipment identification" })).toBeNull();
+    expect(panel.queryByRole("button", { name: /^Locate$/ })).toBeNull();
+    if (multiple) {
+      expect(panel.getByText("Region 1 of 2")).toBeVisible();
+      await userEvent.click(panel.getByRole("button", { name: "Next evidence region" }));
+      expect(nav.push.mock.lastCall?.[0]).toContain("fragment=second-evidence");
+    } else {
+      expect(panel.queryByText("Region 1 of 1")).toBeNull();
+      expect(panel.queryByRole("button", { name: "Next evidence region" })).toBeNull();
+    }
     if (state === "resolved") {
-      await userEvent.click(panel.getByRole("button", { name: "Bus · PANEL-A" }));
+      await userEvent.click(panel.getByRole("button", { name: "PANEL-A Bus" }));
       const target = nav.push.mock.lastCall?.[0];
       expect(target).toContain(`equipmentGroup=${parentId}`);
       expect(target).toContain(`extractionRun=${runId}`);

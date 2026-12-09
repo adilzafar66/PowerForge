@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Focus, Info, Network, Scan } from "lucide-react";
 
 import { formatDateShort } from "@/lib/projects";
 import { useExtractionStatuses } from "@/components/document-extraction-panel";
@@ -187,9 +187,12 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
   const items = members?.items ?? [];
   const candidates = selected && !items.some((item) => item.id === selected.id) ? [selected, ...items] : items;
   const identification = members?.identification;
+  const relationshipTooltip = useId();
   const parent = identification?.parent_equipment;
   const parentEvidence = identification?.parent_evidence_ids ?? [];
   const identificationEvidence = identification?.evidence_ids.filter((id) => !parentEvidence.includes(id)) ?? [];
+  const showIdentificationDetails = identificationEvidence.length !== 1 || browser.invalidFragment
+    || browser.source.isError || (browser.source.data && browser.source.data.localization !== "VISUAL_REPORTED");
   const showingParentEvidence = !!identification && identification.id === browser.candidateId
     && parentEvidence.includes(browser.selectedFragment ?? "");
   const equipmentTotal = groups?.equipment_total ?? (browser.latest === runId ? status?.extraction.effective_result?.equipment_count : undefined);
@@ -234,9 +237,10 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
             equipmentGroup: null, candidate: null, fragment: null, memberCursor: null, page: returnPage, returnPage: null,
           })}><ArrowLeft aria-hidden /> Back to equipment</button>
           {groupId !== "unassigned" && <button type="button" className={docButtonClass("ghost", "tiny")}
+            aria-label="Locate equipment"
             disabled={!identificationEvidence.length}
             aria-expanded={!!identification && identification.id === browser.candidateId && !showingParentEvidence}
-            onClick={() => locateEquipmentFragment(identificationEvidence[0])}>Locate equipment</button>}
+            onClick={() => locateEquipmentFragment(identificationEvidence[0])}><Scan aria-hidden /> Locate</button>}
         </div>}
         {reviewingEarlier && <PanelMessage>
           Previous results{displayDate ? ` · ${formatDateShort(displayDate)}` : ""}
@@ -307,22 +311,46 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
           </p>
         </div>}
         {opened && identification && (parent || identification.parent_tag) &&
-          <section aria-label="Parent assembly" className={cn(card, "space-y-2 p-3 [overflow-wrap:anywhere]")}>
-            <h4 className="m-0 text-workspace-label font-bold text-ink">Parent assembly</h4>
-            {parent ? <button type="button" className={docButtonClass("ghost", "tiny")}
+          <section aria-label="Parent assembly" className={cn(card, "space-y-1 p-2 [overflow-wrap:anywhere]")}>
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="m-0 text-workspace-caption font-semibold text-muted">Parent assembly</h4>
+              <div className="group relative">
+                <button type="button" className={docButtonClass("ghost", "tiny")}
+                  aria-label="About this assembly relationship" aria-describedby={relationshipTooltip}>
+                  <Info aria-hidden />
+                </button>
+                <span id={relationshipTooltip} role="tooltip"
+                  className="pointer-events-none absolute right-0 top-full z-10 w-48 rounded-[var(--pf-radius-control)] border border-border bg-panel px-2 py-1 text-workspace-caption text-ink opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
+                  AI-reported relationship. Not independently verified.
+                </span>
+              </div>
+            </div>
+            {parent ? <button type="button"
+              className="flex w-full items-center gap-2 rounded-[var(--pf-radius-control)] px-2 py-1.5 text-left text-ink hover:bg-[var(--pf-surface-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               onClick={() => update({ extractionRun: runId, equipmentGroup: parent.id, candidate: null, fragment: null, memberCursor: null })}>
-              {parent.registry_display_name}{parent.tag ? ` · ${parent.tag}` : ""}<ChevronRight aria-hidden />
-            </button> : <div>
-              <p className="m-0 text-workspace-label text-ink">{identification.parent_tag}</p>
-              <p className="m-0 text-workspace-caption text-muted">Reported parent tag · Unresolved</p>
+              <Network aria-hidden className="size-4 shrink-0 text-muted" />
+              <span className="min-w-0 flex-1">
+                <strong className="block text-workspace-label">{parent.tag ?? parent.registry_display_name}</strong>
+                {parent.tag && <span className="block text-workspace-caption text-muted">{parent.registry_display_name}</span>}
+              </span>
+              <ChevronRight aria-hidden className="size-4 shrink-0 text-muted" />
+            </button> : <div className="flex items-center gap-2 px-2 py-1.5">
+              <Network aria-hidden className="size-4 shrink-0 text-muted" />
+              <div className="min-w-0">
+                <p className="m-0 text-workspace-label font-semibold text-ink">{identification.parent_tag}</p>
+                <p className="m-0 text-workspace-caption text-muted">Unresolved reference</p>
+              </div>
             </div>}
-            {parentEvidence.length > 0 && <button type="button" className={docButtonClass("ghost", "tiny")}
-              aria-expanded={showingParentEvidence} onClick={() => locateEquipmentFragment(parentEvidence[0])}>
-              Locate assembly evidence
-            </button>}
+            {parentEvidence.length > 0 && <div className="border-t border-border pt-1">
+              <button type="button" className={docButtonClass("ghost", "tiny")}
+                aria-expanded={showingParentEvidence}
+                onClick={() => locateEquipmentFragment((showingParentEvidence ? browser.selectedFragment : null) ?? parentEvidence[0])}>
+                <Focus aria-hidden /> Locate relationship evidence
+              </button>
+            </div>}
             {showingParentEvidence &&
               <EvidenceLocations candidate={identification} evidenceIds={parentEvidence}
-                browser={browser} highlighted={highlighted} onLocate={locateEquipmentFragment} />}
+                browser={browser} highlighted={highlighted} onLocate={locateEquipmentFragment} relationship />}
           </section>}
         {!opened && groups && !groupItems.length && !selectedRunEmpty && <PanelMessage>No observations match these filters.</PanelMessage>}
         {!opened && [...types.entries()].map(([type, entries]) => (
@@ -363,7 +391,7 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
         </button>}
         {browser.invalidFragment && opened && <button type="button" className={docButtonClass("tiny")} onClick={() => update({ fragment: null })}>Show first location</button>}
         {browser.selection.error && <PanelMessage error retry={() => void browser.selection.refetch()}>The selected candidate is unavailable.</PanelMessage>}
-        {opened && identification && identification.id === browser.candidateId && !showingParentEvidence &&
+        {opened && identification && identification.id === browser.candidateId && !showingParentEvidence && showIdentificationDetails &&
           <section aria-label="Equipment identification" className={cn(card, "p-3")}>
             <EvidenceLocations candidate={identification} evidenceIds={identificationEvidence} browser={browser} highlighted={highlighted}
               onLocate={locateFragment} />
@@ -505,28 +533,29 @@ function AttributeRow({ candidate, grouped, expanded, browser, highlighted, onSe
   </article>;
 }
 
-function EvidenceLocations({ candidate, evidenceIds = candidate.evidence_ids, browser, highlighted, onLocate }: {
-  candidate: Candidate; evidenceIds?: string[]; browser: Browser; highlighted: boolean; onLocate: (id: string) => void;
+function EvidenceLocations({ candidate, evidenceIds = candidate.evidence_ids, browser, highlighted, onLocate, relationship = false }: {
+  candidate: Candidate; evidenceIds?: string[]; browser: Browser; highlighted: boolean; onLocate: (id: string) => void; relationship?: boolean;
 }) {
   const count = evidenceIds.length;
   const current = Math.max(0, evidenceIds.indexOf(browser.selectedFragment ?? ""));
   const source = browser.source;
   const fragment: EvidenceDetail | undefined = source.data;
+  const showFragmentDetails = fragment && (!relationship || fragment.localization !== "VISUAL_REPORTED");
   if (browser.invalidFragment) return <PanelMessage error>The selected location is unavailable for this assertion.</PanelMessage>;
   if (!count) return <p className="m-0 text-muted">{candidate.kind === "ATTRIBUTE" && candidate.locator_overflow
     ? `${candidate.locator_count} reported locations exceeded the evidence limit.` : "No usable source region reported."}</p>;
 
   return <div className="space-y-2 text-workspace-caption text-muted">
-    <div className="flex flex-wrap items-center justify-between gap-1" aria-label="Evidence locations">
+    {(!relationship || count > 1) && <div className={cn("flex flex-wrap items-center gap-1", relationship ? "justify-center" : "justify-between")} aria-label={relationship ? "Relationship evidence locations" : "Evidence locations"}>
       <button type="button" aria-label="Previous evidence region" className={docButtonClass("tiny")}
         disabled={current === 0} onClick={() => onLocate(evidenceIds[current - 1])}><ChevronLeft aria-hidden /></button>
       <span className="text-center tabular-nums">Region {current + 1} of {count}</span>
       <button type="button" aria-label="Next evidence region" className={docButtonClass("tiny")}
         disabled={current === count - 1} onClick={() => onLocate(evidenceIds[current + 1])}><ChevronRight aria-hidden /></button>
-      <button type="button" className={docButtonClass("ghost", "tiny")} disabled={!browser.pinned}
-        onClick={() => onLocate(evidenceIds[current])}>Locate</button>
-    </div>
-    {fragment ? <div className="border-t border-border pt-2 [overflow-wrap:anywhere]">
+      {!relationship && <button type="button" className={docButtonClass("ghost", "tiny")} disabled={!browser.pinned}
+        onClick={() => onLocate(evidenceIds[current])}>Locate</button>}
+    </div>}
+    {showFragmentDetails && <div className="border-t border-border pt-2 [overflow-wrap:anywhere]">
       {fragment.input_ordinal != null && <p className="m-0 font-semibold text-ink">Calculation input {fragment.input_ordinal}</p>}
       {fragment.localization === "PAGE_REPORTED" && <p className="m-0">
         Reported page context. {fragment.page_basis}
@@ -536,10 +565,11 @@ function EvidenceLocations({ candidate, evidenceIds = candidate.evidence_ids, br
         MISSING_TAG_LOCATION: "No tag location was reported.",
         INVALID_RECOGNITION_LOCATOR: "The reported location could not be used.",
       } as Record<string, string>)[fragment.reason_code] ?? readableKey(fragment.reason_code)}</p>}
-      {fragment.localization === "VISUAL_REPORTED" && <p className="m-0">
+      {!relationship && fragment.localization === "VISUAL_REPORTED" && <p className="m-0">
         {highlighted ? "Reported source region highlighted." : "Reported source region."} Not independently verified.
       </p>}
-    </div> : source.error ? <PanelMessage error retry={() => void source.refetch()}>Pinned source unavailable.</PanelMessage>
-      : <p role="status" className="m-0">Loading evidence…</p>}
+    </div>}
+    {!fragment && (source.error ? <PanelMessage error retry={() => void source.refetch()}>Pinned source unavailable.</PanelMessage>
+      : <p role="status" className="m-0">Loading evidence…</p>)}
   </div>;
 }
