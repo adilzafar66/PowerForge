@@ -1,0 +1,238 @@
+{
+  "baseline_commit": "57d0538",
+  "baseline_prompt_sha256": "d0753497a03f28da570a755f38fd97917248c531cbf5a2c10e6d8904d5c566f7",
+  "candidate_profile": {
+    "attribute_reasoning": {
+      "effort": "medium",
+      "version": "openai-stage2-effort-v1"
+    },
+    "backoff_seconds": 5,
+    "execution_kind": "UNIFIED_EXTRACTION",
+    "fake_scenario": "success",
+    "image_rendition": "lossless-indexed-png-v1",
+    "input_strategy": "PINNED_PAGE",
+    "input_usd_per_million": null,
+    "key": "phase-6r",
+    "lease_seconds": 30,
+    "manifest": {
+      "attribute_descriptions": "registry-attribute-notes-v2",
+      "attribute_input_version": "attribute-page-image-v2",
+      "attribute_output_version": "attribute-assertions-v1",
+      "prompt_hash": "c00bf66d2a704a5b75a0d65680a16545ef8d2ccf516e8ea99c021e161c1405ae",
+      "publication_version": "attribute-publication-v4",
+      "registry_version": "registry-v1",
+      "stages": [
+        {
+          "admission_policy": "recognition-admission-v3",
+          "description_version": "equipment-descriptions-v4",
+          "input_version": "recognition-image-v1",
+          "occurrence_identity_policy": "response-ordinal-v1",
+          "prompt_hash": "6d676d47e879b7f226054574ab8f0f83fc59d472dffa4f312e79ce8382b6dec0",
+          "publication_policy": "recognition-publication-v3",
+          "registry_hash": "a08801c8cc6a9ba5285ed11915fa0e788aaae216d2579b7fa147bd41cb864a65",
+          "request_digest_version": "responses-body-v1",
+          "schema_hash": "f9b5d49793325871088b3fabda716fb9c77e0b39edc85aac57eff082ec784b02",
+          "stage": "EQUIPMENT_RECOGNITION",
+          "transport_schema_hash": "f9b5d49793325871088b3fabda716fb9c77e0b39edc85aac57eff082ec784b02",
+          "version": "equipment-recognition-v2"
+        },
+        {
+          "admission_policy": "attribute-admission-v3",
+          "assertion_identity_policy": "response-ordinal-v1",
+          "equipment_guidance_version": "equipment-extraction-guidance-v2",
+          "input_version": "attribute-page-image-v2",
+          "prompt_hash": "3f49bd1f10beac5056ceaf574c19ca9bc3be850d1b376e0df8908a1a74df6ea2",
+          "prompt_version": "attribute-engineering-v4",
+          "publication_policy": "attribute-publication-v4",
+          "registry_hash": "3837196802586837be066861b20d216e77cf0202671cf899652310e4c6d9122f",
+          "request_digest_version": "responses-body-v1",
+          "schema_hash": "eb85327912c293a582efbeec1303f49e31e5c4d64e6687c18ce6b0da9da88bcf",
+          "source_support_policy": "attribute-source-support-v3",
+          "stage": "ATTRIBUTE_EXTRACTION",
+          "transport_schema_hash": "303e512a11819a80ad0cbc76d86321807371d403626a192929a255a2a79c0e38",
+          "unit_interpretation_version": "source-unit-interpretation-v4",
+          "version": "attribute-assertions-v1"
+        }
+      ],
+      "version": "recognition-and-page-attributes-v1"
+    },
+    "max_attempts": 1,
+    "max_calls": 150,
+    "max_concurrent": 2,
+    "max_image_pixels": 20000000,
+    "max_input_bytes": 12582912,
+    "max_output_tokens": 16384,
+    "max_pages": 50,
+    "max_transport_bytes": 20971520,
+    "model": "gpt-6-luna",
+    "output_usd_per_million": null,
+    "pricing_basis": null,
+    "prompt_hash": "c00bf66d2a704a5b75a0d65680a16545ef8d2ccf516e8ea99c021e161c1405ae",
+    "prompt_version": "attribute-engineering-v4",
+    "provider": "openai",
+    "response_audit_retention_days": 30,
+    "schema_hash": "e3add44e560ac8a7861d46b673bb3e3af39c567a5df223ab0aeb0bf517f5e47d",
+    "schema_version": "recognition-and-page-attributes-v1",
+    "source_rules": "1e36f486c1234d927821a905979b15b3ec42f83dd030fe260df526633ab012eb",
+    "stage": "EQUIPMENT_RECOGNITION",
+    "stages": [
+      "EQUIPMENT_RECOGNITION",
+      "ATTRIBUTE_EXTRACTION"
+    ],
+    "timeout_seconds": 100,
+    "version": "phase-6r-profile-v1"
+  },
+  "candidate_profile_sha256": "a2f4c998b1d80397c31c78bdf78768d7748a9606d294ff818fab814c6249e22e",
+  "pages": [
+    {
+      "analysis_sha256": "7b684354dad1f0adc475661edcaf5cf81b5f8e5a424d8b9ec2fd27fb5749f944",
+      "baseline_body_sha256": "833c1c82a0094108a196c09277dcffc379d579cefae97aa1019aaf252dbade9c",
+      "candidate_body_sha256": "79a7492f0b34855f3133d42f6cec0af73ca4501e1dfc731573b88271e8bfde85",
+      "case": "M02",
+      "image_sha256": "7b684354dad1f0adc475661edcaf5cf81b5f8e5a424d8b9ec2fd27fb5749f944",
+      "page": 2,
+      "pdf_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "source": "mixed_drawings.pdf"
+    },
+    {
+      "analysis_sha256": "22f3aa1e4a114bbf3d923e012473e152e92a3bf06b570c3516821b43e9a1d715",
+      "baseline_body_sha256": "0d2fb9c7eef474dde8ba110db9f39a9196ca01826cc58db7508953c611166698",
+      "candidate_body_sha256": "d650dbaa828dbb12d95de1a45cd6aafe638bb9f8a7922a60739426d87a59ec5e",
+      "case": "M07",
+      "image_sha256": "22f3aa1e4a114bbf3d923e012473e152e92a3bf06b570c3516821b43e9a1d715",
+      "page": 7,
+      "pdf_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "source": "mixed_drawings.pdf"
+    },
+    {
+      "analysis_sha256": "8337fea6e6b3b604f8326d893cc36340e84e32d7e80ce4cc4ec5c33a73dd0179",
+      "baseline_body_sha256": "aaa58b7dd8be2a8f6f6fdb2ff43bbaedc667fb898693062efd2ea85dda5a0ab4",
+      "candidate_body_sha256": "66890345758a34fb75b2ce98037883b75be47a41152e6fd2195dc828147ebbb1",
+      "case": "M10",
+      "image_sha256": "8337fea6e6b3b604f8326d893cc36340e84e32d7e80ce4cc4ec5c33a73dd0179",
+      "page": 10,
+      "pdf_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "source": "mixed_drawings.pdf"
+    },
+    {
+      "analysis_sha256": "13bbdacfd3eb045b2c2feb7b7599d72957ff3de2bfa08b62c6ebfa31f99a00e5",
+      "baseline_body_sha256": "b5671d164765da7d2f218bc2eda0194d014222df15a73a260dfce21932d36022",
+      "candidate_body_sha256": "cc2eba0cb7d855fbad358bcb537545c0875909de35f59a4762ae7272b6d547ad",
+      "case": "M12",
+      "image_sha256": "13bbdacfd3eb045b2c2feb7b7599d72957ff3de2bfa08b62c6ebfa31f99a00e5",
+      "page": 12,
+      "pdf_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "source": "mixed_drawings.pdf"
+    },
+    {
+      "analysis_sha256": "c5760aaef3aeae1d55d683f7ba96d7fe3d515df4a9efad10d83b6be6425bf1e2",
+      "baseline_body_sha256": "544ff2a76b41ab2b076333653f6300c45a8ae7694136611f9e44908b20cdb9fc",
+      "candidate_body_sha256": "e4e3ad0ac8f5f69032e8ccebafa73e8cae9f166f25c6a4a38d0b11c49b293b76",
+      "case": "M13",
+      "image_sha256": "c5760aaef3aeae1d55d683f7ba96d7fe3d515df4a9efad10d83b6be6425bf1e2",
+      "page": 13,
+      "pdf_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "source": "mixed_drawings.pdf"
+    },
+    {
+      "analysis_sha256": "5addbb74027ca8a3dc44d2f191169bfe92110d6133d2215404fba8b4e362997d",
+      "baseline_body_sha256": "bea20a5d423ba39db6ea6636e73133b1d23ddfe919b2da954a37ad6097ef693b",
+      "candidate_body_sha256": "79d241a2d80dbfbd5e99f6e77d395c4e8db97ae28c03e6a27c599b186d00d6ff",
+      "case": "M14",
+      "image_sha256": "5addbb74027ca8a3dc44d2f191169bfe92110d6133d2215404fba8b4e362997d",
+      "page": 14,
+      "pdf_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "source": "mixed_drawings.pdf"
+    },
+    {
+      "analysis_sha256": "e45ea0b902b68673f0ef8ac26dbf6c0205df8c6f460959fda438d4d26a35e5b3",
+      "baseline_body_sha256": "87c2e9fd8e2fde4e81d060ecfedfdff2f1b834ced612d0b6ea67b767ebe965b9",
+      "candidate_body_sha256": "156750f473655c21132b0aa3aecf285075b43fdea644c2a22f2b9b0d13fa3121",
+      "case": "M15",
+      "image_sha256": "e45ea0b902b68673f0ef8ac26dbf6c0205df8c6f460959fda438d4d26a35e5b3",
+      "page": 15,
+      "pdf_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "source": "mixed_drawings.pdf"
+    },
+    {
+      "analysis_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "baseline_body_sha256": "87f370d75b6150330c4ec42125fd2b6093c7ffd0aa5bb0a07770e0c4e795232c",
+      "candidate_body_sha256": "92290a0d78befc94a333d0d8db6e629f21317811225a50e95352ab80abfc7e7c",
+      "case": "S01",
+      "image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "page": 1,
+      "pdf_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "source": "siemens-panel-drawing.pdf"
+    },
+    {
+      "analysis_sha256": "f96b94ed7ef79d12b9008c0192752097a388d9ca76739507730e53a6e6047100",
+      "baseline_body_sha256": "bfa404e48eaaac537a7638a5c5f2f9376f9e3f144d7f8017383a67afef7c8279",
+      "candidate_body_sha256": "dc5fd4e138883f7934d04e80fc11ad9947c196d54c0a57933683c16edab2d797",
+      "case": "E01",
+      "image_sha256": "f96b94ed7ef79d12b9008c0192752097a388d9ca76739507730e53a6e6047100",
+      "page": 1,
+      "pdf_sha256": "c75de25c8b64e06eac1a28396c807a2b0aadc5bfde33b9e9d83e223be15f38d0",
+      "source": "eaton-panel-drawing.pdf"
+    },
+    {
+      "analysis_sha256": "f960ef993993ee20ddf83e380996dfe1df069f728fb76e0e83af1d398f077b11",
+      "baseline_body_sha256": "40a628a9cf55d1eae3abcf98fe463afdef317b7b4a210ee4b4ee439043b38826",
+      "candidate_body_sha256": "a0e32d0bbb8f19edbbd3e6789e9e46fd0c9efb12b40d507e2a58d16971ebbdae",
+      "case": "L33",
+      "image_sha256": "f960ef993993ee20ddf83e380996dfe1df069f728fb76e0e83af1d398f077b11",
+      "page": 33,
+      "pdf_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+      "source": "eaton-panel-drawings.pdf"
+    },
+    {
+      "analysis_sha256": "a8d945d32113cb36a4de170d5013d03498e695c884cb3eba33c354e990748d68",
+      "baseline_body_sha256": "7e74ae4fb404661e678bd4afac2be389af4d9525038676f0c24903d2b9323c70",
+      "candidate_body_sha256": "093be991e635d1dae0976d1f627d776a2a1359435833180f3a3b457b7ea3fce0",
+      "case": "L34",
+      "image_sha256": "a8d945d32113cb36a4de170d5013d03498e695c884cb3eba33c354e990748d68",
+      "page": 34,
+      "pdf_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+      "source": "eaton-panel-drawings.pdf"
+    },
+    {
+      "analysis_sha256": "d2b9e93859ddcf836100508904c91805e26b8fa051ab767d19f22eeee4fcb2f7",
+      "baseline_body_sha256": "b131572d02f74e9c71bf54c46e82182c71e3d851dfdd50d490722c49e3ebb4e1",
+      "candidate_body_sha256": "1793be33ac307145fdb9e1910564e1d1bddb7f5a3bad11f8495bfd36777fdd8b",
+      "case": "L35",
+      "image_sha256": "d2b9e93859ddcf836100508904c91805e26b8fa051ab767d19f22eeee4fcb2f7",
+      "page": 35,
+      "pdf_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+      "source": "eaton-panel-drawings.pdf"
+    },
+    {
+      "analysis_sha256": "1e9d008f44eee9fb02ab23ba618bed2628bc8c615a5d72cc5a4a3f68dfe03fed",
+      "baseline_body_sha256": "4bee7257d3cc959cc505a2ed76b67f1c48fb45eba5b47e69cd1c5cad3fd03b70",
+      "candidate_body_sha256": "5afc2ae0a54a26f58b68f57961061052b3cd0a7e08f095168a65d9da30ff37b0",
+      "case": "H01",
+      "image_sha256": "1e9d008f44eee9fb02ab23ba618bed2628bc8c615a5d72cc5a4a3f68dfe03fed",
+      "page": 24,
+      "pdf_sha256": "f3dac62685ac93c223e3b841d1553ac574a9fe5e96a6c240dd30980e96050382",
+      "source": "lvtx-drawings.pdf"
+    },
+    {
+      "analysis_sha256": "a9cdaf1019f1718eee744a96fdcf1883e9982dce2089236671203a4ccb2330f0",
+      "baseline_body_sha256": "9c9df20d2a428b8071ebe860c8a9c0e30735b5e247b434695e6acd4ccbf3c274",
+      "candidate_body_sha256": "595cd521b3154dbf5c289199db840f3d6dfb8c9254b7268bda1c6d16a2238b3f",
+      "case": "H02",
+      "image_sha256": "a9cdaf1019f1718eee744a96fdcf1883e9982dce2089236671203a4ccb2330f0",
+      "page": 14,
+      "pdf_sha256": "4c3d8e7ed69acbadd05fd425cfa7436f8343c14efe499372b0ec9725dee03282",
+      "source": "generator-maxwell-drawings.pdf"
+    },
+    {
+      "analysis_sha256": "6f12be45a9ee87caf675fca7015f17f6dbb1fbbce09f0d5bb855b7795b58e920",
+      "baseline_body_sha256": "5d9923f7b3c1a301ba43e05d96b1f14cfd6178c8b2e078a2ef5e9772e9f093bc",
+      "candidate_body_sha256": "95c7a76bd36cf076dc9b4357da48cf5e9223c3c699fcbc17598d8154a51cda51",
+      "case": "H03",
+      "image_sha256": "6f12be45a9ee87caf675fca7015f17f6dbb1fbbce09f0d5bb855b7795b58e920",
+      "page": 55,
+      "pdf_sha256": "4e4b1a033ddb43e7c52cfed46066cead566180920c88fdb408fdb71a266c5897",
+      "source": "fire-pump-drawings.pdf"
+    }
+  ]
+}

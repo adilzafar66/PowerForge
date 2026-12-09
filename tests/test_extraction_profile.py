@@ -136,26 +136,26 @@ def test_retired_recognition_variant_manifest_cannot_execute():
 
 
 def test_recognition_instructions_and_previous_catalog_pin():
-    paragraph = (
-        "Recognize equipment exclusively from independently presented textual engineering "
-        "information, such as schedules, tables, bills of materials, nameplates, summaries, list "
-        "and standalone notes. Exclude any diagrams, schematics, layouts, and graphical equipment "
-        "representations and their associated labels, dimensions and callouts."
-    )
+    from powerforge_extraction.recognition import recognition_catalog_text
+
     profile = extraction_profile(Settings(_env_file=None))
     instructions = profile.instructions_for(STAGES[0])
-    opening, inserted, remainder = instructions.split("\n\n", 2)
-    assert inserted == paragraph
-    assert content_hash(f"{opening}\n\n{remainder}") == (
-        "c1bb949042559e9c8bc67bccf73a6ed4b67bcd16190da9371863cad9320584d1"
+    catalog = recognition_catalog_text()
+    assert content_hash(catalog) == (
+        "41106c6996d88dfb8a92431d844bd71244a3826f7454c3c9ed3e159ab9fb8996"
     )
-    snapshot = (
-        Path(__file__).resolve().parents[1] / "docs/specs/phase-6r-equipment-recognition-prompt.txt"
+    repository = Path(__file__).resolve().parents[1]
+    prompt = (
+        repository
+        / "packages/extraction/src/powerforge_extraction/prompts/equipment_recognition.txt"
     )
+    snapshot = repository / "docs/specs/phase-6r-equipment-recognition-prompt.txt"
+    approved = prompt.read_text(encoding="utf-8").removesuffix("\n")
+    assert instructions == f"{approved}\n{catalog}"
     assert snapshot.read_text(encoding="utf-8").removesuffix("\n") == instructions
 
     assert profile.prompt_hash == (
-        "eeb5d788985881371d69975c070c239be369f08d33afe426297ba5087e0a0701"
+        "c00bf66d2a704a5b75a0d65680a16545ef8d2ccf516e8ea99c021e161c1405ae"
     )
     retired = profile.model_dump(mode="json")
     retired["prompt_hash"] = retired["manifest"]["prompt_hash"] = (
@@ -179,7 +179,7 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert profile.instructions_for(STAGES[0]) == instructions()
     recognition, identity = manifest()["stages"]
     assert recognition["prompt_hash"] == (
-        "d0753497a03f28da570a755f38fd97917248c531cbf5a2c10e6d8904d5c566f7"
+        "6d676d47e879b7f226054574ab8f0f83fc59d472dffa4f312e79ce8382b6dec0"
     )
     assert identity["version"] == "attribute-assertions-v1"
     assert identity["input_version"] == "attribute-page-image-v2"
