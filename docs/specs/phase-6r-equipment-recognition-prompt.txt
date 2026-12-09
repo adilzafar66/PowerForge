@@ -27,5 +27,5 @@ STATIC_LOAD | Static Load | Individual non-rotating electrical load or equivalen
 SYNCHRONOUS_GENERATOR | Synchronous Generator | Synchronous rotating machine supplying power.
 TWO_WINDING_TRANSFORMER | 2-Winding Transformer | Transformer with primary and secondary windings.
 UPS | UPS | Uninterruptible power supply that maintains power during input loss.
-UTILITY_SOURCE | Utility Source | Utility supply explicitly within the supplied equipment scope. A service label or externally referenced power source alone does not establish a supplied item.
+UTILITY_SOURCE | Utility Source | Utility electrical supply or equivalent external power system at a point of supply. Includes utility fault level information, available short-circuit data and equivalent system impedances, even when no physical equipment is identified. A service label or external source reference alone does not establish a utility source occurrence.
 VFD | VFD | Drive that varies electrical frequency to control an AC motor.

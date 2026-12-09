@@ -88,7 +88,7 @@ class PinnedPageContext(Contract):
 class EquipmentDefinitionView(Contract):
     key: EquipmentType
     name: Short
-    description: Short
+    description: str = Field(min_length=1, max_length=512)
 
 
 class AttributeDefinitionView(Contract):

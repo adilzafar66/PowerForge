@@ -135,7 +135,7 @@ def test_retired_recognition_variant_manifest_cannot_execute():
         read_profile(retired)
 
 
-def test_recognition_source_paragraph_is_the_only_instruction_change():
+def test_recognition_instructions_and_previous_catalog_pin():
     paragraph = (
         "Recognize equipment exclusively from independently presented textual engineering "
         "information, such as schedules, tables, bills of materials, nameplates, summaries, list "
@@ -146,22 +146,27 @@ def test_recognition_source_paragraph_is_the_only_instruction_change():
     instructions = profile.instructions_for(STAGES[0])
     opening, inserted, remainder = instructions.split("\n\n", 2)
     assert inserted == paragraph
-    previous_recognition = "9ea162b44cd2bc047c352aa1760b6d92b1df5268e2c3a29ec2a63a4e41afbe47"
-    assert content_hash(f"{opening}\n\n{remainder}") == previous_recognition
+    assert content_hash(f"{opening}\n\n{remainder}") == (
+        "9030e2b9018ef2554447221dfe84dbcedb533b21bcef0cadef31c7565c139e43"
+    )
     snapshot = (
         Path(__file__).resolve().parents[1] / "docs/specs/phase-6r-equipment-recognition-prompt.txt"
     )
     assert snapshot.read_text(encoding="utf-8").removesuffix("\n") == instructions
 
     assert profile.prompt_hash == (
-        "71c8bd5222caae79abc9d805c29f0d385c942c7a8483c59ec9c1b17793756c6d"
+        "a3968576bf2d544abda6ad74171803debc307a8250467c287e5c6900afb0648e"
     )
     retired = profile.model_dump(mode="json")
     retired["prompt_hash"] = retired["manifest"]["prompt_hash"] = (
-        "535a37b0757cf9f1440fa5f0cd17d20e7e72fca6134eecbe5057daadf03c5541"
+        "71c8bd5222caae79abc9d805c29f0d385c942c7a8483c59ec9c1b17793756c6d"
     )
-    retired["schema_hash"] = "40c316be418f0dfe7ca94cc3f6e0d537d0bb4fa771081c8871b99a0aa8d8cdc5"
-    retired["manifest"]["stages"][0]["prompt_hash"] = previous_recognition
+    retired["schema_hash"] = "8fef236b08d4909b2bf906b6015280cea665f55d7e6f346e1b9a019c3b15b555"
+    retired["manifest"]["stages"][0].update(
+        description_version="equipment-descriptions-v3",
+        prompt_hash="5560098b7d88f0be87a93d4447107c19ee658bde4b8c04d80f73971a0bdc9d74",
+        registry_hash="cf01d86a668b832e5ff433499438e0ef1b7f2e118b4ddd40f4a45f42ed4761f7",
+    )
     with pytest.raises(ValueError, match="Pinned extraction resources"):
         read_profile(retired)
 
@@ -174,7 +179,7 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert profile.instructions_for(STAGES[0]) == instructions()
     recognition, identity = manifest()["stages"]
     assert recognition["prompt_hash"] == (
-        "5560098b7d88f0be87a93d4447107c19ee658bde4b8c04d80f73971a0bdc9d74"
+        "1100553f497110c0efce9e8476c36fb28dd206826bb60e06cc4985e2046c7e0f"
     )
     assert identity["version"] == "attribute-assertions-v1"
     assert identity["input_version"] == "attribute-page-image-v1"

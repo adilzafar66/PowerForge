@@ -4,14 +4,16 @@ from types import MappingProxyType
 
 from powerforge_engineering_model.enums import EquipmentType
 
-DESCRIPTION_VERSION = "equipment-descriptions-v3"
+DESCRIPTION_VERSION = "equipment-descriptions-v4"
 ATTRIBUTE_DESCRIPTION_VERSION = "attribute-descriptions-v1"
 
 EQUIPMENT_DESCRIPTIONS = MappingProxyType(
     {
         EquipmentType.UTILITY_SOURCE: (
-            "Utility supply explicitly within the supplied equipment scope. A service label "
-            "or externally referenced power source alone does not establish a supplied item."
+            "Utility electrical supply or equivalent external power system at a point of supply. "
+            "Includes utility fault level information, available short-circuit data and equivalent "
+            "system impedances, even when no physical equipment is identified. A service label or "
+            "external source reference alone does not establish a utility source occurrence."
         ),
         EquipmentType.SYNCHRONOUS_GENERATOR: "Synchronous rotating machine supplying power.",
         EquipmentType.TWO_WINDING_TRANSFORMER: "Transformer with primary and secondary windings.",
