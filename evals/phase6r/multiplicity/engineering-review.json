@@ -1,0 +1,1011 @@
+{
+  "aggregate": {
+    "baseline_development": {
+      "admitted_memberships": 35,
+      "correct_memberships": 35,
+      "equipment_admitted": 49,
+      "equipment_correct": 46,
+      "equipment_expected": 46,
+      "expected_memberships": 35,
+      "occurrence_specific": 34,
+      "occurrence_specific_reviewed": 46,
+      "tag_decidable": 40,
+      "tag_exact": 40,
+      "type_correct": 46,
+      "type_reviewed": 46
+    },
+    "baseline_holdout": {
+      "admitted_memberships": 0,
+      "correct_memberships": 0,
+      "equipment_admitted": 4,
+      "equipment_correct": 4,
+      "equipment_expected": 4,
+      "expected_memberships": 0,
+      "occurrence_specific": 4,
+      "occurrence_specific_reviewed": 4,
+      "tag_decidable": 4,
+      "tag_exact": 4,
+      "type_correct": 4,
+      "type_reviewed": 4
+    },
+    "candidate_development": {
+      "admitted_memberships": 28,
+      "correct_memberships": 28,
+      "equipment_admitted": 61,
+      "equipment_correct": 45,
+      "equipment_expected": 46,
+      "expected_memberships": 35,
+      "occurrence_specific": 32,
+      "occurrence_specific_reviewed": 45,
+      "tag_decidable": 39,
+      "tag_exact": 39,
+      "type_correct": 45,
+      "type_reviewed": 45
+    },
+    "candidate_holdout": {
+      "admitted_memberships": 0,
+      "correct_memberships": 0,
+      "equipment_admitted": 4,
+      "equipment_correct": 4,
+      "equipment_expected": 4,
+      "expected_memberships": 0,
+      "occurrence_specific": 4,
+      "occurrence_specific_reviewed": 4,
+      "tag_decidable": 4,
+      "tag_exact": 4,
+      "type_correct": 4,
+      "type_reviewed": 4
+    }
+  },
+  "pages": {
+    "E01": {
+      "baseline": {
+        "correct_parent_refs": [
+          2,
+          3
+        ],
+        "correct_refs": [
+          1,
+          2,
+          3
+        ],
+        "counts": {
+          "admitted_memberships": 2,
+          "correct_memberships": 2,
+          "equipment_admitted": 3,
+          "equipment_correct": 3,
+          "equipment_expected": 3,
+          "expected_memberships": 2,
+          "occurrence_specific": 3,
+          "occurrence_specific_reviewed": 3,
+          "tag_decidable": 2,
+          "tag_exact": 2,
+          "type_correct": 3,
+          "type_reviewed": 3
+        },
+        "specific_refs": [
+          1,
+          2,
+          3
+        ],
+        "tag_disputed_refs": [
+          1
+        ]
+      },
+      "candidate": {
+        "correct_parent_refs": [
+          2,
+          3
+        ],
+        "correct_refs": [
+          1,
+          2,
+          3
+        ],
+        "counts": {
+          "admitted_memberships": 2,
+          "correct_memberships": 2,
+          "equipment_admitted": 3,
+          "equipment_correct": 3,
+          "equipment_expected": 3,
+          "expected_memberships": 2,
+          "occurrence_specific": 3,
+          "occurrence_specific_reviewed": 3,
+          "tag_decidable": 2,
+          "tag_exact": 2,
+          "type_correct": 3,
+          "type_reviewed": 3
+        },
+        "specific_refs": [
+          1,
+          2,
+          3
+        ],
+        "tag_disputed_refs": [
+          1
+        ]
+      }
+    },
+    "H01": {
+      "baseline": {
+        "correct_parent_refs": [],
+        "correct_refs": [
+          1,
+          2
+        ],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 2,
+          "equipment_correct": 2,
+          "equipment_expected": 2,
+          "expected_memberships": 0,
+          "occurrence_specific": 2,
+          "occurrence_specific_reviewed": 2,
+          "tag_decidable": 2,
+          "tag_exact": 2,
+          "type_correct": 2,
+          "type_reviewed": 2
+        },
+        "specific_refs": [
+          1,
+          2
+        ],
+        "tag_disputed_refs": []
+      },
+      "candidate": {
+        "correct_parent_refs": [],
+        "correct_refs": [
+          1,
+          2
+        ],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 2,
+          "equipment_correct": 2,
+          "equipment_expected": 2,
+          "expected_memberships": 0,
+          "occurrence_specific": 2,
+          "occurrence_specific_reviewed": 2,
+          "tag_decidable": 2,
+          "tag_exact": 2,
+          "type_correct": 2,
+          "type_reviewed": 2
+        },
+        "specific_refs": [
+          1,
+          2
+        ],
+        "tag_disputed_refs": []
+      }
+    },
+    "H02": {
+      "baseline": {
+        "correct_parent_refs": [],
+        "correct_refs": [
+          1
+        ],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 1,
+          "equipment_correct": 1,
+          "equipment_expected": 1,
+          "expected_memberships": 0,
+          "occurrence_specific": 1,
+          "occurrence_specific_reviewed": 1,
+          "tag_decidable": 1,
+          "tag_exact": 1,
+          "type_correct": 1,
+          "type_reviewed": 1
+        },
+        "specific_refs": [
+          1
+        ],
+        "tag_disputed_refs": []
+      },
+      "candidate": {
+        "correct_parent_refs": [],
+        "correct_refs": [
+          1
+        ],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 1,
+          "equipment_correct": 1,
+          "equipment_expected": 1,
+          "expected_memberships": 0,
+          "occurrence_specific": 1,
+          "occurrence_specific_reviewed": 1,
+          "tag_decidable": 1,
+          "tag_exact": 1,
+          "type_correct": 1,
+          "type_reviewed": 1
+        },
+        "specific_refs": [
+          1
+        ],
+        "tag_disputed_refs": []
+      }
+    },
+    "H03": {
+      "baseline": {
+        "correct_parent_refs": [],
+        "correct_refs": [
+          1
+        ],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 1,
+          "equipment_correct": 1,
+          "equipment_expected": 1,
+          "expected_memberships": 0,
+          "occurrence_specific": 1,
+          "occurrence_specific_reviewed": 1,
+          "tag_decidable": 1,
+          "tag_exact": 1,
+          "type_correct": 1,
+          "type_reviewed": 1
+        },
+        "specific_refs": [
+          1
+        ],
+        "tag_disputed_refs": []
+      },
+      "candidate": {
+        "correct_parent_refs": [],
+        "correct_refs": [
+          1
+        ],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 1,
+          "equipment_correct": 1,
+          "equipment_expected": 1,
+          "expected_memberships": 0,
+          "occurrence_specific": 1,
+          "occurrence_specific_reviewed": 1,
+          "tag_decidable": 1,
+          "tag_exact": 1,
+          "type_correct": 1,
+          "type_reviewed": 1
+        },
+        "specific_refs": [
+          1
+        ],
+        "tag_disputed_refs": []
+      }
+    },
+    "L33": {
+      "baseline": {
+        "correct_parent_refs": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "correct_refs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "counts": {
+          "admitted_memberships": 7,
+          "correct_memberships": 7,
+          "equipment_admitted": 8,
+          "equipment_correct": 8,
+          "equipment_expected": 8,
+          "expected_memberships": 7,
+          "occurrence_specific": 1,
+          "occurrence_specific_reviewed": 8,
+          "tag_decidable": 7,
+          "tag_exact": 7,
+          "type_correct": 8,
+          "type_reviewed": 8
+        },
+        "specific_refs": [
+          1
+        ],
+        "tag_disputed_refs": [
+          1
+        ]
+      },
+      "candidate": {
+        "correct_parent_refs": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "correct_refs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "counts": {
+          "admitted_memberships": 7,
+          "correct_memberships": 7,
+          "equipment_admitted": 8,
+          "equipment_correct": 8,
+          "equipment_expected": 8,
+          "expected_memberships": 7,
+          "occurrence_specific": 1,
+          "occurrence_specific_reviewed": 8,
+          "tag_decidable": 7,
+          "tag_exact": 7,
+          "type_correct": 8,
+          "type_reviewed": 8
+        },
+        "specific_refs": [
+          1
+        ],
+        "tag_disputed_refs": [
+          1
+        ]
+      }
+    },
+    "L34": {
+      "baseline": {
+        "correct_parent_refs": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "correct_refs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "counts": {
+          "admitted_memberships": 7,
+          "correct_memberships": 7,
+          "equipment_admitted": 8,
+          "equipment_correct": 8,
+          "equipment_expected": 8,
+          "expected_memberships": 7,
+          "occurrence_specific": 8,
+          "occurrence_specific_reviewed": 8,
+          "tag_decidable": 8,
+          "tag_exact": 8,
+          "type_correct": 8,
+          "type_reviewed": 8
+        },
+        "specific_refs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "candidate": {
+        "correct_parent_refs": [],
+        "correct_refs": [
+          1,
+          4,
+          7,
+          10,
+          13,
+          16,
+          19
+        ],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 21,
+          "equipment_correct": 7,
+          "equipment_expected": 8,
+          "expected_memberships": 7,
+          "occurrence_specific": 7,
+          "occurrence_specific_reviewed": 7,
+          "tag_decidable": 7,
+          "tag_exact": 7,
+          "type_correct": 7,
+          "type_reviewed": 7
+        },
+        "specific_refs": [
+          1,
+          4,
+          7,
+          10,
+          13,
+          16,
+          19
+        ]
+      }
+    },
+    "L35": {
+      "baseline": {
+        "correct_parent_refs": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "correct_refs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "counts": {
+          "admitted_memberships": 5,
+          "correct_memberships": 5,
+          "equipment_admitted": 6,
+          "equipment_correct": 6,
+          "equipment_expected": 6,
+          "expected_memberships": 5,
+          "occurrence_specific": 6,
+          "occurrence_specific_reviewed": 6,
+          "tag_decidable": 5,
+          "tag_exact": 5,
+          "type_correct": 6,
+          "type_reviewed": 6
+        },
+        "specific_refs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "tag_disputed_refs": [
+          1
+        ]
+      },
+      "candidate": {
+        "correct_parent_refs": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "correct_refs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "counts": {
+          "admitted_memberships": 5,
+          "correct_memberships": 5,
+          "equipment_admitted": 6,
+          "equipment_correct": 6,
+          "equipment_expected": 6,
+          "expected_memberships": 5,
+          "occurrence_specific": 6,
+          "occurrence_specific_reviewed": 6,
+          "tag_decidable": 5,
+          "tag_exact": 5,
+          "type_correct": 6,
+          "type_reviewed": 6
+        },
+        "specific_refs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "tag_disputed_refs": [
+          1
+        ]
+      }
+    },
+    "M02": {
+      "baseline": {
+        "correct_parent_refs": [],
+        "correct_refs": [
+          1
+        ],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 1,
+          "equipment_correct": 1,
+          "equipment_expected": 1,
+          "expected_memberships": 0,
+          "occurrence_specific": 1,
+          "occurrence_specific_reviewed": 1,
+          "tag_decidable": 1,
+          "tag_exact": 1,
+          "type_correct": 1,
+          "type_reviewed": 1
+        },
+        "specific_refs": [
+          1
+        ]
+      },
+      "candidate": {
+        "correct_parent_refs": [],
+        "correct_refs": [
+          1
+        ],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 1,
+          "equipment_correct": 1,
+          "equipment_expected": 1,
+          "expected_memberships": 0,
+          "occurrence_specific": 1,
+          "occurrence_specific_reviewed": 1,
+          "tag_decidable": 1,
+          "tag_exact": 1,
+          "type_correct": 1,
+          "type_reviewed": 1
+        },
+        "specific_refs": [
+          1
+        ]
+      }
+    },
+    "M07": {
+      "baseline": {
+        "correct_parent_refs": [
+          2
+        ],
+        "correct_refs": [
+          1,
+          2
+        ],
+        "counts": {
+          "admitted_memberships": 1,
+          "correct_memberships": 1,
+          "equipment_admitted": 2,
+          "equipment_correct": 2,
+          "equipment_expected": 2,
+          "expected_memberships": 1,
+          "occurrence_specific": 2,
+          "occurrence_specific_reviewed": 2,
+          "tag_decidable": 1,
+          "tag_exact": 1,
+          "type_correct": 2,
+          "type_reviewed": 2
+        },
+        "specific_refs": [
+          1,
+          2
+        ],
+        "tag_disputed_refs": [
+          1
+        ]
+      },
+      "candidate": {
+        "correct_parent_refs": [
+          2
+        ],
+        "correct_refs": [
+          1,
+          2
+        ],
+        "counts": {
+          "admitted_memberships": 1,
+          "correct_memberships": 1,
+          "equipment_admitted": 2,
+          "equipment_correct": 2,
+          "equipment_expected": 2,
+          "expected_memberships": 1,
+          "occurrence_specific": 2,
+          "occurrence_specific_reviewed": 2,
+          "tag_decidable": 1,
+          "tag_exact": 1,
+          "type_correct": 2,
+          "type_reviewed": 2
+        },
+        "specific_refs": [
+          1,
+          2
+        ],
+        "tag_disputed_refs": [
+          1
+        ]
+      }
+    },
+    "M10": {
+      "baseline": {
+        "correct_parent_refs": [],
+        "correct_refs": [],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 3,
+          "equipment_correct": 0,
+          "equipment_expected": 0,
+          "expected_memberships": 0,
+          "occurrence_specific": 0,
+          "occurrence_specific_reviewed": 0,
+          "tag_decidable": 0,
+          "tag_exact": 0,
+          "type_correct": 0,
+          "type_reviewed": 0
+        },
+        "specific_refs": []
+      },
+      "candidate": {
+        "correct_parent_refs": [],
+        "correct_refs": [],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 2,
+          "equipment_correct": 0,
+          "equipment_expected": 0,
+          "expected_memberships": 0,
+          "occurrence_specific": 0,
+          "occurrence_specific_reviewed": 0,
+          "tag_decidable": 0,
+          "tag_exact": 0,
+          "type_correct": 0,
+          "type_reviewed": 0
+        },
+        "specific_refs": []
+      }
+    },
+    "M12": {
+      "baseline": {
+        "correct_parent_refs": [],
+        "correct_refs": [],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 0,
+          "equipment_correct": 0,
+          "equipment_expected": 0,
+          "expected_memberships": 0,
+          "occurrence_specific": 0,
+          "occurrence_specific_reviewed": 0,
+          "tag_decidable": 0,
+          "tag_exact": 0,
+          "type_correct": 0,
+          "type_reviewed": 0
+        },
+        "specific_refs": []
+      },
+      "candidate": {
+        "correct_parent_refs": [],
+        "correct_refs": [],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 0,
+          "equipment_correct": 0,
+          "equipment_expected": 0,
+          "expected_memberships": 0,
+          "occurrence_specific": 0,
+          "occurrence_specific_reviewed": 0,
+          "tag_decidable": 0,
+          "tag_exact": 0,
+          "type_correct": 0,
+          "type_reviewed": 0
+        },
+        "specific_refs": []
+      }
+    },
+    "M13": {
+      "baseline": {
+        "correct_parent_refs": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "correct_refs": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "counts": {
+          "admitted_memberships": 4,
+          "correct_memberships": 4,
+          "equipment_admitted": 5,
+          "equipment_correct": 5,
+          "equipment_expected": 5,
+          "expected_memberships": 4,
+          "occurrence_specific": 5,
+          "occurrence_specific_reviewed": 5,
+          "tag_decidable": 4,
+          "tag_exact": 4,
+          "type_correct": 5,
+          "type_reviewed": 5
+        },
+        "specific_refs": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "tag_disputed_refs": [
+          1
+        ]
+      },
+      "candidate": {
+        "correct_parent_refs": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "correct_refs": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "counts": {
+          "admitted_memberships": 4,
+          "correct_memberships": 4,
+          "equipment_admitted": 5,
+          "equipment_correct": 5,
+          "equipment_expected": 5,
+          "expected_memberships": 4,
+          "occurrence_specific": 1,
+          "occurrence_specific_reviewed": 5,
+          "tag_decidable": 4,
+          "tag_exact": 4,
+          "type_correct": 5,
+          "type_reviewed": 5
+        },
+        "specific_refs": [
+          1
+        ],
+        "tag_disputed_refs": [
+          1
+        ]
+      }
+    },
+    "M14": {
+      "baseline": {
+        "correct_parent_refs": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "correct_refs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "counts": {
+          "admitted_memberships": 5,
+          "correct_memberships": 5,
+          "equipment_admitted": 6,
+          "equipment_correct": 6,
+          "equipment_expected": 6,
+          "expected_memberships": 5,
+          "occurrence_specific": 2,
+          "occurrence_specific_reviewed": 6,
+          "tag_decidable": 5,
+          "tag_exact": 5,
+          "type_correct": 6,
+          "type_reviewed": 6
+        },
+        "specific_refs": [
+          1,
+          2
+        ],
+        "tag_disputed_refs": [
+          1
+        ]
+      },
+      "candidate": {
+        "correct_parent_refs": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "correct_refs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "counts": {
+          "admitted_memberships": 5,
+          "correct_memberships": 5,
+          "equipment_admitted": 6,
+          "equipment_correct": 6,
+          "equipment_expected": 6,
+          "expected_memberships": 5,
+          "occurrence_specific": 5,
+          "occurrence_specific_reviewed": 6,
+          "tag_decidable": 5,
+          "tag_exact": 5,
+          "type_correct": 6,
+          "type_reviewed": 6
+        },
+        "specific_refs": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "tag_disputed_refs": [
+          1
+        ]
+      }
+    },
+    "M15": {
+      "baseline": {
+        "correct_parent_refs": [],
+        "correct_refs": [
+          1,
+          2
+        ],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 2,
+          "equipment_correct": 2,
+          "equipment_expected": 2,
+          "expected_memberships": 0,
+          "occurrence_specific": 2,
+          "occurrence_specific_reviewed": 2,
+          "tag_decidable": 2,
+          "tag_exact": 2,
+          "type_correct": 2,
+          "type_reviewed": 2
+        },
+        "specific_refs": [
+          1,
+          2
+        ],
+        "tag_disputed_refs": []
+      },
+      "candidate": {
+        "correct_parent_refs": [],
+        "correct_refs": [
+          1,
+          2
+        ],
+        "counts": {
+          "admitted_memberships": 0,
+          "correct_memberships": 0,
+          "equipment_admitted": 2,
+          "equipment_correct": 2,
+          "equipment_expected": 2,
+          "expected_memberships": 0,
+          "occurrence_specific": 2,
+          "occurrence_specific_reviewed": 2,
+          "tag_decidable": 2,
+          "tag_exact": 2,
+          "type_correct": 2,
+          "type_reviewed": 2
+        },
+        "specific_refs": [
+          1,
+          2
+        ],
+        "tag_disputed_refs": []
+      }
+    },
+    "S01": {
+      "baseline": {
+        "correct_parent_refs": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "correct_refs": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "counts": {
+          "admitted_memberships": 4,
+          "correct_memberships": 4,
+          "equipment_admitted": 5,
+          "equipment_correct": 5,
+          "equipment_expected": 5,
+          "expected_memberships": 4,
+          "occurrence_specific": 4,
+          "occurrence_specific_reviewed": 5,
+          "tag_decidable": 5,
+          "tag_exact": 5,
+          "type_correct": 5,
+          "type_reviewed": 5
+        },
+        "specific_refs": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "tag_disputed_refs": []
+      },
+      "candidate": {
+        "correct_parent_refs": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "correct_refs": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "counts": {
+          "admitted_memberships": 4,
+          "correct_memberships": 4,
+          "equipment_admitted": 5,
+          "equipment_correct": 5,
+          "equipment_expected": 5,
+          "expected_memberships": 4,
+          "occurrence_specific": 4,
+          "occurrence_specific_reviewed": 5,
+          "tag_decidable": 5,
+          "tag_exact": 5,
+          "type_correct": 5,
+          "type_reviewed": 5
+        },
+        "specific_refs": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "tag_disputed_refs": []
+      }
+    }
+  }
+}
