@@ -1,6 +1,6 @@
 # Milestone C-R — Expanded multiplicity guidance comparison
 
-Milestone C-R removes the expanded multiplicity paragraph and restores the original tag paragraph, including “Return one row per occurrence.” The eligibility and localization refinements remain verbatim, as do the opening objective, classification and assembly instructions and appended catalog. The [assembled instruction snapshot](../../../docs/specs/phase-6r-equipment-recognition-prompt.txt) and [request pins](cr-request-pins.json) capture the partial reversion. The Stage 2 manifest is identical to the one in the original campaign. The combined prompt identity is `74a6b725538aab0e3caf4e4ac94cb14895ff7abce12c91f46864a76802eec9ce`. New runs bind to the updated profile, and an attempt cannot silently execute against the superseded prompt pin.
+Milestone C-R removes the expanded multiplicity paragraph and restores the original tag paragraph, including “Return one row per occurrence.” It also simplifies the source-location instruction to “Prefer source locations that distinguish the equipment occurrence from other equipment, where possible.” The eligibility, opening objective, classification and assembly instructions and appended catalog remain verbatim. The [assembled instruction snapshot](../../../docs/specs/phase-6r-equipment-recognition-prompt.txt) and [request pins](cr-request-pins.json) capture the partial reversion. The Stage 2 manifest is identical to the one in the original campaign. The combined prompt identity is `2c42dcb29b8ce50a820601612208fb23efe941c09094cd1558b39133eead3288`. New runs bind to the updated profile, and an attempt cannot silently execute against the superseded prompt pin.
 
 ## Frozen requests
 
@@ -8,7 +8,7 @@ Use three recognition variants. All slots are fresh. The original [Milestone C r
 
 - **Baseline** · Corrected assembly prompt from `57d0538`.
 - **Expanded** · Multiplicity refinement from `9b21b47`.
-- **Partial** · Milestone C-R prompt. The expanded-to-partial contrast isolates the two approved multiplicity edits. Comparing the baseline to the partial variant tests the retained eligibility and localization changes together.
+- **Partial** · Milestone C-R prompt. The expanded-to-partial comparison measures the combined effect of reverting the multiplicity guidance and simplifying localization. Comparing the baseline to the partial variant measures the combined effect of the retained eligibility edits and revised localization wording.
 
 Use `eaton-panel-drawings.pdf` pages 33–35, `eaton-panel-drawing.pdf` page 1, and `mixed_drawings.pdf` page 10. Reuse the fingerprinted analysis and provider images. There are two fresh trials per variant per page, giving 10 calls per variant and 30 total. Each page uses a fixed first-trial arm rotation from the pins and reverses it for trial two, giving each variant the same average dispatch position across the two trials. Report trial results separately and note cache variation and the limited repeatability sample.
 
@@ -26,7 +26,7 @@ Reuse the [source expectations and engineering gates](PREFLIGHT.md#scoring-and-c
 
 The target denominator is 25 equipment occurrences and 21 membership opportunities per trial, or 50 and 42 per variant across both trials. Keep the existing membership precision and recall gates at 90% and 85%, exact two-, three- and five-device group multiplicity, and zero cross-page links, cross-assembly merges or memberships from excluded provisions. The diagram-only and other original controls are outside this five-page subset. Association evidence quality remains informational, and Stage 2 ownership remains outside the campaign.
 
-Review precision, recall, exact group-level multiplicity, locality and specificity, repeated-description and subposition handling, type accuracy, tag fidelity, supplied-scope eligibility and assembly membership. Retain failed and empty responses in their denominators. Review source matches one-to-one and track ambiguous designations separately. Compare whether the partial variant avoids the L34 regression while preserving any scope improvement on M10 and the positive quantity controls. Report exact audit identities, admission, request bytes, cache and reasoning tokens, latency and estimated cost.
+Review precision, recall, exact group-level multiplicity, locality and specificity, repeated-description and subposition handling, type accuracy, tag fidelity, supplied-scope eligibility and assembly membership. Retain failed and empty responses in their denominators. Review source matches one-to-one and track ambiguous designations separately. The existing scoring still credits a specific shared source location for identical devices established by a single quantity entry. Compare whether the partial variant avoids the L34 regression while preserving any scope improvement on M10 and the positive quantity controls. Report exact audit identities, admission, request bytes, cache and reasoning tokens, latency and estimated cost.
 
 ## Authorization
 
@@ -36,10 +36,10 @@ Live execution requires fresh authorization for these five exact page images, in
 
 ## Offline verification
 
-- Exact comparison against `9b21b47` confirmed that the prompt file and assembled snapshot contain only the two approved edits. The restored tag paragraph matches `57d0538` verbatim. The catalog digest and complete Stage 2 manifest match the previous campaign. The profile regression verifies that the superseded expanded prompt pin cannot be silently reused.
-- The focused recognition, profile, Stage 2 contract, OpenAI transport, operations and schema selection passed 192 tests. It skipped 106 integration cases in the default invocation.
-- All 106 operations and schema tests passed against disposable PostgreSQL. The initial run had three failures in two existing fixtures that iterated unordered work units. The fixtures now run recognition before attributes, matching the real prerequisite. Only test code changed for that correction.
-- The 30-slot mock-provider rehearsal passed in 48.41 seconds against the disposable database. It exercised new work units for both trials, exact transport digests, consumed-slot rejection, publication, audit readback and cancellation of unclaimed Stage 2 work. A read-only query confirmed 30 recognition starts and zero Stage 2 starts. The rehearsal matrix SHA-256 is `620c7a7a996d89479d61dbf5395f11ce603a2e07967f9e469178ebdfa2415a8d`.
+- Exact comparison against `ea9d236` confirmed that the prompt file and assembled snapshot contain only the requested localization edit. Only the partial variant’s request and profile pins changed. The restored tag paragraph matches `57d0538` verbatim. The catalog digest and complete Stage 2 manifest match the previous campaign. The profile regression verifies that the superseded expanded prompt pin cannot be silently reused.
+- The focused recognition, profile, Stage 2 contract and OpenAI transport selection passed 192 tests with the revised wording.
+- Before the localization edit, all 106 operations and schema tests passed against disposable PostgreSQL. The initial run had three failures in two existing fixtures that iterated unordered work units. The fixtures now run recognition before attributes, matching the real prerequisite. Only test code changed for that correction.
+- The 30-slot mock-provider rehearsal passed in 49.96 seconds against the disposable database. It exercised new work units for both trials, exact transport digests, consumed-slot rejection, publication, audit readback and cancellation of unclaimed Stage 2 work. A read-only query confirmed 30 recognition starts and zero Stage 2 starts. The rehearsal matrix SHA-256 is `3027c79ce29386e66e687a34371a4c8ca58b1e41fa16f4ca315a5bbfc15d8cf6`.
 - The telemetry exporter retained both trials for every variant and reproduced the historical Milestone C export byte for byte. The original campaign runner can be reproduced from `a145251`.
 - Ruff and Git whitespace checks passed. All provider responses in the rehearsal were deterministic fixtures. Engineering performance will be assessed only after the authorized live comparison.
 
