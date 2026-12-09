@@ -2740,6 +2740,9 @@ def test_assembly_relationship_survives_dispatch_publication_and_signed_evidence
     ctx["settings"].extraction_use_fake_provider = False
     source = new_source(ctx, "assembly.pdf")
     _, run_id, units = admitted_page(ctx, source)
+    recognition, attributes = (
+        units[stage] for stage in ("EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION")
+    )
     audit = InMemoryObjectStorage()
     relationship = {"kind": "PAGE", "basis": "The printed schedule groups these devices."}
     row = dict(
@@ -2785,7 +2788,7 @@ def test_assembly_relationship_survives_dispatch_publication_and_signed_evidence
             http_client=http,
             base_url="https://offline.invalid/v1",
         )
-        for unit_id in units.values():
+        for unit_id in (recognition, attributes):
             wait_for_availability(ctx, unit_id)
             assert execute_unit(
                 unit_id,
@@ -2795,9 +2798,6 @@ def test_assembly_relationship_survives_dispatch_publication_and_signed_evidence
                 lambda claim: OpenAIExtractionProvider(ctx["settings"], claim.profile, sdk),
                 audit_storage=audit,
             )
-    recognition, attributes = (
-        units[stage] for stage in ("EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION")
-    )
     assert len(bodies) == 2
     assert "Do not invent parent relationships." in bodies[0]["instructions"]
     assert [entry["type"] for entry in bodies[0]["input"][0]["content"]] == ["input_image"]

@@ -33,4 +33,6 @@ Apply the additive migration and deploy the API, extraction worker, extraction c
 
 The [source-reviewed preflight](ASSEMBLY-RELATIONSHIPS-PREFLIGHT.md) freezes 12 pages and 35 targeted membership opportunities, including identical untagged breakers and a continuation sheet. It records negative controls, missing case coverage, thresholds and a proposed maximum of 24 paid calls. No live calls were made. Offline results establish contract, storage and interaction behavior. They do not establish model accuracy, live provider acceptance or overall Phase 6R engineering acceptance.
 
+The subsequent [authorized live evaluation](assembly/REPORT.md) verified provider integration and fell short on relationship precision, recall, evidence quality and downstream ownership.
+
 Assembly membership is separate from Phase 8 connectivity and does not cause attribute inheritance or cross-page reconciliation.

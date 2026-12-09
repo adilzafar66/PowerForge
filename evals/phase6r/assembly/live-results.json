@@ -1,0 +1,1577 @@
+{
+  "cohorts": {
+    "assembly_documents": {
+      "known_usage": {
+        "cache_read_tokens": 26235,
+        "input_tokens": 70962,
+        "output_tokens": 41336,
+        "reasoning_tokens": 19100
+      },
+      "opportunities": 25,
+      "provider_latency": {
+        "A": {
+          "max_ms": 39309,
+          "median_ms": 35451,
+          "n": 5,
+          "p90_nearest_rank_ms": 39309
+        },
+        "R": {
+          "max_ms": 22582,
+          "median_ms": 11130,
+          "n": 5,
+          "p90_nearest_rank_ms": 22582
+        }
+      },
+      "settled_count": 10,
+      "summed_known_cost_estimate_usd": "0.026520475"
+    },
+    "mixed": {
+      "known_usage": {
+        "cache_read_tokens": 27516,
+        "input_tokens": 83670,
+        "output_tokens": 35773,
+        "reasoning_tokens": 19136
+      },
+      "opportunities": 10,
+      "provider_latency": {
+        "A": {
+          "max_ms": 45683,
+          "median_ms": 23887.0,
+          "n": 6,
+          "p90_nearest_rank_ms": 45683
+        },
+        "R": {
+          "max_ms": 13632,
+          "median_ms": 5768,
+          "n": 7,
+          "p90_nearest_rank_ms": 13632
+        }
+      },
+      "settled_count": 13,
+      "summed_known_cost_estimate_usd": "0.025179935"
+    }
+  },
+  "dispatches": 23,
+  "matrix_sha256": "5d66f1b8cf675dea1084109efe0b28832089060b2588f6fab97fb7c7c4228fd6",
+  "pages": {
+    "E01": {
+      "engineering_review": null,
+      "image_sha256": "f96b94ed7ef79d12b9008c0192752097a388d9ca76739507730e53a6e6047100",
+      "opportunities": 2,
+      "owner_anchors": 0,
+      "published_owner_links_verified": 29,
+      "relationships": {
+        "local": 0,
+        "proposed": 2,
+        "rejected": 2,
+        "unresolved": 0
+      },
+      "request_image": {
+        "analysis_sha256": "f96b94ed7ef79d12b9008c0192752097a388d9ca76739507730e53a6e6047100",
+        "image_height_px": 2200,
+        "image_width_px": 1700
+      },
+      "source_sha256": "c75de25c8b64e06eac1a28396c807a2b0aadc5bfde33b9e9d83e223be15f38d0",
+      "stages": {
+        "A": {
+          "audit_sha256": "e62f64e7fa0934e632367d0d463b5239efdc1bbaa03023c4388af061510f6e00",
+          "cost_estimate_usd": "0.002919335",
+          "cost_upper_estimate_usd": "0.00361821",
+          "counts": {
+            "accepted": 21,
+            "quarantined": 0,
+            "received": 21
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 21
+          },
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "UNRESOLVED": 2,
+            "VISUAL_REPORTED": 20
+          },
+          "normalization": {
+            "NORMALIZED": 21
+          },
+          "origins": {
+            "EXTRACTED": 18,
+            "INFERRED": 3
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 13,
+            "SHARED": 8
+          },
+          "performance": {
+            "admission_ms": 5,
+            "attempt_total_ms": 25251,
+            "audit_store_ms": 13,
+            "db_publish_ms": 49,
+            "localization_normalization_ms": 15,
+            "provider_call_ms": 24454,
+            "queue_wait_ms": 11,
+            "request_build_ms": 15,
+            "request_bytes": 430151,
+            "response_status": "completed",
+            "source_load_ms": 656
+          },
+          "prerequisite_sha256": "70ca7daed7e2c52081eb5985fceaaccfc635c82b4ea4275f81afa6a28e1e81bd",
+          "quarantine_diagnostics": {},
+          "recognition_count": 0,
+          "request_sha256": "d1013f6d8ce5fb0ed18e5458c05ce62217482da47aa66e26de3601a4bc37e8d9",
+          "source_support": {
+            "UNVERIFIED": 21
+          },
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 3966,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 5591,
+            "input_tokens": 9560,
+            "output_tokens": 4361,
+            "reasoning_tokens": 1746
+          }
+        },
+        "R": {
+          "audit_sha256": "1966641ccce8ced7b41d7e8789df86632075c4a27cb42979225a07d099aa14ce",
+          "cost_estimate_usd": "0.001056985",
+          "cost_upper_estimate_usd": "0.00141886",
+          "counts": {
+            "accepted": null,
+            "quarantined": 0,
+            "received": null
+          },
+          "eligibility": {},
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 6
+          },
+          "normalization": {},
+          "origins": {},
+          "owner_modes": {},
+          "performance": {
+            "admission_ms": 0,
+            "attempt_total_ms": 11253,
+            "audit_store_ms": 12,
+            "db_publish_ms": 42,
+            "localization_normalization_ms": 0,
+            "provider_call_ms": 10484,
+            "queue_wait_ms": 25,
+            "request_build_ms": 12,
+            "request_bytes": 403689,
+            "response_status": "completed",
+            "source_load_ms": 661
+          },
+          "prerequisite_sha256": null,
+          "quarantine_diagnostics": {},
+          "recognition_count": 3,
+          "request_sha256": "1bd018ae5126243693dfc90ddae9d89817b5c73fb352771b9566eec43ff6aeb6",
+          "source_support": {},
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1281,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2895,
+            "input_tokens": 4179,
+            "output_tokens": 1364,
+            "reasoning_tokens": 992
+          }
+        }
+      },
+      "wall": {
+        "elapsed_seconds": 36.742506375012454,
+        "outcome": "published"
+      }
+    },
+    "L33": {
+      "engineering_review": null,
+      "image_sha256": "f960ef993993ee20ddf83e380996dfe1df069f728fb76e0e83af1d398f077b11",
+      "opportunities": 7,
+      "owner_anchors": 0,
+      "published_owner_links_verified": 221,
+      "relationships": {
+        "local": 0,
+        "proposed": 8,
+        "rejected": 8,
+        "unresolved": 0
+      },
+      "request_image": {
+        "analysis_sha256": "f960ef993993ee20ddf83e380996dfe1df069f728fb76e0e83af1d398f077b11",
+        "image_height_px": 2200,
+        "image_width_px": 1700
+      },
+      "source_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+      "stages": {
+        "A": {
+          "audit_sha256": "9776e8a3e45e2fd289cccb45a1302dd67b4031688e1e205fce0c13c870656186",
+          "cost_estimate_usd": "0.004541585",
+          "cost_upper_estimate_usd": "0.00531171",
+          "counts": {
+            "accepted": 39,
+            "quarantined": 0,
+            "received": 39
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 39
+          },
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "UNRESOLVED": 2,
+            "VISUAL_REPORTED": 38
+          },
+          "normalization": {
+            "NORMALIZED": 39
+          },
+          "origins": {
+            "EXTRACTED": 36,
+            "INFERRED": 3
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 13,
+            "UNCERTAIN": 26
+          },
+          "performance": {
+            "admission_ms": 6,
+            "attempt_total_ms": 40105,
+            "audit_store_ms": 13,
+            "db_publish_ms": 116,
+            "localization_normalization_ms": 13,
+            "provider_call_ms": 39309,
+            "queue_wait_ms": 11,
+            "request_build_ms": 15,
+            "request_bytes": 413426,
+            "response_status": "completed",
+            "source_load_ms": 590
+          },
+          "prerequisite_sha256": "c97b68fe55c2751670d8d874f7ab6a26fe285d3fc4ea3c0010956d272af10775",
+          "quarantine_diagnostics": {},
+          "recognition_count": 0,
+          "request_sha256": "07b38a06682b8183ce75db80ebeb1d52a16f42da86099e183e6b0839510962e1",
+          "source_support": {
+            "UNVERIFIED": 39
+          },
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 3966,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 6161,
+            "input_tokens": 10130,
+            "output_tokens": 7463,
+            "reasoning_tokens": 2143
+          }
+        },
+        "R": {
+          "audit_sha256": "68f5e340545c71c50634cd46cbb8f0a6c0d0395e35a811e9c291c05cc8186572",
+          "cost_estimate_usd": "0.001392485",
+          "cost_upper_estimate_usd": "0.00175436",
+          "counts": {
+            "accepted": null,
+            "quarantined": 0,
+            "received": null
+          },
+          "eligibility": {},
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 17
+          },
+          "normalization": {},
+          "origins": {},
+          "owner_modes": {},
+          "performance": {
+            "admission_ms": 2,
+            "attempt_total_ms": 13425,
+            "audit_store_ms": 13,
+            "db_publish_ms": 51,
+            "localization_normalization_ms": 0,
+            "provider_call_ms": 12665,
+            "queue_wait_ms": 25,
+            "request_build_ms": 12,
+            "request_bytes": 384829,
+            "response_status": "completed",
+            "source_load_ms": 641
+          },
+          "prerequisite_sha256": null,
+          "quarantine_diagnostics": {},
+          "recognition_count": 9,
+          "request_sha256": "fc79fb1049841cc572afb4285723c392df4f95ada35df41317e14c57f1210854",
+          "source_support": {},
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1281,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2895,
+            "input_tokens": 4179,
+            "output_tokens": 2035,
+            "reasoning_tokens": 925
+          }
+        }
+      },
+      "wall": {
+        "elapsed_seconds": 53.77175370795885,
+        "outcome": "published"
+      }
+    },
+    "L34": {
+      "engineering_review": null,
+      "image_sha256": "a8d945d32113cb36a4de170d5013d03498e695c884cb3eba33c354e990748d68",
+      "opportunities": 7,
+      "owner_anchors": 0,
+      "published_owner_links_verified": 38,
+      "relationships": {
+        "local": 23,
+        "proposed": 23,
+        "rejected": 0,
+        "unresolved": 0
+      },
+      "request_image": {
+        "analysis_sha256": "a8d945d32113cb36a4de170d5013d03498e695c884cb3eba33c354e990748d68",
+        "image_height_px": 2200,
+        "image_width_px": 1700
+      },
+      "source_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+      "stages": {
+        "A": {
+          "audit_sha256": "a4cd7400d38ac14481f3a71707aeca1d982b711c273401ee49db4947ac18cafc",
+          "cost_estimate_usd": "0.00396621",
+          "cost_upper_estimate_usd": "0.00484796",
+          "counts": {
+            "accepted": 12,
+            "quarantined": 0,
+            "received": 12
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 12
+          },
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 19
+          },
+          "normalization": {
+            "NORMALIZED": 12
+          },
+          "origins": {
+            "EXTRACTED": 11,
+            "INFERRED": 1
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 4,
+            "SHARED": 8
+          },
+          "performance": {
+            "admission_ms": 4,
+            "attempt_total_ms": 35809,
+            "audit_store_ms": 13,
+            "db_publish_ms": 43,
+            "localization_normalization_ms": 7,
+            "provider_call_ms": 35451,
+            "queue_wait_ms": 13,
+            "request_build_ms": 10,
+            "request_bytes": 226753,
+            "response_status": "completed",
+            "source_load_ms": 246
+          },
+          "prerequisite_sha256": "5fe55946fc47af92838d5ecfae52f221dc9efa6b5095ee7d63a4430a4cbcf44e",
+          "quarantine_diagnostics": {},
+          "recognition_count": 0,
+          "request_sha256": "ea0778100c44a1a537754b02145ad0607e9bc1a73bb7a081b49e5696314a9fef",
+          "source_support": {
+            "UNVERIFIED": 12
+          },
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 3966,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 7054,
+            "input_tokens": 11023,
+            "output_tokens": 6089,
+            "reasoning_tokens": 4407
+          }
+        },
+        "R": {
+          "audit_sha256": "fba6576dec4a06ddea4349617085f8303fc00d487a52854c9ea5d37092d189d1",
+          "cost_estimate_usd": "0.002411985",
+          "cost_upper_estimate_usd": "0.00277386",
+          "counts": {
+            "accepted": null,
+            "quarantined": 0,
+            "received": null
+          },
+          "eligibility": {},
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 49
+          },
+          "normalization": {},
+          "origins": {},
+          "owner_modes": {},
+          "performance": {
+            "admission_ms": 5,
+            "attempt_total_ms": 22930,
+            "audit_store_ms": 13,
+            "db_publish_ms": 47,
+            "localization_normalization_ms": 1,
+            "provider_call_ms": 22582,
+            "queue_wait_ms": 21,
+            "request_build_ms": 5,
+            "request_bytes": 194569,
+            "response_status": "completed",
+            "source_load_ms": 247
+          },
+          "prerequisite_sha256": null,
+          "quarantine_diagnostics": {},
+          "recognition_count": 24,
+          "request_sha256": "61a4c0cacf9ef9de5da1c196965d48f452b2f23ede5f315d2b39be68b607b00f",
+          "source_support": {},
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1281,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2895,
+            "input_tokens": 4179,
+            "output_tokens": 4074,
+            "reasoning_tokens": 1697
+          }
+        }
+      },
+      "wall": {
+        "elapsed_seconds": 58.94685158401262,
+        "outcome": "published"
+      }
+    },
+    "L35": {
+      "engineering_review": null,
+      "image_sha256": "d2b9e93859ddcf836100508904c91805e26b8fa051ab767d19f22eeee4fcb2f7",
+      "opportunities": 5,
+      "owner_anchors": 0,
+      "published_owner_links_verified": 57,
+      "relationships": {
+        "local": 5,
+        "proposed": 5,
+        "rejected": 0,
+        "unresolved": 0
+      },
+      "request_image": {
+        "analysis_sha256": "d2b9e93859ddcf836100508904c91805e26b8fa051ab767d19f22eeee4fcb2f7",
+        "image_height_px": 2200,
+        "image_width_px": 1700
+      },
+      "source_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+      "stages": {
+        "A": {
+          "audit_sha256": "1196eb4a3596f092d8953fe8375a4e8f53e239374e33243f30ca4179fdd57064",
+          "cost_estimate_usd": "0.00342196",
+          "cost_upper_estimate_usd": "0.00413996",
+          "counts": {
+            "accepted": 21,
+            "quarantined": 0,
+            "received": 21
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 21
+          },
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 29
+          },
+          "normalization": {
+            "NORMALIZED": 21
+          },
+          "origins": {
+            "EXTRACTED": 17,
+            "INFERRED": 4
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 12,
+            "SHARED": 9
+          },
+          "performance": {
+            "admission_ms": 5,
+            "attempt_total_ms": 31385,
+            "audit_store_ms": 13,
+            "db_publish_ms": 56,
+            "localization_normalization_ms": 14,
+            "provider_call_ms": 30636,
+            "queue_wait_ms": 16,
+            "request_build_ms": 74,
+            "request_bytes": 392623,
+            "response_status": "completed",
+            "source_load_ms": 542
+          },
+          "prerequisite_sha256": "48557bddfdacbd299f096e3c38dae4c33ff0a144f893378abf12f989280758e4",
+          "quarantine_diagnostics": {},
+          "recognition_count": 0,
+          "request_sha256": "e811365820fe3dc5a89ee3f47599c0873774aeff398baa7aad94fea792ff7c2b",
+          "source_support": {
+            "UNVERIFIED": 21
+          },
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 3966,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 5744,
+            "input_tokens": 9713,
+            "output_tokens": 5328,
+            "reasoning_tokens": 2494
+          }
+        },
+        "R": {
+          "audit_sha256": "517953b84e409423e55accdf3c6290411a891a7cd9ed9e61b617b31c5248f182",
+          "cost_estimate_usd": "0.001185985",
+          "cost_upper_estimate_usd": "0.00154786",
+          "counts": {
+            "accepted": null,
+            "quarantined": 0,
+            "received": null
+          },
+          "eligibility": {},
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 12
+          },
+          "normalization": {},
+          "origins": {},
+          "owner_modes": {},
+          "performance": {
+            "admission_ms": 0,
+            "attempt_total_ms": 11696,
+            "audit_store_ms": 9,
+            "db_publish_ms": 35,
+            "localization_normalization_ms": 0,
+            "provider_call_ms": 11017,
+            "queue_wait_ms": 24,
+            "request_build_ms": 11,
+            "request_bytes": 365525,
+            "response_status": "completed",
+            "source_load_ms": 585
+          },
+          "prerequisite_sha256": null,
+          "quarantine_diagnostics": {},
+          "recognition_count": 6,
+          "request_sha256": "8f767859c693ad6b06dbd879a6d38e01dc90ae98a2b06f48588fb2503a51d0fc",
+          "source_support": {},
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1281,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2895,
+            "input_tokens": 4179,
+            "output_tokens": 1622,
+            "reasoning_tokens": 1023
+          }
+        }
+      },
+      "wall": {
+        "elapsed_seconds": 43.32618974999059,
+        "outcome": "published"
+      }
+    },
+    "M02": {
+      "engineering_review": null,
+      "image_sha256": "7b684354dad1f0adc475661edcaf5cf81b5f8e5a424d8b9ec2fd27fb5749f944",
+      "opportunities": 0,
+      "owner_anchors": 0,
+      "published_owner_links_verified": 10,
+      "relationships": {
+        "local": 0,
+        "proposed": 0,
+        "rejected": 0,
+        "unresolved": 0
+      },
+      "request_image": {
+        "analysis_sha256": "7b684354dad1f0adc475661edcaf5cf81b5f8e5a424d8b9ec2fd27fb5749f944",
+        "image_height_px": 3400,
+        "image_width_px": 4400
+      },
+      "source_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "stages": {
+        "A": {
+          "audit_sha256": "8461191c90d91c4fd53157d808e26fab866eb4d8b33575854cff16ddaf81245f",
+          "cost_estimate_usd": "0.0030993",
+          "cost_upper_estimate_usd": "0.0041893",
+          "counts": {
+            "accepted": 10,
+            "quarantined": 0,
+            "received": 10
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 10
+          },
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 12
+          },
+          "normalization": {
+            "NORMALIZED": 10
+          },
+          "origins": {
+            "EXTRACTED": 10
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 10
+          },
+          "performance": {
+            "admission_ms": 3,
+            "attempt_total_ms": 26785,
+            "audit_store_ms": 15,
+            "db_publish_ms": 45,
+            "localization_normalization_ms": 11,
+            "provider_call_ms": 25462,
+            "queue_wait_ms": 15,
+            "request_build_ms": 16,
+            "request_bytes": 1205710,
+            "response_status": "completed",
+            "source_load_ms": 1135
+          },
+          "prerequisite_sha256": "22f252319f24ac1494bdf99ebcb9f74bd95d84b57486e5ca676c6785828375f8",
+          "quarantine_diagnostics": {},
+          "recognition_count": 0,
+          "request_sha256": "6f4f083a90caac181cfa5c3204abd48288d663d75512f13e150574fccceb374e",
+          "source_support": {
+            "UNVERIFIED": 10
+          },
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 8720,
+            "input_tokens": 8723,
+            "output_tokens": 4018,
+            "reasoning_tokens": 2773
+          }
+        },
+        "R": {
+          "audit_sha256": "eb458ef7a3dc7fabb0c1fc6aa8f5cdf589f0942071faf81676c0d63ecfa53ee9",
+          "cost_estimate_usd": "0.0007438",
+          "cost_upper_estimate_usd": "0.0012658",
+          "counts": {
+            "accepted": null,
+            "quarantined": 0,
+            "received": null
+          },
+          "eligibility": {},
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 2
+          },
+          "normalization": {},
+          "origins": {},
+          "owner_modes": {},
+          "performance": {
+            "admission_ms": 0,
+            "attempt_total_ms": 6534,
+            "audit_store_ms": 8,
+            "db_publish_ms": 35,
+            "localization_normalization_ms": 0,
+            "provider_call_ms": 5288,
+            "queue_wait_ms": 44,
+            "request_build_ms": 13,
+            "request_bytes": 1183505,
+            "response_status": "completed",
+            "source_load_ms": 1143
+          },
+          "prerequisite_sha256": null,
+          "quarantine_diagnostics": {},
+          "recognition_count": 1,
+          "request_sha256": "0b0e8ef57eaead2eda6f312a522a29926c9724b89d16732d34048337844c7d0e",
+          "source_support": {},
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 4176,
+            "input_tokens": 4179,
+            "output_tokens": 443,
+            "reasoning_tokens": 326
+          }
+        }
+      },
+      "wall": {
+        "elapsed_seconds": 33.624389458971564,
+        "outcome": "published"
+      }
+    },
+    "M07": {
+      "engineering_review": null,
+      "image_sha256": "22f3aa1e4a114bbf3d923e012473e152e92a3bf06b570c3516821b43e9a1d715",
+      "opportunities": 1,
+      "owner_anchors": 0,
+      "published_owner_links_verified": 14,
+      "relationships": {
+        "local": 1,
+        "proposed": 1,
+        "rejected": 0,
+        "unresolved": 0
+      },
+      "request_image": {
+        "analysis_sha256": "22f3aa1e4a114bbf3d923e012473e152e92a3bf06b570c3516821b43e9a1d715",
+        "image_height_px": 2200,
+        "image_width_px": 3400
+      },
+      "source_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "stages": {
+        "A": {
+          "audit_sha256": "b782cc3c2570c9103a78b5760a090a987561dc60fe812dfd84b0e3686b3dc2fc",
+          "cost_estimate_usd": "0.00261771",
+          "cost_upper_estimate_usd": "0.00331146",
+          "counts": {
+            "accepted": 14,
+            "quarantined": 0,
+            "received": 14
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 14
+          },
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 17
+          },
+          "normalization": {
+            "NORMALIZED": 14
+          },
+          "origins": {
+            "EXTRACTED": 13,
+            "INFERRED": 1
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 14
+          },
+          "performance": {
+            "admission_ms": 5,
+            "attempt_total_ms": 22667,
+            "audit_store_ms": 17,
+            "db_publish_ms": 157,
+            "localization_normalization_ms": 9,
+            "provider_call_ms": 22134,
+            "queue_wait_ms": 11,
+            "request_build_ms": 11,
+            "request_bytes": 784668,
+            "response_status": "completed",
+            "source_load_ms": 292
+          },
+          "prerequisite_sha256": "1191e32c0d812bb3d524baad554cda82ef05fba800b04b3728295d10429f44ee",
+          "quarantine_diagnostics": {},
+          "recognition_count": 0,
+          "request_sha256": "bbc52599973d79327d90db86244a00e3a6162c6b56683eae6102e4c5890ba090",
+          "source_support": {
+            "UNVERIFIED": 14
+          },
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 3966,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 5550,
+            "input_tokens": 9519,
+            "output_tokens": 3768,
+            "reasoning_tokens": 1974
+          }
+        },
+        "R": {
+          "audit_sha256": "86be0d3797cf135d5320f53f1ad44cd40546aee1b03e6090a6b8ed9fad8ce64d",
+          "cost_estimate_usd": "0.00075086",
+          "cost_upper_estimate_usd": "0.00112361",
+          "counts": {
+            "accepted": null,
+            "quarantined": 0,
+            "received": null
+          },
+          "eligibility": {},
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 4
+          },
+          "normalization": {},
+          "origins": {},
+          "owner_modes": {},
+          "performance": {
+            "admission_ms": 0,
+            "attempt_total_ms": 6154,
+            "audit_store_ms": 13,
+            "db_publish_ms": 33,
+            "localization_normalization_ms": 0,
+            "provider_call_ms": 5768,
+            "queue_wait_ms": 21,
+            "request_build_ms": 8,
+            "request_bytes": 758673,
+            "response_status": "completed",
+            "source_load_ms": 294
+          },
+          "prerequisite_sha256": null,
+          "quarantine_diagnostics": {},
+          "recognition_count": 2,
+          "request_sha256": "f11ce78a08c17bcb0491104d1974a6ad59194230c0758247d4421f2b7e55c4b0",
+          "source_support": {},
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1281,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2982,
+            "input_tokens": 4266,
+            "output_tokens": 730,
+            "reasoning_tokens": 516
+          }
+        }
+      },
+      "wall": {
+        "elapsed_seconds": 29.149537333054468,
+        "outcome": "published"
+      }
+    },
+    "M10": {
+      "engineering_review": null,
+      "image_sha256": "8337fea6e6b3b604f8326d893cc36340e84e32d7e80ce4cc4ec5c33a73dd0179",
+      "opportunities": 0,
+      "owner_anchors": 0,
+      "published_owner_links_verified": 9,
+      "relationships": {
+        "local": 0,
+        "proposed": 0,
+        "rejected": 0,
+        "unresolved": 0
+      },
+      "request_image": {
+        "analysis_sha256": "8337fea6e6b3b604f8326d893cc36340e84e32d7e80ce4cc4ec5c33a73dd0179",
+        "image_height_px": 2200,
+        "image_width_px": 3400
+      },
+      "source_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "stages": {
+        "A": {
+          "audit_sha256": "fce8a35a814f511a9749c242cb00e9f8994f620bb628ab18954dbf218cb9f063",
+          "cost_estimate_usd": "0.001609085",
+          "cost_upper_estimate_usd": "0.00205771",
+          "counts": {
+            "accepted": 3,
+            "quarantined": 0,
+            "received": 3
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 3
+          },
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 6
+          },
+          "normalization": {
+            "NORMALIZED": 2,
+            "UNRESOLVED": 1
+          },
+          "origins": {
+            "EXTRACTED": 3
+          },
+          "owner_modes": {
+            "SHARED": 3
+          },
+          "performance": {
+            "admission_ms": 1,
+            "attempt_total_ms": 15805,
+            "audit_store_ms": 13,
+            "db_publish_ms": 42,
+            "localization_normalization_ms": 9,
+            "provider_call_ms": 15327,
+            "queue_wait_ms": 12,
+            "request_build_ms": 12,
+            "request_bytes": 764358,
+            "response_status": "completed",
+            "source_load_ms": 356
+          },
+          "prerequisite_sha256": "d75c20e15e3a9d6aa90aeb88e6b8e55bbad5cc81d4c0e002a02718ae83571dd3",
+          "quarantine_diagnostics": {},
+          "recognition_count": 0,
+          "request_sha256": "05dc232e8e2096b8d0647dc1430e3e9576c56432186b502a6489a088118c0560",
+          "source_support": {
+            "UNVERIFIED": 3
+          },
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 3966,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 3589,
+            "input_tokens": 7558,
+            "output_tokens": 2241,
+            "reasoning_tokens": 1774
+          }
+        },
+        "R": {
+          "audit_sha256": "b7e19e71c6d65bcc05386f438f4470bb87f36589b807c2fef0d0ae5007e83ee5",
+          "cost_estimate_usd": "0.00088686",
+          "cost_upper_estimate_usd": "0.00125961",
+          "counts": {
+            "accepted": null,
+            "quarantined": 0,
+            "received": null
+          },
+          "eligibility": {},
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 6
+          },
+          "normalization": {},
+          "origins": {},
+          "owner_modes": {},
+          "performance": {
+            "admission_ms": 0,
+            "attempt_total_ms": 8278,
+            "audit_store_ms": 13,
+            "db_publish_ms": 37,
+            "localization_normalization_ms": 0,
+            "provider_call_ms": 7713,
+            "queue_wait_ms": 24,
+            "request_build_ms": 9,
+            "request_bytes": 748305,
+            "response_status": "completed",
+            "source_load_ms": 465
+          },
+          "prerequisite_sha256": null,
+          "quarantine_diagnostics": {},
+          "recognition_count": 3,
+          "request_sha256": "f6790b842d4e7cee04fd872aa610b63e5e91029b251d08f97929baa1c78b01cc",
+          "source_support": {},
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1281,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2982,
+            "input_tokens": 4266,
+            "output_tokens": 1002,
+            "reasoning_tokens": 702
+          }
+        }
+      },
+      "wall": {
+        "elapsed_seconds": 24.358446250029374,
+        "outcome": "published"
+      }
+    },
+    "M12": {
+      "engineering_review": null,
+      "image_sha256": "13bbdacfd3eb045b2c2feb7b7599d72957ff3de2bfa08b62c6ebfa31f99a00e5",
+      "opportunities": 0,
+      "owner_anchors": 0,
+      "published_owner_links_verified": 0,
+      "relationships": {
+        "local": 0,
+        "proposed": 0,
+        "rejected": 0,
+        "unresolved": 0
+      },
+      "request_image": {
+        "analysis_sha256": "13bbdacfd3eb045b2c2feb7b7599d72957ff3de2bfa08b62c6ebfa31f99a00e5",
+        "image_height_px": 2200,
+        "image_width_px": 3400
+      },
+      "source_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "stages": {
+        "A": {
+          "state": "unused"
+        },
+        "R": {
+          "audit_sha256": "44e2ccb927f1d247ea0a553832a3198f37d610d41470b398987113bf41b359ec",
+          "cost_estimate_usd": "0.00068786",
+          "cost_upper_estimate_usd": "0.00106061",
+          "counts": {
+            "accepted": null,
+            "quarantined": 0,
+            "received": null
+          },
+          "eligibility": {},
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {},
+          "normalization": {},
+          "origins": {},
+          "owner_modes": {},
+          "performance": {
+            "admission_ms": 0,
+            "attempt_total_ms": 5659,
+            "audit_store_ms": 14,
+            "db_publish_ms": 39,
+            "localization_normalization_ms": 0,
+            "provider_call_ms": 5275,
+            "queue_wait_ms": 22,
+            "request_build_ms": 7,
+            "request_bytes": 547377,
+            "response_status": "completed",
+            "source_load_ms": 288
+          },
+          "prerequisite_sha256": null,
+          "quarantine_diagnostics": {},
+          "recognition_count": 0,
+          "request_sha256": "3507f46253a6630ad1c78e6de6cbc50d702b0157102ea1f2a95a73a76044d08e",
+          "source_support": {},
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1281,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2982,
+            "input_tokens": 4266,
+            "output_tokens": 604,
+            "reasoning_tokens": 589
+          }
+        }
+      },
+      "wall": {
+        "elapsed_seconds": 6.250797167012934,
+        "outcome": "no_eligible_attributes"
+      }
+    },
+    "M13": {
+      "engineering_review": null,
+      "image_sha256": "c5760aaef3aeae1d55d683f7ba96d7fe3d515df4a9efad10d83b6be6425bf1e2",
+      "opportunities": 4,
+      "owner_anchors": 0,
+      "published_owner_links_verified": 50,
+      "relationships": {
+        "local": 0,
+        "proposed": 4,
+        "rejected": 4,
+        "unresolved": 0
+      },
+      "request_image": {
+        "analysis_sha256": "c5760aaef3aeae1d55d683f7ba96d7fe3d515df4a9efad10d83b6be6425bf1e2",
+        "image_height_px": 2200,
+        "image_width_px": 3400
+      },
+      "source_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "stages": {
+        "A": {
+          "audit_sha256": "f4719be7af6b2b446d7ffb104d18291dffeab5e0317f6e1ebe2b3dd20a09db70",
+          "cost_estimate_usd": "0.00289046",
+          "cost_upper_estimate_usd": "0.00362546",
+          "counts": {
+            "accepted": 23,
+            "quarantined": 0,
+            "received": 23
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 23
+          },
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 23
+          },
+          "normalization": {
+            "NORMALIZED": 23
+          },
+          "origins": {
+            "EXTRACTED": 22,
+            "INFERRED": 1
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 14,
+            "SHARED": 9
+          },
+          "performance": {
+            "admission_ms": 4,
+            "attempt_total_ms": 22821,
+            "audit_store_ms": 16,
+            "db_publish_ms": 84,
+            "localization_normalization_ms": 20,
+            "provider_call_ms": 22312,
+            "queue_wait_ms": 16,
+            "request_build_ms": 12,
+            "request_bytes": 974947,
+            "response_status": "completed",
+            "source_load_ms": 330
+          },
+          "prerequisite_sha256": "8d6753d5fad28036482b658cee5ee9dc3c3988c2df6e23651ccafc5c89a4cee5",
+          "quarantine_diagnostics": {},
+          "recognition_count": 0,
+          "request_sha256": "7c58ac090d15dcc99dcea3774f4a43c9da86649ee4b401cd0ab6b87dfaa0f316",
+          "source_support": {
+            "UNVERIFIED": 23
+          },
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 3966,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 5880,
+            "input_tokens": 9849,
+            "output_tokens": 4231,
+            "reasoning_tokens": 1501
+          }
+        },
+        "R": {
+          "audit_sha256": "c7ff738e5596fc0aa3543cb62953923bf3cc778eb6faa4272167b603ea0380eb",
+          "cost_estimate_usd": "0.00135086",
+          "cost_upper_estimate_usd": "0.00172361",
+          "counts": {
+            "accepted": null,
+            "quarantined": 0,
+            "received": null
+          },
+          "eligibility": {},
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 10
+          },
+          "normalization": {},
+          "origins": {},
+          "owner_modes": {},
+          "performance": {
+            "admission_ms": 0,
+            "attempt_total_ms": 14043,
+            "audit_store_ms": 12,
+            "db_publish_ms": 48,
+            "localization_normalization_ms": 0,
+            "provider_call_ms": 13632,
+            "queue_wait_ms": 22,
+            "request_build_ms": 8,
+            "request_bytes": 947745,
+            "response_status": "completed",
+            "source_load_ms": 306
+          },
+          "prerequisite_sha256": null,
+          "quarantine_diagnostics": {},
+          "recognition_count": 5,
+          "request_sha256": "d89e5b0892f97e6e2469038fd64c6cbd6c0ec1cd31f5e9bf6697574be9d38969",
+          "source_support": {},
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1281,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2982,
+            "input_tokens": 4266,
+            "output_tokens": 1930,
+            "reasoning_tokens": 1300
+          }
+        }
+      },
+      "wall": {
+        "elapsed_seconds": 37.08862116700038,
+        "outcome": "published"
+      }
+    },
+    "M14": {
+      "engineering_review": null,
+      "image_sha256": "5addbb74027ca8a3dc44d2f191169bfe92110d6133d2215404fba8b4e362997d",
+      "opportunities": 5,
+      "owner_anchors": 0,
+      "published_owner_links_verified": 52,
+      "relationships": {
+        "local": 5,
+        "proposed": 5,
+        "rejected": 0,
+        "unresolved": 0
+      },
+      "request_image": {
+        "analysis_sha256": "5addbb74027ca8a3dc44d2f191169bfe92110d6133d2215404fba8b4e362997d",
+        "image_height_px": 2200,
+        "image_width_px": 3400
+      },
+      "source_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "stages": {
+        "A": {
+          "audit_sha256": "7ed57b00d3e31fcd51e2321760b4f85700c572b4d9671a03f59d63a1594920b8",
+          "cost_estimate_usd": "0.00511646",
+          "cost_upper_estimate_usd": "0.00586546",
+          "counts": {
+            "accepted": 45,
+            "quarantined": 0,
+            "received": 45
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 44,
+            "REVIEW_ONLY": 1
+          },
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 49
+          },
+          "normalization": {
+            "NORMALIZED": 44,
+            "UNRESOLVED": 1
+          },
+          "origins": {
+            "EXTRACTED": 39,
+            "INFERRED": 6
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 38,
+            "SHARED": 7
+          },
+          "performance": {
+            "admission_ms": 8,
+            "attempt_total_ms": 46133,
+            "audit_store_ms": 16,
+            "db_publish_ms": 62,
+            "localization_normalization_ms": 10,
+            "provider_call_ms": 45683,
+            "queue_wait_ms": 13,
+            "request_build_ms": 12,
+            "request_bytes": 1015596,
+            "response_status": "completed",
+            "source_load_ms": 299
+          },
+          "prerequisite_sha256": "bc93d597b7c6021341b1cf680bb711f32597e79e0e0fa934c1e10af6002333b7",
+          "quarantine_diagnostics": {},
+          "recognition_count": 0,
+          "request_sha256": "6fcb0e2a16c13c5088f2d9837a280c1c80b780d55c1598e0019faea091f2dbbc",
+          "source_support": {
+            "UNVERIFIED": 45
+          },
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 3966,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 5992,
+            "input_tokens": 9961,
+            "output_tokens": 8655,
+            "reasoning_tokens": 2898
+          }
+        },
+        "R": {
+          "audit_sha256": "f4e96ec73448662db7bd12c60f1e009f425a78639d4592a87d2211ec05743434",
+          "cost_estimate_usd": "0.00126986",
+          "cost_upper_estimate_usd": "0.00164261",
+          "counts": {
+            "accepted": null,
+            "quarantined": 0,
+            "received": null
+          },
+          "eligibility": {},
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 17
+          },
+          "normalization": {},
+          "origins": {},
+          "owner_modes": {},
+          "performance": {
+            "admission_ms": 2,
+            "attempt_total_ms": 11389,
+            "audit_store_ms": 15,
+            "db_publish_ms": 44,
+            "localization_normalization_ms": 0,
+            "provider_call_ms": 10977,
+            "queue_wait_ms": 22,
+            "request_build_ms": 9,
+            "request_bytes": 987945,
+            "response_status": "completed",
+            "source_load_ms": 304
+          },
+          "prerequisite_sha256": null,
+          "quarantine_diagnostics": {},
+          "recognition_count": 6,
+          "request_sha256": "2466adfdbff21e4ff064a52838126d759abb60806f9308e343362f113e2020d9",
+          "source_support": {},
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1281,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2982,
+            "input_tokens": 4266,
+            "output_tokens": 1768,
+            "reasoning_tokens": 1008
+          }
+        }
+      },
+      "wall": {
+        "elapsed_seconds": 57.81314979196759,
+        "outcome": "published"
+      }
+    },
+    "M15": {
+      "engineering_review": null,
+      "image_sha256": "e45ea0b902b68673f0ef8ac26dbf6c0205df8c6f460959fda438d4d26a35e5b3",
+      "opportunities": 0,
+      "owner_anchors": 0,
+      "published_owner_links_verified": 20,
+      "relationships": {
+        "local": 0,
+        "proposed": 0,
+        "rejected": 0,
+        "unresolved": 0
+      },
+      "request_image": {
+        "analysis_sha256": "e45ea0b902b68673f0ef8ac26dbf6c0205df8c6f460959fda438d4d26a35e5b3",
+        "image_height_px": 2200,
+        "image_width_px": 3400
+      },
+      "source_sha256": "6c362e3ae2aec481c1a67cd95a661bc36f13c0eb5c4f86ef4638b77942de2811",
+      "stages": {
+        "A": {
+          "audit_sha256": "26b62ad9ed23012c49f9d903568b965f9d0b8cf4ef59fcf12936f46d327a4e2d",
+          "cost_estimate_usd": "0.00349946",
+          "cost_upper_estimate_usd": "0.00403896",
+          "counts": {
+            "accepted": 20,
+            "quarantined": 0,
+            "received": 20
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 18,
+            "REVIEW_ONLY": 2
+          },
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 23
+          },
+          "normalization": {
+            "NORMALIZED": 18,
+            "UNRESOLVED": 2
+          },
+          "origins": {
+            "EXTRACTED": 18,
+            "INFERRED": 2
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 20
+          },
+          "performance": {
+            "admission_ms": 4,
+            "attempt_total_ms": 34010,
+            "audit_store_ms": 13,
+            "db_publish_ms": 46,
+            "localization_normalization_ms": 8,
+            "provider_call_ms": 33600,
+            "queue_wait_ms": 13,
+            "request_build_ms": 10,
+            "request_bytes": 640449,
+            "response_status": "completed",
+            "source_load_ms": 289
+          },
+          "prerequisite_sha256": "9d471e208ea469a488181614aeeb07d6ce5217c7cf75a861e09ace9469d444d4",
+          "quarantine_diagnostics": {},
+          "recognition_count": 0,
+          "request_sha256": "bb63c8b7df633819c666f1bdf2202baba1fc9c2d9d449473c2cf45ccb581fcb9",
+          "source_support": {
+            "UNVERIFIED": 20
+          },
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 3966,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 4316,
+            "input_tokens": 8285,
+            "output_tokens": 5840,
+            "reasoning_tokens": 3445
+          }
+        },
+        "R": {
+          "audit_sha256": "884be08ef2ddfa670941510897efaea360176383a892cbe1cc3ca33cb364a065",
+          "cost_estimate_usd": "0.00065736",
+          "cost_upper_estimate_usd": "0.00103011",
+          "counts": {
+            "accepted": null,
+            "quarantined": 0,
+            "received": null
+          },
+          "eligibility": {},
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 4
+          },
+          "normalization": {},
+          "origins": {},
+          "owner_modes": {},
+          "performance": {
+            "admission_ms": 1,
+            "attempt_total_ms": 4789,
+            "audit_store_ms": 12,
+            "db_publish_ms": 38,
+            "localization_normalization_ms": 0,
+            "provider_call_ms": 4342,
+            "queue_wait_ms": 21,
+            "request_build_ms": 7,
+            "request_bytes": 620581,
+            "response_status": "completed",
+            "source_load_ms": 289
+          },
+          "prerequisite_sha256": null,
+          "quarantine_diagnostics": {},
+          "recognition_count": 2,
+          "request_sha256": "6feaf3e732b225d25e7d4bafe87c18b39f287bf3a5c52d8354740aaabad89d57",
+          "source_support": {},
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1281,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2982,
+            "input_tokens": 4266,
+            "output_tokens": 543,
+            "reasoning_tokens": 330
+          }
+        }
+      },
+      "wall": {
+        "elapsed_seconds": 39.027679416001774,
+        "outcome": "published"
+      }
+    },
+    "S01": {
+      "engineering_review": null,
+      "image_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "opportunities": 4,
+      "owner_anchors": 0,
+      "published_owner_links_verified": 39,
+      "relationships": {
+        "local": 4,
+        "proposed": 4,
+        "rejected": 0,
+        "unresolved": 0
+      },
+      "request_image": {
+        "analysis_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+        "image_height_px": 2200,
+        "image_width_px": 1700
+      },
+      "source_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "stages": {
+        "A": {
+          "audit_sha256": "f85e5accdfff4dc954c00a5a71ea2ebe3ed00af8cda386b9179c7121402b072a",
+          "cost_estimate_usd": "0.00442496",
+          "cost_upper_estimate_usd": "0.00513396",
+          "counts": {
+            "accepted": 39,
+            "quarantined": 0,
+            "received": 39
+          },
+          "eligibility": {
+            "RECONCILIATION_ELIGIBLE": 35,
+            "REVIEW_ONLY": 4
+          },
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 42
+          },
+          "normalization": {
+            "NORMALIZED": 39
+          },
+          "origins": {
+            "EXTRACTED": 31,
+            "INFERRED": 8
+          },
+          "owner_modes": {
+            "INDIVIDUAL": 39
+          },
+          "performance": {
+            "admission_ms": 6,
+            "attempt_total_ms": 38949,
+            "audit_store_ms": 16,
+            "db_publish_ms": 55,
+            "localization_normalization_ms": 11,
+            "provider_call_ms": 38349,
+            "queue_wait_ms": 10,
+            "request_build_ms": 13,
+            "request_bytes": 416742,
+            "response_status": "completed",
+            "source_load_ms": 454
+          },
+          "prerequisite_sha256": "df60a10156da0a804926c0f1140ca66be96ef5e3dbf847ae227bd5fffd1af90f",
+          "quarantine_diagnostics": {},
+          "recognition_count": 0,
+          "request_sha256": "fb3b9322f7ec5bae42e0b64380e2d10c2f1b15af12a8df9ac0640174d766989d",
+          "source_support": {
+            "UNVERIFIED": 39
+          },
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 3966,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 5672,
+            "input_tokens": 9641,
+            "output_tokens": 7352,
+            "reasoning_tokens": 2526
+          }
+        },
+        "R": {
+          "audit_sha256": "66d7345c33105269f8ec4bf24e89b1b752d21b7c671e41667af66e8a97d1e930",
+          "cost_estimate_usd": "0.001198985",
+          "cost_upper_estimate_usd": "0.00156086",
+          "counts": {
+            "accepted": null,
+            "quarantined": 0,
+            "received": null
+          },
+          "eligibility": {},
+          "error": null,
+          "fatal_diagnostics": [],
+          "localization": {
+            "VISUAL_REPORTED": 10
+          },
+          "normalization": {},
+          "origins": {},
+          "owner_modes": {},
+          "performance": {
+            "admission_ms": 0,
+            "attempt_total_ms": 11666,
+            "audit_store_ms": 9,
+            "db_publish_ms": 26,
+            "localization_normalization_ms": 0,
+            "provider_call_ms": 11130,
+            "queue_wait_ms": 24,
+            "request_build_ms": 10,
+            "request_bytes": 389921,
+            "response_status": "completed",
+            "source_load_ms": 453
+          },
+          "prerequisite_sha256": null,
+          "quarantine_diagnostics": {},
+          "recognition_count": 5,
+          "request_sha256": "dbae7045ede695782f785b66614f5c69105d13550da2d1b3848a211aeb0594dd",
+          "source_support": {},
+          "state": "settled",
+          "status": "COMPLETED",
+          "usage": {
+            "cache_read_tokens": 1281,
+            "cache_write_duration_seconds": null,
+            "cache_write_tokens": 2895,
+            "input_tokens": 4179,
+            "output_tokens": 1648,
+            "reasoning_tokens": 1147
+          }
+        }
+      },
+      "wall": {
+        "elapsed_seconds": 50.89680937502999,
+        "outcome": "published"
+      }
+    }
+  },
+  "profile_sha256": "b6c4eefd36f01697d2c645e1c7cf6954f121b8c6b5f514a8faef781177c6d8d5",
+  "reservation_microusd": 12357624,
+  "unsettled": [],
+  "version": "assembly-relationships-live-v1"
+}
