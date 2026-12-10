@@ -4,7 +4,7 @@ from types import MappingProxyType
 
 from powerforge_engineering_model.enums import EquipmentType
 
-DESCRIPTION_VERSION = "equipment-descriptions-v4"
+DESCRIPTION_VERSION = "equipment-descriptions-v5"
 ATTRIBUTE_DESCRIPTION_VERSION = "attribute-descriptions-v1"
 
 EQUIPMENT_DESCRIPTIONS = MappingProxyType(
@@ -21,7 +21,11 @@ EQUIPMENT_DESCRIPTIONS = MappingProxyType(
             "Identified bus, switchboard, panel, or switchgear section. An enclosure with "
             "ratings or breakers does not by itself establish a bus assembly."
         ),
-        EquipmentType.LV_BREAKER: "Circuit breaker explicitly identified for low-voltage service.",
+        EquipmentType.LV_BREAKER: (
+            "Circuit breaker explicitly identified for low-voltage service. "
+            "A multi-pole circuit breaker is one physical equipment occurrence, even when it "
+            "occupies multiple circuit positions."
+        ),
         EquipmentType.HV_BREAKER: "Circuit breaker identified for medium- or high-voltage service.",
         EquipmentType.RECLOSER: "Protective interrupter that opens and automatically recloses.",
         EquipmentType.OVERCURRENT_RELAY: "Relay sensing overcurrent and issuing a protective trip.",

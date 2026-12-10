@@ -142,7 +142,7 @@ def test_recognition_instructions_and_previous_catalog_pin():
     instructions = profile.instructions_for(STAGES[0])
     catalog = recognition_catalog_text()
     assert content_hash(catalog) == (
-        "41106c6996d88dfb8a92431d844bd71244a3826f7454c3c9ed3e159ab9fb8996"
+        "b912d826659d3364fea81028b9eb0962beced0b07d27a3e813e045dd769e4d0b"
     )
     repository = Path(__file__).resolve().parents[1]
     prompt = (
@@ -155,9 +155,17 @@ def test_recognition_instructions_and_previous_catalog_pin():
     assert snapshot.read_text(encoding="utf-8").removesuffix("\n") == instructions
 
     assert profile.prompt_hash == (
-        "eeb5d788985881371d69975c070c239be369f08d33afe426297ba5087e0a0701"
+        "cc5afdb36d6c2606670fd05526a35c2b820aec4db508c2cf071a36b49f35f818"
     )
     for combined_hash, recognition_hash in (
+        (
+            "92b3893cf2c6a1d339ddb635f54b63e55a0f38931843b70f67aaa91fe88dde15",
+            "45771fc2c1e1d1b29c7a2d705ec634c84c667bee9e7008f598c847375e1d57a9",
+        ),
+        (
+            "eeb5d788985881371d69975c070c239be369f08d33afe426297ba5087e0a0701",
+            "d0753497a03f28da570a755f38fd97917248c531cbf5a2c10e6d8904d5c566f7",
+        ),
         (
             "c00bf66d2a704a5b75a0d65680a16545ef8d2ccf516e8ea99c021e161c1405ae",
             "6d676d47e879b7f226054574ab8f0f83fc59d472dffa4f312e79ce8382b6dec0",
@@ -194,8 +202,9 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     profile = extraction_profile(Settings(_env_file=None, extraction_external_enabled=True))
     assert profile.instructions_for(STAGES[0]) == instructions()
     recognition, identity = manifest()["stages"]
+    assert recognition["description_version"] == "equipment-descriptions-v5"
     assert recognition["prompt_hash"] == (
-        "d0753497a03f28da570a755f38fd97917248c531cbf5a2c10e6d8904d5c566f7"
+        "6b9b800d36e8abf192d13ed3138dd730bccf5ca9aa07498b2da636a6cee79acd"
     )
     assert identity["version"] == "attribute-assertions-v1"
     assert identity["input_version"] == "attribute-page-image-v2"
