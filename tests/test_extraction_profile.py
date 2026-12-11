@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from powerforge_extraction.extraction_profile import KEY, STAGES, extraction_profile
-from powerforge_extraction.identities import content_hash
+from powerforge_extraction.identities import content_hash, identity_hash
 from powerforge_extraction.profiles import read_profile, resolve_profile
 from powerforge_shared.config import Settings
 
@@ -15,7 +15,7 @@ def test_profile_round_trips_and_rejects_pinned_manifest_drift():
     settings = Settings(_env_file=None, extraction_use_fake_provider=True)
     profile = resolve_profile(KEY, settings)
     assert profile.provider == "fake"
-    assert profile.prompt_version == "attribute-engineering-v4"
+    assert profile.prompt_version == "attribute-engineering-v5"
     assert profile.stages == STAGES
     assert read_profile(json.loads(profile.model_dump_json())) == profile
     stored = profile.model_dump(mode="json")
@@ -27,21 +27,18 @@ def test_profile_round_trips_and_rejects_pinned_manifest_drift():
     ).identity_hash != (profile.identity_hash)
 
 
-def test_condition_guidance_is_pinned_and_v3_cannot_resume():
+def test_stage_two_prompt_v4_profile_cannot_resume():
     profile = extraction_profile(Settings(_env_file=None))
-    instructions = " ".join(profile.instructions_for(STAGES[1]).split())
-    assert "when the reported or proposed value applies" in instructions
-    assert "Otherwise return null." in instructions
-    assert (
-        "Keep equipment tags, source locations, table references, diagram callouts, "
-        "evidence descriptions, and general explanatory notes out of condition."
-    ) in instructions
-    assert "Preserve distinct value-specific qualifications as reported" in instructions
     retired = profile.model_dump(mode="json")
-    retired["prompt_version"] = "attribute-engineering-v3"
-    retired["manifest"]["stages"][1]["prompt_hash"] = (
-        "0e3832be25e48b6b4a962e48b3fe8660f6318c08e282a527802488bea6cfd3e9"
+    retired["prompt_version"] = "attribute-engineering-v4"
+    retired["prompt_hash"] = retired["manifest"]["prompt_hash"] = (
+        "cc5afdb36d6c2606670fd05526a35c2b820aec4db508c2cf071a36b49f35f818"
     )
+    retired["manifest"]["stages"][1].update(
+        prompt_version="attribute-engineering-v4",
+        prompt_hash="3f49bd1f10beac5056ceaf574c19ca9bc3be850d1b376e0df8908a1a74df6ea2",
+    )
+    retired["schema_hash"] = identity_hash(retired["manifest"]["stages"])
     with pytest.raises(ValueError, match="Pinned extraction resources"):
         read_profile(retired)
 
@@ -155,7 +152,7 @@ def test_recognition_instructions_and_previous_catalog_pin():
     assert snapshot.read_text(encoding="utf-8").removesuffix("\n") == instructions
 
     assert profile.prompt_hash == (
-        "cc5afdb36d6c2606670fd05526a35c2b820aec4db508c2cf071a36b49f35f818"
+        "3db53b94226bc10f30fcefe25c381a68a488f0740a0b1a1a1cfc66f515559901"
     )
     for combined_hash, recognition_hash in (
         (
@@ -205,6 +202,9 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert resources["attribute_descriptions"] == "registry-attribute-notes-v4"
     recognition, identity = resources["stages"]
     assert recognition["description_version"] == "equipment-descriptions-v5"
+    assert identity_hash(recognition) == (
+        "0280a01ac408b9350b5e79bdb6cdcd8b5e68e29c5d2592cac16056c532f7a386"
+    )
     assert recognition["prompt_hash"] == (
         "6b9b800d36e8abf192d13ed3138dd730bccf5ca9aa07498b2da636a6cee79acd"
     )
@@ -212,12 +212,13 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["input_version"] == "attribute-page-image-v2"
     assert identity["request_digest_version"] == "responses-body-v1"
     assert identity["equipment_guidance_version"] == "equipment-extraction-guidance-v3"
+    assert identity["prompt_version"] == "attribute-engineering-v5"
     assert identity["registry_hash"] == (
         "5509082698b322806a56115874e50fabcfa8ed85e786cfe307a6d32069a753bb"
     )
     assert (
         identity["prompt_hash"]
-        == "3f49bd1f10beac5056ceaf574c19ca9bc3be850d1b376e0df8908a1a74df6ea2"
+        == "c32dd6061eb61100e0d224da212207a06897b3db742433ba81bdce3ab0804a53"
     )
     assert identity["transport_schema_hash"] == (
         "303e512a11819a80ad0cbc76d86321807371d403626a192929a255a2a79c0e38"

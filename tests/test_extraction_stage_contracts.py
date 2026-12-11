@@ -467,12 +467,10 @@ def test_canonical_attribute_request_body_and_exact_binding(canonical_dispatch):
     assert publication_request_hash(unit, wire, request) == dispatch_hash(request)
     body = json.loads(encoded)
     assert body["instructions"] == claim.profile.instructions_for(unit.stage)
-    instruction_text = " ".join(body["instructions"].split())
-    assert "when the reported or proposed value applies" in instruction_text
-    assert "Otherwise return null." in instruction_text
-    assert "table references, diagram callouts, evidence descriptions" in instruction_text
-    assert "Leave condition equivalence to downstream reconciliation." in instruction_text
-    assert "frame, accessory and equipment tag roles" in body["instructions"]
+    approved_prompt = (
+        Path(__file__).resolve().parents[1] / "docs/specs/phase-6r-page-attribute-prompt.txt"
+    )
+    assert body["instructions"].encode("utf-8") == approved_prompt.read_bytes()
     context, image = body["input"][0]["content"]
     assert context["type"] == "input_text" and image["type"] == "input_image"
     assert image["detail"] == "high"
