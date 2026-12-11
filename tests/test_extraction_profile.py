@@ -202,7 +202,7 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     profile = extraction_profile(Settings(_env_file=None, extraction_external_enabled=True))
     assert profile.instructions_for(STAGES[0]) == instructions()
     resources = manifest()
-    assert resources["attribute_descriptions"] == "registry-attribute-notes-v3"
+    assert resources["attribute_descriptions"] == "registry-attribute-notes-v4"
     recognition, identity = resources["stages"]
     assert recognition["description_version"] == "equipment-descriptions-v5"
     assert recognition["prompt_hash"] == (
@@ -211,8 +211,9 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["version"] == "attribute-assertions-v1"
     assert identity["input_version"] == "attribute-page-image-v2"
     assert identity["request_digest_version"] == "responses-body-v1"
+    assert identity["equipment_guidance_version"] == "equipment-extraction-guidance-v3"
     assert identity["registry_hash"] == (
-        "84922004ac0ad421e8622d8fb207e6177ff9bb5ba76c93163db7d38b941bf8b0"
+        "5509082698b322806a56115874e50fabcfa8ed85e786cfe307a6d32069a753bb"
     )
     assert (
         identity["prompt_hash"]
@@ -226,9 +227,10 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["admission_policy"] == "attribute-admission-v3"
     assert identity["unit_interpretation_version"] == "source-unit-interpretation-v4"
     previous = profile.model_dump(mode="json")
-    previous["manifest"]["attribute_descriptions"] = "registry-attribute-notes-v2"
-    previous["manifest"]["stages"][1]["registry_hash"] = (
-        "3837196802586837be066861b20d216e77cf0202671cf899652310e4c6d9122f"
+    previous["manifest"]["attribute_descriptions"] = "registry-attribute-notes-v3"
+    previous["manifest"]["stages"][1].update(
+        equipment_guidance_version="equipment-extraction-guidance-v2",
+        registry_hash="84922004ac0ad421e8622d8fb207e6177ff9bb5ba76c93163db7d38b941bf8b0",
     )
     with pytest.raises(ValueError, match="Pinned extraction resources"):
         read_profile(previous)

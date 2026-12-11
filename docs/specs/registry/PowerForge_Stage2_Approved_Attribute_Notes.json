@@ -129,7 +129,7 @@
   "RECLOSER": {
     "manufacturer": "Manufacturer of this recloser not the supplier or consultant.",
     "model": "Complete recloser model or series identifier, including meaningful suffixes; distinguish from the recloser controller model.",
-    "controller": "Complete recloser catalog number or ordering identifier, including meaningful suffixes; distinguish from the recloser controller catalog number.",
+    "controller": "Complete recloser controller model or catalog identifier, including meaningful suffixes; distinguish from the recloser model.",
     "pole_count": "Number of poles of the recloser.",
     "rated_voltage": "Rated maximum voltage of the recloser, not necessarily the nominal system voltage.",
     "continuous_current_rating": "Rated continuous current of the recloser.",

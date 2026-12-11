@@ -382,7 +382,8 @@ def canonical_dispatch(request):
             "tag_locations": [],
         }
     ]
-    if getattr(request, "param", False):
+    case = getattr(request, "param", None)
+    if case is True:
         equipment[0].update(
             parent_row=2,
             parent_tag=None,
@@ -393,6 +394,12 @@ def canonical_dispatch(request):
         equipment.extend(
             {"type": kind, "tag": None, "type_locations": [], "tag_locations": []}
             for kind in ("HV_BREAKER", "LV_BREAKER", "SYNCHRONOUS_GENERATOR", "INDUCTION_MOTOR")
+        )
+    elif case == "all_equipment_types":
+        equipment.extend(
+            {"type": definition.key, "tag": None, "type_locations": [], "tag_locations": []}
+            for definition in REGISTRY.equipment_types
+            if definition.key != equipment[0]["type"]
         )
     upstream = committed_prerequisite(recognition_request, {"equipment": equipment})
     parent = SimpleNamespace(
@@ -508,6 +515,26 @@ def test_canonical_attribute_request_body_and_exact_binding(canonical_dispatch):
     ):
         with pytest.raises(ValueError):
             publication_request_hash(unit, wire, request.model_copy(update=changes))
+
+
+@pytest.mark.parametrize("canonical_dispatch", [True, "all_equipment_types"], indirect=True)
+def test_stage_two_sends_only_exact_applicable_equipment_guidance(canonical_dispatch):
+    from powerforge_extraction.provider_body import encode_request
+
+    *_, wire, request = canonical_dispatch
+    body = json.loads(encode_request(request).content)
+    context = json.loads(body["input"][0]["content"][0]["text"])
+    approved = json.loads(
+        (
+            Path(__file__).resolve().parents[1]
+            / "docs/specs/registry/PowerForge_Stage2_Approved_Equipment_Guidance.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert len(approved) == 10
+    equipment_types = {row.registry_type for row in wire.upstream.equipment}
+    assert context["equipment_extraction_guidance"] == {
+        kind: guidance for kind, guidance in approved.items() if kind in equipment_types
+    }
 
 
 def test_stage_two_wrong_prerequisite_and_zero_call_empty_path(canonical_dispatch):

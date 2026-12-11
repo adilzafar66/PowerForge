@@ -2719,8 +2719,8 @@ EQUIPMENT_DEFINITIONS = (
                 critical=True,
                 allowed_values=(),
                 notes=(
-                    "Complete recloser catalog number or ordering identifier, including "
-                    "meaningful suffixes; distinguish from the recloser controller catalog number."
+                    "Complete recloser controller model or catalog identifier, including "
+                    "meaningful suffixes; distinguish from the recloser model."
                 ),
                 requirement_group=None,
                 requirement_condition=None,

@@ -44,42 +44,80 @@ EQUIPMENT_DESCRIPTIONS = MappingProxyType(
     }
 )
 
-EQUIPMENT_EXTRACTION_GUIDANCE_VERSION = "equipment-extraction-guidance-v2"
-ATTRIBUTE_NOTES_VERSION = "registry-attribute-notes-v3"
+EQUIPMENT_EXTRACTION_GUIDANCE_VERSION = "equipment-extraction-guidance-v3"
+ATTRIBUTE_NOTES_VERSION = "registry-attribute-notes-v4"
 
 EQUIPMENT_EXTRACTION_GUIDANCE = MappingProxyType(
     {
-        EquipmentType.LV_BREAKER: (
-            "Keep frame, sensor, rating-plug, trip and long-time pickup currents distinct. "
-            "An unlabeled ampere rating may be meaningful even when its "
-            "specific function is unclear. "
-            "Distinguish breaker series, ordering identifier, trip-unit model and protection "
-            "functions. A specific model can support an inference about trip technology or "
-            "breaker class. An absent designation cannot establish either. Use UL or CSA "
-            "references as product-standard evidence unless the source independently establishes "
-            "the ANSI/IEC classification."
-        ),
-        EquipmentType.BUS: (
-            "Associate assembly ratings and enclosure data with the bus assembly. Associate "
-            "branch-device ratings with their respective devices. "
-            "Distinguish SC/SCCR, interrupting "
-            "capacity, bus bracing, peak withstand, and timed withstand. Bracing alone does not "
-            "establish a timed rating."
+        EquipmentType.UTILITY_SOURCE: (
+            "Associate fault currents, X/R ratios and sequence impedances with the same "
+            "utility supply point, voltage basis and operating scenario. Keep maximum and "
+            "minimum fault conditions distinct. Derive equivalent impedance quantities only "
+            "when the required network relationships, reference bases and input quantities are "
+            "established."
         ),
         EquipmentType.SYNCHRONOUS_GENERATOR: (
-            "Keep direct and quadrature axes, transient and subtransient quantities, and "
-            "open-circuit and short-circuit time constants distinct. Use the row, heading, "
-            "and reference base to distinguish machine-base reactances from values reported "
-            "on another base. Preserve test conditions and distinguish armature resistance "
-            "from other winding resistances."
+            "Associate electrical ratings, reactance reference bases, winding configurations "
+            "and test conditions with their respective rating columns. Do not combine values "
+            "from incompatible configurations or operating conditions. When rated speed is not "
+            "stated, it may be calculated using n = 120f/P when the rated electrical frequency "
+            "and magnetic pole count of the synchronous machine are established."
         ),
         EquipmentType.TWO_WINDING_TRANSFORMER: (
-            "Keep primary and secondary values, nominal and tap voltages, base and fan-cooled "
-            "capacity, and positive- and zero-sequence impedance distinct. Use nameplate headings "
-            "and winding context to associate each value with the correct winding or rating. "
-            "Preserve paired secondary voltages and impedance ranges as reported. Use comparable "
-            "winding and rating bases for derivations. Do not infer zero-sequence impedance "
-            "from an ordinary nameplate impedance."
+            "Associate winding voltages, connections, grounding arrangements, tap positions, "
+            "apparent-power ratings and impedance bases with the applicable transformer "
+            "configuration. Use compatible winding and rating bases for calculations. When "
+            "calculating an inrush current multiplier, use the rated current corresponding to "
+            "the applicable winding and rating, preserving the stated peak or RMS convention."
+        ),
+        EquipmentType.BUS: (
+            "Distinguish assembly-level ratings and construction details from those of "
+            "individual compartments and installed devices. Do not transfer device ratings to "
+            "the assembly or vice versa without established applicability. Interpret electrode "
+            "configuration, electrode gap, enclosure dimensions and protective-device "
+            "isolation for the same applicable arcing location. Bus bracing alone does not "
+            "establish a timed withstand rating."
+        ),
+        EquipmentType.LV_BREAKER: (
+            "Interpret breaker schedules, model-specific rating tables and trip-unit "
+            "information together. Associate ratings and characteristics with the applicable "
+            "breaker model and configuration. A manufacturer's table of available ratings or "
+            "configurations does not independently establish the supplied configuration."
+        ),
+        EquipmentType.CABLE: (
+            "Interpret cable construction, conductor count, phase arrangement and parallel "
+            "sets together. Distinguish individual cable characteristics from those of the "
+            "complete installed circuit. Associate ampacity and sequence impedance with the "
+            "applicable cable arrangement and installation conditions. Do not substitute "
+            "cumulative conductor length or combined parallel-circuit impedance for individual "
+            "route length or single-set impedance."
+        ),
+        EquipmentType.CT: (
+            "Interpret current ratios, secondary taps, core designations, accuracy classes and "
+            "rated burdens together. Associate each rating with its applicable core and ratio "
+            "or tap configuration. Do not combine ratings from different cores or "
+            "configurations or assume that an available ratio is the selected ratio."
+        ),
+        EquipmentType.INDUCTION_MOTOR: (
+            "Associate shaft output power, terminal voltage, current, efficiency, power factor "
+            "and speed with the same rated operating condition and winding configuration. Use "
+            "the applicable electrical and mechanical power relationships for supported "
+            "calculations. Distinguish synchronous speed from rated shaft speed and account "
+            "for slip. Keep rated, starting, locked-rotor and overload conditions distinct."
+        ),
+        EquipmentType.VFD: (
+            "Interpret ratings in the context of the applicable drive model, supply voltage, "
+            "duty class and configuration. Distinguish line-side, converter output and bypass "
+            "operating paths. Do not combine normal-duty and heavy-duty rating columns or "
+            "attribute bypass-fed fault current to the power converter."
+        ),
+        EquipmentType.UPS: (
+            "Interpret UPS ratings according to the normal input, inverter output, static "
+            "bypass and applicable operating mode. Use equipment-specific diagrams to "
+            "distinguish internal static bypass from external maintenance bypass arrangements. "
+            "Distinguish individual UPS module ratings from complete parallel-system ratings. "
+            "Associate fault-current magnitudes, durations and protection operating times with "
+            "the applicable electrical path and fault condition."
         ),
     }
 )
