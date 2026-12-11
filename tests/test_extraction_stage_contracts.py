@@ -414,7 +414,6 @@ def test_canonical_attribute_request_body_and_exact_binding(canonical_dispatch):
     import openai
 
     from extraction_worker.openai_extraction import OpenAIExtractionProvider
-    from powerforge_engineering_model.registry import get_attribute_definition
     from powerforge_extraction.performance import AttemptPerformance, active_performance
     from powerforge_extraction.provider_body import dispatch_hash
     from powerforge_extraction.stage_execution import publication_request_hash
@@ -484,37 +483,22 @@ def test_canonical_attribute_request_body_and_exact_binding(canonical_dispatch):
         (item["equipment_type"], item["key"]): item["notes"]
         for item in model_input["attribute_catalog"]
     }
-    assert {kind for kind, _ in notes} == {
+    equipment_types = {
         "TWO_WINDING_TRANSFORMER",
         "HV_BREAKER",
         "LV_BREAKER",
         "SYNCHRONOUS_GENERATOR",
         "INDUCTION_MOTOR",
     }
-    assert all(note == get_attribute_definition(*key).notes for key, note in notes.items())
-    assert "line-to-line" in notes["TWO_WINDING_TRANSFORMER", "secondary_voltage"]
-    assert "IEC short-time withstand" in notes["HV_BREAKER", "short_time_withstand_current"]
-    breaker_note = notes["LV_BREAKER", "interrupting_rating"]
-    assert "UL interrupting rating" in breaker_note and "(Icu)" in breaker_note
-    assert "Exclude IEC service breaking capacity (Ics)" in breaker_note
-    assert ("LV_BREAKER", "service_breaking_capacity") not in notes
-    transformer = "TWO_WINDING_TRANSFORMER"
-    for key in ("positive_sequence_impedance", "positive_sequence_x_r"):
-        assert (
-            "Use EXTRACTED for the reported value even if sequence is implicit"
-            in notes[transformer, key]
-        )
-    assert "source statement" in notes[transformer, "zero_sequence_impedance"]
-    assert "source establishes" in notes[transformer, "zero_sequence_x_r"]
-    assert (
-        "distinct from rated apparent power"
-        in notes["SYNCHRONOUS_GENERATOR", "reactance_base_power"]
+    approved = json.loads(
+        (
+            Path(__file__).resolve().parents[1]
+            / "docs/specs/registry/PowerForge_Stage2_Approved_Attribute_Notes.json"
+        ).read_text(encoding="utf-8")
     )
-    assert (
-        "distinct from rated terminal voltage"
-        in notes["SYNCHRONOUS_GENERATOR", "reactance_base_voltage"]
-    )
-    assert "does not by itself establish" in notes["INDUCTION_MOTOR", "rated_speed"]
+    assert notes == {
+        (kind, key): note for kind in equipment_types for key, note in approved[kind].items()
+    }
     for changes in (
         {"image": b"wrong"},
         {"attempt_number": 2},

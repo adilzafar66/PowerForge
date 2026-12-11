@@ -45,7 +45,7 @@ EQUIPMENT_DESCRIPTIONS = MappingProxyType(
 )
 
 EQUIPMENT_EXTRACTION_GUIDANCE_VERSION = "equipment-extraction-guidance-v2"
-ATTRIBUTE_NOTES_VERSION = "registry-attribute-notes-v2"
+ATTRIBUTE_NOTES_VERSION = "registry-attribute-notes-v3"
 
 EQUIPMENT_EXTRACTION_GUIDANCE = MappingProxyType(
     {

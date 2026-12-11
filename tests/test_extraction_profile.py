@@ -201,7 +201,9 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
 
     profile = extraction_profile(Settings(_env_file=None, extraction_external_enabled=True))
     assert profile.instructions_for(STAGES[0]) == instructions()
-    recognition, identity = manifest()["stages"]
+    resources = manifest()
+    assert resources["attribute_descriptions"] == "registry-attribute-notes-v3"
+    recognition, identity = resources["stages"]
     assert recognition["description_version"] == "equipment-descriptions-v5"
     assert recognition["prompt_hash"] == (
         "6b9b800d36e8abf192d13ed3138dd730bccf5ca9aa07498b2da636a6cee79acd"
@@ -209,6 +211,9 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["version"] == "attribute-assertions-v1"
     assert identity["input_version"] == "attribute-page-image-v2"
     assert identity["request_digest_version"] == "responses-body-v1"
+    assert identity["registry_hash"] == (
+        "84922004ac0ad421e8622d8fb207e6177ff9bb5ba76c93163db7d38b941bf8b0"
+    )
     assert (
         identity["prompt_hash"]
         == "3f49bd1f10beac5056ceaf574c19ca9bc3be850d1b376e0df8908a1a74df6ea2"
@@ -220,6 +225,13 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["source_support_policy"] == "attribute-source-support-v3"
     assert identity["admission_policy"] == "attribute-admission-v3"
     assert identity["unit_interpretation_version"] == "source-unit-interpretation-v4"
+    previous = profile.model_dump(mode="json")
+    previous["manifest"]["attribute_descriptions"] = "registry-attribute-notes-v2"
+    previous["manifest"]["stages"][1]["registry_hash"] = (
+        "3837196802586837be066861b20d216e77cf0202671cf899652310e4c6d9122f"
+    )
+    with pytest.raises(ValueError, match="Pinned extraction resources"):
+        read_profile(previous)
     for key in (
         "admission_policy",
         "unit_interpretation_version",
