@@ -1,0 +1,27 @@
+{
+  "arms": {
+    "A": {
+      "admitted_equipment_sha256": "d77584ade8467848e17907cf57398347b4d65abf14dd78cd134cad67fd06e2d6",
+      "attribute_body_sha256": "85ad93815f875ac5ca926578fb30bbe6143a89c924a88c26c2e8c126b55f1068",
+      "attribute_body_without_instruction_resources_sha256": "cac4392eed50940e8b60662f1f11a8a5647e3370222dca0328609e0ab14fcac3",
+      "quarantined": 1,
+      "recognition_body_sha256": "1d5cc9f3a88737b989742c4dcc249b681d11972bec1634daec973c4f221612a1",
+      "settled": 3,
+      "zero_call_skips": 1
+    },
+    "B": {
+      "admitted_equipment_sha256": "d77584ade8467848e17907cf57398347b4d65abf14dd78cd134cad67fd06e2d6",
+      "attribute_body_sha256": "ed69e8132fe65b713b57b2c7531e8479c061874252adb5183e80e1260d4fc9d6",
+      "attribute_body_without_instruction_resources_sha256": "cac4392eed50940e8b60662f1f11a8a5647e3370222dca0328609e0ab14fcac3",
+      "quarantined": 1,
+      "recognition_body_sha256": "1d5cc9f3a88737b989742c4dcc249b681d11972bec1634daec973c4f221612a1",
+      "settled": 3,
+      "zero_call_skips": 1
+    }
+  },
+  "deadline_and_unknown_outcome_passed": 8,
+  "focused_offline_tests_passed": 221,
+  "ledger_regression_passed": 12,
+  "live_calls": 0,
+  "mode": "SYNTHETIC_NO_NETWORK_PROVIDER"
+}

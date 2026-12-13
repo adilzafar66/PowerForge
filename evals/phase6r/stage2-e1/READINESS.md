@@ -1,0 +1,63 @@
+# Milestone E1 — Stage 2 comparison readiness
+
+The historical corpus, two execution profiles and paired mock rehearsal are ready. The independent holdout and rights review remain open. This package authorizes zero live calls. The [Stage 2 engineering objective](../../../docs/specs/phase-6r-attribute-extraction-objective.md) governs the evaluation.
+
+## Frozen execution arms
+
+- **A, baseline.** Commit `b08c70294077b6982f5db6afb7b712b7a0e850ac`. General prompt `attribute-engineering-v4`, notes `registry-attribute-notes-v2`, guidance `equipment-extraction-guidance-v2`. Execution profile `6df307bfcadc442e154171644f33a9510943af0875a2473b5008c9d63de3f0db`.
+- **B, refined.** Commit `9dd7bde3ef32ed69cceeca37c7d9a38c7c338c0b`. General prompt `attribute-engineering-v5`, notes `registry-attribute-notes-v4`, guidance `equipment-extraction-guidance-v3`. Execution profile `f8f82f6cd9f308396cef6422ef60c4479d318ea3f97a525fec55dce0baabb4d3`. This exact commit predates the manufacturer and model note shortening in `3c5f856`.
+
+The probe imports each arm from a separate Git export, checks the runtime diff allowlist, and compares manifests and typed registry structure. The only differences in the profiles are the three Stage 2 instruction resources and identities derived from them. Stage 1 resources, provider schema, source representation, admission, normalization and publication policies match. Both use GPT-6 Luna Standard, provider-default Stage 1 reasoning, medium Stage 2 reasoning, one high-detail image, canonical lossless rendition, the 100-second timeout, the 16,384-token output limit and one attempt. [Full profile and resource pins](arm-pins.json)
+
+## Historical cohort
+
+The F1-C5 annotations are frozen at **40 owner anchors and 102 opportunities**. The original annotation bytes are retained in the private F1-C5 bundle and pinned by hash. All 11 exact PDFs, including the actual Johnston County replacement PDF, matched the archived PDF fingerprints. The Linux renderer reproduced all 11 analysis PNGs and assembled current Stage 1 bodies of 368,315–1,127,347 bytes. A macOS render differed on the two Simson pages, so use the recorded Linux renderer and enforce exact image hashes. [Page, image and body pins](historical-pages.json) · [Original preflight](../f1c5/LIVE-VALIDATION-PREFLIGHT.md)
+
+- **D01–D03.** Delta transformer p1 (1 owner / 8 opportunities), Schneider panel p1 (9 / 15), Siemens lineup p1 (5 / 12).
+- **D04–D05.** Simson generator p1 (1 / 9) and p2 (1 / 4).
+- **D06–D07.** Fire Pump p8 (3 / 8), UPS BOM p5 (8 / 16).
+- **H01–H04.** Branford p23 (10 / 14), EXN75T3H transformer p1 (1 / 9), ATV320U15N4B VFD p1 (1 / 7), Johnston County Section 6 p2 (0 / 0).
+
+Branford remains a diagnostic historical comparator under this request. The later equipment-document scope excludes standalone consultant single-line diagrams from acceptance. Preserve 102 as the historical denominator and report the scope-aligned 88 separately. The transformer sequence/basis interpretation remains a separately adjudicated uncertainty. Preserve both original opportunities and report bounds if that uncertainty affects the conclusion. The County page stays a prose negative with zero positive opportunities. [Replacement and annotation caveats](../f1c5/LIVE-SCREEN-READINESS.md)
+
+The archived Stage 1 response bytes matched their audit digests on all 11 pages. The recorded admitted payloads also matched the Stage 2 prerequisite hashes. The historical Stage 1 manifest differs from both approved arms, including the prompt, catalog and assembly-aware schema, so reserve a single new Stage 1 call per page. Prior consent and past results serve as records of the historical study. This campaign needs explicit permission for all transmitted pages.
+
+## Proposed independent holdout
+
+Reserve eight pages, approximately one per stratum. The candidate utility fault form p1 was visually reviewed. It supports a utility-source owner, a selected voltage, fault-current and sequence-impedance observations, and a proposed positive X/R calculation. Its private, provisional dossier records one owner and ten opportunities. Engineering review must confirm the grounding notation, the scope of the upstream-device note, and the calculation precision. If a shareable redaction is chosen, freeze and review the redacted PDF and raster. The file carries customer and contact information.
+
+The other seven slots are open for suitable previously unused pages:
+
+1. Dense assembly schedule with repeated equipment and distinguishable owner anchors.
+2. Transformer or generator multi-rating sheet with different bases and meaningful conditions.
+3. Cable notation or a multi-core, multi-ratio CT schedule. Prefer a page covering both if available.
+4. Motor ratings with a supported calculation or a configuration-specific inference.
+5. UPS or VFD datasheet with mode-dependent input, bypass or output and a specified fault-current basis.
+6. A marked-up equipment submittal with applicable alternatives, provisional data or requested changes. Prefer two genuinely conflicting explicit values under the same condition if available.
+7. A negative control that resembles an equipment document but supplies no eligible occurrence.
+
+Literal-only ranges and paired printings are desirable in any positive case. There is no frozen independent denominator yet, and supported inference, cross-owner conflicts, and coverage of both cable and CT remain open. Synthetic rehearsal fixtures stay outside engineering results. For each selected page, freeze source and permission records, PDF and raster digests, registry owner anchors, conditions, dispositions, origins, values or literal expectations, tolerances, evidence locations, and negative traps. Keep source files and claim annotations private and separate from provider inputs.
+
+## Execution and scoring
+
+In an authorized campaign, run and admit Stage 1 once before either Stage 2 dispatch. Verify the original audited response, source, request, recognition identity and committed result. In the other isolated arm, feed the verified response bytes through the same production admission and publication path using an offline transport. Bind each Stage 2 attempt to its own canonical settled same-page prerequisite and assert identical admitted equipment, refs, tags, evidence and relationships across arms. Verify the exact page/image and serialized Stage 2 bodies before send. A missing or failed Stage 1 prerequisite blocks both dependent slots. A successful empty Stage 1 yields the existing zero-call Stage 2 outcome in both. No manual recognition fixes in the primary comparison.
+
+Preassign alternating A/B and B/A order within each cohort, starting with A/B in the 11-page historical cohort and B/A on the holdout. Alternate independently of outcomes, preserve missing pairs, and keep timeout and unknown-outcome reservations consumed. Exercise each live slot once with zero retries, substitutions, or tuning. Compare paired differences only for the same pages and recognition inputs. Record cache usage, queue and provider time, exact request and response identities, request bytes, input, output and reasoning tokens, billed cost when available, and admission, quarantine, normalization and publication. Separate model omissions and wrong ownership from Stage 1 and deterministic losses.
+
+Apply the [F1-C5 scoring method](../f1c5/LIVE-VALIDATION-PREFLIGHT.md#engineering-review-and-scoring) and the [locked thresholds and claim review columns](review-protocol.json):
+
+- Measure completeness as unique covered opportunities divided by determinate opportunities on correctly recognized owners. Measure correct attribute recall on that same denominator, and end-to-end recall on all frozen opportunities, including missed owners, failed calls, and skipped pages.
+- Adjudicate every returned assertion where there is a reviewable claim, including extra and quarantined output. Use every admitted claim in the strict correctness accounting and all published claims in unsupported accounting. A supported extra can improve correctness but cannot add recall opportunities. Score admitted claims once and expand to distinct owner/field/condition opportunities for recall. Grade assigned links individually. Keep uncertain and unassigned ownership visible with separate counts.
+- Require the correct registry role, value or faithful literal, applicable conditions and disposition, owner, and supported origin or derivation for strict correctness. Report condition, disposition, calculated/inferred correctness and faithful literal preservation separately. A correct normalized value can still fail the engineering review. Two supported conflicting values earn credit independently. Flag silent loss of either as a mechanical integrity failure if the discrepancy arose in deterministic processing.
+- Score collectively sufficient evidence in applicable reviewed claims, with source-supported calculation inputs and rationale evaluated for derived claims. Grade occurrence-specific localization only where the source distinguishes the occurrence, and report missing or ineligible localization separately so omissions remain visible. Record structural validity, normalization and reconciliation eligibility independently of the engineering verdict.
+- Keep reviewer uncertainty and exact denominators. Report conservative bounds with unresolved cases counted against the applicable gate, plus the uncertainty count and best-case bound. Zero denominators are unevaluable. Review with arm labels hidden where feasible. Apply the prespecified 85% completeness, 75% end-to-end recall, 90% correctness, 5% maximum unsupported, 95% assigned ownership, 80% evidence, 80% eligible localization and zero mechanical violation gates to refined holdouts independently. Report historical results and arm deltas separately.
+
+## Budget and verification
+
+For 19 pages, the proposed ceiling is **57 distinct paid calls**: up to 19 shared Stage 1 calls and 19 Stage 2 calls per arm. At the conservative reservation of US$0.537288 per call, the maximum reserved cost is **US$30.625416**. The proposed hard cap is **US$30.65** at GPT-6 Luna Standard without regional surcharge. The reservation covers up to 1,050,000 input tokens at the long-context cache-write rate of $0.25 per million and 16,384 output tokens at $0.75 per million. Even when a stage is blocked or empty, its unused reservation cannot be reallocated to new trials. Verify billing and availability again before dispatch. [OpenAI price and token limits](https://developers.openai.com/api/docs/models/gpt-6-luna)
+
+Each Git export passed one synthetic production-path test against disposable PostgreSQL and the existing Screen with a mock-only transport. Each arm settled two Stage 1 responses and one Stage 2 response with exact audited readback, one foreign-owner quarantine, and one zero-call Stage 2 settlement. The early and duplicate sends were refused. Stage 1 bodies and admitted equipment matched exactly within the synthetic pair. Stage 2 exact body hashes differed and matched after excluding only the approved instruction resources. Twelve existing reservation and response-integrity regressions passed, eight isolated timeout, deadline and unknown-outcome regressions passed, and 221 focused registry, contract and transport tests passed. The paired rehearsal did not exercise real-page admission across the full corpus or an external restricted audit reader. [Rehearsal output](rehearsal-results.json)
+
+Reproduce arm pins with `.venv/bin/python evals/phase6r/stage2-e1/arms.py --output /tmp/e1-arm-pins.json`. For paired rehearsal, migrate a fresh disposable PostgreSQL database named `pf_stage2_e1` to the common schema and set its `DATABASE_URL` and `RUN_INTEGRATION=1`. Pass `--rehearsal-output` with a dedicated output directory. For historical pins, run `historical.py` in the Linux source renderer with the checkout and private source locations mounted read-only and the pinned Stage 1 extraction and registry packages on `PYTHONPATH`. Supply the private F1-C5 preflight directory followed by the two source roots. Only commit the non-sensitive manifests and synthetic summaries.
+
+**E2 review gate.** Finish and independently review the holdout annotations and all source permissions, then freeze the complete matrix, exact order, prerequisites/conditional slots, isolated renderer environment and cap. Rehearse the complete matrix and verify audit readback in the intended isolated storage environment. Obtain explicit approval for the exact sources and their Stage 2 context, selected billing tier and hard cap before any live dispatch. The current commit contains no live entry point.
