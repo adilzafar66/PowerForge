@@ -21,6 +21,7 @@
   },
   "deadline_and_unknown_outcome_passed": 8,
   "focused_offline_tests_passed": 221,
+  "full_budget_ledger_regression_passed": 1,
   "ledger_regression_passed": 12,
   "live_calls": 0,
   "mode": "SYNTHETIC_NO_NETWORK_PROVIDER"

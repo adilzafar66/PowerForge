@@ -11,7 +11,7 @@ import pymupdf
 
 from powerforge_ai.extraction import ExtractionRequest
 from powerforge_document_model.profile import DEFAULT_PROFILE
-from powerforge_document_processing.rendering import open_rendered_pages
+from powerforge_document_processing.rendering import _render_pdf_page
 from powerforge_extraction.extraction_profile import STAGES, extraction_profile
 from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.pinned_sources import rendition_bytes
@@ -29,17 +29,12 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def inventory(archive, source_directories):
-    historical = archive / "approved-h04"
-    pins = read(historical / "source-pins.json")
-    annotations = historical / "engineering-opportunities.json"
-    gold = read(annotations)["pages"]
+def checked_stage_one_profile():
     arm_pins = read(HERE / "arm-pins.json")
     stage1 = arm_pins["A"]["profile"]["manifest"]["stages"][0]
     assert stage1 == arm_pins["B"]["profile"]["manifest"]["stages"][0]
     profile = extraction_profile(Settings(_env_file=None, extraction_max_attempts=1))
     assert profile.manifest["stages"][0] == stage1
-    stage = STAGES[0]
     for key in (
         "image_rendition",
         "max_input_bytes",
@@ -50,6 +45,59 @@ def inventory(archive, source_directories):
         "timeout_seconds",
     ):
         assert getattr(profile, key) == arm_pins["A"]["profile"][key]
+    return profile
+
+
+def page_pin(path, number, profile):
+    stage = STAGES[0]
+    stage1 = profile.manifest["stages"][0]
+    assert path.read_bytes().startswith(b"%PDF-")
+    with pymupdf.open(path) as document:
+        assert document.is_pdf and not document.needs_pass and 1 <= number <= len(document)
+        page = _render_pdf_page(document[number - 1], number, DEFAULT_PROFILE)
+    raster_digest = digest(page.analysis_png)
+    image = rendition_bytes(page.analysis_png, profile)
+    assert len(image) <= profile.max_input_bytes
+    assert page.width_px * page.height_px <= profile.max_image_pixels
+    body = encode_request(
+        ExtractionRequest(
+            work_unit_id=UUID(int=0),
+            unit_key=f"{stage}:page:{number:06d}",
+            attempt_number=1,
+            stage=stage,
+            model=profile.model,
+            instructions=profile.instructions_for(stage),
+            schema_version=stage1["version"],
+            timeout_seconds=profile.timeout_seconds,
+            max_output_tokens=profile.max_output_tokens,
+            input_version=stage1["input_version"],
+            request_digest_version=profile.request_digest_for(stage),
+            image=image,
+            image_mime_type="image/png",
+            image_detail="high",
+            response_model=profile.response_model_for(stage),
+        )
+    )
+    assert len(body.content) <= profile.max_transport_bytes
+    return {
+        "page": number,
+        "pdf_sha256": digest(path.read_bytes()),
+        "analysis_png_sha256": raster_digest,
+        "provider_png_sha256": digest(image),
+        "recognition_body_sha256": body.sha256,
+        "recognition_body_bytes": len(body.content),
+        "dimensions": [page.width_px, page.height_px],
+        "raster_bytes": len(page.analysis_png),
+    }
+
+
+def inventory(archive, source_directories):
+    historical = archive / "approved-h04"
+    pins = read(historical / "source-pins.json")
+    annotations = historical / "engineering-opportunities.json"
+    gold = read(annotations)["pages"]
+    profile = checked_stage_one_profile()
+    stage1 = profile.manifest["stages"][0]
     can_reuse_profile = stage1 == pins["stage_identities"][0]
     assert not can_reuse_profile, "Review exact source, result and audit binding before reuse"
     rows = []
@@ -63,34 +111,8 @@ def inventory(archive, source_directories):
             if (root / case["pdf"]).is_file()
             and digest((root / case["pdf"]).read_bytes()) == case["pdf_sha256"]
         )
-        assert path.read_bytes().startswith(b"%PDF-")
-        with open_rendered_pages(path, ".pdf", DEFAULT_PROFILE, 600_000_000, 1000) as rendered:
-            page = next(page for page in rendered if page.page_number == case["page"])
+        source = page_pin(path, case["page"], profile)
         archive_digest = case["image_sha256"]
-        raster_digest = digest(page.analysis_png)
-        image = rendition_bytes(page.analysis_png, profile)
-        assert len(image) <= profile.max_input_bytes
-        assert page.width_px * page.height_px <= profile.max_image_pixels
-        body = encode_request(
-            ExtractionRequest(
-                work_unit_id=UUID(int=0),
-                unit_key=f"{stage}:page:{case['page']:06d}",
-                attempt_number=1,
-                stage=stage,
-                model=profile.model,
-                instructions=profile.instructions_for(stage),
-                schema_version=stage1["version"],
-                timeout_seconds=profile.timeout_seconds,
-                max_output_tokens=profile.max_output_tokens,
-                input_version=stage1["input_version"],
-                request_digest_version=profile.request_digest_for(stage),
-                image=image,
-                image_mime_type="image/png",
-                image_detail="high",
-                response_model=profile.response_model_for(stage),
-            )
-        )
-        assert len(body.content) <= profile.max_transport_bytes
         original = historical / "live"
         raw = (original / f"{key}R.output").read_bytes()
         recorded = read(original / f"{key}R.settlement.json")
@@ -101,16 +123,9 @@ def inventory(archive, source_directories):
             {
                 "id": key,
                 "pdf": case["pdf"],
-                "page": case["page"],
-                "pdf_sha256": case["pdf_sha256"],
+                **source,
                 "archived_analysis_png_sha256": archive_digest,
-                "analysis_png_sha256": raster_digest,
-                "provider_png_sha256": digest(image),
-                "recognition_body_sha256": body.sha256,
-                "recognition_body_bytes": len(body.content),
-                "archive_raster_match": archive_digest == raster_digest,
-                "dimensions": [page.width_px, page.height_px],
-                "raster_bytes": len(page.analysis_png),
+                "archive_raster_match": archive_digest == source["analysis_png_sha256"],
                 "historical_prerequisite_sha256": old_parent,
                 "recognition_plan": "FRESH_SHARED_STAGE_1",
                 "owner_anchors": len(marks["owners"]),

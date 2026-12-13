@@ -2,15 +2,14 @@
   "state": "OFFLINE_PREPARATION_LIVE_NOT_AUTHORIZED",
   "objective": "../../../docs/specs/phase-6r-attribute-extraction-objective.md",
   "historical_opportunities": 102,
-  "proposed_holdout_pages": 8,
   "holdout_thresholds": {
     "completeness_on_correctly_recognized_owners_min": 0.85,
     "end_to_end_recall_min": 0.75,
-    "strict_engineering_correctness_min": 0.90,
+    "strict_engineering_correctness_min": 0.9,
     "unsupported_published_assertions_max": 0.05,
     "correct_assigned_owner_links_min": 0.95,
-    "evidence_sufficiency_min": 0.80,
-    "eligible_occurrence_specific_localization_min": 0.80,
+    "evidence_sufficiency_min": 0.8,
+    "eligible_occurrence_specific_localization_min": 0.8,
     "mechanical_integrity_violations_max": 0
   },
   "proposed_budget": {
@@ -54,5 +53,8 @@
     "source_regions",
     "review_reason",
     "adjudication_uncertainty"
-  ]
+  ],
+  "holdout_pages": 8,
+  "holdout_opportunities": 66,
+  "holdout_owner_anchors": 14
 }

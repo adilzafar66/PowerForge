@@ -1,0 +1,195 @@
+{
+  "annotation_sha256": "09635856e492faa77d3a8f025851a8f8f7c3e86fe0345ce243bd0f6c8754e42f",
+  "pages": [
+    {
+      "analysis_png_sha256": "86e403b6b36637c5a02592f61390fdda89e83a4b6de126f9677a3d22b2522307",
+      "arm_order": [
+        "B",
+        "A"
+      ],
+      "attribute_opportunities": 10,
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "E01",
+      "owner_anchors": 1,
+      "page": 1,
+      "pdf": "101334_Vista.pdf",
+      "pdf_sha256": "c70672200a3f7ace0cef657cd8e14d66f7714e92a6a95cd4b62492cc6a08b9e0",
+      "provider_png_sha256": "86e403b6b36637c5a02592f61390fdda89e83a4b6de126f9677a3d22b2522307",
+      "raster_bytes": 385446,
+      "recognition_body_bytes": 522055,
+      "recognition_body_sha256": "7050530a3b83a3189f88139a67f68b0030f42e2ae65aafa3a4c3ef579f80d700",
+      "recognition_plan": "FRESH_SHARED_STAGE_1",
+      "sharing": "REQUIRES_EXPLICIT_E2_AUTHORIZATION"
+    },
+    {
+      "analysis_png_sha256": "a05f8fd4c1f1d9ac935fa21e19d8b7d665a9bd9426ae2b84f615e07bc7283725",
+      "arm_order": [
+        "A",
+        "B"
+      ],
+      "attribute_opportunities": 24,
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "E02",
+      "owner_anchors": 4,
+      "page": 13,
+      "pdf": "101946_Eaton.PDF",
+      "pdf_sha256": "e22a8a2fef665821eeb2b4a8db8168f62b044f667298e067ccbaf6775b069ce2",
+      "provider_png_sha256": "a05f8fd4c1f1d9ac935fa21e19d8b7d665a9bd9426ae2b84f615e07bc7283725",
+      "raster_bytes": 287150,
+      "recognition_body_bytes": 390995,
+      "recognition_body_sha256": "2147b8cfd80c88ec7f81b2527aefc04bce5e32a4f154d510252d19b4f84dfcfe",
+      "recognition_plan": "FRESH_SHARED_STAGE_1",
+      "sharing": "REQUIRES_EXPLICIT_E2_AUTHORIZATION"
+    },
+    {
+      "analysis_png_sha256": "d850224dd16baa37999d62f03ac10ef452077255e3f13b27e73f217d20768943",
+      "arm_order": [
+        "B",
+        "A"
+      ],
+      "attribute_opportunities": 8,
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "E03",
+      "owner_anchors": 4,
+      "page": 343,
+      "pdf": "101334_Siemens.pdf",
+      "pdf_sha256": "c3144edd3d4bb7ade6373a6025d9af251f813292ff967dbead8efb9aa931ca82",
+      "provider_png_sha256": "d850224dd16baa37999d62f03ac10ef452077255e3f13b27e73f217d20768943",
+      "raster_bytes": 185516,
+      "recognition_body_bytes": 255483,
+      "recognition_body_sha256": "8c62bf803cd49034281eec03145a9c603ec6b11d69f0fcdcf069d87f99b89430",
+      "recognition_plan": "FRESH_SHARED_STAGE_1",
+      "sharing": "REQUIRES_EXPLICIT_E2_AUTHORIZATION"
+    },
+    {
+      "analysis_png_sha256": "e35292f908e1d45cf5ec155877c3c464fbab57dd23279c559190a7f37d65707c",
+      "arm_order": [
+        "A",
+        "B"
+      ],
+      "attribute_opportunities": 4,
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "E04",
+      "owner_anchors": 1,
+      "page": 352,
+      "pdf": "101334_Siemens.pdf",
+      "pdf_sha256": "c3144edd3d4bb7ade6373a6025d9af251f813292ff967dbead8efb9aa931ca82",
+      "provider_png_sha256": "e35292f908e1d45cf5ec155877c3c464fbab57dd23279c559190a7f37d65707c",
+      "raster_bytes": 193433,
+      "recognition_body_bytes": 266039,
+      "recognition_body_sha256": "e2f298c8daa580af8f8fc88a0158cb2d08c39edaf6fe7eee13de27853feaf9bd",
+      "recognition_plan": "FRESH_SHARED_STAGE_1",
+      "sharing": "REQUIRES_EXPLICIT_E2_AUTHORIZATION"
+    },
+    {
+      "analysis_png_sha256": "56e7b37e4ea1a8dfaa16623952099ecaaa50a9f26816c00ab47fa557e91b5b93",
+      "arm_order": [
+        "B",
+        "A"
+      ],
+      "attribute_opportunities": 8,
+      "dimensions": [
+        2200,
+        1700
+      ],
+      "id": "E05",
+      "owner_anchors": 1,
+      "page": 1,
+      "pdf": "102762_DELTA_MV.pdf",
+      "pdf_sha256": "c1efa2526361ac835f98378a56d9b7fe6a21002d000fe45ff9897e844575130e",
+      "provider_png_sha256": "56e7b37e4ea1a8dfaa16623952099ecaaa50a9f26816c00ab47fa557e91b5b93",
+      "raster_bytes": 411993,
+      "recognition_body_bytes": 557451,
+      "recognition_body_sha256": "8b198bf845e27652f1936626322f2397425fcb88039389e2b671be3ad1fcec5a",
+      "recognition_plan": "FRESH_SHARED_STAGE_1",
+      "sharing": "REQUIRES_EXPLICIT_E2_AUTHORIZATION"
+    },
+    {
+      "analysis_png_sha256": "14663ea5e9c7ec55d9e39c8a7ed2805ae5704a736366efb5121fb441819b4213",
+      "arm_order": [
+        "A",
+        "B"
+      ],
+      "attribute_opportunities": 9,
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "id": "E06",
+      "owner_anchors": 1,
+      "page": 3,
+      "pdf": "102762_DELTA_MV.pdf",
+      "pdf_sha256": "c1efa2526361ac835f98378a56d9b7fe6a21002d000fe45ff9897e844575130e",
+      "provider_png_sha256": "14663ea5e9c7ec55d9e39c8a7ed2805ae5704a736366efb5121fb441819b4213",
+      "raster_bytes": 339138,
+      "recognition_body_bytes": 460311,
+      "recognition_body_sha256": "bd1c167c2b3aaaf13da016929097dafee23589843c01b6606368c6db792c0c65",
+      "recognition_plan": "FRESH_SHARED_STAGE_1",
+      "sharing": "REQUIRES_EXPLICIT_E2_AUTHORIZATION"
+    },
+    {
+      "analysis_png_sha256": "b33e303259a2c4ecbf09ecc4beea8c04d08b50239471fda269c3541798067a89",
+      "arm_order": [
+        "B",
+        "A"
+      ],
+      "attribute_opportunities": 3,
+      "dimensions": [
+        3400,
+        2200
+      ],
+      "id": "E07",
+      "owner_anchors": 2,
+      "page": 4,
+      "pdf": "100622_TKE.pdf",
+      "pdf_sha256": "a6c0fb6b2530c2760f659882c3b18e326f13791d0f7db629689f4a1b74314c18",
+      "provider_png_sha256": "b33e303259a2c4ecbf09ecc4beea8c04d08b50239471fda269c3541798067a89",
+      "raster_bytes": 1024272,
+      "recognition_body_bytes": 1373823,
+      "recognition_body_sha256": "10473886e7d49b6f98f99ab54659013d8283721ac967f7976bb175983ca54fdc",
+      "recognition_plan": "FRESH_SHARED_STAGE_1",
+      "sharing": "REQUIRES_EXPLICIT_E2_AUTHORIZATION"
+    },
+    {
+      "analysis_png_sha256": "490dae02ec4ae07e2a39f41df91c8d4f71720645093d604cf24fb873332567a2",
+      "arm_order": [
+        "A",
+        "B"
+      ],
+      "attribute_opportunities": 0,
+      "dimensions": [
+        3400,
+        2200
+      ],
+      "id": "E08",
+      "owner_anchors": 0,
+      "page": 3,
+      "pdf": "100622_TKE.pdf",
+      "pdf_sha256": "a6c0fb6b2530c2760f659882c3b18e326f13791d0f7db629689f4a1b74314c18",
+      "provider_png_sha256": "490dae02ec4ae07e2a39f41df91c8d4f71720645093d604cf24fb873332567a2",
+      "raster_bytes": 290939,
+      "recognition_body_bytes": 396047,
+      "recognition_body_sha256": "17bfe6944b7108bbf3ada772df6761b31797fcb9334a8d1308e22cf5d736b64f",
+      "recognition_plan": "FRESH_SHARED_STAGE_1",
+      "sharing": "REQUIRES_EXPLICIT_E2_AUTHORIZATION"
+    }
+  ],
+  "renderer": {
+    "pillow": "13.0.0",
+    "processing_profile_sha256": "db45c5e52262026bef6a8fc68e76a47a96440233c663ec984f8c15bbfc823e23",
+    "pymupdf": "1.28.2"
+  },
+  "state": "OFFLINE_FROZEN_FOR_REVIEW"
+}
