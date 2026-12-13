@@ -13,8 +13,8 @@
     "zero_sequence_reactance": "Zero-sequence reactance (X0) of the utility Thevenin equivalent at the specified supply point."
   },
   "SYNCHRONOUS_GENERATOR": {
-    "manufacturer": "Manufacturer of this equipment, not the supplier or consultant.",
-    "model": "Complete manufacturer model or series identifier, including meaningful suffixes.",
+    "manufacturer": "Manufacturer of the equipment.",
+    "model": "Manufacturer model or series identifier.",
     "phase_count": "Number of electrical phases of this equipment.",
     "rated_apparent_power": "Rated electrical apparent power of the generator at the stated duty; distinguish from the alternator reactance base.",
     "rated_voltage": "Rated generator terminal voltage for the stated winding configuration, line-to-line for three-phase generators.",
@@ -44,8 +44,8 @@
     "grounding_reactance": "Reactance of the specified neutral grounding path/device, not winding or sequence reactance; preserve the applicable frequency and grounding arrangement."
   },
   "TWO_WINDING_TRANSFORMER": {
-    "manufacturer": "Manufacturer of this transformer, not the supplier or consultant.",
-    "model": "Complete manufacturer model or series identifier, including meaningful suffixes.",
+    "manufacturer": "Manufacturer of the transformer.",
+    "model": "Manufacturer model or series identifier.",
     "rated_apparent_power": "Base rated apparent power of the transformer; distinguish forced-air capacity.",
     "fan_cooled_apparent_power": "Rated apparent power with the specified forced-air cooling stage (e.g. ONAF/FA).",
     "primary_voltage": "Nominal primary winding voltage, line-to-line for three-phase transformers; distinguish from tap voltages.",
@@ -69,8 +69,8 @@
     "secondary_grounding_reactance": "Reactance of the secondary neutral grounding path."
   },
   "BUS": {
-    "manufacturer": "Manufacturer of this equipment, not the supplier or consultant.",
-    "model": "Complete manufacturer model or series identifier, including meaningful suffixes.",
+    "manufacturer": "Manufacturer of the equipment.",
+    "model": "Manufacturer model or series identifier.",
     "bus_type": "Type of electrical assembly, based on its designation, construction and function.",
     "nominal_voltage": "Nominal system voltage of the bus, line-to-line for three-phase systems.",
     "continuous_current_rating": "Rated continuous current of the bus or assembly, not necessarily the main breaker trip or frame rating.",
@@ -92,9 +92,9 @@
   },
   "LV_BREAKER": {
     "standard": "Applicable breaker design standard (ANSI or IEC). UL/CSA certification alone does not establish the design standard.",
-    "manufacturer": "Manufacturer of this breaker, not the supplier or consultant.",
-    "model": "Complete breaker model or series identifier, including meaningful suffixes; distinguish from the trip unit model.",
-    "catalog_number": "Complete breaker catalog number or ordering identifier, including meaningful suffixes; distinguish from the trip unit catalog number.",
+    "manufacturer": "Manufacturer of the breaker.",
+    "model": "Breaker model or series identifier.",
+    "catalog_number": "Breaker catalog number or ordering identifier.",
     "breaker_type": "Breaker type based on its design and construction, not ampere rating alone.",
     "pole_count": "Number of poles of the breaker.",
     "rated_voltage": "Rated operating voltage of the breaker, not necessarily the connected system voltage; preserve the applicable AC/DC designation.",
@@ -110,8 +110,8 @@
   },
   "HV_BREAKER": {
     "standard": "Applicable breaker design standard (ANSI or IEC). UL/CSA certification alone does not establish the design standard.",
-    "manufacturer": "Manufacturer of this breaker, not the supplier or consultant.",
-    "model": "Complete breaker model or series identifier, including meaningful suffixes.",
+    "manufacturer": "Manufacturer of the breaker.",
+    "model": "Breaker model or series identifier.",
     "catalog_number": "Complete breaker catalog number or ordering identifier, including meaningful suffixes.",
     "breaker_type": "Breaker type based on its interrupting technology and construction, not voltage rating alone.",
     "pole_count": "Number of poles of the breaker.",
@@ -127,8 +127,8 @@
     "normally_closed": "Whether the breaker is normally closed, not necessarily its depicted contact state."
   },
   "RECLOSER": {
-    "manufacturer": "Manufacturer of this recloser not the supplier or consultant.",
-    "model": "Complete recloser model or series identifier, including meaningful suffixes; distinguish from the recloser controller model.",
+    "manufacturer": "Manufacturer of the recloser.",
+    "model": "Recloser model or series identifier.",
     "controller": "Complete recloser controller model or catalog identifier, including meaningful suffixes; distinguish from the recloser model.",
     "pole_count": "Number of poles of the recloser.",
     "rated_voltage": "Rated maximum voltage of the recloser, not necessarily the nominal system voltage.",
@@ -143,8 +143,8 @@
     "normally_closed": "Whether the recloser is normally closed, not necessarily its depicted contact state."
   },
   "OVERCURRENT_RELAY": {
-    "manufacturer": "Manufacturer of this relay not the supplier or consultant.",
-    "model": "Complete relay model or series identifier, including meaningful suffixes.",
+    "manufacturer": "Manufacturer of the relay.",
+    "model": "Relay model or series identifier.",
     "firmware_version": "Firmware version of the relay, including any revision or build identifiers.",
     "nominal_current_input": "Nominal current rating of the relay's current-sensing input.",
     "current_input_burden": "Current-input burden of the relay in VA at the stated input current and frequency.",
@@ -152,8 +152,8 @@
     "trip_output_operating_time": "Operating time of the relay's trip output contact or solid-state output."
   },
   "FUSE": {
-    "manufacturer": "Manufacturer of this fuse, not the supplier or consultant.",
-    "model": "Complete fuse model or series identifier, including meaningful suffixes.",
+    "manufacturer": "Manufacturer of the fuse.",
+    "model": "Fuse model or series identifier.",
     "catalog_number": "Complete fuse catalog number or ordering identifier, including meaningful suffixes.",
     "rated_voltage": "Rated voltage of the fuse, not necessarily the connected system voltage; preserve the applicable AC/DC designation.",
     "current_rating": "Rated continuous current of the fuse, not necessarily the fuse holder rating.",
@@ -173,8 +173,8 @@
     "normally_closed": "Whether the switch is normally closed, not necessarily its depicted contact state."
   },
   "DOUBLE_THROW_SWITCH": {
-    "manufacturer": "Manufacturer of this switch, not the supplier or consultant.",
-    "model": "Complete switch model or series identifier, including meaningful suffixes.",
+    "manufacturer": "Manufacturer of the switch.",
+    "model": "Switch model or series identifier.",
     "rated_voltage": "Rated voltage of the switch, not necessarily the connected system voltage; preserve the applicable AC/DC designation.",
     "continuous_current_rating": "Rated continuous current of the switch.",
     "pole_count": "Number of poles of the switch, including the neutral only if switched.",
@@ -191,8 +191,8 @@
     "load_break_capable": "Whether the switch is rated to interrupt load current under the applicable utilization conditions, rather than merely providing isolation."
   },
   "CABLE": {
-    "manufacturer": "Manufacturer of the cable not supplier or consultant.",
-    "model": "Complete cable model or series identifier, including meaningful suffixes.",
+    "manufacturer": "Manufacturer of the cable.",
+    "model": "Cable model or series identifier.",
     "rated_voltage": "Rated voltage of the cable, not necessarily the connected system voltage. Select U from U0/U (Um) designations.",
     "continuous_current_rating": "Continuous current-carrying capacity of an individual cable under the stated installation conditions.",
     "length": "One-way installed route length of the cable run, not the cumulative length of parallel conductors.",
@@ -207,16 +207,16 @@
     "zero_sequence_reactance": "Zero-sequence series reactance (X0) per unit length of a single cable set at the stated frequency and cable arrangement."
   },
   "CT": {
-    "manufacturer": "Manufacturer of the CT, not the consultant or supplier.",
-    "model": "Complete CT model or series identifier, including meaningful suffixes.",
+    "manufacturer": "Manufacturer of the CT.",
+    "model": "CT model or series identifier.",
     "primary_current": "Rated primary current of the CT for the selected ratio or tap.",
     "secondary_current": "Rated secondary current of the CT for the selected ratio or core.",
     "accuracy_class": "Complete metering or protection accuracy class of the CT for the applicable core and burden.",
     "rated_burden": "Rated secondary burden of the CT in VA at the applicable secondary current and accuracy class."
   },
   "INDUCTION_MOTOR": {
-    "manufacturer": "Manufacturer of the motor, not the supplier or consultant.",
-    "model": "Complete motor model or series identifier, including meaningful suffixes.",
+    "manufacturer": "Manufacturer of the motor.",
+    "model": "Motor model or series identifier.",
     "rated_active_power": "Rated mechanical shaft output power of the motor at the stated duty.",
     "rated_voltage": "Rated motor terminal voltage for the stated winding configuration, line-to-line for three-phase motors.",
     "full_load_current": "Motor full-load current (FLA) at the rated shaft output, voltage and frequency.",
@@ -246,8 +246,8 @@
     "phase_count": "Number of electrical phases of this equipment; 3PH or 3Φ establishes three. Do not equate phases with poles, cores or terminals."
   },
   "LUMPED_LOAD": {
-    "manufacturer": "Identify the manufacturer of this equipment, not the supplier, consultant, assembly brand or manufacturer of a different component.",
-    "model": "Preserve the complete equipment model or series identifier, including meaningful suffixes; distinguish ordering codes, tags and accessory identifiers.",
+    "manufacturer": "Manufacturer of the equipment, not the assembly brand or manufacturer of a different component.",
+    "model": "Equipment model or series identifier; distinguish ordering codes, tags and accessory identifiers.",
     "rated_voltage": "Nominal/rated terminal voltage of the represented aggregate load; distinguish upstream equipment voltage and constituent loads at other voltages.",
     "rated_current": "Rated current of the represented aggregate at its common connection point; distinguish constituent motor current, feeder ampacity and protective-device rating.",
     "rated_active_power": "Total rated electrical active power of the represented aggregate, on a consistent basis; do not substitute a constituent rating, mechanical power or unrelated demand.",
@@ -257,8 +257,8 @@
     "motor_load_percent": "Percentage of the aggregate load attributable to motors on the stated load-power basis; distinguish motor efficiency, service factor, duty and demand factors. Do not mix kW and kVA bases."
   },
   "CAPACITOR": {
-    "manufacturer": "Identify the manufacturer of this equipment, not the supplier, consultant, assembly brand or manufacturer of a different component.",
-    "model": "Preserve the complete equipment model or series identifier, including meaningful suffixes; distinguish ordering codes, tags and accessory identifiers.",
+    "manufacturer": "Manufacturer of the equipment, not the assembly brand or manufacturer of a different component.",
+    "model": "Equipment model or series identifier; distinguish ordering codes, tags and accessory identifiers.",
     "bank_count": "Number of supplied capacitor banks represented by this occurrence; distinguish switched steps, phases and individual capacitor units. Do not count unpopulated provisions.",
     "capacitors_per_bank": "Number of physical capacitor units per identified bank; distinguish internal elements, series/parallel groups, phases and number of banks.",
     "rated_voltage": "Rated terminal voltage of the identified capacitor unit or bank; distinguish unit voltage from bank/system line voltage and preserve configuration.",
@@ -272,8 +272,8 @@
     "short_circuit_current_rating": "Equipment short-circuit current rating (SCCR), normally RMS symmetrical; distinguish available fault current, interrupting and withstand ratings. Preserve voltage and required protective-device conditions."
   },
   "REACTOR": {
-    "manufacturer": "Identify the manufacturer of this equipment, not the supplier, consultant, assembly brand or manufacturer of a different component.",
-    "model": "Preserve the complete equipment model or series identifier, including meaningful suffixes; distinguish ordering codes, tags and accessory identifiers.",
+    "manufacturer": "Manufacturer of the equipment, not the assembly brand or manufacturer of a different component.",
+    "model": "Equipment model or series identifier; distinguish ordering codes, tags and accessory identifiers.",
     "reactor_type": "Engineering function of the reactor (e.g. series, shunt or neutral-grounding) established by designation or circuit arrangement; distinguish construction technology from function.",
     "phase_count": "Number of electrical phases of this equipment; 3PH or 3Φ establishes three. Do not equate phases with poles, cores or terminals.",
     "rated_voltage": "Rated reactor terminal voltage on the stated connection/basis; distinguish system class, voltage drop across a series reactor and insulation test levels.",
@@ -293,8 +293,8 @@
     "connection_type": "Electrical winding/phase connection of the reactor (as supported by registry), not physical mounting or function. Preserve applicable winding and grounding context."
   },
   "VFD": {
-    "manufacturer": "Identify the manufacturer of this equipment, not the supplier, consultant, assembly brand or manufacturer of a different component.",
-    "model": "Preserve the complete equipment model or series identifier, including meaningful suffixes; distinguish ordering codes, tags and accessory identifiers.",
+    "manufacturer": "Manufacturer of the equipment, not the assembly brand or manufacturer of a different component.",
+    "model": "Equipment model or series identifier; distinguish ordering codes, tags and accessory identifiers.",
     "rated_active_power": "Rated drive power capacity for the stated duty/operating condition; distinguish electrical input power and associated motor rating. Preserve normal/heavy-duty alternatives; do not treat motor rating alone as drive output.",
     "rated_input_voltage": "Rated supply-terminal voltage of the drive; distinguish allowed operating range, maximum voltage and output voltage. Preserve phase and L-L/L-N basis.",
     "rated_output_voltage": "Rated motor-side output voltage for the specified drive configuration; do not copy the input rating or select an arbitrary scalar from the variable output range.",
@@ -311,8 +311,8 @@
     "upstream_short_circuit_contribution": "Fault current supplied by the drive toward a fault on its upstream side under the stated mode; distinguish available supply fault current and input SCCR."
   },
   "UPS": {
-    "manufacturer": "Manufacturer of the UPS, not the consultant or supplier.",
-    "model": "Complete UPS model or series identifier, including meaningful suffixes.",
+    "manufacturer": "Manufacturer of the UPS.",
+    "model": "UPS model or series identifier.",
     "ups_topology": "Conversion topology of the UPS, distinct from its operating mode.",
     "rated_input_voltage": "Rated normal AC input voltage of the UPS, line-to-line for three-phase inputs.",
     "rated_output_voltage": "Rated AC output voltage of the UPS, line-to-line for three-phase outputs.",

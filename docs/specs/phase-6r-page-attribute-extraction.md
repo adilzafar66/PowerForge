@@ -12,7 +12,7 @@
 
 ## 2. Canonical wire and internal result
 
-The current catalog pins `registry-attribute-notes-v4`, `equipment-extraction-guidance-v3`, and registry hash `5509082698b322806a56115874e50fabcfa8ed85e786cfe307a6d32069a753bb`. The typed registry carries the approved wording verbatim for all 296 attributes across 20 equipment types, keyed by equipment type and attribute key. Milestone C corrects the note for `RECLOSER.controller` to describe the recloser controller identifier. The offline registry snapshot combines the notes with the Phase 5 metadata reference. [Approved notes](registry/PowerForge_Stage2_Approved_Attribute_Notes.json)
+The current catalog pins `registry-attribute-notes-v4`, `equipment-extraction-guidance-v3`, and registry hash `54e47650d30ed856ae40306d20283ab5cfa196bfd9a45a3e291714409aa213ca`. The typed registry carries the approved wording verbatim for all 296 attributes across 20 equipment types, keyed by equipment type and attribute key. The current notes align the manufacturer and model notes with the shorter low-voltage breaker wording and records the updated low-voltage breaker catalog number note. The offline registry snapshot combines the notes with the Phase 5 metadata reference. [Approved notes](registry/PowerForge_Stage2_Approved_Attribute_Notes.json)
 
 Milestone C supplies dedicated guidance for ten equipment types. Stage 2 includes an approved entry verbatim when its equipment type is present in the applicable attribute catalog. Offline request tests check the full set and a mixed subset. [Approved equipment guidance](registry/PowerForge_Stage2_Approved_Equipment_Guidance.json)
 

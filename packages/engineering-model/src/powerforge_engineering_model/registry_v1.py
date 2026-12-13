@@ -1046,7 +1046,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of this equipment, not the supplier or consultant.",
+                notes="Manufacturer of the equipment.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -1059,10 +1059,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Complete manufacturer model or series identifier, including meaningful "
-                    "suffixes."
-                ),
+                notes=("Manufacturer model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -1501,7 +1498,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of this transformer, not the supplier or consultant.",
+                notes="Manufacturer of the transformer.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -1514,10 +1511,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Complete manufacturer model or series identifier, including meaningful "
-                    "suffixes."
-                ),
+                notes=("Manufacturer model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -1858,7 +1852,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of this equipment, not the supplier or consultant.",
+                notes="Manufacturer of the equipment.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -1871,10 +1865,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Complete manufacturer model or series identifier, including meaningful "
-                    "suffixes."
-                ),
+                notes=("Manufacturer model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -2189,7 +2180,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Manufacturer of this breaker, not the supplier or consultant.",
+                notes="Manufacturer of the breaker.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -2202,10 +2193,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Complete breaker model or series identifier, including meaningful suffixes; "
-                    "distinguish from the trip unit model."
-                ),
+                notes=("Breaker model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -2218,10 +2206,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Complete breaker catalog number or ordering identifier, including meaningful "
-                    "suffixes; distinguish from the trip unit catalog number."
-                ),
+                notes=("Breaker catalog number or ordering identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -2450,7 +2435,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Manufacturer of this breaker, not the supplier or consultant.",
+                notes="Manufacturer of the breaker.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -2463,9 +2448,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Complete breaker model or series identifier, including meaningful suffixes."
-                ),
+                notes=("Breaker model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -2689,7 +2672,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Manufacturer of this recloser not the supplier or consultant.",
+                notes="Manufacturer of the recloser.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -2702,10 +2685,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Complete recloser model or series identifier, including meaningful suffixes; "
-                    "distinguish from the recloser controller model."
-                ),
+                notes=("Recloser model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -2914,7 +2894,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Manufacturer of this relay not the supplier or consultant.",
+                notes="Manufacturer of the relay.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -2927,7 +2907,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=("Complete relay model or series identifier, including meaningful suffixes."),
+                notes=("Relay model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3021,7 +3001,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Manufacturer of this fuse, not the supplier or consultant.",
+                notes="Manufacturer of the fuse.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -3034,7 +3014,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=("Complete fuse model or series identifier, including meaningful suffixes."),
+                notes=("Fuse model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3305,7 +3285,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of this switch, not the supplier or consultant.",
+                notes="Manufacturer of the switch.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -3318,9 +3298,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Complete switch model or series identifier, including meaningful suffixes."
-                ),
+                notes=("Switch model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3559,7 +3537,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of the cable not supplier or consultant.",
+                notes="Manufacturer of the cable.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -3572,7 +3550,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=("Complete cable model or series identifier, including meaningful suffixes."),
+                notes=("Cable model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3796,7 +3774,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of the CT, not the consultant or supplier.",
+                notes="Manufacturer of the CT.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -3809,7 +3787,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=("Complete CT model or series identifier, including meaningful suffixes."),
+                notes=("CT model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3892,7 +3870,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of the motor, not the supplier or consultant.",
+                notes="Manufacturer of the motor.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -3905,7 +3883,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=("Complete motor model or series identifier, including meaningful suffixes."),
+                notes=("Motor model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -4333,8 +4311,8 @@ EQUIPMENT_DEFINITIONS = (
                 critical=False,
                 allowed_values=(),
                 notes=(
-                    "Identify the manufacturer of this equipment, not the supplier, consultant, "
-                    "assembly brand or manufacturer of a different component."
+                    "Manufacturer of the equipment, not the assembly brand or manufacturer of a "
+                    "different component."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -4349,9 +4327,8 @@ EQUIPMENT_DEFINITIONS = (
                 critical=False,
                 allowed_values=(),
                 notes=(
-                    "Preserve the complete equipment model or series identifier, including "
-                    "meaningful suffixes; distinguish ordering codes, tags and accessory "
-                    "identifiers."
+                    "Equipment model or series identifier; distinguish ordering codes, tags and "
+                    "accessory identifiers."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -4496,8 +4473,8 @@ EQUIPMENT_DEFINITIONS = (
                 critical=False,
                 allowed_values=(),
                 notes=(
-                    "Identify the manufacturer of this equipment, not the supplier, consultant, "
-                    "assembly brand or manufacturer of a different component."
+                    "Manufacturer of the equipment, not the assembly brand or manufacturer of a "
+                    "different component."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -4512,9 +4489,8 @@ EQUIPMENT_DEFINITIONS = (
                 critical=False,
                 allowed_values=(),
                 notes=(
-                    "Preserve the complete equipment model or series identifier, including "
-                    "meaningful suffixes; distinguish ordering codes, tags and accessory "
-                    "identifiers."
+                    "Equipment model or series identifier; distinguish ordering codes, tags and "
+                    "accessory identifiers."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -4724,8 +4700,8 @@ EQUIPMENT_DEFINITIONS = (
                 critical=False,
                 allowed_values=(),
                 notes=(
-                    "Identify the manufacturer of this equipment, not the supplier, consultant, "
-                    "assembly brand or manufacturer of a different component."
+                    "Manufacturer of the equipment, not the assembly brand or manufacturer of a "
+                    "different component."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -4740,9 +4716,8 @@ EQUIPMENT_DEFINITIONS = (
                 critical=False,
                 allowed_values=(),
                 notes=(
-                    "Preserve the complete equipment model or series identifier, including "
-                    "meaningful suffixes; distinguish ordering codes, tags and accessory "
-                    "identifiers."
+                    "Equipment model or series identifier; distinguish ordering codes, tags and "
+                    "accessory identifiers."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -5056,8 +5031,8 @@ EQUIPMENT_DEFINITIONS = (
                 critical=False,
                 allowed_values=(),
                 notes=(
-                    "Identify the manufacturer of this equipment, not the supplier, consultant, "
-                    "assembly brand or manufacturer of a different component."
+                    "Manufacturer of the equipment, not the assembly brand or manufacturer of a "
+                    "different component."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -5072,9 +5047,8 @@ EQUIPMENT_DEFINITIONS = (
                 critical=False,
                 allowed_values=(),
                 notes=(
-                    "Preserve the complete equipment model or series identifier, including "
-                    "meaningful suffixes; distinguish ordering codes, tags and accessory "
-                    "identifiers."
+                    "Equipment model or series identifier; distinguish ordering codes, tags and "
+                    "accessory identifiers."
                 ),
                 requirement_group=None,
                 requirement_condition=None,
@@ -5345,7 +5319,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of the UPS, not the consultant or supplier.",
+                notes="Manufacturer of the UPS.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -5358,7 +5332,7 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=("Complete UPS model or series identifier, including meaningful suffixes."),
+                notes=("UPS model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,

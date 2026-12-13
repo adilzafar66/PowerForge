@@ -214,7 +214,7 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["equipment_guidance_version"] == "equipment-extraction-guidance-v3"
     assert identity["prompt_version"] == "attribute-engineering-v5"
     assert identity["registry_hash"] == (
-        "5509082698b322806a56115874e50fabcfa8ed85e786cfe307a6d32069a753bb"
+        "54e47650d30ed856ae40306d20283ab5cfa196bfd9a45a3e291714409aa213ca"
     )
     assert (
         identity["prompt_hash"]
