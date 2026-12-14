@@ -28,7 +28,12 @@ from test_extraction_operations import wait_for_availability
 
 
 def verify_audits(
-    ctx, *, prefix="F1C5_AUDIT_", database="pf_f1c5_screen", role="screen_audit_operator"
+    ctx,
+    *,
+    prefix="F1C5_AUDIT_",
+    database="pf_f1c5_screen",
+    role="screen_audit_operator",
+    database_url=None,
 ):
     settings = ctx["settings"]
     settings.extraction_response_audit_endpoint_url = os.environ[prefix + "ENDPOINT"]
@@ -45,7 +50,9 @@ def verify_audits(
         secret_key=os.environ[prefix + "READER_SECRET"],
         head_before_put=False,
     )
-    operator = create_engine(os.environ[prefix + "DATABASE_URL"], hide_parameters=True)
+    operator = create_engine(
+        database_url or os.environ[prefix + "DATABASE_URL"], hide_parameters=True
+    )
     with operator.connect() as conn:
         assert conn.execute(
             text("""

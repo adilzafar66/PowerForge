@@ -1,6 +1,6 @@
 # Milestone E1 — Stage 2 comparison readiness
 
-Both cohorts, both execution profiles and the paired mock rehearsal are pinned for review. Independent annotation signoff and source-sharing permission remain open. This package authorizes zero live calls. The [Stage 2 engineering objective](../../../docs/specs/phase-6r-attribute-extraction-objective.md) governs the evaluation.
+Both cohorts, both execution profiles and the paired mock rehearsal are pinned here as the E1 review package. The subsequent authorization and full-matrix execution safeguards are recorded in [E2 controlled dispatch](E2-EXECUTION.md). The [Stage 2 engineering objective](../../../docs/specs/phase-6r-attribute-extraction-objective.md) governs the evaluation.
 
 ## Frozen execution arms
 

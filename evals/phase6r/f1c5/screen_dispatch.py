@@ -41,9 +41,11 @@ class Screen:
         offline_store=None,
         api_key=None,
         audit_reader=None,
+        expected_body_sha256=None,
+        prerequisite_campaign=None,
     ):
         if isinstance(transport, httpx2.MockTransport):
-            if offline_store is None or api_key or audit_reader:
+            if api_key or (offline_store is None) == (audit_reader is None):
                 raise ValueError("Offline rehearsal requires isolated mock-only settings")
             endpoint = OFFLINE_ENDPOINT
             api_key = "offline-fixture"
@@ -80,12 +82,18 @@ class Screen:
                 raise ValueError("Unbound page, stage, source or attempt")
             if stage == ATTRIBUTES:
                 parent = prerequisite_result(session, unit)
-                entry = campaign.db.execute(
-                    "SELECT unit FROM dispatch WHERE slot=? AND state='settled'",
+                owner = prerequisite_campaign or campaign
+                entry = owner.db.execute(
+                    "SELECT unit, request_hash FROM dispatch WHERE slot=? AND state='settled'",
                     (spec["prerequisite"],),
                 ).fetchone()
                 if not parent or not entry or str(parent.work_unit_id) != entry[0]:
                     raise ValueError("Missing exact settled recognition prerequisite")
+                if (
+                    prerequisite_campaign
+                    and entry[1] != campaign.slots[spec["prerequisite"]]["recognition_body_sha256"]
+                ):
+                    raise ValueError("Replayed recognition request differs from the frozen input")
                 if not parent.payload["equipment"]:
                     raise ValueError("Empty recognition has no provider slot")
                 parent_hash = parent.result_hash
@@ -141,6 +149,8 @@ class Screen:
                     raise ValueError("Source or provider parameters changed")
                 exact_body = encoded_body(body)
                 wire_hash = digest(exact_body)
+                if expected_body_sha256 is not None and wire_hash != expected_body_sha256:
+                    raise ValueError("Bound request body differs from the paired preflight")
                 if stage == RECOGNITION and wire_hash != spec["recognition_body_sha256"]:
                     raise ValueError("Frozen recognition body changed")
                 if stage == ATTRIBUTES:

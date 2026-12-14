@@ -1,0 +1,34 @@
+{
+  "adapter_sha256": {
+    "arms.py": "1e0df15f733a7683c4a13c985fb8b5693b07412ad0c009e6c9be8d0b12c2331e",
+    "eaton_continuation.py": "56c7ed16596339708480540a78cef02ca0a2ddcea93deea1abd30854d6f5eef5",
+    "live_driver.py": "24a9b167330d7b827a07bbac98be71b91bff6b2d8c7c2638838a6f7a7e8c77c5",
+    "matrix.py": "2b180b89255c674c9bae747fa76f7047f8dec90a3c6b0237681515141721c7fc",
+    "screen_dispatch.py": "c76eb8d0bed5d8d8bed1cd27e229f890a9bb9848eb1800847a1314da88c622d7",
+    "test_full_matrix.py": "5082bcc31f2d36c99ea2242143336db82fa0b298ed5310fdc166b5f0b540e0a0",
+    "test_live_screen.py": "69c9dbcb40c459473a253e0e2bd7a0a84e396cfa45e8cd38af590509cfd63e7b",
+    "test_offline.py": "52c37a9b1ed4da83bcdf870b05074b534ae39398b96a07ebb20b5f4cb9abe94a"
+  },
+  "audit_verified": true,
+  "eaton_continuation": true,
+  "first_new_slot": "E02B",
+  "manifest_sha256": {
+    "arm-pins.json": "43382e469ee6811f6c5f84f31a7a10741ec20400c979d1b6f5995ea93859c9ee",
+    "historical-pages.json": "7d91832909c61ef98786ab053b27bb22b29df74bcef3ceeb9f2a5ff72aa90048",
+    "holdout-pages.json": "15d9bfb35bd0b7a9bc5dc726c4ca532d664aeac136b05d28383b031b75c7b3f0",
+    "review-protocol.json": "66c9959df36c4c8818eea9997a2cd162af5e7427a9f30384aef02efa7a3696d5"
+  },
+  "max_renewal_ms": 51,
+  "max_wake_delay_ms": 1,
+  "mock_eaton_wait_seconds": 65,
+  "mode": "mock",
+  "new_dispatches": 17,
+  "offline_heartbeats": 6,
+  "original_ledger_unchanged": true,
+  "pages": 19,
+  "profile_pairs": 17,
+  "pytest_regressions_passed": 236,
+  "resumed_after_d06": false,
+  "settled_dispatches": 52,
+  "source_ledger_sha256": "657bad512628425122d791833c495f3ba9aa35976e8cef5c3c75a41afeb4a2c6"
+}

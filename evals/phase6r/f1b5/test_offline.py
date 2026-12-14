@@ -114,7 +114,7 @@ def output(raw):
     }
 
 
-def prepare(ctx, source, engine):
+def prepare(ctx, source, engine, *, wait_for_unit=wait_for_availability):
     with ctx["factory"].begin() as session:
         membership = session.get(RevisionDocument, UUID(source["revision_document_id"]))
         run = start_layout(
@@ -133,7 +133,7 @@ def prepare(ctx, source, engine):
             .order_by(ExtractionWorkUnit.stage)
         ).all()
     for unit_id in unit_ids:
-        wait_for_availability(ctx, unit_id)
+        wait_for_unit(ctx, unit_id)
         assert execute_enrichment(
             unit_id, ctx["factory"], ctx["storage"], ctx["settings"], lambda: engine
         )
