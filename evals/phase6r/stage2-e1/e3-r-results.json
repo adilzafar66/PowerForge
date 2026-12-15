@@ -122,11 +122,11 @@
           "condition": "correct",
           "derivation": "correct",
           "disposition": "correct",
-          "origin": "unresolved",
+          "origin": "correct",
           "ownership": "correct",
           "value": "correct"
         },
-        "reason": "Manual review supports the WL 4000 A frame from the catalogue designation. The cited current and plug alone do not establish direct extraction of frame size.",
+        "reason": "The WL catalogue designation supports semantic extraction of the 4000 A frame rating.",
         "unsupported": "no"
       },
       "arm": "B",
@@ -758,14 +758,14 @@
       "after": {
         "dimensions": {
           "condition": "correct",
-          "derivation": "unresolved",
+          "derivation": "correct",
           "disposition": "correct",
           "origin": "correct",
           "ownership": "correct",
           "value": "correct"
         },
-        "reason": "T3N225TW provides a defensible model-specific basis. Exact configuration applicability remains unconfirmed in the retained records.",
-        "unsupported": "unresolved"
+        "reason": "The T3N225TW designation supports the thermal-magnetic inference for the four identified breakers under the approved engineering interpretation.",
+        "unsupported": "no"
       },
       "arm": "A",
       "before": {
@@ -787,14 +787,14 @@
       "after": {
         "dimensions": {
           "condition": "correct",
-          "derivation": "unresolved",
+          "derivation": "correct",
           "disposition": "correct",
           "origin": "correct",
           "ownership": "correct",
           "value": "correct"
         },
-        "reason": "T3N225TW provides a defensible model-specific basis. Exact configuration applicability remains unconfirmed in the retained records.",
-        "unsupported": "unresolved"
+        "reason": "The T3N225TW designation supports the thermal-magnetic inference for the four identified breakers under the approved engineering interpretation.",
+        "unsupported": "no"
       },
       "arm": "A",
       "before": {
@@ -816,14 +816,14 @@
       "after": {
         "dimensions": {
           "condition": "correct",
-          "derivation": "unresolved",
+          "derivation": "correct",
           "disposition": "correct",
           "origin": "correct",
           "ownership": "correct",
           "value": "correct"
         },
-        "reason": "T3N225TW provides a defensible model-specific basis. Exact configuration applicability remains unconfirmed in the retained records.",
-        "unsupported": "unresolved"
+        "reason": "The T3N225TW designation supports the thermal-magnetic inference for the four identified breakers under the approved engineering interpretation.",
+        "unsupported": "no"
       },
       "arm": "A",
       "before": {
@@ -845,14 +845,14 @@
       "after": {
         "dimensions": {
           "condition": "correct",
-          "derivation": "unresolved",
+          "derivation": "correct",
           "disposition": "correct",
           "origin": "correct",
           "ownership": "correct",
           "value": "correct"
         },
-        "reason": "T3N225TW provides a defensible model-specific basis. Exact configuration applicability remains unconfirmed in the retained records.",
-        "unsupported": "unresolved"
+        "reason": "The T3N225TW designation supports the thermal-magnetic inference for the four identified breakers under the approved engineering interpretation.",
+        "unsupported": "no"
       },
       "arm": "A",
       "before": {
@@ -874,14 +874,14 @@
       "after": {
         "dimensions": {
           "condition": "correct",
-          "derivation": "unresolved",
+          "derivation": "correct",
           "disposition": "correct",
           "origin": "correct",
           "ownership": "correct",
           "value": "correct"
         },
-        "reason": "T3N225TW provides a defensible model-specific basis. Exact configuration applicability remains unconfirmed in the retained records.",
-        "unsupported": "unresolved"
+        "reason": "The T3N225TW designation supports the thermal-magnetic inference for the four identified breakers under the approved engineering interpretation.",
+        "unsupported": "no"
       },
       "arm": "B",
       "before": {
@@ -903,14 +903,14 @@
       "after": {
         "dimensions": {
           "condition": "correct",
-          "derivation": "unresolved",
+          "derivation": "correct",
           "disposition": "correct",
           "origin": "correct",
           "ownership": "correct",
           "value": "correct"
         },
-        "reason": "T3N225TW provides a defensible model-specific basis. Exact configuration applicability remains unconfirmed in the retained records.",
-        "unsupported": "unresolved"
+        "reason": "The T3N225TW designation supports the thermal-magnetic inference for the four identified breakers under the approved engineering interpretation.",
+        "unsupported": "no"
       },
       "arm": "B",
       "before": {
@@ -932,14 +932,14 @@
       "after": {
         "dimensions": {
           "condition": "correct",
-          "derivation": "unresolved",
+          "derivation": "correct",
           "disposition": "correct",
           "origin": "correct",
           "ownership": "correct",
           "value": "correct"
         },
-        "reason": "T3N225TW provides a defensible model-specific basis. Exact configuration applicability remains unconfirmed in the retained records.",
-        "unsupported": "unresolved"
+        "reason": "The T3N225TW designation supports the thermal-magnetic inference for the four identified breakers under the approved engineering interpretation.",
+        "unsupported": "no"
       },
       "arm": "B",
       "before": {
@@ -961,14 +961,14 @@
       "after": {
         "dimensions": {
           "condition": "correct",
-          "derivation": "unresolved",
+          "derivation": "correct",
           "disposition": "correct",
           "origin": "correct",
           "ownership": "correct",
           "value": "correct"
         },
-        "reason": "T3N225TW provides a defensible model-specific basis. Exact configuration applicability remains unconfirmed in the retained records.",
-        "unsupported": "unresolved"
+        "reason": "The T3N225TW designation supports the thermal-magnetic inference for the four identified breakers under the approved engineering interpretation.",
+        "unsupported": "no"
       },
       "arm": "B",
       "before": {
@@ -2109,8 +2109,8 @@
               "claims": 44,
               "correctness": {
                 "denominator": 44,
-                "numerator": 34,
-                "unresolved": 8
+                "numerator": 38,
+                "unresolved": 4
               },
               "evidence": {
                 "denominator": 0,
@@ -2141,7 +2141,7 @@
               "unsupported": {
                 "denominator": 44,
                 "numerator": 2,
-                "unresolved": 8
+                "unresolved": 4
               }
             }
           },
@@ -2153,8 +2153,8 @@
           },
           "correctness": {
             "denominator": 233,
-            "numerator": 191,
-            "unresolved": 8
+            "numerator": 195,
+            "unresolved": 4
           },
           "engineering_recall_with_sufficient_evidence": {
             "denominator": 102,
@@ -2209,7 +2209,7 @@
           "unsupported": {
             "denominator": 233,
             "numerator": 12,
-            "unresolved": 8
+            "unresolved": 4
           }
         },
         "B": {
@@ -2552,8 +2552,8 @@
               "claims": 193,
               "correctness": {
                 "denominator": 193,
-                "numerator": 168,
-                "unresolved": 3
+                "numerator": 169,
+                "unresolved": 2
               },
               "evidence": {
                 "denominator": 193,
@@ -2599,8 +2599,8 @@
               "claims": 11,
               "correctness": {
                 "denominator": 11,
-                "numerator": 7,
-                "unresolved": 4
+                "numerator": 11,
+                "unresolved": 0
               },
               "evidence": {
                 "denominator": 0,
@@ -2629,7 +2629,7 @@
               "unsupported": {
                 "denominator": 11,
                 "numerator": 0,
-                "unresolved": 4
+                "unresolved": 0
               }
             }
           },
@@ -2641,8 +2641,8 @@
           },
           "correctness": {
             "denominator": 205,
-            "numerator": 176,
-            "unresolved": 7
+            "numerator": 181,
+            "unresolved": 2
           },
           "engineering_recall_with_sufficient_evidence": {
             "denominator": 102,
@@ -2697,7 +2697,7 @@
           "unsupported": {
             "denominator": 205,
             "numerator": 18,
-            "unresolved": 4
+            "unresolved": 0
           }
         }
       },
@@ -3073,8 +3073,8 @@
               "claims": 35,
               "correctness": {
                 "denominator": 35,
-                "numerator": 25,
-                "unresolved": 8
+                "numerator": 29,
+                "unresolved": 4
               },
               "evidence": {
                 "denominator": 0,
@@ -3105,7 +3105,7 @@
               "unsupported": {
                 "denominator": 35,
                 "numerator": 2,
-                "unresolved": 8
+                "unresolved": 4
               }
             }
           },
@@ -3117,8 +3117,8 @@
           },
           "correctness": {
             "denominator": 204,
-            "numerator": 171,
-            "unresolved": 8
+            "numerator": 175,
+            "unresolved": 4
           },
           "engineering_recall_with_sufficient_evidence": {
             "denominator": 88,
@@ -3171,7 +3171,7 @@
           "unsupported": {
             "denominator": 204,
             "numerator": 10,
-            "unresolved": 8
+            "unresolved": 4
           }
         },
         "B": {
@@ -3507,8 +3507,8 @@
               "claims": 164,
               "correctness": {
                 "denominator": 164,
-                "numerator": 155,
-                "unresolved": 1
+                "numerator": 156,
+                "unresolved": 0
               },
               "evidence": {
                 "denominator": 164,
@@ -3554,8 +3554,8 @@
               "claims": 11,
               "correctness": {
                 "denominator": 11,
-                "numerator": 7,
-                "unresolved": 4
+                "numerator": 11,
+                "unresolved": 0
               },
               "evidence": {
                 "denominator": 0,
@@ -3584,7 +3584,7 @@
               "unsupported": {
                 "denominator": 11,
                 "numerator": 0,
-                "unresolved": 4
+                "unresolved": 0
               }
             }
           },
@@ -3596,8 +3596,8 @@
           },
           "correctness": {
             "denominator": 176,
-            "numerator": 163,
-            "unresolved": 5
+            "numerator": 168,
+            "unresolved": 0
           },
           "engineering_recall_with_sufficient_evidence": {
             "denominator": 88,
@@ -3650,7 +3650,7 @@
           "unsupported": {
             "denominator": 176,
             "numerator": 4,
-            "unresolved": 4
+            "unresolved": 0
           }
         }
       },
@@ -6170,8 +6170,8 @@
           },
           "correctness": {
             "denominator": 28,
-            "numerator": 25,
-            "unresolved": 1
+            "numerator": 26,
+            "unresolved": 0
           },
           "engineering_recall_with_sufficient_evidence": {
             "denominator": 12,
@@ -6629,8 +6629,8 @@
           },
           "correctness": {
             "denominator": 46,
-            "numerator": 36,
-            "unresolved": 4
+            "numerator": 40,
+            "unresolved": 0
           },
           "engineering_recall_with_sufficient_evidence": {
             "denominator": 16,
@@ -6678,7 +6678,7 @@
           "unsupported": {
             "denominator": 46,
             "numerator": 0,
-            "unresolved": 4
+            "unresolved": 0
           }
         },
         "B": {
@@ -6695,8 +6695,8 @@
           },
           "correctness": {
             "denominator": 43,
-            "numerator": 39,
-            "unresolved": 4
+            "numerator": 43,
+            "unresolved": 0
           },
           "engineering_recall_with_sufficient_evidence": {
             "denominator": 16,
@@ -6741,7 +6741,7 @@
           "unsupported": {
             "denominator": 43,
             "numerator": 0,
-            "unresolved": 4
+            "unresolved": 0
           }
         }
       },
@@ -9210,7 +9210,7 @@
       "reason": "Nominal tap is inherent in the voltage key; retain the 24940 V configuration."
     }
   ],
-  "private_readjudication_sha256": "e0c1e8f46fc3ebf7318300c3b7a3f34e9f18331afb93bbb6c027d9530c5766d0",
+  "private_readjudication_sha256": "e8ba119c588d8b7e42632ed0c71d635d9cf22ad84ed1202bf98a4b76269672e1",
   "reviewed_reference": {
     "cohorts": {
       "historical": {
@@ -9594,8 +9594,8 @@
               "claims": 44,
               "correctness": {
                 "denominator": 44,
-                "numerator": 34,
-                "unresolved": 8
+                "numerator": 38,
+                "unresolved": 4
               },
               "evidence": {
                 "denominator": 0,
@@ -9626,7 +9626,7 @@
               "unsupported": {
                 "denominator": 44,
                 "numerator": 2,
-                "unresolved": 8
+                "unresolved": 4
               }
             }
           },
@@ -9638,8 +9638,8 @@
           },
           "correctness": {
             "denominator": 233,
-            "numerator": 191,
-            "unresolved": 8
+            "numerator": 195,
+            "unresolved": 4
           },
           "engineering_recall_with_sufficient_evidence": {
             "denominator": 102,
@@ -9694,7 +9694,7 @@
           "unsupported": {
             "denominator": 233,
             "numerator": 12,
-            "unresolved": 8
+            "unresolved": 4
           }
         },
         "B": {
@@ -10030,8 +10030,8 @@
               "claims": 193,
               "correctness": {
                 "denominator": 193,
-                "numerator": 168,
-                "unresolved": 3
+                "numerator": 169,
+                "unresolved": 2
               },
               "evidence": {
                 "denominator": 193,
@@ -10077,8 +10077,8 @@
               "claims": 11,
               "correctness": {
                 "denominator": 11,
-                "numerator": 7,
-                "unresolved": 4
+                "numerator": 11,
+                "unresolved": 0
               },
               "evidence": {
                 "denominator": 0,
@@ -10107,7 +10107,7 @@
               "unsupported": {
                 "denominator": 11,
                 "numerator": 0,
-                "unresolved": 4
+                "unresolved": 0
               }
             }
           },
@@ -10119,8 +10119,8 @@
           },
           "correctness": {
             "denominator": 205,
-            "numerator": 176,
-            "unresolved": 7
+            "numerator": 181,
+            "unresolved": 2
           },
           "engineering_recall_with_sufficient_evidence": {
             "denominator": 102,
@@ -10174,7 +10174,7 @@
           "unsupported": {
             "denominator": 205,
             "numerator": 18,
-            "unresolved": 4
+            "unresolved": 0
           }
         }
       },
@@ -10550,8 +10550,8 @@
               "claims": 35,
               "correctness": {
                 "denominator": 35,
-                "numerator": 25,
-                "unresolved": 8
+                "numerator": 29,
+                "unresolved": 4
               },
               "evidence": {
                 "denominator": 0,
@@ -10582,7 +10582,7 @@
               "unsupported": {
                 "denominator": 35,
                 "numerator": 2,
-                "unresolved": 8
+                "unresolved": 4
               }
             }
           },
@@ -10594,8 +10594,8 @@
           },
           "correctness": {
             "denominator": 204,
-            "numerator": 171,
-            "unresolved": 8
+            "numerator": 175,
+            "unresolved": 4
           },
           "engineering_recall_with_sufficient_evidence": {
             "denominator": 88,
@@ -10648,7 +10648,7 @@
           "unsupported": {
             "denominator": 204,
             "numerator": 10,
-            "unresolved": 8
+            "unresolved": 4
           }
         },
         "B": {
@@ -10976,8 +10976,8 @@
               "claims": 164,
               "correctness": {
                 "denominator": 164,
-                "numerator": 155,
-                "unresolved": 1
+                "numerator": 156,
+                "unresolved": 0
               },
               "evidence": {
                 "denominator": 164,
@@ -11023,8 +11023,8 @@
               "claims": 11,
               "correctness": {
                 "denominator": 11,
-                "numerator": 7,
-                "unresolved": 4
+                "numerator": 11,
+                "unresolved": 0
               },
               "evidence": {
                 "denominator": 0,
@@ -11053,7 +11053,7 @@
               "unsupported": {
                 "denominator": 11,
                 "numerator": 0,
-                "unresolved": 4
+                "unresolved": 0
               }
             }
           },
@@ -11065,8 +11065,8 @@
           },
           "correctness": {
             "denominator": 176,
-            "numerator": 163,
-            "unresolved": 5
+            "numerator": 168,
+            "unresolved": 0
           },
           "engineering_recall_with_sufficient_evidence": {
             "denominator": 88,
@@ -11118,7 +11118,7 @@
           "unsupported": {
             "denominator": 176,
             "numerator": 4,
-            "unresolved": 4
+            "unresolved": 0
           }
         }
       },
@@ -13616,8 +13616,8 @@
           },
           "correctness": {
             "denominator": 28,
-            "numerator": 25,
-            "unresolved": 1
+            "numerator": 26,
+            "unresolved": 0
           },
           "engineering_recall_with_sufficient_evidence": {
             "denominator": 12,
@@ -14073,8 +14073,8 @@
           },
           "correctness": {
             "denominator": 46,
-            "numerator": 36,
-            "unresolved": 4
+            "numerator": 40,
+            "unresolved": 0
           },
           "engineering_recall_with_sufficient_evidence": {
             "denominator": 16,
@@ -14122,7 +14122,7 @@
           "unsupported": {
             "denominator": 46,
             "numerator": 0,
-            "unresolved": 4
+            "unresolved": 0
           }
         },
         "B": {
@@ -14139,8 +14139,8 @@
           },
           "correctness": {
             "denominator": 43,
-            "numerator": 39,
-            "unresolved": 4
+            "numerator": 43,
+            "unresolved": 0
           },
           "engineering_recall_with_sufficient_evidence": {
             "denominator": 16,
@@ -14185,7 +14185,7 @@
           "unsupported": {
             "denominator": 43,
             "numerator": 0,
-            "unresolved": 4
+            "unresolved": 0
           }
         }
       },

@@ -72,3 +72,28 @@ def test_unqualified_e05_scalars_remain_engineering_errors_without_unsupported_f
     for n in (3, 4):
         assert claims[n]["dimensions"]["condition"] == "incorrect"
         assert claims[n]["unsupported"] == "no"
+
+
+def test_d03_frame_origin_and_d07_trip_derivation_are_accepted():
+    original = corpus()
+    for case, arm, ordinals, dimension in (
+        ("D03", "B", {18}, "origin"),
+        ("D07", "A", {26, 32, 38, 44}, "derivation"),
+        ("D07", "B", {27, 32, 37, 43}, "derivation"),
+    ):
+        claims = original[case]["arms"][arm]["claims"]
+        for claim in claims:
+            if claim["ordinal"] in ordinals:
+                claim["dimensions"] = {dimension: "unresolved"}
+                claim["unsupported"] = "unresolved"
+
+    frozen, revised, _, _ = revise(original, {"A": "A", "B": "B"})
+    for view in (frozen, revised):
+        frame = next(c for c in view["D03"]["arms"]["B"]["claims"] if c["ordinal"] == 18)
+        assert frame["dimensions"] == {"origin": "correct", "value": "correct"}
+        for arm, ordinals in (("A", {26, 32, 38, 44}), ("B", {27, 32, 37, 43})):
+            claims = [c for c in view["D07"]["arms"][arm]["claims"] if c["ordinal"] in ordinals]
+            assert len(claims) == 4
+            for claim in claims:
+                assert claim["dimensions"]["derivation"] == "correct"
+                assert claim["unsupported"] == "no"

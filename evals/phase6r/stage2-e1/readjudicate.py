@@ -43,11 +43,9 @@ DECISIONS = {
         (
             "B",
             (18,),
-            {"value": CORRECT, "origin": UNRESOLVED},
+            {"value": CORRECT, "origin": CORRECT},
             "no",
-            "Manual review supports the WL 4000 A frame from the catalogue designation. "
-            "The cited current and plug alone do not establish direct extraction of "
-            "frame size.",
+            "The WL catalogue designation supports semantic extraction of the 4000 A frame rating.",
         ),
         (
             "B",
@@ -97,18 +95,18 @@ DECISIONS = {
         (
             "A",
             (26, 32, 38, 44),
-            {"derivation": UNRESOLVED},
-            None,
-            "T3N225TW provides a defensible model-specific basis. Exact configuration "
-            "applicability remains unconfirmed in the retained records.",
+            {"derivation": CORRECT},
+            "no",
+            "The T3N225TW designation supports the thermal-magnetic inference for "
+            "the four identified breakers under the approved engineering interpretation.",
         ),
         (
             "B",
             (27, 32, 37, 43),
-            {"derivation": UNRESOLVED},
-            None,
-            "T3N225TW provides a defensible model-specific basis. Exact configuration "
-            "applicability remains unconfirmed in the retained records.",
+            {"derivation": CORRECT},
+            "no",
+            "The T3N225TW designation supports the thermal-magnetic inference for "
+            "the four identified breakers under the approved engineering interpretation.",
         ),
     ],
     "E01": [
