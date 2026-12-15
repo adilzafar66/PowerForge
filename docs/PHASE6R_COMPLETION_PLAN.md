@@ -53,6 +53,8 @@ Disposable qualification results, corrected runtime pin and remaining limitation
 
 **Acceptance.** Approve the exact candidate against all predeclared material gates and source strata. Resolve demonstrably material wrong-row evidence or document it as an explicit acceptance decision with reviewed bounds. Preserve failed runs and difficult owners. A failed gate pauses release review. Any proposed correction must address demonstrated failures and receive its own approval.
 
+Milestone 3A records the offline archive replay, evidence distinctions and outstanding live and backend checks. Live execution remains a separate approval gate. [Milestone 3A investigation](../evals/phase6r/final-readiness/MILESTONE-3A.md)
+
 ### 4. Verify the authorized target and close Phase 6R — mandatory
 
 **Objective and scope.** Identify target cluster and schema, matching component builds, effective worker slots, source and audit storage lifecycle, queue namespace and operator grants. Use a rehearsed backup and compatible recovery plan appropriate to the actual deployment. Verify installed request/profile identities and smoke the ordinary Documents and Debugger paths with controlled existing fixtures or an isolated target clone. Confirm health, source binding, honest evidence display, stale execution fencing and access controls. Preserve applicable approved concurrency and retry configuration.
