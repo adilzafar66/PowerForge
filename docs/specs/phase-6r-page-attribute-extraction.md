@@ -2,6 +2,8 @@
 
 **Status: canonical Stage 2 implemented. F1-C6 quality corrections are subject to live engineering validation.** The [approved engineering objective](phase-6r-attribute-extraction-objective.md) governs this specification. This document specifies its production contract and cutover. The [F1-C3-E findings](../../evals/phase6r/f1c3/PROPOSAL.md) establish the scalar-or-literal and region-first direction. The [F1-C4 feasibility result](../../evals/phase6r/f1c4/preflight/LIVE-RESULTS.md) establishes hybrid downstream reconciliation as the preferred future direction, subject to independent validation against representative results from this Stage 2. This cutover supplies that input and does not execute reconciliation.
 
+Milestone E closed on December 15, 2026 after approval of the corrected E3-R results. Refined arm B is the Stage 2 development baseline, with general prompt `attribute-engineering-v5`, equipment guidance `equipment-extraction-guidance-v3`, and registry notes `registry-attribute-notes-v4`. The accepted holdout figures apply to the exact arm B resources from `9dd7bde`. The development branch includes the subsequent manufacturer and model note revisions from `3c5f856`. [Milestone E closeout](../../evals/phase6r/stage2-e1/E3-R-ENGINEERING-REVIEW.md) · [Evaluated resource pins](../../evals/phase6r/stage2-e1/arm-pins.json)
+
 ## 1. Page execution and source input
 
 - Stage 2 follows the [equipment-document scope](phase-6r-attribute-extraction-objective.md#2-attribute-extraction-scope). It interprets equipment-specific diagrams in eligible manufacturer shop drawings. Standalone consultant single-line diagrams and system-wide distribution drawings are reserved for topology extraction.
