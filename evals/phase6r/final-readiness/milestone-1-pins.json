@@ -1,0 +1,333 @@
+{
+  "archival_references_sha256": {
+    "evals/phase6r/f1c8/validation-matrix.json": "6c78fa78afe361883eb64d741804c8acf1e7863e591c8c3acde06f35e591b5eb",
+    "evals/phase6r/multiplicity/cr-request-pins.json": "51ab0ee52c11b9501c1c64a760f3eadc3dd9ed0e1916194a7f9457d2c3971110",
+    "evals/phase6r/stage2-e1/e3-r-results.json": "b23f18ddbdb12401688dd39d1a4ec57ceb6ee62c47f4eccb69104fed38a1e924",
+    "evals/phase6r/stage2-e1/historical-pages.json": "7d91832909c61ef98786ab053b27bb22b29df74bcef3ceeb9f2a5ff72aa90048",
+    "evals/phase6r/stage2-e1/holdout-pages.json": "15d9bfb35bd0b7a9bc5dc726c4ca532d664aeac136b05d28383b031b75c7b3f0"
+  },
+  "budget": {
+    "automatic_retries": 0,
+    "conditional_attribute_slots": 5,
+    "hard_cap_usd": "7.00",
+    "input_tokens_reserved_per_slot": 1050000,
+    "max_calls": 13,
+    "output_tokens_max_per_slot": 16384,
+    "rate_verification": "required_before_dispatch",
+    "recognition_slots": 8,
+    "reservation_usd": "6.984744",
+    "reserve_rates_usd_per_million": {
+      "input": "0.50",
+      "output": "0.75"
+    }
+  },
+  "campaign_operating_settings": {
+    "global_limit": 4,
+    "image_detail": "high",
+    "per_run_limit": 2,
+    "prefork_slots": 2,
+    "recognition_reasoning": "provider_default",
+    "recovery_interval_seconds": 15,
+    "service_tier": "default",
+    "stage2_reasoning": "medium",
+    "store": false
+  },
+  "debugger_tree": "94c72e5d3fa714d7ec1c6f13c4651b6517e90b01",
+  "denominators": {
+    "attribute_total": 75,
+    "dense_attributes": 65,
+    "determinate_tag_before_matching": 38,
+    "distinct_recognition": 32,
+    "fresh_attributes": 39,
+    "fresh_membership": 5,
+    "fresh_recognition": 11,
+    "identifier_attributes": 14,
+    "membership_with_repeats": 23,
+    "recognition_with_repeats": 40
+  },
+  "documents_tree": "e416948e32cbaef7f14c7e4585150bc68541c1af",
+  "identifier_opportunities": [
+    "R02-13",
+    "R03-17",
+    "R03-18",
+    "R03-19",
+    "R03-20",
+    "R03-21",
+    "R03-22",
+    "N01-01",
+    "N01-02",
+    "N01-05",
+    "N01-10",
+    "N01-15",
+    "N01-20",
+    "N01-25"
+  ],
+  "isolated_profile": {
+    "guidance_sha256": "d8ccf4c616f8124432ad5a0e11dd0d4e8b0124bc524c4fa1dbd82fae7d86b8ff",
+    "notes_sha256": "8d6395b677447421de82dda05e081c211ef8327c519d0fffa6f9e1a8cf733ad2",
+    "profile": {
+      "attribute_reasoning": {
+        "effort": "medium",
+        "version": "openai-stage2-effort-v1"
+      },
+      "backoff_seconds": 5,
+      "execution_kind": "UNIFIED_EXTRACTION",
+      "fake_scenario": "success",
+      "image_rendition": "lossless-indexed-png-v1",
+      "input_strategy": "PINNED_PAGE",
+      "input_usd_per_million": null,
+      "key": "phase-6r",
+      "lease_seconds": 30,
+      "manifest": {
+        "attribute_descriptions": "registry-attribute-notes-v4",
+        "attribute_input_version": "attribute-page-image-v2",
+        "attribute_output_version": "attribute-assertions-v1",
+        "prompt_hash": "3db53b94226bc10f30fcefe25c381a68a488f0740a0b1a1a1cfc66f515559901",
+        "publication_version": "attribute-publication-v4",
+        "registry_version": "registry-v1",
+        "stages": [
+          {
+            "admission_policy": "recognition-admission-v3",
+            "description_version": "equipment-descriptions-v5",
+            "input_version": "recognition-image-v1",
+            "occurrence_identity_policy": "response-ordinal-v1",
+            "prompt_hash": "6b9b800d36e8abf192d13ed3138dd730bccf5ca9aa07498b2da636a6cee79acd",
+            "publication_policy": "recognition-publication-v3",
+            "registry_hash": "bde9854d73bc99fb28d35dc9693c8ea8b8ff1c805f104474093a3f158e430994",
+            "request_digest_version": "responses-body-v1",
+            "schema_hash": "f9b5d49793325871088b3fabda716fb9c77e0b39edc85aac57eff082ec784b02",
+            "stage": "EQUIPMENT_RECOGNITION",
+            "transport_schema_hash": "f9b5d49793325871088b3fabda716fb9c77e0b39edc85aac57eff082ec784b02",
+            "version": "equipment-recognition-v2"
+          },
+          {
+            "admission_policy": "attribute-admission-v3",
+            "assertion_identity_policy": "response-ordinal-v1",
+            "equipment_guidance_version": "equipment-extraction-guidance-v3",
+            "input_version": "attribute-page-image-v2",
+            "prompt_hash": "c32dd6061eb61100e0d224da212207a06897b3db742433ba81bdce3ab0804a53",
+            "prompt_version": "attribute-engineering-v5",
+            "publication_policy": "attribute-publication-v4",
+            "registry_hash": "54e47650d30ed856ae40306d20283ab5cfa196bfd9a45a3e291714409aa213ca",
+            "request_digest_version": "responses-body-v1",
+            "schema_hash": "eb85327912c293a582efbeec1303f49e31e5c4d64e6687c18ce6b0da9da88bcf",
+            "source_support_policy": "attribute-source-support-v3",
+            "stage": "ATTRIBUTE_EXTRACTION",
+            "transport_schema_hash": "303e512a11819a80ad0cbc76d86321807371d403626a192929a255a2a79c0e38",
+            "unit_interpretation_version": "source-unit-interpretation-v4",
+            "version": "attribute-assertions-v1"
+          }
+        ],
+        "version": "recognition-and-page-attributes-v1"
+      },
+      "max_attempts": 1,
+      "max_calls": 150,
+      "max_concurrent": 2,
+      "max_image_pixels": 20000000,
+      "max_input_bytes": 12582912,
+      "max_output_tokens": 16384,
+      "max_pages": 50,
+      "max_transport_bytes": 20971520,
+      "model": "gpt-6-luna",
+      "output_usd_per_million": null,
+      "pricing_basis": null,
+      "prompt_hash": "3db53b94226bc10f30fcefe25c381a68a488f0740a0b1a1a1cfc66f515559901",
+      "prompt_version": "attribute-engineering-v5",
+      "provider": "openai",
+      "response_audit_retention_days": 30,
+      "schema_hash": "6a03bb1a96698a48215e7bb645636a7ee0686271887a11993d7a9e12bb378572",
+      "schema_version": "recognition-and-page-attributes-v1",
+      "source_rules": "1e36f486c1234d927821a905979b15b3ec42f83dd030fe260df526633ab012eb",
+      "stage": "EQUIPMENT_RECOGNITION",
+      "stages": [
+        "EQUIPMENT_RECOGNITION",
+        "ATTRIBUTE_EXTRACTION"
+      ],
+      "timeout_seconds": 100,
+      "version": "phase-6r-profile-v1"
+    },
+    "profile_sha256": "878f72c7380eacf8a4672e138d0a3e74ddcd18ded1de460754142f4eb0e63f96",
+    "registry_structure_sha256": "5949e78bf34e2fa36345c4c4c4eb3a902e06bf12b80b2605e89af8f19bc0e1c1"
+  },
+  "pages": {
+    "C01": {
+      "analysis_png_sha256": "f819831b9d3cf9faf6fb6cc333f5fddf14c95cae92db07372cf6ec514e357f75",
+      "assembly_targets": 0,
+      "attribute_opportunities": 0,
+      "attribute_slot": null,
+      "cohort": "negative_control",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "owners": 0,
+      "page": 2,
+      "pdf_sha256": "42b1635d9e0adc76f5402be2fb94801548edb0e721dd465930cdf15d9f2911be",
+      "provider_png_sha256": "f819831b9d3cf9faf6fb6cc333f5fddf14c95cae92db07372cf6ec514e357f75",
+      "raster_bytes": 270140,
+      "recognition_body_bytes": 368315,
+      "recognition_body_sha256": "1c106c7eeba9fbef9c772a394f2c375e4ad7b83dab92b4242e1dd79fc306df65",
+      "recognition_slots": [
+        "07R"
+      ],
+      "source": "johnston-sec6-proposed.pdf"
+    },
+    "N01": {
+      "analysis_png_sha256": "abbce36e394a1279b7196b3bfe3d481839b91a095135da8aea14ae4d263e5124",
+      "assembly_targets": 5,
+      "attribute_opportunities": 29,
+      "attribute_slot": "04A",
+      "cohort": "new_source",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "owners": 6,
+      "page": 14,
+      "pdf_sha256": "e22a8a2fef665821eeb2b4a8db8168f62b044f667298e067ccbaf6775b069ce2",
+      "provider_png_sha256": "abbce36e394a1279b7196b3bfe3d481839b91a095135da8aea14ae4d263e5124",
+      "raster_bytes": 280854,
+      "recognition_body_bytes": 382599,
+      "recognition_body_sha256": "421d312e402cf3318ffe13b999c290f2e2eed01ef900cbc7967635d6c6059345",
+      "recognition_slots": [
+        "04R"
+      ],
+      "source": "101946_Eaton.PDF"
+    },
+    "N02": {
+      "analysis_png_sha256": "1e7d9a6245415b965751dbbe066ed74730647562ab0e78d83e380798f716f1a5",
+      "assembly_targets": 0,
+      "attribute_opportunities": 6,
+      "attribute_slot": "05A",
+      "cohort": "new_source",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "owners": 3,
+      "page": 344,
+      "pdf_sha256": "c3144edd3d4bb7ade6373a6025d9af251f813292ff967dbead8efb9aa931ca82",
+      "provider_png_sha256": "1e7d9a6245415b965751dbbe066ed74730647562ab0e78d83e380798f716f1a5",
+      "raster_bytes": 187892,
+      "recognition_body_bytes": 258651,
+      "recognition_body_sha256": "e135a34793ee4cdfc49ce76a627ba84f4964489758de0098c865b9af2bc5ad47",
+      "recognition_slots": [
+        "05R"
+      ],
+      "source": "101334_Siemens.pdf"
+    },
+    "N03": {
+      "analysis_png_sha256": "e84105ca3085f4e85c2ed9c527c215266fc7ddc1348acbb7382496dce47d3edd",
+      "assembly_targets": 0,
+      "attribute_opportunities": 4,
+      "attribute_slot": "06A",
+      "cohort": "new_source",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "owners": 2,
+      "page": 56,
+      "pdf_sha256": "3b6ced0dce3fbd357bbd88e0aad7cc3dbbc542766a24d969da162edc3bce9fb9",
+      "provider_png_sha256": "e84105ca3085f4e85c2ed9c527c215266fc7ddc1348acbb7382496dce47d3edd",
+      "raster_bytes": 201128,
+      "recognition_body_bytes": 276299,
+      "recognition_body_sha256": "836c9aa222c689471b5988c88e97864f96daa5e9a253234e179962965ff27f9c",
+      "recognition_slots": [
+        "06R"
+      ],
+      "source": "611-SD 26 01 00 - Distribution - REVIEWED 2026-09-29.pdf"
+    },
+    "R01": {
+      "analysis_png_sha256": "a8d945d32113cb36a4de170d5013d03498e695c884cb3eba33c354e990748d68",
+      "assembly_targets": 7,
+      "attribute_opportunities": 0,
+      "attribute_slot": null,
+      "cohort": "repeat",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "owners": 8,
+      "page": 34,
+      "pdf_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+      "provider_png_sha256": "a8d945d32113cb36a4de170d5013d03498e695c884cb3eba33c354e990748d68",
+      "raster_bytes": 140471,
+      "recognition_body_bytes": 195423,
+      "recognition_body_sha256": "01024ab5f939ec7725ae2400ea2f921214dae5ed56bd97d447b37ffacf1a9685",
+      "recognition_slots": [
+        "01R",
+        "08R"
+      ],
+      "source": "eaton-panel-drawings.pdf"
+    },
+    "R02": {
+      "analysis_png_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "assembly_targets": 4,
+      "attribute_opportunities": 14,
+      "attribute_slot": "02A",
+      "cohort": "repeat",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "owners": 5,
+      "page": 1,
+      "pdf_sha256": "ef70737c70a64667e65214888c39f4981c09e6b99c160021b9004e17f6cc8499",
+      "provider_png_sha256": "f9cddd041da232cb4d5c807d5b893430978f47f95e27a18fd1300b3622d85b9d",
+      "raster_bytes": 286986,
+      "recognition_body_bytes": 390775,
+      "recognition_body_sha256": "dd816afd4592f05c4d6f03ae47c11d6afd20dddb57749c7368422fd3921e5bc8",
+      "recognition_slots": [
+        "02R"
+      ],
+      "source": "siemens-panel-drawing.pdf"
+    },
+    "R03": {
+      "analysis_png_sha256": "82dec6672201ac6754bb32e33b0476272580ea27a92ec9bde238429b334fd711",
+      "assembly_targets": 0,
+      "attribute_opportunities": 22,
+      "attribute_slot": "03A",
+      "cohort": "repeat",
+      "dimensions": [
+        1700,
+        2200
+      ],
+      "owners": 8,
+      "page": 5,
+      "pdf_sha256": "3237766ea11e0049ee7aba48fab89ff062764032ffc4655d569e5e887fb4be15",
+      "provider_png_sha256": "82dec6672201ac6754bb32e33b0476272580ea27a92ec9bde238429b334fd711",
+      "raster_bytes": 650966,
+      "recognition_body_bytes": 876083,
+      "recognition_body_sha256": "a4f85adc6d0371cf070ece6567e7ce7b3dac317ab9a4e914a351632a0b318922",
+      "recognition_slots": [
+        "03R"
+      ],
+      "source": "UPS1.pdf"
+    }
+  },
+  "private_expectations_sha256": "c27c2e1d6638fe7ea97ae71a86c8f76b920e53ec5d8fe0ed5194b4b407684200",
+  "renderer": {
+    "pillow": "12.3.0",
+    "processing_profile_sha256": "db45c5e52262026bef6a8fc68e76a47a96440233c663ec984f8c15bbfc823e23",
+    "pymupdf": "1.28.2"
+  },
+  "repository_default_profile_sha256": "bd8564b2301f5ec6ad97d20c10473cb250b89de6668073489dcd2664085d5377",
+  "schema_head": "6r_0014t_parent_evidence",
+  "slot_order": [
+    "01R",
+    "02R",
+    "02A",
+    "03R",
+    "03A",
+    "04R",
+    "04A",
+    "05R",
+    "05A",
+    "06R",
+    "06A",
+    "07R",
+    "08R"
+  ],
+  "source_commit": "30b3b124e2977fc201ec4542e6352bdc88dc3d04"
+}

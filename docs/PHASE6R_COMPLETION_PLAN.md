@@ -33,6 +33,8 @@ Preserve the adopted Stage 1 prompt and catalog at the audited revision. The las
 
 **Acceptance.** A reviewed matrix lists material gates, exact versions and representative case coverage. Existing scores remain immutable. Every paid call requires separately approved exact sources/context and a bounded cost and attempt ledger.
 
+[Milestone 1 candidate pins, engineering matrix and proposed gates](../evals/phase6r/final-readiness/MILESTONE-1.md) are ready for independent review.
+
 ### 2. Current-head release qualification on disposable services — mandatory
 
 **Objective and scope.** Run Linux CI-equivalent backend, PostgreSQL 16, Redis, object storage, Tesseract, frontend, debugger and relevant browser suites. Exercise fresh install and bootstrap, canonical-head restart and additive upgrades from relevant supported heads. Reuse the prior scoped cleanup rehearsal. Inspect built API/worker assets and profiles, stale selectors, canonical projections, SQL tables and constraints, API clients, UI bundles, and debugger grants. Exercise nonempty two-stage publication through the existing loopback fixture and prepared source reuse. Check crash before/after send and commit, late results, leases, deduplicated delivery, retry/resume, per-document cancellation and batch detach, budget and authorization guards, large images and request limits, missing source, repeat/shared owners, and competing claims. Verify restricted exact audit export, no-network controls, protected object retention and read-only access.
