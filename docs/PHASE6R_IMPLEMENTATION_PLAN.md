@@ -1,5 +1,7 @@
 # Phase 6R implementation plan
 
+> **Completion planning after Milestone E.** See the [readiness audit and proposed completion plan](PHASE6R_COMPLETION_PLAN.md) for the remaining release work. The approved [extraction-only cutover](EXTRACTION_CUTOVER.md) supersedes the whole-application reset in this historical plan.
+
 > **F1-B4 precedence** · The [canonical recognition specification](specs/phase-6r-equipment-recognition.md) governs Stage 1 and its scoped database transition. Earlier recognition, handoff and rollout requirements in this document are historical where superseded.
 
 Status: **6R-A corrections ready for review. Begin 6R-B after review of the updated artifacts.**

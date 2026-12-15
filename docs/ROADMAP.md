@@ -88,6 +88,8 @@ capacity and dense-sheet legibility in the held-out work. Phase 6R captures page
 assembly membership as recognition provenance. Phase 8 establishes electrical connectivity.
 Cross-page and cross-document assembly context stays unresolved until reconciliation.
 [Assembly relationship verification](../evals/phase6r/ASSEMBLY-RELATIONSHIPS-VERIFICATION.md)
+The [proposed completion plan](PHASE6R_COMPLETION_PLAN.md) records the remaining
+release gates after Milestone E and the adoption of the refined Stage 2 baseline.
 
 Spreadsheet ingestion follows extraction acceptance and precedes entity resolution.
 

@@ -1,5 +1,7 @@
 # PowerForge Phase 6R — AI-First Extraction Redesign
 
+> **Current completion planning.** The [readiness audit](../PHASE6R_COMPLETION_PLAN.md) maps the original requirements to the canonical recognition and Stage 2 specifications. The [extraction-only cutover](../EXTRACTION_CUTOVER.md) supersedes the original whole-application reset.
+
 > **F1-B4 precedence** · The [canonical recognition specification](phase-6r-equipment-recognition.md) governs Stage 1 and its scoped database transition. Earlier recognition, handoff and rollout requirements in this document are historical where superseded.
 
 > **F1-C6 source scope** · The approved [engineering extraction objective](phase-6r-attribute-extraction-objective.md#2-attribute-extraction-scope) defines the equipment-document acceptance boundary. Prose, diagrams and tables refer to content within eligible equipment documents. Standalone consultant single-line diagrams and system-level distribution drawings belong to topology extraction.
