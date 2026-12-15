@@ -519,8 +519,10 @@ class ExtractionCoordinator:
                     or parent.result_hash != wire.upstream_hash
                 ):
                     raise ValueError("Stage 2 dispatch differs from the pinned prerequisite")
-        delivery.provider_request_hash = dispatch_hash(request)
-        delivery.provider_started_at = self.now()
+        request_hash = dispatch_hash(request)
+        started_at = self.now()
+        delivery.provider_request_hash = request_hash
+        delivery.provider_started_at = started_at
         self.session.flush()
 
     def _telemetry(
