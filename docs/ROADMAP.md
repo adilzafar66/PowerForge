@@ -93,6 +93,13 @@ release gates after Milestone E and the adoption of the refined Stage 2 baseline
 
 Spreadsheet ingestion follows extraction acceptance and precedes entity resolution.
 
+### Deferred evidence localization improvements
+
+Phase 6R retains evidence measurement and the frozen live acceptance thresholds. Further localization investigation and optimization move to later development so PowerForge can prioritize core application functionality. Engineering correctness and evidence correctness remain independently assessed. An unmet evidence gate requires an explicit review decision with the recorded result and threshold. The remaining E3-R engineering extraction improvements are tracked separately. [Phase 6R completion plan](PHASE6R_COMPLETION_PLAN.md) · [Independent Milestone 3A review](../evals/phase6r/final-readiness/MILESTONE-3A.md#independent-review-and-scope-decision)
+
+- Investigate minor improvements to evidence localization instructions and spatial representation.
+- Investigate reliable source-derived spatial grounding using native PDF text, OCR and source geometry to supplement AI-reported evidence. Preserve the original evidence and abstain when source associations are ambiguous.
+
 ## Phase 7 — Entity resolution
 
 Determine whether extracted mentions/candidates refer to the same physical equipment lineage. Signals may include tag, equipment type, manufacturer/model, ratings, voltage, document context, location, connected equipment, spatial context, and topology context.

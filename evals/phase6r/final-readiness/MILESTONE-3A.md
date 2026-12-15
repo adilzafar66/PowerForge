@@ -1,6 +1,6 @@
 # Phase 6R Milestone 3A — Offline engineering and evidence investigation
 
-**Review decision.** Keep qualified runtime `6b94be903753fdcdfa6f5efd53fe97972eacdad7` and the adopted extraction instructions. The archived evidence regression is real. It includes wrong source rows, correct equipment cited without the relevant value or header, and a few historical judgments that conflate field localization with equipment localization. The exact raster and viewer checks found no page-wide coordinate transformation defect. Carry these distinctions into the existing live scorecard. Preserve the published E3 and E3-R scores. [Milestone 2 qualification](MILESTONE-2.md) · [Original E3-R results](../stage2-e1/E3-R-ENGINEERING-REVIEW.md)
+**Review decision.** The independent manual localization review of D03, D04, D05, D07 and H02 is complete. Preserve qualified runtime `6b94be903753fdcdfa6f5efd53fe97972eacdad7`, the adopted Stage 1 and Stage 2 configurations, and the published E3 and E3-R scores. Keep evidence measurement in the frozen live campaign. Further localization investigation and optimization are deferred so development can focus on core application functionality. [Milestone 2 qualification](MILESTONE-2.md) · [Original E3-R results](../stage2-e1/E3-R-ENGINEERING-REVIEW.md)
 
 ## Exact-raster replay
 
@@ -44,6 +44,17 @@ The remaining scoring distinction is between hitting the identified equipment an
 
 **Restricted review artifacts.** The private review directory is `evals/extraction/private/phase6r-final-readiness/m3a-review/overlays-final/`. It contains the exact rasters, seven A/B crop pairs and `replay.json`, including original rectangles and the mapping to admitted and published evidence. The public [replay manifest](milestone-3a-replay.json) gives the file digests and case counts. Keep the source images, crops and raw responses in the restricted directory rather than Git.
 
+## Independent review and scope decision
+
+The evidence localization regression is genuine, and both configurations exhibit localization limitations. The independent review confirmed wrong rows, incomplete context and cases where a region reaches the correct equipment but misses the proposed value. Block-level offsets in the original rectangles make AI spatial coordinate estimation a plausible major contributor. Its relative contribution remains unmeasured. The tested application-side coordinate transformations and evidence publication mechanisms functioned correctly. Preserve the original regions and continue assessing engineering correctness independently from evidence correctness.
+
+Two strategies are reserved for later development:
+
+1. Investigate minor changes to evidence localization instructions and spatial representation.
+2. Investigate reliable source-derived spatial grounding using native PDF text, OCR and source geometry to supplement AI-reported evidence. Preserve original evidence alongside any supplemental grounding and abstain when the association is ambiguous.
+
+Both strategies remain outside the Phase 6R implementation scope. The planned live campaign retains all frozen evidence measurements, scoring criteria and numerical thresholds. An unmet or unevaluable evidence gate requires explicit review of the observed result and its impact on acceptance. Historical scores remain unchanged. [Completion plan](../../../docs/PHASE6R_COMPLETION_PLAN.md) · [Deferred roadmap work](../../../docs/ROADMAP.md#deferred-evidence-localization-improvements)
+
 ## Remaining engineering deficiencies
 
 | Mechanism | Retained E3-R evidence | Narrow candidate refinement if live results justify it |
@@ -54,7 +65,7 @@ The remaining scoring distinction is between hitting the identified equipment an
 | VFD duty class | H03 B3 returns 1.5 kW without heavy-duty qualification from the catalogue title. A5 retains it, while B5–B7 already retain heavy duty for current ratings. The failed opportunity is `H03-04`, with the correct magnitude but incomplete applicability. | Trace headline ratings back to the matching technical row and retain the duty class for the specific quantity when it determines applicability. |
 | Unsupported role or origin | E07 B1/B2/B4 remain unresolved. The `15R` suffix, 26.9 A direction and 60 A breaker role do not establish unconditional engineering values. B3's regeneration is a defensible contextual inference, with drive versus system applicability unresolved. Its EXTRACTED origin remains incorrect. | Retain meaningful source literals where the role cannot be resolved. Keep system and device applicability distinct. Preserve valid contextual inference with provenance and uncertainty. |
 
-These are provider interpretation, omission or evidence-selection issues. The archive contains the disputed proposals before normalization, and the reviewed stage results persist them with their original admitted semantics. The invalid D07 region is a provider representation failure handled by the existing admission guard. The adopted prompt already addresses distinct conditions, provisional status, supported inferences and additional evidence regions. A narrowly phrased example or field-specific reminder would be justified only by a repeated, material failure in live validation. No instruction change is proposed as a prerequisite to running the frozen campaign. [Current Stage 2 instructions](../../../packages/extraction/src/powerforge_extraction/prompts/attribute_engineering.txt) · [E3-R engineering decisions](../stage2-e1/E3-R-ENGINEERING-REVIEW.md#consolidated-manual-review)
+These E3-R interpretation and omission findings remain separate from the localization deferral. The archive contains the disputed proposals before normalization, and the reviewed stage results persist them with their original admitted semantics. The adopted prompt already addresses distinct conditions, provisional status and supported inferences. A repeated, material engineering failure in live validation could justify separate review of a narrowly phrased example or field-specific reminder. The frozen campaign uses the adopted instructions. [Current Stage 2 instructions](../../../packages/extraction/src/powerforge_extraction/prompts/attribute_engineering.txt) · [E3-R engineering decisions](../stage2-e1/E3-R-ENGINEERING-REVIEW.md#consolidated-manual-review)
 
 ## Readiness for the frozen live campaign
 
