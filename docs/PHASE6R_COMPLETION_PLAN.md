@@ -55,6 +55,8 @@ Disposable qualification results, corrected runtime pin and remaining limitation
 
 Milestone 3A records the offline archive replay, evidence distinctions and outstanding live and backend checks. Live execution remains a separate approval gate. [Milestone 3A investigation](../evals/phase6r/final-readiness/MILESTONE-3A.md)
 
+The frozen full and conditional-skip production-path rehearsals are complete. Live dispatch remains gated on exact source-sharing authorization, confirmed PowerForge billing and testable restricted audit access. [Live execution readiness](../evals/phase6r/final-readiness/MILESTONE-3-LIVE-READINESS.md)
+
 ### 4. Verify the authorized target and close Phase 6R — mandatory
 
 **Objective and scope.** Identify target cluster and schema, matching component builds, effective worker slots, source and audit storage lifecycle, queue namespace and operator grants. Use a rehearsed backup and compatible recovery plan appropriate to the actual deployment. Verify installed request/profile identities and smoke the ordinary Documents and Debugger paths with controlled existing fixtures or an isolated target clone. Confirm health, source binding, honest evidence display, stale execution fencing and access controls. Preserve applicable approved concurrency and retry configuration.
