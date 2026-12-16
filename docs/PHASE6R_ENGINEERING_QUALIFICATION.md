@@ -1,6 +1,6 @@
 # Phase 6R engineering evaluation and release qualification
 
-The consolidated candidate at `ad4821ea59eec028a5fd0d138621a76357a4c616` retains the Stage 1 tag refinement and restores qualified Stage 2 guidance. Milestone 3D approved the candidate for progression. Engineering acceptance and any bounded exceptions remain 3F decisions.
+The consolidated candidate at `ad4821ea59eec028a5fd0d138621a76357a4c616` retains the Stage 1 tag refinement and restores qualified Stage 2 guidance. Milestone 3D approved the candidate for progression. The [independent 3F decision](#independent-acceptance-decision) approves the final `b1d089c` runtime and its bounded engineering scope.
 
 ## Refined Stage 2 evaluation
 
@@ -21,7 +21,7 @@ On 88 in-scope historical opportunities, reviewed recall was 87/88 baseline vers
 
 ## Milestone 3 findings and gates
 
-The frozen results remain in `44056d3:evals/phase6r/final-readiness/MILESTONE-3-ADJUDICATION.md` and the frozen criteria in `2f8e41504ff4cb2d034762cb1d52a24665ceea13:evals/phase6r/final-readiness/MILESTONE-1.md`. 3B revised strict Stage 2 correctness to 141/152 (92.8%) against 90%, with original bound 133–148/152 preserved. Recognition precision, recall and registry type, breaker multiplicity, extracted value recall, unsupported-assertion bounds and ownership passed their applicable frozen gates. The following remain open.
+The frozen results remain in `44056d3:evals/phase6r/final-readiness/MILESTONE-3-ADJUDICATION.md` and the frozen criteria in `2f8e41504ff4cb2d034762cb1d52a24665ceea13:evals/phase6r/final-readiness/MILESTONE-1.md`. 3B revised strict Stage 2 correctness to 141/152 (92.8%) against 90%, with original bound 133–148/152 preserved. Recognition precision, recall and registry type, breaker multiplicity, extracted value recall, unsupported-assertion bounds and ownership passed their applicable frozen gates. The following failed their frozen thresholds. The approved exceptions are recorded in the [independent acceptance decision](#independent-acceptance-decision).
 
 | Gate | Threshold | Frozen measured outcome and practical implication |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ The working database was inspected using read-only aggregate queries. Before and
 
 ## Milestone 3F final engineering and operational acceptance recommendation
 
-**Recommendation for independent approval.** Accept the qualified candidate `b1d089cc89b11317278bf58c95a4a6225ba7ec76` for a review-assisted extraction release, subject to explicit approval of the seven bounded engineering exceptions below and the recorded operational and live-validation limits. The supported use is to surface source-linked equipment and attribute candidates in Documents and the Extraction Debugger for engineering review. Engineers must verify required equipment inventory, identifiers, assembly membership, attribute roles, conditions and source support before relying on candidates for model authoring, matching or study inputs. Fully automatic extraction, reconciliation and engineering readiness remain outside the proposed release claim. Until the reviewer records those decisions, Phase 6R acceptance remains open.
+**Recommendation submitted to independent review.** Accept the qualified candidate `b1d089cc89b11317278bf58c95a4a6225ba7ec76` for a review-assisted extraction release, subject to explicit approval of the seven bounded engineering exceptions below and the recorded operational and live-validation limits. The supported use is to surface source-linked equipment and attribute candidates in Documents and the Extraction Debugger for engineering review. Engineers must verify required equipment inventory, identifiers, assembly membership, attribute roles, conditions and source support before relying on candidates for model authoring, matching or study inputs. Fully automatic extraction, reconciliation and engineering readiness remain outside the proposed release claim. The subsequent [independent decision](#independent-acceptance-decision) records the approval under that scope.
 
 The candidate carries the retained Stage 1 tag refinement and the restored Stage 2 catalog. Milestone 3E removed redundant manifest labels and changed execution identities. The [qualified release pins](phase6r-release-pins.json) record the exact profile, source and provider body identities. The schema head remains `6r_0014t_parent_evidence`. This review uses the original frozen matrix and scores. Later targeted results and semantic adjudication are identified separately. [Frozen matrix and thresholds](https://github.com/adilzafar66/PowerForge/blob/2f8e41504ff4cb2d034762cb1d52a24665ceea13/evals/phase6r/final-readiness/MILESTONE-1.md#proposed-acceptance-criteria) · [Frozen adjudication](https://github.com/adilzafar66/PowerForge/blob/44056d3/evals/phase6r/final-readiness/MILESTONE-3-ADJUDICATION.md) · [Independent 3B adjudication](https://github.com/adilzafar66/PowerForge/blob/fe745a0/evals/phase6r/final-readiness/MILESTONE-3B.md)
 
@@ -138,3 +138,21 @@ Approve the seven exceptions individually, the narrow review-assisted release sc
 Defer further prompt tuning, assembly repeatability, independent multi-parent validation, evidence instruction/spatial representation and source-grounding experiments, and the remaining E3-R issues involving omitted defensible inferences, compound voltage applicability, transformer impedance conditions and provisional disposition, VFD duty-class conditions and recurring Siemens identifiers. Phase 7 physical identity and configuration reconciliation remain separate. The original engineering thresholds and deferral decisions stand.
 
 After independent 3F approval, Milestone 4 still requires separate target authorization and verification. This review did not deploy, change runtime or acceptance criteria, authorize private-data disposal, or initiate provider calls. Existing source and restricted evidence remain in place.
+
+### Independent acceptance decision
+
+**Milestone 3F is complete.** The independent review approved `b1d089cc89b11317278bf58c95a4a6225ba7ec76` for review-assisted engineering extraction, with the following seven bounded exceptions. The original frozen thresholds, denominators, results and failure labels remain as recorded in the table above.
+
+| Approved exception | Accepted release boundary |
+| --- | --- |
+| Exact determinate matched tags | Retain the validated delimiter mitigation. Verify exact tags against the source before using them for lookup or linking. |
+| Membership recall | Treat resolved and unresolved assembly references as candidates. Check supplied inventory and assembly completeness, especially on continuation and multi-parent pages. |
+| Exact-field identifier recall | Verify the full identifier, registry field, and component owner before matching or downstream use. Keep the semantic sensitivity separate from the frozen exact-field result. |
+| Collective extracted-claim evidence sufficiency | Use the highlights to navigate. Review the applicable source row or block, label and material conditions before accepting the claim. |
+| Occurrence-specific localization | Confirm the occurrence against the source, including neighboring rows with identical values. Keep the original regions and independent localization judgments. |
+| Dense source-target correctness | Review dense schedules at the applicable row and header before assigning a value to a device. |
+| Dense engineering recall with sufficient cited support | Use dense candidates as review inputs and establish sufficient source support before reuse in engineering. |
+
+The review also approved the documented operational limitations. The isolated publication settlement failure remains unexplained after the successful reruns. The exact final configuration retains offline wire and publication qualification and component-level live evidence, with no direct matched live Stage 2 trial of the combined configuration. The review-assisted scope, stop conditions for mechanical integrity, historical Retry/Resume incompatibility and deferred engineering improvements above remain in force.
+
+This decision completes 3F. Activation of the approved runtime and final Phase 6R closure still depend on the separately authorized [Milestone 4 target checks](PHASE6R_TARGET_VERIFICATION.md).

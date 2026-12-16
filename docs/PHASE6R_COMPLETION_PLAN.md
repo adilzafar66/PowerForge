@@ -1,6 +1,6 @@
 # Phase 6R readiness audit and completion plan
 
-**Status — Milestone 3F recommendation ready for independent approval.** Milestone 3D approved the consolidated candidate, which retains the Stage 1 tag refinement and restores qualified Stage 2 guidance. Final acceptance and target verification remain gated. Local disposal requires separate approval. [Consolidated engineering and operational report](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/evals/phase6r/final-readiness/FINAL-CANDIDATE.md) · [Milestone 3E execution and qualification](PHASE6R_ENGINEERING_QUALIFICATION.md#milestone-3e-checkout-cleanup-and-requalification)
+**Status — Milestone 3F approved and complete. Milestone 4 read-only preflight complete.** Milestone 3D approved the consolidated candidate, which retains the Stage 1 tag refinement and restores qualified Stage 2 guidance. Target activation and final Phase 6R closure remain gated. Local disposal requires separate approval. [Consolidated engineering and operational report](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/evals/phase6r/final-readiness/FINAL-CANDIDATE.md) · [Milestone 3E execution and qualification](PHASE6R_ENGINEERING_QUALIFICATION.md#milestone-3e-checkout-cleanup-and-requalification)
 
 The audited baseline used the Stage 1 prompt at `b08c702`, Stage 2 prompt `attribute-engineering-v5`, guidance `equipment-extraction-guidance-v3` and registry notes `registry-attribute-notes-v4`. Milestone 3B tested the revised Stage 1 tag wording and trial LV breaker guidance `equipment-extraction-guidance-v4`. The final candidate retains the 3B Stage 1 wording and restores the full Stage 2 manifest from `6b94be9`. The evaluated arm B is pinned to `9dd7bde`. The development registry includes the subsequent wording revision `3c5f856`, so its full digest identifies different instructions even though its notes version is still v4. [Stage 1 contract](specs/phase-6r-equipment-recognition.md) · [Stage 2 contract](specs/phase-6r-page-attribute-extraction.md) · [Evaluated pins](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/evals/phase6r/stage2-e1/arm-pins.json)
 
@@ -77,7 +77,7 @@ The frozen full and conditional-skip production-path rehearsals are complete. Th
 
 **Acceptance.** A reviewer records pass, hold or a bounded release exception for every unresolved gate, with its threshold, measured implication and allowed release claim. Approve the exact candidate and operating limits or hold progression. Use the original frozen scores even where a bounded exception is approved. This gate grants no deployment authorization. [Frozen acceptance criteria](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/evals/phase6r/final-readiness/MILESTONE-1.md#proposed-acceptance-criteria) · [Recorded failures and proposed exceptions](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/evals/phase6r/final-readiness/FINAL-CANDIDATE.md)
 
-The review recommends a bounded review-assisted extraction release of `b1d089c`. Independent disposition of all seven failed frozen gates and the operational and live-validation limitations remains pending. [Milestone 3F review and recommendation](PHASE6R_ENGINEERING_QUALIFICATION.md#milestone-3f-final-engineering-and-operational-acceptance-recommendation)
+**Closure.** The independent review approved `b1d089c` for review-assisted extraction, all seven bounded exceptions and the documented operational and live-validation limitations. The frozen outcomes and deferred work remain in the qualification record. [Milestone 3F decision](PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision)
 
 ### 4. Verify the authorized target and close Phase 6R — mandatory
 
@@ -86,6 +86,8 @@ The review recommends a bounded review-assisted extraction release of `b1d089c`.
 **Dependencies.** Milestone 3F acceptance following reviewed Milestone 3E cleanup and the disposable operational checks. Deployment approval is target-specific. A prior-head destructive transition requires its own reviewed allowlist, backup/restore evidence and authorization.
 
 **Acceptance.** Verified release revision, schema, service health, scoped rollout record, evidence export, and recovery instructions accompany final reviewer sign-off. Record remaining engineering and operational limitations, archived results, and any release scope conditions. On an already canonical target the release inventory requires no extraction-data cleanup.
+
+The working Compose target is at the expected schema head. The runtime requires a coordinated upgrade, and the Documents web service is stopped. Restore readiness, matched rollback artifacts and authenticated Debugger verification remain activation prerequisites. [Milestone 4 target verification and approval gate](PHASE6R_TARGET_VERIFICATION.md)
 
 ## Optional and deferred
 
