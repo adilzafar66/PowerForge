@@ -44,7 +44,7 @@ EQUIPMENT_DESCRIPTIONS = MappingProxyType(
     }
 )
 
-EQUIPMENT_EXTRACTION_GUIDANCE_VERSION = "equipment-extraction-guidance-v3"
+EQUIPMENT_EXTRACTION_GUIDANCE_VERSION = "equipment-extraction-guidance-v4"
 ATTRIBUTE_NOTES_VERSION = "registry-attribute-notes-v4"
 
 EQUIPMENT_EXTRACTION_GUIDANCE = MappingProxyType(
@@ -81,8 +81,11 @@ EQUIPMENT_EXTRACTION_GUIDANCE = MappingProxyType(
         EquipmentType.LV_BREAKER: (
             "Interpret breaker schedules, model-specific rating tables and trip-unit "
             "information together. Associate ratings and characteristics with the applicable "
-            "breaker model and configuration. A manufacturer's table of available ratings or "
-            "configurations does not independently establish the supplied configuration."
+            "breaker model and configuration. Distinguish breaker frame ratings from trip "
+            "ratings. Where a reported current rating is not explicitly identified as either, "
+            "use the equipment configuration, source context and established model-specific "
+            "knowledge to determine its engineering role. A manufacturer's table of available "
+            "ratings or configurations does not independently establish the supplied configuration."
         ),
         EquipmentType.CABLE: (
             "Interpret cable construction, conductor count, phase arrangement and parallel "

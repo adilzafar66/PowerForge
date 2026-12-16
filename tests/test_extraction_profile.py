@@ -152,9 +152,13 @@ def test_recognition_instructions_and_previous_catalog_pin():
     assert snapshot.read_text(encoding="utf-8").removesuffix("\n") == instructions
 
     assert profile.prompt_hash == (
-        "3db53b94226bc10f30fcefe25c381a68a488f0740a0b1a1a1cfc66f515559901"
+        "de1dca2939590dcc5f1289e54fa0fedc7b01525c5c72ff61e7ae1136a955523d"
     )
     for combined_hash, recognition_hash in (
+        (
+            "3db53b94226bc10f30fcefe25c381a68a488f0740a0b1a1a1cfc66f515559901",
+            "6b9b800d36e8abf192d13ed3138dd730bccf5ca9aa07498b2da636a6cee79acd",
+        ),
         (
             "92b3893cf2c6a1d339ddb635f54b63e55a0f38931843b70f67aaa91fe88dde15",
             "45771fc2c1e1d1b29c7a2d705ec634c84c667bee9e7008f598c847375e1d57a9",
@@ -203,18 +207,18 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     recognition, identity = resources["stages"]
     assert recognition["description_version"] == "equipment-descriptions-v5"
     assert identity_hash(recognition) == (
-        "0280a01ac408b9350b5e79bdb6cdcd8b5e68e29c5d2592cac16056c532f7a386"
+        "5e73394308772850c726189f39494f4e7cb13ac9c7df65ca71b2e9d98dde1c50"
     )
     assert recognition["prompt_hash"] == (
-        "6b9b800d36e8abf192d13ed3138dd730bccf5ca9aa07498b2da636a6cee79acd"
+        "c3d2673fd13e7dd20ef91f1d09638c6c8b430caae658f5b6ab4a4ef7de40f00a"
     )
     assert identity["version"] == "attribute-assertions-v1"
     assert identity["input_version"] == "attribute-page-image-v2"
     assert identity["request_digest_version"] == "responses-body-v1"
-    assert identity["equipment_guidance_version"] == "equipment-extraction-guidance-v3"
+    assert identity["equipment_guidance_version"] == "equipment-extraction-guidance-v4"
     assert identity["prompt_version"] == "attribute-engineering-v5"
     assert identity["registry_hash"] == (
-        "54e47650d30ed856ae40306d20283ab5cfa196bfd9a45a3e291714409aa213ca"
+        "2555dcc553c8eed2c2b8a85e4e4bf0d8f35ea1ab73ed9f46ea3bb4160846f818"
     )
     assert (
         identity["prompt_hash"]
@@ -227,6 +231,14 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["source_support_policy"] == "attribute-source-support-v3"
     assert identity["admission_policy"] == "attribute-admission-v3"
     assert identity["unit_interpretation_version"] == "source-unit-interpretation-v4"
+    previous_guidance = profile.model_dump(mode="json")
+    previous_guidance["manifest"]["stages"][1].update(
+        equipment_guidance_version="equipment-extraction-guidance-v3",
+        registry_hash="54e47650d30ed856ae40306d20283ab5cfa196bfd9a45a3e291714409aa213ca",
+    )
+    previous_guidance["schema_hash"] = identity_hash(previous_guidance["manifest"]["stages"])
+    with pytest.raises(ValueError, match="Pinned extraction resources"):
+        read_profile(previous_guidance)
     previous = profile.model_dump(mode="json")
     previous["manifest"]["attribute_descriptions"] = "registry-attribute-notes-v3"
     previous["manifest"]["stages"][1].update(
