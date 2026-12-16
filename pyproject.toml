@@ -36,6 +36,7 @@ known-first-party = [
 
 [tool.pytest.ini_options]
 pythonpath = [
+    ".",
     "services/api/src",
     "services/document-worker/src",
     "services/extraction-worker/src",
@@ -53,7 +54,7 @@ pythonpath = [
     "packages/provenance/src",
     "packages/ai/src",
 ]
-testpaths = ["tests"]
+testpaths = ["tests", "evals/regression/source/coverage"]
 markers = [
     "integration: tests that require running PostgreSQL and/or MinIO",
 ]

@@ -11,3 +11,6 @@ venv
 tools/extraction-debugger
 **/*.egg-info
 **/*.tsbuildinfo
+
+# Engineering evaluation inputs and outputs stay outside runtime build contexts.
+/evals/

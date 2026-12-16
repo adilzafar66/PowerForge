@@ -1,3 +1,0 @@
-Cable Schedule
-Equipment|Length
-C-1|10 furlong

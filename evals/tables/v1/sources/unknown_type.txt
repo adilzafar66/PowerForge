@@ -1,3 +1,0 @@
-Quantum Regulator Schedule
-Equipment|Rating (A)
-Q-1|400

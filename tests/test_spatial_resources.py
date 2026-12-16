@@ -60,9 +60,14 @@ def test_authored_native_ocr_unicode_sparse_and_unavailable_fixture_contracts(ca
         assert answer.structure_basis == "UNRESOLVED"
     if case["id"] == "native_pdf_reference":
         assert prepared.original.sha256 == sha(
-            (ROOT / "evals/tables/v1/sources/positioned_schedule.pdf").read_bytes()
+            (ROOT / "evals/regression/source/spatial/sources/positioned_schedule.pdf").read_bytes()
         )
-        assert encoded == (ROOT / "evals/tables/v1/sources/pdf_native_unresolved.txt").read_bytes()
+        assert (
+            encoded
+            == (
+                ROOT / "evals/regression/source/spatial/sources/pdf_native_unresolved.txt"
+            ).read_bytes()
+        )
 
 
 def test_new_resource_and_schema_identities_and_accepted_source_bytes_are_pinned():

@@ -43,7 +43,7 @@ def test_real_fixed_plan_derives_the_accepted_positioned_pdf_and_exposes_owned_a
 ):
     ctx = enrichment_ctx
     build_source(
-        ctx, Path("evals/tables/v1/sources/positioned_schedule.pdf").read_bytes(), "positioned.pdf"
+        ctx, Path("evals/regression/source/spatial/sources/positioned_schedule.pdf").read_bytes(), "positioned.pdf"
     )
     pending = start(ctx, profile_key="source-layout-v1")
     rid = pending["run"]["id"]

@@ -1,2 +1,0 @@
-2-Winding Transformer TX-H
-Secondary Voltage: 600 V

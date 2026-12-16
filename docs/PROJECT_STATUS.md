@@ -14,7 +14,7 @@ The Phase 6R quality correction is implemented for review on the development
 branch, with versioned recognition/attribute guidance, inference provenance,
 source-unit notation, redundancy diagnostics and Documents presentation changes.
 Offline verification passed 1,408 backend and 358 frontend tests. The
-[quality-correction handoff](PHASE6R_QUALITY_CORRECTION.md) records the Siemens
+[quality-correction handoff](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/docs/PHASE6R_QUALITY_CORRECTION.md) records the Siemens
 replay and the remaining authorized live-verification requirement.
 
 [ROADMAP.md](ROADMAP.md) is the canonical high-level plan for intended future scope; this file remains authoritative for implementation status.
@@ -334,7 +334,7 @@ Validation: **1,064 backend tests passed with live integrations, no skips**; off
 The operation owns the preview, consent, source bindings and per-page extraction.
 The Documents workspace reviews the single extraction run and its candidate groups,
 evidence and attempts. Held-out evaluation and authorized cutover are planned in
-[Phase 6R-F](PHASE6R_IMPLEMENTATION_PLAN.md#6r-f--comparative-evaluation-production-hardening-and-cutover).
+[Phase 6R-F](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/docs/PHASE6R_IMPLEMENTATION_PLAN.md#6r-f--comparative-evaluation-production-hardening-and-cutover).
 
 ## Later phases
 

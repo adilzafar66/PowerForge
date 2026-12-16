@@ -61,7 +61,7 @@ def test_optional_drawing_structure_preserves_exact_readings(count, reason):
 
 
 def test_accepted_positioned_pdf_has_new_justified_cells_and_header_ownership():
-    source = Path("evals/tables/v1/sources/positioned_schedule.pdf").read_bytes()
+    source = Path("evals/regression/source/spatial/sources/positioned_schedule.pdf").read_bytes()
     layout, projection = derive(prepare_pdf(source))
     assert len(layout.tables) == 1
     table = layout.tables[0]
@@ -166,14 +166,17 @@ def test_source_geometry_preserves_gold_cell_and_header_membership():
     import json
 
     layout, projection = derive(
-        prepare_pdf(Path("evals/tables/v1/sources/positioned_schedule.pdf").read_bytes())
+        prepare_pdf(
+            Path("evals/regression/source/spatial/sources/positioned_schedule.pdf").read_bytes()
+        )
     )
     assert len(layout.tables[0].cells) == 4
     assert len([c for c in layout.tables[0].cells if c.headers]) == 2
     # The existing visible-source gold is independent of both recognizers. Preserve
     # its original reliability labels; compare only source cell/header geometry here.
-    corpus = json.loads(Path("evals/tables/v1/corpus.json").read_text())
-    gold = next(c for c in corpus["cases"] if c["id"] == "pdf_native_unresolved")["tables"][0]
+    gold = json.loads(
+        Path("evals/regression/source/spatial/positioned_schedule.gold.json").read_text()
+    )
     cells = projection["tables"][0]["cells"]
     aliases = {c["ref"]: [c["row"], c["column"]] for c in cells}
     actual = {

@@ -1,6 +1,6 @@
 # Canonical Stage 2 working-environment cutover
 
-This procedure requires final approval for the target, exact inventory, backup and maintenance window. The cleanup accepts two explicitly reviewed starting heads: `6r_0014l_server_owned_output` and `6r_0014n_recognition_persistence`. Supply the exact starting revision with `source_head`. For the working environment observed at `6r_0014l_server_owned_output`, clean up before upgrading through `6r_0014m_recognition_audit`, `6r_0014n_recognition_persistence` and `6r_0014o_attribute_publication`. The API image automatically runs Alembic at startup. Keep it stopped until the controlled migration step. [Earlier-head rehearsal](../evals/phase6r/f1c5/EARLIER-HEAD-REHEARSAL.md)
+This procedure requires final approval for the target, exact inventory, backup and maintenance window. The cleanup accepts two explicitly reviewed starting heads: `6r_0014l_server_owned_output` and `6r_0014n_recognition_persistence`. Supply the exact starting revision with `source_head`. For the working environment observed at `6r_0014l_server_owned_output`, clean up before upgrading through `6r_0014m_recognition_audit`, `6r_0014n_recognition_persistence` and `6r_0014o_attribute_publication`. The API image automatically runs Alembic at startup. Keep it stopped until the controlled migration step. [Earlier-head rehearsal](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/evals/phase6r/f1c5/EARLIER-HEAD-REHEARSAL.md)
 
 ## Approved scope
 

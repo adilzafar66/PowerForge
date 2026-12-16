@@ -4,10 +4,16 @@ import json
 from pathlib import Path
 
 import pytest
+from evals.regression.source.spatial_evaluation import (
+    MeteredStorage,
+    derive,
+    evaluate,
+    prepare,
+    render,
+)
+from evals.regression.source.spatial_evaluation_gold import load_cases, read_source
+from evals.regression.source.spatial_evaluation_scoring import raw_readings, score_layout
 
-from extraction_worker.spatial_evaluation import MeteredStorage, derive, evaluate, prepare, render
-from extraction_worker.spatial_evaluation_gold import load_cases, read_source
-from extraction_worker.spatial_evaluation_scoring import raw_readings, score_layout
 from powerforge_extraction.enrichment_prepare import sha
 from powerforge_extraction.enrichment_profiles import preparation_profile
 from powerforge_provenance.spatial_sources import load_positioned_text
@@ -15,7 +21,7 @@ from powerforge_shared.config import Settings, get_settings
 
 ROOT = Path(__file__).resolve().parents[1]
 EVALS = ROOT / "evals"
-CORPUS = EVALS / "spatial/v1/corpus.json"
+CORPUS = EVALS / "regression/source/spatial/corpus.json"
 
 
 def selected(case_id):

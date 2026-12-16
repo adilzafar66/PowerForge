@@ -1,0 +1,104 @@
+{
+  "id": "table",
+  "role": "native_text",
+  "anchor": "2-Winding Transformer Schedule",
+  "span": [
+    0,
+    30
+  ],
+  "landmarks": [
+    [
+      0,
+      0
+    ]
+  ],
+  "title": "2-Winding Transformer Schedule",
+  "rows": 2,
+  "columns": 2,
+  "orientation": "EQUIPMENT_ROWS",
+  "structure_basis": "UNRESOLVED",
+  "cells": [
+    {
+      "position": [
+        0,
+        0
+      ],
+      "text": "Equipment",
+      "state": "VALUE",
+      "row_span": 1,
+      "column_span": 1,
+      "header_role": "COLUMN",
+      "headers": [],
+      "role": "native_text",
+      "span": [
+        31,
+        40
+      ],
+      "text_basis": "NATIVE_VERIFIED"
+    },
+    {
+      "position": [
+        0,
+        1
+      ],
+      "text": "Secondary (V)",
+      "state": "VALUE",
+      "row_span": 1,
+      "column_span": 1,
+      "header_role": "COLUMN",
+      "headers": [],
+      "role": "native_text",
+      "span": [
+        41,
+        54
+      ],
+      "text_basis": "NATIVE_VERIFIED"
+    },
+    {
+      "position": [
+        1,
+        0
+      ],
+      "text": "TX-1",
+      "state": "VALUE",
+      "row_span": 1,
+      "column_span": 1,
+      "header_role": "NONE",
+      "headers": [
+        [
+          0,
+          0
+        ]
+      ],
+      "role": "native_text",
+      "span": [
+        55,
+        59
+      ],
+      "text_basis": "NATIVE_VERIFIED"
+    },
+    {
+      "position": [
+        1,
+        1
+      ],
+      "text": "600",
+      "state": "VALUE",
+      "row_span": 1,
+      "column_span": 1,
+      "header_role": "NONE",
+      "headers": [
+        [
+          0,
+          1
+        ]
+      ],
+      "role": "native_text",
+      "span": [
+        60,
+        63
+      ],
+      "text_basis": "NATIVE_VERIFIED"
+    }
+  ]
+}

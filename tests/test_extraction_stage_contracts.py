@@ -19,7 +19,7 @@ from powerforge_extraction.stage_contracts import (
 )
 from spatial_layout_support import derive, drawn_table, prepare_pdf, sources
 
-FIXTURE = Path("evals/tables/v1/sources/positioned_schedule.pdf")
+FIXTURE = Path("evals/regression/source/spatial/sources/positioned_schedule.pdf")
 
 
 @pytest.fixture

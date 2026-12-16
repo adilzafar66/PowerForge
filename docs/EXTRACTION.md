@@ -33,7 +33,7 @@ source and prerequisite identities.
 
 Stage 1 may report one immediate parent per occurrence. A same-page parent uses a server-resolved occurrence reference. An explicitly reported parent tag with no local reference remains unresolved. Both forms can be published without association evidence. The viewer shows the parent and offers association evidence controls only when usable locations are available. Stage 2 receives the admitted relationship as equipment context while preserving ordinary attribute ownership and evidence rules. The Documents viewer links to the resolved parent and locates membership evidence separately. This relationship describes assembly membership. Phase 8 handles electrical connectivity. Cross-page and cross-document identity and relationship resolution belong to reconciliation.
 
-Deployment requires additive migration `6r_0014t_parent_evidence` after `6r_0014s_assembly` and a coordinated rebuild of the API, extraction worker, and extraction control worker. Rebuild the web application for the parent assembly section and restart the Extraction Debugger after updating its backend and frontend. Let pending runs finish before deploying. Runs pinned to the previous recognition or Stage 2 projection cannot resume with the new resources. Existing published results remain readable. The migration preserves existing records and source artifacts. [Verification report](../evals/phase6r/ASSEMBLY-RELATIONSHIPS-VERIFICATION.md)
+Deployment requires additive migration `6r_0014t_parent_evidence` after `6r_0014s_assembly` and a coordinated rebuild of the API, extraction worker, and extraction control worker. Rebuild the web application for the parent assembly section and restart the Extraction Debugger after updating its backend and frontend. Let pending runs finish before deploying. Runs pinned to the previous recognition or Stage 2 projection cannot resume with the new resources. Existing published results remain readable. The migration preserves existing records and source artifacts. [Verification report](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/evals/phase6r/ASSEMBLY-RELATIONSHIPS-VERIFICATION.md)
 
 ## Review
 
@@ -81,13 +81,18 @@ profiles cannot resume. The earlier [working-environment cutover](EXTRACTION_CUT
 documents the one-time cleanup for the architecture transition. Provider and audit-writer
 credentials belong on the extraction worker.
 
-The `powerforge-eval-spatial` command measures local native/OCR and layout behavior.
-The held-out extraction evaluation is documented separately.
+From the repository root with the development dependencies installed, run the offline spatial benchmark. The evaluator is outside the extraction-worker package.
+
+```sh
+python -m evals.regression.source.spatial_evaluation --corpus evals/regression/source/spatial/corpus.json
+```
+
+The dedicated extraction control queue runs reconciliation independently of provider work. Measure readiness-to-claim delay, actual provider overlap, lease renewal and control-queue progress separately from provider latency. See [Phase 6R performance and cost](PHASE6R_PERFORMANCE.md) for the original workloads and thresholds.
 
 - [Canonical recognition specification](specs/phase-6r-equipment-recognition.md)
-- [Phase 6R extraction specification and historical Stage 1 design](specs/phase-6r-extraction-redesign.md)
-- [Original Phase 6R publication and API design](specs/phase-6r-contracts-v1.md)
-- [Evaluation protocol](../evals/phase6r/README.md)
+- [Phase 6R extraction specification and historical Stage 1 design](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/docs/specs/phase-6r-extraction-redesign.md)
+- [Original Phase 6R publication and API design](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/docs/specs/phase-6r-contracts-v1.md)
+- [Evaluation protocol](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/evals/phase6r/README.md)
 
 ### Stage 2 request and result
 

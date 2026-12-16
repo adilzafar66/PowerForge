@@ -80,14 +80,14 @@ The physical registry is not a complete coordination/arc-flash study-settings mo
 
 ## Phase 6 — AI engineering extraction
 
-The [approved design](specs/phase-6r-extraction-redesign.md) uses two AI stages on
+The [approved design](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/docs/specs/phase-6r-extraction-redesign.md) uses two AI stages on
 the same pinned source page and publishes immutable candidates for review.
-The [implementation plan](PHASE6R_IMPLEMENTATION_PLAN.md) tracks the milestone
+The [implementation plan](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/docs/PHASE6R_IMPLEMENTATION_PLAN.md) tracks the milestone
 sequence, held-out evaluation and authorized cutover. Evaluate reading and raster
 capacity and dense-sheet legibility in the held-out work. Phase 6R captures page-local
 assembly membership as recognition provenance. Phase 8 establishes electrical connectivity.
 Cross-page and cross-document assembly context stays unresolved until reconciliation.
-[Assembly relationship verification](../evals/phase6r/ASSEMBLY-RELATIONSHIPS-VERIFICATION.md)
+[Assembly relationship verification](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/evals/phase6r/ASSEMBLY-RELATIONSHIPS-VERIFICATION.md)
 The [proposed completion plan](PHASE6R_COMPLETION_PLAN.md) records the remaining
 release gates after Milestone E and the adoption of the refined Stage 2 baseline.
 
@@ -95,7 +95,7 @@ Spreadsheet ingestion follows extraction acceptance and precedes entity resoluti
 
 ### Deferred evidence localization improvements
 
-Phase 6R retains evidence measurement and the frozen live acceptance thresholds. Further localization investigation and optimization move to later development so PowerForge can prioritize core application functionality. Engineering correctness and evidence correctness remain independently assessed. An unmet evidence gate requires an explicit review decision with the recorded result and threshold. The remaining E3-R engineering extraction improvements are tracked separately. [Phase 6R completion plan](PHASE6R_COMPLETION_PLAN.md) · [Independent Milestone 3A review](../evals/phase6r/final-readiness/MILESTONE-3A.md#independent-review-and-scope-decision)
+Phase 6R retains evidence measurement and the frozen live acceptance thresholds. Further localization investigation and optimization move to later development so PowerForge can prioritize core application functionality. Engineering correctness and evidence correctness remain independently assessed. An unmet evidence gate requires an explicit review decision with the recorded result and threshold. The remaining E3-R engineering extraction improvements are tracked separately. [Phase 6R completion plan](PHASE6R_COMPLETION_PLAN.md) · [Independent Milestone 3A review](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/evals/phase6r/final-readiness/MILESTONE-3A.md#independent-review-and-scope-decision)
 
 - Investigate minor improvements to evidence localization instructions and spatial representation.
 - Investigate reliable source-derived spatial grounding using native PDF text, OCR and source geometry to supplement AI-reported evidence. Preserve the original evidence and abstain when source associations are ambiguous.
