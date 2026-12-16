@@ -1,0 +1,15 @@
+# Phase 6R performance, operating cost and concurrency
+
+These are historical measurements for their pinned implementations and workloads. They provide evidence for the control queue and concurrency design, and do not establish a new release throughput or pricing guarantee.
+
+| Study | Result and comparison limit |
+| --- | --- |
+| Offline prefork scaling, three trials per configuration | One, two and four slots produced 14.67, 27.95 and 47.24 pages/min, with peak observed provider overlap 1, 2 and 4. Median runtime was 40.91, 21.47 and 12.70 s. Four slots demonstrated 3.22× baseline locally. Per-run/global caps were 2/4, 2/4 and 4/4. |
+| Initial live one-/two-slot comparison | 9/9 versus 8/9 pages completed, 677.95 versus 330.00 s and 0.80 versus 1.45 **completed** pages/min. The partial two-slot arm left the gate open. Estimated US$0.155 for 35 calls under original reported pricing and cache use. |
+| Follow-up live two-/four-slot comparison | Both completed 9/9 pages. Run `a087111a` took 379.11 s at 1.42 pages/min. Run `3205c968` took 208.36 s at 2.59 pages/min. Actual overlap was 2 and 4. Token counts were 319,009/117,697 and 324,777/116,543 input/output, with estimated US$0.0948 and US$0.0767 costs. Warm-cache differences affect comparison. |
+| Dedicated control queue | Matched two-page workload reduced max reconciliation gap from 35.16 s to 15.07 s against the 20 s short test gate. Final qualification reused the sustained result of 15.31 s against 30 s. No change to release concurrency follows from this report. |
+| Stage 2 E2/E3-R | Refined median provider duration improved 28.0% historical, 26.1% scope-aligned historical and 25.1% matched holdout. Matched output tokens fell 17.0%, 19.0% and 6.9%. No repeat trials. Offline Eaton recovery carries no fabricated timing, usage or settlement. |
+| Milestone 3 frozen live | 13/13 settled (8 recognition, 5 attribute), zero retries. Medians 10.70 s and 37.83 s. 79,380 input and 37,785 output tokens. US$6.984744 reserved against US$7.00, estimated usage US$0.02559–0.03200. Serial campaign latency does not measure concurrent throughput. |
+| Milestone 3C | 7/7 settled (4 recognition, 3 attribute), zero retries. Medians 12.46 s and 33.82 s. 47,185 input and 25,480 output tokens. US$3.789688 reserved against US$3.80, estimated usage US$0.01727–0.02168. Cost ranges reflect unknown cache-write retention. |
+
+The original performance plan and runs at `ad4821ea59eec028a5fd0d138621a76357a4c616:docs/specs/phase-6r-attribute-extraction-performance.md` retain the trial designs, acceptance targets, separate queue and provider timings, and admission/settlement differences. E2 timing, token and case records remain at `b39c67f:evals/phase6r/stage2-e1/`. Milestone 3 and 3C originals are at `aa7f1fa:evals/phase6r/final-readiness/MILESTONE-3-LIVE-EXECUTION.md` and `00e66aa:evals/phase6r/final-readiness/MILESTONE-3C-LIVE.md`. Replays require the original profile, source and renderer pins and sealed ledgers. The original cost estimates are tied to their campaigns. [Engineering qualification](PHASE6R_ENGINEERING_QUALIFICATION.md)
