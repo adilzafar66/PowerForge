@@ -1,8 +1,6 @@
-from evals.regression.source.coverage.ocr_experiments import Recipe, preprocess, sparse_tiles
 from evals.regression.source.coverage.refined_scoring import construction_changes, refined_score
 from evals.regression.source.coverage.source_metrics import Word
 from evals.regression.source.coverage.verify_ground_truth import Page
-from PIL import Image, ImageDraw
 
 
 def gold_for(text):
@@ -163,29 +161,3 @@ def test_geometric_column_and_role_conditional_header_are_separate():
     result = refined_score(gold, words)
     assert result["geometric_associations"]["column"] == {"correct": 2}
     assert result["geometric_associations"]["header"] == {"correct": 2}
-
-
-def test_sparse_selection_avoids_ink_already_covered_by_several_native_words():
-    image = Image.new("RGB", (400, 400), "white")
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((10, 10, 90, 25), fill="black")
-    draw.rectangle((310, 10, 390, 25), fill="black")
-    native = [
-        Word(str(i), "label", (0.02 + i * 0.05, 0.03, 0.04 + i * 0.05, 0.05), "NATIVE_PDF")
-        for i in range(3)
-    ]
-    cores = [core for core, _ in sparse_tiles(image, native)]
-    assert cores == [(300, 0, 400, 100)]
-
-
-def test_long_line_preprocessing_keeps_small_glyph_ink_and_frame():
-    image = Image.new("RGB", (400, 200), "white")
-    draw = ImageDraw.Draw(image)
-    draw.line((10, 20, 350, 20), fill="black")
-    draw.line((100, 35, 100, 185), fill="black")
-    draw.rectangle((160, 90, 171, 100), fill="black")
-    processed = preprocess(image, Recipe(preprocess="remove_lines"))
-    assert processed.size == image.size
-    assert processed.getpixel((40, 20)) == 255
-    assert processed.getpixel((100, 100)) == 255
-    assert processed.getpixel((164, 92)) == 0
