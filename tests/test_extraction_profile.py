@@ -203,11 +203,11 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     profile = extraction_profile(Settings(_env_file=None, extraction_external_enabled=True))
     assert profile.instructions_for(STAGES[0]) == instructions()
     resources = manifest()
-    assert resources["attribute_descriptions"] == "registry-attribute-notes-v4"
+    assert "attribute_descriptions" not in resources
     recognition, identity = resources["stages"]
-    assert recognition["description_version"] == "equipment-descriptions-v5"
+    assert "description_version" not in recognition
     assert identity_hash(recognition) == (
-        "5e73394308772850c726189f39494f4e7cb13ac9c7df65ca71b2e9d98dde1c50"
+        "a6d1aa05bdf6e832957ab80bfe095e68cb54bb311bd4dc076b7b79f3355cc106"
     )
     assert recognition["prompt_hash"] == (
         "c3d2673fd13e7dd20ef91f1d09638c6c8b430caae658f5b6ab4a4ef7de40f00a"
@@ -215,7 +215,7 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["version"] == "attribute-assertions-v1"
     assert identity["input_version"] == "attribute-page-image-v2"
     assert identity["request_digest_version"] == "responses-body-v1"
-    assert identity["equipment_guidance_version"] == "equipment-extraction-guidance-v3"
+    assert "equipment_guidance_version" not in identity
     assert identity["prompt_version"] == "attribute-engineering-v5"
     assert identity["registry_hash"] == (
         "54e47650d30ed856ae40306d20283ab5cfa196bfd9a45a3e291714409aa213ca"
@@ -233,18 +233,18 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["unit_interpretation_version"] == "source-unit-interpretation-v4"
     previous_guidance = profile.model_dump(mode="json")
     previous_guidance["manifest"]["stages"][1].update(
-        equipment_guidance_version="equipment-extraction-guidance-v4",
         registry_hash="2555dcc553c8eed2c2b8a85e4e4bf0d8f35ea1ab73ed9f46ea3bb4160846f818",
     )
     previous_guidance["schema_hash"] = identity_hash(previous_guidance["manifest"]["stages"])
     with pytest.raises(ValueError, match="Pinned extraction resources"):
         read_profile(previous_guidance)
     previous = profile.model_dump(mode="json")
-    previous["manifest"]["attribute_descriptions"] = "registry-attribute-notes-v3"
-    previous["manifest"]["stages"][1].update(
-        equipment_guidance_version="equipment-extraction-guidance-v2",
-        registry_hash="84922004ac0ad421e8622d8fb207e6177ff9bb5ba76c93163db7d38b941bf8b0",
+    previous["manifest"]["attribute_descriptions"] = "registry-attribute-notes-v4"
+    previous["manifest"]["stages"][0]["description_version"] = "equipment-descriptions-v5"
+    previous["manifest"]["stages"][1]["equipment_guidance_version"] = (
+        "equipment-extraction-guidance-v3"
     )
+    previous["schema_hash"] = identity_hash(previous["manifest"]["stages"])
     with pytest.raises(ValueError, match="Pinned extraction resources"):
         read_profile(previous)
     for key in (
@@ -266,7 +266,7 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
             read_profile(stored)
 
 
-def test_cleanup_preserves_release_profile_identity_and_stored_reexecution():
+def test_release_pins_match_the_current_profile_and_can_reexecute():
     pins = json.loads(
         (Path(__file__).resolve().parents[1] / "docs/phase6r-release-pins.json").read_text()
     )

@@ -210,8 +210,17 @@ def admitted_page(ctx, source):
     return operation_id, run_id, units
 
 
-def test_publication_profile_change_stops_old_run_and_preserves_published_rows(
-    operation_context, monkeypatch
+def historical_catalog_manifest(manifest):
+    record = manifest()
+    record["attribute_descriptions"] = "registry-attribute-notes-v4"
+    record["stages"][0]["description_version"] = "equipment-descriptions-v5"
+    record["stages"][1]["equipment_guidance_version"] = "equipment-extraction-guidance-v3"
+    return record
+
+
+@pytest.mark.parametrize("change", ["publication-policy", "catalog-versions"])
+def test_profile_change_stops_old_run_and_preserves_published_rows(
+    operation_context, monkeypatch, change
 ):
     from powerforge_extraction import extraction_profile
     from powerforge_extraction.controls import RunExecution
@@ -220,11 +229,20 @@ def test_publication_profile_change_stops_old_run_and_preserves_published_rows(
     from powerforge_extraction.stage_execution import FakeExtractionProvider, StageResult
 
     ctx = operation_context
+    current_manifest = extraction_profile.manifest
     with monkeypatch.context() as previous:
-        previous.setattr(
-            extraction_profile, "ATTRIBUTE_PUBLICATION_VERSION", "attribute-publication-v2"
-        )
-        _, run_id, units = admitted_page(ctx, new_source(ctx, "publication-pin.pdf"))
+        if change == "catalog-versions":
+            previous.setattr(
+                extraction_profile,
+                "manifest",
+                lambda: historical_catalog_manifest(current_manifest),
+            )
+        else:
+            previous.setattr(
+                extraction_profile, "ATTRIBUTE_PUBLICATION_VERSION", "attribute-publication-v2"
+            )
+        source = new_source(ctx, "historical-pin.pdf")
+        _, run_id, units = admitted_page(ctx, source)
         assert execute_unit(
             units["EQUIPMENT_RECOGNITION"],
             ctx["factory"],
@@ -235,9 +253,9 @@ def test_publication_profile_change_stops_old_run_and_preserves_published_rows(
     with ctx["factory"].begin() as session:
         recognition = units["EQUIPMENT_RECOGNITION"]
         attribute = units["ATTRIBUTE_EXTRACTION"]
-        assert session.get(RunExecution, run_id).configuration["manifest"][
-            "publication_version"
-        ] == ("attribute-publication-v2")
+        historical_configuration = session.get(RunExecution, run_id).configuration
+        historical_hash = session.get(ExtractionRun, run_id).profile_hash
+        assert historical_configuration["manifest"] != current_manifest()
         result_hash = session.get(StageResult, recognition).result_hash
         candidate = session.scalar(
             select(Candidate.id).where(Candidate.work_unit_id == recognition)
@@ -255,6 +273,19 @@ def test_publication_profile_change_stops_old_run_and_preserves_published_rows(
         assert session.get(Candidate, candidate).work_unit_id == recognition
         with pytest.raises(ExtractionConflict, match="Pinned extraction resources"):
             coordinator.retry(run_id)
+
+    root = ctx["operation_base"].removesuffix("/extraction")
+    path = f"{root}/documents/{source['revision_document_id']}/extraction/runs/{run_id}"
+    detail = client.get(path)
+    assert detail.status_code == 200, detail.text
+    assert detail.json()["run"]["profile_hash"] == historical_hash
+    assert not detail.json()["can_retry"]
+    candidates = client.get(f"{path}/candidates")
+    assert candidates.status_code == 200, candidates.text
+    assert candidates.json()["total"] == 1
+    assert client.post(f"{path}/retry", json={}).status_code == 409
+    with ctx["factory"]() as session:
+        assert session.get(RunExecution, run_id).configuration == historical_configuration
 
 
 @pytest.mark.parametrize("exceeded", ["bytes", "pixels", "both"])
@@ -2729,17 +2760,26 @@ def test_retry_older_run_keeps_latest_attempt_and_empty_result_distinct(operatio
     assert runs["effective_result"]["recognition_empty"]
 
 
-def test_assembly_relationship_survives_dispatch_publication_and_signed_evidence(operation_context):
+@pytest.mark.parametrize("historical", [False, True])
+def test_assembly_relationship_survives_dispatch_publication_and_signed_evidence(
+    operation_context, monkeypatch, historical
+):
     import httpx2
     import openai
 
     from extraction_worker.openai_extraction import OpenAIExtractionProvider
     from powerforge_document_processing.storage import InMemoryObjectStorage
+    from powerforge_extraction import extraction_profile
     from powerforge_extraction.audit_reader import read_audit
     from powerforge_extraction.stage_execution import StageResult, recognition_result
 
     ctx = operation_context
     ctx["settings"].extraction_use_fake_provider = False
+    current_manifest = extraction_profile.manifest
+    if historical:
+        monkeypatch.setattr(
+            extraction_profile, "manifest", lambda: historical_catalog_manifest(current_manifest)
+        )
     source = new_source(ctx, "assembly.pdf")
     _, run_id, units = admitted_page(ctx, source)
     recognition, attributes = (
@@ -2800,6 +2840,8 @@ def test_assembly_relationship_survives_dispatch_publication_and_signed_evidence
                 lambda claim: OpenAIExtractionProvider(ctx["settings"], claim.profile, sdk),
                 audit_storage=audit,
             )
+    if historical:
+        monkeypatch.setattr(extraction_profile, "manifest", current_manifest)
     assert len(bodies) == 2
     assert "Do not invent parent relationships." in bodies[0]["instructions"]
     assert [entry["type"] for entry in bodies[0]["input"][0]["content"]] == ["input_image"]

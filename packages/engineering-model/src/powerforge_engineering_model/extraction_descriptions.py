@@ -4,8 +4,6 @@ from types import MappingProxyType
 
 from powerforge_engineering_model.enums import EquipmentType
 
-DESCRIPTION_VERSION = "equipment-descriptions-v5"
-
 EQUIPMENT_DESCRIPTIONS = MappingProxyType(
     {
         EquipmentType.UTILITY_SOURCE: (
@@ -43,8 +41,6 @@ EQUIPMENT_DESCRIPTIONS = MappingProxyType(
     }
 )
 
-EQUIPMENT_EXTRACTION_GUIDANCE_VERSION = "equipment-extraction-guidance-v3"
-ATTRIBUTE_NOTES_VERSION = "registry-attribute-notes-v4"
 
 EQUIPMENT_EXTRACTION_GUIDANCE = MappingProxyType(
     {

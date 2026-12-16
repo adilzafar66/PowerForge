@@ -153,10 +153,6 @@ def structured_schema(value: dict, *, attribute_constraints=False) -> dict:
 
 
 def manifest():
-    from powerforge_engineering_model.extraction_descriptions import (
-        ATTRIBUTE_NOTES_VERSION,
-        EQUIPMENT_EXTRACTION_GUIDANCE_VERSION,
-    )
     from powerforge_engineering_model.registry_v1 import REGISTRY
     from powerforge_extraction.evidence_localization import ATTRIBUTE_SUPPORT_POLICY
     from powerforge_extraction.unit_notation import VERSION as UNIT_INTERPRETATION_VERSION
@@ -170,7 +166,6 @@ def manifest():
         "registry_version": REGISTRY.registry_version,
         "publication_version": ATTRIBUTE_PUBLICATION_VERSION,
         "attribute_input_version": ATTRIBUTE_PAGE_INPUT_VERSION,
-        "attribute_descriptions": ATTRIBUTE_NOTES_VERSION,
         "attribute_output_version": ATTRIBUTE_ASSERTIONS_VERSION,
         "prompt_hash": identity_hash(PROMPTS),
         "stages": [
@@ -182,7 +177,6 @@ def manifest():
                 "prompt_version": PROMPT_VERSION,
                 "prompt_hash": identity_hash(PROMPTS[STAGES[1]]),
                 "registry_hash": identity_hash(catalog),
-                "equipment_guidance_version": EQUIPMENT_EXTRACTION_GUIDANCE_VERSION,
                 "schema_hash": identity_hash(schema),
                 "transport_schema_hash": identity_hash(
                     structured_schema(schema, attribute_constraints=True)
@@ -266,12 +260,9 @@ def provider_available(settings, provider):
 
 def image_recognition_manifest():
     """Canonical resources pinned directly in the recognition stage identity."""
-    from powerforge_engineering_model.extraction_descriptions import DESCRIPTION_VERSION
-
     return {
         "version": RECOGNITION_VERSION,
         "input_version": RECOGNITION_INPUT_VERSION,
-        "description_version": DESCRIPTION_VERSION,
         "occurrence_identity_policy": OCCURRENCE_IDENTITY_POLICY,
         "admission_policy": ADMISSION_POLICY,
         "publication_policy": PUBLICATION_POLICY,

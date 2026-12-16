@@ -1,6 +1,6 @@
 {
-  "default_profile_sha256": "1357caa9ecd52ceaf0da186030c6fe47dde0eceb78f351588fdd4bef646689f9",
-  "one_attempt_profile_sha256": "eeb94bf870f437fae4097f64a52bb96a5bc286de404b58fa5d26d6a9cdf1071b",
+  "default_profile_sha256": "6d482e8d697878b4cac05c27efd0fac292096adcffc677276a03bc49b074744b",
+  "one_attempt_profile_sha256": "5d56835a6939e1659e4ceda08d9e3b983b670e3be5f19c2007ab1cd3a5602812",
   "pages": {
     "C01": {
       "final_stage1_body_bytes": 368416,
@@ -115,7 +115,6 @@
     "key": "phase-6r",
     "lease_seconds": 30,
     "manifest": {
-      "attribute_descriptions": "registry-attribute-notes-v4",
       "attribute_input_version": "attribute-page-image-v2",
       "attribute_output_version": "attribute-assertions-v1",
       "prompt_hash": "de1dca2939590dcc5f1289e54fa0fedc7b01525c5c72ff61e7ae1136a955523d",
@@ -124,7 +123,6 @@
       "stages": [
         {
           "admission_policy": "recognition-admission-v3",
-          "description_version": "equipment-descriptions-v5",
           "input_version": "recognition-image-v1",
           "occurrence_identity_policy": "response-ordinal-v1",
           "prompt_hash": "c3d2673fd13e7dd20ef91f1d09638c6c8b430caae658f5b6ab4a4ef7de40f00a",
@@ -139,7 +137,6 @@
         {
           "admission_policy": "attribute-admission-v3",
           "assertion_identity_policy": "response-ordinal-v1",
-          "equipment_guidance_version": "equipment-extraction-guidance-v3",
           "input_version": "attribute-page-image-v2",
           "prompt_hash": "c32dd6061eb61100e0d224da212207a06897b3db742433ba81bdce3ab0804a53",
           "prompt_version": "attribute-engineering-v5",
@@ -171,7 +168,7 @@
     "prompt_version": "attribute-engineering-v5",
     "provider": "openai",
     "response_audit_retention_days": 30,
-    "schema_hash": "3f002b435061ab5fa025a3f9730cb48b5c19f56a75973b8cc808faab7d803260",
+    "schema_hash": "f6dd3e5ba85d171aacc6ec58b0cafa1cbe079baaa1323167877c6af8602e2e9e",
     "schema_version": "recognition-and-page-attributes-v1",
     "source_rules": "1e36f486c1234d927821a905979b15b3ec42f83dd030fe260df526633ab012eb",
     "stage": "EQUIPMENT_RECOGNITION",
