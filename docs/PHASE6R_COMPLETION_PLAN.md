@@ -55,7 +55,7 @@ Disposable qualification results, corrected runtime pin and remaining limitation
 
 Milestone 3A records the offline archive replay, evidence distinctions and outstanding backend checks. [Milestone 3A investigation](../evals/phase6r/final-readiness/MILESTONE-3A.md)
 
-The frozen full and conditional-skip production-path rehearsals are complete. The separately authorized live campaign settled all 13 slots with zero retries. Local assembly membership and exact tag fidelity missed their frozen gates, and independent Stage 2 engineering and evidence adjudication remains pending. Phase 6R acceptance remains open. [Live execution readiness](../evals/phase6r/final-readiness/MILESTONE-3-LIVE-READINESS.md) · [Live execution results](../evals/phase6r/final-readiness/MILESTONE-3-LIVE-EXECUTION.md)
+The frozen full and conditional-skip production-path rehearsals are complete. The separately authorized live campaign settled all 13 slots with zero retries. The offline adjudication confirmed failures in local assembly membership recall, exact tag fidelity, pooled strict Stage 2 correctness, identifier recall, and evidence quality under the frozen gates. Phase 6R acceptance remains open for independent manual review. [Live execution readiness](../evals/phase6r/final-readiness/MILESTONE-3-LIVE-READINESS.md) · [Live execution results](../evals/phase6r/final-readiness/MILESTONE-3-LIVE-EXECUTION.md) · [Engineering and evidence adjudication](../evals/phase6r/final-readiness/MILESTONE-3-ADJUDICATION.md)
 
 ### 4. Verify the authorized target and close Phase 6R — mandatory
 
