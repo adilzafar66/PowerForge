@@ -53,9 +53,9 @@ Disposable qualification results, corrected runtime pin and remaining limitation
 
 **Acceptance.** Evaluate the exact candidate against all predeclared gates and source strata. Preserve failed runs and difficult owners. A failed or unevaluable gate pauses release review. Any unmet evidence gate requires an explicit review decision that records the original score, threshold, affected strata and rationale before acceptance can proceed. The localization deferral leaves the frozen thresholds and scores in force. Any proposed correction requires separate approval.
 
-Milestone 3A records the offline archive replay, evidence distinctions and outstanding live and backend checks. Live execution remains a separate approval gate. [Milestone 3A investigation](../evals/phase6r/final-readiness/MILESTONE-3A.md)
+Milestone 3A records the offline archive replay, evidence distinctions and outstanding backend checks. [Milestone 3A investigation](../evals/phase6r/final-readiness/MILESTONE-3A.md)
 
-The frozen full and conditional-skip production-path rehearsals are complete. Live dispatch remains gated on exact source-sharing authorization, confirmed PowerForge billing and testable restricted audit access. [Live execution readiness](../evals/phase6r/final-readiness/MILESTONE-3-LIVE-READINESS.md)
+The frozen full and conditional-skip production-path rehearsals are complete. The separately authorized live campaign settled all 13 slots with zero retries. Local assembly membership and exact tag fidelity missed their frozen gates, and independent Stage 2 engineering and evidence adjudication remains pending. Phase 6R acceptance remains open. [Live execution readiness](../evals/phase6r/final-readiness/MILESTONE-3-LIVE-READINESS.md) · [Live execution results](../evals/phase6r/final-readiness/MILESTONE-3-LIVE-EXECUTION.md)
 
 ### 4. Verify the authorized target and close Phase 6R — mandatory
 
