@@ -155,4 +155,4 @@ After independent 3F approval, Milestone 4 still requires separate target author
 
 The review also approved the documented operational limitations. The isolated publication settlement failure remains unexplained after the successful reruns. The exact final configuration retains offline wire and publication qualification and component-level live evidence, with no direct matched live Stage 2 trial of the combined configuration. The review-assisted scope, stop conditions for mechanical integrity, historical Retry/Resume incompatibility and deferred engineering improvements above remain in force.
 
-This decision completes 3F. Activation of the approved runtime and final Phase 6R closure still depend on the separately authorized [Milestone 4 target checks](PHASE6R_TARGET_VERIFICATION.md).
+This decision completes 3F. The separately authorized [Milestone 4 execution record](PHASE6R_TARGET_VERIFICATION.md#simplified-milestone-4-execution-and-closure-record) documents activation of the approved runtime and successful local verification. Final Phase 6R sign-off remains pending.
