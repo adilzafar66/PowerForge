@@ -29,3 +29,6 @@ evals/spatial/private/
 
 # Local deterministic visual baselines, font cache, and comparison artifacts.
 apps/web/.visual-artifacts/
+
+# Tracked source-coverage regression tools and fixtures.
+!/evals/regression/source/coverage/
