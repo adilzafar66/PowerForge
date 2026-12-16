@@ -22,19 +22,40 @@ pytestmark = pytest.mark.integration
 
 
 @pytest.mark.parametrize("obsolete_run", [False, True])
-def test_prior_head_upgrade_is_scoped(operation_context, monkeypatch, obsolete_run):
+def test_prior_head_upgrade_is_scoped(request, obsolete_run):
     if os.getenv("RUN_ATTRIBUTE_CUTOVER_REHEARSAL") != ("blocked" if obsolete_run else "preserve"):
         pytest.skip("Use a dedicated prior-head disposable database for this arm")
     url = make_url(os.environ["DATABASE_URL"])
     assert url.host == "127.0.0.1" and url.database.startswith("f1c5c_prior_")
-    ctx = operation_context
+    ctx = request.getfixturevalue("operation_context")
     source = new_source(ctx, "preservation.pdf")
+    preparation_run_id = preparation(ctx, source)
     if obsolete_run:
-        with monkeypatch.context() as prior:
-            prior.setattr(stage_execution, "require_extraction_schema", lambda _: None)
-            admitted_page(ctx, source)
-    else:
-        preparation(ctx, source)
+        # Seed the N-head row that the O migration refuses. Current operation
+        # admission requires columns introduced after N.
+        with ctx["factory"].begin() as db:
+            obsolete_run_id = db.execute(
+                text(
+                    """
+                    INSERT INTO extraction_runs (
+                        document_id, processing_run_id, extractor_version, schema_version,
+                        registry_version, profile_version, profile_hash, input_identity_hash,
+                        provider, model, prompt_version, prompt_hash, selected_pages, stages,
+                        input_artifact_ids, status
+                    )
+                    SELECT document_id, processing_run_id, 'prior-fixture', 'prior-fixture',
+                           'prior-fixture', 'phase-6r-profile-v1', repeat('a', 64),
+                           repeat('b', 64), 'fake', 'prior-fixture', 'prior-fixture',
+                           repeat('c', 64), selected_pages,
+                           '["EQUIPMENT_RECOGNITION","ATTRIBUTE_EXTRACTION"]',
+                           input_artifact_ids, 'FAILED'
+                    FROM extraction_runs
+                    WHERE id = :preparation
+                    RETURNING id
+                    """
+                ),
+                {"preparation": preparation_run_id},
+            ).scalar_one()
 
     def hashes(session, tables):
         return {
@@ -86,6 +107,14 @@ def test_prior_head_upgrade_is_scoped(operation_context, monkeypatch, obsolete_r
         command.upgrade(config, "head")
     with ctx["factory"]() as session:
         assert before == hashes(session, preserve)
+        if obsolete_run:
+            assert (
+                session.scalar(
+                    text("SELECT execution_purpose FROM extraction_runs WHERE id = :id"),
+                    {"id": obsolete_run_id},
+                )
+                == "EXTRACTION"
+            )
         assert session.scalar(text("SELECT version_num FROM alembic_version")) == (
             "6r_0014n_recognition_persistence" if obsolete_run else "6r_0014t_parent_evidence"
         )

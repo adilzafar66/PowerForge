@@ -17,6 +17,7 @@ from powerforge_extraction.layout_models import SourcePreparationReceipt
 from powerforge_extraction.models import ExtractionWorkUnit
 from powerforge_extraction.orchestration import ExtractionCoordinator
 from test_enrichment_native import scan_png
+from test_extraction_operations import wait_for_availability
 
 pytestmark = pytest.mark.integration
 
@@ -158,9 +159,14 @@ def test_spatial_direct_ids_are_scoped_to_the_source_purpose_and_exact_run(enric
     ctx = enrichment_ctx
     pending = start(ctx, profile_key="source-layout-v1")
     rid = pending["run"]["id"]
-    run_unit(ctx, stage(pending, "SOURCE_PREPARE"))
-    run_unit(ctx, stage(pending, "SPATIAL_LAYOUT"))
-    spatial = detail(ctx, rid)["spatial_results"][0]["id"]
+    for phase in ("SOURCE_PREPARE", "SPATIAL_LAYOUT"):
+        unit_id = stage(pending, phase)
+        wait_for_availability(ctx, UUID(unit_id))
+        assert run_unit(ctx, unit_id), detail(ctx, rid)
+    done = detail(ctx, rid)
+    assert done["run"]["status"] == "COMPLETED", done
+    (result,) = done["spatial_results"]
+    spatial = result["id"]
     ordinary = str(uuid4())
     for suffix in ("", "/artifact"):
         assert (

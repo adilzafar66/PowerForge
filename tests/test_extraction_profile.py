@@ -215,10 +215,10 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["version"] == "attribute-assertions-v1"
     assert identity["input_version"] == "attribute-page-image-v2"
     assert identity["request_digest_version"] == "responses-body-v1"
-    assert identity["equipment_guidance_version"] == "equipment-extraction-guidance-v4"
+    assert identity["equipment_guidance_version"] == "equipment-extraction-guidance-v3"
     assert identity["prompt_version"] == "attribute-engineering-v5"
     assert identity["registry_hash"] == (
-        "2555dcc553c8eed2c2b8a85e4e4bf0d8f35ea1ab73ed9f46ea3bb4160846f818"
+        "54e47650d30ed856ae40306d20283ab5cfa196bfd9a45a3e291714409aa213ca"
     )
     assert (
         identity["prompt_hash"]
@@ -233,8 +233,8 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
     assert identity["unit_interpretation_version"] == "source-unit-interpretation-v4"
     previous_guidance = profile.model_dump(mode="json")
     previous_guidance["manifest"]["stages"][1].update(
-        equipment_guidance_version="equipment-extraction-guidance-v3",
-        registry_hash="54e47650d30ed856ae40306d20283ab5cfa196bfd9a45a3e291714409aa213ca",
+        equipment_guidance_version="equipment-extraction-guidance-v4",
+        registry_hash="2555dcc553c8eed2c2b8a85e4e4bf0d8f35ea1ab73ed9f46ea3bb4160846f818",
     )
     previous_guidance["schema_hash"] = identity_hash(previous_guidance["manifest"]["stages"])
     with pytest.raises(ValueError, match="Pinned extraction resources"):
