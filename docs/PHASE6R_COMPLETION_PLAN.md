@@ -1,6 +1,6 @@
 # Phase 6R readiness audit and completion plan
 
-**Status — final candidate under independent review.** The reviewed candidate retains the Stage 1 tag refinement and restores qualified Stage 2 guidance. Engineering acceptance remains open on the recorded failed gates. Release exceptions and Milestone 4 require separate review. [Consolidated engineering and operational report](../evals/phase6r/final-readiness/FINAL-CANDIDATE.md)
+**Status — Milestone 3E.1 ready for independent review.** Milestone 3D approved the consolidated candidate, which retains the Stage 1 tag refinement and restores qualified Stage 2 guidance. Repository cleanup, final acceptance and target verification remain gated. [Consolidated engineering and operational report](../evals/phase6r/final-readiness/FINAL-CANDIDATE.md) · [Repository cleanup audit](../evals/phase6r/final-readiness/MILESTONE-3E-AUDIT.md)
 
 The audited baseline used the Stage 1 prompt at `b08c702`, Stage 2 prompt `attribute-engineering-v5`, guidance `equipment-extraction-guidance-v3` and registry notes `registry-attribute-notes-v4`. Milestone 3B tested the revised Stage 1 tag wording and trial LV breaker guidance `equipment-extraction-guidance-v4`. The final candidate retains the 3B Stage 1 wording and restores the full Stage 2 manifest from `6b94be9`. The evaluated arm B is pinned to `9dd7bde`. The development registry includes the subsequent wording revision `3c5f856`, so its full digest identifies different instructions even though its notes version is still v4. [Stage 1 contract](specs/phase-6r-equipment-recognition.md) · [Stage 2 contract](specs/phase-6r-page-attribute-extraction.md) · [Evaluated pins](../evals/phase6r/stage2-e1/arm-pins.json)
 
@@ -61,11 +61,27 @@ The frozen full and conditional-skip production-path rehearsals are complete. Th
 
 **Milestone 3C and final candidate.** All seven authorized calls settled. The Stage 1 tag check passed and the breaker guidance missed its criteria. Retain the approved Stage 1 change and restore the qualified Stage 2 guidance identity. Further instruction optimization is deferred. The consolidated report preserves the original gates and records proposed exceptions for review. [3C live report](../evals/phase6r/final-readiness/MILESTONE-3C-LIVE.md) · [Final candidate and exceptions](../evals/phase6r/final-readiness/FINAL-CANDIDATE.md)
 
+#### 3E. Repository cleanup, version consolidation and experimental archive — mandatory
+
+**Objective and scope.** Establish one maintainable development baseline for Phase 6.5 and Phase 7. Keep the accepted runtime and history reproducible. Consolidate active specifications, isolate reusable regression tools and archive significant Phase 6R studies by immutable Git identity. Preserve restricted materials through approved storage and retention controls. The proposed v1 label is display-only, with runtime versions and exact hashes preserved.
+
+**Dependencies.** Independent approval of the 3E.1 inventory and cleanup plan. Require verified archive restore and approved per-item scope before removing data or tools. Distinguish harmless generated artifacts from test fixtures, required runtime resource snapshots and restricted data. Active machine-readable version changes and local volume disposal would require separately reviewed scope.
+
+**Acceptance.** Complete the baseline identity record, archive verification, allowlisted cleanup and affected disposable regressions in order. Verify exact resource and request pins, package contents, current and historical read paths, migration continuity, stale execution fencing and representative offline replay. Record deletion and preservation inventories, limitations and verification before 3F. [Audit and phased execution](../evals/phase6r/final-readiness/MILESTONE-3E-AUDIT.md) · [Version mapping](../evals/phase6r/final-readiness/MILESTONE-3E-VERSIONS.md) · [Proposed archive structure](../evals/phase6r/final-readiness/MILESTONE-3E-ARCHIVE.md)
+
+#### 3F. Final engineering and operational acceptance — mandatory
+
+**Objective and scope.** Review the final release evidence after cleanup. Keep the frozen results and original thresholds, distinguish live evidence from offline qualification, and list all remaining failed gates, proposed bounded exceptions and deferred improvements.
+
+**Dependencies.** Approved 3D candidate, completed and independently reviewed 3E and verified preservation of the original release evidence. The existing failed engineering gates still require explicit decisions.
+
+**Acceptance.** A reviewer records pass, hold or a bounded release exception for every unresolved gate, with its threshold, measured implication and allowed release claim. Approve the exact candidate and operating limits or hold progression. Use the original frozen scores even where a bounded exception is approved. This gate grants no deployment authorization. [Frozen acceptance criteria](../evals/phase6r/final-readiness/MILESTONE-1.md#proposed-acceptance-criteria) · [Recorded failures and proposed exceptions](../evals/phase6r/final-readiness/FINAL-CANDIDATE.md)
+
 ### 4. Verify the authorized target and close Phase 6R — mandatory
 
 **Objective and scope.** Identify target cluster and schema, matching component builds, effective worker slots, source and audit storage lifecycle, queue namespace and operator grants. Use a rehearsed backup and compatible recovery plan appropriate to the actual deployment. Verify installed request/profile identities and smoke the ordinary Documents and Debugger paths with controlled existing fixtures or an isolated target clone. Confirm health, source binding, honest evidence display, stale execution fencing and access controls. Preserve applicable approved concurrency and retry configuration.
 
-**Dependencies.** Accepted engineering screen and disposable operational checks. Deployment approval is target-specific. A prior-head destructive transition requires its own reviewed allowlist, backup/restore evidence and authorization.
+**Dependencies.** Milestone 3F acceptance following reviewed Milestone 3E cleanup and the disposable operational checks. Deployment approval is target-specific. A prior-head destructive transition requires its own reviewed allowlist, backup/restore evidence and authorization.
 
 **Acceptance.** Verified release revision, schema, service health, scoped rollout record, evidence export, and recovery instructions accompany final reviewer sign-off. Record remaining engineering and operational limitations, archived results, and any release scope conditions. On an already canonical target the release inventory requires no extraction-data cleanup.
 

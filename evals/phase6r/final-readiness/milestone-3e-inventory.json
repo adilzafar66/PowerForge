@@ -1,0 +1,1007 @@
+{
+  "audited_commit": "ad4821ea59eec028a5fd0d138621a76357a4c616",
+  "tracked_file_total": 1227,
+  "tracked_bytes_total": 30581303,
+  "untracked_nonignored_file_total": 0,
+  "size_basis": "Tracked Git blob sizes, not deduplicated. Ignored logical sizes via lstat, without following links. Local configuration sizes suppressed. Ignored counts are a point-in-time checkout observation.",
+  "tracked_groups": {
+    ".dockerignore": {
+      "files": 1,
+      "bytes": 158
+    },
+    ".editorconfig": {
+      "files": 1,
+      "bytes": 212
+    },
+    ".env.example": {
+      "files": 1,
+      "bytes": 3842
+    },
+    ".github": {
+      "files": 1,
+      "bytes": 2742
+    },
+    ".gitignore": {
+      "files": 1,
+      "bytes": 480
+    },
+    ".python-version": {
+      "files": 1,
+      "bytes": 5
+    },
+    "README.md": {
+      "files": 1,
+      "bytes": 3605
+    },
+    "apps/web": {
+      "files": 177,
+      "bytes": 4535379
+    },
+    "apps/web/design-reference/v1": {
+      "files": 64,
+      "bytes": 5574677
+    },
+    "apps/web/design-reference/v2": {
+      "files": 34,
+      "bytes": 2729844
+    },
+    "database": {
+      "files": 15,
+      "bytes": 76398
+    },
+    "database/migrations (Phase 6R)": {
+      "files": 26,
+      "bytes": 205411
+    },
+    "decisions": {
+      "files": 9,
+      "bytes": 72735
+    },
+    "docker-compose.yml": {
+      "files": 1,
+      "bytes": 10029
+    },
+    "docs (other)": {
+      "files": 58,
+      "bytes": 1339609
+    },
+    "docs/DOCUMENT_PIPELINE.md": {
+      "files": 1,
+      "bytes": 14924
+    },
+    "docs/EXTRACTION.md": {
+      "files": 1,
+      "bytes": 10419
+    },
+    "docs/EXTRACTION_CUTOVER.md": {
+      "files": 1,
+      "bytes": 9849
+    },
+    "docs/PHASE6R_A_INVENTORY.md": {
+      "files": 1,
+      "bytes": 90425
+    },
+    "docs/PHASE6R_COMPLETION_PLAN.md": {
+      "files": 1,
+      "bytes": 21619
+    },
+    "docs/PHASE6R_IMPLEMENTATION_PLAN.md": {
+      "files": 1,
+      "bytes": 87802
+    },
+    "docs/PHASE6R_QUALITY_CORRECTION.md": {
+      "files": 1,
+      "bytes": 15247
+    },
+    "docs/PROVENANCE.md": {
+      "files": 1,
+      "bytes": 7211
+    },
+    "docs/specs/phase-6r-api.ts": {
+      "files": 1,
+      "bytes": 8446
+    },
+    "docs/specs/phase-6r-attribute-extraction-objective.md": {
+      "files": 1,
+      "bytes": 14404
+    },
+    "docs/specs/phase-6r-attribute-extraction-performance.md": {
+      "files": 1,
+      "bytes": 73635
+    },
+    "docs/specs/phase-6r-attribute-output-optimization.md": {
+      "files": 1,
+      "bytes": 18322
+    },
+    "docs/specs/phase-6r-contracts-v1.md": {
+      "files": 1,
+      "bytes": 27444
+    },
+    "docs/specs/phase-6r-d0-prompt-refactoring.md": {
+      "files": 1,
+      "bytes": 13987
+    },
+    "docs/specs/phase-6r-equipment-investigation.md": {
+      "files": 1,
+      "bytes": 31461
+    },
+    "docs/specs/phase-6r-equipment-recognition-plan.md": {
+      "files": 1,
+      "bytes": 65120
+    },
+    "docs/specs/phase-6r-equipment-recognition-prompt.txt": {
+      "files": 1,
+      "bytes": 5503
+    },
+    "docs/specs/phase-6r-equipment-recognition-schema.json": {
+      "files": 1,
+      "bytes": 8110
+    },
+    "docs/specs/phase-6r-equipment-recognition.md": {
+      "files": 1,
+      "bytes": 31124
+    },
+    "docs/specs/phase-6r-extraction-redesign.md": {
+      "files": 1,
+      "bytes": 65051
+    },
+    "docs/specs/phase-6r-new-prompt-draft.md": {
+      "files": 1,
+      "bytes": 5795
+    },
+    "docs/specs/phase-6r-page-attribute-extraction.md": {
+      "files": 1,
+      "bytes": 27335
+    },
+    "docs/specs/phase-6r-page-attribute-implementation.md": {
+      "files": 1,
+      "bytes": 22446
+    },
+    "docs/specs/phase-6r-page-attribute-prompt.txt": {
+      "files": 1,
+      "bytes": 4513
+    },
+    "docs/specs/phase-6r-source-modality-optimization.md": {
+      "files": 1,
+      "bytes": 25033
+    },
+    "docs/specs/phase-6r-unified-typed-value.md": {
+      "files": 1,
+      "bytes": 46074
+    },
+    "docs/specs/registry": {
+      "files": 4,
+      "bytes": 342796
+    },
+    "evals/classification": {
+      "files": 5,
+      "bytes": 715
+    },
+    "evals/extraction": {
+      "files": 20,
+      "bytes": 155196
+    },
+    "evals/phase6r (root files)": {
+      "files": 18,
+      "bytes": 211403,
+      "last_path_touch_commit": "57d0538348bd24f82a53f8d7e1e1fb937fda5770"
+    },
+    "evals/phase6r/assembly": {
+      "files": 5,
+      "bytes": 136566,
+      "last_path_touch_commit": "28498a777211fd64f470f76cced74dba017ee5f0"
+    },
+    "evals/phase6r/assembly-screenshots": {
+      "files": 2,
+      "bytes": 181685,
+      "last_path_touch_commit": "16bf20bcc26c037b9194aecf172f9df91d9ba084"
+    },
+    "evals/phase6r/f1a": {
+      "files": 27,
+      "bytes": 4940850,
+      "last_path_touch_commit": "0ba462bd97204c1acdafed9769e3fb6fa61151ba"
+    },
+    "evals/phase6r/f1b": {
+      "files": 11,
+      "bytes": 234155,
+      "last_path_touch_commit": "0ba462bd97204c1acdafed9769e3fb6fa61151ba"
+    },
+    "evals/phase6r/f1b3": {
+      "files": 63,
+      "bytes": 787748,
+      "last_path_touch_commit": "19272e7842d1a7d66d805b47e6630f00038a25b0"
+    },
+    "evals/phase6r/f1b5": {
+      "files": 32,
+      "bytes": 498115,
+      "last_path_touch_commit": "b39c67f748335cb4030f99e93871eea6a34b4091"
+    },
+    "evals/phase6r/f1c1": {
+      "files": 11,
+      "bytes": 150274,
+      "last_path_touch_commit": "28710ac0825b8499664119c4bcb1c2b4a72ca7ef"
+    },
+    "evals/phase6r/f1c2": {
+      "files": 6,
+      "bytes": 198636,
+      "last_path_touch_commit": "28ec0d342b2652cf909ef49d06bcda62bdad170f"
+    },
+    "evals/phase6r/f1c3": {
+      "files": 8,
+      "bytes": 133007,
+      "last_path_touch_commit": "3837caa83b916fef0d82d053903647e8198d4230"
+    },
+    "evals/phase6r/f1c4": {
+      "files": 25,
+      "bytes": 240614,
+      "last_path_touch_commit": "4f304b12bc694989e53ac526038785d8fa6c0a37"
+    },
+    "evals/phase6r/f1c4g1": {
+      "files": 23,
+      "bytes": 178897,
+      "last_path_touch_commit": "42a19dc669cf5762d7e6ad2fee3eafc33229f951"
+    },
+    "evals/phase6r/f1c4p1": {
+      "files": 18,
+      "bytes": 244038,
+      "last_path_touch_commit": "17c3493af365b3316cb936959e9dae146af4985e"
+    },
+    "evals/phase6r/f1c5": {
+      "files": 20,
+      "bytes": 249131,
+      "last_path_touch_commit": "b39c67f748335cb4030f99e93871eea6a34b4091"
+    },
+    "evals/phase6r/f1c6": {
+      "files": 19,
+      "bytes": 236752,
+      "last_path_touch_commit": "758c03ecc756d08870af1cf09084388bcc35d91b"
+    },
+    "evals/phase6r/f1c7": {
+      "files": 11,
+      "bytes": 75007,
+      "last_path_touch_commit": "29377d545688e18a6ec6ffbad50a0fa506e71d30"
+    },
+    "evals/phase6r/f1c8": {
+      "files": 10,
+      "bytes": 193395,
+      "last_path_touch_commit": "9381a3e50a248f9d12b570217f46a7944fb8d67d"
+    },
+    "evals/phase6r/final-readiness": {
+      "files": 29,
+      "bytes": 432913,
+      "last_path_touch_commit": "ad4821ea59eec028a5fd0d138621a76357a4c616"
+    },
+    "evals/phase6r/multiplicity": {
+      "files": 12,
+      "bytes": 218899,
+      "last_path_touch_commit": "6254bf2f2c24edc72fc75d0499fe7da3fec7e109"
+    },
+    "evals/phase6r/stage2-e1": {
+      "files": 30,
+      "bytes": 1028856,
+      "last_path_touch_commit": "97953cba91851b103a16e41c207ccde09168d513"
+    },
+    "evals/spatial": {
+      "files": 8,
+      "bytes": 631124
+    },
+    "evals/tables": {
+      "files": 33,
+      "bytes": 475229
+    },
+    "packages/ai": {
+      "files": 6,
+      "bytes": 21102
+    },
+    "packages/document-classification": {
+      "files": 16,
+      "bytes": 82034
+    },
+    "packages/document-model": {
+      "files": 9,
+      "bytes": 13546
+    },
+    "packages/document-processing": {
+      "files": 17,
+      "bytes": 132627
+    },
+    "packages/engineering-model": {
+      "files": 13,
+      "bytes": 283786
+    },
+    "packages/extraction": {
+      "files": 56,
+      "bytes": 433712
+    },
+    "packages/persistence": {
+      "files": 6,
+      "bytes": 25247
+    },
+    "packages/project": {
+      "files": 4,
+      "bytes": 2403
+    },
+    "packages/provenance": {
+      "files": 12,
+      "bytes": 69211
+    },
+    "packages/shared": {
+      "files": 4,
+      "bytes": 9599
+    },
+    "packages/topology": {
+      "files": 3,
+      "bytes": 1049
+    },
+    "packages/validation": {
+      "files": 3,
+      "bytes": 803
+    },
+    "pyproject.toml": {
+      "files": 1,
+      "bytes": 1548
+    },
+    "requirements-dev.txt": {
+      "files": 1,
+      "bytes": 263
+    },
+    "scripts": {
+      "files": 1,
+      "bytes": 741
+    },
+    "services/api": {
+      "files": 46,
+      "bytes": 350690
+    },
+    "services/document-worker": {
+      "files": 3,
+      "bytes": 5554
+    },
+    "services/extraction-worker": {
+      "files": 12,
+      "bytes": 77604
+    },
+    "services/validation-worker": {
+      "files": 3,
+      "bytes": 1157
+    },
+    "services/worker.Dockerfile": {
+      "files": 1,
+      "bytes": 2724
+    },
+    "tests": {
+      "files": 107,
+      "bytes": 1191395
+    },
+    "tests/fixtures/enrichment": {
+      "files": 6,
+      "bytes": 82686
+    },
+    "tests/fixtures/extraction": {
+      "files": 12,
+      "bytes": 129794
+    },
+    "tools/extraction-debugger": {
+      "files": 18,
+      "bytes": 179602
+    }
+  },
+  "ignored_groups": {
+    "Generated outputs and test artifacts": {
+      "files": 2445,
+      "bytes": 265273120
+    },
+    "Local configuration (existence only)": {
+      "files": 3,
+      "bytes": null
+    },
+    "Next.js build": {
+      "files": 258,
+      "bytes": 450850242
+    },
+    "Node dependencies": {
+      "files": 29808,
+      "bytes": 571684038
+    },
+    "Other ignored artifacts": {
+      "files": 12,
+      "bytes": 84016
+    },
+    "Python caches and packaging metadata": {
+      "files": 907,
+      "bytes": 14722898
+    },
+    "Root Python environment": {
+      "files": 13038,
+      "bytes": 248082872
+    },
+    "evals/classification/private": {
+      "files": 1,
+      "bytes": 65
+    },
+    "evals/extraction/private": {
+      "files": 10769,
+      "bytes": 171333542
+    },
+    "evals/extraction/private/phase6r-final-readiness": {
+      "files": 6606,
+      "bytes": 423791567
+    },
+    "evals/spatial/private": {
+      "files": 218,
+      "bytes": 2189342
+    }
+  },
+  "explicit_version_literals": {
+    "attribute-admission-v3": [
+      "packages/extraction/src/powerforge_extraction/stage_contracts.py"
+    ],
+    "attribute-assertions-v1": [
+      "packages/extraction/src/powerforge_extraction/stage_contracts.py"
+    ],
+    "attribute-descriptions-v1": [
+      "packages/engineering-model/src/powerforge_engineering_model/extraction_descriptions.py"
+    ],
+    "attribute-engineering-v5": [
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py"
+    ],
+    "attribute-page-image-v2": [
+      "packages/extraction/src/powerforge_extraction/stage_contracts.py"
+    ],
+    "attribute-publication-v4": [
+      "packages/extraction/src/powerforge_extraction/stage_contracts.py"
+    ],
+    "attribute-source-support-v3": [
+      "packages/extraction/src/powerforge_extraction/evidence_localization.py"
+    ],
+    "attribute_assertions_v1": [
+      "packages/extraction/src/powerforge_extraction/provider_body.py"
+    ],
+    "bounded-optional-tables-v2": [
+      "packages/document-processing/src/powerforge_document_processing/layout_derive.py"
+    ],
+    "classification-default-v1": [
+      "packages/document-classification/src/powerforge_document_classification/profile.py"
+    ],
+    "deterministic-phase-6r-v1": [
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py"
+    ],
+    "document-taxonomy-v2": [
+      "packages/document-classification/src/powerforge_document_classification/taxonomy.py"
+    ],
+    "document_classifier_v1": [
+      "packages/document-classification/src/powerforge_document_classification/__init__.py",
+      "packages/document-classification/src/powerforge_document_classification/prompts.py"
+    ],
+    "engineering-default-v1": [
+      "packages/document-model/src/powerforge_document_model/profile.py"
+    ],
+    "enriched-page-binding-v1": [
+      "packages/provenance/src/powerforge_provenance/spatial_layout.py"
+    ],
+    "equipment-descriptions-v5": [
+      "packages/engineering-model/src/powerforge_engineering_model/extraction_descriptions.py"
+    ],
+    "equipment-extraction-guidance-v3": [
+      "packages/engineering-model/src/powerforge_engineering_model/extraction_descriptions.py"
+    ],
+    "equipment-recognition-v2": [
+      "packages/extraction/src/powerforge_extraction/recognition.py"
+    ],
+    "external-openai-v1": [
+      "packages/extraction/src/powerforge_extraction/operation_plan.py"
+    ],
+    "lossless-indexed-png-v1": [
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py"
+    ],
+    "native-emission-trace-v1": [
+      "packages/provenance/src/powerforge_provenance/spatial_offsets.py"
+    ],
+    "native-emission-v1": [
+      "packages/extraction/src/powerforge_extraction/enrichment_prepare.py",
+      "packages/provenance/src/powerforge_provenance/spatial_sources.py"
+    ],
+    "native-origin-dataset-v1": [
+      "packages/provenance/src/powerforge_provenance/spatial_offsets.py"
+    ],
+    "native-pymupdf-v2": [
+      "packages/document-processing/src/powerforge_document_processing/native_spatial.py"
+    ],
+    "ocr-engine-lines-v1": [
+      "packages/extraction/src/powerforge_extraction/enrichment_prepare.py",
+      "packages/provenance/src/powerforge_provenance/spatial_sources.py"
+    ],
+    "openai-stage2-effort-v1": [
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py"
+    ],
+    "page_classifier_v1": [
+      "packages/document-classification/src/powerforge_document_classification/__init__.py",
+      "packages/document-classification/src/powerforge_document_classification/prompts.py"
+    ],
+    "phase-6r-profile-v1": [
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "packages/extraction/src/powerforge_extraction/profiles.py"
+    ],
+    "phase-6r-v1": [
+      "packages/extraction/src/powerforge_extraction/run_planning.py"
+    ],
+    "positioned-ocr-provider-v1": [
+      "packages/ai/src/powerforge_ai/ocr.py"
+    ],
+    "positioned-ocr-request-v1": [
+      "packages/ai/src/powerforge_ai/ocr.py"
+    ],
+    "positioned-ocr-response-v1": [
+      "packages/ai/src/powerforge_ai/ocr.py"
+    ],
+    "positioned-text-v1": [
+      "packages/provenance/src/powerforge_provenance/spatial_sources.py"
+    ],
+    "prepared-source-page-v1": [
+      "packages/extraction/src/powerforge_extraction/enrichment_service.py",
+      "packages/provenance/src/powerforge_provenance/spatial_sources.py"
+    ],
+    "recognition-admission-v3": [
+      "packages/extraction/src/powerforge_extraction/recognition.py"
+    ],
+    "recognition-and-page-attributes-v1": [
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py"
+    ],
+    "recognition-image-v1": [
+      "packages/extraction/src/powerforge_extraction/recognition.py"
+    ],
+    "recognition-publication-v3": [
+      "packages/extraction/src/powerforge_extraction/recognition.py"
+    ],
+    "registry-attribute-notes-v4": [
+      "packages/engineering-model/src/powerforge_engineering_model/extraction_descriptions.py"
+    ],
+    "registry-v1": [
+      "packages/engineering-model/src/powerforge_engineering_model/registry_v1.py",
+      "packages/engineering-model/src/powerforge_engineering_model/validation.py",
+      "packages/extraction/src/powerforge_extraction/contracts.py"
+    ],
+    "response-ordinal-v1": [
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "packages/extraction/src/powerforge_extraction/recognition.py"
+    ],
+    "responses-body-v1": [
+      "packages/ai/src/powerforge_ai/extraction.py",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py"
+    ],
+    "source-layout-profile-v1": [
+      "packages/extraction/src/powerforge_extraction/enrichment_execution.py",
+      "packages/extraction/src/powerforge_extraction/layout_execution.py",
+      "packages/extraction/src/powerforge_extraction/layout_profiles.py",
+      "packages/extraction/src/powerforge_extraction/orchestration.py",
+      "packages/extraction/src/powerforge_extraction/profiles.py"
+    ],
+    "source-layout-v1": [
+      "packages/extraction/src/powerforge_extraction/layout_profiles.py",
+      "packages/extraction/src/powerforge_extraction/layout_service.py"
+    ],
+    "source-occurrence-v1": [
+      "packages/provenance/src/powerforge_provenance/spatial_offsets.py"
+    ],
+    "source-preparation-input-v1": [
+      "packages/provenance/src/powerforge_provenance/spatial_sources.py"
+    ],
+    "source-preparation-profile-v1": [
+      "packages/extraction/src/powerforge_extraction/enrichment_profiles.py",
+      "packages/extraction/src/powerforge_extraction/profiles.py"
+    ],
+    "source-preparation-v1": [
+      "packages/extraction/src/powerforge_extraction/enrichment_profiles.py",
+      "packages/extraction/src/powerforge_extraction/enrichment_service.py"
+    ],
+    "source-producer-v1": [
+      "packages/provenance/src/powerforge_provenance/spatial_sources.py"
+    ],
+    "source-spatial-layout-v1": [
+      "packages/extraction/src/powerforge_extraction/layout_service.py",
+      "packages/provenance/src/powerforge_provenance/layout_observations.py"
+    ],
+    "source-unit-interpretation-v4": [
+      "packages/extraction/src/powerforge_extraction/unit_notation.py"
+    ],
+    "spatial-extraction-corpus-v1": [
+      "services/extraction-worker/src/extraction_worker/spatial_evaluation_gold.py"
+    ],
+    "spatial-extraction-evaluation-v1": [
+      "services/extraction-worker/src/extraction_worker/spatial_evaluation_gold.py"
+    ],
+    "spatial-layout-policy-v1": [
+      "packages/provenance/src/powerforge_provenance/resources/layout_v1.json"
+    ],
+    "spatial-source-contracts-v1": [
+      "packages/provenance/src/powerforge_provenance/resources/spatial_v1.json"
+    ],
+    "spatial-source-page-v1": [
+      "packages/provenance/src/powerforge_provenance/spatial_layout.py"
+    ],
+    "spatial-support-resolution-v1": [
+      "packages/provenance/src/powerforge_provenance/spatial_layout.py"
+    ],
+    "spatial-table-context-v1": [
+      "packages/document-processing/src/powerforge_document_processing/layout_derive.py"
+    ],
+    "tesseract-tsv-v1": [
+      "services/extraction-worker/src/extraction_worker/tesseract.py"
+    ],
+    "upright-orthogonal-transform-v1": [
+      "packages/provenance/src/powerforge_provenance/spatial_geometry.py"
+    ]
+  },
+  "config_field_reference_paths": {
+    "enrichment_enabled": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/enrichment_profiles.py",
+      "packages/extraction/src/powerforge_extraction/enrichment_service.py",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "packages/extraction/src/powerforge_extraction/layout_service.py",
+      "packages/extraction/src/powerforge_extraction/operation_plan.py",
+      "packages/extraction/src/powerforge_extraction/operations.py",
+      "services/api/src/powerforge_api/routers/enrichment.py",
+      "services/api/src/powerforge_api/services/enrichment_service.py",
+      "services/extraction-worker/src/extraction_worker/spatial_evaluation.py",
+      "tests/enrichment_support.py",
+      "tests/spatial_layout_support.py",
+      "tests/test_enrichment_celery.py",
+      "tests/test_enrichment_resources.py",
+      "tests/test_extraction_operations.py",
+      "tests/test_extraction_parallel.py",
+      "tests/test_layout_resources.py",
+      "tests/test_spatial_evaluation.py"
+    ],
+    "enrichment_max_concurrent_global": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/orchestration.py"
+    ],
+    "enrichment_ocr_configuration": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/enrichment_profiles.py",
+      "services/extraction-worker/src/extraction_worker/spatial_evaluation.py",
+      "tests/enrichment_support.py",
+      "tests/spatial_layout_support.py",
+      "tests/test_enrichment_celery.py",
+      "tests/test_enrichment_resources.py",
+      "tests/test_extraction_operations.py",
+      "tests/test_extraction_parallel.py",
+      "tests/test_layout_resources.py",
+      "tests/test_spatial_evaluation.py"
+    ],
+    "enrichment_tessdata_directory": [
+      "services/extraction-worker/src/extraction_worker/extraction_tasks.py",
+      "tests/enrichment_support.py",
+      "tests/test_enrichment_ocr.py",
+      "tests/test_spatial_evaluation.py"
+    ],
+    "enrichment_tesseract_binary": [
+      "services/extraction-worker/src/extraction_worker/extraction_tasks.py",
+      "tests/enrichment_support.py",
+      "tests/test_enrichment_ocr.py",
+      "tests/test_spatial_evaluation.py"
+    ],
+    "enrichment_worker_only": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "services/extraction-worker/src/extraction_worker/celery_app.py",
+      "services/extraction-worker/src/extraction_worker/control.py",
+      "tests/test_enrichment_celery.py",
+      "tests/test_extraction_parallel.py"
+    ],
+    "extraction_attribute_reasoning_effort": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/test_extraction_parallel.py",
+      "tests/test_extraction_profile.py"
+    ],
+    "extraction_backoff_seconds": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/enrichment_profiles.py",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/enrichment_support.py",
+      "tests/test_enrichment_celery.py",
+      "tests/test_extraction_operations.py",
+      "tests/test_extraction_parallel.py"
+    ],
+    "extraction_enabled": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py"
+    ],
+    "extraction_external_enabled": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/celery_integration_support.py",
+      "tests/test_extraction_operations.py",
+      "tests/test_extraction_parallel.py",
+      "tests/test_extraction_profile.py",
+      "tests/test_extraction_stage_contracts.py",
+      "tests/test_openai_extraction.py"
+    ],
+    "extraction_fake_scenario": [
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/test_extraction_operations.py"
+    ],
+    "extraction_input_usd_per_million": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py"
+    ],
+    "extraction_lease_seconds": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/test_extraction_operations.py",
+      "tests/test_extraction_parallel.py"
+    ],
+    "extraction_lossless_image_rendition": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/test_extraction_operations.py",
+      "tests/test_extraction_profile.py",
+      "tests/test_extraction_stage_contracts.py"
+    ],
+    "extraction_max_attempts": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/enrichment_profiles.py",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/test_extraction_operations.py",
+      "tests/test_phase6r_release_qualification.py"
+    ],
+    "extraction_max_calls": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/enrichment_profiles.py",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/test_extraction_operations.py",
+      "tests/test_extraction_profile.py"
+    ],
+    "extraction_max_concurrent_global": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/orchestration.py",
+      "tests/test_extraction_parallel.py"
+    ],
+    "extraction_max_concurrent_per_run": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/test_extraction_parallel.py"
+    ],
+    "extraction_max_document_bytes": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/enrichment_service.py",
+      "packages/extraction/src/powerforge_extraction/layout_service.py",
+      "packages/extraction/src/powerforge_extraction/operation_plan.py",
+      "packages/extraction/src/powerforge_extraction/run_planning.py"
+    ],
+    "extraction_max_image_pixels": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/test_extraction_operations.py"
+    ],
+    "extraction_max_input_bytes": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/test_extraction_operations.py",
+      "tests/test_extraction_profile.py"
+    ],
+    "extraction_max_output_tokens": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py"
+    ],
+    "extraction_max_pages": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/enrichment_profiles.py",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "packages/extraction/src/powerforge_extraction/operation_plan.py"
+    ],
+    "extraction_max_request_bytes": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/test_extraction_operations.py",
+      "tests/test_extraction_profile.py"
+    ],
+    "extraction_model": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/test_extraction_profile.py"
+    ],
+    "extraction_operation_max_concurrent_documents": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/operation_plan.py",
+      "tests/test_extraction_operations.py"
+    ],
+    "extraction_operation_max_documents": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/operation_plan.py"
+    ],
+    "extraction_operation_max_ocr_attempts": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/operation_plan.py"
+    ],
+    "extraction_operation_max_pages": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/operation_plan.py"
+    ],
+    "extraction_operation_max_provider_admissions": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/operation_plan.py"
+    ],
+    "extraction_output_usd_per_million": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py"
+    ],
+    "extraction_pricing_basis": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py"
+    ],
+    "extraction_recovery_interval_seconds": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/operations.py",
+      "services/extraction-worker/src/extraction_worker/control.py",
+      "tests/celery_integration_support.py",
+      "tests/extraction_parallel_worker.py",
+      "tests/test_extraction_operations.py",
+      "tests/test_extraction_parallel.py"
+    ],
+    "extraction_redispatch_seconds": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/orchestration.py",
+      "tests/celery_integration_support.py",
+      "tests/enrichment_support.py",
+      "tests/test_extraction_operations.py",
+      "tests/test_extraction_parallel.py"
+    ],
+    "extraction_response_audit_bucket": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/response_audit.py",
+      "services/extraction-worker/src/extraction_worker/read_response_audit.py",
+      "tools/extraction-debugger/app.py",
+      "tools/extraction-debugger/tests/test_api.py",
+      "tools/extraction-debugger/tests/test_minio_optional.py"
+    ],
+    "extraction_response_audit_endpoint_url": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/response_audit.py",
+      "services/extraction-worker/src/extraction_worker/read_response_audit.py",
+      "tools/extraction-debugger/app.py",
+      "tools/extraction-debugger/tests/test_api.py",
+      "tools/extraction-debugger/tests/test_minio_optional.py"
+    ],
+    "extraction_response_audit_retention_days": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py"
+    ],
+    "extraction_response_audit_write_access_key": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/response_audit.py",
+      "tests/test_extraction_parallel.py",
+      "tools/extraction-debugger/app.py"
+    ],
+    "extraction_response_audit_write_secret_key": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/response_audit.py",
+      "tests/test_extraction_parallel.py"
+    ],
+    "extraction_timeout_seconds": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/test_extraction_operations.py",
+      "tests/test_extraction_parallel.py"
+    ],
+    "extraction_use_fake_provider": [
+      "docker-compose.yml",
+      "packages/extraction/src/powerforge_extraction/extraction_profile.py",
+      "tests/test_canonical_attribute_publication.py",
+      "tests/test_extraction_debugger_integration.py",
+      "tests/test_extraction_operations.py",
+      "tests/test_extraction_parallel.py",
+      "tests/test_extraction_profile.py",
+      "tests/test_extraction_stage_contracts.py",
+      "tests/test_phase6r_release_qualification.py"
+    ]
+  },
+  "phase6r_migration_edges": {
+    "database/migrations/6r_0011_runtime.py": {
+      "revision": "6r_0011_runtime",
+      "down_revision": "0010_authoring_refinement"
+    },
+    "database/migrations/6r_0012_sources.py": {
+      "revision": "6r_0012_sources",
+      "down_revision": "6r_0011_runtime"
+    },
+    "database/migrations/6r_0013_operations.py": {
+      "revision": "6r_0013_operations",
+      "down_revision": "6r_0012_sources"
+    },
+    "database/migrations/6r_0013c_admission.py": {
+      "revision": "6r_0013c_admission",
+      "down_revision": "6r_0013_operations"
+    },
+    "database/migrations/6r_0013d_validation.py": {
+      "revision": "6r_0013d_validation",
+      "down_revision": "6r_0013c_admission"
+    },
+    "database/migrations/6r_0014_publication.py": {
+      "revision": "6r_0014_publication",
+      "down_revision": "6r_0013d_validation"
+    },
+    "database/migrations/6r_0014a_value_support.py": {
+      "revision": "6r_0014a_value_support",
+      "down_revision": "6r_0014_publication"
+    },
+    "database/migrations/6r_0014b_attribute_origin.py": {
+      "revision": "6r_0014b_attribute_origin",
+      "down_revision": "6r_0014a_value_support"
+    },
+    "database/migrations/6r_0014c_quality.py": {
+      "revision": "6r_0014c_quality",
+      "down_revision": "6r_0014b_attribute_origin"
+    },
+    "database/migrations/6r_0014d_unit_proposals.py": {
+      "revision": "6r_0014d_unit_proposals",
+      "down_revision": "6r_0014c_quality"
+    },
+    "database/migrations/6r_0014e_response_audit.py": {
+      "revision": "6r_0014e_response_audit",
+      "down_revision": "6r_0014d_unit_proposals"
+    },
+    "database/migrations/6r_0014f_typed_value_proposals.py": {
+      "revision": "6r_0014f_typed_value_proposals",
+      "down_revision": "6r_0014e_response_audit"
+    },
+    "database/migrations/6r_0014g_attribute_dispatch.py": {
+      "revision": "6r_0014g_attribute_dispatch",
+      "down_revision": "6r_0014f_typed_value_proposals"
+    },
+    "database/migrations/6r_0014h_attempt_performance.py": {
+      "revision": "6r_0014h_attempt_performance",
+      "down_revision": "6r_0014g_attribute_dispatch"
+    },
+    "database/migrations/6r_0014i_attribute_reasoning.py": {
+      "revision": "6r_0014i_attribute_reasoning",
+      "down_revision": "6r_0014h_attempt_performance"
+    },
+    "database/migrations/6r_0014j_source_modality.py": {
+      "revision": "6r_0014j_source_modality",
+      "down_revision": "6r_0014i_attribute_reasoning"
+    },
+    "database/migrations/6r_0014k_attribute_output.py": {
+      "revision": "6r_0014k_attribute_output",
+      "down_revision": "6r_0014j_source_modality"
+    },
+    "database/migrations/6r_0014l_server_owned_output.py": {
+      "revision": "6r_0014l_server_owned_output",
+      "down_revision": "6r_0014k_attribute_output"
+    },
+    "database/migrations/6r_0014m_recognition_audit.py": {
+      "revision": "6r_0014m_recognition_audit",
+      "down_revision": "6r_0014l_server_owned_output"
+    },
+    "database/migrations/6r_0014n_recognition_persistence.py": {
+      "revision": "6r_0014n_recognition_persistence",
+      "down_revision": "6r_0014m_recognition_audit"
+    },
+    "database/migrations/6r_0014o_attribute_publication.py": {
+      "revision": "6r_0014o_attribute_publication",
+      "down_revision": "6r_0014n_recognition_persistence"
+    },
+    "database/migrations/6r_0014p_attribute_quality.py": {
+      "revision": "6r_0014p_attribute_quality",
+      "down_revision": "6r_0014o_attribute_publication"
+    },
+    "database/migrations/6r_0014q_numeric_policy.py": {
+      "revision": "6r_0014q_numeric_policy",
+      "down_revision": "6r_0014p_attribute_quality"
+    },
+    "database/migrations/6r_0014r_document_cancel.py": {
+      "revision": "6r_0014r_document_cancel",
+      "down_revision": "6r_0014q_numeric_policy"
+    },
+    "database/migrations/6r_0014s_assembly.py": {
+      "revision": "6r_0014s_assembly",
+      "down_revision": "6r_0014r_document_cancel"
+    },
+    "database/migrations/6r_0014t_parent_evidence.py": {
+      "revision": "6r_0014t_parent_evidence",
+      "down_revision": "6r_0014s_assembly"
+    }
+  }
+}
