@@ -2,9 +2,9 @@
 
 This is the authoritative high-level roadmap for intended future scope. [PROJECT_STATUS.md](PROJECT_STATUS.md) remains authoritative for implementation status. Approved implementation specifications and accepted ADRs override this roadmap when a phase is formally specified; this document does not authorize implementation or claim that planned work is complete.
 
-PowerForge keeps **Phase 0–13: fourteen primary numbered phases**. Phase 4.5 is an intentional intermediate document-workspace UX phase. Phase 6.5 defers spreadsheet ingestion until after 6G and before Phase 7. Phase 5 has slices 5A–5G. Completed phases keep their historical numbering; later phases may have internal slices and design gates without adding top-level numbers. Keep the existing Phase 0–13 numbering and use subphases/gates for newly understood work rather than adding or renumbering top-level phases.
+PowerForge keeps **Phase 0–13: fourteen primary numbered phases**. Phase 4.5 is an intentional intermediate document-workspace UX phase. Phase 6.5 places spreadsheet ingestion after Phase 6R closure and before Phase 7. Phase 5 has slices 5A–5G. Completed phases keep their historical numbering; later phases may have internal slices and design gates without adding top-level numbers. Keep the existing Phase 0–13 numbering and use subphases/gates for newly understood work rather than adding or renumbering top-level phases.
 
-Phases 0–5 are implemented. The unified extraction architecture and Documents review are described in [Extraction](EXTRACTION.md). Held-out evaluation and authorized cutover remain ahead.
+Phases 0–5 are implemented. Phase 6R is independently accepted and closed for review-assisted extraction on the local development target. Phase 6.5 is the next planned phase. [Scope and qualification](PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision) · [Local target approval](PHASE6R_TARGET_VERIFICATION.md#final-independent-approval)
 
 ## Phase map
 
@@ -17,8 +17,8 @@ Phases 0–5 are implemented. The unified extraction architecture and Documents 
 | 4 | AI document classification | Complete; unchanged |
 | 4.5 | Document workspace UX | Complete; unchanged |
 | 5 | Canonical engineering model | Complete / re-frozen; 5A–5G plus authoring refinement |
-| 6 | Evidence, candidates, and structured extraction | 6A/6B and 6C M1–M6 implemented; live quality unverified; 6D delivered; 6E M1–M5 implemented for review, including offline evaluation; 6F M1–M5 implemented for review; 6G pending; live quality unmeasured |
-| 6.5 | Spreadsheet ingestion after 6G and before 7 | Deferred; unimplemented |
+| 6 | Evidence, candidates, and structured extraction | Complete through the accepted Phase 6R redesign and local target verification |
+| 6.5 | Spreadsheet ingestion | Next planned; implementation has not started |
 | 7 | Entity resolution | Planned |
 | 8 | SLD and topology extraction | Planned |
 | 9 | Reconciliation and conflict management | Planned |
@@ -80,18 +80,9 @@ The physical registry is not a complete coordination/arc-flash study-settings mo
 
 ## Phase 6 — AI engineering extraction
 
-The [approved design](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/docs/specs/phase-6r-extraction-redesign.md) uses two AI stages on
-the same pinned source page and publishes immutable candidates for review.
-The [implementation plan](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/docs/PHASE6R_IMPLEMENTATION_PLAN.md) tracks the milestone
-sequence, held-out evaluation and authorized cutover. Evaluate reading and raster
-capacity and dense-sheet legibility in the held-out work. Phase 6R captures page-local
-assembly membership as recognition provenance. Phase 8 establishes electrical connectivity.
-Cross-page and cross-document assembly context stays unresolved until reconciliation.
-[Assembly relationship verification](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/evals/phase6r/ASSEMBLY-RELATIONSHIPS-VERIFICATION.md)
-The [proposed completion plan](PHASE6R_COMPLETION_PLAN.md) records the remaining
-release gates after Milestone E and the adoption of the refined Stage 2 baseline.
+The accepted Phase 6R architecture uses two AI stages on the same pinned source page and publishes immutable candidates for engineering review. The original 6A–6G plan is historical. Phase 6R is the release record for the delivered evidence and orchestration foundations, source preparation, Documents and Debugger review, scoped live evaluation and local target qualification. Phase 6R captures page-local assembly membership as recognition provenance. Cross-page and cross-document assembly context stays unresolved pending reconciliation. Phase 8 addresses electrical connectivity. [Extraction architecture](EXTRACTION.md) · [Phase 6R closure](PHASE6R_COMPLETION_PLAN.md)
 
-Spreadsheet ingestion follows extraction acceptance and precedes entity resolution.
+The qualified runtime is `b1d089cc89b11317278bf58c95a4a6225ba7ec76` at schema `6r_0014t_parent_evidence`. Milestone 4 at `f4a6f33` received final approval under the review-assisted scope, all seven bounded exceptions and the documented operational limits. External extraction admission was disabled in the verified local services at closure. [Target verification](PHASE6R_TARGET_VERIFICATION.md#final-independent-approval)
 
 ### Deferred evidence localization improvements
 
@@ -99,6 +90,10 @@ Phase 6R retains evidence measurement and the frozen live acceptance thresholds.
 
 - Investigate minor improvements to evidence localization instructions and spatial representation.
 - Investigate reliable source-derived spatial grounding using native PDF text, OCR and source geometry to supplement AI-reported evidence. Preserve the original evidence and abstain when source associations are ambiguous.
+
+## Phase 6.5 — Spreadsheet ingestion
+
+Spreadsheet ingestion is the next planned development phase. It follows Phase 6R extraction acceptance and precedes entity resolution. Implementation has not started.
 
 ## Phase 7 — Entity resolution
 
@@ -185,7 +180,6 @@ No ADR numbers or final schemas are assigned here. Required future decisions inc
 
 - Protection functions / study settings: dedicated ADR before implementation.
 - Operating / study configurations: dedicated design decision before complete study integration.
-- Evidence + extraction candidate persistence, including traceable extraction runs.
 - Conflict / reconciliation persistence.
 - Authentication / authorization and audit identity.
 - Study-tool adapter / agent boundary.

@@ -1,6 +1,6 @@
 # Phase 6R Milestone 4 target verification and rollout preparation
 
-**Status.** Simplified Milestone 4 execution and verification are complete on the local development target. Final Phase 6R sign-off remains pending. The preflight and rollout plan below record the original target state and requirements. The [execution record](#simplified-milestone-4-execution-and-closure-record) documents the subsequent local-only waiver and verified activation. The independent 3F decision approves `b1d089cc89b11317278bf58c95a4a6225ba7ec76` for review-assisted engineering extraction with seven bounded exceptions. The rollout must preserve that release scope. [Approved engineering and operational disposition](PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision) · [Release pins](phase6r-release-pins.json)
+**Status.** Milestone 4 received final independent approval and Phase 6R is closed for the local development target. The preflight and rollout plan below record the original target state and requirements. The [execution record](#simplified-milestone-4-execution-and-closure-record) documents the subsequent local-only waiver and verified activation. The independent 3F decision approves `b1d089cc89b11317278bf58c95a4a6225ba7ec76` for review-assisted engineering extraction with seven bounded exceptions. The rollout must preserve that release scope. [Approved engineering and operational disposition](PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision) · [Release pins](phase6r-release-pins.json)
 
 ## Target observed on 2026-12-16 UTC
 
@@ -86,4 +86,8 @@ All five extraction-capable or coordinating packages reproduced the approved ins
 
 The preservation checks establish the matching database inventory, volume attachments and a verified historical evidence artifact. They do not constitute a byte-by-byte inventory of every stored object. The 3F engineering exceptions, intermittent settlement limitation, historical Retry/Resume restriction, and absence of direct live validation of the final combined candidate remain recorded. No further extraction tuning, requalification of engineering scores or private-data disposal was performed.
 
-**Final independent review.** The simplified target execution criteria are met, with no outstanding functional or data-integrity blocker observed in the approved offline scope. Phase 6R is ready for final sign-off for review-assisted extraction on this local target. Live extraction was outside verification and is not required for this closure decision. The seven bounded exceptions and all deferred improvements remain in force.
+### Final independent approval
+
+Independent review approved the Milestone 4 execution record at `f4a6f33c8f91c84b01c89c5e49c47ec1531583ec`. Phase 6R is formally closed for review-assisted engineering extraction on this local development target. The approved runtime is `b1d089cc89b11317278bf58c95a4a6225ba7ec76` at `6r_0014t_parent_evidence`, with the [qualified profile pins](phase6r-release-pins.json). External extraction admission is disabled in the verified running services. Live extraction was outside the closure verification.
+
+The seven accepted exceptions, original scores and thresholds, operational limitations and deferred improvements remain in the [consolidated qualification report](PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision). Phase 6.5, spreadsheet ingestion, is the next planned development phase. Implementation has not started.

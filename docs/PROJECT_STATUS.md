@@ -2,20 +2,15 @@
 
 Living status of PowerForge phases. Update this file when a phase is specified, started, or completed. Do not treat chat history as the source of truth.
 
-**Current implemented scope:** AI engineering extraction and Documents review. Phase 5 remains frozen.
+**Current implemented scope:** Phase 6R is closed and independently accepted for review-assisted engineering extraction and Documents review on the local development target. Phase 5 remains frozen.
 
 **UI redesign:** UI-A, UI-B and UI-C implemented — design system/app shell, reactive data/interaction states, and Projects/Revisions workspaces. Next UI milestone: UI-D. See [UI_A_HANDOFF.md](UI_A_HANDOFF.md), [UI_B_HANDOFF.md](UI_B_HANDOFF.md), and [UI_C_HANDOFF.md](UI_C_HANDOFF.md).
 
 UI-C visual fidelity rework follows the approved Projects/Revisions HTML layouts, including register toolbars, unified project details/revision activity, revision summary/workspaces/information, creation guidance rails, and edit sheets. Existing API/query/lifecycle safeguards remain. Validation: 291 frontend tests; desktop/mobile browser comparison; lint, TypeScript and production build. Necessary real-data and accessibility deviations are documented in the UI-C handoff.
 
-**Current engineering work:** Unified extraction and Documents review.
+**Next planned development phase:** Phase 6.5, spreadsheet ingestion. Implementation has not started.
 
-The Phase 6R quality correction is implemented for review on the development
-branch, with versioned recognition/attribute guidance, inference provenance,
-source-unit notation, redundancy diagnostics and Documents presentation changes.
-Offline verification passed 1,408 backend and 358 frontend tests. The
-[quality-correction handoff](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/docs/PHASE6R_QUALITY_CORRECTION.md) records the Siemens
-replay and the remaining authorized live-verification requirement.
+Phase 6R ran the qualified runtime `b1d089cc89b11317278bf58c95a4a6225ba7ec76` at schema `6r_0014t_parent_evidence`. Independent review approved Milestone 4 at `f4a6f33` and retained all seven bounded engineering exceptions, operational limitations and deferred improvements. External extraction admission is disabled in the verified running services. [Qualification and acceptance](PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision) · [Milestone 4 approval](PHASE6R_TARGET_VERIFICATION.md#final-independent-approval)
 
 [ROADMAP.md](ROADMAP.md) is the canonical high-level plan for intended future scope; this file remains authoritative for implementation status.
 
@@ -307,7 +302,7 @@ Validation: frontend lint, typecheck, and production build passed; **243 fronten
 
 ## Phase 5G — Hardening and final Phase 5 freeze
 
-**Status:** Implemented (2026-10-26). **Phase 5 is complete and frozen.** Phase 6 is next and has not started.
+**Status:** Implemented (2026-10-26). **Phase 5 is complete and frozen.** The subsequent Phase 6R release is closed below.
 
 Specification: [Phase 5G prompt](prompts/phase-5g-codex.md). Requirements mapping, exact commands, review findings, limitations and freeze verdict: [PHASE5G_HANDOFF.md](PHASE5G_HANDOFF.md).
 
@@ -319,7 +314,7 @@ Validation: **1,057 backend tests passed with live integrations, no skips**; off
 
 ## Phase 5 authoring refinement
 
-**Status:** Implemented (2026-10-26). **Phase 5 complete / re-frozen. Phase 6 next / not started.**
+**Status:** Implemented (2026-10-26). **Phase 5 complete and re-frozen.** The subsequent Phase 6R release is closed below.
 
 Authority: [authoring refinement prompt](prompts/phase-5-refinement.md). Decisions, migration behavior, exact commands, validation and debt: [PHASE5_AUTHORING_REFINEMENT_HANDOFF.md](PHASE5_AUTHORING_REFINEMENT_HANDOFF.md).
 
@@ -331,14 +326,11 @@ Validation: **1,064 backend tests passed with live integrations, no skips**; off
 
 ## AI engineering extraction
 
-The operation owns the preview, consent, source bindings and per-page extraction.
-The Documents workspace reviews the single extraction run and its candidate groups,
-evidence and attempts. Held-out evaluation and authorized cutover are planned in
-[Phase 6R-F](https://github.com/adilzafar66/PowerForge/blob/782b7d31d32983976e6c8a40ea70abb11eb5e648/docs/PHASE6R_IMPLEMENTATION_PLAN.md#6r-f--comparative-evaluation-production-hardening-and-cutover).
+Phase 6R is the canonical release and acceptance record for the work originally organized as 6A–6G. It retains the evidence and candidate persistence and orchestration foundations, delivers image-based page-level recognition and prerequisite-bound attribute extraction, and integrates source preparation, Documents review and restricted Debugger audit access. The original table/OCR, UI, evaluation, and hardening status entries are historical. Their applicable release requirements were dispositioned through the unified redesign, scoped engineering evaluation, and operational verification. The published candidates remain subject to engineering review. [Architecture and operation](EXTRACTION.md) · [Closed Phase 6R plan](PHASE6R_COMPLETION_PLAN.md)
 
 ## Later phases
 
-Phase 5A through 5G and the authoring refinement remain complete and frozen. Phase 6A/6B and 6C M1–M6 are implemented; live-model evaluation remains outstanding; 6D M1–M4, 6E M1–M5 and 6F M1–M5 are implemented for review; 6G remains pending. See [ROADMAP.md](ROADMAP.md).
+Phase 6.5 follows the completed Phase 6R release and precedes Phase 7. See the [roadmap](ROADMAP.md#phase-65--spreadsheet-ingestion).
 
 | Phase | Work | Status |
 | --- | --- | --- |
@@ -356,9 +348,10 @@ Phase 5A through 5G and the authoring refinement remain complete and frozen. Pha
 | 5 refinement | Authoring profiles, states and transactional editor | Implemented; Phase 5 re-frozen |
 | 6A | Evidence and extraction persistence/read APIs | Implemented (2026-11-02) |
 | 6B | Orchestration, provider infrastructure and execution reliability | Implemented (2026-11-03) |
-| 6C | Engineering equipment/attribute extraction | M1–M6 implemented; live quality unverified |
-| 6D–6G | Tables, OCR, UI/evaluation and hardening | 6D delivered; 6E and 6F M1–M5 implemented for review; 6G pending; live quality unmeasured |
-| 6.5 | Spreadsheet ingestion after 6G and before 7 | Deferred; unimplemented |
+| 6C | Engineering equipment/attribute extraction | Historical implementation superseded by the accepted Phase 6R two-stage contracts |
+| 6D–6G | Source preparation, review UI, evaluation and hardening | Historical slices. Applicable scope accepted through Phase 6R, with deferred improvements recorded in qualification. |
+| 6R | Unified extraction redesign, evaluation and local target verification | Complete and independently accepted at Milestone 4 record `f4a6f33`, subject to the seven bounded exceptions |
+| 6.5 | Spreadsheet ingestion after 6R and before 7 | Next planned; implementation has not started |
 | 7 | Entity resolution | Not started |
 | 8 | SLD and topology extraction | Not started |
 | 9 | Reconciliation and conflict management | Not started |
