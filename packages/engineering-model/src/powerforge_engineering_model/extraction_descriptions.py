@@ -5,7 +5,6 @@ from types import MappingProxyType
 from powerforge_engineering_model.enums import EquipmentType
 
 DESCRIPTION_VERSION = "equipment-descriptions-v5"
-ATTRIBUTE_DESCRIPTION_VERSION = "attribute-descriptions-v1"
 
 EQUIPMENT_DESCRIPTIONS = MappingProxyType(
     {

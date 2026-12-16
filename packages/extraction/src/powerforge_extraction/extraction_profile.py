@@ -62,7 +62,7 @@ class AttributeReasoningPolicy(BaseModel):
 class ExtractionProfile(ExecutionProfile):
     provider: Literal["fake", "openai"]
     key: Literal["phase-6r"] = KEY
-    version: Literal["phase-6r-profile-v1"] = PROFILE_VERSION
+    version: Literal[PROFILE_VERSION] = PROFILE_VERSION
     execution_kind: Literal["FAKE_TEST", "UNIFIED_EXTRACTION"]
     stage: Literal["EQUIPMENT_RECOGNITION"] = "EQUIPMENT_RECOGNITION"
     input_strategy: Literal["PINNED_PAGE"] = "PINNED_PAGE"

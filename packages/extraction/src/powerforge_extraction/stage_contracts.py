@@ -30,6 +30,7 @@ from powerforge_provenance.layout_observations import SpatialLayout
 from powerforge_provenance.spatial_base import POLICY as SOURCE_LIMITS
 from powerforge_provenance.spatial_sources import PageOwner
 
+ATTRIBUTE_ASSERTIONS_VERSION = "attribute-assertions-v1"
 ATTRIBUTE_PAGE_INPUT_VERSION = "attribute-page-image-v2"
 MAX_REQUEST_BYTES = 2 * 1024 * 1024
 MAX_RESPONSE_BYTES = 512 * 1024
@@ -117,7 +118,7 @@ class ImageRecognitionRequest(Contract):
 
 
 class NoEligibleAttributes(Contract):
-    version: Literal["attribute-assertions-v1"]
+    version: Literal[ATTRIBUTE_ASSERTIONS_VERSION]
     stage: Literal["ATTRIBUTE_EXTRACTION"]
     outcome: Literal["NO_ELIGIBLE_ATTRIBUTES"]
     page_context_hash: Hash
@@ -224,14 +225,13 @@ def validate_request(
         raise ValueError("Attribute prerequisite or catalog mismatch")
 
 
-ATTRIBUTE_ASSERTIONS_VERSION = "attribute-assertions-v1"
 ATTRIBUTE_PUBLICATION_VERSION = "attribute-publication-v4"
 ATTRIBUTE_ADMISSION_VERSION = "attribute-admission-v3"
 CANONICAL_NUMBER_PATTERN = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
 
 
 class PageAttributeRequest(Contract):
-    version: Literal["attribute-assertions-v1"] = ATTRIBUTE_ASSERTIONS_VERSION
+    version: Literal[ATTRIBUTE_ASSERTIONS_VERSION] = ATTRIBUTE_ASSERTIONS_VERSION
     stage: Literal["ATTRIBUTE_EXTRACTION"] = "ATTRIBUTE_EXTRACTION"
     page_context_hash: Hash
     page: PinnedPageContext
@@ -492,7 +492,7 @@ class AdmittedAttributeAssertion(AttributeClaim):
 
 
 class PageAttributeResult(Contract):
-    version: Literal["attribute-assertions-v1"] = ATTRIBUTE_ASSERTIONS_VERSION
+    version: Literal[ATTRIBUTE_ASSERTIONS_VERSION] = ATTRIBUTE_ASSERTIONS_VERSION
     stage: Literal["ATTRIBUTE_EXTRACTION"] = "ATTRIBUTE_EXTRACTION"
     page_context_hash: Hash
     upstream_hash: Hash

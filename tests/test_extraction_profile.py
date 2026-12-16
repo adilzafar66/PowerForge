@@ -264,3 +264,15 @@ def test_successor_resources_frozen_and_obsolete_stage_two_modes_rejected():
         stored["manifest"]["attribute_output_version"] = mode
         with pytest.raises(ValueError, match="Pinned extraction resources"):
             read_profile(stored)
+
+
+def test_cleanup_preserves_release_profile_identity_and_stored_reexecution():
+    pins = json.loads(
+        (Path(__file__).resolve().parents[1] / "docs/phase6r-release-pins.json").read_text()
+    )
+    current = extraction_profile(Settings(_env_file=None))
+    assert current.identity_hash == pins["default_profile_sha256"]
+
+    one_attempt = extraction_profile(Settings(_env_file=None, extraction_max_attempts=1))
+    assert one_attempt.identity_hash == pins["one_attempt_profile_sha256"]
+    assert read_profile(pins["profile"]) == one_attempt
