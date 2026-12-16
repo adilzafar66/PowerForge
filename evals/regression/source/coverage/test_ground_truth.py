@@ -2,8 +2,15 @@ from pathlib import Path
 
 import pymupdf
 import pytest
+from evals.regression.source.coverage.verify_ground_truth import (
+    CORPUS,
+    FIXTURES,
+    Fixture,
+    Page,
+    Table,
+    pdf_rect,
+)
 from pydantic import ValidationError
-from evals.regression.source.coverage.verify_ground_truth import CORPUS, FIXTURES, Fixture, Page, Table, pdf_rect
 
 
 @pytest.mark.parametrize("filename", CORPUS)

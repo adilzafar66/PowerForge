@@ -1,8 +1,8 @@
 from evals.regression.source.coverage.ocr_experiments import Recipe, preprocess, sparse_tiles
-from PIL import Image, ImageDraw
 from evals.regression.source.coverage.refined_scoring import construction_changes, refined_score
 from evals.regression.source.coverage.source_metrics import Word
 from evals.regression.source.coverage.verify_ground_truth import Page
+from PIL import Image, ImageDraw
 
 
 def gold_for(text):

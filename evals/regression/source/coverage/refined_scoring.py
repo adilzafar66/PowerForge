@@ -5,7 +5,6 @@ from dataclasses import replace
 from itertools import pairwise
 
 from evals.regression.source.coverage.source_metrics import normalized, reading_order, score
-
 from evals.regression.source.spatial_evaluation_scoring import envelope
 
 LOCATED = {"EXACT", "DISPLAY_VARIANT"}

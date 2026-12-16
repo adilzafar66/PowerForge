@@ -9,9 +9,9 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 import pymupdf
-from PIL import Image, ImageChops, ImageOps
 from evals.regression.source.coverage.source_metrics import contains_center
 from evals.regression.source.coverage.source_ocr import owns, selected_tiles
+from PIL import Image, ImageChops, ImageOps
 
 from extraction_worker.tesseract import MAX_TSV_BYTES, parse_tsv
 from powerforge_ai.ocr import OCRResponse, OCRUsage
