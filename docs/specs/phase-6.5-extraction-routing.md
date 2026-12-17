@@ -1,9 +1,9 @@
 # PowerForge Phase 6.5
 **Document classification and extraction routing**
 
-**Milestone A complete for review · 16 December 2026**
+**Milestone B implemented · pending independent review**
 
-This document combines the product specification, baseline audit (§6), implementation plan (§7), acceptance scenarios (§8), evaluation proposal (§9) and outstanding decisions (§10). Implementation has not started.
+This document combines the product specification, baseline audit (§6), implementation plan (§7), acceptance scenarios (§8), evaluation proposal (§9) and outstanding decisions (§10). Milestone A is approved. The [qualification record](../PHASE65_QUALIFICATION.md) records Milestone B implementation and verification.
 
 **Baseline** [Phase 6R closure, c2ace73](https://github.com/adilzafar66/PowerForge/commit/c2ace73dca37138a2fc47fd601f335754654e388) · Qualified runtime `b1d089c` · Database head `6r_0014t_parent_evidence`
 
@@ -11,7 +11,7 @@ This document combines the product specification, baseline audit (§6), implemen
 
 An engineer can upload a document without filling in metadata, review an automatic classification suggestion, and start extraction at any time after processing succeeds. PowerForge uses one document-wide decision to choose the workflow. A confirmed single piece of equipment can receive attributes from multiple pages under one candidate. Other eligible documents keep the Phase 6R recognition workflow.
 
-**Agreed product scope.** Sections 2–5 capture the agreed behavior. UI copy and edge-case defaults are proposed. The implementation details, edge-case defaults and evaluation design in sections 6–10 are Milestone A proposals for independent review. This plan authorizes no paid calls, deployment or mutation of a working database.
+**Agreed product scope.** Sections 2–5 describe the target workflow. Milestone B implements the classification decision contract and storage. UI copy, integration details and evaluation design for later milestones remain subject to review. This plan authorizes no paid calls, deployment or mutation of a working database.
 
 | Included in 6.5 | Reserved for later |
 |---|---|
@@ -149,6 +149,10 @@ The runtime paths reviewed under `packages`, `services`, `database`, `apps/web/s
 - Separate document-wide intent from inspected coverage. Record selected image pages, actual nonempty excerpt pages, truncation and processing identity. For 40 pages the five image positions are 1, 10, 20, 30 and 40. T04's last-page breaker is sampled. T06 must also test an interior scan, e.g. page 21, with no native text. A high score cannot establish Single on unseen pages. If the provider proposes Single without adequate coverage, retain the original suggestion for evaluation and mark the coverage gap for explicit review. Never silently rewrite the prediction. See §10 for the proposed coverage policy.
 - Compose enables classification with a fake classification provider on the extraction worker. `AI_CLASSIFICATION_ENABLED` and `AI_PROVIDER` are independent of `EXTRACTION_EXTERNAL_ENABLED` and extraction consent. Require compatible enqueue and worker configuration, enforce enablement at dispatch and preserve fake/off defaults. Classification can expose metadata and text as well as images. Require provider-specific data permission before external use. The adapter permits three attempts per logical request even with SDK retries disabled. Account for attempts separately from successful usage. No new retry loop, implicit external activation or scheduled historical sweep.
 
+**Milestone B wire contract.** The existing metadata PATCH and reuse endpoints accept a `classification_decision` object with `expected_decision_revision`, a complete `decision` and optional `source_prediction_id`. The decision requires `document_type`, `equipment`, `equipment_scope` and `equipment_tag`. Send null for a missing tag and when leaving Single. A deliberate clear uses Unclassified and Unknown with a null tag. For a reuse override, the expected revision belongs to the source association. An inherited or default-reused decision starts a new local revision sequence. The raw stored type remains available alongside its display type.
+
+The Phase 4 upload, type-only edit and acceptance contracts continue during B for legacy associations. Their writes advance the same revision and cannot overwrite a complete decision. Historical predictions have only a document type. When cited by a complete edited decision, their original type remains provenance and the supplied equipment fields are recorded as edits. The new classifier wire contract, compatible-suggestion selection and four-field UI belong to C.
+
 ### 6.3 Route, identity and execution
 
 1. **Resolve once per document at review.** Apply §4 to the confirmed revision decision after ordinary source and access checks. A pending or failed new attempt does not revoke a valid confirmation. Without confirmation, Standard remains available. Return route or exclusion, reason, confirmed context, selected versus total pages, expected first attempts and maximum reservations in the existing sources/preview dialog. A deferred topology-only document is an exclusion, never a third executable route. Resolve hidden bulk selections too.
@@ -182,10 +186,10 @@ Proceed in order. Each milestone depends on review of the preceding one. Keep th
 
 The baseline, dependency trace, proposed database changes, contracts, test cases, risks and decisions are in this document. The [roadmap](../ROADMAP.md) and [status](../PROJECT_STATUS.md) separate routing from Phase 6.6 format expansion. Exit requires review of the decisions in §10 before the affected implementation. No migrations, provider calls or deployment in A.
 
-### B — Taxonomy and persistence
+### B — Taxonomy and persistence · implemented for review
 
 1. Freeze writable keys, historical read mappings, validity matrix, provenance and revision semantics. Extend shared models, API schemas, filters and UI types without changing extraction behavior.
-2. Deliver the classification migration and exact schema gate together. Update metadata, acceptance, inheritance and reuse writers under the existing lock order. Exercise the proposed Direct database invariants on disposable data before locking in the D design.
+2. Deliver the classification migration and exact schema gate together. Update metadata, acceptance, inheritance and reuse writers under the existing lock order. Preserve upload classification in B. Coordinate its frontend and API removal in C. Exercise the proposed Direct database invariants on disposable data before locking in the D design.
 
 **Exit.** Test all 19 labels, 20 exact types, five hints, four general choices and four scopes. Cover invalid combinations, false broad mappings, nullable and cleared tags, unknown legacy keys, stale edits, foreign predictions, removal/restore, read-only revisions and independent child overrides (T05, T07, T09, T10, T13). Pass fresh and populated upgrade tests, historical reads and a Standard smoke test. Extend `test_classification_domain`, `test_classification_api`, `test_documents_mutations_api`, `test_revision_documents` and schema tests.
 
@@ -269,7 +273,7 @@ The product requirements in §§2–5 stand. The following implementation defaul
 
 | Decide before | Recommendation | Consequence or alternative |
 |---|---|---|
-| B · Decision writes | Require complete atomic classification edits and an expected decision revision. Keep historical labels read-only where ambiguous. Reject explicit non-Unclassified upload types with a clear instruction to edit after upload | Update API clients and UI together. Do not silently discard supplied metadata. Confirm how explicit reuse overrides copy or clear a decision |
+| B · Decision writes | Approved. Require complete atomic classification edits and an expected decision revision. Keep historical labels read-only where ambiguous. Keep upload compatibility through B. Remove upload classification in C | Update API clients and UI together. Do not silently discard supplied metadata. Explicit reuse copies the decision and provenance by default. A full replacement may clear both |
 | C · Batch acceptance | Require a deliberate summary showing every selected file, exact owner, scope and nullable tag. Reject stale decisions per file and report failures individually | If full review cannot be shown, restrict Single acceptance to individual files. Acceptance never includes extraction consent |
 | C · Inspection coverage | Start with bounded document sampling and Unknown when file-wide Single is unsupported. Compare broader coverage offline on T04/T06. Keep existing page predictions informational for now | Full scan inspection would affect latency, data sharing and cost. Decide whether to retain automatic page batches after measuring value. Do not add a second AI decision by default |
 | D · Applicability | Require an affirmative supported subject within Phase 6R scope. Generic options, unresolved types and mixed topology never qualify by label. For unclear but potentially applicable content offer Standard. Exclude confirmed topology-only or clearly inapplicable material with a reason | Start with §4 and the qualified source scope. Decide how standalone utility data, settings, schedules, photos and test reports demonstrate applicability before allowing Direct. Never route by filename, confidence or selected page count |

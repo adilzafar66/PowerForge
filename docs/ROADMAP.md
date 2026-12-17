@@ -4,7 +4,7 @@ This is the authoritative high-level roadmap for intended future scope. [PROJECT
 
 PowerForge keeps **Phase 0–13: fourteen primary numbered phases**. Phase 4.5 is an intentional intermediate document-workspace UX phase. After Phase 6R, Phase 6.5 covers document classification and extraction routing. Phase 6.6 adds source formats before Phase 7. Phase 5 has slices 5A–5G. Completed phases keep their historical numbering; later phases may have internal slices and design gates without adding top-level numbers. Keep the existing Phase 0–13 numbering and use subphases/gates for newly understood work rather than adding or renumbering top-level phases.
 
-Phases 0–5 are implemented. Phase 6R is independently accepted and closed for review-assisted extraction on the local development target. Phase 6.5 Milestone A is complete for review. Runtime implementation has not started. [Scope and qualification](PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision) · [Local target approval](PHASE6R_TARGET_VERIFICATION.md#final-independent-approval)
+Phases 0–5 are implemented. Phase 6R is independently accepted and closed for review-assisted extraction on the local development target. Phase 6.5 Milestone A is approved. Milestone B taxonomy and persistence are ready for review. [Scope and qualification](PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision) · [Local target approval](PHASE6R_TARGET_VERIFICATION.md#final-independent-approval)
 
 ## Phase map
 
@@ -18,7 +18,7 @@ Phases 0–5 are implemented. Phase 6R is independently accepted and closed for 
 | 4.5 | Document workspace UX | Complete; unchanged |
 | 5 | Canonical engineering model | Complete / re-frozen; 5A–5G plus authoring refinement |
 | 6 | Evidence, candidates, and structured extraction | Complete through the accepted Phase 6R redesign and local target verification |
-| 6.5 | Document classification and extraction routing | Milestone A audit and plan ready for review |
+| 6.5 | Document classification and extraction routing | Milestone B implemented for review |
 | 6.6 | Additional image formats and native spreadsheet ingestion, extraction and evidence | Planned after 6.5 |
 | 7 | Entity resolution | Planned |
 | 8 | SLD and topology extraction | Planned |
@@ -96,7 +96,7 @@ Phase 6R retains evidence measurement and the frozen live acceptance thresholds.
 
 Extend Phase 4 suggestions and revision-specific confirmation for PDF, PNG, JPEG and TIFF. Keep classification optional and extraction consent explicit. The server chooses one workflow per document. Standard preserves the qualified Phase 6R page workflow. Direct uses one confirmed, supported Single owner across independent page-level attribute requests. Group equivalent assertions for review while retaining original evidence and discrepancies. A suggestion alone cannot select Direct.
 
-[Specification, implementation audit and Milestones A–F](specs/phase-6.5-extraction-routing.md). Milestone A covers planning only. The historical spreadsheet placement in the Phase 6R closure records is superseded by this sequence.
+[Specification, implementation audit and Milestones A–F](specs/phase-6.5-extraction-routing.md). Milestone B implements revision-scoped classification decisions. Routing remains planned. The historical spreadsheet placement in the Phase 6R closure records is superseded by this sequence.
 
 ## Phase 6.6 — Additional image formats and spreadsheet ingestion
 

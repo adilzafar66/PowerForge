@@ -8,7 +8,7 @@ Living status of PowerForge phases. Update this file when a phase is specified, 
 
 UI-C visual fidelity rework follows the approved Projects/Revisions HTML layouts, including register toolbars, unified project details/revision activity, revision summary/workspaces/information, creation guidance rails, and edit sheets. Existing API/query/lifecycle safeguards remain. Validation: 291 frontend tests; desktop/mobile browser comparison; lint, TypeScript and production build. Necessary real-data and accessibility deviations are documented in the UI-C handoff.
 
-**Current planning work.** Phase 6.5 — [Document classification and extraction routing](specs/phase-6.5-extraction-routing.md). Milestone A is complete for review. No Phase 6.5 runtime or database changes have been made.
+**Current planning work.** Phase 6.5 — [Document classification and extraction routing](specs/phase-6.5-extraction-routing.md). Milestone A is approved. Milestone B is implemented and qualified on disposable services, pending independent review.
 
 Phase 6R ran the qualified runtime `b1d089cc89b11317278bf58c95a4a6225ba7ec76` at schema `6r_0014t_parent_evidence`. Independent review approved Milestone 4 at `f4a6f33` and retained all seven bounded engineering exceptions, operational limitations and deferred improvements. External extraction admission is disabled in the verified running services. [Qualification and acceptance](PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision) · [Milestone 4 approval](PHASE6R_TARGET_VERIFICATION.md#final-independent-approval)
 
@@ -330,7 +330,7 @@ Phase 6R is the canonical release and acceptance record for the work originally 
 
 ## Phase 6.5 — Document classification and extraction routing
 
-**Milestone A completed 2026-12-16, pending review.** The [consolidated specification and plan](specs/phase-6.5-extraction-routing.md) audits the Phase 6R closure at `c2ace73`. Phase 4 currently suggests a document type. The qualified extraction path still requires page recognition before attribute extraction. Four-field confirmation, route selection, a confirmed run owner and grouped review are planned. Milestone B (taxonomy and persistence) awaits design review.
+**Milestone B implemented, pending independent review.** The [consolidated specification and plan](specs/phase-6.5-extraction-routing.md) audits the Phase 6R closure at `c2ace73`. Phase 4 currently suggests a document type. The qualified extraction path still requires page recognition before attribute extraction. Four-field classification decisions, revision checks, provenance, inheritance and reuse are implemented at schema head `65_0015_classification`. The [qualification record](PHASE65_QUALIFICATION.md) covers upgrade preservation and Standard extraction. The successor classifier, four-field UI and extraction routing are future milestones.
 
 ## Phase sequencing
 
@@ -355,7 +355,7 @@ The [roadmap](ROADMAP.md#phase-65--document-classification-and-extraction-routin
 | 6C | Engineering equipment/attribute extraction | Historical implementation superseded by the accepted Phase 6R two-stage contracts |
 | 6D–6G | Source preparation, review UI, evaluation and hardening | Historical slices. Applicable scope accepted through Phase 6R, with deferred improvements recorded in qualification. |
 | 6R | Unified extraction redesign, evaluation and local target verification | Complete and independently accepted at Milestone 4 record `f4a6f33`, subject to the seven bounded exceptions |
-| 6.5 | Document classification and extraction routing | Milestone A audit and plan complete for review. B–F pending |
+| 6.5 | Document classification and extraction routing | A approved. B implemented for review. C–F pending |
 | 6.6 | Additional image formats including HEIC/HEIF and native spreadsheet ingestion, extraction and evidence | Planned after 6.5. Not started |
 | 7 | Entity resolution | Not started |
 | 8 | SLD and topology extraction | Not started |
