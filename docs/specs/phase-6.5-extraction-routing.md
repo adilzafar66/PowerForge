@@ -1,9 +1,9 @@
 # PowerForge Phase 6.5
 **Document classification and extraction routing**
 
-**Milestone C implemented · pending independent review**
+**Milestone E backend implemented · UI and full acceptance pending**
 
-This document combines the product specification, baseline audit (§6), implementation plan (§7), acceptance scenarios (§8), evaluation proposal (§9) and outstanding decisions (§10). Milestones A and B are approved. The [qualification record](../PHASE65_QUALIFICATION.md) records implementation and verification through Milestone C.
+This document combines the product specification, baseline audit (§6), implementation plan (§7), acceptance scenarios (§8), evaluation proposal (§9) and outstanding decisions (§10). Milestones A–D are approved. The [qualification record](../PHASE65_QUALIFICATION.md) records Milestone E backend verification separately from the pending UI acceptance.
 
 **Baseline** [Phase 6R closure, c2ace73](https://github.com/adilzafar66/PowerForge/commit/c2ace73dca37138a2fc47fd601f335754654e388) · Qualified runtime `b1d089c` · Database head `6r_0014t_parent_evidence`
 
@@ -218,9 +218,23 @@ The baseline, dependency trace, proposed database changes, contracts, test cases
 
 ### E — Grouping, discrepancies and historical review
 
-Extend existing candidate queries, cursors, viewer and logs. Extend review of reported secondary equipment, incompatible types and ambiguous ownership. Preserve confirmed and source-reported identifiers independently. Keep support, original expressions, conditions and all evidence available. Include differences from current metadata and correction through a new review and consent.
+**Backend scope.** Extend the existing revision-scoped run and publication reads. The Direct review endpoints query the immutable assertion, owner and page result projections. Existing Standard extraction and the candidate, sources and signed-evidence contracts remain available.
 
-**Exit.** T03, T06, T08–T10 and T13 pass across desktop, mobile and keyboard flows. Verify stable filtered totals across page boundaries, no lost evidence, separate conflicting or conditional values, correct owner on empty pages, no mixed-run navigation and no extra calls. Standard shared, uncertain and unassigned assertions remain accessible. Check restricted access and exports in the Debugger.
+| Run resource | Contract |
+|---|---|
+| `GET /attribute-groups` | Direct only. Apply the existing candidate search and filters to original assertions, then group and paginate. Each group reports a deterministic ID, exact canonical value and unit, assertion context, original assertion count and page numbers. The page reports both group and original assertion totals independently of page size. |
+| `GET /attribute-groups/{id}/observations` | Expand matching members using the same filters. Return original assertion IDs, values, source expressions, conditions, page and attempt IDs, evidence IDs, and full assertion and calculation-input locator decisions. The ordinary signed evidence endpoint resolves persisted fragment IDs. |
+| `GET /review-issues` | Return paginated Direct Stage 2 reported discrepancies and deterministic potential attribute conflicts as separate categories. Provider-reported issues retain their original detail, page and locator decisions and use the existing signed run-source image endpoint. |
+| `GET /review-issues/{id}/observations` | Expand a potential attribute conflict into its paginated original assertions and evidence. Scope cursors to the revision document, run, resource, selection and filters. Direct-only resources require an accessible Direct run. |
+| `GET /runs/{run_id}` | Include an additive `classification_review` with original and current classification fields and routes, changed fields, severity and explanation. Preserve the separate original submission and later reuse projections. |
+
+**Grouping policy.** Compare one confirmed owner, the exact attribute, canonical numeric value and unit, condition, origin and disposition. Decimal scale alone does not affect numeric equality. Match source expression kind, support status, review reasons and locator coverage without comparing page coordinates. Preserve all original source expressions and fragments in expansion. Derived assertions require identical rationale. Calculated assertions also require identical ordered engineering inputs and input locator availability. Keep assertions separate when normalized values or individual ownership are missing, inputs are uncertain, or evidence has invalid locators, mismatches, overflow, competing claims or no usable support location. A group does not choose a preferred observation.
+
+**Conflict policy.** Compare exact canonical values for an individually attributed attribute within its value type, unit and technical disposition. Compare Specified and Provisional assertions within their own dispositions. Distinct explicit conditions, alternatives, requested modifications and review comments do not create conflicts merely because values differ. Flag unequal values at the same stated condition. Where a condition is missing, flag the missing-condition observations and other observations with a differing value. Match recorded conditions literally. Conditions with different wording are kept separate, and semantic condition reconciliation remains deferred. Conflict detection is independent of grouping and preserves unresolved engineering choices.
+
+**History policy.** Compare the original confirmed execution context with the current saved revision decision. Ignore suggestion and provenance-only changes. A route, applicability or scope change warrants review, as does changing the exact Direct equipment type or subtype. Tag and document type changes are informational while context otherwise agrees. A Standard-to-Standard change of primary type or subtype is informational when scope and applicability agree. Historical Direct owner snapshots provide the original subject when full review provenance is unavailable. Standard reuse in another revision does not supply an original snapshot for that revision. Retry and Resume keep their original approval. Re-extraction requires deliberate review and consent.
+
+**Acceptance.** Qualify backend portions of T03, T06, T08–T10 and T13 using disposable services. The separate UI follow-up owns group and issue presentation, historical comparison views, and desktop, mobile and keyboard checks. Milestone E remains open until those checks pass.
 
 ### F — Evaluation and closure
 

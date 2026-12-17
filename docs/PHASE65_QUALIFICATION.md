@@ -359,3 +359,19 @@ Use up to 12 locators per assertion, including calculation input evidence, at mo
 | Resource identity | The Standard manifest, default profile and both fixture request digests matched Milestone D. The Direct profile and classifier contract identities also matched. |
 
 All verification used disposable infrastructure and fake or mocked providers. This pass is ready for independent Milestone D review.
+
+## Milestone E — Direct review backend
+
+**Status** — Milestone D is independently approved at `9f785aa`. The Milestone E backend is ready for independent review. UI integration, visual design and the desktop, mobile and keyboard acceptance checks are deferred to the UI follow-up. The full Milestone E acceptance gate remains open.
+
+The Direct run exposes paginated attribute groups, consolidated review issues and observation expansion. The database compares exact canonical values and filters originals before grouping. Expanded observations retain the original source values, conditions, page and attempt identities, evidence IDs and locator decisions. Issues retain their original provider categories and locations or link to all original assertions in a potential attribute conflict. Run details compare the original execution context with the current confirmation and keep later reuse separate. See [Milestone E API contracts](specs/phase-6.5-extraction-routing.md#e--grouping-discrepancies-and-historical-review).
+
+| Acceptance scope | Disposable result |
+|---|---|
+| T03 and T06 · Multi-page Direct and scope reports | The 15-page Direct lifecycle regression passed. A separate three-page publication verified cross-page grouping, a successful empty page, and a secondary-equipment report with one valid and one invalid locator. The owner and route remained pinned. |
+| T08 · Grouping and conflicts | Equivalent V and kV proposals grouped without changing their original expressions. The near-equal decimal stayed separate. Identical conditions and compatible calculated inputs grouped. Different conditions, origins, dispositions, support and uncertain inputs stayed separate. Conflicts differentiated matching and incomplete context. Filters, keyset pagination, scoped cursors, original counts and signed evidence expansion passed. |
+| T09 and T10 · History and isolation | Identical reconfirmation, tag and document-type notices, subtype and routing warnings, and a same-route Standard primary-type notice passed. Failed re-extraction left prior groups and signed evidence readable. Direct child revision access was denied. A later Standard reuse in another revision kept its own reviewed context and left the unavailable original snapshot unset. |
+| T13 · API, database and Debugger | The backend shard passed 349 tests, including fresh schema installation, Standard candidate and evidence compatibility, retry and cancellation, and authenticated Debugger and restricted MinIO audit access. Historical Direct and Standard records were read from the populated disposable fixture, including records predating full classification snapshots. The standalone Debugger API suite passed 10 tests after its historical row fixture was updated to include the existing nullable confirmed-equipment column. |
+| Change boundary | Ruff and whitespace checks passed. The schema remains at `65_0019_reviewed_extraction`. Extractor, classifier, provider and frontend source files retain their baseline contents. All verification used disposable services and mocked or fake providers. |
+
+The conflict projection compares recorded conditions literally and treats missing conditions as incomplete context. It makes no engineering equivalence or precedence decisions. UI and browser checks remain pending under the follow-up milestone.
