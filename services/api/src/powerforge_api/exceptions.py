@@ -81,6 +81,15 @@ class RevisionDocumentNotFound(ProjectError):
     code = "revision_document_not_found"
 
 
+class ExtractionReviewChanged(ProjectError):
+    code = "extraction_review_changed"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "New extraction results were published. Refresh the review from the first page."
+        )
+
+
 class CrossProjectDocumentAccess(ProjectError):
     code = "cross_project_document_access"
 

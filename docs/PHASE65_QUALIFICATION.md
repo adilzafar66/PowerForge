@@ -375,3 +375,10 @@ The Direct run exposes paginated attribute groups, consolidated review issues an
 | Change boundary | Ruff and whitespace checks passed. The schema remains at `65_0019_reviewed_extraction`. Extractor, classifier, provider and frontend source files retain their baseline contents. All verification used disposable services and mocked or fake providers. |
 
 The conflict projection compares recorded conditions literally and treats missing conditions as incomplete context. It makes no engineering equivalence or precedence decisions. UI and browser checks remain pending under the follow-up milestone.
+
+### Milestone E corrective pass
+
+- Direct attribute groups, review issues and observation expansions bind pagination to the committed page results. The two list regressions publish an earlier page after the request captures its snapshot and verify that the response still matches the previous results and totals. Forward and backward cursors from that snapshot then return HTTP 409, and a fresh request can paginate the new result set.
+- Clearing a confirmed Shop Drawing and Transformer decision now returns a historical review warning even when scope stays Unknown and routing stays Standard. The regression clears the decision through the document metadata API and reads the original run.
+
+The disposable regression shard passed 144 tests across Direct review and extraction, extraction operations, canonical publication and authenticated Extraction Debugger integration. Ruff lint, formatting and whitespace checks passed.

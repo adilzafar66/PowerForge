@@ -232,8 +232,12 @@ def _candidate_rows(run_id, query, term):
     return stmt
 
 
-def _page(session, query, scope, limit, stmt, *, identifier=UUID):
-    anchor = decode_cursor(query.cursor, scope, (int, identifier)) if query.cursor else None
+def _page(session, query, scope, limit, stmt, *, identifier=UUID, snapshot=None):
+    anchor = (
+        decode_cursor(query.cursor, scope, (int, identifier), snapshot=snapshot)
+        if query.cursor
+        else None
+    )
     rows = stmt.subquery()
     keys = (rows.c.sort_page, rows.c.sort_id)
     ordering = keys
@@ -254,10 +258,12 @@ def _page(session, query, scope, limit, stmt, *, identifier=UUID):
     next_cursor = previous_cursor = None
     if batch:
         if backwards or extra:
-            next_cursor = encode_cursor(scope, "next", (batch[-1].sort_page, batch[-1].sort_id))
+            next_cursor = encode_cursor(
+                scope, "next", (batch[-1].sort_page, batch[-1].sort_id), snapshot=snapshot
+            )
         if (backwards and extra) or (anchor and not backwards):
             previous_cursor = encode_cursor(
-                scope, "previous", (batch[0].sort_page, batch[0].sort_id)
+                scope, "previous", (batch[0].sort_page, batch[0].sort_id), snapshot=snapshot
             )
     return batch, {"next_cursor": next_cursor, "previous_cursor": previous_cursor}
 

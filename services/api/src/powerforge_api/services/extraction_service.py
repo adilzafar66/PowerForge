@@ -361,6 +361,23 @@ class ExtractionReadService:
         )
 
 
+def _classification_cleared(original, current):
+    return (
+        current.document_type == current.scope == current.equipment_choice == "UNKNOWN"
+        and current.registry_type is None
+        and current.subtype is None
+        and current.tag is None
+        and (
+            original.document_type != "UNKNOWN"
+            or original.equipment_choice not in (None, "UNKNOWN")
+            or original.scope not in (None, "UNKNOWN")
+            or original.registry_type is not None
+            or original.subtype is not None
+            or original.tag is not None
+        )
+    )
+
+
 def _classification_review(run, reviewed, owner, association):
     original_route = "DIRECT" if run.profile_version == DIRECT_VERSION else "STANDARD"
     current_route, _, _ = extraction_route(association)
@@ -391,6 +408,9 @@ def _classification_review(run, reviewed, owner, association):
     elif not changed:
         severity = "UNCHANGED"
         explanation = "The current confirmed classification matches the extraction context."
+    elif _classification_cleared(original, current):
+        severity = "WARNING"
+        explanation = "The confirmed classification used for this extraction was cleared."
     elif "route" in changed or "scope" in changed:
         severity = "WARNING"
         explanation = "The extraction route or applicable equipment scope changed after submission."

@@ -36,9 +36,22 @@ from powerforge_extraction.publication_records import Candidate, DirectAttribute
 from powerforge_extraction.stage_execution import StageResult
 
 
-def _direct(reader, run_id):
+def _published_units(reader, run_id):
     if reader._run(run_id).profile_version != DIRECT_VERSION:
         raise RevisionDocumentNotFound("Direct extraction review not found")
+    # A stage result and its projections commit together. Use these immutable
+    # IDs in every query so publication during a request cannot change its view.
+    return tuple(
+        reader.session.scalars(
+            select(StageResult.work_unit_id)
+            .where(StageResult.run_id == run_id, StageResult.direct_owner_id.is_not(None))
+            .order_by(StageResult.work_unit_id)
+        )
+    )
+
+
+def _snapshot_id(units):
+    return identity_hash([str(unit_id) for unit_id in units])
 
 
 def _scope(reader, run_id, resource, query, key=None):
@@ -59,7 +72,7 @@ def _digest(*values):
     return func.encode(func.digest(cast(func.jsonb_build_array(*values), Text), "sha256"), "hex")
 
 
-def _assertions(run_id, filters):
+def _assertions(run_id, filters, published):
     matching = _candidate_rows(
         run_id, filters, (filters.search or "").strip().casefold()
     ).subquery()
@@ -94,13 +107,13 @@ def _assertions(run_id, filters):
         .join(Candidate, Candidate.id == matching.c.candidate_id)
         .join(StageResult, StageResult.work_unit_id == Candidate.work_unit_id)
         .outerjoin(DirectAttributeOwner, DirectAttributeOwner.candidate_id == Candidate.id)
-        .where(Candidate.kind == "ATTRIBUTE", StageResult.direct_owner_id.is_not(None))
+        .where(Candidate.kind == "ATTRIBUTE", StageResult.work_unit_id.in_(published))
         .cte("direct_assertions")
     )
 
 
-def _group_members(run_id, filters):
-    rows = _assertions(run_id, filters)
+def _group_members(run_id, filters, published):
+    rows = _assertions(run_id, filters, published)
     a = rows.c.assertion
     inputs = func.jsonb_array_elements(a["inputs"]).table_valued(
         column("value", JSONB), with_ordinality="ordinality"
@@ -176,8 +189,8 @@ def _pages(number):
 
 
 def groups(reader, run_id, query):
-    _direct(reader, run_id)
-    members = _group_members(run_id, query)
+    published = _published_units(reader, run_id)
+    members = _group_members(run_id, query, published)
     m = members.c
     summary = select(
         m.group_id.label("sort_id"),
@@ -203,11 +216,19 @@ def groups(reader, run_id, query):
         m.origin,
         m.disposition,
     )
+    scope = _scope(reader, run_id, "attribute-groups", query)
+    batch, cursors = _page(
+        reader.session,
+        query,
+        scope,
+        query.limit or 25,
+        summary,
+        identifier=str,
+        snapshot=_snapshot_id(published),
+    )
     total, assertions = reader.session.execute(
         select(func.count(), func.coalesce(func.sum(summary.subquery().c.assertion_count), 0))
     ).one()
-    scope = _scope(reader, run_id, "attribute-groups", query)
-    batch, cursors = _page(reader.session, query, scope, query.limit or 25, summary, identifier=str)
     items = []
     for row in batch:
         value = row.value
@@ -236,29 +257,36 @@ def groups(reader, run_id, query):
 
 
 def group_observations(reader, run_id, group_id, query):
-    _direct(reader, run_id)
-    members = _group_members(run_id, query)
+    published = _published_units(reader, run_id)
+    members = _group_members(run_id, query, published)
     return _observations(
-        reader, run_id, query, members, "attribute-group", members.c.group_id, group_id
+        reader,
+        run_id,
+        query,
+        members,
+        "attribute-group",
+        members.c.group_id,
+        group_id,
+        _snapshot_id(published),
     )
 
 
-def _observations(reader, run_id, query, members, resource, id_column, key):
+def _observations(reader, run_id, query, members, resource, id_column, key, snapshot):
     stmt = select(
         members.c.page_number.label("sort_page"), members.c.candidate_id.label("sort_id")
     ).where(id_column == key)
+    scope = _scope(reader, run_id, resource, query, key)
+    batch, cursors = _page(reader.session, query, scope, query.limit or 25, stmt, snapshot=snapshot)
     total = reader.session.scalar(select(func.count()).select_from(stmt.subquery()))
     if not total:
         raise RevisionDocumentNotFound("Extraction review observations not found")
-    scope = _scope(reader, run_id, resource, query, key)
-    batch, cursors = _page(reader.session, query, scope, query.limit or 25, stmt)
     pages = {row.sort_id: row.sort_page for row in batch}
     items = _load_items(reader.session, run_id, list(pages), observation_pages=pages)
     return BrowserPage[AttributeObservation](items=items, total=total, **cursors)
 
 
-def _conflict_members(run_id):
-    rows = _assertions(run_id, CandidateFilters())
+def _conflict_members(run_id, published):
+    rows = _assertions(run_id, CandidateFilters(), published)
     m = rows.c
     partition = (m.owner_id, m.attribute_key, m.disposition, m.normalized_type, m.normalized_unit)
     stats = (
@@ -329,8 +357,8 @@ def _conflict_members(run_id):
 
 
 def review_issues(reader, run_id, query):
-    _direct(reader, run_id)
-    c = _conflict_members(run_id).c
+    published = _published_units(reader, run_id)
+    c = _conflict_members(run_id, published).c
     conflicts = select(
         c.issue_id.label("sort_id"),
         func.min(c.page_number).label("sort_page"),
@@ -366,12 +394,20 @@ def review_issues(reader, run_id, query):
         .select_from(StageResult)
         .join(DocumentPage, DocumentPage.id == StageResult.document_page_id)
         .join(reports, true())
-        .where(StageResult.run_id == run_id, StageResult.direct_owner_id.is_not(None))
+        .where(StageResult.work_unit_id.in_(published))
     )
     summary = conflicts.union_all(reported)
-    total = reader.session.scalar(select(func.count()).select_from(summary.subquery()))
     scope = _scope(reader, run_id, "review-issues", query)
-    batch, cursors = _page(reader.session, query, scope, query.limit, summary, identifier=str)
+    batch, cursors = _page(
+        reader.session,
+        query,
+        scope,
+        query.limit,
+        summary,
+        identifier=str,
+        snapshot=_snapshot_id(published),
+    )
+    total = reader.session.scalar(select(func.count()).select_from(summary.subquery()))
     items = [
         ReportedReviewIssue.model_validate_json(
             canonical_json(
@@ -403,8 +439,15 @@ def review_issues(reader, run_id, query):
 
 
 def issue_observations(reader, run_id, issue_id, query):
-    _direct(reader, run_id)
-    members = _conflict_members(run_id)
+    published = _published_units(reader, run_id)
+    members = _conflict_members(run_id, published)
     return _observations(
-        reader, run_id, query, members, "attribute-conflict", members.c.issue_id, issue_id
+        reader,
+        run_id,
+        query,
+        members,
+        "attribute-conflict",
+        members.c.issue_id,
+        issue_id,
+        _snapshot_id(published),
     )

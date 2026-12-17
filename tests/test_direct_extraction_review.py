@@ -73,7 +73,7 @@ def calculated(input_value, *, uncertain=False):
 
 
 @pytest.fixture
-def direct_review_run(operation_context):
+def pending_direct_review(operation_context):
     ctx = operation_context
     with pymupdf.open() as pdf:
         for page in range(3):
@@ -150,7 +150,10 @@ def direct_review_run(operation_context):
             }
             return replace(response, output_text=json.dumps(payload).encode())
 
-    for unit_id, _, _stage in sorted(units, key=lambda row: -row.page_numbers[0]):
+    unit_for_page = {pages[0]: unit_id for unit_id, pages, _ in units}
+
+    def publish(page):
+        unit_id = unit_for_page[page]
         wait_for_availability(ctx, unit_id)
         assert execute_unit(
             unit_id,
@@ -159,9 +162,81 @@ def direct_review_run(operation_context):
             ctx["settings"],
             lambda _: Provider("empty"),
         )
-    base = document_url(ctx, source) + "/extraction"
+
+    return ctx, source, document_url(ctx, source) + "/extraction", run_id, publish
+
+
+@pytest.fixture
+def direct_review_run(pending_direct_review):
+    ctx, source, base, run_id, publish = pending_direct_review
+    for page in (3, 2, 1):
+        publish(page)
     assert get(base + f"/runs/{run_id}")["run"]["status"] == "COMPLETED"
     return ctx, source, base, run_id
+
+
+@pytest.mark.parametrize("resource", ["attribute-groups", "review-issues"])
+def test_review_cursor_after_earlier_page_publication(pending_direct_review, resource, monkeypatch):
+    from powerforge_api.services import extraction_review
+
+    _, _, base, run_id, publish = pending_direct_review
+    path = f"{base}/runs/{run_id}/{resource}"
+    publish(3)
+    publish(2)
+    first = get(path, limit=1)
+    assert first["next_cursor"]
+    second = get(path, limit=1, cursor=first["next_cursor"])
+    assert second["previous_cursor"]
+
+    published_units = extraction_review._published_units
+
+    def publish_after_snapshot(reader, run_id):
+        units = published_units(reader, run_id)
+        publish(1)
+        return units
+
+    with monkeypatch.context() as patch:
+        patch.setattr(extraction_review, "_published_units", publish_after_snapshot)
+        concurrent = get(path, limit=1)
+    assert concurrent == first
+    for cursor in (first["next_cursor"], second["previous_cursor"]):
+        response = client.get(path, params={"limit": 1, "cursor": cursor})
+        assert response.status_code == 409, response.text
+        assert response.json()["detail"]["code"] == "extraction_review_changed"
+
+    refreshed = get(path, limit=1)
+    assert refreshed["next_cursor"]
+    assert get(path, limit=1, cursor=refreshed["next_cursor"])["total"] == refreshed["total"]
+
+
+def test_clearing_standard_classification_warns_without_route_or_scope_change(operation_context):
+    ctx = operation_context
+    source = new_source(ctx, "cleared-confirmation.pdf")
+    confirm(ctx, source, scope="UNKNOWN", document_type="SHOP_DRAWING")
+    _, run_id, _ = admitted_page(ctx, source)
+    url = document_url(ctx, source)
+    path = f"{url}/extraction/runs/{run_id}"
+    assert get(path)["classification_review"]["severity"] == "UNCHANGED"
+    response = client.patch(
+        url,
+        json={
+            "classification_decision": {
+                "expected_decision_revision": 1,
+                "decision": {
+                    "document_type": "UNKNOWN",
+                    "equipment": {"general": "UNKNOWN"},
+                    "equipment_scope": "UNKNOWN",
+                    "equipment_tag": None,
+                },
+            }
+        },
+    )
+    assert response.status_code == 200, response.text
+    comparison = get(path)["classification_review"]
+    assert comparison["original_route"] == comparison["current_route"] == "STANDARD"
+    assert comparison["original"]["scope"] == comparison["current"]["scope"] == "UNKNOWN"
+    assert comparison["severity"] == "WARNING"
+    assert "cleared" in comparison["explanation"]
 
 
 def test_grouping_is_exact_filter_scoped_and_expandable(direct_review_run):

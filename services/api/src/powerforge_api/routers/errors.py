@@ -26,6 +26,7 @@ from powerforge_api.exceptions import (
     EquipmentNotFound,
     EquipmentRemoved,
     EquipmentTypeChangeConflict,
+    ExtractionReviewChanged,
     FileTooLarge,
     InconsistentEquipment,
     InvalidBaseRevision,
@@ -108,7 +109,8 @@ def http_for(exc: ProjectError) -> HTTPException:
         | ClassificationNotAcceptable
         | EquipmentRemoved
         | TopologyObjectRemoved
-        | EquipmentTypeChangeConflict,
+        | EquipmentTypeChangeConflict
+        | ExtractionReviewChanged,
     ):
         status_code = status.HTTP_409_CONFLICT
     elif isinstance(exc, FileTooLarge):
