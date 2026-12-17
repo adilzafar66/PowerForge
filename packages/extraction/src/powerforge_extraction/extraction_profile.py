@@ -23,8 +23,10 @@ from powerforge_extraction.stage_contracts import (
     ATTRIBUTE_ASSERTIONS_VERSION,
     ATTRIBUTE_PAGE_INPUT_VERSION,
     ATTRIBUTE_PUBLICATION_VERSION,
+    DIRECT_PAGE_INPUT_VERSION,
     MAX_IMAGE_BYTES,
     MAX_IMAGE_PIXELS,
+    DirectAttributeProviderResponse,
     PageAttributeProviderResponse,
     attribute_catalog_for_types,
     consolidated_catalog,
@@ -109,6 +111,34 @@ class ExtractionProfile(ExecutionProfile):
         # PostgreSQL JSONB can reorder nested manifest keys on reload.
         exclude = {"attribute_reasoning"} if self.attribute_reasoning is None else None
         return identity_hash(self.model_dump(mode="json", exclude=exclude))
+
+
+DIRECT_KEY = "phase-65-direct"
+DIRECT_VERSION = "phase-65-direct-v1"
+DIRECT_PROMPT = "direct-attribute-engineering-v1"
+DIRECT_STAGE = STAGES[1]
+
+
+def direct_instructions():
+    from powerforge_extraction.direct_instructions import instructions
+
+    return instructions(PROMPTS[DIRECT_STAGE])
+
+
+class DirectExtractionProfile(ExtractionProfile):
+    key: Literal[DIRECT_KEY] = DIRECT_KEY
+    version: Literal[DIRECT_VERSION] = DIRECT_VERSION
+    stage: Literal[DIRECT_STAGE] = DIRECT_STAGE
+    stages: tuple[Literal[DIRECT_STAGE]] = (DIRECT_STAGE,)
+    schema_version: Literal[DIRECT_VERSION] = DIRECT_VERSION
+
+    def instructions_for(self, stage):
+        if stage != DIRECT_STAGE:
+            raise ValueError("Direct supports only attribute extraction")
+        return direct_instructions()
+
+    def response_model_for(self, stage):
+        return DirectAttributeProviderResponse if stage == DIRECT_STAGE else None
 
 
 def structured_schema(value: dict, *, attribute_constraints=False) -> dict:
@@ -231,11 +261,56 @@ def extraction_profile(settings):
     )
 
 
+def direct_manifest():
+    original = manifest()
+    schema = DirectAttributeProviderResponse.model_json_schema()
+    prompt_hash = identity_hash(direct_instructions())
+    return {
+        **original,
+        "version": DIRECT_VERSION,
+        "attribute_input_version": DIRECT_PAGE_INPUT_VERSION,
+        "prompt_hash": prompt_hash,
+        "stages": [
+            {
+                **original["stages"][1],
+                "input_version": DIRECT_PAGE_INPUT_VERSION,
+                "prompt_version": DIRECT_PROMPT,
+                "prompt_hash": prompt_hash,
+                "schema_hash": identity_hash(schema),
+                "transport_schema_hash": identity_hash(
+                    structured_schema(schema, attribute_constraints=True)
+                ),
+                "owner_policy": "confirmed-run-owner-v1",
+            }
+        ],
+    }
+
+
+def direct_profile(settings):
+    configuration = extraction_profile(settings).model_dump()
+    record = direct_manifest()
+    return DirectExtractionProfile.model_validate(
+        {
+            **configuration,
+            "key": DIRECT_KEY,
+            "version": DIRECT_VERSION,
+            "schema_version": DIRECT_VERSION,
+            "stage": DIRECT_STAGE,
+            "stages": (DIRECT_STAGE,),
+            "prompt_version": DIRECT_PROMPT,
+            "prompt_hash": record["prompt_hash"],
+            "schema_hash": identity_hash(record["stages"]),
+            "manifest": record,
+        }
+    )
+
+
 def require_profile(profile):
-    record = manifest()
+    direct = isinstance(profile, DirectExtractionProfile)
+    record = direct_manifest() if direct else manifest()
     if (
         profile.manifest != record
-        or profile.prompt_version != PROMPT_VERSION
+        or profile.prompt_version != (DIRECT_PROMPT if direct else PROMPT_VERSION)
         or profile.prompt_hash != record["prompt_hash"]
         or profile.schema_hash != identity_hash(record["stages"])
         or profile.source_rules != layout_rules_identity()

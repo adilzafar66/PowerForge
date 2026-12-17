@@ -14,8 +14,10 @@ from powerforge_ai.extraction import (
     RecognitionOutput,
 )
 from powerforge_extraction.controls import UnitExecution
+from powerforge_extraction.direct_ownership import committed_owner
 from powerforge_extraction.extraction_profile import (
     STAGES,
+    DirectExtractionProfile,
 )
 from powerforge_extraction.identities import canonical_json
 from powerforge_extraction.models import ExtractionWorkUnit
@@ -31,8 +33,11 @@ from powerforge_extraction.recognition import ImageRecognitionResult
 from powerforge_extraction.run_planning import metadata
 from powerforge_extraction.stage_contracts import (
     ATTRIBUTE_ASSERTIONS_VERSION,
-    ATTRIBUTE_PAGE_INPUT_VERSION,
+    DIRECT_PAGE_INPUT_VERSION,
     MAX_REQUEST_BYTES,
+    AttributePageRequest,
+    DirectAttributeRequest,
+    DirectAttributeResult,
     DispatchImage,
     ImageRecognitionRequest,
     NoEligibleAttributes,
@@ -40,6 +45,7 @@ from powerforge_extraction.stage_contracts import (
     PinnedPageContext,
     ReadingText,
     attribute_catalog,
+    attribute_catalog_for_types,
     consolidated_catalog,
     contract_hash,
     stage_schema_version,
@@ -58,6 +64,7 @@ class StageResult(Base):
     stage: Mapped[str]
     outcome: Mapped[Literal["RESULT", "NO_ELIGIBLE_ATTRIBUTES"]]
     page_context_hash: Mapped[str]
+    direct_owner_id: Mapped[UUID | None]
     upstream_work_unit_id: Mapped[UUID | None]
     upstream_hash: Mapped[str | None]
     request_hash: Mapped[str]
@@ -67,7 +74,7 @@ class StageResult(Base):
 
 
 def prerequisite_result(session, unit):
-    if unit.stage == STAGES[0]:
+    if unit.stage == STAGES[0] or unit.execution_metadata.get("direct_owner_hash"):
         return None
     return session.scalar(
         select(StageResult)
@@ -97,7 +104,7 @@ def recognition_result(row):
 
 def require_extraction_schema(session):
     versions = session.scalars(text("SELECT version_num FROM alembic_version")).all()
-    if versions != ["65_0017_classification_review"]:
+    if versions != ["65_0018_direct_extraction"]:
         raise ValueError("Extraction requires the canonical Stage 2 publication database head")
 
 
@@ -113,11 +120,17 @@ def validate_plan(session, unit, profile):
             RunSourceEnrichmentBinding.document_page_id == owner.document_page_id,
         )
     )
+    direct_hash = (
+        contract_hash(committed_owner(session, unit))
+        if isinstance(profile, DirectExtractionProfile)
+        else None
+    )
     if (
         binding is None
         or snapshot.layout.algorithm_sha256 != profile.source_rules
-        or unit.stage not in STAGES
-        or metadata(profile, unit.stage, owner.page_number, binding) != unit.execution_metadata
+        or unit.stage not in profile.stages
+        or metadata(profile, unit.stage, owner.page_number, binding, direct_hash)
+        != unit.execution_metadata
     ):
         raise ValueError("Unit differs from its pinned extraction plan")
     return snapshot
@@ -163,8 +176,13 @@ def project_page(source):
     )
 
 
-def provider_input(wire: PageAttributeRequest) -> dict:
+def provider_input(wire: AttributePageRequest) -> dict:
     """Send occurrence and registry context; source content travels only as pixels."""
+    if isinstance(wire, DirectAttributeRequest):
+        return {
+            "confirmed_equipment": wire.confirmed_owner.provider_context(),
+            **consolidated_catalog(wire.attribute_catalog),
+        }
     upstream = {
         "equipment": [
             {
@@ -197,7 +215,7 @@ def request_for(factory, storage, claim):
         performance.profile_sha256 = profile.identity_hash
         if claim.unit_key.startswith("ATTRIBUTE_EXTRACTION:"):
             performance.output_version = ATTRIBUTE_ASSERTIONS_VERSION
-            performance.input_configuration = ATTRIBUTE_PAGE_INPUT_VERSION
+            performance.input_configuration = profile.manifest["attribute_input_version"]
             performance.source_projection = "none"
         else:
             performance.source_projection = RECOGNITION_INPUT_VERSION
@@ -209,7 +227,11 @@ def request_for(factory, storage, claim):
                 performance.prompt_sha256 = identity["prompt_hash"]
                 performance.schema_sha256 = identity["transport_schema_hash"]
             snapshot = validate_plan(session, unit, profile)
-            parent = prerequisite_result(session, unit)
+            parent = (
+                committed_owner(session, unit)
+                if isinstance(profile, DirectExtractionProfile)
+                else prerequisite_result(session, unit)
+            )
             owner = PageOwner(
                 document_id=unit.document_id,
                 document_page_id=UUID(unit.execution_metadata["source_page_id"]),
@@ -239,6 +261,13 @@ def _build_request(unit, parent, owner, source, claim):
     )
     if unit.stage == STAGES[0]:
         wire = ImageRecognitionRequest(**common)
+    elif isinstance(profile, DirectExtractionProfile):
+        wire = DirectAttributeRequest(
+            **common,
+            confirmed_owner=parent,
+            upstream_hash=contract_hash(parent),
+            attribute_catalog=attribute_catalog_for_types({parent.decision.registry_type}),
+        )
     else:
         if parent is None or parent.page_context_hash != context_hash:
             raise ValueError("Attribute stage requires exact successful recognition")
@@ -262,7 +291,9 @@ def _build_request(unit, parent, owner, source, claim):
         )
     validate_request(wire, expected_owner=owner)
     recognition = isinstance(wire, ImageRecognitionRequest)
-    version = RECOGNITION_INPUT_VERSION if recognition else ATTRIBUTE_PAGE_INPUT_VERSION
+    version = (
+        RECOGNITION_INPUT_VERSION if recognition else profile.manifest["attribute_input_version"]
+    )
     payload = None if recognition else canonical_json(provider_input(wire))
     if payload is not None and len(payload.encode()) > MAX_REQUEST_BYTES:
         raise ValueError("Stage 2 context exceeds its text budget")
@@ -296,6 +327,10 @@ def _build_request(unit, parent, owner, source, claim):
 def validate_dispatch_binding(unit, wire, request):
     page = wire.page
     selected = page.dispatch_image
+    if isinstance(wire, DirectAttributeRequest) and (
+        request is None or request.input_version != DIRECT_PAGE_INPUT_VERSION
+    ):
+        raise ValueError("Direct dispatch requires the pinned confirmed-equipment input contract")
     if (
         request is None
         or request.work_unit_id != unit.id
@@ -306,7 +341,7 @@ def validate_dispatch_binding(unit, wire, request):
         or request.schema_version != wire.version
         or request.text
         != (
-            canonical_json(provider_input(wire)) if isinstance(wire, PageAttributeRequest) else None
+            canonical_json(provider_input(wire)) if isinstance(wire, AttributePageRequest) else None
         )
         or request.image is None
         or len(request.image) != (selected.size_bytes if selected else page.image_bytes)
@@ -352,7 +387,16 @@ def store_result(
         or contract_hash(wire.page) != wire.page_context_hash
     ):
         raise ValueError("Publication differs from the authorized page snapshot")
-    if unit.stage == STAGES[1] and (
+    direct_owner = None
+    if isinstance(wire, DirectAttributeRequest):
+        direct_owner = committed_owner(session, unit)
+        if (
+            not isinstance(result, DirectAttributeResult)
+            or direct_owner != wire.confirmed_owner
+            or contract_hash(direct_owner) != result.upstream_hash
+        ):
+            raise ValueError("Result differs from its confirmed equipment prerequisite")
+    elif unit.stage == STAGES[1] and (
         parent is None
         or parent.result_hash != result.upstream_hash
         or parent.page_context_hash != result.page_context_hash
@@ -372,7 +416,8 @@ def store_result(
         outcome="NO_ELIGIBLE_ATTRIBUTES" if skip else "RESULT",
         page_context_hash=result.page_context_hash,
         upstream_work_unit_id=parent.work_unit_id if parent else None,
-        upstream_hash=parent.result_hash if parent else None,
+        upstream_hash=result.upstream_hash if unit.stage == STAGES[1] else None,
+        direct_owner_id=direct_owner.id if direct_owner else None,
         request_hash=request_hash,
         result_hash=contract_hash(result),
         payload=result.model_dump(mode="json"),
@@ -415,7 +460,12 @@ class FakeExtractionProvider:
         if self.scenario in {"invalid", "permanent"}:
             raise ProviderFailure(ErrorCode.INVALID)
         if request.stage == STAGES[1]:
-            return AttributeOutput(b'{"assertions":[]}', ExecutionUsage(), request)
+            raw = (
+                b'{"assertions":[],"discrepancies":[]}'
+                if request.input_version == DIRECT_PAGE_INPUT_VERSION
+                else b'{"assertions":[]}'
+            )
+            return AttributeOutput(raw, ExecutionUsage(), request)
         equipment = (
             [
                 dict(

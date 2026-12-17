@@ -117,6 +117,8 @@ ValidationField = Literal[
     "type_locations",
     "tag_locations",
     "assertions",
+    "discrepancies",
+    "detail",
     "owner_mode",
     "owner_refs",
     "proposal",

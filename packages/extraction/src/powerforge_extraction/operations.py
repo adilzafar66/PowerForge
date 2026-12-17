@@ -16,11 +16,16 @@ from powerforge_document_processing.models import (
     RevisionDocument,
 )
 from powerforge_document_processing.storage.base import StorageError
+from powerforge_extraction.direct_ownership import extraction_route
 from powerforge_extraction.enrichment_execution import read_exact
 from powerforge_extraction.enrichment_profiles import PURPOSE
 from powerforge_extraction.enrichment_service import preparation_identity, source_snapshot
 from powerforge_extraction.errors import ExtractionConflict, ExtractionError, ExtractionNotFound
-from powerforge_extraction.extraction_profile import extraction_profile, provider_available
+from powerforge_extraction.extraction_profile import (
+    direct_profile,
+    extraction_profile,
+    provider_available,
+)
 from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.layout_models import SourceSpatialResult
 from powerforge_extraction.layout_profiles import layout_profile
@@ -200,10 +205,11 @@ def live_admission_authorized(session, run, profile):
         return False
     operation, item, association, project, revision = row
     policy = OperationPolicy.model_validate(operation.policy)
+    planned = PlannedDocument.model_validate(item.selection)
     return (
         operation.cancel_requested_at is None
         and item.cancel_requested_at is None
-        and policy.profile_hash == profile.identity_hash
+        and (planned.direct_profile_hash or policy.profile_hash) == profile.identity_hash
         and run.profile_hash == profile.identity_hash
         and included(association, operation, item)
         and writable(project, revision)
@@ -285,19 +291,28 @@ def verify_plan_sources(session, planned, layout):
 
 
 def advance_item(session, settings, item, policy, verification):
-    profile = extraction_profile(settings)
+    planned = PlannedDocument.model_validate(item.selection)
+    profile = (
+        direct_profile(settings) if planned.route == "DIRECT" else extraction_profile(settings)
+    )
     if not settings.enrichment_enabled or not provider_available(settings, profile.provider):
         item.blocked_reason = "PROCESSING_DISABLED"
         return
     layout = layout_profile(settings)
-    if (
-        layout.identity_hash != policy.layout_profile_hash
-        or profile.identity_hash != policy.profile_hash
+    if layout.identity_hash != policy.layout_profile_hash or profile.identity_hash != (
+        planned.direct_profile_hash or policy.profile_hash
     ):
         item.blocked_reason = "PROFILE_CHANGED"
         return
 
-    planned = PlannedDocument.model_validate(item.selection)
+    association = session.get(RevisionDocument, item.revision_document_id)
+    if planned.route is not None and (
+        association is None
+        or association.decision_revision != planned.decision_revision
+        or extraction_route(association) != (planned.route, planned.direct_equipment)
+    ):
+        item.blocked_reason = "CLASSIFICATION_CHANGED"
+        return
     missing = [page for page in planned.pages if not page.spatial_result_id]
     if missing and not item.layout_run_id:
         verify_plan_sources(session, planned, layout)
@@ -341,6 +356,7 @@ def advance_item(session, settings, item, policy, verification):
         pages=planned.selection.pages,
         mode=policy.mode,
         enrichment_bindings=bindings,
+        confirmed_equipment=planned.direct_equipment,
     )
     coordinator._run(run.id)
     item.extraction_run_id = run.id

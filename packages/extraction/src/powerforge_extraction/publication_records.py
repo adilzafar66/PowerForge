@@ -52,6 +52,16 @@ class AttributeOwner(Base):
     equipment_work_unit_id: Mapped[UUID]
 
 
+class DirectAttributeOwner(Base):
+    __tablename__ = "extraction_direct_attribute_owners"
+
+    candidate_id: Mapped[UUID] = mapped_column(primary_key=True)
+    equipment_id: Mapped[UUID]
+    run_id: Mapped[UUID]
+    document_page_id: Mapped[UUID]
+    work_unit_id: Mapped[UUID]
+
+
 class Fragment(Base):
     __tablename__ = "extraction_evidence"
 
@@ -93,16 +103,28 @@ def publish(session, stage, page_image_id, observations):
     for ordinal, observation in enumerate(observations):
         candidate = Candidate(id=uuid4(), **scope, ordinal=ordinal, **observation.fields)
         session.add(candidate)
-        members.extend(
-            AttributeOwner(
-                **scope,
-                candidate_id=candidate.id,
-                equipment_id=owners[ref],
-                equipment_work_unit_id=stage.upstream_work_unit_id,
-                ordinal=index,
+        if stage.direct_owner_id is not None:
+            if observation.owner_refs:
+                if observation.owner_refs != (str(stage.direct_owner_id),):
+                    raise ValueError("Attribute owner differs from the confirmed run owner")
+                members.append(
+                    DirectAttributeOwner(
+                        **scope,
+                        candidate_id=candidate.id,
+                        equipment_id=stage.direct_owner_id,
+                    )
+                )
+        else:
+            members.extend(
+                AttributeOwner(
+                    **scope,
+                    candidate_id=candidate.id,
+                    equipment_id=owners[ref],
+                    equipment_work_unit_id=stage.upstream_work_unit_id,
+                    ordinal=index,
+                )
+                for index, ref in enumerate(observation.owner_refs)
             )
-            for index, ref in enumerate(observation.owner_refs)
-        )
         fragments.extend(
             Fragment(
                 id=uuid4(),

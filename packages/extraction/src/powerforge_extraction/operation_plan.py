@@ -15,16 +15,22 @@ from powerforge_document_processing.models import (
     PageArtifact,
     RevisionDocument,
 )
+from powerforge_extraction.direct_ownership import extraction_route
 from powerforge_extraction.enrichment_models import SourceEnrichmentPageResult
 from powerforge_extraction.enrichment_service import preparation_identity, source_snapshot
 from powerforge_extraction.errors import ExtractionConflict, ExtractionError
-from powerforge_extraction.extraction_profile import extraction_profile, provider_available
+from powerforge_extraction.extraction_profile import (
+    direct_profile,
+    extraction_profile,
+    provider_available,
+)
 from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.layout_models import SourceSpatialResult
 from powerforge_extraction.layout_profiles import layout_profile
 from powerforge_extraction.layout_sources import successful_prepared
 from powerforge_extraction.models import ExtractionRun, ExtractionWorkUnit
 from powerforge_extraction.pinned_sources import selected_snapshot
+from powerforge_extraction.stage_contracts import ConfirmedEquipment
 from powerforge_provenance.spatial_base import POLICY as SOURCE_LIMITS
 
 Mode = Literal["ensure", "reextract"]
@@ -80,6 +86,15 @@ class PlannedDocument(Contract):
     selection: SourceSelection
     document_id: UUID
     pages: list[PlannedPage]
+
+    route: Literal["STANDARD", "DIRECT"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    decision_revision: int | None = Field(default=None, exclude_if=lambda value: value is None)
+    direct_equipment: ConfirmedEquipment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    direct_profile_hash: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class OperationPolicy(Contract):
@@ -156,6 +171,8 @@ def source_error(source, settings):
     association, document, processing = source
     if association.status != "INCLUDED":
         return "Document was removed from this revision."
+    if extraction_route(association)[0] == "TOPOLOGY_DEFERRED":
+        return "Extraction for standalone system single-line diagrams is deferred."
     if processing is None:
         return "Source processing must complete first."
     if document.size_bytes > settings.extraction_max_document_bytes:
@@ -192,6 +209,7 @@ def source_options(session, settings, project_id, revision_id, ids):
                 "processing_run_id": processing.id if processing else None,
                 "page_count": processing.pages_total if processing else None,
                 "available_pages": pages,
+                "route": extraction_route(source[0])[0] if source else None,
                 "error": error or (None if pages else "No processed page images are available."),
             }
         )
@@ -347,8 +365,9 @@ def preview_operation(session, settings, project_id, revision_id, selection):
         )
 
     within_limits = not errors
-    profile = extraction_profile(settings)
-    external = provider_available(settings, profile.provider)
+    standard = extraction_profile(settings)
+    direct = direct_profile(settings)
+    external = provider_available(settings, standard.provider)
     if not external:
         errors.append("The selected extraction provider is disabled on this deployment.")
     try:
@@ -364,9 +383,16 @@ def preview_operation(session, settings, project_id, revision_id, selection):
         source = sources.get(doc.revision_document_id)
         error = source_error(source, settings)
         plan = None
+        route, confirmed = extraction_route(source[0]) if source else (None, None)
+        profile = direct if confirmed is not None else standard
         if not error and layout and within_limits:
             try:
                 plan = plan_document(session, source, doc, layout, profile)
+                plan.route = route
+                plan.decision_revision = source[0].decision_revision
+                plan.direct_equipment = confirmed
+                if confirmed is not None:
+                    plan.direct_profile_hash = profile.identity_hash
                 missing = sum(page.spatial_result_id is None for page in plan.pages)
                 if missing * 2 > layout.max_calls:
                     raise ExtractionError(
@@ -396,6 +422,12 @@ def preview_operation(session, settings, project_id, revision_id, selection):
                 "filename": source[1].original_filename if source else None,
                 "processing_run_id": doc.processing_run_id,
                 "error": error,
+                "route": route,
+                "confirmed_equipment": (
+                    confirmed.model_dump(mode="json", include={"registry_type", "subtype", "tag"})
+                    if confirmed is not None
+                    else None
+                ),
                 "pages": [
                     {
                         "page_number": page.page_number,
@@ -419,7 +451,7 @@ def preview_operation(session, settings, project_id, revision_id, selection):
         documents=plans,
         policy=OperationPolicy(
             mode=selection.mode,
-            profile_hash=profile.identity_hash,
+            profile_hash=standard.identity_hash,
             layout_profile_hash=layout.identity_hash,
             provider_admissions=remote_attempts,
             ocr_attempts=ocr_attempts,
@@ -429,9 +461,9 @@ def preview_operation(session, settings, project_id, revision_id, selection):
         else None,
         items=items,
         profile={
-            "key": profile.key,
-            "provider": profile.provider,
-            "model": profile.model,
+            "key": standard.key,
+            "provider": standard.provider,
+            "model": standard.model,
             "enabled": external,
         },
         errors=errors,

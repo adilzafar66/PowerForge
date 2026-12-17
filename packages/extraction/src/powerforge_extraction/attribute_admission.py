@@ -29,6 +29,7 @@ from powerforge_extraction.stage_contracts import (
     RECONCILIATION_DISPOSITIONS,
     AdmittedAttributeAssertion,
     AdmittedCalculationInput,
+    AdmittedDirectDiscrepancy,
     AttributeLocatorDecision,
     AttributeProviderAssertion,
     AttributeSupportTrace,
@@ -36,6 +37,8 @@ from powerforge_extraction.stage_contracts import (
     ClaimLocator,
     Contract,
     DefinitionRef,
+    DirectAttributeResult,
+    DirectDiscrepancy,
     ImageRecognitionResult,
     PageAttributeResult,
     SourceSupport,
@@ -77,6 +80,14 @@ def _validate_persistable_strings(value):
 
 class PageAttributeEnvelope(Contract):
     assertions: list[object] = Field(max_length=MAX_ATTRIBUTE_ASSERTIONS)
+
+
+class DirectDiscrepancyEnvelope(DirectDiscrepancy):
+    evidence: list[object] = Field(max_length=4)
+
+
+class DirectAttributeEnvelope(PageAttributeEnvelope):
+    discrepancies: list[DirectDiscrepancyEnvelope] = Field(max_length=16)
 
 
 @dataclass(frozen=True)
@@ -448,12 +459,14 @@ def assess_attribute_support(result, assertion, support):
     )
 
 
-def _admit_claim(item, ordinal, equipment):
+def _admit_claim(item, ordinal, equipment, *, direct=False):
     stripped, groups = _separate_locators(item)
     # Use strict JSON mode for tuples and reject fractional numbers without
     # coercing them to ints or decimal strings.
     claim = AttributeProviderAssertion.model_validate_json(json.dumps(stripped, allow_nan=False))
     _validate_persistable_strings(claim.model_dump(mode="json"))
+    if direct and claim.owner_mode == "SHARED":
+        raise AssertionRejected("invalid_owner_cardinality", "owner_refs")
     definitions = _definitions(claim, equipment)
     quantity = _validate_claim(claim, definitions)
     count = sum(map(len, groups))
@@ -488,7 +501,12 @@ def _admit_claim(item, ordinal, equipment):
 
 
 def admit_page_attributes(
-    raw: bytes, *, upstream: ImageRecognitionResult, page_context_hash: str, upstream_hash: str
+    raw: bytes,
+    *,
+    upstream: ImageRecognitionResult | None = None,
+    page_context_hash: str,
+    upstream_hash: str,
+    confirmed_owner=None,
 ) -> PageAttributeAdmission:
     """Admit output against independently pinned page and recognition identities."""
     if len(raw) > MAX_RESPONSE_BYTES:
@@ -497,6 +515,18 @@ def admit_page_attributes(
             fatal=(ValidationIssue(category="CAPACITY", error_type="response_byte_limit"),),
         )
     fatal = None
+    if confirmed_owner is not None:
+        if upstream is not None or contract_hash(confirmed_owner) != upstream_hash:
+            return PageAttributeAdmission(
+                output_text=raw,
+                fatal=(
+                    ValidationIssue(
+                        category="CROSS_FIELD", error_type="upstream_identity_mismatch"
+                    ),
+                ),
+            )
+        equipment = {confirmed_owner.local_ref: confirmed_owner.decision.registry_type}
+        return _admit_envelope(raw, page_context_hash, upstream_hash, equipment, direct=True)
     try:
         upstream = ImageRecognitionResult.model_validate(upstream)
     except ValidationError:
@@ -510,6 +540,11 @@ def admit_page_attributes(
         return PageAttributeAdmission(
             output_text=raw, fatal=(ValidationIssue(category="CROSS_FIELD", error_type=fatal),)
         )
+    equipment = {item.local_ref: item.registry_type for item in upstream.equipment}
+    return _admit_envelope(raw, page_context_hash, upstream_hash, equipment, direct=False)
+
+
+def _admit_envelope(raw, page_context_hash, upstream_hash, equipment, *, direct):
     try:
         decoded = read_response_json(raw)
     except ResponseNestingLimit:
@@ -523,17 +558,26 @@ def admit_page_attributes(
             fatal=(ValidationIssue(category="JSON", error_type="invalid_json_structure"),),
         )
     try:
-        envelope = PageAttributeEnvelope.model_validate(decoded)
+        envelope = (DirectAttributeEnvelope if direct else PageAttributeEnvelope).model_validate(
+            decoded
+        )
+        if direct:
+            for item in envelope.discrepancies:
+                _validate_persistable_strings(item.detail)
     except ValidationError as error:
         return PageAttributeAdmission(
             output_text=raw, fatal=validation_issues(error, attributes=True)
         )
-    equipment = {item.local_ref: item.registry_type for item in upstream.equipment}
+    except ValueError:
+        return PageAttributeAdmission(
+            output_text=raw,
+            fatal=(ValidationIssue(category="SCHEMA", error_type="schema_invalid"),),
+        )
     admitted = []
     rejected = []
     for index, item in enumerate(envelope.assertions):
         try:
-            admitted.append(_admit_claim(item, index + 1, equipment))
+            admitted.append(_admit_claim(item, index + 1, equipment, direct=direct))
             continue
         except AssertionRejected as error:
             issues = (error.issue,)
@@ -552,11 +596,23 @@ def admit_page_attributes(
                 ),
             )
         )
+    extra = {}
+    if direct:
+        extra["discrepancies"] = tuple(
+            AdmittedDirectDiscrepancy(
+                kind=item.kind,
+                detail=item.detail,
+                evidence=_locators(item.evidence, "discrepancies", index, "evidence"),
+            )
+            for index, item in enumerate(envelope.discrepancies)
+        )
+    result_type = DirectAttributeResult if direct else PageAttributeResult
     return PageAttributeAdmission(
         output_text=raw,
         received=len(envelope.assertions),
         rejected=tuple(rejected),
-        result=PageAttributeResult(
+        result=result_type(
+            **extra,
             page_context_hash=page_context_hash,
             upstream_hash=upstream_hash,
             assertions=tuple(admitted),

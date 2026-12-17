@@ -144,6 +144,7 @@ class ExtractionCoordinator:
         pages: list[int] | None = None,
         mode: str = "ensure",
         enrichment_bindings=None,
+        confirmed_equipment=None,
     ) -> ExtractionRun:
         from powerforge_extraction.extraction_profile import KEY
         from powerforge_extraction.run_planning import plan_extraction_run
@@ -151,7 +152,13 @@ class ExtractionCoordinator:
         if profile_key != KEY:
             raise ExtractionError("Unknown extraction profile")
         return plan_extraction_run(
-            self, document_id, revision_document_id, pages, mode, enrichment_bindings
+            self,
+            document_id,
+            revision_document_id,
+            pages,
+            mode,
+            enrichment_bindings,
+            confirmed_equipment,
         )
 
     def _delivery(self, unit: ExtractionWorkUnit, available: datetime) -> None:
@@ -268,7 +275,11 @@ class ExtractionCoordinator:
             if unit.stage == "SPATIAL_LAYOUT" and prerequisite_unit(self.session, unit) is None:
                 self.aggregate(run)
                 return None
-        from powerforge_extraction.extraction_profile import ExtractionProfile, provider_available
+        from powerforge_extraction.extraction_profile import (
+            DirectExtractionProfile,
+            ExtractionProfile,
+            provider_available,
+        )
         from powerforge_extraction.stage_execution import prerequisite_result, validate_plan
 
         no_call = False
@@ -277,7 +288,9 @@ class ExtractionCoordinator:
             try:
                 validate_plan(self.session, unit, profile)
                 ready_at = delivery.available_at
-                if unit.stage == "ATTRIBUTE_EXTRACTION":
+                if unit.stage == "ATTRIBUTE_EXTRACTION" and not isinstance(
+                    profile, DirectExtractionProfile
+                ):
                     from powerforge_extraction.stage_contracts import attribute_catalog
                     from powerforge_extraction.stage_execution import recognition_result
 
@@ -452,6 +465,8 @@ class ExtractionCoordinator:
 
             if not live_admission_authorized(self.session, run, profile):
                 raise ProviderFailure(ErrorCode.DISABLED)
+        from powerforge_extraction.direct_ownership import committed_owner
+        from powerforge_extraction.extraction_profile import DirectExtractionProfile
         from powerforge_extraction.provider_body import dispatch_hash
         from powerforge_extraction.stage_contracts import stage_schema_version
         from powerforge_extraction.stage_execution import (
@@ -482,6 +497,7 @@ class ExtractionCoordinator:
             raise ValueError("Request differs from its pinned extraction stage")
         if request.stage == "ATTRIBUTE_EXTRACTION" or profile.image_rendition is not None:
             from powerforge_extraction.stage_contracts import (
+                DirectAttributeRequest,
                 ImageRecognitionRequest,
                 PageAttributeRequest,
                 validate_request,
@@ -492,6 +508,8 @@ class ExtractionCoordinator:
                 if request.stage == "ATTRIBUTE_EXTRACTION"
                 else ImageRecognitionRequest
             )
+            if isinstance(profile, DirectExtractionProfile):
+                expected = DirectAttributeRequest
             if not isinstance(wire, expected):
                 raise ValueError("Provider dispatch requires the authorized page context")
             snapshot = validate_plan(self.session, unit, profile)
@@ -519,6 +537,9 @@ class ExtractionCoordinator:
                     or parent.result_hash != wire.upstream_hash
                 ):
                     raise ValueError("Stage 2 dispatch differs from the pinned prerequisite")
+            elif isinstance(wire, DirectAttributeRequest):
+                if committed_owner(self.session, unit) != wire.confirmed_owner:
+                    raise ValueError("Stage 2 dispatch differs from the pinned confirmed owner")
         request_hash = dispatch_hash(request)
         started_at = self.now()
         delivery.provider_request_hash = request_hash

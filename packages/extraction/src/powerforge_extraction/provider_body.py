@@ -15,7 +15,10 @@ from powerforge_extraction.extraction_profile import (
 )
 from powerforge_extraction.identities import canonical_json
 from powerforge_extraction.recognition import INPUT_VERSION
-from powerforge_extraction.stage_contracts import ATTRIBUTE_PAGE_INPUT_VERSION
+from powerforge_extraction.stage_contracts import (
+    ATTRIBUTE_PAGE_INPUT_VERSION,
+    DIRECT_PAGE_INPUT_VERSION,
+)
 
 
 def _validate_recognition_input(request):
@@ -37,7 +40,7 @@ def responses_body(request, model):
         content = []
     elif (
         request.stage == STAGES[1]
-        and request.input_version == ATTRIBUTE_PAGE_INPUT_VERSION
+        and request.input_version in (ATTRIBUTE_PAGE_INPUT_VERSION, DIRECT_PAGE_INPUT_VERSION)
         and request.request_digest_version == BODY_DIGEST_VERSION
         and request.text
         and request.image
@@ -65,7 +68,11 @@ def responses_body(request, model):
                 "name": (
                     request.stage.lower()
                     if request.stage == STAGES[0]
-                    else "attribute_assertions_v1"
+                    else (
+                        "direct_attribute_assertions_v1"
+                        if request.input_version == DIRECT_PAGE_INPUT_VERSION
+                        else "attribute_assertions_v1"
+                    )
                 ),
                 "strict": True,
                 "schema": structured_schema(

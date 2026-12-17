@@ -6,4 +6,6 @@ Classify the dominant equipment using an exact supported registry key when justi
 
 Repeated views, descriptions and poles of one device count as one occurrence. Identical separately supplied devices count separately. Include independently supplied equipment within assemblies. Exclude integral components, generic requirements, references, unselected alternatives and future or empty provisions. Use SINGLE for one established occurrence, MULTIPLE for more than one and UNKNOWN when multiplicity is unclear, including when thumbnails lack sufficient detail.
 
+Use intentional highlighting, circles, arrows, check marks or handwritten annotations when they clearly select a configuration. Distinguish selections from ordinary formatting. Exclude unselected alternatives, respect independently supplied quantities and use UNKNOWN scope when ambiguous selection prevents a reliable count.
+
 Supply a tag only for SINGLE and only when the source identifies it. Preserve case and meaningful punctuation. Exclude surrounding notation, model numbers and schedule positions. Otherwise return null. Do not produce an equipment inventory or extract attributes.

@@ -49,10 +49,16 @@ class ExecutionProfile(BaseModel):
 
 def read_profile(configuration: dict):
     version = configuration.get("version")
-    if version == "phase-6r-profile-v1":
-        from powerforge_extraction.extraction_profile import ExtractionProfile, require_profile
+    if version in {"phase-6r-profile-v1", "phase-65-direct-v1"}:
+        from powerforge_extraction.extraction_profile import (
+            DIRECT_VERSION,
+            DirectExtractionProfile,
+            ExtractionProfile,
+            require_profile,
+        )
 
-        profile = ExtractionProfile.model_validate_json(json.dumps(configuration))
+        model = DirectExtractionProfile if version == DIRECT_VERSION else ExtractionProfile
+        profile = model.model_validate_json(json.dumps(configuration))
         require_profile(profile)
         return profile
     if version == "source-layout-profile-v1":

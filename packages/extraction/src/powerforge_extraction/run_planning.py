@@ -1,21 +1,27 @@
 """Explicit enrichment-first admission; exact source bindings participate in ensure/retry."""
 
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 
-from powerforge_document_processing.models import Document
+from powerforge_document_processing.models import Document, RevisionDocument
 from powerforge_extraction.contracts import RunInput, WorkUnitInput
 from powerforge_extraction.controls import RunExecution
 from powerforge_extraction.dependencies import prerequisite, unit_key
+from powerforge_extraction.direct_ownership import DirectRunOwner, extraction_route
 from powerforge_extraction.enrichment_models import RunSourceEnrichmentBinding
 from powerforge_extraction.errors import ExtractionConflict, ExtractionDisabled, ExtractionError
-from powerforge_extraction.extraction_profile import extraction_profile, provider_available
+from powerforge_extraction.extraction_profile import (
+    direct_profile,
+    extraction_profile,
+    provider_available,
+)
 from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.models import ExtractionRun
 from powerforge_extraction.persistence import ExtractionPersistence
 from powerforge_extraction.pinned_sources import selected_snapshot
+from powerforge_extraction.stage_contracts import DirectEquipment, contract_hash
 
 
 class EnrichmentSelection(BaseModel):
@@ -24,14 +30,16 @@ class EnrichmentSelection(BaseModel):
     spatial_result_id: UUID
 
 
-def metadata(profile, stage, page, binding):
+def metadata(profile, stage, page, binding, direct_owner_hash=None):
     result = dict(
-        prerequisite_key=prerequisite(stage, page),
+        prerequisite_key=None if direct_owner_hash else prerequisite(stage, page),
         stage_manifest_version=profile.schema_version,
         stage_identity=next(s for s in profile.manifest["stages"] if s["stage"] == stage),
         source_page_id=str(binding.document_page_id),
         binding_hash=binding.binding_hash,
     )
+    if direct_owner_hash is not None:
+        result["direct_owner_hash"] = direct_owner_hash
     if (effort := profile.reasoning_effort_for(stage)) is not None:
         result["attribute_reasoning_effort"] = effort
     if stage == "ATTRIBUTE_EXTRACTION":
@@ -40,7 +48,9 @@ def metadata(profile, stage, page, binding):
     return result
 
 
-def plan_extraction_run(coordinator, document_id, revision_document_id, pages, mode, selections):
+def plan_extraction_run(
+    coordinator, document_id, revision_document_id, pages, mode, selections, confirmed=None
+):
     session, settings = coordinator.session, coordinator.settings
     from powerforge_extraction.stage_execution import require_extraction_schema
 
@@ -48,7 +58,7 @@ def plan_extraction_run(coordinator, document_id, revision_document_id, pages, m
         require_extraction_schema(session)
     except ValueError as exc:
         raise ExtractionDisabled(str(exc)) from None
-    profile = extraction_profile(settings)
+    profile = direct_profile(settings) if confirmed is not None else extraction_profile(settings)
     if not provider_available(settings, profile.provider):
         raise ExtractionDisabled("Extraction provider is disabled")
     if mode not in ("ensure", "reextract"):
@@ -56,6 +66,21 @@ def plan_extraction_run(coordinator, document_id, revision_document_id, pages, m
     document = session.scalar(select(Document).where(Document.id == document_id).with_for_update())
     if document is None or document.size_bytes > settings.extraction_max_document_bytes:
         raise ExtractionError("Source document unavailable or over configured bound")
+    if confirmed is not None:
+        association = session.scalar(
+            select(RevisionDocument)
+            .where(RevisionDocument.id == revision_document_id)
+            .with_for_update(read=True)
+        )
+        if (
+            association is None
+            or association.status != "INCLUDED"
+            or association.document_id != document_id
+            or extraction_route(association) != ("DIRECT", confirmed)
+        ):
+            raise ExtractionConflict(
+                "The confirmed classification changed. Review the source again."
+            )
     if not selections or len(selections) > min(50, profile.max_pages):
         raise ExtractionConflict("Complete enrichment first; select one exact result pair per page")
     snapshots = []
@@ -96,7 +121,11 @@ def plan_extraction_run(coordinator, document_id, revision_document_id, pages, m
         )
         for s in snapshots
     ]
-    target = identity_hash(dict(profile=profile.identity_hash, pages=chosen, bindings=pairs))
+    context_hash = contract_hash(confirmed) if confirmed is not None else None
+    identity = dict(profile=profile.identity_hash, pages=chosen, bindings=pairs)
+    if context_hash is not None:
+        identity["confirmed_equipment"] = context_hash
+    target = identity_hash(identity)
     latest = session.scalar(
         select(ExtractionRun)
         .where(
@@ -127,12 +156,27 @@ def plan_extraction_run(coordinator, document_id, revision_document_id, pages, m
         stages=list(profile.stages),
         input_artifact_ids=[a.id for s in snapshots for a in s.prepared.manifest.base_artifacts],
         reextracts_run_id=latest.id if latest else None,
+        context_revision_id=confirmed.revision_id if confirmed is not None else None,
+        context_fingerprint=context_hash,
     )
     data = inputs.model_dump()
     data["input_artifact_ids"] = [str(a) for a in inputs.input_artifact_ids]
     run = ExtractionRun(**data, input_identity_hash=target, status="PENDING")
     session.add(run)
     session.flush()
+    direct_owner_hash = None
+    if confirmed is not None:
+        equipment = DirectEquipment(id=uuid4(), decision=confirmed)
+        direct_owner_hash = contract_hash(equipment)
+        session.add(
+            DirectRunOwner(
+                run_id=run.id,
+                id=equipment.id,
+                snapshot=equipment.model_dump(mode="json"),
+                snapshot_hash=direct_owner_hash,
+            )
+        )
+        session.flush()
     session.add(RunExecution(run_id=run.id, configuration=profile.model_dump(mode="json")))
     session.flush()
     for source, pair in zip(snapshots, pairs, strict=True):
@@ -158,7 +202,9 @@ def plan_extraction_run(coordinator, document_id, revision_document_id, pages, m
                     stage=stage,
                     page_numbers=[owner.page_number],
                     input_artifact_ids=[a.id for a in source.prepared.manifest.base_artifacts],
-                    execution_metadata=metadata(profile, stage, owner.page_number, binding),
+                    execution_metadata=metadata(
+                        profile, stage, owner.page_number, binding, direct_owner_hash
+                    ),
                 ),
             )
             coordinator._delivery(unit, coordinator.now())

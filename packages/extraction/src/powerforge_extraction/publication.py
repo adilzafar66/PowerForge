@@ -9,10 +9,9 @@ from powerforge_extraction.recognition import (
     RegionEvidence,
 )
 from powerforge_extraction.stage_contracts import (
+    AttributePageRequest,
     ImageRecognitionRequest,
     NoEligibleAttributes,
-    PageAttributeRequest,
-    PageAttributeResult,
 )
 
 
@@ -46,8 +45,8 @@ def _recognition_fragment(evidence):
 def build_publication(wire, result):
     if isinstance(result, NoEligibleAttributes):
         return []
-    if isinstance(wire, PageAttributeRequest):
-        result = PageAttributeResult.model_validate(result.model_dump())
+    if isinstance(wire, AttributePageRequest):
+        result = type(result).model_validate(result.model_dump())
         if (result.page_context_hash, result.upstream_hash) != (
             wire.page_context_hash,
             wire.upstream_hash,

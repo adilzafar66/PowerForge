@@ -28,7 +28,12 @@ from powerforge_extraction.performance import (
     request_metrics,
 )
 from powerforge_extraction.provider_body import encode_request
-from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES, stage_schema_version
+from powerforge_extraction.stage_contracts import (
+    DIRECT_PAGE_INPUT_VERSION,
+    MAX_RESPONSE_BYTES,
+    DirectAttributeProviderResponse,
+    stage_schema_version,
+)
 from powerforge_shared.config import Settings
 
 logger = logging.getLogger(__name__)
@@ -55,6 +60,8 @@ class OpenAIExtractionProvider:
         if (
             model is None
             or request.response_model is not model
+            or (request.input_version == DIRECT_PAGE_INPUT_VERSION)
+            != (model is DirectAttributeProviderResponse)
             or request.instructions != self.profile.instructions_for(request.stage)
             or request.schema_version != stage_schema_version(request.stage)
             or request.model != self.profile.model

@@ -15,6 +15,7 @@ from powerforge_extraction.recognition import recognition_catalog_text
 from powerforge_extraction.stage_contracts import (
     ATTRIBUTE_ASSERTIONS_VERSION,
     ATTRIBUTE_PAGE_INPUT_VERSION,
+    DIRECT_PAGE_INPUT_VERSION,
     equipment_catalog,
 )
 
@@ -95,7 +96,9 @@ class AttemptPerformance(Metrics):
     assertions_received: Count | None = None
     assertions_accepted: Count | None = None
     assertions_quarantined: Count | None = None
-    input_configuration: Literal[ATTRIBUTE_PAGE_INPUT_VERSION] | None = None
+    input_configuration: Literal[ATTRIBUTE_PAGE_INPUT_VERSION, DIRECT_PAGE_INPUT_VERSION] | None = (
+        None
+    )
     source_projection: Literal[RECOGNITION_INPUT_VERSION, "none"] | None = None
     available_readings: Count | None = None
     recognition_occurrences: Count | None = None
@@ -202,7 +205,8 @@ def request_metrics(
             schema_bytes=schema_bytes,
         )
     catalog = payload["attribute_catalog"]
-    upstream = payload["upstream"]
+    upstream = payload.get("upstream")
+    context_key = "upstream" if upstream is not None else "confirmed_equipment"
     return RequestMetrics(
         input_sha256=sha256(canonical_json(payload).encode()).hexdigest(),
         body_bytes=body_bytes,
@@ -221,15 +225,15 @@ def request_metrics(
         order_count=0,
         overlap_count=0,
         conflicting_overlap_count=0,
-        equipment_count=len(upstream["equipment"]),
+        equipment_count=len(upstream["equipment"]) if upstream is not None else 0,
         eligible_type_count=len({definition["equipment_type"] for definition in catalog}),
         registry_definition_count=len(catalog),
         catalog_bytes=len(
             canonical_json(
-                {key: value for key, value in payload.items() if key != "upstream"}
+                {key: value for key, value in payload.items() if key != context_key}
             ).encode()
         ),
-        recognition_bytes=len(canonical_json(upstream).encode()),
+        recognition_bytes=len(canonical_json(upstream).encode()) if upstream is not None else 0,
         layout_bytes=0,
         page_bytes=0,
         instructions_bytes=len(instructions.encode()),

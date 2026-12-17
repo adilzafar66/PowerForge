@@ -18,7 +18,7 @@ from powerforge_extraction.stage_contracts import (
     MAX_CITATIONS,
     AttributeSupportTrace,
     AttributeWitness,
-    PageAttributeResult,
+    DirectAttributeRequest,
     contract_hash,
 )
 from powerforge_extraction.unit_notation import (
@@ -250,14 +250,17 @@ def assess_page_attribute_evidence(wire, result, source):
         or source.snapshot.image.id != wire.page.page_image_id
         or source.prepared.identity_hash != wire.page.preparation_sha256
         or contract_hash(wire.page) != wire.page_context_hash
-        or contract_hash(wire.upstream) != wire.upstream_hash
+        or contract_hash(
+            wire.confirmed_owner if isinstance(wire, DirectAttributeRequest) else wire.upstream
+        )
+        != wire.upstream_hash
     ):
         raise ValueError("Attribute evidence differs from the bound page or prerequisite")
 
     scope = _PageWitnesses(wire, source)
     found = [_attribute_witnesses(claim, scope) for claim in result.assertions]
     if scope.exhausted:
-        return PageAttributeResult.model_validate(
+        return type(result).model_validate(
             {
                 **dict(result),
                 "assertions": tuple(
@@ -324,4 +327,4 @@ def assess_page_attribute_evidence(wire, result, source):
             trace=trace,
         )
         assessed.append(assess_attribute_support(result, claim, support))
-    return PageAttributeResult.model_validate({**dict(result), "assertions": tuple(assessed)})
+    return type(result).model_validate({**dict(result), "assertions": tuple(assessed)})

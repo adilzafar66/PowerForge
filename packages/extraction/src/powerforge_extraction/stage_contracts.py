@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import (
+    ConfigDict,
     Field,
     StringConstraints,
     model_validator,
@@ -31,6 +32,7 @@ from powerforge_provenance.spatial_base import POLICY as SOURCE_LIMITS
 from powerforge_provenance.spatial_sources import PageOwner
 
 ATTRIBUTE_ASSERTIONS_VERSION = "attribute-assertions-v1"
+DIRECT_PAGE_INPUT_VERSION = "direct-attribute-page-image-v1"
 ATTRIBUTE_PAGE_INPUT_VERSION = "attribute-page-image-v2"
 MAX_REQUEST_BYTES = 2 * 1024 * 1024
 MAX_RESPONSE_BYTES = 512 * 1024
@@ -190,7 +192,7 @@ def contract_hash(value: Contract) -> str:
 
 
 def validate_request(
-    request: "PageAttributeRequest | ImageRecognitionRequest",
+    request: "AttributePageRequest | ImageRecognitionRequest",
     *,
     expected_owner: PageOwner,
 ) -> None:
@@ -223,6 +225,13 @@ def validate_request(
         or request.attribute_catalog != attribute_catalog(request.upstream)
     ):
         raise ValueError("Attribute prerequisite or catalog mismatch")
+    if isinstance(request, DirectAttributeRequest) and (
+        request.confirmed_owner.decision.document_id != expected_owner.document_id
+        or contract_hash(request.confirmed_owner) != request.upstream_hash
+        or request.attribute_catalog
+        != attribute_catalog_for_types({request.confirmed_owner.decision.registry_type})
+    ):
+        raise ValueError("Confirmed equipment prerequisite or catalog mismatch")
 
 
 ATTRIBUTE_PUBLICATION_VERSION = "attribute-publication-v4"
@@ -230,15 +239,61 @@ ATTRIBUTE_ADMISSION_VERSION = "attribute-admission-v3"
 CANONICAL_NUMBER_PATTERN = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
 
 
-class PageAttributeRequest(Contract):
+class AttributePageRequest(Contract):
     version: Literal[ATTRIBUTE_ASSERTIONS_VERSION] = ATTRIBUTE_ASSERTIONS_VERSION
     stage: Literal["ATTRIBUTE_EXTRACTION"] = "ATTRIBUTE_EXTRACTION"
     page_context_hash: Hash
     page: PinnedPageContext
     registry_version: str
     upstream_hash: Hash
-    upstream: ImageRecognitionResult
     attribute_catalog: tuple[AttributeDefinitionView, ...]
+
+
+class PageAttributeRequest(AttributePageRequest):
+    upstream: ImageRecognitionResult
+
+
+class ConfirmedEquipment(Contract):
+    model_config = ConfigDict(strict=False)
+
+    revision_document_id: UUID
+    revision_id: UUID
+    document_id: UUID
+    decision_revision: int = Field(gt=0)
+    document_type: str
+    registry_type: EquipmentType
+    subtype: str | None
+    scope: Literal["SINGLE"] = "SINGLE"
+    source_prediction_id: UUID | None
+    tag: str | None
+
+
+class DirectEquipment(Contract):
+    id: UUID
+    decision: ConfirmedEquipment
+
+    @property
+    def local_ref(self) -> str:
+        return str(self.id)
+
+    def provider_context(self) -> dict:
+        return {
+            "local_ref": self.local_ref,
+            **self.decision.model_dump(
+                mode="json",
+                exclude={
+                    "revision_document_id",
+                    "revision_id",
+                    "document_id",
+                    "decision_revision",
+                    "source_prediction_id",
+                },
+            ),
+        }
+
+
+class DirectAttributeRequest(AttributePageRequest):
+    confirmed_owner: DirectEquipment
 
 
 CanonicalOrigin = Literal["EXTRACTED", "CALCULATED", "INFERRED"]
@@ -321,7 +376,7 @@ class AttributeClaim(Contract):
         )
 
 
-def _attribute_transport_branches(schema):
+def _transport_branches(schema, *, direct):
     """Express the existing cross-field shape as disjoint closed objects."""
     properties = schema["properties"]
 
@@ -331,6 +386,10 @@ def _attribute_transport_branches(schema):
     variants = []
     for origin in ("EXTRACTED", "CALCULATED", "INFERRED"):
         for mode, (minimum, maximum) in OWNER_CARDINALITY.items():
+            if direct and mode == "SHARED":
+                continue
+            if direct and mode == "UNCERTAIN":
+                maximum = 1
             fields = {
                 **properties,
                 "origin": {"type": "string", "const": origin},
@@ -360,6 +419,10 @@ def _attribute_transport_branches(schema):
     schema["anyOf"] = variants
 
 
+def _attribute_transport_branches(schema):
+    _transport_branches(schema, direct=False)
+
+
 class AttributeProviderAssertion(AttributeClaim):
     model_config = {"json_schema_extra": _attribute_transport_branches}
     inputs: tuple[ProviderCalculationInput, ...] = Field(max_length=8)
@@ -368,6 +431,28 @@ class AttributeProviderAssertion(AttributeClaim):
 
 class PageAttributeProviderResponse(Contract):
     assertions: tuple[AttributeProviderAssertion, ...] = Field(max_length=MAX_ATTRIBUTE_ASSERTIONS)
+
+
+class DirectDiscrepancy(Contract):
+    kind: Literal["SECONDARY_EQUIPMENT", "INCOMPATIBLE_EQUIPMENT_TYPE", "AMBIGUOUS_OWNERSHIP"]
+    detail: ClaimNote
+
+
+class DirectProviderDiscrepancy(DirectDiscrepancy):
+    evidence: tuple[ClaimLocator, ...] = Field(max_length=4)
+
+
+def _direct_transport_branches(schema):
+    _transport_branches(schema, direct=True)
+
+
+class DirectProviderAssertion(AttributeProviderAssertion):
+    model_config = {"json_schema_extra": _direct_transport_branches}
+
+
+class DirectAttributeProviderResponse(Contract):
+    assertions: tuple[DirectProviderAssertion, ...] = Field(max_length=MAX_ATTRIBUTE_ASSERTIONS)
+    discrepancies: tuple[DirectProviderDiscrepancy, ...] = Field(max_length=16)
 
 
 class AttributeLocatorDecision(Contract):
@@ -504,3 +589,17 @@ class PageAttributeResult(Contract):
         if ordinals != sorted(set(ordinals)):
             raise ValueError("Assertions must retain unique provider ordinals in order")
         return self
+
+
+class AdmittedDirectDiscrepancy(DirectDiscrepancy):
+    evidence: tuple[AttributeLocatorDecision, ...] = Field(max_length=4)
+
+    @model_validator(mode="after")
+    def evidence_order(self):
+        if [entry.ordinal for entry in self.evidence] != list(range(1, len(self.evidence) + 1)):
+            raise ValueError("Discrepancy locators must retain response order")
+        return self
+
+
+class DirectAttributeResult(PageAttributeResult):
+    discrepancies: tuple[AdmittedDirectDiscrepancy, ...] = Field(max_length=16)

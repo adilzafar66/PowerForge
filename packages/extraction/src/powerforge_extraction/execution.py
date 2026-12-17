@@ -188,7 +188,8 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
             from powerforge_extraction.publication import build_publication
             from powerforge_extraction.response_audit import response_audit_writer, retain_output
             from powerforge_extraction.stage_contracts import (
-                PageAttributeRequest,
+                AttributePageRequest,
+                DirectAttributeRequest,
                 PageAttributeResult,
             )
             from powerforge_extraction.stage_execution import request_for
@@ -215,7 +216,7 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
                     and usage.output_tokens > request.max_output_tokens
                 )
                 budget_issue = ValidationIssue(category="CAPACITY", error_type="output_token_limit")
-                if isinstance(wire, PageAttributeRequest):
+                if isinstance(wire, AttributePageRequest):
                     with measure("admission"):
                         if type(response) is not AttributeOutput or response.request is not request:
                             raise ProviderFailure(
@@ -249,7 +250,10 @@ def _execute_claim(claim, factory, storage, settings, provider_factory, audit_st
                         else:
                             admission = admit_page_attributes(
                                 raw,
-                                upstream=wire.upstream,
+                                upstream=getattr(wire, "upstream", None),
+                                confirmed_owner=wire.confirmed_owner
+                                if isinstance(wire, DirectAttributeRequest)
+                                else None,
                                 page_context_hash=wire.page_context_hash,
                                 upstream_hash=wire.upstream_hash,
                             )
