@@ -239,6 +239,7 @@ class RevisionDocument(Base):
     equipment_subtype: Mapped[str | None] = mapped_column(Text)
     equipment_scope: Mapped[str | None] = mapped_column(Text)
     equipment_tag: Mapped[str | None] = mapped_column(Text)
+    classification_review_cutoff: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     classification_edited_fields: Mapped[list[str] | None] = mapped_column(JSONB(none_as_null=True))
     decision_revision: Mapped[int] = mapped_column(
         Integer, nullable=False, server_default=text("0")

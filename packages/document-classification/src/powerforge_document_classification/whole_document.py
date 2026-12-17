@@ -4,9 +4,9 @@ import base64
 import hashlib
 import json
 from importlib.resources import files
-from typing import Protocol
+from typing import Protocol, Self
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 
 from powerforge_ai.providers import ClassificationImageInput, ClassificationUsage
 from powerforge_document_classification.decision import (
@@ -110,6 +110,12 @@ def validate_limits(image_count: int, body_bytes: int) -> None:
 class WholeDocumentResponse(BaseModel):
     result: ClassificationDecision
     usage: ClassificationUsage
+
+    @model_validator(mode="after")
+    def require_nullable_equipment_fields(self) -> Self:
+        if self.result.equipment.model_fields_set != {"registry_type", "general", "subtype"}:
+            raise ValueError("Provider equipment must include registry_type, general and subtype")
+        return self
 
 
 class WholeDocumentProvider(Protocol):

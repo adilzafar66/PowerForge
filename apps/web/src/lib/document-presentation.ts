@@ -91,7 +91,7 @@ export function deriveDocumentPresentationState(row: RevisionDocument): Document
 
 export function hasUnreviewedSuggestion(row: RevisionDocument): boolean {
   const suggestion = row.classification.suggestion;
-  return suggestion != null && !suggestion.accepted &&
+  return suggestion != null && !suggestion.accepted && !suggestion.overridden &&
     row.classification_source_prediction_id !== suggestion.prediction_id;
 }
 
@@ -215,10 +215,10 @@ export function processingCell(row: RevisionDocument): CellState {
 
 export function classificationCell(row: RevisionDocument): CellState {
   const { enabled, suggestion, attempt } = row.classification;
+  if (classificationEnqueueFailed(attempt))
+    return { tone: "failed", label: "Queue failed", detail: enabled ? "Retry available" : undefined };
   if (!enabled)
     return { tone: "neutral", label: "—", srLabel: "AI classification disabled" };
-  if (classificationEnqueueFailed(attempt))
-    return { tone: "failed", label: "Queue failed", detail: "Retry available" };
   if (attempt?.status === "PENDING" || attempt?.status === "RUNNING")
     return {
       tone: "running",

@@ -358,6 +358,17 @@ describe("matchesAdvancedFilters", () => {
     expect(historical.document_type).toBe(raw);
   });
 
+  it.each([true, false])("puts a queue failure in Issues and Failed with classification enabled=%s", (enabled) => {
+    const failed = row({ processing: processing("COMPLETED"),
+      classification: { enabled, suggestion: null,
+        attempt: { id: "run", status: "PENDING", stage: null, pages_total: 0, pages_classified: 0,
+          error_code: "CLASSIFICATION_ENQUEUE_FAILED" } },
+    });
+    expect(matchesQuickView(failed, "issues")).toBe(true);
+    expect(matchesAdvancedFilters(failed, { ...EMPTY_ADVANCED_FILTERS, classification: "failed" })).toBe(true);
+    expect(matchesAdvancedFilters(failed, { ...EMPTY_ADVANCED_FILTERS, classification: "pending" })).toBe(false);
+  });
+
   it("matches every row when every filter is empty", () => {
     expect(matchesAdvancedFilters(included, EMPTY_ADVANCED_FILTERS)).toBe(true);
     expect(matchesAdvancedFilters(row({ processing: null }), EMPTY_ADVANCED_FILTERS)).toBe(true);

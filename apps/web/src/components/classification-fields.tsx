@@ -4,7 +4,7 @@ import { Select } from "@/components/ui/select";
 import { DOCUMENT_TYPE_LABELS, type ClassificationDecision, type DocumentType, type RevisionDocument } from "@/lib/documents";
 
 const equipmentLabels: Record<string, string> = {
-  UTILITY_SOURCE: "Utility source", SYNCHRONOUS_GENERATOR: "Generator",
+  UTILITY_SOURCE: "Utility source", SYNCHRONOUS_GENERATOR: "Synchronous Generator",
   TWO_WINDING_TRANSFORMER: "Two-winding transformer", UPS: "UPS", VFD: "VFD",
   BUS: "Bus", "BUS/SWITCHGEAR": "Switchgear", "BUS/SWITCHBOARD": "Switchboard",
   "BUS/PANELBOARD": "Panelboard", "BUS/MCC": "Motor control centre",

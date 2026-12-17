@@ -6,7 +6,17 @@ from collections.abc import Callable, Coroutine
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+    status,
+)
 from fastapi.responses import Response
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
@@ -108,10 +118,16 @@ def upload_document(
     storage: StorageDep,
     settings: SettingsDep,
     enqueue: EnqueueDep,
+    document_type: Annotated[str | None, Form()] = None,
     document_number: Annotated[str | None, Form(max_length=MAX_DOCUMENT_NUMBER_LENGTH)] = None,
     description: Annotated[str | None, Form(max_length=MAX_DESCRIPTION_LENGTH)] = None,
     notes: Annotated[str | None, Form(max_length=MAX_NOTES_LENGTH)] = None,
 ) -> UploadResponse:
+    if document_type not in {None, DocumentClassification.UNKNOWN}:
+        raise HTTPException(
+            status_code=422,
+            detail="Upload documents as Unclassified. Edit classification after upload.",
+        )
     metadata = UploadMetadata(
         document_number=_blank_to_none(document_number),
         description=_blank_to_none(description),

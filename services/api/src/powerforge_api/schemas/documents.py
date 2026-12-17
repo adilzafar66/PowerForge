@@ -103,6 +103,7 @@ class ClassificationSuggestionSummary(BaseModel):
     predicted_type: DocumentClassification
     confidence_band: ConfidenceBand | None = None
     accepted: bool
+    overridden: bool = False
     requires_page_classification: bool
     decision: ClassificationDecision | None = None
     inspected_pages: int = 0
@@ -205,6 +206,7 @@ class RevisionDocumentResponse(BaseModel):
     classification_decision: ClassificationDecision | None = None
     classification_source_prediction_id: UUID | None = None
     classification_edited_fields: list[str] | None = None
+    classification_manually_confirmed: bool = False
 
 
 class RevisionDocumentListResponse(BaseModel):

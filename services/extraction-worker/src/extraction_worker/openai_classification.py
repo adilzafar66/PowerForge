@@ -72,15 +72,14 @@ class OpenAIClassificationProvider:
         if response.status != "completed":
             raise ClassificationProviderError(ClassificationErrorCode.INVALID_PROVIDER_RESPONSE)
         try:
-            result = ClassificationDecision.model_validate_json(response.output_text)
+            return WholeDocumentResponse(
+                result=ClassificationDecision.model_validate_json(response.output_text),
+                usage=_usage(self._settings, response, len(request.images), started),
+            )
         except (ValidationError, TypeError):
             raise ClassificationProviderError(
                 ClassificationErrorCode.INVALID_PROVIDER_RESPONSE
             ) from None
-        return WholeDocumentResponse(
-            result=result,
-            usage=_usage(self._settings, response, len(request.images), started),
-        )
 
     def classify_document(self, request: ClassifyDocumentRequest) -> DocumentClassificationResponse:
         parsed, usage = self._parse(

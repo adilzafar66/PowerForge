@@ -700,16 +700,34 @@ def _accepted_id(association_id: str) -> str | None:
 def test_late_and_superseded_suggestions_cannot_overwrite_manual_edit(classification_http):
     project = classification_http["project_id"]
     revision = classification_http["revision_id"]
-    row = upload(project, revision, document_type="PANEL_SCHEDULE").json()
+    row = upload(project, revision).json()
     assert row["document_type"] == "UNKNOWN"
     url = _doc(project, revision, row["id"])
     document = row["document"]["id"]
     processing = _complete_processing(document)
+    older = _add_run(
+        document,
+        processing,
+        status=ClassificationRunStatus.PENDING,
+    )
     assert client.patch(url, json=_write("PANEL_SCHEDULE")).status_code == 200
-    older = _add_run(document, processing)
+    with get_session_factory()() as db:
+        run = db.get(DocumentClassificationRun, uuid.UUID(older["run_id"]))
+        run.status = ClassificationRunStatus.COMPLETED
+        run.requires_page_classification = False
+        db.commit()
     selected = client.get(url).json()
     assert selected["classification"]["suggestion"]["prediction_id"] == older["prediction_id"]
     assert selected["document_type"] == "PANEL_SCHEDULE"
+    assert selected["classification_manually_confirmed"] is True
+    assert selected["classification_source_prediction_id"] is None
+    assert selected["classification"]["suggestion"]["overridden"] is True
+    overridden = client.patch(url, json=_write(revision=1, prediction=older["prediction_id"]))
+    assert (overridden.status_code, code(overridden)) == (409, "classification_not_acceptable")
+    child = make_revision(project, "inherited-review")
+    inherited = client.get(docs_url(project, child.json()["id"])).json()["items"][0]
+    assert inherited["classification_manually_confirmed"] is True
+    assert inherited["classification"]["suggestion"]["overridden"] is True
     stashed = client.patch(url, json=_write(prediction=older["prediction_id"]))
     assert (stashed.status_code, code(stashed)) == (409, "classification_not_acceptable")
     newer = _add_run(document, processing, attempt_number=2)
@@ -719,6 +737,11 @@ def test_late_and_superseded_suggestions_cannot_overwrite_manual_edit(classifica
     assert current["document_type"] == "PANEL_SCHEDULE"
     assert current["classification"]["suggestion"]["prediction_id"] == newer["prediction_id"]
     assert current["decision_revision"] == 1
+    assert current["classification"]["suggestion"]["overridden"] is False
+    accepted = client.patch(url, json=_write(revision=1, prediction=newer["prediction_id"]))
+    assert accepted.status_code == 200, accepted.text
+    assert accepted.json()["classification_manually_confirmed"] is False
+    assert accepted.json()["classification"]["suggestion"]["accepted"] is True
 
 
 def test_retry_uses_same_pending_run_after_publish_failure(classification_http, monkeypatch):

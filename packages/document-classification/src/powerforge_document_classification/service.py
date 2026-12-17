@@ -653,8 +653,9 @@ class ClassificationService:
         self._commit()
         self.session.expire_all()
         self._check_dispatch(run_id)
+        # Revalidate the provider result without serializing implicit defaults as supplied keys.
         response = WholeDocumentResponse.model_validate(
-            self._provider.classify_whole_document(request).model_dump()
+            self._provider.classify_whole_document(request).model_dump(exclude_unset=True)
         )
         self.session.expire_all()
         self._check_dispatch(run_id)

@@ -363,3 +363,42 @@ def test_whole_document_limit_prevents_any_provider_call(monkeypatch, limit):
         adapter.classify_whole_document(request)
     assert error.value.code == ClassificationErrorCode.CLASSIFICATION_LIMIT_EXCEEDED
     mock.responses.create.assert_not_called()
+
+
+@pytest.mark.parametrize("missing", ["registry_type", "general", "subtype", "equipment_tag"])
+def test_whole_document_requires_explicit_nullable_fields(missing):
+    import json
+    from unittest.mock import Mock
+
+    from powerforge_document_classification.decision import ClassificationDecision
+    from powerforge_document_classification.whole_document import WholeDocumentRequest
+
+    decision = {
+        "document_type": "SHOP_DRAWING",
+        "equipment": {"registry_type": "SYNCHRONOUS_GENERATOR", "general": None, "subtype": None},
+        "equipment_scope": "SINGLE",
+        "equipment_tag": None,
+    }
+    if missing == "registry_type":
+        decision["equipment"] = {"general": "UNKNOWN", "subtype": None}
+    elif missing == "equipment_tag":
+        del decision[missing]
+    else:
+        del decision["equipment"][missing]
+    if missing != "equipment_tag":
+        ClassificationDecision.model_validate(decision)
+    sdk = Mock()
+    sdk.responses.create.return_value = SimpleNamespace(
+        status="completed",
+        output=[],
+        output_text=json.dumps(decision),
+        usage=SimpleNamespace(input_tokens=200, output_tokens=50),
+    )
+    provider = OpenAIClassificationProvider(Settings(_env_file=None), client=sdk)
+    request = WholeDocumentRequest(
+        filename="fixture",
+        images=(ClassificationImageInput(page_number=1, mime_type="image/webp", data=b"page"),),
+    )
+    with pytest.raises(ClassificationProviderError) as error:
+        provider.classify_whole_document(request)
+    assert error.value.code == ClassificationErrorCode.INVALID_PROVIDER_RESPONSE

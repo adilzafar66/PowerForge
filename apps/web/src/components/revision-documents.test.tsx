@@ -1732,6 +1732,42 @@ describe("AI classification drawer", () => {
     expect(retry).toHaveBeenCalledWith(P, R, row.id, "run-1");
   });
 
+  it("keeps manual decisions out of Select All and offers newer suggestions individually", async () => {
+    const user = userEvent.setup();
+    const old = makeRow({ name: "manual-old.pdf", classification_manually_confirmed: true,
+      classification_decision: transformerDecision, classification: {
+        enabled: true, suggestion: suggestion({ overridden: true }), attempt: attempt({ status: "COMPLETED" }),
+      } });
+    const fresh = makeRow({ name: "manual-new.pdf", classification_manually_confirmed: true,
+      classification_decision: transformerDecision, decision_revision: 2, classification: {
+        enabled: true, suggestion: suggestion({ prediction_id: "new-pred" }), attempt: attempt({ status: "COMPLETED" }),
+      } });
+    const eligible = makeRow({ name: "eligible.pdf", classification: { enabled: true,
+      suggestion: suggestion({ decision: { ...transformerDecision,
+        equipment: { registry_type: "SYNCHRONOUS_GENERATOR" } } }), attempt: attempt({ status: "COMPLETED" }),
+    } });
+    list.mockResolvedValue([old, fresh, eligible]);
+    update.mockResolvedValue(fresh);
+    renderWorkspace(true);
+    const drawer = await openDrawer(user, "manual-old.pdf");
+    expect(within(drawer).getByText("Overridden by manual classification")).toBeInTheDocument();
+    expect(within(drawer).queryByRole("button", { name: "Accept suggestion" })).toBeNull();
+    await user.click(within(drawer).getByRole("button", { name: "Close details" }));
+    await user.click(screen.getByRole("button", { name: "Review classifications" }));
+    const dialog = await screen.findByRole("dialog", { name: "Review classifications" });
+    await user.click(await within(dialog).findByRole("checkbox", { name: "Select all suggestions" }));
+    expect(within(dialog).getByRole("status")).toHaveTextContent("1 selected");
+    expect(within(dialog).getByLabelText("Equipment classification for eligible.pdf")).toHaveTextContent("Synchronous Generator");
+    expect(within(dialog).queryByText("manual-old.pdf")).toBeNull();
+    expect(within(dialog).queryByText("manual-new.pdf")).toBeNull();
+    await user.click(within(dialog).getByRole("button", { name: /^Close$/ }));
+    const newer = await openDrawer(user, "manual-new.pdf");
+    await user.click(within(newer).getByRole("button", { name: "Accept suggestion" }));
+    expect(update).toHaveBeenCalledWith(P, R, fresh.id, { classification_decision: {
+      expected_decision_revision: 2, source_prediction_id: "new-pred", decision: transformerDecision,
+    } });
+  });
+
   it("selects all eligible suggestions across filters, preserves edits and reports partial failure", async () => {
     const user = userEvent.setup();
     const first = makeRow({ name: "visible.pdf", decision_revision: 1, classification: {

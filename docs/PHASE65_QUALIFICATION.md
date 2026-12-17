@@ -4,7 +4,7 @@
 
 ## Milestone B — Taxonomy and persistence
 
-**Status** — Independently approved at `dbc0c59`. The Phase 6R baseline is `c2ace73`. The current database head is `65_0016_writable_taxonomy`.
+**Status** — Independently approved at `dbc0c59`. The Phase 6R baseline is `c2ace73`. The Milestone B database head was `65_0016_writable_taxonomy`.
 
 - Added 12 document type enum values. The complete-decision API offers 19 current labels, backed by the 20 registry equipment keys and five BUS subtype hints. Legacy display mappings preserve raw stored keys. The Phase 4 classifier still emits its original 17 document types and retains its request and response contract.
 - The metadata PATCH writes all four fields together under the existing project and revision locks and compares the submitted decision revision. Explicit reuse copies the full decision and provenance by default. An override compares the source decision revision. Inheritance copies fields by value and starts a new revision sequence. An unrelated metadata edit leaves the decision intact.
@@ -230,3 +230,12 @@ The Chromium check used a production build and a disposable loopback fixture API
 - The register, inspector and batch review use the same suggestion provenance check. A suggestion confirmed with edits counts as reviewed. A new prediction reopens review.
 - A queue publish failure records `CLASSIFICATION_ENQUEUE_FAILED` on the existing pending run. The UI exposes Retry, which republishes that run under the current classifier and processing identity checks. The attempt number and run ID stay fixed. A successful publish or worker claim clears the marker. Updates after publish are conditional on the run still being pending, so a late broker error cannot overwrite an already claimed or completed run. Duplicate messages still share the atomic claim. Provider failures retain the existing new-attempt retry behavior.
 - On disposable PostgreSQL, 103 backend tests passed, including repeated queue failures, explicit retry, and an acknowledgement timeout both before and after the worker claimed the run. The duplicate-delivery test recorded one provider call. The focused frontend run passed 95 tests, with TypeScript, lint, Ruff and whitespace checks passing. The corrective pass uses the existing schema and fake or mocked providers.
+
+### Final Milestone C corrections
+
+- Manual decisions record a revision-scoped review cutoff. Pending or completed suggestions from runs requested by that cutoff are overridden and cannot replace the manual decision through the suggestion write path. Newer compatible suggestions remain available for deliberate inspector review. The batch protects manually confirmed documents, and Select All still includes every eligible Single suggestion. Inheritance and reuse preserve the cutoff and decision provenance.
+- Migration `65_0017_classification_review` adds the cutoff and conservatively initializes it at migration time for existing manual decisions without a reliable decision timestamp. It preserves their classification values, historical predictions and extraction history. The Standard schema guard expects the new head, with existing request and profile code retained.
+- The classification display label is **Synchronous Generator**. Upload accepts omitted document type or `UNKNOWN`. An explicit different key is rejected before file storage with instructions to edit after upload.
+- Required nullable provider fields must be present explicitly, including all three equipment members and the tag. The strict provider schema, classifier prompt and manual API are unchanged. Queue failures appear under Issues and Failed while the underlying run remains Pending and Retry republishes the same ID.
+- Fresh installation and populated upgrade passed on disposable PostgreSQL. All 35 table fingerprints matched across the upgrade when comparing preexisting columns. The selected backend suite passed 496 tests, including Standard operation, provider wire, schema, historical audit and Debugger regressions.
+- The focused frontend suite passed 161 tests, including mixed batch eligibility, deliberate single acceptance, the label and queue filters with classification enabled and disabled. TypeScript, lint, Ruff and whitespace checks passed.

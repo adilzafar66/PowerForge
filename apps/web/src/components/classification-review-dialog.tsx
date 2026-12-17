@@ -31,7 +31,7 @@ export function ClassificationReviewDialog({ projectId, revisionId, visibleIds, 
   const [saving, setSaving] = useState(false);
   const rows: ReviewRow[] = draft ?? (query.data ?? []).flatMap((row) => {
     const suggestion = row.classification.suggestion;
-    return suggestion?.decision && documentNeedsReview(row) ? [{
+    return suggestion?.decision && !row.classification_manually_confirmed && documentNeedsReview(row) ? [{
       row, decision: suggestion.decision, prediction: suggestion.prediction_id, selected: false,
     }] : [];
   });

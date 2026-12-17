@@ -160,7 +160,6 @@ def test_each_editable_field_updates_and_nothing_else_changes(
     created = upload(
         pid,
         ctx["revision_id"],
-        document_type="SINGLE_LINE_DIAGRAM",
         document_number="E-001",
         description="d",
         notes="n",

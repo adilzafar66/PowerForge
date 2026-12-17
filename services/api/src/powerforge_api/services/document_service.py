@@ -16,7 +16,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any, BinaryIO
 
-from sqlalchemy import Select, and_, or_, select
+from sqlalchemy import Select, and_, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
 from powerforge_api.db_errors import integrity_guard
@@ -613,6 +613,10 @@ class DocumentService:
             prediction = summary.suggestion
             if prediction is None or prediction.id != write.source_prediction_id:
                 raise ClassificationNotAcceptable("The suggested classification changed")
+            if _suggestion_overridden(association, summary.suggestion_run):
+                raise ClassificationNotAcceptable(
+                    "This suggestion was overridden by a manual decision"
+                )
             suggested = _decision_fields(prediction, prediction.predicted_type)
             if suggested is None:
                 raise ClassificationNotAcceptable("This historical prediction cannot be accepted")
@@ -629,6 +633,11 @@ class DocumentService:
         association.equipment_tag = decision.equipment_tag
         association.accepted_classification_prediction_id = write.source_prediction_id
         association.classification_edited_fields = edited
+        association.classification_review_cutoff = (
+            self.session.scalar(select(func.clock_timestamp()))
+            if write.source_prediction_id is None
+            else None
+        )
         association.decision_revision += 1
 
     def remove(
@@ -723,6 +732,7 @@ class DocumentService:
                 "equipment_scope": source.equipment_scope,
                 "equipment_tag": source.equipment_tag,
                 "classification_edited_fields": source.classification_edited_fields,
+                "classification_review_cutoff": source.classification_review_cutoff,
                 "decision_revision": source.decision_revision,
                 "document_number": source.document_number,
                 "description": source.description,
@@ -1140,6 +1150,7 @@ def _to_response(
         classification_decision=_decision_fields(association, association.document_type),
         classification_source_prediction_id=association.accepted_classification_prediction_id,
         classification_edited_fields=association.classification_edited_fields,
+        classification_manually_confirmed=association.classification_review_cutoff is not None,
         document_number=association.document_number,
         description=association.description,
         notes=association.notes,
@@ -1163,6 +1174,13 @@ def _summary(run: DocumentProcessingRun | None) -> ProcessingSummary | None:
     )
 
 
+def _suggestion_overridden(
+    association: RevisionDocument, run: DocumentClassificationRun | None
+) -> bool:
+    cutoff = association.classification_review_cutoff
+    return cutoff is not None and run is not None and run.created_at <= cutoff
+
+
 def _classification_summary(
     association: RevisionDocument,
     summary: ClassificationDocumentSummary | None,
@@ -1182,6 +1200,7 @@ def _classification_summary(
                 association.accepted_classification_prediction_id == prediction.id
                 and association.classification_edited_fields is None
             ),
+            overridden=_suggestion_overridden(association, suggestion_run),
             requires_page_classification=False,
             decision=_decision_fields(prediction, prediction.predicted_type),
             inspected_pages=suggestion_run.pages_classified,

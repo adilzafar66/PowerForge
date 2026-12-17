@@ -330,7 +330,7 @@ Phase 6R is the canonical release and acceptance record for the work originally 
 
 ## Phase 6.5 — Document classification and extraction routing
 
-**Milestone C implemented, pending independent review.** The automatic classifier uses one bounded request for all page thumbnails and returns four-field suggestions. Documents supports manual decisions, single-suggestion acceptance and batch review. The existing Standard extraction workflow remains available. The schema remains `65_0016_writable_taxonomy`. [Consolidated specification](specs/phase-6.5-extraction-routing.md) · [Qualification](PHASE65_QUALIFICATION.md)
+**Milestone C implemented, pending independent review.** The automatic classifier uses one bounded request for all page thumbnails and returns four-field suggestions. Documents supports manual decisions, single-suggestion acceptance and batch review. The existing Standard extraction workflow remains available. The schema head is `65_0017_classification_review`. [Consolidated specification](specs/phase-6.5-extraction-routing.md) · [Qualification](PHASE65_QUALIFICATION.md)
 
 ## Phase sequencing
 

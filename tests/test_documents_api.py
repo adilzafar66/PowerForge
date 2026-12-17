@@ -112,7 +112,6 @@ def test_metadata_is_stored_and_blank_values_become_null(ctx: dict[str, Any]) ->
     full = upload(
         ctx["project_id"],
         ctx["revision_id"],
-        document_type="SINGLE_LINE_DIAGRAM",
         document_number="  E-001  ",
         description="Main one-line",
         notes="Rev B markups",
@@ -133,6 +132,20 @@ def test_metadata_is_stored_and_blank_values_become_null(ctx: dict[str, Any]) ->
     assert blank["document_number"] is None
     assert blank["description"] is None
     assert blank["notes"] is None
+
+
+@pytest.mark.parametrize("key", ["SHOP_DRAWING", "TRANSFORMER_SHOP_DRAWING", "invented"])
+def test_upload_rejects_explicit_classification(ctx, key):
+    result = upload(ctx["project_id"], ctx["revision_id"], document_type=key)
+    assert result.status_code == 422, result.text
+    assert "Edit classification after upload" in result.json()["detail"]
+    nothing_stored(ctx)
+
+
+def test_upload_accepts_explicit_unclassified(ctx):
+    result = upload(ctx["project_id"], ctx["revision_id"], document_type="UNKNOWN")
+    assert result.status_code == 201, result.text
+    assert result.json()["document_type"] == "UNKNOWN"
 
 
 def test_invalid_metadata_is_rejected_without_storing_anything(ctx: dict[str, Any]) -> None:
@@ -506,7 +519,7 @@ def test_list_filters_by_type_origin_and_search(ctx: dict[str, Any]) -> None:
     pid, rid = ctx["project_id"], ctx["revision_id"]
     panel = upload(pid, rid, filename="Main-Panel.pdf", document_number="P-100").json()
     set_historical_type(panel["id"], "PANEL_SCHEDULE")
-    upload(pid, rid, png_bytes(), "photo.png", document_type="EQUIPMENT_PHOTO", description="Gear")
+    upload(pid, rid, png_bytes(), "photo.png", description="Gear")
     upload(pid, rid, jpeg_bytes(), "rate.jpg", description="50% rated")
     upload(pid, rid, tiff_bytes(), "snake_case.tif", description="axb")
     url = docs_url(pid, rid)
@@ -551,7 +564,7 @@ def test_list_order_is_added_at_then_filename(ctx: dict[str, Any]) -> None:
 
 def test_inherited_documents_report_their_source_revision(ctx: dict[str, Any]) -> None:
     pid = ctx["project_id"]
-    upload(pid, ctx["revision_id"], filename="a.pdf", document_type="SPECIFICATION")
+    upload(pid, ctx["revision_id"], filename="a.pdf")
     upload(pid, ctx["revision_id"], png_bytes(), "b.png")
     created = make_revision(pid, "1").json()
     assert created["inherited_document_count"] == 2

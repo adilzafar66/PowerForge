@@ -58,7 +58,7 @@ export function DocumentClassificationPanel({
       <div><dt className="text-muted">AI suggestion</dt><dd className="m-0">
         {suggestion?.decision ? <>
           {classificationLabels(suggestion.decision).join(" · ")}
-          {reviewed && <span className="ml-2 text-muted">{suggestion.accepted ? "Accepted" : "Reviewed with edits"}</span>}
+          {reviewed && <span className="ml-2 text-muted">{suggestion.accepted ? "Accepted" : suggestion.overridden ? "Overridden by manual classification" : "Reviewed with edits"}</span>}
         </> : failed ? "No compatible suggestion"
           : !row.classification.enabled ? "Automatic classification unavailable"
           : pending ? <CellStateView state={classificationCell(row)} /> : "No suggestion"}

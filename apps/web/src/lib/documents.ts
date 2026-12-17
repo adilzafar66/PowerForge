@@ -78,6 +78,7 @@ export type RevisionDocument = {
   classification_decision?: ClassificationDecision | null;
   classification_source_prediction_id?: string | null;
   classification_edited_fields?: string[] | null;
+  classification_manually_confirmed?: boolean;
   document_number: string | null;
   description: string | null;
   notes: string | null;
@@ -111,6 +112,7 @@ export type ClassificationSuggestion = {
   predicted_type: DocumentType;
   confidence_band: ConfidenceBand | null;
   accepted: boolean;
+  overridden?: boolean;
   requires_page_classification: boolean;
   decision?: ClassificationDecision | null;
   inspected_pages?: number;
@@ -271,6 +273,7 @@ const ATTEMPT_STATE_LABELS: Record<ClassificationAttemptState, string> = {
 export function classificationAttemptState(
   classification: ClassificationSummary | null | undefined,
 ): ClassificationAttemptState {
+  if (classificationEnqueueFailed(classification?.attempt)) return "failed";
   if (!classification?.enabled) {
     return "disabled";
   }

@@ -101,7 +101,7 @@ class FakeClassificationProvider:
         return WholeDocumentResponse(
             result=ClassificationDecision(
                 document_type=document_type,
-                equipment=equipment,
+                equipment={"registry_type": None, "general": None, "subtype": None, **equipment},
                 equipment_scope=scope,
                 equipment_tag=None,
             ),

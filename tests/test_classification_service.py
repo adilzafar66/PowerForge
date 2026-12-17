@@ -985,6 +985,7 @@ def test_whole_document_coverage_and_structured_decision(session, name, pages, t
                     "document_type": "SHOP_DRAWING",
                     "equipment": {
                         "registry_type": type_key,
+                        "general": None,
                         "subtype": "PANELBOARD" if type_key == "BUS" else None,
                     },
                     "equipment_scope": scope,
