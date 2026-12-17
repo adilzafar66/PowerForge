@@ -13,6 +13,8 @@ from powerforge_api.schemas.extraction import (
     Coverage,
     ExecutionSummary,
     ExtractionSummary,
+    HistoricalClassificationReview,
+    ReviewClassificationFields,
     ReviewedReuse,
     RunDetail,
     RunList,
@@ -28,12 +30,16 @@ from powerforge_document_processing.models import (
 )
 from powerforge_extraction.controls import RunExecution, UnitExecution
 from powerforge_extraction.dependencies import retryable_keys
-from powerforge_extraction.direct_ownership import DirectRunOwner
+from powerforge_extraction.direct_ownership import (
+    DirectRunOwner,
+    extraction_route,
+    reviewed_classification,
+)
 from powerforge_extraction.enums import (
     ExtractionRunStatus,
     WorkUnitStatus,
 )
-from powerforge_extraction.extraction_profile import ExtractionProfile
+from powerforge_extraction.extraction_profile import DIRECT_VERSION, ExtractionProfile
 from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.models import (
     ExtractionAICall,
@@ -286,7 +292,9 @@ class ExtractionReadService:
             if reuse
             else None
         )
-        owner = self.session.get(DirectRunOwner, run.id)
+        owner_row = self.session.get(DirectRunOwner, run.id)
+        owner = owner_row.equipment() if owner_row else None
+        association = self.session.get(RevisionDocument, self.revision_document_id)
         return RunDetail(
             run=RunResponse.model_validate(run),
             operation_id=original.operation_id if original else None,
@@ -296,7 +304,8 @@ class ExtractionReadService:
                 if later_review
                 else None
             ),
-            confirmed_equipment=owner.equipment() if owner else None,
+            confirmed_equipment=owner,
+            classification_review=_classification_review(run, reviewed, owner, association),
             coverage=coverage,
             execution=execution,
             can_browse_candidates=self.session.scalar(
@@ -350,6 +359,64 @@ class ExtractionReadService:
                 for r in rows
             ],
         )
+
+
+def _classification_review(run, reviewed, owner, association):
+    original_route = "DIRECT" if run.profile_version == DIRECT_VERSION else "STANDARD"
+    current_route, _, _ = extraction_route(association)
+    current = ReviewClassificationFields(**dict(reviewed_classification(association)))
+    original = None
+    if reviewed is not None:
+        original = ReviewClassificationFields(**dict(reviewed))
+    elif owner is not None:
+        # Earlier Direct results pinned the subject but lacked a full review snapshot.
+        original = ReviewClassificationFields(**dict(owner.decision), equipment_choice=None)
+    changed = (
+        [
+            key
+            for key in ReviewClassificationFields.model_fields
+            if getattr(original, key) != getattr(current, key)
+        ]
+        if original is not None
+        else []
+    )
+    if original_route != current_route:
+        changed.append("route")
+    if original is None and original_route != current_route:
+        severity = "WARNING"
+        explanation = "The route changed. The original classification snapshot is unavailable."
+    elif original is None:
+        severity = "UNAVAILABLE"
+        explanation = "The original classification snapshot is unavailable for this revision."
+    elif not changed:
+        severity = "UNCHANGED"
+        explanation = "The current confirmed classification matches the extraction context."
+    elif "route" in changed or "scope" in changed:
+        severity = "WARNING"
+        explanation = "The extraction route or applicable equipment scope changed after submission."
+    elif original_route == "DIRECT" and set(changed) & {
+        "registry_type",
+        "subtype",
+        "equipment_choice",
+    }:
+        severity = "WARNING"
+        explanation = "The current equipment classification differs from the pinned Direct subject."
+    else:
+        severity = "INFORMATIONAL"
+        explanation = (
+            "The classification changed. Standard extraction searches the full equipment registry."
+            if original_route == "STANDARD"
+            else "The tag or document type changed. The pinned Direct subject remains in this run."
+        )
+    return HistoricalClassificationReview(
+        original=original,
+        current=current,
+        changed_fields=changed,
+        original_route=original_route,
+        current_route=current_route,
+        severity=severity,
+        explanation=explanation,
+    )
 
 
 def _assertion_validation(audit):

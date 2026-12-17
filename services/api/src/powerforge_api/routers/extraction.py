@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from sqlalchemy.orm import Session
 
 from powerforge_api.db import get_session
@@ -20,16 +20,21 @@ from powerforge_api.schemas.extraction import (
     RunList,
 )
 from powerforge_api.schemas.extraction_publication import (
+    AssertionGroupsPage,
+    AttributeObservation,
     BrowserPage,
+    CandidateFilters,
     CandidateItem,
     CandidateQuery,
     EvidenceItem,
     GroupsPage,
     MembersPage,
     PinnedPageImage,
+    ReviewIssue,
+    ReviewQuery,
     RunSources,
 )
-from powerforge_api.services import extraction_publication
+from powerforge_api.services import extraction_publication, extraction_review
 from powerforge_api.services.extraction_register import register_status, revision_read_only
 from powerforge_api.services.extraction_service import ExtractionReadService
 from powerforge_api.services.revision_writes import lock_writable_revision
@@ -164,6 +169,43 @@ def run_sources(reader: Service, run_id: UUID):
 def run_candidates(reader: Service, run_id: UUID, query: Annotated[CandidateQuery, Query()]):
     with model_api_errors():
         return extraction_publication.candidates(reader, run_id, query)
+
+
+ReviewId = Annotated[str, Path(pattern=r"^[0-9a-f]{64}$")]
+
+
+@router.get("/runs/{run_id}/attribute-groups", response_model=AssertionGroupsPage)
+def attribute_groups(reader: Service, run_id: UUID, query: Annotated[CandidateFilters, Query()]):
+    with model_api_errors():
+        return extraction_review.groups(reader, run_id, query)
+
+
+@router.get(
+    "/runs/{run_id}/attribute-groups/{group_id}/observations",
+    response_model=BrowserPage[AttributeObservation],
+)
+def group_observations(
+    reader: Service, run_id: UUID, group_id: ReviewId, query: Annotated[CandidateFilters, Query()]
+):
+    with model_api_errors():
+        return extraction_review.group_observations(reader, run_id, group_id, query)
+
+
+@router.get("/runs/{run_id}/review-issues", response_model=BrowserPage[ReviewIssue])
+def review_issues(reader: Service, run_id: UUID, query: Annotated[ReviewQuery, Query()]):
+    with model_api_errors():
+        return extraction_review.review_issues(reader, run_id, query)
+
+
+@router.get(
+    "/runs/{run_id}/review-issues/{issue_id}/observations",
+    response_model=BrowserPage[AttributeObservation],
+)
+def issue_observations(
+    reader: Service, run_id: UUID, issue_id: ReviewId, query: Annotated[ReviewQuery, Query()]
+):
+    with model_api_errors():
+        return extraction_review.issue_observations(reader, run_id, issue_id, query)
 
 
 @router.get("/runs/{run_id}/sources/{page_id}/image", response_model=PinnedPageImage)

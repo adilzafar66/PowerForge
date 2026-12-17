@@ -55,6 +55,8 @@ def confirm(
     tag="Confirmed TX",
     revision=0,
     scope="SINGLE",
+    registry_type="TWO_WINDING_TRANSFORMER",
+    subtype=None,
 ):
     topology = document_type == "SINGLE_LINE_DIAGRAM"
     response = client.patch(
@@ -67,7 +69,8 @@ def confirm(
                     "equipment": {"general": "NOT_APPLICABLE"}
                     if topology
                     else {
-                        "registry_type": "TWO_WINDING_TRANSFORMER",
+                        "registry_type": registry_type,
+                        "subtype": subtype,
                     },
                     "equipment_scope": "NOT_APPLICABLE" if topology else scope,
                     "equipment_tag": None if topology or scope != "SINGLE" else tag,
@@ -524,7 +527,8 @@ def test_inherited_source_does_not_inherit_direct_run_owner(operation_context, r
     }
     next_source = source | {"revision_document_id": inherited["id"]}
     run_path = f"{document_url(child_ctx, next_source)}/extraction/runs/{original_run}"
-    assert client.get(run_path + "/sources").status_code == 404
+    for resource in ("sources", "attribute-groups", "review-issues"):
+        assert client.get(f"{run_path}/{resource}").status_code == 404
     _, reviewed_body = reviewed(child_ctx, [next_source])
     response = start_operation(child_ctx, reviewed_body)
     assert response.status_code == 202, response.text

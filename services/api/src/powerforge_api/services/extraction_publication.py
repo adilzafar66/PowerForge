@@ -10,6 +10,7 @@ from sqlalchemy.orm import aliased
 from powerforge_api.exceptions import RevisionDocumentNotFound, StorageDownloadFailed
 from powerforge_api.schemas.extraction_publication import (
     AttributeCandidate,
+    AttributeObservation,
     BrowserPage,
     CandidateItem,
     EquipmentCandidate,
@@ -231,8 +232,8 @@ def _candidate_rows(run_id, query, term):
     return stmt
 
 
-def _page(session, query, scope, limit, stmt):
-    anchor = decode_cursor(query.cursor, scope, (int, UUID)) if query.cursor else None
+def _page(session, query, scope, limit, stmt, *, identifier=UUID):
+    anchor = decode_cursor(query.cursor, scope, (int, identifier)) if query.cursor else None
     rows = stmt.subquery()
     keys = (rows.c.sort_page, rows.c.sort_id)
     ordering = keys
@@ -564,7 +565,7 @@ def candidates(reader, run_id, query):
     )
 
 
-def _load_items(session, run_id, ids):
+def _load_items(session, run_id, ids, *, observation_pages=None):
     if not ids:
         return []
     positions = _equipment_order(run_id)
@@ -645,7 +646,15 @@ def _load_items(session, run_id, ids):
                 parent_tag=parent_tag,
                 parent_evidence_ids=parent_evidence[id],
             )
-        items.append(_candidate(row, evidence[id], occurrence, assertion, members[id], **assembly))
+        candidate = _candidate(row, evidence[id], occurrence, assertion, members[id], **assembly)
+        if observation_pages is not None:
+            candidate = AttributeObservation(
+                **dict(candidate),
+                page_number=observation_pages[id],
+                locators=assertion.evidence,
+                calculation_input_locators=tuple(item.evidence for item in assertion.inputs),
+            )
+        items.append(candidate)
     return items
 
 

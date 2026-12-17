@@ -123,11 +123,31 @@ class ReviewedReuse(BaseModel):
     classification: ReviewedClassification
 
 
+class ReviewClassificationFields(BaseModel):
+    document_type: str
+    registry_type: str | None
+    equipment_choice: str | None
+    subtype: str | None
+    scope: str | None
+    tag: str | None
+
+
+class HistoricalClassificationReview(BaseModel):
+    severity: Literal["UNCHANGED", "INFORMATIONAL", "WARNING", "UNAVAILABLE"]
+    original: ReviewClassificationFields | None
+    current: ReviewClassificationFields
+    changed_fields: list[str]
+    original_route: Literal["STANDARD", "DIRECT"]
+    current_route: Literal["STANDARD", "DIRECT", "TOPOLOGY_DEFERRED"]
+    explanation: str
+
+
 class RunDetail(BaseModel):
     run: RunResponse
     operation_id: UUID | None = None
     reviewed_classification: ReviewedClassification | None = None
     reviewed_reuse: ReviewedReuse | None = None
+    classification_review: HistoricalClassificationReview | None = None
     confirmed_equipment: DirectEquipment | None = None
     coverage: Coverage
     attempts: list[UnitResponse]

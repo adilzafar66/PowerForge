@@ -9,6 +9,7 @@ from powerforge_api.schemas.extraction import AssertionCounts
 from powerforge_extraction.recognition import RecognitionRegion
 from powerforge_extraction.stage_contracts import (
     AdmittedDirectDiscrepancy,
+    AttributeLocatorDecision,
     AttributeSupportTrace,
     CalculationInput,
     CanonicalAttributeValue,
@@ -26,11 +27,7 @@ CandidateKind = Literal["EQUIPMENT", "ATTRIBUTE"]
 GroupId = UUID | Literal["unassigned"]
 
 
-class CandidateQuery(BaseModel):
-    view: Literal["flat", "groups", "members"] = "flat"
-    group_id: GroupId | None = None
-    candidate_id: UUID | None = None
-    equipment_id: UUID | None = None
+class CandidateFilters(BaseModel):
     search: str | None = Field(default=None, max_length=200)
     page_id: UUID | None = None
     equipment_type: str | None = Field(default=None, max_length=96)
@@ -41,6 +38,13 @@ class CandidateQuery(BaseModel):
     review_only: bool | None = None
     limit: int | None = Field(default=None, ge=1, le=100)
     cursor: str | None = Field(default=None, max_length=512)
+
+
+class CandidateQuery(CandidateFilters):
+    view: Literal["flat", "groups", "members"] = "flat"
+    group_id: GroupId | None = None
+    candidate_id: UUID | None = None
+    equipment_id: UUID | None = None
 
 
 class CandidateBase(BaseModel):
@@ -132,6 +136,60 @@ class GroupsPage(BrowserPage[Group]):
 class MembersPage(BrowserPage[CandidateItem]):
     group: Group
     identification: EquipmentCandidate | None
+
+
+class AttributeObservation(AttributeCandidate):
+    page_number: int
+    locators: tuple[AttributeLocatorDecision, ...]
+    calculation_input_locators: tuple[tuple[AttributeLocatorDecision, ...], ...]
+
+
+class AssertionGroup(BaseModel):
+    id: str
+    owner_id: UUID | None
+    attribute_key: str
+    canonical_value: CanonicalAttributeValue | None
+    condition: str | None
+    origin: CanonicalOrigin
+    disposition: Disposition
+    assertion_count: int
+    page_numbers: list[int]
+
+
+class AssertionGroupsPage(BrowserPage[AssertionGroup]):
+    assertion_count: int
+
+
+class ReviewQuery(BaseModel):
+    limit: int = Field(default=25, ge=1, le=100)
+    cursor: str | None = Field(default=None, max_length=512)
+
+
+class ReportedReviewIssue(BaseModel):
+    id: str
+    owner_id: UUID
+    category: Literal["SECONDARY_EQUIPMENT", "INCOMPATIBLE_EQUIPMENT_TYPE", "AMBIGUOUS_OWNERSHIP"]
+    detail: str
+    page_id: UUID
+    page_number: int
+    evidence: tuple[AttributeLocatorDecision, ...]
+
+
+class AttributeConflictIssue(BaseModel):
+    id: str
+    category: Literal["ATTRIBUTE_CONFLICT"] = "ATTRIBUTE_CONFLICT"
+    owner_id: UUID
+    attribute_key: str
+    disposition: Disposition
+    condition: str | None
+    context: Literal["MATCHING_CONDITION", "INCOMPLETE_CONTEXT"]
+    assertion_count: int
+    page_numbers: list[int]
+
+
+ReviewIssue = Annotated[
+    ReportedReviewIssue | AttributeConflictIssue, Field(discriminator="category")
+]
 
 
 class PinnedRunPage(BaseModel):

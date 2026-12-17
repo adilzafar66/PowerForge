@@ -104,6 +104,7 @@ def test_historical_attempt_without_model_lists_and_opens():
         request_sha256=None,
         result_sha256=None,
         upstream_sha256=None,
+        confirmed_equipment=None,
         schema_version=None,
         prompt_version=None,
         rejections=[],
