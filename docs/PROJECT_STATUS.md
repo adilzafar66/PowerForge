@@ -8,7 +8,7 @@ Living status of PowerForge phases. Update this file when a phase is specified, 
 
 UI-C visual fidelity rework follows the approved Projects/Revisions HTML layouts, including register toolbars, unified project details/revision activity, revision summary/workspaces/information, creation guidance rails, and edit sheets. Existing API/query/lifecycle safeguards remain. Validation: 291 frontend tests; desktop/mobile browser comparison; lint, TypeScript and production build. Necessary real-data and accessibility deviations are documented in the UI-C handoff.
 
-**Current planning work.** Phase 6.5 — [Document classification and extraction routing](specs/phase-6.5-extraction-routing.md). Milestone A is approved. Milestone B is implemented and qualified on disposable services, pending independent review.
+**Current planning work.** Phase 6.5 — [Document classification and extraction routing](specs/phase-6.5-extraction-routing.md). Milestone A is approved. Milestone B is independently approved at `dbc0c59`. Milestone C is implemented for independent review.
 
 Phase 6R ran the qualified runtime `b1d089cc89b11317278bf58c95a4a6225ba7ec76` at schema `6r_0014t_parent_evidence`. Independent review approved Milestone 4 at `f4a6f33` and retained all seven bounded engineering exceptions, operational limitations and deferred improvements. External extraction admission is disabled in the verified running services. [Qualification and acceptance](PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision) · [Milestone 4 approval](PHASE6R_TARGET_VERIFICATION.md#final-independent-approval)
 
@@ -330,7 +330,7 @@ Phase 6R is the canonical release and acceptance record for the work originally 
 
 ## Phase 6.5 — Document classification and extraction routing
 
-**Milestone B implemented, pending independent review.** The [consolidated specification and plan](specs/phase-6.5-extraction-routing.md) audits the Phase 6R closure at `c2ace73`. Phase 4 currently suggests a document type. The qualified extraction path still requires page recognition before attribute extraction. Four-field classification decisions, revision checks, provenance, inheritance and reuse are implemented at schema head `65_0016_writable_taxonomy`. The [qualification record](PHASE65_QUALIFICATION.md) covers upgrade preservation and Standard extraction. The successor classifier, four-field UI and extraction routing are future milestones.
+**Milestone C implemented, pending independent review.** The automatic classifier uses one bounded request for all page thumbnails and returns four-field suggestions. Documents supports manual decisions, single-suggestion acceptance and batch review. The existing Standard extraction workflow remains available. The schema remains `65_0016_writable_taxonomy`. [Consolidated specification](specs/phase-6.5-extraction-routing.md) · [Qualification](PHASE65_QUALIFICATION.md)
 
 ## Phase sequencing
 
@@ -355,7 +355,7 @@ The [roadmap](ROADMAP.md#phase-65--document-classification-and-extraction-routin
 | 6C | Engineering equipment/attribute extraction | Historical implementation superseded by the accepted Phase 6R two-stage contracts |
 | 6D–6G | Source preparation, review UI, evaluation and hardening | Historical slices. Applicable scope accepted through Phase 6R, with deferred improvements recorded in qualification. |
 | 6R | Unified extraction redesign, evaluation and local target verification | Complete and independently accepted at Milestone 4 record `f4a6f33`, subject to the seven bounded exceptions |
-| 6.5 | Document classification and extraction routing | A approved. B implemented for review. C–F pending |
+| 6.5 | Document classification and extraction routing | A and B approved. C implemented for review. D–F pending |
 | 6.6 | Additional image formats including HEIC/HEIF and native spreadsheet ingestion, extraction and evidence | Planned after 6.5. Not started |
 | 7 | Entity resolution | Not started |
 | 8 | SLD and topology extraction | Not started |
@@ -376,5 +376,5 @@ Record here so later phases do not inherit accidental behavior.
 - **Constraint-specific IntegrityError mapping.** *Resolved in PR-03.* Writes go through `integrity_guard` in `db_errors.py`, which maps `exc.orig.diag.constraint_name` to a domain error. Known names today: `uq_projects_project_number` → `DuplicateProjectNumber`; `uq_project_revisions_project_id_identifier` → `DuplicateRevisionIdentifier`; `uq_project_revisions_one_active` → `RevisionNotActivatable`. Anything else becomes `UnexpectedIntegrityError` (JSON 500, code `unexpected_integrity_error`) and is logged with the constraint name and SQLSTATE only. PR-07 and PR-09 extend the same mapping.
 - **Integration tests write to the configured database and never clean up.** The existing `integration` tests insert uniquely named projects into whatever `DATABASE_URL` points at. Running them against a dev database pollutes it. Use a throwaway database (see [DEVELOPMENT.md](DEVELOPMENT.md)); consider a dedicated test database fixture later.
 - **No recovery for a stale `RUNNING` processing run.** The Celery soft limit (600s) marks the run `FAILED` with `PROCESSING_TIMEOUT`. A worker crash, a dead host, or the hard kill (660s) does not. The row stays `RUNNING`. `ensure` and backfill leave a `RUNNING` run alone, retry rejects it, and the unique live-run index blocks another attempt, so the workspace shows Processing with no Retry until the row is edited. A live worker can still be inside the hard limit, so `ensure` should keep ignoring a fresh `RUNNING` run. Recovery belongs in a separate step: once `started_at` is older than the hard limit, mark that run `FAILED` with `PROCESSING_TIMEOUT` and leave its rows in place. The existing retry can start the next attempt.
-- **No recovery for a stale `RUNNING` classification run.** The same gap exists for classification. A worker killed without the soft time limit leaves the run `RUNNING`. `ensure` returns it. Backfill does not adopt it. Page classification is all-or-nothing: a failed batch fails the run, and retry repeats the work.
+- **No recovery for a stale `RUNNING` classification run.** The same gap exists for classification. A worker killed without the soft time limit leaves the run `RUNNING`. `ensure` returns it. Backfill does not adopt it. Milestone C submits the whole document in one call. A hard worker termination can still leave an unknown outcome and requires operational review.
 - **Stale spec path references (fixed 2026-10-01).** Docs referred to `cursor/PHASE1_SPECS.txt`; the tracked file is `cursor/phase1_specs.txt`. The mismatched case works on macOS but breaks on case-sensitive filesystems.

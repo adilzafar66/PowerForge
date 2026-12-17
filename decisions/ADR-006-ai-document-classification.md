@@ -4,6 +4,8 @@
 
 Accepted (2026-10-12). Specification: `cursor/phase4_specs.txt`. Delivery: [PHASE4_PR_PLAN.md](../docs/PHASE4_PR_PLAN.md). Handoff: [PHASE4_HANDOFF.md](../docs/PHASE4_HANDOFF.md).
 
+Phase 6.5 Milestone C supersedes the Phase 4 production classifier's sampling, page batching, provider response and acceptance rules. New suggestions use one bounded, image-only full-document request and the four-field decision contract. The document still owns predictions and the revision association owns the confirmed decision. Exact compatible identity and optimistic decision revisions guard acceptance. The prior rules below record the historical implementation. [Phase 6.5 classification design](../docs/specs/phase-6.5-extraction-routing.md#62-classification-contract-and-provider-boundary)
+
 ## Date
 
 2026-10-12 (accepted). Proposed 2026-10-11.
