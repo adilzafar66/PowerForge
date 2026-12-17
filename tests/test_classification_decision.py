@@ -4,9 +4,9 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 
-from documents_support import client, docs_url, make_revision, upload
+from documents_support import client, docs_url, make_revision, set_historical_type, upload
 from powerforge_api.db import get_engine
-from powerforge_api.schemas.classification_decision import (
+from powerforge_document_classification.decision import (
     WRITABLE_DOCUMENT_TYPES,
     ClassificationDecision,
 )
@@ -66,7 +66,9 @@ def test_reject_invalid_decision(changes):
 
 def test_classification_revision_inheritance_reuse_and_clear(ctx):
     project, revision = ctx["project_id"], ctx["revision_id"]
-    row = upload(project, revision, document_type="TRANSFORMER_SHOP_DRAWING").json()
+    row = upload(project, revision).json()
+    set_historical_type(row["id"], "TRANSFORMER_SHOP_DRAWING")
+    row = client.get(f"{docs_url(project, revision)}/{row['id']}").json()
     assert row["document_type"] == "TRANSFORMER_SHOP_DRAWING"
     assert row["display_document_type"] == "SHOP_DRAWING"
     assert row["classification_decision"] is None
@@ -203,9 +205,14 @@ def test_edited_prediction_provenance_is_copied_and_legacy_accept_cannot_overwri
     assert accepted.status_code == 200, accepted.text
     saved = accepted.json()
     assert saved["classification_source_prediction_id"] == prediction
-    assert set(saved["classification_edited_fields"]) == set(ClassificationDecision.model_fields)
+    assert set(saved["classification_edited_fields"]) == {
+        "document_type",
+        "equipment",
+        "equipment_scope",
+        "equipment_tag",
+    }
     assert not saved["classification"]["suggestion"]["accepted"]
-    assert client.post(f"{url}/classification/predictions/{prediction}/accept").status_code == 409
+    assert client.post(f"{url}/classification/predictions/{prediction}/accept").status_code == 404
 
     child = make_revision(
         project, "child", based_on_revision_id=revision, carry_forward_documents=True
@@ -248,8 +255,9 @@ def test_filter_uses_display_types_and_preserves_historical_keys(ctx):
     project, revision = ctx["project_id"], ctx["revision_id"]
     url = docs_url(project, revision)
     for index, key in enumerate([*mappings, *sorted(set(mappings.values())), "FAULT_DATA"]):
-        response = upload(project, revision, filename=f"type-{index}.pdf", document_type=key)
+        response = upload(project, revision, filename=f"type-{index}.pdf")
         assert response.status_code == 201, response.text
+        set_historical_type(response.json()["id"], key)
 
     for current in set(mappings.values()):
         result = client.get(url, params={"document_type": current})
@@ -272,12 +280,15 @@ def test_postgres_enforces_writable_taxonomy_only_with_equipment_decisions(ctx):
     from test_classification_api import _add_run, _complete_processing
 
     project, revision = ctx["project_id"], ctx["revision_id"]
-    row = upload(project, revision, document_type="TRANSFORMER_SHOP_DRAWING").json()
+    row = upload(project, revision).json()
+    set_historical_type(row["id"], "TRANSFORMER_SHOP_DRAWING")
+    row = client.get(f"{docs_url(project, revision)}/{row['id']}").json()
     doc_id = row["document"]["id"]
     prediction = _add_run(
         doc_id,
         _complete_processing(doc_id),
         predicted_type=DocumentClassification.TRANSFORMER_SHOP_DRAWING,
+        historical=True,
     )
     targets = (
         (

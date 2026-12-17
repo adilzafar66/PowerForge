@@ -1,0 +1,116 @@
+"""Bounded, ordered thumbnail classification contract."""
+
+import base64
+import hashlib
+import json
+from importlib.resources import files
+from typing import Protocol
+
+from pydantic import BaseModel, ConfigDict
+
+from powerforge_ai.providers import ClassificationImageInput, ClassificationUsage
+from powerforge_document_classification.decision import (
+    WRITABLE_DOCUMENT_TYPES,
+    ClassificationDecision,
+)
+from powerforge_document_classification.errors import (
+    ClassificationErrorCode,
+    ClassificationProviderError,
+)
+
+MAX_IMAGES = 100
+MAX_BODY_BYTES = 16 * 1024 * 1024
+MAX_ESTIMATED_TOKENS = 64_000
+ESTIMATED_TOKENS_PER_IMAGE = 512
+MAX_OUTPUT_TOKENS = 512
+PROMPT = (
+    files("powerforge_document_classification").joinpath("prompts/whole_document.txt").read_text()
+)
+_SCHEMA = ClassificationDecision.model_json_schema()
+_SCHEMA["$defs"]["DocumentClassification"]["enum"] = sorted(WRITABLE_DOCUMENT_TYPES)
+# The manually assembled Responses schema has the same required nullable fields as the contract.
+for obj in [_SCHEMA, *_SCHEMA["$defs"].values()]:
+    if "properties" in obj:
+        obj["required"] = list(obj["properties"])
+        for prop in obj["properties"].values():
+            prop.pop("default", None)
+
+CONTRACT_HASH = hashlib.sha256(
+    json.dumps(
+        [
+            PROMPT,
+            _SCHEMA,
+            MAX_IMAGES,
+            MAX_BODY_BYTES,
+            MAX_ESTIMATED_TOKENS,
+            ESTIMATED_TOKENS_PER_IMAGE,
+            MAX_OUTPUT_TOKENS,
+        ],
+        sort_keys=True,
+    ).encode()
+).hexdigest()
+
+
+class WholeDocumentRequest(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    filename: str  # Used only by the deterministic fixture provider.
+    images: tuple[ClassificationImageInput, ...]
+
+    def provider_body(self, model: str, effort: str) -> dict:
+        pages = [image.page_number for image in self.images]
+        if not pages or pages != list(range(1, len(pages) + 1)):
+            raise ClassificationProviderError(ClassificationErrorCode.CLASSIFICATION_INPUT_ERROR)
+        validate_limits(len(pages), sum(4 * ((len(i.data) + 2) // 3) for i in self.images))
+        body = {
+            "model": model,
+            "instructions": PROMPT,
+            "input": [
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "input_image",
+                            "detail": "low",
+                            "image_url": (
+                                f"data:{i.mime_type};base64,"
+                                + base64.b64encode(i.data).decode("ascii")
+                            ),
+                        }
+                        for i in self.images
+                    ],
+                }
+            ],
+            "text": {
+                "format": {
+                    "type": "json_schema",
+                    "name": "document_classification",
+                    "strict": True,
+                    "schema": _SCHEMA,
+                }
+            },
+            "reasoning": {"effort": effort},
+            "max_output_tokens": MAX_OUTPUT_TOKENS,
+            "store": False,
+        }
+        validate_limits(len(pages), len(json.dumps(body, ensure_ascii=True).encode("ascii")))
+        return body
+
+
+def validate_limits(image_count: int, body_bytes: int) -> None:
+    estimated = (
+        image_count * ESTIMATED_TOKENS_PER_IMAGE
+        + len(PROMPT.encode())
+        + len(json.dumps(_SCHEMA).encode())
+        + MAX_OUTPUT_TOKENS
+    )
+    if image_count > MAX_IMAGES or body_bytes > MAX_BODY_BYTES or estimated > MAX_ESTIMATED_TOKENS:
+        raise ClassificationProviderError(ClassificationErrorCode.CLASSIFICATION_LIMIT_EXCEEDED)
+
+
+class WholeDocumentResponse(BaseModel):
+    result: ClassificationDecision
+    usage: ClassificationUsage
+
+
+class WholeDocumentProvider(Protocol):
+    def classify_whole_document(self, request: WholeDocumentRequest) -> WholeDocumentResponse: ...

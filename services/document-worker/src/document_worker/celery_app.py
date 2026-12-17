@@ -103,7 +103,7 @@ def maybe_enqueue_classification(
             port,
             FakeClassificationProvider(),
             chosen,
-        ).ensure_document_classification(run.document_id)
+        ).ensure_document_classification(run.document_id, processing_run_id=processing_run_id)
     except Exception:
         logger.exception(
             "classification enqueue failed",

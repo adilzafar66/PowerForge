@@ -183,9 +183,7 @@ def test_page_call_sends_image_bytes_and_returns_page_results() -> None:
     call = client.responses.calls[0]
     assert call["text_format"].model_fields.keys() == {"pages"}
     assert "tools" not in call
-    image = next(
-        part for part in call["input"][0]["content"] if part["type"] == "input_image"
-    )
+    image = next(part for part in call["input"][0]["content"] if part["type"] == "input_image")
     assert image["detail"] == "high"
     assert base64.b64decode(image["image_url"].split(",", 1)[1]) == b"RIFFWEBP"
 
@@ -289,3 +287,79 @@ def test_client_timeout_comes_from_settings(monkeypatch: pytest.MonkeyPatch) -> 
     assert captured["api_key"] == "sk-test"
     assert captured["timeout"] == 15
     assert captured["max_retries"] == 0
+
+
+def test_whole_document_wire_is_one_exact_image_only_request():
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from powerforge_document_classification.whole_document import PROMPT, WholeDocumentRequest
+
+    sdk = Mock()
+    sdk.responses.create.return_value = SimpleNamespace(
+        status="completed",
+        output=[],
+        output_text='{"document_type":"SHOP_DRAWING",'
+        '"equipment":{"registry_type":"BUS","general":null,"subtype":"PANELBOARD"},'
+        '"equipment_scope":"MULTIPLE","equipment_tag":null}',
+        usage=SimpleNamespace(input_tokens=200, output_tokens=50),
+        id="fixture",
+    )
+    settings = Settings(_env_file=None)
+    adapter = OpenAIClassificationProvider(settings, client=sdk)
+    request = WholeDocumentRequest(
+        filename="private org.pdf",
+        images=(
+            ClassificationImageInput(page_number=1, mime_type="image/webp", data=b"page-one"),
+            ClassificationImageInput(page_number=2, mime_type="image/webp", data=b"page-two"),
+        ),
+    )
+    assert adapter.classify_whole_document(request).result.equipment_scope == "MULTIPLE"
+    sdk.responses.create.assert_called_once()
+    wire = sdk.responses.create.call_args.kwargs
+    assert wire["model"] == settings.ai_classification_model
+    assert wire["timeout"] == settings.ai_classification_timeout_seconds
+    assert wire["instructions"] == PROMPT
+    assert wire["store"] is False
+    assert [item["image_url"] for item in wire["input"][0]["content"]] == [
+        "data:image/webp;base64,cGFnZS1vbmU=",
+        "data:image/webp;base64,cGFnZS10d28=",
+    ]
+    assert all(
+        item["type"] == "input_image" and item["detail"] == "low"
+        for item in wire["input"][0]["content"]
+    )
+    assert "private org" not in str(wire)
+
+    sdk.responses.create.return_value.output_text = '{"document_type":"SHOP_DRAWING"}'
+    with pytest.raises(ClassificationProviderError) as error:
+        adapter.classify_whole_document(request)
+    assert error.value.code == ClassificationErrorCode.INVALID_PROVIDER_RESPONSE
+
+
+@pytest.mark.parametrize("limit", ["images", "payload", "context"])
+def test_whole_document_limit_prevents_any_provider_call(monkeypatch, limit):
+    from unittest.mock import Mock
+
+    from powerforge_document_classification import whole_document
+
+    caps = {
+        "images": ("MAX_IMAGES", 1),
+        "payload": ("MAX_BODY_BYTES", 150),
+        "context": ("MAX_ESTIMATED_TOKENS", 10),
+    }
+    key, bound = caps[limit]
+    monkeypatch.setattr(whole_document, key, bound)
+    mock = Mock()
+    adapter = OpenAIClassificationProvider(Settings(_env_file=None), client=mock)
+    request = whole_document.WholeDocumentRequest(
+        filename="fixture",
+        images=tuple(
+            ClassificationImageInput(page_number=page, mime_type="image/webp", data=b"data")
+            for page in (1, 2)
+        ),
+    )
+    with pytest.raises(ClassificationProviderError) as error:
+        adapter.classify_whole_document(request)
+    assert error.value.code == ClassificationErrorCode.CLASSIFICATION_LIMIT_EXCEEDED
+    mock.responses.create.assert_not_called()

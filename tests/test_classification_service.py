@@ -30,7 +30,6 @@ from powerforge_ai.providers import (
     ClassifyPageInput,
     ClassifyPagesRequest,
 )
-from powerforge_document_classification.assembly import build_page_batches
 from powerforge_document_classification.errors import (
     ClassificationErrorCode,
     ClassificationProviderError,
@@ -47,7 +46,6 @@ from powerforge_document_classification.fake import (
     FakeClassificationProvider,
 )
 from powerforge_document_classification.identity import classifier_identity_hash
-from powerforge_document_classification.profile import DEFAULT_CLASSIFICATION_PROFILE
 from powerforge_document_classification.service import (
     ClassificationDisabled,
     ClassificationInProgress,
@@ -61,7 +59,6 @@ from powerforge_document_model import (
     ClassificationCallKind,
     ClassificationRunStatus,
     ClassificationScope,
-    ConfidenceBand,
     DocumentClassification,
     DocumentOrigin,
     PageArtifactType,
@@ -209,9 +206,9 @@ def test_api_package_does_not_import_extraction_worker_or_openai() -> None:
             elif isinstance(node, ast.ImportFrom) and node.module:
                 modules.append(node.module)
         for module in modules:
-            assert not any(
-                module == name or module.startswith(f"{name}.") for name in forbidden
-            ), path
+            assert not any(module == name or module.startswith(f"{name}.") for name in forbidden), (
+                path
+            )
     dockerfile = (REPO_ROOT / "services" / "api" / "Dockerfile").read_text(encoding="utf-8")
     assert "-e /app/packages/document-classification" in dockerfile
     assert "openai" not in dockerfile.lower()
@@ -318,6 +315,10 @@ class RecordingProvider(FakeClassificationProvider):
     def __init__(self) -> None:
         self.document_requests: list[ClassifyDocumentRequest] = []
         self.page_requests: list[ClassifyPagesRequest] = []
+
+    def classify_whole_document(self, request):
+        self.document_requests.append(request)
+        return super().classify_whole_document(request)
 
     def classify_document(self, request: ClassifyDocumentRequest):
         self.document_requests.append(request)
@@ -565,14 +566,14 @@ def test_completed_processing_inserts_a_pending_run(session: Session) -> None:
     service, enqueue, _ = _service(session, storage)
     run = service.ensure_document_classification(ready.document.id)
     assert run.status == ClassificationRunStatus.PENDING
-    assert run.prompt_version == "document_classifier_v1+page_classifier_v1"
+    assert len(run.prompt_version) == 64
     assert run.provider == "fake"
     assert run.model == "gpt-6-luna"
     assert enqueue.calls == [run.id]
     assert len(_runs(session, ready.document.id)) == 1
 
 
-def test_pages_above_pages_total_are_ignored_and_text_comes_from_the_artifact(
+def test_only_ordered_processing_thumbnails_are_used(
     session: Session,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -591,22 +592,13 @@ def test_pages_above_pages_total_are_ignored_and_text_comes_from_the_artifact(
     _service, _enqueue, provider, run = _service_result
     assert run.status == ClassificationRunStatus.COMPLETED
     request = provider.document_requests[0]
-    assert request.page_count == 2
-    assert {excerpt.page_number for excerpt in request.text_excerpts} <= {1, 2}
-    assert {image.page_number for image in request.images} <= {1, 2}
-    page_one = next(excerpt for excerpt in request.text_excerpts if excerpt.page_number == 1)
-    assert page_one.text == long_text[:2000]
-    page_two = next(excerpt for excerpt in request.text_excerpts if excerpt.page_number == 2)
-    assert page_two.text == ""
-    assert "only-on-page-three" not in request.model_dump_json()
-    evidence = request.model_dump(exclude={"allowed_types", "instructions"})
-    assert "BREAKER_DOCUMENT" not in str(evidence)
-    assert "document_type" not in ClassifyDocumentRequest.model_fields
+    assert [image.page_number for image in request.images] == [1, 2]
+    assert "BREAKER_DOCUMENT" not in str(request.model_dump())
     assert request.images[0].mime_type == "image/webp"
     reads = storage.calls_for("get")
     assert ready.document.storage_key not in reads
     assert ready.thumb_keys[3] not in reads
-    assert ready.text_keys[3] not in reads
+    assert not set(ready.text_keys.values()).intersection(reads)
     assert caplog.records
     for record in caplog.records:
         values = " ".join(str(value) for value in record.__dict__.values())
@@ -638,16 +630,16 @@ def test_high_confidence_skips_page_classification_and_stores_usage(session: Ses
     assert provider.page_requests == []
     assert run.status == ClassificationRunStatus.COMPLETED
     assert run.requires_page_classification is False
-    assert run.pages_total == 0
+    assert run.pages_total == 1
     suggestion = service.latest_completed_document_prediction(ready.document.id)
     assert suggestion is not None
     assert suggestion.predicted_type == DocumentClassification.SINGLE_LINE_DIAGRAM
-    assert suggestion.confidence_band == ConfidenceBand.HIGH
+    assert suggestion.equipment_scope == "NOT_APPLICABLE"
     calls = _calls(session, run.id)
     assert len(calls) == 1
     call = calls[0]
     assert call.call_kind == ClassificationCallKind.DOCUMENT
-    assert call.page_numbers is None
+    assert call.page_numbers == [1]
     assert call.provider == FAKE_PROVIDER
     assert call.model == FAKE_MODEL
     assert call.provider_response_id == FAKE_RESPONSE_ID
@@ -679,37 +671,30 @@ def test_uncertain_documents_classify_every_expected_page(
     _service, _enqueue, provider, run = _finish(session, storage, ready)
     assert isinstance(provider, RecordingProvider)
     assert run.status == ClassificationRunStatus.COMPLETED
-    assert run.requires_page_classification is True
+    assert run.requires_page_classification is False
     assert run.pages_total == 2
     assert run.pages_classified == 2
     document_prediction = next(
-        item
-        for item in _predictions(session, run.id)
-        if item.scope == ClassificationScope.DOCUMENT
+        item for item in _predictions(session, run.id) if item.scope == ClassificationScope.DOCUMENT
     )
     page_predictions = [
         item for item in _predictions(session, run.id) if item.scope == ClassificationScope.PAGE
     ]
     assert document_prediction.predicted_type == predicted
-    assert len(page_predictions) == 2
-    assert {item.document_page_id for item in page_predictions} == {
-        ready.pages[1].id,
-        ready.pages[2].id,
-    }
-    assert len(provider.page_requests) == 1
-    assert [page.page_number for page in provider.page_requests[0].pages] == [1, 2]
+    assert page_predictions == []
+    assert provider.page_requests == []
+    assert len(provider.document_requests) == 1
+    assert run.inspection_manifest["image_pages"] == [1, 2]
 
 
-def test_bad_page_result_keeps_the_document_prediction_off_the_suggestion(session: Session) -> None:
+def test_invalid_result_produces_no_suggestion(session: Session) -> None:
     storage = InMemoryObjectStorage()
     ready = _ready(session, storage, filename="invalid.pdf", pages_total=2)
     service, _, _, run = _finish(session, storage, ready)
     assert run.status == ClassificationRunStatus.FAILED
     assert run.error_code == ClassificationErrorCode.INVALID_PROVIDER_RESPONSE.value
     stored = _predictions(session, run.id)
-    assert len(stored) == 1
-    assert stored[0].scope == ClassificationScope.DOCUMENT
-    assert stored[0].predicted_type == DocumentClassification.MIXED_DOCUMENT
+    assert stored == []
     assert service.latest_completed_document_prediction(ready.document.id) is None
 
 
@@ -722,12 +707,12 @@ def test_claim_runs_pending_to_completed_and_a_second_claim_is_idle(session: Ses
             self.seen: list[ClassificationRunStatus] = []
             self.document_calls = 0
 
-        def classify_document(self, request: ClassifyDocumentRequest):
+        def classify_whole_document(self, request):
             current = session.get(DocumentClassificationRun, run_id)
             assert current is not None
             self.seen.append(current.status)
             self.document_calls += 1
-            return super().classify_document(request)
+            return super().classify_whole_document(request)
 
     provider = StatusProvider()
     service, _, _ = _service(session, storage, provider)
@@ -896,64 +881,6 @@ def test_disabled_mode_inserts_nothing_and_failed_enqueue_leaves_pending(session
     assert processing.pages_processed == ready.processing.pages_processed
 
 
-def test_nine_pages_produce_two_page_batches(session: Session) -> None:
-    storage = InMemoryObjectStorage()
-    ready = _ready(session, storage, filename="mixed.pdf", pages_total=9)
-    _service, _enqueue, provider, run = _finish(session, storage, ready)
-    assert isinstance(provider, RecordingProvider)
-    assert run.status == ClassificationRunStatus.COMPLETED
-    assert run.pages_classified == 9
-    assert len(provider.page_requests) == 2
-    batches = [[page.page_number for page in request.pages] for request in provider.page_requests]
-    assert batches == [list(range(1, 9)), [9]]
-    calls = _calls(session, run.id)
-    assert [call.call_kind for call in calls] == [
-        ClassificationCallKind.DOCUMENT,
-        ClassificationCallKind.PAGE_BATCH,
-        ClassificationCallKind.PAGE_BATCH,
-    ]
-    assert calls[0].page_numbers is None
-    assert calls[1].page_numbers == list(range(1, 9))
-    assert calls[2].page_numbers == [9]
-    assert calls[0].image_count == 5
-    assert calls[1].image_count == 8
-    assert calls[2].image_count == 1
-    assert all(call.input_tokens == FAKE_INPUT_TOKENS for call in calls)
-
-
-def test_page_batches_read_artifacts_one_batch_at_a_time(session: Session) -> None:
-    storage = InMemoryObjectStorage()
-    ready = _ready(
-        session,
-        storage,
-        filename="mixed.pdf",
-        pages_total=9,
-        texts={number: f"page {number}" for number in range(1, 10)},
-    )
-    storage.calls.clear()
-    batches = build_page_batches(
-        session,
-        storage,
-        ready.document,
-        ready.processing.id,
-        [ready.pages[number] for number in range(1, 10)],
-        DEFAULT_CLASSIFICATION_PROFILE,
-    )
-    first = next(batches)
-    assert [page.page_number for page in first.pages] == list(range(1, 9))
-    read_keys = set(storage.calls_for("get"))
-    assert ready.thumb_keys[9] not in read_keys
-    assert ready.text_keys[9] not in read_keys
-    assert {ready.thumb_keys[number] for number in range(1, 9)} <= read_keys
-    second = next(batches)
-    assert [page.page_number for page in second.pages] == [9]
-    read_keys = set(storage.calls_for("get"))
-    assert ready.thumb_keys[9] in read_keys
-    assert ready.text_keys[9] in read_keys
-    with pytest.raises(StopIteration):
-        next(batches)
-
-
 def _lock_waits(engine: Engine) -> int:
     with engine.connect() as connection:
         return connection.execute(
@@ -1026,4 +953,86 @@ def test_concurrent_ensure_returns_the_winner(session: Session, scratch_engine: 
     assert errors == []
     runs = _runs(session, ready.document.id)
     assert len(runs) == 1
-    assert loser_found == [(runs[0].id, [])]
+    assert loser_found[0][0] == runs[0].id
+    assert set(loser_found[0][1]) <= {runs[0].id}
+
+
+@pytest.mark.parametrize(
+    ("name", "pages", "type_key", "scope"),
+    [
+        ("generator_with_breaker", 40, "SYNCHRONOUS_GENERATOR", "MULTIPLE"),
+        ("repeated_transformer", 9, "TWO_WINDING_TRANSFORMER", "SINGLE"),
+        ("multiple_transformers", 9, "TWO_WINDING_TRANSFORMER", "MULTIPLE"),
+        ("panel_with_branches", 3, "BUS", "MULTIPLE"),
+        ("breaker_with_integral_trip", 2, "LV_BREAKER", "SINGLE"),
+    ],
+)
+def test_whole_document_coverage_and_structured_decision(session, name, pages, type_key, scope):
+    from powerforge_document_classification.whole_document import WholeDocumentResponse
+
+    storage = InMemoryObjectStorage()
+    ready = _ready(session, storage, filename=name + ".pdf", pages_total=pages, texts={21: _SECRET})
+
+    class Fixture(FakeClassificationProvider):
+        def classify_whole_document(self, request):
+            assert len(request.images) == pages
+            assert [image.data[-1] for image in request.images] == list(range(1, pages + 1))
+            if name == "generator_with_breaker":
+                assert request.images[20].page_number == 21
+            fake = super().classify_whole_document(request)
+            return WholeDocumentResponse(
+                result={
+                    "document_type": "SHOP_DRAWING",
+                    "equipment": {
+                        "registry_type": type_key,
+                        "subtype": "PANELBOARD" if type_key == "BUS" else None,
+                    },
+                    "equipment_scope": scope,
+                    "equipment_tag": None,
+                },
+                usage=fake.usage,
+            )
+
+    service, _, _ = _service(session, storage, Fixture())
+    run = service.ensure_document_classification(ready.document.id)
+    service.claim_and_classify(run.id)
+    service.claim_and_classify(run.id)
+    assert len(_calls(session, run.id)) == 1
+    assert run.inspection_manifest["image_pages"] == list(range(1, pages + 1))
+    (stored,) = _predictions(session, run.id)
+    assert (stored.equipment_type, stored.equipment_scope) == (type_key, scope)
+    assert not set(ready.text_keys.values()).intersection(storage.calls_for("get"))
+
+
+def test_oversized_document_is_rejected_before_artifact_reads(session, monkeypatch):
+    from powerforge_document_classification import whole_document
+
+    monkeypatch.setattr(whole_document, "MAX_IMAGES", 2)
+    storage = InMemoryObjectStorage()
+    ready = _ready(session, storage, pages_total=3)
+    _, _, provider, run = _finish(session, storage, ready)
+    assert run.error_code == ClassificationErrorCode.CLASSIFICATION_LIMIT_EXCEEDED
+    assert provider.document_requests == []
+    assert storage.calls_for("get") == []
+
+
+def test_incompatible_dispatch_and_retry_cannot_use_historical_identity(session):
+    storage = InMemoryObjectStorage()
+    ready = _ready(session, storage)
+    service, _, _ = _service(session, storage)
+    run = service.ensure_document_classification(ready.document.id)
+    changed, _, provider = _service(
+        session, storage, settings=_settings(ai_classification_reasoning_effort="low")
+    )
+    assert (
+        changed.ensure_document_classification(
+            ready.document.id, processing_run_id=ready.processing.id
+        ).id
+        == run.id
+    )
+    changed.claim_and_classify(run.id)
+    assert run.error_code == ClassificationErrorCode.CLASSIFICATION_INCOMPATIBLE
+    assert provider.document_requests == []
+    with pytest.raises(ClassificationNotRetryable):
+        changed.retry_failed_classification(run.id)
+    assert changed.reclassify_document(ready.document.id).id != run.id

@@ -73,7 +73,6 @@ def test_openapi_lists_classification_routes() -> None:
         "/classification/pages",
         "/classification/reclassify",
         "/classification/runs/{run_id}/retry",
-        "/classification/predictions/{prediction_id}/accept",
     )
     for suffix in suffixes:
         assert any(path.endswith(suffix) for path in paths), suffix
@@ -128,7 +127,7 @@ def test_list_loads_classification_summaries_once(
     assert suggestion["prediction_id"] == seeded["prediction_id"]
     assert suggestion["predicted_type"] == "SINGLE_LINE_DIAGRAM"
     assert suggestion["accepted"] is False
-    assert suggestion["confidence_band"] == "HIGH"
+    assert suggestion["confidence_band"] is None
     assert by_id[second["id"]]["classification"]["attempt"]["id"] == seeded["run_id"]
 
 
@@ -156,7 +155,7 @@ def test_completed_suggestion_remains_after_failed_and_inflight_reclassify(
     assert failed["attempt"]["id"] == failed_run["run_id"]
     assert failed["attempt"]["status"] == "FAILED"
     assert failed["attempt"]["error_code"] == "PROVIDER_TIMEOUT"
-    assert failed["confidence_score"] == pytest.approx(0.95)
+    assert failed["confidence_score"] is None
     assert body["document_type"] == "UNKNOWN"
 
     classification_http["enable"]()
@@ -179,14 +178,7 @@ def test_accept_sets_type_and_prediction_id(classification_http: dict[str, Any])
     processing_id = _complete_processing(body["document"]["id"])
     seeded = _add_run(body["document"]["id"], processing_id, rationale="title block")
 
-    accepted = client.post(
-        _doc(
-            project_id,
-            revision_id,
-            body["id"],
-            f"/classification/predictions/{seeded['prediction_id']}/accept",
-        )
-    )
+    accepted = _accept(project_id, revision_id, body["id"], seeded["prediction_id"])
     assert accepted.status_code == 200, accepted.text
     payload = accepted.json()
     assert payload["document_type"] == "SINGLE_LINE_DIAGRAM"
@@ -194,8 +186,7 @@ def test_accept_sets_type_and_prediction_id(classification_http: dict[str, Any])
     assert payload["classification"]["suggestion"]["accepted"] is True
     assert _accepted_id(body["id"]) == seeded["prediction_id"]
     detail = client.get(_doc(project_id, revision_id, body["id"], "/classification")).json()
-    assert detail["rationale"] == "title block"
-    assert detail["alternatives"] == [{"type": "PANEL_SCHEDULE", "score": 0.2}]
+    assert detail["suggestion"]["decision"]["equipment_scope"] == "NOT_APPLICABLE"
 
 
 def test_accept_rejects_cross_document_page_and_failed_run(
@@ -215,44 +206,16 @@ def test_accept_rejects_cross_document_page_and_failed_run(
         error_code="PROVIDER_UNAVAILABLE",
     )
 
-    missing = client.post(
-        _doc(
-            project_id,
-            revision_id,
-            first["id"],
-            f"/classification/predictions/{uuid.uuid4()}/accept",
-        )
-    )
+    missing = _accept(project_id, revision_id, first["id"], uuid.uuid4())
     assert (missing.status_code, code(missing)) == (404, "classification_prediction_not_found")
 
-    cross = client.post(
-        _doc(
-            project_id,
-            revision_id,
-            second["id"],
-            f"/classification/predictions/{seeded['prediction_id']}/accept",
-        )
-    )
+    cross = _accept(project_id, revision_id, second["id"], seeded["prediction_id"])
     assert (cross.status_code, code(cross)) == (404, "classification_prediction_not_found")
 
-    page = client.post(
-        _doc(
-            project_id,
-            revision_id,
-            first["id"],
-            f"/classification/predictions/{seeded['page_prediction_id']}/accept",
-        )
-    )
+    page = _accept(project_id, revision_id, first["id"], seeded["page_prediction_id"])
     assert (page.status_code, code(page)) == (409, "classification_not_acceptable")
 
-    failed_accept = client.post(
-        _doc(
-            project_id,
-            revision_id,
-            first["id"],
-            f"/classification/predictions/{failed['prediction_id']}/accept",
-        )
-    )
+    failed_accept = _accept(project_id, revision_id, first["id"], failed["prediction_id"])
     assert (failed_accept.status_code, code(failed_accept)) == (
         409,
         "classification_not_acceptable",
@@ -264,7 +227,9 @@ def test_accept_rejects_cross_document_page_and_failed_run(
 def test_classification_does_not_change_document_type(classification_http: dict[str, Any]) -> None:
     project_id = classification_http["project_id"]
     revision_id = classification_http["revision_id"]
-    body = upload(project_id, revision_id, document_type="PANEL_SCHEDULE").json()
+    body = upload(project_id, revision_id).json()
+    saved = client.patch(_doc(project_id, revision_id, body["id"]), json=_write("PANEL_SCHEDULE"))
+    assert saved.status_code == 200, saved.text
     processing_id = _complete_processing(body["document"]["id"])
     _add_run(body["document"]["id"], processing_id)
     detail = client.get(_doc(project_id, revision_id, body["id"])).json()
@@ -279,7 +244,7 @@ def test_submitting_the_same_document_type_clears_the_prediction_id(
     project_id, revision_id, body, seeded = _accepted_document(classification_http)
     patched = client.patch(
         _doc(project_id, revision_id, body["id"]),
-        json={"document_type": "SINGLE_LINE_DIAGRAM"},
+        json=_write("SINGLE_LINE_DIAGRAM", revision=1),
     )
     assert patched.status_code == 200, patched.text
     assert patched.json()["document_type"] == "SINGLE_LINE_DIAGRAM"
@@ -334,7 +299,7 @@ def test_reuse_copies_the_prediction_id_unless_type_is_overridden(
         f"{docs_url(project_id, overridden.json()['id'])}/reuse",
         json={
             "source_revision_document_id": body["id"],
-            "document_type": "PANEL_SCHEDULE",
+            **_write("PANEL_SCHEDULE", revision=1),
         },
     )
     assert changed.status_code == 201, changed.text
@@ -349,23 +314,14 @@ def test_superseded_and_archived_can_read_and_cannot_accept(
     project_id, revision_id, body, seeded = _accepted_document(classification_http)
     child = make_revision(project_id, "1")
     assert child.status_code == 201, child.text
-    activated = client.post(
-        f"/api/projects/{project_id}/revisions/{child.json()['id']}/activate"
-    )
+    activated = client.post(f"/api/projects/{project_id}/revisions/{child.json()['id']}/activate")
     assert activated.status_code == 200, activated.text
 
     parent_url = _doc(project_id, revision_id, body["id"], "/classification")
     readable = client.get(parent_url)
     assert readable.status_code == 200, readable.text
     assert readable.json()["suggestion"]["accepted"] is True
-    rejected = client.post(
-        _doc(
-            project_id,
-            revision_id,
-            body["id"],
-            f"/classification/predictions/{seeded['prediction_id']}/accept",
-        )
-    )
+    rejected = _accept(project_id, revision_id, body["id"], seeded["prediction_id"])
     assert (rejected.status_code, code(rejected)) == (409, "revision_read_only")
 
     archived = client.post(f"/api/projects/{project_id}/archive")
@@ -376,14 +332,7 @@ def test_superseded_and_archived_can_read_and_cannot_accept(
         _doc(project_id, child.json()["id"], child_doc["id"], "/classification")
     )
     assert child_read.status_code == 200, child_read.text
-    child_accept = client.post(
-        _doc(
-            project_id,
-            child.json()["id"],
-            child_doc["id"],
-            f"/classification/predictions/{seeded['prediction_id']}/accept",
-        )
-    )
+    child_accept = _accept(project_id, child.json()["id"], child_doc["id"], seeded["prediction_id"])
     assert (child_accept.status_code, code(child_accept)) == (409, "archived_project")
 
 
@@ -399,14 +348,7 @@ def test_removed_can_read_classification(classification_http: dict[str, Any]) ->
     readable = client.get(_doc(project_id, revision_id, body["id"], "/classification"))
     assert readable.status_code == 200, readable.text
     assert readable.json()["suggestion"]["predicted_type"] == "SINGLE_LINE_DIAGRAM"
-    rejected = client.post(
-        _doc(
-            project_id,
-            revision_id,
-            body["id"],
-            f"/classification/predictions/{seeded['prediction_id']}/accept",
-        )
-    )
+    rejected = _accept(project_id, revision_id, body["id"], seeded["prediction_id"])
     assert (rejected.status_code, code(rejected)) == (409, "document_removed")
 
 
@@ -422,7 +364,7 @@ def test_reclassify_and_retry_conflict_cases(classification_http: dict[str, Any]
     body = upload(project_id, revision_id).json()
     processing_id = _complete_processing(body["document"]["id"])
     moment = datetime.now(UTC) - timedelta(minutes=5)
-    identity = f"seed-{uuid.uuid4().hex}"
+    identity = None
     older = _add_run(
         body["document"]["id"],
         processing_id,
@@ -505,7 +447,7 @@ def test_disabled_reclassify_and_retry_leave_manual_type(
 
     edited = client.patch(
         _doc(project_id, revision_id, body["id"]),
-        json={"document_type": "PANEL_SCHEDULE"},
+        json=_write("PANEL_SCHEDULE"),
     )
     assert edited.status_code == 200, edited.text
     assert edited.json()["document_type"] == "PANEL_SCHEDULE"
@@ -543,7 +485,7 @@ def test_pages_withheld_until_suggestion_is_completed(
         }
     ]
     summary = client.get(_doc(project_id, revision_id, body["id"])).json()
-    assert summary["classification"]["suggestion"]["requires_page_classification"] is True
+    assert summary["classification"]["suggestion"] is None
 
 
 def test_status_and_history_polls_create_no_run(classification_http: dict[str, Any]) -> None:
@@ -551,7 +493,7 @@ def test_status_and_history_polls_create_no_run(classification_http: dict[str, A
     revision_id = classification_http["revision_id"]
     body = upload(project_id, revision_id).json()
     processing_id = _complete_processing(body["document"]["id"])
-    seeded = _add_run(body["document"]["id"], processing_id)
+    seeded = _add_run(body["document"]["id"], processing_id, historical=True)
     before = _run_count(body["document"]["id"])
     calls_before = list(classification_http["enqueue"].calls)
 
@@ -561,7 +503,7 @@ def test_status_and_history_polls_create_no_run(classification_http: dict[str, A
     listed = client.get(docs_url(project_id, revision_id))
     assert status.status_code == 200, status.text
     assert history.status_code == 200, history.text
-    assert pages.status_code == 200, pages.text
+    assert pages.status_code == 409, pages.text
     assert listed.status_code == 200, listed.text
     assert _run_count(body["document"]["id"]) == before
     assert classification_http["enqueue"].calls == calls_before
@@ -576,6 +518,30 @@ def _doc(project_id: str, revision_id: str, association_id: str, suffix: str = "
     return f"{docs_url(project_id, revision_id)}/{association_id}{suffix}"
 
 
+def _write(document_type="SINGLE_LINE_DIAGRAM", *, revision=0, prediction=None):
+    scope = "NOT_APPLICABLE" if document_type == "SINGLE_LINE_DIAGRAM" else "UNKNOWN"
+    return {
+        "classification_decision": {
+            "expected_decision_revision": revision,
+            "source_prediction_id": prediction,
+            "decision": {
+                "document_type": document_type,
+                "equipment": {"general": scope},
+                "equipment_scope": scope,
+                "equipment_tag": None,
+            },
+        }
+    }
+
+
+def _accept(project_id, revision_id, association_id, prediction):
+    url = _doc(project_id, revision_id, association_id)
+    row = client.get(url).json()
+    return client.patch(
+        url, json=_write(revision=row.get("decision_revision", 0), prediction=str(prediction))
+    )
+
+
 def _accepted_document(
     classification_http: dict[str, Any],
 ) -> tuple[str, str, dict[str, Any], dict[str, str]]:
@@ -584,14 +550,7 @@ def _accepted_document(
     body = upload(project_id, revision_id).json()
     processing_id = _complete_processing(body["document"]["id"])
     seeded = _add_run(body["document"]["id"], processing_id)
-    accepted = client.post(
-        _doc(
-            project_id,
-            revision_id,
-            body["id"],
-            f"/classification/predictions/{seeded['prediction_id']}/accept",
-        )
-    )
+    accepted = _accept(project_id, revision_id, body["id"], seeded["prediction_id"])
     assert accepted.status_code == 200, accepted.text
     return project_id, revision_id, body, seeded
 
@@ -624,7 +583,14 @@ def _add_run(
     page: bool = False,
     requires_pages: bool = False,
     rationale: str | None = None,
+    historical: bool = False,
 ) -> dict[str, str]:
+    from powerforge_document_classification.service import _identity_from_settings
+
+    historical = historical or requires_pages
+    current = _identity_from_settings(
+        Settings(ai_provider="fake"), None, uuid.UUID(processing_run_id)
+    )
     with get_session_factory()() as session:
         run = DocumentClassificationRun(
             document_id=uuid.UUID(document_id),
@@ -635,7 +601,8 @@ def _add_run(
             prompt_version="1",
             sampling_profile_version="1",
             sampling_profile_hash="profile",
-            classifier_identity_hash=identity or f"seed-{uuid.uuid4().hex}",
+            classifier_identity_hash=identity
+            or (f"seed-{uuid.uuid4().hex}" if historical else current.identity_hash),
             provider="fake",
             model="fake",
             status=status,
@@ -657,6 +624,20 @@ def _add_run(
                 document_id=run.document_id,
                 scope=ClassificationScope.DOCUMENT,
                 predicted_type=predicted_type,
+                equipment_scope=None
+                if historical
+                else (
+                    "NOT_APPLICABLE"
+                    if predicted_type == DocumentClassification.SINGLE_LINE_DIAGRAM
+                    else "UNKNOWN"
+                ),
+                equipment_choice=None
+                if historical
+                else (
+                    "NOT_APPLICABLE"
+                    if predicted_type == DocumentClassification.SINGLE_LINE_DIAGRAM
+                    else "UNKNOWN"
+                ),
                 confidence_score=Decimal("0.95"),
                 confidence_band=ConfidenceBand.HIGH,
                 alternatives=[{"type": "PANEL_SCHEDULE", "score": 0.2}],
@@ -714,3 +695,27 @@ def _accepted_id(association_id: str) -> str | None:
         if row.accepted_classification_prediction_id is None:
             return None
         return str(row.accepted_classification_prediction_id)
+
+
+def test_late_and_superseded_suggestions_cannot_overwrite_manual_edit(classification_http):
+    project = classification_http["project_id"]
+    revision = classification_http["revision_id"]
+    row = upload(project, revision, document_type="PANEL_SCHEDULE").json()
+    assert row["document_type"] == "UNKNOWN"
+    url = _doc(project, revision, row["id"])
+    document = row["document"]["id"]
+    processing = _complete_processing(document)
+    assert client.patch(url, json=_write("PANEL_SCHEDULE")).status_code == 200
+    older = _add_run(document, processing)
+    selected = client.get(url).json()
+    assert selected["classification"]["suggestion"]["prediction_id"] == older["prediction_id"]
+    assert selected["document_type"] == "PANEL_SCHEDULE"
+    stashed = client.patch(url, json=_write(prediction=older["prediction_id"]))
+    assert (stashed.status_code, code(stashed)) == (409, "classification_not_acceptable")
+    newer = _add_run(document, processing, attempt_number=2)
+    stale = client.patch(url, json=_write(revision=1, prediction=older["prediction_id"]))
+    assert (stale.status_code, code(stale)) == (409, "classification_not_acceptable")
+    current = client.get(url).json()
+    assert current["document_type"] == "PANEL_SCHEDULE"
+    assert current["classification"]["suggestion"]["prediction_id"] == newer["prediction_id"]
+    assert current["decision_revision"] == 1

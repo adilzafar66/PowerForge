@@ -20,9 +20,14 @@ from powerforge_ai.providers import (
     PageClassificationResponse,
     PageClassificationResult,
 )
+from powerforge_document_classification.decision import ClassificationDecision
 from powerforge_document_classification.errors import (
     ClassificationErrorCode,
     ClassificationProviderError,
+)
+from powerforge_document_classification.whole_document import (
+    WholeDocumentRequest,
+    WholeDocumentResponse,
 )
 from powerforge_shared.config import Settings
 
@@ -48,6 +53,34 @@ class OpenAIClassificationProvider:
     def __init__(self, settings: Settings, client: Any | None = None) -> None:
         self._settings = settings
         self._client = client if client is not None else _openai_client(settings)
+
+    def classify_whole_document(self, request: WholeDocumentRequest) -> WholeDocumentResponse:
+        body = request.provider_body(
+            self._settings.ai_classification_model,
+            self._settings.ai_classification_reasoning_effort,
+        )
+        started = time.perf_counter()
+        try:
+            response = self._client.responses.create(
+                **body,
+                timeout=float(self._settings.ai_classification_timeout_seconds),
+            )
+        except Exception as exc:
+            raise _map_sdk_error(exc) from None
+        if _refused(response):
+            raise ClassificationProviderError(ClassificationErrorCode.PROVIDER_REFUSAL)
+        if response.status != "completed":
+            raise ClassificationProviderError(ClassificationErrorCode.INVALID_PROVIDER_RESPONSE)
+        try:
+            result = ClassificationDecision.model_validate_json(response.output_text)
+        except (ValidationError, TypeError):
+            raise ClassificationProviderError(
+                ClassificationErrorCode.INVALID_PROVIDER_RESPONSE
+            ) from None
+        return WholeDocumentResponse(
+            result=result,
+            usage=_usage(self._settings, response, len(request.images), started),
+        )
 
     def classify_document(self, request: ClassifyDocumentRequest) -> DocumentClassificationResponse:
         parsed, usage = self._parse(
@@ -205,6 +238,10 @@ def _usage(
 
 
 def _map_sdk_error(exc: Exception) -> ClassificationProviderError:
+    if isinstance(exc, openai.APIStatusError) and (
+        exc.status_code == 413 or exc.code == "context_length_exceeded"
+    ):
+        return ClassificationProviderError(ClassificationErrorCode.CLASSIFICATION_LIMIT_EXCEEDED)
     if isinstance(exc, (openai.AuthenticationError, openai.PermissionDeniedError)):
         return ClassificationProviderError(ClassificationErrorCode.PROVIDER_AUTH_ERROR)
     if isinstance(exc, openai.RateLimitError):

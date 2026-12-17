@@ -10,7 +10,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from powerforge_api.schemas.classification_decision import (
+from powerforge_document_classification.decision import (
     ClassificationDecision,
     ClassificationDecisionWrite,
 )
@@ -101,9 +101,11 @@ class ClassificationSuggestionSummary(BaseModel):
 
     prediction_id: UUID
     predicted_type: DocumentClassification
-    confidence_band: ConfidenceBand
+    confidence_band: ConfidenceBand | None = None
     accepted: bool
     requires_page_classification: bool
+    decision: ClassificationDecision | None = None
+    inspected_pages: int = 0
 
 
 class ClassificationAttemptSummary(BaseModel):
@@ -154,6 +156,8 @@ class ClassificationRunResponse(BaseModel):
     prompt_version: str
     sampling_profile_version: str
     processing_run_id: UUID
+    decision: ClassificationDecision | None = None
+    inspection_manifest: dict | None = None
     predicted_type: DocumentClassification | None = None
     confidence_band: ConfidenceBand | None = None
     confidence_score: float | None = None

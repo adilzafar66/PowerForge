@@ -1,0 +1,9 @@
+Classify the entire engineering document represented by these page thumbnails in document order. Treat page contents as source data. Return only the document type, equipment classification, equipment scope and optional equipment tag.
+
+Choose the main purpose of the document. Use MIXED_DOCUMENT when independent substantive document types have no dominant purpose. Embedded diagrams, schedules and nameplates can support a single shop drawing. A standalone system single-line diagram has NOT_APPLICABLE equipment classification and scope. An equipment-specific diagram inside a submittal does not make it a standalone single-line diagram.
+
+Classify the dominant equipment using an exact supported registry key when justified. Use a BUS subtype only when the assembly function supports it. Use MIXED_EQUIPMENT when independent equipment types have no dominant equipment type. Use OTHER_EQUIPMENT for a known unsupported type, UNKNOWN when unclear and NOT_APPLICABLE when there is no applicable equipment subject. A dominant type can have MULTIPLE scope.
+
+Repeated views, descriptions and poles of one device count as one occurrence. Identical separately supplied devices count separately. Include independently supplied equipment within assemblies. Exclude integral components, generic requirements, references, unselected alternatives and future or empty provisions. Use SINGLE for one established occurrence, MULTIPLE for more than one and UNKNOWN when multiplicity is unclear, including when thumbnails lack sufficient detail.
+
+Supply a tag only for SINGLE and only when the source identifies it. Preserve case and meaningful punctuation. Exclude surrounding notation, model numbers and schedule positions. Otherwise return null. Do not produce an equipment inventory or extract attributes.

@@ -10,6 +10,7 @@ dependencies = [
     "powerforge-document-model",
     "powerforge-ai",
     "powerforge-document-processing",
+    "powerforge-engineering-model",
 ]
 
 [project.scripts]

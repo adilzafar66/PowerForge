@@ -28,6 +28,7 @@ from documents_support import (
     documents_of,
     make_project,
     make_revision,
+    set_historical_type,
     set_sql,
     upload,
 )
@@ -68,7 +69,10 @@ OPS: dict[str, tuple[Op, int]] = {
 
 def seeded(ctx: dict[str, Any], **metadata: str) -> dict[str, Any]:
     """Upload "a.pdf" into revision "0" and add an empty DRAFT revision "1" (no carry-forward)."""
+    historical_type = metadata.pop("document_type", None)
     uploaded = upload(ctx["project_id"], ctx["revision_id"], PDF, "a.pdf", **metadata)
+    if historical_type:
+        set_historical_type(uploaded.json()["id"], historical_type)
     assert uploaded.status_code == 201, uploaded.text
     rev1 = make_revision(ctx["project_id"], "1", carry_forward_documents=False)
     assert rev1.status_code == 201, rev1.text
@@ -164,12 +168,14 @@ def test_each_editable_field_updates_and_nothing_else_changes(
     url = f"{docs_url(pid, ctx['revision_id'])}/{created['id']}"
     facts = document_facts(pid)
 
-    response = client.patch(url, json={field: value})
+    from test_classification_api import _write
+
+    response = client.patch(url, json=_write(value) if field == "document_type" else {field: value})
 
     assert response.status_code == 200, response.text
     body = response.json()
     expected = {
-        "document_type": "SINGLE_LINE_DIAGRAM",
+        "document_type": "UNKNOWN",
         "document_number": "E-001",
         "description": "d",
         "notes": "n",
@@ -399,6 +405,8 @@ def test_reuse_creates_an_inherited_association_to_the_same_document(ctx: dict[s
 
 
 def test_reuse_overrides_replace_copied_metadata(ctx: dict[str, Any]) -> None:
+    from test_classification_api import _write
+
     s = seeded(
         ctx, document_type="SPECIFICATION", document_number="S-1", description="d", notes="n"
     )
@@ -407,7 +415,7 @@ def test_reuse_overrides_replace_copied_metadata(ctx: dict[str, Any]) -> None:
         f"{docs_url(s['project_id'], s['rev1'])}/reuse",
         json={
             "source_revision_document_id": s["a"]["id"],
-            "document_type": "OTHER",
+            **_write("OTHER"),
             "description": "new",
             "notes": None,
         },

@@ -12,9 +12,14 @@ from powerforge_ai.providers import (
     PageClassificationResponse,
     PageClassificationResult,
 )
+from powerforge_document_classification.decision import ClassificationDecision
 from powerforge_document_classification.errors import (
     ClassificationErrorCode,
     ClassificationProviderError,
+)
+from powerforge_document_classification.whole_document import (
+    WholeDocumentRequest,
+    WholeDocumentResponse,
 )
 
 FAKE_PROVIDER = "fake"
@@ -76,6 +81,32 @@ def _document_result(scenario: str) -> DocumentClassificationResult:
 
 class FakeClassificationProvider:
     """Choose one scenario from the filename. The service does not branch on these names."""
+
+    def classify_whole_document(self, request: WholeDocumentRequest) -> WholeDocumentResponse:
+        scenario = _scenario(request.filename)
+        if scenario in {"fail", "timeout", "invalid"}:
+            raise ClassificationProviderError(
+                {
+                    "fail": ClassificationErrorCode.PROVIDER_UNAVAILABLE,
+                    "timeout": ClassificationErrorCode.PROVIDER_TIMEOUT,
+                    "invalid": ClassificationErrorCode.INVALID_PROVIDER_RESPONSE,
+                }[scenario]
+            )
+        document_type, equipment, scope = {
+            "unknown": ("UNKNOWN", {"general": "UNKNOWN"}, "UNKNOWN"),
+            "mixed": ("MIXED_DOCUMENT", {"general": "MIXED_EQUIPMENT"}, "MULTIPLE"),
+            "low": ("PANEL_SCHEDULE", {"registry_type": "BUS", "subtype": "PANELBOARD"}, "UNKNOWN"),
+            "transformer": ("SHOP_DRAWING", {"registry_type": "TWO_WINDING_TRANSFORMER"}, "SINGLE"),
+        }.get(scenario, ("SINGLE_LINE_DIAGRAM", {"general": "NOT_APPLICABLE"}, "NOT_APPLICABLE"))
+        return WholeDocumentResponse(
+            result=ClassificationDecision(
+                document_type=document_type,
+                equipment=equipment,
+                equipment_scope=scope,
+                equipment_tag=None,
+            ),
+            usage=_usage(list(request.images)),
+        )
 
     def classify_document(self, request: ClassifyDocumentRequest) -> DocumentClassificationResponse:
         scenario = _scenario(request.filename)

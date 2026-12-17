@@ -88,9 +88,9 @@ class CountingProvider:
         self.pages = 0
         self.inner = FakeClassificationProvider()
 
-    def classify_document(self, request):
+    def classify_whole_document(self, request):
         self.documents += 1
-        return self.inner.classify_document(request)
+        return self.inner.classify_whole_document(request)
 
     def classify_pages(self, request):
         self.pages += 1
@@ -102,7 +102,7 @@ class SoftTimeLimitExceeded(Exception):
 
 
 class TimeoutProvider:
-    def classify_document(self, request):
+    def classify_whole_document(self, request):
         raise SoftTimeLimitExceeded
 
     def classify_pages(self, request):
@@ -110,7 +110,7 @@ class TimeoutProvider:
 
 
 class ProviderTimeout:
-    def classify_document(self, request):
+    def classify_whole_document(self, request):
         raise ClassificationProviderError(ClassificationErrorCode.PROVIDER_TIMEOUT)
 
     def classify_pages(self, request):

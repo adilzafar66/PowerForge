@@ -19,17 +19,10 @@ from sqlalchemy import func, null, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from powerforge_ai.providers import (
-    ClassificationProvider,
-    ClassificationUsage,
-    DocumentClassificationResult,
-    PageClassificationResponse,
-    PageClassificationResult,
-)
+from powerforge_ai.providers import ClassificationUsage
 from powerforge_document_classification.assembly import (
     ClassificationAssemblyError,
-    build_document_request,
-    build_page_batches,
+    build_whole_document_request,
     load_page_set,
 )
 from powerforge_document_classification.errors import (
@@ -37,15 +30,12 @@ from powerforge_document_classification.errors import (
     ClassificationProviderError,
 )
 from powerforge_document_classification.identity import CLASSIFIER_VERSION, classifier_identity_hash
-from powerforge_document_classification.profile import ClassificationProfile, confidence_band
-from powerforge_document_classification.prompts import classifier_prompt_version
-from powerforge_document_classification.taxonomy import (
-    DOCUMENT_TYPES,
-    MIXED_DOCUMENT,
-    PAGE_TYPES,
-    TAXONOMY_VERSION,
-    InvalidPageType,
-    require_page_type,
+from powerforge_document_classification.profile import ClassificationProfile
+from powerforge_document_classification.whole_document import (
+    CONTRACT_HASH,
+    WholeDocumentProvider,
+    WholeDocumentResponse,
+    validate_limits,
 )
 from powerforge_document_model import (
     DEFAULT_PROFILE,
@@ -54,7 +44,6 @@ from powerforge_document_model import (
     ClassificationScope,
     ClassificationStage,
     ConfidenceBand,
-    DocumentClassification,
     ProcessingProfile,
     ProcessingRunStatus,
 )
@@ -79,6 +68,11 @@ _PROCESSING_LIVE = (
 )
 _IN_FLIGHT = (ClassificationRunStatus.PENDING, ClassificationRunStatus.RUNNING)
 _ERROR_MESSAGES = {
+    ClassificationErrorCode.CLASSIFICATION_LIMIT_EXCEEDED: (
+        "The full document exceeds classification limits. Enter its classification manually."
+    ),
+    ClassificationErrorCode.CLASSIFICATION_INCOMPATIBLE: "Classification configuration changed",
+    ClassificationErrorCode.AI_CLASSIFICATION_DISABLED: "Automatic classification is disabled",
     ClassificationErrorCode.ARTIFACT_UNAVAILABLE: "A page thumbnail is not available",
     ClassificationErrorCode.PROVIDER_UNAVAILABLE: "The classification provider is unavailable",
     ClassificationErrorCode.PROVIDER_TIMEOUT: "The classification provider timed out",
@@ -147,10 +141,6 @@ class ClassificationPageView:
     prediction: ClassificationPrediction
 
 
-class _InvalidProviderResponse(Exception):
-    """The provider returned a page set or type this taxonomy does not accept."""
-
-
 class DocumentClassificationEnqueue(Protocol):
     """Port that schedules classification for one run id."""
 
@@ -185,7 +175,7 @@ class ClassificationService:
         session: Session,
         storage: ObjectStorage,
         enqueue: DocumentClassificationEnqueue,
-        provider: ClassificationProvider,
+        provider: WholeDocumentProvider,
         settings: Settings | None = None,
         *,
         processing_profile: ProcessingProfile = DEFAULT_PROFILE,
@@ -198,29 +188,51 @@ class ClassificationService:
         self.profile = classification_profile(self.settings)
         self.processing_profile = processing_profile
 
-    def ensure_document_classification(self, document_id: UUID) -> DocumentClassificationRun:
+    def ensure_document_classification(
+        self, document_id: UUID, *, processing_run_id: UUID | None = None
+    ) -> DocumentClassificationRun:
         """Reuse a compatible completed or in-flight run. A failed run is not retried."""
         self._require_enabled()
+        self._lock_document_classification(document_id)
         identity = self._current_identity(document_id)
+        if processing_run_id is not None and processing_run_id != identity.processing_run_id:
+            raise ProcessingNotComplete
+        if (
+            processing_run_id is not None
+            and self.session.scalar(
+                select(DocumentClassificationRun.id)
+                .where(
+                    DocumentClassificationRun.processing_run_id == processing_run_id,
+                    DocumentClassificationRun.classifier_identity_hash != identity.identity_hash,
+                )
+                .limit(1)
+            )
+            is not None
+        ):
+            # A redelivered historical processing event cannot opt into a new configuration.
+            existing = self.session.scalar(
+                select(DocumentClassificationRun)
+                .where(
+                    DocumentClassificationRun.processing_run_id == processing_run_id,
+                )
+                .order_by(DocumentClassificationRun.created_at.desc())
+                .limit(1)
+            )
+            if existing is not None and self._newest(document_id, identity.identity_hash) is None:
+                return existing
         completed = self._latest(
             document_id, identity.identity_hash, ClassificationRunStatus.COMPLETED
         )
         if completed is not None:
             return completed
-        running = self._latest(
-            document_id, identity.identity_hash, ClassificationRunStatus.RUNNING
-        )
+        running = self._latest(document_id, identity.identity_hash, ClassificationRunStatus.RUNNING)
         if running is not None:
             return running
-        pending = self._latest(
-            document_id, identity.identity_hash, ClassificationRunStatus.PENDING
-        )
+        pending = self._latest(document_id, identity.identity_hash, ClassificationRunStatus.PENDING)
         if pending is not None:
             self._enqueue_run(pending)
             return pending
-        failed = self._latest(
-            document_id, identity.identity_hash, ClassificationRunStatus.FAILED
-        )
+        failed = self._latest(document_id, identity.identity_hash, ClassificationRunStatus.FAILED)
         if failed is not None:
             return failed
         run, inserted = self._insert_pending(document_id, identity, retry_of_run_id=None)
@@ -234,8 +246,10 @@ class ClassificationService:
         target = self.session.get(DocumentClassificationRun, run_id)
         if target is None or target.status != ClassificationRunStatus.FAILED:
             raise ClassificationNotRetryable
-        self._require_processing_run(target.processing_run_id)
-        identity = _identity_from_run(target)
+        self._lock_document_classification(target.document_id)
+        identity = self._current_identity(target.document_id)
+        if identity.identity_hash != target.classifier_identity_hash:
+            raise ClassificationNotRetryable
         live = self._live(target.document_id, identity.identity_hash)
         if live is not None:
             raise ClassificationInProgress(live.id)
@@ -254,6 +268,7 @@ class ClassificationService:
     def reclassify_document(self, document_id: UUID) -> DocumentClassificationRun:
         """Insert a pending run for the current identity even when a completed run exists."""
         self._require_enabled()
+        self._lock_document_classification(document_id)
         identity = self._current_identity(document_id)
         live = self._live(document_id, identity.identity_hash)
         if live is not None:
@@ -273,12 +288,12 @@ class ClassificationService:
             self._fail(run_id, exc.code)
         except ClassificationProviderError as exc:
             self._fail(run_id, exc.code)
-        except (_InvalidProviderResponse, InvalidPageType, ValidationError):
+        except ValidationError:
             self._fail(run_id, ClassificationErrorCode.INVALID_PROVIDER_RESPONSE)
         except Exception as exc:
             if exc.__class__.__name__ == "SoftTimeLimitExceeded":
                 raise
-            logger.exception("classification failed", extra={"run_id": str(run_id)})
+            logger.error("classification failed", extra={"run_id": str(run_id)})
             self._fail(run_id, ClassificationErrorCode.UNKNOWN_CLASSIFICATION_ERROR)
 
     def mark_task_timeout(self, run_id: UUID) -> None:
@@ -288,23 +303,7 @@ class ClassificationService:
     def latest_completed_document_prediction(
         self, document_id: UUID
     ) -> ClassificationPrediction | None:
-        """Document prediction of the newest completed run for the current processing run."""
-        processing = self._current_processing(document_id)
-        if processing is None or processing.status != ProcessingRunStatus.COMPLETED:
-            return None
-        run = self.session.scalar(
-            select(DocumentClassificationRun)
-            .where(
-                DocumentClassificationRun.document_id == document_id,
-                DocumentClassificationRun.processing_run_id == processing.id,
-                DocumentClassificationRun.status == ClassificationRunStatus.COMPLETED,
-            )
-            .order_by(DocumentClassificationRun.created_at.desc())
-            .limit(1)
-        )
-        if run is None:
-            return None
-        return self._document_prediction(run.id)
+        return self.summaries_for_documents([document_id])[document_id].suggestion
 
     def summaries_for_documents(
         self, document_ids: Collection[UUID]
@@ -327,7 +326,9 @@ class ClassificationService:
             if incumbent is None or _prefer_processing(processing, incumbent):
                 current[processing.document_id] = processing
         completed_processing = {
-            document_id: processing.id
+            document_id: _identity_from_settings(
+                self.settings, self.profile, processing.id
+            ).identity_hash
             for document_id, processing in current.items()
             if processing.status == ProcessingRunStatus.COMPLETED
         }
@@ -342,12 +343,12 @@ class ClassificationService:
         attempts: dict[UUID, DocumentClassificationRun] = {}
         suggestions: dict[UUID, DocumentClassificationRun] = {}
         for run in classification_rows:
+            identity = completed_processing.get(run.document_id)
+            if identity != run.classifier_identity_hash:
+                continue
             attempts.setdefault(run.document_id, run)
-            processing_id = completed_processing.get(run.document_id)
             if (
-                processing_id is not None
-                and run.processing_run_id == processing_id
-                and run.status == ClassificationRunStatus.COMPLETED
+                run.status == ClassificationRunStatus.COMPLETED
                 and run.document_id not in suggestions
             ):
                 suggestions[run.document_id] = run
@@ -384,15 +385,26 @@ class ClassificationService:
     def page_predictions_for_document(
         self, document_id: UUID
     ) -> list[ClassificationPageView] | None:
-        """Page predictions from the completed suggestion. None when there is no suggestion."""
-        summary = self.summaries_for_documents([document_id])[document_id]
-        if summary.suggestion_run is None or summary.suggestion is None:
-            return None
+        """Last completed historical page predictions, regardless of the active classifier."""
+        run_id = self.session.scalar(
+            select(DocumentClassificationRun.id)
+            .where(
+                DocumentClassificationRun.document_id == document_id,
+                DocumentClassificationRun.status == ClassificationRunStatus.COMPLETED,
+                DocumentClassificationRun.requires_page_classification.is_(True),
+            )
+            .order_by(DocumentClassificationRun.created_at.desc())
+            .limit(1)
+        )
+        if run_id is None:
+            return (
+                [] if self.latest_completed_document_prediction(document_id) is not None else None
+            )
         rows = self.session.execute(
             select(ClassificationPrediction, DocumentPage.page_number)
             .join(DocumentPage, DocumentPage.id == ClassificationPrediction.document_page_id)
             .where(
-                ClassificationPrediction.classification_run_id == summary.suggestion_run.id,
+                ClassificationPrediction.classification_run_id == run_id,
                 ClassificationPrediction.scope == ClassificationScope.PAGE,
             )
             .order_by(DocumentPage.page_number)
@@ -420,6 +432,16 @@ class ClassificationService:
         if not self.settings.ai_classification_enabled:
             raise ClassificationDisabled
 
+    def _lock_document_classification(self, document_id: UUID) -> None:
+        """Serialize creation and retry for this document until the run decision commits."""
+        self.session.execute(
+            select(
+                func.pg_advisory_xact_lock(
+                    func.hashtextextended(f"classification:{document_id}", 0)
+                )
+            )
+        )
+
     def _current_identity(self, document_id: UUID) -> _Identity:
         processing = self._require_completed_processing(document_id)
         return _identity_from_settings(self.settings, self.profile, processing.id)
@@ -429,11 +451,6 @@ class ClassificationService:
         if processing is None or processing.status != ProcessingRunStatus.COMPLETED:
             raise ProcessingNotComplete
         return processing
-
-    def _require_processing_run(self, processing_run_id: UUID) -> None:
-        processing = self.session.get(DocumentProcessingRun, processing_run_id)
-        if processing is None or processing.status != ProcessingRunStatus.COMPLETED:
-            raise ProcessingNotComplete
 
     def _current_processing(self, document_id: UUID) -> DocumentProcessingRun | None:
         query = select(DocumentProcessingRun).where(
@@ -588,116 +605,79 @@ class ClassificationService:
         return True
 
     def _classify(self, run_id: UUID) -> None:
+        self._check_dispatch(run_id)
         run = self._load_run(run_id)
         document = self.session.get(Document, run.document_id)
         processing = self.session.get(DocumentProcessingRun, run.processing_run_id)
         if document is None or processing is None:
             raise ClassificationAssemblyError(ClassificationErrorCode.CLASSIFICATION_INPUT_ERROR)
-        if processing.status != ProcessingRunStatus.COMPLETED:
-            raise ClassificationAssemblyError(ClassificationErrorCode.CLASSIFICATION_INPUT_ERROR)
+        validate_limits(processing.pages_total or 0, 0)
         pages = load_page_set(self.session, document.id, processing.pages_total)
-        request = build_document_request(
-            self.session,
-            self.storage,
-            document,
-            processing.id,
-            pages,
-            self.profile,
+        request = build_whole_document_request(
+            self.session, self.storage, document, processing.id, pages
         )
-        response = self._provider.classify_document(request)
-        document_id = document.id
-        self._store_document_prediction(run, response.result)
-        self._store_call(run, ClassificationCallKind.DOCUMENT, None, response.usage)
-        requires_pages = _requires_page_classification(response.result, self.profile)
-        run.requires_page_classification = requires_pages
-        run.stage = ClassificationStage.DOCUMENT
-        if not requires_pages:
-            run.status = ClassificationRunStatus.COMPLETED
-            run.completed_at = datetime.now(UTC)
-            self._commit()
-            self._log_usage(run_id, document_id, ClassificationRunStatus.COMPLETED)
-            return
-        run.stage = ClassificationStage.PAGES
-        run.pages_total = len(pages)
+        # Validate the same serialization and limits that the live adapter will use.
+        request.provider_body(
+            self.settings.ai_classification_model, self.settings.ai_classification_reasoning_effort
+        )
+        numbers = [image.page_number for image in request.images]
+        run.pages_total = len(numbers)
         self._commit()
-        for batch in build_page_batches(
-            self.session,
-            self.storage,
-            document,
-            processing.id,
-            pages,
-            self.profile,
-        ):
-            page_response = self._provider.classify_pages(batch)
-            run = self._load_run(run_id)
-            numbers = [page.page_number for page in batch.pages]
-            self._store_page_predictions(run, pages, numbers, page_response)
-            self._store_call(run, ClassificationCallKind.PAGE_BATCH, numbers, page_response.usage)
-            run.pages_classified += len(numbers)
-            self._commit()
-            del batch
-        if self._document_prediction(run_id) is None or not self._pages_complete(run_id, pages):
-            raise _InvalidProviderResponse
+        self.session.expire_all()
+        self._check_dispatch(run_id)
+        response = WholeDocumentResponse.model_validate(
+            self._provider.classify_whole_document(request).model_dump()
+        )
+        self.session.expire_all()
+        self._check_dispatch(run_id)
         run = self._load_run(run_id)
-        run.status = ClassificationRunStatus.COMPLETED
-        run.completed_at = datetime.now(UTC)
-        self._commit()
-        self._log_usage(run_id, document_id, ClassificationRunStatus.COMPLETED)
-
-    def _store_document_prediction(
-        self,
-        run: DocumentClassificationRun,
-        result: DocumentClassificationResult,
-    ) -> None:
-        predicted = _document_type(result.predicted_type)
+        if response.usage.image_count != len(numbers):
+            raise ClassificationProviderError(ClassificationErrorCode.INVALID_PROVIDER_RESPONSE)
+        decision = response.result
         self.session.add(
             ClassificationPrediction(
                 classification_run_id=run.id,
                 document_id=run.document_id,
                 scope=ClassificationScope.DOCUMENT,
-                document_page_id=None,
-                predicted_type=predicted,
-                confidence_score=Decimal(str(result.confidence_score)),
-                confidence_band=_band(result.confidence_score, self.profile),
-                alternatives=_alternatives(result.alternatives, DOCUMENT_TYPES),
-                rationale=result.rationale,
+                predicted_type=decision.document_type,
+                equipment_type=decision.equipment.registry_type,
+                equipment_choice=decision.equipment.general,
+                equipment_subtype=decision.equipment.subtype,
+                equipment_scope=decision.equipment_scope,
+                equipment_tag=decision.equipment_tag,
+                # Legacy NOT NULL columns. No confidence is exposed for this contract.
+                confidence_score=Decimal(0),
+                confidence_band=ConfidenceBand.LOW,
             )
         )
+        self._store_call(run, ClassificationCallKind.DOCUMENT, numbers, response.usage)
+        run.inspection_manifest = {
+            "image_pages": numbers,
+            "artifact_type": "THUMBNAIL",
+            "detail": "low",
+        }
+        run.requires_page_classification = False
+        run.pages_classified = len(numbers)
+        run.status = ClassificationRunStatus.COMPLETED
+        run.completed_at = datetime.now(UTC)
+        document_id = run.document_id
+        self._commit()
+        self._log_usage(run_id, document_id, ClassificationRunStatus.COMPLETED)
 
-    def _store_page_predictions(
-        self,
-        run: DocumentClassificationRun,
-        pages: list[DocumentPage],
-        expected_numbers: list[int],
-        response: PageClassificationResponse,
-    ) -> None:
-        by_number = {page.page_number: page for page in pages}
-        found: dict[int, PageClassificationResult] = {}
-        for item in response.pages:
-            if item.page_number in found:
-                raise _InvalidProviderResponse
-            require_page_type(item.predicted_type)
-            found[item.page_number] = item
-        if set(found) != set(expected_numbers):
-            raise _InvalidProviderResponse
-        for number in expected_numbers:
-            item = found[number]
-            page = by_number.get(number)
-            if page is None:
-                raise _InvalidProviderResponse
-            self.session.add(
-                ClassificationPrediction(
-                    classification_run_id=run.id,
-                    document_id=run.document_id,
-                    scope=ClassificationScope.PAGE,
-                    document_page_id=page.id,
-                    predicted_type=_page_type(item.predicted_type),
-                    confidence_score=Decimal(str(item.confidence_score)),
-                    confidence_band=_band(item.confidence_score, self.profile),
-                    alternatives=_alternatives(item.alternatives, PAGE_TYPES),
-                    rationale=item.rationale,
-                )
-            )
+    def _check_dispatch(self, run_id: UUID) -> None:
+        run = self._load_run(run_id)
+        if not self.settings.ai_classification_enabled:
+            raise ClassificationProviderError(ClassificationErrorCode.AI_CLASSIFICATION_DISABLED)
+        try:
+            identity = self._current_identity(run.document_id)
+        except ProcessingNotComplete:
+            identity = None
+        if (
+            run.status != ClassificationRunStatus.RUNNING
+            or identity is None
+            or identity.identity_hash != run.classifier_identity_hash
+        ):
+            raise ClassificationProviderError(ClassificationErrorCode.CLASSIFICATION_INCOMPATIBLE)
 
     def _store_call(
         self,
@@ -723,25 +703,6 @@ class ClassificationService:
             )
         )
 
-    def _document_prediction(self, run_id: UUID) -> ClassificationPrediction | None:
-        return self.session.scalar(
-            select(ClassificationPrediction).where(
-                ClassificationPrediction.classification_run_id == run_id,
-                ClassificationPrediction.scope == ClassificationScope.DOCUMENT,
-            )
-        )
-
-    def _pages_complete(self, run_id: UUID, pages: list[DocumentPage]) -> bool:
-        stored = set(
-            self.session.scalars(
-                select(ClassificationPrediction.document_page_id).where(
-                    ClassificationPrediction.classification_run_id == run_id,
-                    ClassificationPrediction.scope == ClassificationScope.PAGE,
-                )
-            ).all()
-        )
-        return stored == {page.id for page in pages}
-
     def _fail(self, run_id: UUID, code: ClassificationErrorCode) -> None:
         self.session.rollback()
         run = self.session.get(DocumentClassificationRun, run_id)
@@ -758,7 +719,7 @@ class ClassificationService:
     def _load_run(self, run_id: UUID) -> DocumentClassificationRun:
         run = self.session.get(DocumentClassificationRun, run_id)
         if run is None:
-            raise _InvalidProviderResponse
+            raise ClassificationProviderError(ClassificationErrorCode.INVALID_PROVIDER_RESPONSE)
         return run
 
     def _usage_totals(self, run_id: UUID) -> tuple[int, int, int]:
@@ -842,76 +803,34 @@ def _identity_from_settings(
     profile: ClassificationProfile,
     processing_run_id: UUID,
 ) -> _Identity:
-    prompt_version = classifier_prompt_version()
+    from powerforge_document_model.profile import hash_material_fields
+
+    profile_hash = hash_material_fields(
+        {
+            "coverage": "all-thumbnails-low",
+            "contract": CONTRACT_HASH,
+            "reasoning": settings.ai_classification_reasoning_effort,
+            "timeout": settings.ai_classification_timeout_seconds,
+        }
+    )
     return _Identity(
         processing_run_id=processing_run_id,
         identity_hash=classifier_identity_hash(
             provider=settings.ai_provider,
             model=settings.ai_classification_model,
             processing_run_id=str(processing_run_id),
-            prompt_version=prompt_version,
-            sampling_profile_hash=profile.profile_hash,
+            prompt_version=CONTRACT_HASH,
+            sampling_profile_hash=profile_hash,
+            taxonomy_version="phase-6.5",
         ),
         provider=settings.ai_provider,
         model=settings.ai_classification_model,
         classifier_version=CLASSIFIER_VERSION,
-        taxonomy_version=TAXONOMY_VERSION,
-        prompt_version=prompt_version,
-        sampling_profile_version=profile.profile_version,
-        sampling_profile_hash=profile.profile_hash,
+        taxonomy_version="phase-6.5",
+        prompt_version=CONTRACT_HASH,
+        sampling_profile_version="all-thumbnails",
+        sampling_profile_hash=profile_hash,
     )
-
-
-def _identity_from_run(run: DocumentClassificationRun) -> _Identity:
-    return _Identity(
-        processing_run_id=run.processing_run_id,
-        identity_hash=run.classifier_identity_hash,
-        provider=run.provider,
-        model=run.model,
-        classifier_version=run.classifier_version,
-        taxonomy_version=run.taxonomy_version,
-        prompt_version=run.prompt_version,
-        sampling_profile_version=run.sampling_profile_version,
-        sampling_profile_hash=run.sampling_profile_hash,
-    )
-
-
-def _band(score: float, profile: ClassificationProfile) -> ConfidenceBand:
-    return ConfidenceBand(confidence_band(score, profile))
-
-
-def _requires_page_classification(
-    result: DocumentClassificationResult,
-    profile: ClassificationProfile,
-) -> bool:
-    if result.predicted_type in {MIXED_DOCUMENT, "UNKNOWN"}:
-        return True
-    return result.confidence_score < profile.high_confidence_threshold
-
-
-def _document_type(value: str) -> DocumentClassification:
-    if value not in DOCUMENT_TYPES:
-        raise _InvalidProviderResponse
-    try:
-        return DocumentClassification(value)
-    except ValueError as exc:
-        raise _InvalidProviderResponse from exc
-
-
-def _page_type(value: str) -> DocumentClassification:
-    try:
-        return DocumentClassification(require_page_type(value))
-    except (InvalidPageType, ValueError) as exc:
-        raise _InvalidProviderResponse from exc
-
-
-def _alternatives(items: list, allowed: tuple[str, ...]) -> list[dict[str, object]]:
-    stored: list[dict[str, object]] = []
-    for item in items:
-        if item.type not in allowed:
-            raise _InvalidProviderResponse
-        stored.append({"type": item.type, "score": item.score})
-    return stored
 
 
 def _constraint_name(exc: BaseException) -> str | None:

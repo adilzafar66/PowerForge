@@ -35,6 +35,7 @@ from documents_support import (
     make_revision,
     nothing_stored,
     seed_association,
+    set_historical_type,
     set_sql,
     upload,
 )
@@ -124,7 +125,7 @@ def test_metadata_is_stored_and_blank_values_become_null(ctx: dict[str, Any]) ->
         description="",
     ).json()
 
-    assert full["document_type"] == "SINGLE_LINE_DIAGRAM"
+    assert full["document_type"] == "UNKNOWN"
     assert full["document_number"] == "E-001"
     assert full["description"] == "Main one-line"
     assert full["notes"] == "Rev B markups"
@@ -135,11 +136,9 @@ def test_metadata_is_stored_and_blank_values_become_null(ctx: dict[str, Any]) ->
 
 
 def test_invalid_metadata_is_rejected_without_storing_anything(ctx: dict[str, Any]) -> None:
-    bad_type = upload(ctx["project_id"], ctx["revision_id"], document_type="NOT_A_TYPE")
     too_long = upload(ctx["project_id"], ctx["revision_id"], description="x" * 2001)
     no_file = client.post(docs_url(ctx["project_id"], ctx["revision_id"]), data={"notes": "n"})
 
-    assert bad_type.status_code == 422
     assert too_long.status_code == 422
     assert no_file.status_code == 422
     assert ctx["storage"].calls == []
@@ -505,9 +504,8 @@ def test_list_hides_removed_by_default_and_filters_by_status(ctx: dict[str, Any]
 
 def test_list_filters_by_type_origin_and_search(ctx: dict[str, Any]) -> None:
     pid, rid = ctx["project_id"], ctx["revision_id"]
-    upload(
-        pid, rid, filename="Main-Panel.pdf", document_type="PANEL_SCHEDULE", document_number="P-100"
-    )
+    panel = upload(pid, rid, filename="Main-Panel.pdf", document_number="P-100").json()
+    set_historical_type(panel["id"], "PANEL_SCHEDULE")
     upload(pid, rid, png_bytes(), "photo.png", document_type="EQUIPMENT_PHOTO", description="Gear")
     upload(pid, rid, jpeg_bytes(), "rate.jpg", description="50% rated")
     upload(pid, rid, tiff_bytes(), "snake_case.tif", description="axb")

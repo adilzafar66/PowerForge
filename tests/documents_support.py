@@ -64,6 +64,15 @@ def upload(
     )
 
 
+def set_historical_type(association_id: str, key: str) -> None:
+    """Seed a record created before the classification cutover."""
+    with get_session_factory()() as db:
+        row = db.get(RevisionDocument, uuid.UUID(association_id))
+        assert row is not None
+        row.document_type = key
+        db.commit()
+
+
 def code(response: Any) -> str:
     return response.json()["detail"]["code"]
 

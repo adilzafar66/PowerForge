@@ -108,13 +108,11 @@ def upload_document(
     storage: StorageDep,
     settings: SettingsDep,
     enqueue: EnqueueDep,
-    document_type: Annotated[DocumentClassification, Form()] = DocumentClassification.UNKNOWN,
     document_number: Annotated[str | None, Form(max_length=MAX_DOCUMENT_NUMBER_LENGTH)] = None,
     description: Annotated[str | None, Form(max_length=MAX_DESCRIPTION_LENGTH)] = None,
     notes: Annotated[str | None, Form(max_length=MAX_NOTES_LENGTH)] = None,
 ) -> UploadResponse:
     metadata = UploadMetadata(
-        document_type=document_type,
         document_number=_blank_to_none(document_number),
         description=_blank_to_none(description),
         notes=_blank_to_none(notes),
@@ -519,28 +517,5 @@ def retry_classification(
     service = DocumentService(session, storage, settings, classification_enqueue=enqueue)
     try:
         return service.retry_classification(project_id, revision_id, revision_document_id, run_id)
-    except ProjectError as exc:
-        raise http_for(exc) from exc
-
-
-@router.post(
-    "/{revision_document_id}/classification/predictions/{prediction_id}/accept",
-    response_model=RevisionDocumentResponse,
-    summary="Accept a document classification prediction",
-)
-def accept_classification(
-    project_id: UUID,
-    revision_id: UUID,
-    revision_document_id: UUID,
-    prediction_id: UUID,
-    session: SessionDep,
-    storage: StorageDep,
-    settings: SettingsDep,
-) -> RevisionDocumentResponse:
-    service = DocumentService(session, storage, settings)
-    try:
-        return service.accept_prediction(
-            project_id, revision_id, revision_document_id, prediction_id
-        )
     except ProjectError as exc:
         raise http_for(exc) from exc

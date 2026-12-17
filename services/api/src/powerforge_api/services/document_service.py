@@ -42,12 +42,6 @@ from powerforge_api.exceptions import (
     StorageDownloadFailed,
     StorageUploadFailed,
 )
-from powerforge_api.schemas.classification_decision import (
-    HISTORICAL_DISPLAY_TYPES,
-    ClassificationDecision,
-    ClassificationDecisionWrite,
-    EquipmentSelection,
-)
 from powerforge_api.schemas.documents import (
     ClassificationAlternativeResponse,
     ClassificationAttemptSummary,
@@ -76,6 +70,12 @@ from powerforge_api.services.revision_documents import (
     assert_documents_mutable,
 )
 from powerforge_api.services.revision_writes import lock_writable_revision
+from powerforge_document_classification.decision import (
+    HISTORICAL_DISPLAY_TYPES,
+    ClassificationDecision,
+    ClassificationDecisionWrite,
+    EquipmentSelection,
+)
 from powerforge_document_classification.fake import FakeClassificationProvider
 from powerforge_document_classification.service import (
     ClassificationDisabled,
@@ -91,8 +91,6 @@ from powerforge_document_classification.service import (
     ProcessingNotComplete as ClassificationProcessingNotComplete,
 )
 from powerforge_document_model import (
-    ClassificationRunStatus,
-    ClassificationScope,
     DocumentClassification,
     DocumentOrigin,
     PageArtifactType,
@@ -147,7 +145,6 @@ class _NoopClassificationEnqueue:
 class UploadMetadata:
     """Revision-scoped metadata supplied by the uploader. Blank values are None."""
 
-    document_type: DocumentClassification = DocumentClassification.UNKNOWN
     document_number: str | None = None
     description: str | None = None
     notes: str | None = None
@@ -420,49 +417,6 @@ class DocumentService:
             _map_classification(exc)
         return self.get_classification(project_id, revision_id, revision_document_id)
 
-    def accept_prediction(
-        self,
-        project_id: uuid.UUID,
-        revision_id: uuid.UUID,
-        revision_document_id: uuid.UUID,
-        prediction_id: uuid.UUID,
-    ) -> RevisionDocumentResponse:
-        """Copy the predicted type onto this association and record the accepted prediction."""
-
-        def apply(_revision: ProjectRevision) -> _MutationResult:
-            association = self._load_association(project_id, revision_id, revision_document_id)
-            if association.status == RevisionDocumentStatus.REMOVED:
-                raise DocumentRemoved("Restore the document before accepting a classification")
-            prediction = self.session.get(ClassificationPrediction, prediction_id)
-            if prediction is None or prediction.document_id != association.document_id:
-                raise ClassificationPredictionNotFound("Classification prediction not found")
-            if prediction.scope != ClassificationScope.DOCUMENT:
-                raise ClassificationNotAcceptable("Only a document prediction can be accepted")
-            run = self.session.get(DocumentClassificationRun, prediction.classification_run_id)
-            if (
-                run is None
-                or run.document_id != association.document_id
-                or run.status != ClassificationRunStatus.COMPLETED
-            ):
-                raise ClassificationNotAcceptable("Only a completed classification can be accepted")
-            if association.equipment_scope is not None:
-                raise ClassificationNotAcceptable("Use a complete classification decision")
-            association.decision_revision += 1
-            association.document_type = prediction.predicted_type
-            association.accepted_classification_prediction_id = prediction.id
-            return _MutationResult(
-                association.id,
-                association.document_id,
-                log_extra={
-                    "prediction_id": prediction.id,
-                    "predicted_type": prediction.predicted_type.value,
-                },
-            )
-
-        result = self._mutate(project_id, revision_id, "accept_classification", apply)
-        self._log("classification accepted", project_id, revision_id, result)
-        return self._load_response(project_id, revision_id, result.revision_document_id)
-
     def list_pages(
         self,
         project_id: uuid.UUID,
@@ -621,27 +575,15 @@ class DocumentService:
             if decision_write is not None:
                 self._apply_classification(association, decision_write)
             if "document_type" in updates:
-                if association.equipment_scope is not None:
-                    raise ClassificationNotAcceptable("Use a complete classification decision")
-                association.decision_revision += 1
+                raise ClassificationNotAcceptable("Save a complete classification decision")
             changed = sorted(
                 name for name, value in updates.items() if getattr(association, name) != value
             )
             for name in changed:
                 setattr(association, name, updates[name])
-            # Any submitted type clears acceptance, including a resubmit of the stored type.
-            cleared_acceptance = False
-            if (
-                "document_type" in updates
-                and association.accepted_classification_prediction_id is not None
-            ):
-                association.accepted_classification_prediction_id = None
-                cleared_acceptance = True
             changed_fields = list(changed)
-            if decision_write is not None or "document_type" in updates:
+            if decision_write is not None:
                 changed_fields.append("decision_revision")
-            if cleared_acceptance:
-                changed_fields.append("accepted_classification_prediction_id")
             return _MutationResult(
                 association.id,
                 association.document_id,
@@ -662,6 +604,9 @@ class DocumentService:
         decision = write.decision
         edited = None
         if write.source_prediction_id is not None:
+            cited = self.session.get(ClassificationPrediction, write.source_prediction_id)
+            if cited is None or cited.document_id != association.document_id:
+                raise ClassificationPredictionNotFound("Classification prediction not found")
             summary = self._classification().summaries_for_documents([association.document_id])[
                 association.document_id
             ]
@@ -670,16 +615,12 @@ class DocumentService:
                 raise ClassificationNotAcceptable("The suggested classification changed")
             suggested = _decision_fields(prediction, prediction.predicted_type)
             if suggested is None:
-                # Phase 4 has no equipment decision. Keep the raw prediction as provenance.
-                edited = ["equipment", "equipment_scope", "equipment_tag"]
-                if decision.document_type != prediction.predicted_type:
-                    edited.insert(0, "document_type")
-            else:
-                edited = [
-                    field
-                    for field in ClassificationDecision.model_fields
-                    if getattr(decision, field) != getattr(suggested, field)
-                ] or None
+                raise ClassificationNotAcceptable("This historical prediction cannot be accepted")
+            edited = [
+                field
+                for field in ClassificationDecision.model_fields
+                if getattr(decision, field) != getattr(suggested, field)
+            ] or None
         association.document_type = decision.document_type
         association.equipment_type = decision.equipment.registry_type
         association.equipment_choice = decision.equipment.general
@@ -772,7 +713,7 @@ class DocumentService:
                     "The source document was removed from its revision; restore it first"
                 )
 
-            if "document_type" in overrides and source.equipment_scope is not None:
+            if "document_type" in overrides:
                 raise ClassificationNotAcceptable("Use a complete classification decision")
             fields = {
                 "document_type": source.document_type,
@@ -983,7 +924,7 @@ class DocumentService:
                 document_id=document_id,
                 origin=DocumentOrigin.UPLOADED,
                 status=RevisionDocumentStatus.INCLUDED,
-                document_type=metadata.document_type,
+                document_type=DocumentClassification.UNKNOWN,
                 document_number=metadata.document_number,
                 description=metadata.description,
                 notes=metadata.notes,
@@ -1236,12 +1177,14 @@ def _classification_summary(
         suggestion = ClassificationSuggestionSummary(
             prediction_id=prediction.id,
             predicted_type=prediction.predicted_type,
-            confidence_band=prediction.confidence_band,
+            confidence_band=None,
             accepted=(
                 association.accepted_classification_prediction_id == prediction.id
                 and association.classification_edited_fields is None
             ),
-            requires_page_classification=bool(suggestion_run.requires_page_classification),
+            requires_page_classification=False,
+            decision=_decision_fields(prediction, prediction.predicted_type),
+            inspected_pages=suggestion_run.pages_classified,
         )
     attempt = None
     if summary.attempt is not None:
@@ -1260,7 +1203,7 @@ def _classification_detail(
         enabled=base.enabled,
         suggestion=base.suggestion,
         attempt=base.attempt,
-        confidence_score=None if prediction is None else float(prediction.confidence_score),
+        confidence_score=None,
         alternatives=[] if prediction is None else _alternatives(prediction.alternatives),
         rationale=None if prediction is None else prediction.rationale,
     )
@@ -1285,9 +1228,17 @@ def _classification_run(entry: ClassificationHistoryEntry) -> ClassificationRunR
         prompt_version=run.prompt_version,
         sampling_profile_version=run.sampling_profile_version,
         processing_run_id=run.processing_run_id,
+        decision=None
+        if prediction is None
+        else _decision_fields(prediction, prediction.predicted_type),
+        inspection_manifest=run.inspection_manifest,
         predicted_type=None if prediction is None else prediction.predicted_type,
-        confidence_band=None if prediction is None else prediction.confidence_band,
-        confidence_score=None if prediction is None else float(prediction.confidence_score),
+        confidence_band=None
+        if prediction is None or prediction.equipment_scope
+        else prediction.confidence_band,
+        confidence_score=None
+        if prediction is None or prediction.equipment_scope
+        else float(prediction.confidence_score),
     )
 
 
