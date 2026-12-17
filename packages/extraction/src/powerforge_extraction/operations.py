@@ -16,7 +16,6 @@ from powerforge_document_processing.models import (
     RevisionDocument,
 )
 from powerforge_document_processing.storage.base import StorageError
-from powerforge_extraction.direct_ownership import extraction_route
 from powerforge_extraction.enrichment_execution import read_exact
 from powerforge_extraction.enrichment_profiles import PURPOSE
 from powerforge_extraction.enrichment_service import preparation_identity, source_snapshot
@@ -291,6 +290,7 @@ def verify_plan_sources(session, planned, layout):
 
 
 def advance_item(session, settings, item, policy, verification):
+    # The revision write lock fenced classification at submission. Execution owns this snapshot.
     planned = PlannedDocument.model_validate(item.selection)
     profile = (
         direct_profile(settings) if planned.route == "DIRECT" else extraction_profile(settings)
@@ -305,14 +305,6 @@ def advance_item(session, settings, item, policy, verification):
         item.blocked_reason = "PROFILE_CHANGED"
         return
 
-    association = session.get(RevisionDocument, item.revision_document_id)
-    if planned.route is not None and (
-        association is None
-        or association.decision_revision != planned.decision_revision
-        or extraction_route(association) != (planned.route, planned.direct_equipment)
-    ):
-        item.blocked_reason = "CLASSIFICATION_CHANGED"
-        return
     missing = [page for page in planned.pages if not page.spatial_result_id]
     if missing and not item.layout_run_id:
         verify_plan_sources(session, planned, layout)
@@ -646,6 +638,7 @@ def check_retry_slots(session, operations, run_id):
 RESUMABLE_OPERATION_REASONS = frozenset(
     {
         "PROCESSING_DISABLED",
+        "CLASSIFICATION_CHANGED",
         "PROVIDER_UNAVAILABLE",
         "EXACT_SOURCE_REQUIRED",
         "SOURCE_ARTIFACT_UNAVAILABLE",

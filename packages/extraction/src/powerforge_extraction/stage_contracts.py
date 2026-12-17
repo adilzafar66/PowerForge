@@ -259,7 +259,7 @@ class ConfirmedEquipment(Contract):
     revision_document_id: UUID
     revision_id: UUID
     document_id: UUID
-    decision_revision: int = Field(gt=0)
+    decision_revision: int = Field(ge=0)
     document_type: str
     registry_type: EquipmentType
     subtype: str | None

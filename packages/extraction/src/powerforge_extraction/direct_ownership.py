@@ -1,7 +1,9 @@
 """Revision decisions and immutable run-scoped Direct equipment owners."""
 
+from typing import Literal
 from uuid import UUID
 
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -26,26 +28,76 @@ class DirectRunOwner(Base):
         return owner
 
 
+RoutingReason = Literal[
+    "CONFIRMED_SINGLE",
+    "UNCONFIRMED",
+    "MULTIPLE",
+    "UNKNOWN_SCOPE",
+    "INELIGIBLE",
+    "TOPOLOGY_DEFERRED",
+]
+
+
+class ReviewedClassification(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    document_type: str
+    registry_type: EquipmentType | None
+    equipment_choice: str | None
+    subtype: str | None
+    scope: str | None
+    tag: str | None
+    decision_revision: int = Field(ge=0)
+    source_prediction_id: UUID | None
+    edited_fields: list[str] | None
+    manually_confirmed: bool
+    inherited_from_revision_id: UUID | None
+
+
+def reviewed_classification(association):
+    return ReviewedClassification(
+        document_type=association.document_type,
+        registry_type=association.equipment_type,
+        equipment_choice=association.equipment_choice,
+        subtype=association.equipment_subtype,
+        scope=association.equipment_scope,
+        tag=association.equipment_tag,
+        decision_revision=association.decision_revision,
+        source_prediction_id=association.accepted_classification_prediction_id,
+        edited_fields=association.classification_edited_fields,
+        manually_confirmed=association.classification_review_cutoff is not None,
+        inherited_from_revision_id=association.inherited_from_revision_id,
+    )
+
+
 def extraction_route(association):
     if association.document_type == "SINGLE_LINE_DIAGRAM":
-        return "TOPOLOGY_DEFERRED", None
-    if (
-        association.decision_revision > 0
-        and association.equipment_scope == "SINGLE"
-        and association.equipment_type in {item.value for item in EquipmentType}
-    ):
-        return "DIRECT", ConfirmedEquipment(
-            revision_document_id=association.id,
-            revision_id=association.revision_id,
-            document_id=association.document_id,
-            decision_revision=association.decision_revision,
-            document_type=association.document_type,
-            registry_type=EquipmentType(association.equipment_type),
-            subtype=association.equipment_subtype,
-            tag=association.equipment_tag,
-            source_prediction_id=association.accepted_classification_prediction_id,
+        return "TOPOLOGY_DEFERRED", "TOPOLOGY_DEFERRED", None
+    # A copied decision retains its complete fields at local revision zero.
+    if association.equipment_scope == "SINGLE" and association.equipment_type in {
+        item.value for item in EquipmentType
+    }:
+        return (
+            "DIRECT",
+            "CONFIRMED_SINGLE",
+            ConfirmedEquipment(
+                revision_document_id=association.id,
+                revision_id=association.revision_id,
+                document_id=association.document_id,
+                decision_revision=association.decision_revision,
+                document_type=association.document_type,
+                registry_type=EquipmentType(association.equipment_type),
+                subtype=association.equipment_subtype,
+                tag=association.equipment_tag,
+                source_prediction_id=association.accepted_classification_prediction_id,
+            ),
         )
-    return "STANDARD", None
+    reason = {
+        None: "UNCONFIRMED",
+        "MULTIPLE": "MULTIPLE",
+        "UNKNOWN": "UNKNOWN_SCOPE",
+    }.get(association.equipment_scope, "INELIGIBLE")
+    return "STANDARD", reason, None
 
 
 def committed_owner(session, unit):

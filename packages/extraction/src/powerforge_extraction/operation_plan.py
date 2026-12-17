@@ -15,7 +15,12 @@ from powerforge_document_processing.models import (
     PageArtifact,
     RevisionDocument,
 )
-from powerforge_extraction.direct_ownership import extraction_route
+from powerforge_extraction.direct_ownership import (
+    ReviewedClassification,
+    RoutingReason,
+    extraction_route,
+    reviewed_classification,
+)
 from powerforge_extraction.enrichment_models import SourceEnrichmentPageResult
 from powerforge_extraction.enrichment_service import preparation_identity, source_snapshot
 from powerforge_extraction.errors import ExtractionConflict, ExtractionError
@@ -94,6 +99,10 @@ class PlannedDocument(Contract):
     direct_equipment: ConfirmedEquipment | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    reviewed_classification: ReviewedClassification | None = None
+    routing_reason: RoutingReason | None = None
+    first_pass_calls: int | None = None
+    maximum_provider_admissions: int | None = None
     direct_profile_hash: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
@@ -133,6 +142,9 @@ class Preview:
             "profile": self.profile,
             "review_hash": self.review_hash,
             "planned_runs": len(self.items),
+            "first_pass_calls": (
+                sum(item.first_pass_calls or 0 for item in self.documents) if self.policy else None
+            ),
             "provider_admissions": self.policy.provider_admissions if self.policy else None,
             "ocr_attempts": self.policy.ocr_attempts if self.policy else None,
             "parallel_documents": self.policy.parallel_documents if self.policy else None,
@@ -383,13 +395,20 @@ def preview_operation(session, settings, project_id, revision_id, selection):
         source = sources.get(doc.revision_document_id)
         error = source_error(source, settings)
         plan = None
-        route, confirmed = extraction_route(source[0]) if source else (None, None)
+        route, reason, confirmed = extraction_route(source[0]) if source else (None, None, None)
+        classification = reviewed_classification(source[0]) if source else None
         profile = direct if confirmed is not None else standard
         if not error and layout and within_limits:
             try:
                 plan = plan_document(session, source, doc, layout, profile)
                 plan.route = route
                 plan.decision_revision = source[0].decision_revision
+                plan.reviewed_classification = classification
+                plan.routing_reason = reason
+                plan.first_pass_calls = len(doc.pages) * len(profile.stages)
+                plan.maximum_provider_admissions = min(
+                    profile.max_calls, plan.first_pass_calls * profile.max_attempts
+                )
                 plan.direct_equipment = confirmed
                 if confirmed is not None:
                     plan.direct_profile_hash = profile.identity_hash
@@ -398,7 +417,7 @@ def preview_operation(session, settings, project_id, revision_id, selection):
                     raise ExtractionError(
                         "The local admission budget cannot cover all required stages."
                     )
-                if len(doc.pages) * len(profile.stages) > profile.max_calls:
+                if plan.first_pass_calls > profile.max_calls:
                     raise ExtractionError(
                         "The provider admission budget cannot cover all required stages."
                     )
@@ -413,9 +432,7 @@ def preview_operation(session, settings, project_id, revision_id, selection):
             ocr_attempts += (
                 sum(page.prepared_result_id is None for page in plan.pages) * layout.max_attempts
             )
-            remote_attempts += min(
-                profile.max_calls, len(doc.pages) * len(profile.stages) * profile.max_attempts
-            )
+            remote_attempts += plan.maximum_provider_admissions
         items.append(
             {
                 "revision_document_id": doc.revision_document_id,
@@ -423,6 +440,11 @@ def preview_operation(session, settings, project_id, revision_id, selection):
                 "processing_run_id": doc.processing_run_id,
                 "error": error,
                 "route": route,
+                "routing_reason": reason,
+                "reviewed_classification": classification,
+                "selected_page_count": len(doc.pages),
+                "first_pass_calls": plan.first_pass_calls if plan else None,
+                "maximum_provider_admissions": plan.maximum_provider_admissions if plan else None,
                 "confirmed_equipment": (
                     confirmed.model_dump(mode="json", include={"registry_type", "subtype", "tag"})
                     if confirmed is not None

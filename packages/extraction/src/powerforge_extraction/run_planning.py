@@ -5,11 +5,11 @@ from uuid import UUID, uuid4
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 
-from powerforge_document_processing.models import Document, RevisionDocument
+from powerforge_document_processing.models import Document
 from powerforge_extraction.contracts import RunInput, WorkUnitInput
 from powerforge_extraction.controls import RunExecution
 from powerforge_extraction.dependencies import prerequisite, unit_key
-from powerforge_extraction.direct_ownership import DirectRunOwner, extraction_route
+from powerforge_extraction.direct_ownership import DirectRunOwner
 from powerforge_extraction.enrichment_models import RunSourceEnrichmentBinding
 from powerforge_extraction.errors import ExtractionConflict, ExtractionDisabled, ExtractionError
 from powerforge_extraction.extraction_profile import (
@@ -66,21 +66,6 @@ def plan_extraction_run(
     document = session.scalar(select(Document).where(Document.id == document_id).with_for_update())
     if document is None or document.size_bytes > settings.extraction_max_document_bytes:
         raise ExtractionError("Source document unavailable or over configured bound")
-    if confirmed is not None:
-        association = session.scalar(
-            select(RevisionDocument)
-            .where(RevisionDocument.id == revision_document_id)
-            .with_for_update(read=True)
-        )
-        if (
-            association is None
-            or association.status != "INCLUDED"
-            or association.document_id != document_id
-            or extraction_route(association) != ("DIRECT", confirmed)
-        ):
-            raise ExtractionConflict(
-                "The confirmed classification changed. Review the source again."
-            )
     if not selections or len(selections) > min(50, profile.max_pages):
         raise ExtractionConflict("Complete enrichment first; select one exact result pair per page")
     snapshots = []
