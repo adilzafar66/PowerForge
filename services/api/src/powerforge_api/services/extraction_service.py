@@ -13,6 +13,7 @@ from powerforge_api.schemas.extraction import (
     Coverage,
     ExecutionSummary,
     ExtractionSummary,
+    ReviewedReuse,
     RunDetail,
     RunList,
     RunResponse,
@@ -27,6 +28,7 @@ from powerforge_document_processing.models import (
 )
 from powerforge_extraction.controls import RunExecution, UnitExecution
 from powerforge_extraction.dependencies import retryable_keys
+from powerforge_extraction.direct_ownership import DirectRunOwner
 from powerforge_extraction.enums import (
     ExtractionRunStatus,
     WorkUnitStatus,
@@ -38,7 +40,8 @@ from powerforge_extraction.models import (
     ExtractionRun,
     ExtractionWorkUnit,
 )
-from powerforge_extraction.operation_models import OperationItem
+from powerforge_extraction.operation_models import ExtractionOperation, OperationItem
+from powerforge_extraction.operation_plan import PlannedDocument
 from powerforge_extraction.profiles import read_profile
 from powerforge_extraction.publication_records import Candidate
 from powerforge_extraction.response_audit import ResponseAudit
@@ -252,17 +255,48 @@ class ExtractionReadService:
                 select(ResponseAudit).where(ResponseAudit.run_id == run.id)
             )
         }
+        scoped_items = (
+            select(OperationItem)
+            .join(ExtractionOperation, ExtractionOperation.id == OperationItem.operation_id)
+            .where(
+                OperationItem.revision_document_id == self.revision_document_id,
+                OperationItem.extraction_run_id == run.id,
+                ExtractionOperation.project_id == self.project_id,
+                ExtractionOperation.revision_id == self.revision_id,
+            )
+        )
+        original = self.session.scalar(scoped_items.where(OperationItem.owns_extraction))
+        reviewed = (
+            PlannedDocument.model_validate(original.selection).reviewed_classification
+            if original
+            else None
+        )
+        reuse = self.session.scalar(
+            scoped_items.where(
+                ~OperationItem.owns_extraction,
+                OperationItem.cancel_requested_at.is_(None),
+                ExtractionOperation.cancel_requested_at.is_(None),
+                OperationItem.selection["reviewed_classification"].astext.is_not(None),
+            )
+            .order_by(ExtractionOperation.created_at.desc(), ExtractionOperation.id.desc())
+            .limit(1)
+        )
+        later_review = (
+            PlannedDocument.model_validate(reuse.selection).reviewed_classification
+            if reuse
+            else None
+        )
+        owner = self.session.get(DirectRunOwner, run.id)
         return RunDetail(
             run=RunResponse.model_validate(run),
-            operation_id=self.session.scalar(
-                select(OperationItem.operation_id)
-                .where(
-                    OperationItem.revision_document_id == self.revision_document_id,
-                    OperationItem.extraction_run_id == run.id,
-                    OperationItem.owns_extraction,
-                )
-                .limit(1)
+            operation_id=original.operation_id if original else None,
+            reviewed_classification=reviewed,
+            reviewed_reuse=(
+                ReviewedReuse(operation_id=reuse.operation_id, classification=later_review)
+                if later_review
+                else None
             ),
+            confirmed_equipment=owner.equipment() if owner else None,
             coverage=coverage,
             execution=execution,
             can_browse_candidates=self.session.scalar(

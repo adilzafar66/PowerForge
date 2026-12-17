@@ -8,11 +8,13 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from powerforge_ai.extraction import ValidationIssue
+from powerforge_extraction.direct_ownership import ReviewedClassification
 from powerforge_extraction.enums import (
     ExtractionRunStatus,
     WorkUnitStatus,
 )
 from powerforge_extraction.performance import InputCapacity
+from powerforge_extraction.stage_contracts import DirectEquipment
 
 
 class ReadModel(BaseModel):
@@ -116,9 +118,17 @@ class Coverage(BaseModel):
     complete: bool
 
 
+class ReviewedReuse(BaseModel):
+    operation_id: UUID
+    classification: ReviewedClassification
+
+
 class RunDetail(BaseModel):
     run: RunResponse
     operation_id: UUID | None = None
+    reviewed_classification: ReviewedClassification | None = None
+    reviewed_reuse: ReviewedReuse | None = None
+    confirmed_equipment: DirectEquipment | None = None
     coverage: Coverage
     attempts: list[UnitResponse]
     execution: "ExecutionSummary | None" = None

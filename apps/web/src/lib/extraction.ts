@@ -1,4 +1,5 @@
 import { request } from "@/lib/api";
+import type { ReviewedClassification } from "@/lib/extraction-operations";
 import type { CellState } from "@/lib/document-presentation";
 import { documentViewerHref } from "@/lib/workspace-navigation";
 
@@ -156,6 +157,12 @@ export type AssertionCounts = { received: number; accepted: number; quarantined:
 export type RunDetail = {
   run: HistoryRun;
   operation_id?: string | null;
+  reviewed_classification?: ReviewedClassification | null;
+  reviewed_reuse?: { operation_id: string; classification: ReviewedClassification } | null;
+  confirmed_equipment?: {
+    id: string;
+    decision: Pick<ReviewedClassification, "registry_type" | "subtype" | "tag" | "source_prediction_id" | "decision_revision">;
+  } | null;
   attempts: RunAttempt[];
   coverage: { required_units: number; completed_required_units: number };
   execution: { calls_admitted: number; provider_calls_started: number; unreported_provider_calls: number; call_budget: number; estimated_cost_usd?: string | null } | null;

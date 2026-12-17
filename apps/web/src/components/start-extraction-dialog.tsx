@@ -10,7 +10,7 @@ import { KeyValueList } from "@/components/ui/key-value-list";
 import { apiErrorOf } from "@/lib/api";
 import {
   getOperationSources, pageRanges, parseExtractionPages, previewExtractionOperation,
-  startExtractionOperation, type ExtractionMode, type OperationSelection,
+  routingReasons, startExtractionOperation, type ExtractionMode, type OperationSelection,
   type RevisionScope, type SkippedSource,
 } from "@/lib/extraction-operations";
 import { keys } from "@/lib/query-keys";
@@ -194,15 +194,26 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
           <div className="flex justify-between gap-2"><strong className="font-semibold">Extraction summary</strong><span>{total} selected pages</span></div>
           <KeyValueList items={[
             ["Document runs", plan.planned_runs],
-            ["Potential AI admissions", plan.provider_admissions ?? "Unavailable"],
+            ["First-pass AI calls (up to)", plan.first_pass_calls ?? "Unavailable"],
+            ["Maximum AI calls with retries", plan.provider_admissions ?? "Unavailable"],
             ["Source preparation", `${plan.items.flatMap((item) => item.pages).filter((page) => page.reuse_layout).length} ready to reuse`],
           ]} />
-          {plan.items.some((item) => !!item.route && !item.error) && <ul className="m-0 space-y-1 pl-4">
-            {plan.items.filter((item) => !item.error).map((item) => <li key={item.revision_document_id}>
-              {item.filename} · {item.route === "DIRECT"
-                ? `Direct · ${[item.confirmed_equipment?.tag, equipmentLabels[[item.confirmed_equipment?.registry_type, item.confirmed_equipment?.subtype].filter(Boolean).join("/")]].filter(Boolean).join(" · ")}`
-                : "Standard"}
-            </li>)}
+          {plan.items.some((item) => !!item.route) && <ul className="m-0 space-y-2 pl-4">
+            {plan.items.filter((item) => item.route).map((item) => {
+              const equipment = item.reviewed_classification ?? item.confirmed_equipment;
+              const key = [equipment?.registry_type, equipment?.subtype].filter(Boolean).join("/");
+              const type = equipmentLabels[key] ?? (key || undefined);
+              const pages = item.selected_page_count ?? item.pages.length;
+              const firstPass = item.route === "STANDARD" && item.first_pass_calls != null
+                ? `${pages}–${item.first_pass_calls}` : item.first_pass_calls;
+              return <li key={item.revision_document_id} className="[overflow-wrap:anywhere]">
+                <div>{[item.filename, item.route === "DIRECT" ? "Direct" :
+                  item.route === "STANDARD" ? "Standard" : "Deferred", equipment?.tag, type].filter(Boolean).join(" · ")}</div>
+                {item.routing_reason && <div>{routingReasons[item.routing_reason]}</div>}
+                <div>{pages} {pages === 1 ? "page" : "pages"}{firstPass != null &&
+                  ` · ${firstPass} first-pass AI calls · Maximum ${item.maximum_provider_admissions} with retries`}</div>
+              </li>;
+            })}
           </ul>}
           <p className="m-0">Source preparation is automatic. {plan.items.some((item) => item.route === "DIRECT")
             ? "Direct runs attribute extraction for the confirmed equipment on each selected page. Standard runs attribute extraction after eligible recognition."

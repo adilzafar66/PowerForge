@@ -34,6 +34,29 @@ export type OperationSelection = {
   mode: ExtractionMode;
 };
 
+export type RoutingReason = "CONFIRMED_SINGLE" | "UNCONFIRMED" | "MULTIPLE" | "UNKNOWN_SCOPE" | "INELIGIBLE" | "TOPOLOGY_DEFERRED";
+export const routingReasons: Record<RoutingReason, string> = {
+  CONFIRMED_SINGLE: "One confirmed equipment subject",
+  UNCONFIRMED: "No confirmed equipment classification",
+  MULTIPLE: "Multiple equipment occurrences",
+  UNKNOWN_SCOPE: "Equipment scope is unknown",
+  INELIGIBLE: "Classification is ineligible for Direct extraction",
+  TOPOLOGY_DEFERRED: "Standalone system diagram extraction is deferred",
+};
+export type ReviewedClassification = {
+  document_type: string;
+  registry_type: string | null;
+  equipment_choice: string | null;
+  subtype: string | null;
+  scope: string | null;
+  tag: string | null;
+  decision_revision: number;
+  source_prediction_id: string | null;
+  edited_fields: string[] | null;
+  manually_confirmed: boolean;
+  inherited_from_revision_id: string | null;
+};
+
 export type OperationPreview = {
   items: {
     revision_document_id: string;
@@ -41,6 +64,11 @@ export type OperationPreview = {
     processing_run_id: string;
     error: string | null;
     route?: "DIRECT" | "STANDARD" | "TOPOLOGY_DEFERRED";
+    routing_reason?: RoutingReason | null;
+    reviewed_classification?: ReviewedClassification | null;
+    selected_page_count?: number;
+    first_pass_calls?: number | null;
+    maximum_provider_admissions?: number | null;
     confirmed_equipment?: { registry_type: string; subtype: string | null; tag: string | null } | null;
     pages: { page_number: number; force_ocr: boolean; reuse_preparation: boolean; reuse_layout: boolean }[];
   }[];
@@ -49,6 +77,7 @@ export type OperationPreview = {
   review_hash: string | null;
   review_expires_at: string | null;
   planned_runs: number;
+  first_pass_calls?: number | null;
   provider_admissions: number | null;
   ocr_attempts: number | null;
   parallel_documents: number | null;
@@ -96,6 +125,8 @@ export type OperationDetail = {
     status: OperationStatus;
     blocked_reason: string | null;
     route?: "STANDARD" | "DIRECT";
+    routing_reason?: RoutingReason | null;
+    reviewed_classification?: ReviewedClassification | null;
     can_resume: boolean;
     can_cancel: boolean;
     layout: OperationChild;

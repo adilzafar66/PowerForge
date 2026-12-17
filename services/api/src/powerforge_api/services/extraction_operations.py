@@ -214,6 +214,10 @@ def operation_detail(session, settings, operation, *, can_write):
                 "pages": planned.selection.pages,
                 "force_ocr_pages": planned.selection.force_ocr_pages,
                 "route": planned.route or "STANDARD",
+                "routing_reason": planned.routing_reason,
+                "reviewed_classification": planned.reviewed_classification,
+                "first_pass_calls": planned.first_pass_calls,
+                "maximum_provider_admissions": planned.maximum_provider_admissions,
                 "status": "CANCELLED"
                 if item.cancel_requested_at
                 or (cancelled and (not extraction["run_id"] or extraction["status"] in ACTIVE))

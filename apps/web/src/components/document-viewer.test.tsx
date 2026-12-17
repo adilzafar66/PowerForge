@@ -725,6 +725,34 @@ describe("DocumentViewer", () => {
     expect(screen.getByRole("button", { name: "Run extraction" })).toBeDisabled();
   });
 
+  it("shows the pinned owner and copied confirmation provenance in Run Logs", async () => {
+    const id = "10000000-0000-4000-8000-000000000001";
+    const run = { id, status: "COMPLETED" as const, processing_run_id: "processing",
+      profile_key: "phase-65-direct", created_at: "2026-01-19T10:00:00Z", model: "fake",
+      profile_version: "phase-65-direct-v1", profile_hash: "hash", selected_pages: [1],
+      pages_processed: 1, error_code: null };
+    const classification = {
+      document_type: "SHOP_DRAWING", registry_type: "TWO_WINDING_TRANSFORMER",
+      equipment_choice: null, subtype: null, scope: "SINGLE", tag: "TX-Original",
+      decision_revision: 0, source_prediction_id: "original-prediction", edited_fields: ["equipment_tag"],
+      manually_confirmed: false, inherited_from_revision_id: "original-revision",
+    };
+    vi.mocked(getHistory).mockResolvedValue({ items: [run], total: 1, next_cursor: null, previous_cursor: null });
+    vi.mocked(getRunDetail).mockResolvedValue({ run, reviewed_classification: classification,
+      confirmed_equipment: { id: "pinned-owner", decision: classification },
+      attempts: [], coverage: { required_units: 1, completed_required_units: 1 },
+      execution: null, can_browse_candidates: true, can_retry: false, can_cancel: false,
+    });
+    nav.search = "mode=evidence&evidenceTab=history";
+    renderViewer();
+    await userEvent.click(await screen.findByText("Run details"));
+    expect(await screen.findByText("Two-winding transformer · TX-Original", { exact: true })).toBeVisible();
+    expect(screen.getByText("Accepted AI suggestion with edits")).toBeVisible();
+    expect(screen.getByText("original-revision")).toBeVisible();
+    expect(screen.getByText("original-prediction")).toBeVisible();
+    expect(screen.getByText("pinned-owner")).toBeVisible();
+  });
+
   it("shows recorded run aggregates and keeps attempt telemetry out of Technical details", async () => {
     const user = userEvent.setup();
     const historical = "10000000-0000-4000-8000-000000000001";

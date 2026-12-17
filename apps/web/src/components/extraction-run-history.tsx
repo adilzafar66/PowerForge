@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { equipmentLabels } from "@/components/classification-fields";
 import { docButtonClass, StatusChip } from "@/components/documents-ui";
 import { EvidencePagination, extractionChipTone, extractionWarning, PanelMessage, readableKey } from "@/components/extraction-evidence-ui";
 import { itemActive, itemLabel, OperationAction, OperationProgress, useExtractionOperations } from "@/components/extraction-lifecycle";
@@ -10,7 +11,7 @@ import type { UpdateEvidenceRoute } from "@/components/extraction-evidence-panel
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { apiErrorOf } from "@/lib/api";
 import { activeExtractionRuns, currentRunAttempts, failedRunPages, getHistory, getRunDetail, getRunSources, runHistoryAction, runState, type DocumentScope, type ExtractionStatus, type HistoryRun, type RunDetail } from "@/lib/extraction";
-import { pageRanges } from "@/lib/extraction-operations";
+import { pageRanges, type ReviewedClassification } from "@/lib/extraction-operations";
 import { formatDateShort } from "@/lib/projects";
 import { isRunning, jobInterval } from "@/lib/query-hooks";
 import { keys } from "@/lib/query-keys";
@@ -84,6 +85,7 @@ export function ExtractionRunHistory({ scope, runId, update, canMutate, currentP
         <RunHeading title="Current operation" state={itemLabel(active.item)} date={active.operation.created_at} />
         {active.operation.items.length > 1 && <p className="m-0 text-workspace-caption text-muted">Batch · {active.operation.items.length} documents</p>}
         {active.item.route === "DIRECT" && <p className="m-0 text-muted">Direct · Confirmed equipment</p>}
+        {active.item.reviewed_classification && <ClassificationReview classification={active.item.reviewed_classification} />}
         <OperationProgress item={active.item} />
         {canMutate && active.item.can_cancel && <OperationAction scope={scope} {...active} action="cancel" />}
         <RunTechnicalDetails operationId={active.operation.id} runId={active.item.extraction.run_id ?? undefined} />
@@ -97,8 +99,9 @@ export function ExtractionRunHistory({ scope, runId, update, canMutate, currentP
         <RunHeading title="Preparation operation" state={itemLabel(entry.item)} date={entry.operation.created_at} />
         <p className="m-0 text-muted">Pages {pageRanges(entry.item.pages)} · No extraction run admitted</p>
         {entry.item.blocked_reason && <p className={extractionWarning}>{entry.item.blocked_reason === "CLASSIFICATION_CHANGED"
-          ? "Classification changed. Review a new extraction." : readableKey(entry.item.blocked_reason)}</p>}
+          ? "Resume to use the original approved classification." : readableKey(entry.item.blocked_reason)}</p>}
         {canMutate && !activeCount && (entry.item.layout.can_retry || entry.item.can_resume) && <OperationAction scope={scope} {...entry} action="retry" />}
+        {entry.item.reviewed_classification && <ClassificationReview classification={entry.item.reviewed_classification} />}
         <RunTechnicalDetails operationId={entry.operation.id} />
       </section>)}
       {query.data?.items.filter((run) => !activeIds.has(run.id)).map((run, index) => {
@@ -213,6 +216,15 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
           ["Pinned source", `Pages ${pageRanges(run.selected_pages)}`],
           ...runMetrics(data),
         ]} />
+        {data?.reviewed_classification && <ClassificationReview classification={data.reviewed_classification} />}
+        {data?.confirmed_equipment && <KeyValueList items={[
+          ["Pinned equipment", equipmentIdentity(data.confirmed_equipment.decision)],
+          ["Equipment reference", data.confirmed_equipment.id],
+          ...(!data.reviewed_classification && data.confirmed_equipment.decision.source_prediction_id ? [
+            ["Accepted prediction", data.confirmed_equipment.decision.source_prediction_id] as [string, string],
+          ] : []),
+        ]} />}
+        {data?.reviewed_reuse && <ClassificationReview classification={data.reviewed_reuse.classification} reused />}
         {canReextract && <button type="button" className={docButtonClass("tiny")} disabled={!sources.isSuccess}
           onClick={() => onReextract(run, sources.data!.items.filter((item) => item.force_ocr).map((item) => item.page_number))}>Re-extract</button>}
         {canReextract && sources.error && <PanelMessage error retry={() => void sources.refetch()}>The original source selection is unavailable.</PanelMessage>}
@@ -264,6 +276,32 @@ function runMetrics(detail: RunDetail | undefined): [string, string][] {
     }
   }
   return items;
+}
+
+function equipmentIdentity(identity: Pick<ReviewedClassification, "registry_type" | "subtype" | "tag">) {
+  const key = [identity.registry_type, identity.subtype].filter(Boolean).join("/");
+  return [equipmentLabels[key] ?? key, identity.tag].filter(Boolean).join(" · ");
+}
+
+function ClassificationReview({ classification, reused }: { classification: ReviewedClassification; reused?: boolean }) {
+  const provenance = !classification.scope ? "No complete decision" : classification.source_prediction_id
+    ? classification.edited_fields?.length ? "Accepted AI suggestion with edits" : "Accepted AI suggestion"
+    : classification.manually_confirmed ? "Confirmed manually" : "Confirmed classification";
+  return <div className="space-y-1 [overflow-wrap:anywhere]">
+    <p className="m-0 font-semibold">{reused ? "Latest review for reused results" : "Classification at submission"}</p>
+    <KeyValueList items={[
+      ["Classification", [readableKey(classification.document_type),
+        equipmentIdentity(classification) || (classification.equipment_choice && readableKey(classification.equipment_choice)),
+        classification.scope && readableKey(classification.scope)].filter(Boolean).join(" · ")],
+      ["Confirmation", provenance],
+      ...(classification.decision_revision === 0 && classification.scope && classification.inherited_from_revision_id
+        ? [["Copied from revision", classification.inherited_from_revision_id] as [string, string]] : []),
+      ...(classification.source_prediction_id
+        ? [["Accepted prediction", classification.source_prediction_id] as [string, string]] : []),
+      ...(classification.edited_fields?.length
+        ? [["Edited fields", classification.edited_fields.map(readableKey).join(", ")] as [string, string]] : []),
+    ]} />
+  </div>;
 }
 
 function RunTechnicalDetails({ runId, operationId, model, profile }: {
