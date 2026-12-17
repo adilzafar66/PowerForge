@@ -267,6 +267,17 @@ describe("documentNeedsReview", () => {
     expect(deriveDocumentPresentationState(document)).toBe("ready");
   });
 
+  it("treats an edited suggestion as reviewed until a new prediction arrives", () => {
+    const document = row({ suggestionType: "PANEL_SCHEDULE" });
+    const current = { ...document, classification_source_prediction_id: document.classification.suggestion?.prediction_id };
+    expect(documentNeedsReview(current)).toBe(false);
+    expect(matchesQuickView(current, "needs_review")).toBe(false);
+    expect(countQuickViews([current]).needsReview).toBe(0);
+    const newer = { ...current, classification: { ...current.classification,
+      suggestion: { ...current.classification.suggestion!, prediction_id: "new-suggestion" } } };
+    expect(documentNeedsReview(newer)).toBe(true);
+  });
+
   it("is false when there is no suggestion", () => {
     const document = row();
 

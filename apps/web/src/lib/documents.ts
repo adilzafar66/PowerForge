@@ -302,10 +302,15 @@ export function confidenceBandLabel(band: ConfidenceBand): string {
   return "Low";
 }
 
+export function classificationEnqueueFailed(attempt: ClassificationAttempt | null | undefined): boolean {
+  return attempt?.status === "PENDING" && attempt.error_code === "CLASSIFICATION_ENQUEUE_FAILED";
+}
+
 /** Short text for a failed attempt. The two timeout codes stay distinct. */
 export function classificationErrorLabel(
   code: string | null | undefined,
 ): string {
+  if (code === "CLASSIFICATION_ENQUEUE_FAILED") return "Could not queue classification. Retry to send the same request."
   if (code === "CLASSIFICATION_LIMIT_EXCEEDED") {
     return "The full document exceeds automatic classification limits. You can classify it manually.";
   }

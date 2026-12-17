@@ -1,7 +1,7 @@
 "use client";
 
 import { Select } from "@/components/ui/select";
-import { DOCUMENT_TYPE_LABELS, type ClassificationDecision, type DocumentType } from "@/lib/documents";
+import { DOCUMENT_TYPE_LABELS, type ClassificationDecision, type DocumentType, type RevisionDocument } from "@/lib/documents";
 
 const equipmentLabels: Record<string, string> = {
   UTILITY_SOURCE: "Utility source", SYNCHRONOUS_GENERATOR: "Generator",
@@ -29,6 +29,25 @@ export const emptyClassification: ClassificationDecision = {
   equipment_scope: "UNKNOWN", equipment_tag: null,
 };
 
+export function initialClassification(row: RevisionDocument) {
+  const confirmed = row.classification_decision;
+  if (confirmed) return { decision: confirmed, needsType: false };
+  const displayed = row.display_document_type ?? row.document_type;
+  const needsType = !types.includes(displayed);
+  return {
+    decision: needsType ? emptyClassification : withDocumentType(emptyClassification, displayed),
+    needsType,
+  };
+}
+
+function withDocumentType(decision: ClassificationDecision, document_type: DocumentType): ClassificationDecision {
+  if (document_type === "SINGLE_LINE_DIAGRAM") {
+    return { ...emptyClassification, document_type, equipment: { general: "NOT_APPLICABLE" },
+      equipment_scope: "NOT_APPLICABLE" };
+  }
+  return { ...decision, document_type };
+}
+
 const scopes = { SINGLE: "Single", MULTIPLE: "Multiple", UNKNOWN: "Unknown",
   NOT_APPLICABLE: "Not applicable" };
 
@@ -41,17 +60,16 @@ export function classificationLabels(value: ClassificationDecision) {
     scopes[value.equipment_scope], value.equipment_tag].filter(Boolean);
 }
 
-export function classificationFields(value: ClassificationDecision, onChange: (value: ClassificationDecision) => void, suffix = "") {
+export function classificationFields(value: ClassificationDecision, onChange: (value: ClassificationDecision) => void, suffix = "", typeChoice?: { required: boolean; onSelect: () => void }) {
   const label = (name: string) => suffix ? `${name} for ${suffix}` : name;
   const fixed = value.document_type === "SINGLE_LINE_DIAGRAM";
   const inputClass = "min-w-0 w-full rounded-[var(--pf-radius-control)] border border-border bg-panel px-2 py-1.5 text-workspace-label text-ink";
   return [
-    <Select key="type" aria-label={label("Document type")} value={value.document_type} onValueChange={(next) => {
-      const document_type = next as DocumentType;
-      onChange(document_type === "SINGLE_LINE_DIAGRAM"
-        ? { ...emptyClassification, document_type, equipment: { general: "NOT_APPLICABLE" }, equipment_scope: "NOT_APPLICABLE" }
-        : { ...value, document_type });
+    <Select key="type" aria-label={label("Document type")} value={typeChoice?.required ? "CHOOSE_DOCUMENT_TYPE" : value.document_type} onValueChange={(next) => {
+      onChange(withDocumentType(value, next as DocumentType));
+      typeChoice?.onSelect();
     }}>
+      {typeChoice?.required && <option value="CHOOSE_DOCUMENT_TYPE" disabled>Choose a document type</option>}
       {types.map((key) => <option key={key} value={key}>{DOCUMENT_TYPE_LABELS[key]}</option>)}
     </Select>,
     <Select key="equipment" aria-label={label("Equipment classification")} disabled={fixed} value={equipmentKey(value.equipment)} onValueChange={(key) => {

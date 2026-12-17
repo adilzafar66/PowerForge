@@ -1036,3 +1036,63 @@ def test_incompatible_dispatch_and_retry_cannot_use_historical_identity(session)
     with pytest.raises(ClassificationNotRetryable):
         changed.retry_failed_classification(run.id)
     assert changed.reclassify_document(ready.document.id).id != run.id
+
+
+def test_queue_publish_failure_retries_same_run_and_fences_duplicate_delivery(session: Session):
+    storage = InMemoryObjectStorage()
+    ready = _ready(session, storage)
+    enqueue = RecordingEnqueue(error=RuntimeError("broker unavailable"))
+    service, _, provider = _service(session, storage, enqueue=enqueue)
+    run = service.ensure_document_classification(ready.document.id)
+    run_id = run.id
+
+    assert run.status == ClassificationRunStatus.PENDING
+    assert run.error_code == ClassificationErrorCode.CLASSIFICATION_ENQUEUE_FAILED
+    assert service.retry_failed_classification(run_id).id == run_id
+    assert run.error_code == ClassificationErrorCode.CLASSIFICATION_ENQUEUE_FAILED
+    enqueue.error = None
+    assert service.retry_failed_classification(run_id).id == run_id
+    assert run.status == ClassificationRunStatus.PENDING
+    assert run.error_code is None
+    assert run.error_message is None
+    assert run.attempt_number == 1
+    assert run.retry_of_run_id is None
+    with pytest.raises(ClassificationNotRetryable):
+        service.retry_failed_classification(run_id)
+
+    for delivery in enqueue.calls:
+        service.claim_and_classify(delivery)
+    assert enqueue.calls == [run_id, run_id, run_id]
+    assert run.status == ClassificationRunStatus.COMPLETED
+    assert len(provider.document_requests) == 1
+    assert len(_calls(session, run_id)) == 1
+    assert len(_runs(session, ready.document.id)) == 1
+
+
+@pytest.mark.parametrize("claim_before_error", [False, True])
+def test_queue_timeout_can_follow_broker_delivery(session, scratch_engine, claim_before_error):
+    storage = InMemoryObjectStorage()
+    ready = _ready(session, storage)
+    provider = RecordingProvider()
+
+    class DeliveredThenTimedOut(RecordingEnqueue):
+        def enqueue_document_classification(self, run_id):
+            self.calls.append(run_id)
+            if claim_before_error:
+                with Session(scratch_engine) as worker_db:
+                    worker, _, _ = _service(worker_db, storage, provider=provider)
+                    worker.claim_and_classify(run_id)
+            raise TimeoutError("broker acknowledgement lost")
+
+    enqueue = DeliveredThenTimedOut()
+    service, _, _ = _service(session, storage, provider=provider, enqueue=enqueue)
+    run = service.ensure_document_classification(ready.document.id)
+    if not claim_before_error:
+        assert run.error_code == ClassificationErrorCode.CLASSIFICATION_ENQUEUE_FAILED
+        service.claim_and_classify(run.id)
+    assert run.status == ClassificationRunStatus.COMPLETED
+    assert run.error_code is None
+    assert run.error_message is None
+    with pytest.raises(ClassificationNotRetryable):
+        service.retry_failed_classification(run.id)
+    assert len(provider.document_requests) == 1

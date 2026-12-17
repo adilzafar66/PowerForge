@@ -1681,6 +1681,57 @@ describe("AI classification drawer", () => {
     } });
   });
 
+  it.each([
+    ["TRANSFORMER_SHOP_DRAWING", "SHOP_DRAWING", "Shop Drawing", "UNKNOWN"],
+    ["SINGLE_LINE_DIAGRAM", "SINGLE_LINE_DIAGRAM", "Single Line Diagram", "NOT_APPLICABLE"],
+  ] as const)("prefills %s as %s when upgrading a legacy classification", async (raw, displayed, label, scope) => {
+    const user = userEvent.setup();
+    const row = makeRow({ name: "legacy.pdf", document_type: raw, display_document_type: displayed, decision_revision: 4 });
+    list.mockResolvedValue([row]);
+    update.mockResolvedValue(row);
+    renderWorkspace(true);
+    const drawer = await openDrawer(user, "legacy.pdf");
+    await user.click(within(drawer).getByRole("button", { name: "Edit classification" }));
+    expect(within(drawer).getByLabelText("Document type")).toHaveTextContent(label);
+    await user.click(within(drawer).getByRole("button", { name: "Save classification" }));
+    expect(update).toHaveBeenCalledWith(P, R, row.id, { classification_decision: {
+      expected_decision_revision: 4,
+      decision: { document_type: displayed, equipment: { general: scope }, equipment_scope: scope, equipment_tag: null },
+    } });
+  });
+
+  it("requires a current document type choice when the historical label is ambiguous", async () => {
+    const user = userEvent.setup();
+    const row = makeRow({ name: "legacy.pdf", document_type: "FAULT_DATA", display_document_type: "FAULT_DATA" });
+    list.mockResolvedValue([row]);
+    update.mockResolvedValue(row);
+    renderWorkspace(true);
+    const drawer = await openDrawer(user, "legacy.pdf");
+    await user.click(within(drawer).getByRole("button", { name: "Edit classification" }));
+    const save = within(drawer).getByRole("button", { name: "Save classification" });
+    expect(save).toBeDisabled();
+    await selectOption(within(drawer).getByLabelText("Equipment scope"), "SINGLE");
+    expect(save).toBeDisabled();
+    await selectOption(within(drawer).getByLabelText("Document type"), "UNKNOWN");
+    expect(save).toBeEnabled();
+  });
+
+  it("shows a queue failure and retries its same pending run", async () => {
+    const user = userEvent.setup();
+    const row = makeRow({ name: "queue.pdf", processing: summary({ status: "COMPLETED" }),
+      classification: { enabled: true, suggestion: null, attempt: attempt({
+        status: "PENDING", error_code: "CLASSIFICATION_ENQUEUE_FAILED",
+      }) } });
+    list.mockResolvedValue([row]);
+    retry.mockResolvedValue(row.classification);
+    renderWorkspace(true);
+    expect(await screen.findByText("Queue failed")).toBeInTheDocument();
+    const drawer = await openDrawer(user, "queue.pdf");
+    expect(within(drawer).getByText(/Could not queue classification/)).toBeInTheDocument();
+    await user.click(within(drawer).getByRole("button", { name: "Retry" }));
+    expect(retry).toHaveBeenCalledWith(P, R, row.id, "run-1");
+  });
+
   it("selects all eligible suggestions across filters, preserves edits and reports partial failure", async () => {
     const user = userEvent.setup();
     const first = makeRow({ name: "visible.pdf", decision_revision: 1, classification: {
@@ -1689,12 +1740,19 @@ describe("AI classification drawer", () => {
     const second = makeRow({ name: "hidden.pdf", decision_revision: 2, classification: {
       enabled: true, suggestion: suggestion({ prediction_id: "pred-hidden" }), attempt: attempt({ status: "COMPLETED" }),
     } });
-    list.mockImplementation(async (_project, _revision, filters) => filters?.status === "INCLUDED" ? [first, second] : [first]);
+    const reviewed = makeRow({ name: "reviewed.pdf", classification_source_prediction_id: "pred-reviewed",
+      classification: { enabled: true, suggestion: suggestion({ prediction_id: "pred-reviewed" }),
+        attempt: attempt({ status: "COMPLETED" }) },
+    });
+    list.mockImplementation(async (_project, _revision, filters) =>
+      filters?.status === "INCLUDED" ? [first, second, reviewed] : [first, reviewed]);
+
     update.mockResolvedValueOnce(first).mockRejectedValueOnce(apiError(409, "Classification changed"));
     renderWorkspace(true);
     await user.click(await screen.findByRole("button", { name: "Review classifications" }));
     const dialog = await screen.findByRole("dialog", { name: "Review classifications" });
     await user.click(await within(dialog).findByRole("checkbox", { name: "Select all suggestions" }));
+    expect(within(dialog).queryByText("reviewed.pdf")).toBeNull();
     expect(within(dialog).getByRole("status")).toHaveTextContent("2 selected · 1 outside register filters");
     const hidden = within(dialog).getByRole("checkbox", { name: "Select hidden.pdf" });
     await user.click(hidden);

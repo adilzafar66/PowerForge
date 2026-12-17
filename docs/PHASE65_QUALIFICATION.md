@@ -222,3 +222,11 @@ The Chromium check used a production build and a disposable loopback fixture API
 | Final classifier lifecycle and legacy request assembly cleanup | 117 passed in the targeted rerun |
 | Frontend | 381 tests in 29 files passed. ESLint, TypeScript and the production build passed |
 | Production bundle browser verification | Chromium passed the Documents review workflow on a fixture API |
+
+
+### Milestone C corrective pass
+
+- Editing a legacy classification starts with its current display type when that mapping is unambiguous. A historical-only type without a mapping requires an explicit choice before Save. A standalone single-line diagram is prefilled with Not Applicable equipment and scope.
+- The register, inspector and batch review use the same suggestion provenance check. A suggestion confirmed with edits counts as reviewed. A new prediction reopens review.
+- A queue publish failure records `CLASSIFICATION_ENQUEUE_FAILED` on the existing pending run. The UI exposes Retry, which republishes that run under the current classifier and processing identity checks. The attempt number and run ID stay fixed. A successful publish or worker claim clears the marker. Updates after publish are conditional on the run still being pending, so a late broker error cannot overwrite an already claimed or completed run. Duplicate messages still share the atomic claim. Provider failures retain the existing new-attempt retry behavior.
+- On disposable PostgreSQL, 103 backend tests passed, including repeated queue failures, explicit retry, and an acknowledgement timeout both before and after the worker claimed the run. The duplicate-delivery test recorded one provider call. The focused frontend run passed 95 tests, with TypeScript, lint, Ruff and whitespace checks passing. The corrective pass uses the existing schema and fake or mocked providers.

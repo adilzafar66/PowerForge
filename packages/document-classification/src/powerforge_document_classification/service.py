@@ -241,15 +241,23 @@ class ClassificationService:
         return self._commit_and_enqueue(run)
 
     def retry_failed_classification(self, run_id: UUID) -> DocumentClassificationRun:
-        """Insert a new pending run pointing at the newest failed run for that identity."""
+        """Republish an unclaimed run or create the next attempt after a failure."""
         self._require_enabled()
         target = self.session.get(DocumentClassificationRun, run_id)
-        if target is None or target.status != ClassificationRunStatus.FAILED:
+        if target is None:
             raise ClassificationNotRetryable
         self._lock_document_classification(target.document_id)
+        self.session.refresh(target)
+        if target.status not in (ClassificationRunStatus.PENDING, ClassificationRunStatus.FAILED):
+            raise ClassificationNotRetryable
         identity = self._current_identity(target.document_id)
         if identity.identity_hash != target.classifier_identity_hash:
             raise ClassificationNotRetryable
+        if target.status == ClassificationRunStatus.PENDING:
+            if target.error_code != ClassificationErrorCode.CLASSIFICATION_ENQUEUE_FAILED:
+                raise ClassificationNotRetryable
+            self._enqueue_run(target)
+            return target
         live = self._live(target.document_id, identity.identity_hash)
         if live is not None:
             raise ClassificationInProgress(live.id)
@@ -575,13 +583,31 @@ class ClassificationService:
         self._enqueue_id(run.id, run.document_id)
 
     def _enqueue_id(self, run_id: UUID, document_id: UUID) -> None:
+        pending = update(DocumentClassificationRun).where(
+            DocumentClassificationRun.id == run_id,
+            DocumentClassificationRun.status == ClassificationRunStatus.PENDING,
+        )
+        code = ClassificationErrorCode.CLASSIFICATION_ENQUEUE_FAILED
         try:
             self._enqueue.enqueue_document_classification(run_id)
         except Exception:
-            logger.exception(
+            logger.warning(
                 "document classification enqueue failed",
                 extra={"run_id": str(run_id), "document_id": str(document_id)},
             )
+            self.session.execute(
+                pending.values(
+                    error_code=code.value, error_message="Could not queue classification"
+                )
+            )
+        else:
+            self.session.execute(
+                pending.where(DocumentClassificationRun.error_code == code.value).values(
+                    error_code=None, error_message=None
+                )
+            )
+        # A broker error can occur after delivery. Never put a claimed run back in PENDING.
+        self._commit()
 
     def _claim(self, run_id: UUID) -> bool:
         document_id = self.session.execute(
@@ -593,6 +619,8 @@ class ClassificationService:
             .values(
                 status=ClassificationRunStatus.RUNNING,
                 started_at=func.now(),
+                error_code=None,
+                error_message=None,
                 stage=ClassificationStage.DOCUMENT,
             )
             .returning(DocumentClassificationRun.document_id)

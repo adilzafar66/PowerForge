@@ -719,3 +719,32 @@ def test_late_and_superseded_suggestions_cannot_overwrite_manual_edit(classifica
     assert current["document_type"] == "PANEL_SCHEDULE"
     assert current["classification"]["suggestion"]["prediction_id"] == newer["prediction_id"]
     assert current["decision_revision"] == 1
+
+
+def test_retry_uses_same_pending_run_after_publish_failure(classification_http, monkeypatch):
+    http = classification_http
+    http["enable"]()
+    project, revision = http["project_id"], http["revision_id"]
+    uploaded = upload(project, revision).json()
+    _complete_processing(uploaded["document"]["id"])
+    url = _doc(project, revision, uploaded["id"], "/classification")
+    enqueue = http["enqueue"]
+    publish = enqueue.enqueue_document_classification
+
+    def fail(run_id):
+        publish(run_id)
+        raise RuntimeError("broker unavailable")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(enqueue, "enqueue_document_classification", fail)
+        created = client.post(url + "/reclassify")
+    assert created.status_code == 200, created.text
+    attempt = created.json()["attempt"]
+    assert attempt["status"] == "PENDING"
+    assert attempt["error_code"] == "CLASSIFICATION_ENQUEUE_FAILED"
+    retry = client.post(f"{url}/runs/{attempt['id']}/retry")
+    assert retry.status_code == 200, retry.text
+    assert retry.json()["attempt"] == {**attempt, "error_code": None}
+    history = client.get(url + "/runs").json()["items"]
+    assert [(row["id"], row["attempt_number"]) for row in history] == [(attempt["id"], 1)]
+    assert enqueue.calls == [attempt["id"], attempt["id"]]

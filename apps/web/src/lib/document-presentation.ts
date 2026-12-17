@@ -2,6 +2,7 @@ import {
   classificationAttemptState,
   confidenceBandLabel,
   documentTypeLabel,
+  classificationEnqueueFailed,
   type ClassificationAttemptState,
   type DocumentOrigin,
   type DocumentType,
@@ -73,7 +74,7 @@ export function deriveDocumentPresentationState(row: RevisionDocument): Document
     return "processing";
   }
   const attempt = row.classification.attempt?.status ?? null;
-  if (attempt === "FAILED" && processing === "COMPLETED") {
+  if ((attempt === "FAILED" || classificationEnqueueFailed(row.classification.attempt)) && processing === "COMPLETED") {
     return "classification_failed";
   }
   if (attempt === "PENDING" || attempt === "RUNNING") {
@@ -88,10 +89,15 @@ export function deriveDocumentPresentationState(row: RevisionDocument): Document
   return "ready";
 }
 
-/** Unaccepted suggestion on an included document. Ignores presentation precedence. */
-export function documentNeedsReview(row: RevisionDocument): boolean {
+export function hasUnreviewedSuggestion(row: RevisionDocument): boolean {
   const suggestion = row.classification.suggestion;
-  return row.status === "INCLUDED" && suggestion != null && !suggestion.accepted;
+  return suggestion != null && !suggestion.accepted &&
+    row.classification_source_prediction_id !== suggestion.prediction_id;
+}
+
+/** Unreviewed suggestion on an included document. Ignores presentation precedence. */
+export function documentNeedsReview(row: RevisionDocument): boolean {
+  return row.status === "INCLUDED" && hasUnreviewedSuggestion(row);
 }
 
 export function documentHasIssue(row: RevisionDocument): boolean {
@@ -211,6 +217,8 @@ export function classificationCell(row: RevisionDocument): CellState {
   const { enabled, suggestion, attempt } = row.classification;
   if (!enabled)
     return { tone: "neutral", label: "—", srLabel: "AI classification disabled" };
+  if (classificationEnqueueFailed(attempt))
+    return { tone: "failed", label: "Queue failed", detail: "Retry available" };
   if (attempt?.status === "PENDING" || attempt?.status === "RUNNING")
     return {
       tone: "running",
@@ -222,8 +230,7 @@ export function classificationCell(row: RevisionDocument): CellState {
     };
   if (attempt?.status === "FAILED" && row.processing?.status === "COMPLETED")
     return { tone: "failed", label: "Failed", detail: "Retry available" };
-  if (suggestion && !suggestion.accepted &&
-      row.classification_source_prediction_id !== suggestion.prediction_id)
+  if (suggestion && hasUnreviewedSuggestion(row))
     return {
       tone: "review",
       label: "Needs review",

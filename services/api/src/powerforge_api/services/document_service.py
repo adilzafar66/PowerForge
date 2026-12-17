@@ -401,7 +401,7 @@ class DocumentService:
         revision_document_id: uuid.UUID,
         run_id: uuid.UUID,
     ) -> ClassificationDetailResponse:
-        """Retry one failed classification run. Not a revision mutation."""
+        """Retry classification or republish an unclaimed run after a queue failure."""
         _, document = self._require_association(project_id, revision_id, revision_document_id)
         run = self.session.get(DocumentClassificationRun, run_id)
         if run is None or run.document_id != document.id:

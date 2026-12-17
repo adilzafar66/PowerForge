@@ -6,6 +6,7 @@ import { documentViewerHref } from "@/lib/workspace-navigation";
 import { listDocuments, updateDocument, type ClassificationDecision, type RevisionDocument } from "@/lib/documents";
 import { docButtonClass, DocumentsDialog } from "@/components/documents-ui";
 import { classificationFields } from "@/components/classification-fields";
+import { documentNeedsReview } from "@/lib/document-presentation";
 import { useQuery } from "@tanstack/react-query";
 
 type ReviewRow = {
@@ -30,7 +31,7 @@ export function ClassificationReviewDialog({ projectId, revisionId, visibleIds, 
   const [saving, setSaving] = useState(false);
   const rows: ReviewRow[] = draft ?? (query.data ?? []).flatMap((row) => {
     const suggestion = row.classification.suggestion;
-    return suggestion?.decision && row.classification_source_prediction_id !== suggestion.prediction_id && !suggestion.accepted ? [{
+    return suggestion?.decision && documentNeedsReview(row) ? [{
       row, decision: suggestion.decision, prediction: suggestion.prediction_id, selected: false,
     }] : [];
   });
