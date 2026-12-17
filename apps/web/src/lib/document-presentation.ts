@@ -116,7 +116,11 @@ export function matchesAdvancedFilters(
   row: RevisionDocument,
   filters: AdvancedDocumentFilters,
 ): boolean {
-  if (filters.type && row.document_type !== filters.type) {
+  if (
+    filters.type &&
+    filters.type !== row.document_type &&
+    filters.type !== row.display_document_type
+  ) {
     return false;
   }
   if (filters.origin && row.origin !== filters.origin) {

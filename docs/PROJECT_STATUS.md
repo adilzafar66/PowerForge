@@ -330,7 +330,7 @@ Phase 6R is the canonical release and acceptance record for the work originally 
 
 ## Phase 6.5 — Document classification and extraction routing
 
-**Milestone B implemented, pending independent review.** The [consolidated specification and plan](specs/phase-6.5-extraction-routing.md) audits the Phase 6R closure at `c2ace73`. Phase 4 currently suggests a document type. The qualified extraction path still requires page recognition before attribute extraction. Four-field classification decisions, revision checks, provenance, inheritance and reuse are implemented at schema head `65_0015_classification`. The [qualification record](PHASE65_QUALIFICATION.md) covers upgrade preservation and Standard extraction. The successor classifier, four-field UI and extraction routing are future milestones.
+**Milestone B implemented, pending independent review.** The [consolidated specification and plan](specs/phase-6.5-extraction-routing.md) audits the Phase 6R closure at `c2ace73`. Phase 4 currently suggests a document type. The qualified extraction path still requires page recognition before attribute extraction. Four-field classification decisions, revision checks, provenance, inheritance and reuse are implemented at schema head `65_0016_writable_taxonomy`. The [qualification record](PHASE65_QUALIFICATION.md) covers upgrade preservation and Standard extraction. The successor classifier, four-field UI and extraction routing are future milestones.
 
 ## Phase sequencing
 

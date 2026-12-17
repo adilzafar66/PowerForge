@@ -278,7 +278,12 @@ class DocumentService:
         if status != DocumentStatusFilter.ALL:
             stmt = stmt.where(RevisionDocument.status == RevisionDocumentStatus(status.value))
         if document_type is not None:
-            stmt = stmt.where(RevisionDocument.document_type == document_type)
+            matches = [document_type] + [
+                DocumentClassification(raw)
+                for raw, displayed in HISTORICAL_DISPLAY_TYPES.items()
+                if displayed == document_type
+            ]
+            stmt = stmt.where(RevisionDocument.document_type.in_(matches))
         if origin is not None:
             stmt = stmt.where(RevisionDocument.origin == origin)
         if search and search.strip():

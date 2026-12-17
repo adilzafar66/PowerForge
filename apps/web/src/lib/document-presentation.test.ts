@@ -329,6 +329,24 @@ describe("matchesAdvancedFilters", () => {
     suggestionAccepted: true,
   });
 
+  it.each([
+    ["TRANSFORMER_SHOP_DRAWING", "SHOP_DRAWING"],
+    ["SWITCHGEAR_SHOP_DRAWING", "SHOP_DRAWING"],
+    ["EQUIPMENT_PHOTO", "EQUIPMENT_PHOTOGRAPH"],
+    ["NAMEPLATE_PHOTO", "NAMEPLATE"],
+    ["STUDY_DOCUMENT", "STUDY_REPORT"],
+  ] as const)("matches %s by raw and displayed type %s", (raw, displayed) => {
+    const historical = row({ document_type: raw, display_document_type: displayed });
+    const current = row({ document_type: displayed, display_document_type: displayed });
+    const byType = (type: DocumentType) => ({ ...EMPTY_ADVANCED_FILTERS, type });
+    expect(matchesAdvancedFilters(historical, byType(displayed))).toBe(true);
+    expect(matchesAdvancedFilters(historical, byType(raw))).toBe(true);
+    expect(matchesAdvancedFilters(historical, byType("UTILITY_FAULT_DATA"))).toBe(false);
+    expect(matchesAdvancedFilters(current, byType(displayed))).toBe(true);
+    expect(matchesAdvancedFilters(current, byType(raw))).toBe(false);
+    expect(historical.document_type).toBe(raw);
+  });
+
   it("matches every row when every filter is empty", () => {
     expect(matchesAdvancedFilters(included, EMPTY_ADVANCED_FILTERS)).toBe(true);
     expect(matchesAdvancedFilters(row({ processing: null }), EMPTY_ADVANCED_FILTERS)).toBe(true);

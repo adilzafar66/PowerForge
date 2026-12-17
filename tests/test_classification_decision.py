@@ -235,3 +235,88 @@ def test_edited_prediction_provenance_is_copied_and_legacy_accept_cannot_overwri
     assert cleared.json()["classification_source_prediction_id"] is None
     assert cleared.json()["classification_edited_fields"] is None
     assert client.get(url).json()["classification_source_prediction_id"] == prediction
+
+
+def test_filter_uses_display_types_and_preserves_historical_keys(ctx):
+    mappings = {
+        "TRANSFORMER_SHOP_DRAWING": "SHOP_DRAWING",
+        "SWITCHGEAR_SHOP_DRAWING": "SHOP_DRAWING",
+        "EQUIPMENT_PHOTO": "EQUIPMENT_PHOTOGRAPH",
+        "NAMEPLATE_PHOTO": "NAMEPLATE",
+        "STUDY_DOCUMENT": "STUDY_REPORT",
+    }
+    project, revision = ctx["project_id"], ctx["revision_id"]
+    url = docs_url(project, revision)
+    for index, key in enumerate([*mappings, *sorted(set(mappings.values())), "FAULT_DATA"]):
+        response = upload(project, revision, filename=f"type-{index}.pdf", document_type=key)
+        assert response.status_code == 201, response.text
+
+    for current in set(mappings.values()):
+        result = client.get(url, params={"document_type": current})
+        assert result.status_code == 200, result.text
+        rows = result.json()["items"]
+        assert {row["document_type"] for row in rows} == {
+            current,
+            *(raw for raw, display in mappings.items() if display == current),
+        }
+        assert {row["display_document_type"] for row in rows} == {current}
+
+    for raw in mappings:
+        rows = client.get(url, params={"document_type": raw}).json()["items"]
+        assert [row["document_type"] for row in rows] == [raw]
+    assert client.get(url, params={"document_type": "UTILITY_FAULT_DATA"}).json()["items"] == []
+
+
+def test_postgres_enforces_writable_taxonomy_only_with_equipment_decisions(ctx):
+    from powerforge_document_model import DocumentClassification
+    from test_classification_api import _add_run, _complete_processing
+
+    project, revision = ctx["project_id"], ctx["revision_id"]
+    row = upload(project, revision, document_type="TRANSFORMER_SHOP_DRAWING").json()
+    doc_id = row["document"]["id"]
+    prediction = _add_run(
+        doc_id,
+        _complete_processing(doc_id),
+        predicted_type=DocumentClassification.TRANSFORMER_SHOP_DRAWING,
+    )
+    targets = (
+        (
+            "revision_documents",
+            "document_type",
+            row["id"],
+            "ck_revision_documents_writable_taxonomy",
+        ),
+        (
+            "classification_predictions",
+            "predicted_type",
+            prediction["prediction_id"],
+            "ck_classification_predictions_writable_taxonomy",
+        ),
+    )
+    with get_engine().connect() as conn, conn.begin():
+        for table, column, row_id, constraint in targets:
+            select = f"SELECT {column}::text, equipment_scope FROM {table} WHERE id=%s"
+            assert conn.exec_driver_sql(select, (row_id,)).one() == (
+                "TRANSFORMER_SHOP_DRAWING",
+                None,
+            )
+            update = (
+                f"UPDATE {table} SET {column}=%s, equipment_scope=%s, equipment_choice=%s "
+                "WHERE id=%s"
+            )
+            for key in set(DocumentClassification) - WRITABLE_DOCUMENT_TYPES:
+                with pytest.raises(IntegrityError) as error, conn.begin_nested():
+                    conn.exec_driver_sql(update, (str(key), "UNKNOWN", "UNKNOWN", row_id))
+                assert error.value.orig.diag.constraint_name == constraint
+                assert conn.exec_driver_sql(select, (row_id,)).one() == (
+                    "TRANSFORMER_SHOP_DRAWING",
+                    None,
+                )
+            for key in WRITABLE_DOCUMENT_TYPES:
+                scope = "NOT_APPLICABLE" if key == "SINGLE_LINE_DIAGRAM" else "UNKNOWN"
+                savepoint = conn.begin_nested()
+                try:
+                    conn.exec_driver_sql(update, (key, scope, scope, row_id))
+                    assert conn.exec_driver_sql(select, (row_id,)).one() == (key, scope)
+                finally:
+                    savepoint.rollback()

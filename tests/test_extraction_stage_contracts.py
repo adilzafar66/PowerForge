@@ -682,7 +682,7 @@ def dispatch_boundary(canonical_dispatch, monkeypatch):
         UnitExecution: delivery,
     }[model]
     # This is the only head where the successor may spend a provider call.
-    session.scalars.return_value.all.return_value = ["65_0015_classification"]
+    session.scalars.return_value.all.return_value = ["65_0016_writable_taxonomy"]
     coordinator = ExtractionCoordinator(
         session, Settings(_env_file=None, extraction_external_enabled=True)
     )
