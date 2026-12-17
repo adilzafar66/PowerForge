@@ -274,8 +274,8 @@ class ExtractionReadService:
         reuse = self.session.scalar(
             scoped_items.where(
                 ~OperationItem.owns_extraction,
+                # Batch cancellation marks active reused items and preserves completed ones.
                 OperationItem.cancel_requested_at.is_(None),
-                ExtractionOperation.cancel_requested_at.is_(None),
                 OperationItem.selection["reviewed_classification"].astext.is_not(None),
             )
             .order_by(ExtractionOperation.created_at.desc(), ExtractionOperation.id.desc())

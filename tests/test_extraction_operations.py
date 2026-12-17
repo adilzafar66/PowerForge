@@ -2636,6 +2636,58 @@ def test_group_totals_count_shared_and_unassigned_assertions_once(operation_cont
     assert browse(search="600 v", owner_mode="INDIVIDUAL")["matching_attribute_total"] == 1
 
 
+def test_batch_cancel_preserves_completed_reuse_review_in_run_logs(operation_context):
+    from powerforge_extraction.stage_execution import FakeExtractionProvider
+
+    ctx = operation_context
+    completed, processing, waiting = sorted(
+        (new_source(ctx, f"batch-{number}.pdf") for number in range(3)),
+        key=lambda source: source["revision_document_id"],
+    )
+    _, completed_run, units = admitted_page(ctx, completed)
+    for stage in ("EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"):
+        assert execute_unit(
+            units[stage],
+            ctx["factory"],
+            ctx["storage"],
+            ctx["settings"],
+            lambda _: FakeExtractionProvider("success"),
+        )
+    preparation(ctx, processing)
+    preparation(ctx, waiting)
+    _, body = reviewed(ctx, [completed, processing, waiting])
+    reply = start_operation(ctx, body)
+    assert reply.status_code == 202, reply.text
+    batch = reply.json()["id"]
+    for _ in range(3):
+        advance(ctx, batch)
+
+    def items(detail):
+        return {item["revision_document_id"]: item for item in detail["items"]}
+
+    first, second, third = (
+        source["revision_document_id"] for source in (completed, processing, waiting)
+    )
+    before = items(detail_operation(ctx, batch))
+    assert before[first]["status"] == "COMPLETED"
+    assert before[first]["extraction"]["run_id"] == str(completed_run)
+    assert before[second]["extraction"]["status"] in ("PENDING", "RUNNING")
+    assert before[third]["extraction"]["status"] == "WAITING"
+    path = ctx["operation_base"].removesuffix("/extraction")
+    history = f"{path}/documents/{first}/extraction/runs/{completed_run}"
+    original_review = client.get(history).json()["reviewed_reuse"]
+    assert original_review["operation_id"] == batch
+
+    reply = client.post(ctx["operation_base"] + f"/operations/{batch}/cancel")
+    assert reply.status_code == 200, reply.text
+    after = items(reply.json())
+    assert after[first]["status"] == "COMPLETED"
+    assert after[second]["status"] == after[third]["status"] == "CANCELLED"
+    history_response = client.get(history)
+    assert history_response.status_code == 200, history_response.text
+    assert history_response.json()["reviewed_reuse"] == original_review
+
+
 @pytest.mark.parametrize("cancel_batch", [False, True])
 def test_cancelling_reused_item_leaves_owning_operation_active(operation_context, cancel_batch):
     from powerforge_extraction.stage_execution import FakeExtractionProvider
@@ -2662,6 +2714,9 @@ def test_cancelling_reused_item_leaves_owning_operation_active(operation_context
         return next(item for item in detail["items"] if item["revision_document_id"] == doc_id)
 
     assert observed(detail_operation(ctx, observer))["can_cancel"]
+    path = ctx["operation_base"].removesuffix("/extraction")
+    history = f"{path}/documents/{doc_id}/extraction/runs/{owned_run}"
+    assert client.get(history).json()["reviewed_reuse"]["operation_id"] == observer
     cancel_path = f"/operations/{observer}"
     if not cancel_batch:
         cancel_path += f"/items/{doc_id}"
@@ -2692,6 +2747,9 @@ def test_cancelling_reused_item_leaves_owning_operation_active(operation_context
     detached = observed(detail_operation(ctx, observer))
     assert detached["status"] == detached["extraction"]["status"] == "CANCELLED"
     assert detached["extraction"]["pages_succeeded"] == 0
+    history_response = client.get(history)
+    assert history_response.status_code == 200, history_response.text
+    assert history_response.json()["reviewed_reuse"] is None
     other = next(
         item
         for item in detail_operation(ctx, observer)["items"]
