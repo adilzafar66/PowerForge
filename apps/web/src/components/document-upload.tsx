@@ -1,18 +1,14 @@
 "use client";
 
-import { Select } from "@/components/ui/select";
-
-import { useId, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { Upload } from "lucide-react";
 
 import { useUploadQueue, type UploadItem } from "@/components/use-upload-queue";
 import { docButtonClass, DocumentsDialog } from "@/components/documents-ui";
 import {
-  DOCUMENT_TYPE_OPTIONS,
   MAX_UPLOAD_BYTES,
   UPLOAD_ACCEPT,
   formatFileSize,
-  type DocumentType,
   type UploadResult,
 } from "@/lib/documents";
 import { cn } from "@/lib/utils";
@@ -70,14 +66,12 @@ export function DocumentUploadDialog({
 
 export function DocumentUploadPanel({ queue }: { queue: UploadQueue }) {
   const { items, add, retry, remove, clearFinished } = queue;
-  const [documentType, setDocumentType] = useState<DocumentType>("UNKNOWN");
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const typeId = useId();
 
   function addFiles(files: FileList | null) {
     if (files && files.length > 0) {
-      add(Array.from(files), documentType);
+      add(Array.from(files));
     }
   }
 
@@ -134,29 +128,6 @@ export function DocumentUploadPanel({ queue }: { queue: UploadQueue }) {
           onChange={onPick}
         />
       </div>
-      <div className="mt-4 flex flex-col gap-1.5">
-        <label
-          htmlFor={typeId}
-          className="text-workspace-caption font-semibold text-muted"
-        >
-          Document type for this batch
-        </label>
-        <Select
-          id={typeId}
-          value={documentType}
-          onValueChange={(value) => setDocumentType(value as DocumentType)}
-          className="min-h-[38px] rounded-[var(--pf-radius-control)] border-border px-[11px] py-2 text-workspace-label"
-        >
-          {DOCUMENT_TYPE_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.value === "UNKNOWN"
-                ? "Unclassified / let AI suggest"
-                : option.label}
-            </option>
-          ))}
-        </Select>
-      </div>
-
       {items.length > 0 ? (
         <div className="mt-4">
           <ul

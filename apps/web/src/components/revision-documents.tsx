@@ -11,6 +11,7 @@ import { BatchExtraction } from "@/components/extraction-lifecycle";
 import { StartExtractionDialog, type ExtractionLaunch } from "@/components/start-extraction-dialog";
 import { DocumentInspector } from "@/components/document-inspector";
 import { DocumentList, type DocumentEmptyState } from "@/components/document-list";
+import { ClassificationReviewDialog } from "@/components/classification-review-dialog";
 import { DocumentUploadDialog } from "@/components/document-upload";
 import {
   activeAdvancedFilterCount,
@@ -36,7 +37,6 @@ import {
 } from "@/lib/document-presentation";
 import {
   getDocument,
-  acceptClassification,
   isReadOnlyErrorCode,
   listDocuments,
   reclassifyDocument,
@@ -192,6 +192,7 @@ export function RevisionDocuments({
   const [scopeError, setScopeError] = useState<string | null>(null);
   const [scopePending, setScopePending] = useState(false);
   const scopeRequest = useRef(0);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(documentParam);
   const [removing, setRemoving] = useState<RevisionDocument | null>(null);
   const [retryingId, setRetryingId] = useState<string | null>(null);
@@ -368,14 +369,15 @@ export function RevisionDocuments({
   }
 
   async function acceptRow(row: RevisionDocument) {
-    const predictionId = row.classification.suggestion?.prediction_id;
-    if (!predictionId) {
-      return;
-    }
+    const suggestion = row.classification.suggestion;
+    if (!suggestion?.decision) return;
     setClassifyingId(row.id);
     setAiError(null);
     try {
-      await acceptClassification(projectId, revisionId, row.id, predictionId);
+      await updateDocument(projectId, revisionId, row.id, { classification_decision: {
+        expected_decision_revision: row.decision_revision ?? 0,
+        decision: suggestion.decision, source_prediction_id: suggestion.prediction_id,
+      } });
       setMessage({
         tone: "success",
         text: `Accepted the suggestion for ${row.document.original_filename}.`,
@@ -709,8 +711,11 @@ export function RevisionDocuments({
               if (extractionIds.length) void extractionStatus.refetch();
             }}
             selection={canMutate && items !== null ? (
+              <>
+              <button type="button" className={docButtonClass()} onClick={() => setReviewOpen(true)}>Review classifications</button>
               <button type="button" className={docButtonClass()} disabled={scopePending || search.trim() !== searchInput.trim()}
                 onClick={() => void selectAllEligible()}>{scopePending ? "Selecting…" : "Select all eligible"}</button>
+              </>
             ) : undefined}
           />
           <BatchExtraction scope={{ projectId, revisionId }} canMutate={canMutate} />
@@ -781,6 +786,9 @@ export function RevisionDocuments({
         </div>
       </div>
 
+      {canMutate && reviewOpen && <ClassificationReviewDialog
+        projectId={projectId} revisionId={revisionId} visibleIds={new Set(visible.map((row) => row.id))}
+        onClose={() => setReviewOpen(false)} onSaved={reloadList} />}
       {canMutate && uploadOpen ? (
         <DocumentUploadDialog
           queue={uploads}

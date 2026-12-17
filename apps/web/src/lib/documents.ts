@@ -109,9 +109,11 @@ export type ConfidenceBand = "HIGH" | "MEDIUM" | "LOW";
 export type ClassificationSuggestion = {
   prediction_id: string;
   predicted_type: DocumentType;
-  confidence_band: ConfidenceBand;
+  confidence_band: ConfidenceBand | null;
   accepted: boolean;
   requires_page_classification: boolean;
+  decision?: ClassificationDecision | null;
+  inspected_pages?: number;
 };
 
 export type ClassificationAttempt = {
@@ -304,6 +306,12 @@ export function confidenceBandLabel(band: ConfidenceBand): string {
 export function classificationErrorLabel(
   code: string | null | undefined,
 ): string {
+  if (code === "CLASSIFICATION_LIMIT_EXCEEDED") {
+    return "The full document exceeds automatic classification limits. You can classify it manually.";
+  }
+  if (code === "ARTIFACT_UNAVAILABLE") return "A page thumbnail is unavailable.";
+  if (code === "INVALID_PROVIDER_RESPONSE") return "The provider returned an invalid classification.";
+  if (code === "PROVIDER_UNAVAILABLE") return "The classification provider is unavailable.";
   if (code === "PROVIDER_TIMEOUT") {
     return "The classification provider timed out.";
   }
@@ -488,18 +496,6 @@ export async function retryProcessing(
   );
 }
 
-export async function acceptClassification(
-  projectId: string,
-  revisionId: string,
-  revisionDocumentId: string,
-  predictionId: string,
-): Promise<RevisionDocument> {
-  return request<RevisionDocument>(
-    `${documentsPath(projectId, revisionId)}/${revisionDocumentId}/classification/predictions/${predictionId}/accept`,
-    { method: "POST" },
-  );
-}
-
 export async function reclassifyDocument(
   projectId: string,
   revisionId: string,
@@ -611,7 +607,6 @@ export function validateUploadFile(
 }
 
 export type UploadMetadata = {
-  document_type?: DocumentType;
   document_number?: string | null;
   description?: string | null;
   notes?: string | null;
@@ -643,7 +638,6 @@ export function uploadDocument(
     const form = new FormData();
     form.append("file", file, file.name);
     for (const key of [
-      "document_type",
       "document_number",
       "description",
       "notes",

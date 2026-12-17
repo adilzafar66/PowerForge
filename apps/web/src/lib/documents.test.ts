@@ -22,7 +22,6 @@ import {
   restoreDocument,
   reuseDocument,
   updateDocument,
-  acceptClassification,
   reclassifyDocument,
   retryClassification,
   getClassification,
@@ -331,12 +330,11 @@ describe("uploadDocument", () => {
   it("sends only the metadata that was provided", async () => {
     install();
     const promise = uploadDocument(P, R, file, {
-      document_type: "CABLE_SCHEDULE",
       document_number: null,
       notes: "scan",
     });
     const xhr = FakeXhr.last;
-    expect(xhr.body?.get("document_type")).toBe("CABLE_SCHEDULE");
+    expect(xhr.body?.has("document_type")).toBe(false);
     expect(xhr.body?.get("notes")).toBe("scan");
     expect(xhr.body?.has("document_number")).toBe(false);
     expect(xhr.body?.has("description")).toBe(false);
@@ -450,15 +448,7 @@ describe("isReadOnlyErrorCode", () => {
 describe("classification actions", () => {
   const summary = { enabled: true, suggestion: null, attempt: null };
 
-  it("posts accept to the prediction route and returns the document", async () => {
-    const fetchMock = respond({ id: D });
-    const result = await acceptClassification(P, R, D, "pred-1");
-    expect(result).toEqual({ id: D });
-    expect(lastCall(fetchMock)).toMatchObject({
-      path: `${BASE}/${D}/classification/predictions/pred-1/accept`,
-      method: "POST",
-    });
-  });
+
 
   it("posts reclassify and retry, and reads page predictions only from the pages route", async () => {
     const fetchMock = respond(summary);

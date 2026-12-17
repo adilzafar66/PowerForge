@@ -1,46 +1,17 @@
 "use client";
 
-import { KeyValueList } from "@/components/ui/key-value-list";
-import { Check, RefreshCw } from "lucide-react";
 import { useState, type ReactNode } from "react";
-
 import { CellStateView } from "@/components/document-list";
-import {
-  docButtonClass,
-  InspectorSection,
-} from "@/components/documents-ui";
+import { docButtonClass, InspectorSection } from "@/components/documents-ui";
 import { classificationCell } from "@/lib/document-presentation";
-import {
-  classificationErrorLabel,
-  confidenceBandLabel,
-  documentTypeLabel,
-  DOCUMENT_TYPE_LABELS,
-  type ClassificationDetail,
-  type DocumentType,
-  type RevisionDocument,
-} from "@/lib/documents";
-import {
-  canReclassifyDocument,
-  canRetryClassification,
-} from "@/components/document-actions";
-
-function typeLabel(type: string): string {
-  return type in DOCUMENT_TYPE_LABELS
-    ? documentTypeLabel(type as DocumentType)
-    : type;
-}
+import { classificationErrorLabel, documentTypeLabel, type ClassificationDecision,
+  type ClassificationDetail, type DocumentUpdateInput, type RevisionDocument } from "@/lib/documents";
+import { apiErrorOf } from "@/lib/api";
+import { canReclassifyDocument, canRetryClassification } from "@/components/document-actions";
+import { classificationFields, classificationLabels, emptyClassification } from "@/components/classification-fields";
 
 export function DocumentClassificationPanel({
-  row,
-  detail,
-  canMutate,
-  busy,
-  error,
-  onAccept,
-  onChooseType,
-  onReclassify,
-  onRetry,
-  children,
+  row, detail, canMutate, busy, error, onAccept, onSave, onDirtyChange, onReclassify, onRetry, children,
 }: {
   row: RevisionDocument;
   detail: ClassificationDetail | null;
@@ -48,156 +19,79 @@ export function DocumentClassificationPanel({
   busy: boolean;
   error: string | null;
   onAccept: () => void;
-  onChooseType: () => void;
+  onSave: (input: DocumentUpdateInput) => Promise<void>;
+  onDirtyChange: (dirty: boolean) => void;
   onReclassify: () => void;
   onRetry: () => void;
-  /** Page breakdown for mixed documents. */
   children?: ReactNode;
 }) {
-  const [kept, setKept] = useState<string | null>(null);
+  const [draft, setDraft] = useState<{ decision: ClassificationDecision; revision: number } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const suggestion = row.classification.suggestion;
-  const attempt = row.classification.attempt;
-  const failed = attempt?.status === "FAILED";
-  const typesDiffer =
-    suggestion != null && suggestion.predicted_type !== row.document_type;
-  const editable = canMutate && row.status === "INCLUDED" && !row.classification_decision;
-  const rationale = detail?.rationale ?? null;
-  const keptCurrent = suggestion != null && kept === suggestion.prediction_id;
+  const reviewed = suggestion != null &&
+    (suggestion.accepted || row.classification_source_prediction_id === suggestion.prediction_id);
+  const attempt = detail?.attempt ?? row.classification.attempt;
+  const writable = canMutate && row.status === "INCLUDED";
+  const confirmed = row.classification_decision;
+  function close() { setDraft(null); setSaveError(null); onDirtyChange(false); }
+  const pending = attempt?.status === "PENDING" || attempt?.status === "RUNNING";
+  async function save() {
+    if (!draft || saving) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await onSave({ classification_decision: {
+        decision: draft.decision, expected_decision_revision: draft.revision,
+      } });
+      close();
+    } catch (err) { setSaveError(apiErrorOf(err).detail); }
+    finally { setSaving(false); }
+  }
 
-  return (
-    <InspectorSection title="AI classification">
-      <CellStateView state={classificationCell(row)} />
-      {suggestion?.accepted ? (
-        <p className="sr-only">Accepted AI classification</p>
-      ) : null}
-      {suggestion ? (
-        <>
-          <KeyValueList layout="label-column"
-            className="mt-[13px]"
-            items={[
-              [
-                typesDiffer ? "AI suggestion" : "Suggested type",
-                documentTypeLabel(suggestion.predicted_type),
-              ],
-              [
-                "Confidence",
-                <>
-                  {confidenceBandLabel(suggestion.confidence_band)}
-                  {detail?.confidence_score != null ? (
-                    <span className="block text-muted">
-                      Score {detail.confidence_score.toFixed(2)}
-                    </span>
-                  ) : null}
-                </>,
-              ],
-              ["Accepted", suggestion.accepted ? "Yes" : "No"],
-              ...(typesDiffer
-                ? ([["Confirmed", documentTypeLabel(row.display_document_type ?? row.document_type)]] as [
-                    string,
-                    ReactNode,
-                  ][])
-                : []),
-            ]}
-          />
-          {rationale ? (
-            <p className="m-0 mt-3 text-workspace-caption leading-[1.55] text-muted">
-              {rationale}
-            </p>
-          ) : null}
-          {detail && detail.alternatives.length > 0 ? (
-            <ul className="m-0 mt-2 list-none p-0 text-workspace-caption text-muted">
-              {detail.alternatives.map((alternative) => (
-                <li key={`${alternative.type}-${alternative.score}`}>
-                  {typeLabel(alternative.type)} · {alternative.score.toFixed(2)}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </>
-      ) : !attempt || attempt.status === "COMPLETED" ? (
-        <p className="m-0 mt-2 text-workspace-caption text-muted">No suggestion</p>
-      ) : null}
-
-      {failed ? (
-        <div className="mt-3 text-workspace-caption">
-          <p className="m-0 font-semibold text-ink">
-            {suggestion ? "Latest attempt failed" : "Classification failed"}
-          </p>
-          <p className="m-0 mt-0.5 text-muted">
-            {classificationErrorLabel(attempt?.error_code)}
-          </p>
-        </div>
-      ) : null}
-
-      {children}
-
-      {keptCurrent ? (
-        <p role="status" className="m-0 mt-3 text-workspace-caption text-muted">
-          Confirmed type kept. The suggestion stays unaccepted.
-        </p>
-      ) : null}
-
-      <div className="flex flex-wrap gap-2 empty:hidden [&:not(:empty)]:mt-[15px]">
-        {editable && suggestion && !suggestion.accepted && !keptCurrent ? (
-          <>
-            <button
-              type="button"
-              className={docButtonClass("tiny", "primary")}
-              onClick={onAccept}
-              disabled={busy}
-            >
-              <Check aria-hidden strokeWidth={2} />
-              {typesDiffer ? "Use AI suggestion" : "Accept suggestion"}
-            </button>
-            {typesDiffer ? (
-              <button
-                type="button"
-                className={docButtonClass("tiny")}
-                disabled={busy}
-                onClick={() => setKept(suggestion.prediction_id)}
-              >
-                Keep current
-              </button>
-            ) : (
-              <button
-                type="button"
-                className={docButtonClass("tiny")}
-                onClick={onChooseType}
-                disabled={busy}
-              >
-                Choose another type
-              </button>
-            )}
-          </>
-        ) : null}
-        {failed && canRetryClassification(row) ? (
-          <button
-            type="button"
-            className={docButtonClass("tiny")}
-            onClick={onRetry}
-            disabled={busy}
-          >
-            <RefreshCw aria-hidden strokeWidth={1.8} />
-            Retry
-          </button>
-        ) : null}
-        {canReclassifyDocument(row) ? (
-          <button
-            type="button"
-            className={docButtonClass("tiny", "ghost")}
-            onClick={onReclassify}
-            disabled={busy}
-          >
-            Reclassify
-          </button>
-        ) : null}
+  return <InspectorSection title="Classification">
+    <dl className="m-0 grid gap-2 text-workspace-label">
+      <div><dt className="text-muted">Confirmed classification</dt>
+        <dd className="m-0">{confirmed ? classificationLabels(confirmed).join(" · ")
+          : documentTypeLabel(row.display_document_type ?? row.document_type)}</dd></div>
+      <div><dt className="text-muted">AI suggestion</dt><dd className="m-0">
+        {suggestion?.decision ? <>
+          {classificationLabels(suggestion.decision).join(" · ")}
+          {reviewed && <span className="ml-2 text-muted">{suggestion.accepted ? "Accepted" : "Reviewed with edits"}</span>}
+        </> : attempt?.status === "FAILED" ? "No compatible suggestion"
+          : !row.classification.enabled ? "Automatic classification unavailable"
+          : pending ? <CellStateView state={classificationCell(row)} /> : "No suggestion"}
+        {suggestion?.decision && pending && <span className="ml-2 text-muted">Reclassifying…</span>}
+      </dd></div>
+    </dl>
+    {attempt?.status === "FAILED" && <p className="text-workspace-caption text-muted">
+      {classificationErrorLabel(attempt.error_code)}
+    </p>}
+    {children}
+    {draft && writable && <form className="mt-3 grid gap-2" onSubmit={(event) => { event.preventDefault(); void save(); }}>
+      <fieldset disabled={saving} className="grid min-w-0 grid-cols-2 gap-2">
+        {classificationFields(draft.decision, (decision) => {
+          setDraft({ ...draft, decision }); onDirtyChange(true);
+        }).map((field, index) => <div key={field.key} className="grid min-w-0 gap-1">
+          <span className="text-workspace-caption text-muted">{["Document type", "Equipment classification", "Equipment scope", "Equipment tag"][index]}</span>
+          {field}
+        </div>)}
+      </fieldset>
+      <div className="flex gap-2">
+        <button type="submit" disabled={saving} className={docButtonClass("primary")}>Save classification</button>
+        <button type="button" disabled={saving} className={docButtonClass()} onClick={close}>Cancel</button>
       </div>
-
-      {error ? (
-        <p role="alert" className="m-0 mt-2 text-workspace-caption text-danger">
-          {error}
-        </p>
-      ) : null}
-    </InspectorSection>
-  );
+    </form>}
+    <div className="mt-3 flex flex-wrap gap-2 empty:hidden">
+      {writable && !draft && suggestion?.decision && !reviewed && <button type="button"
+        className={docButtonClass("tiny", "primary")} disabled={busy} onClick={onAccept}>Accept suggestion</button>}
+      {writable && !draft && <button type="button" className={docButtonClass("tiny")} disabled={busy}
+        onClick={() => setDraft({ decision: confirmed ?? emptyClassification, revision: row.decision_revision ?? 0 })}>Edit classification</button>}
+      {canRetryClassification(row) && <button type="button" className={docButtonClass("tiny")}
+        onClick={onRetry} disabled={busy}>Retry</button>}
+      {canReclassifyDocument(row) && <button type="button" className={docButtonClass("tiny")}
+        onClick={onReclassify} disabled={busy}>Reclassify</button>}
+    </div>
+    {(error || saveError) && <p role="alert" className="text-workspace-caption text-danger">{saveError ?? error}</p>}
+  </InspectorSection>;
 }

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import {
-  useCallback,
   useEffect,
   useId,
   useState,
@@ -15,7 +14,6 @@ import { DocumentExtractionPanel } from "@/components/document-extraction-panel"
 import { DocumentClassificationPanel } from "@/components/document-classification-panel";
 import {
   DocumentMetadataPanel,
-  DocumentTypeSection,
 } from "@/components/document-metadata-panel";
 import { useOriginalFile } from "@/components/document-actions";
 import { DocumentProcessingPanel } from "@/components/document-processing-panel";
@@ -86,7 +84,6 @@ export function DocumentInspector({
   onDirtyChange: (dirty: boolean) => void;
 }) {
   const titleId = useId();
-  const [typeOpen, setTypeOpen] = useState(false);
   const [typeDirty, setTypeDirty] = useState(false);
   const [metadataDirty, setMetadataDirty] = useState(false);
   const dirty = typeDirty || metadataDirty;
@@ -125,11 +122,8 @@ export function DocumentInspector({
   }
   facts.push(formatDateShort(row.added_at));
   const chip = documentStatusChip(row);
-  const mixed =
-    row.document_type === "MIXED_DOCUMENT" ||
-    row.classification.suggestion?.predicted_type === "MIXED_DOCUMENT";
+  const mixed = row.document_type === "MIXED_DOCUMENT" && !row.classification_decision;
   const removed = row.status === "REMOVED";
-  const chooseType = useCallback(() => setTypeOpen(true), []);
 
   return (
     <Sheet
@@ -166,19 +160,10 @@ export function DocumentInspector({
           error={classification.error}
           retry={classification.refetch}
         />
-        <DocumentTypeSection
-          row={row}
-          canMutate={canMutate}
-          open={typeOpen}
-          onOpen={chooseType}
-          onSave={onSave}
-          onDirtyChange={setTypeDirty}
-        >
-          <div className="mb-3.5 flex items-center justify-between gap-3">
-            <StatusChip tone={chip.tone}>{chip.label}</StatusChip>
-            <OriginLine row={row} projectId={projectId} />
-          </div>
-        </DocumentTypeSection>
+        <div className="flex items-center justify-between gap-3">
+          <StatusChip tone={chip.tone}>{chip.label}</StatusChip>
+          <OriginLine row={row} projectId={projectId} />
+        </div>
         <DocumentProcessingPanel
           row={row}
           busy={retrying}
@@ -193,7 +178,8 @@ export function DocumentInspector({
           busy={classifying}
           error={aiError}
           onAccept={onAccept}
-          onChooseType={chooseType}
+          onSave={onSave}
+          onDirtyChange={setTypeDirty}
           onReclassify={onReclassify}
           onRetry={onRetryClassification}
         >

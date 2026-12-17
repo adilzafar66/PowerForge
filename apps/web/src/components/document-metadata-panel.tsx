@@ -1,9 +1,7 @@
 "use client";
 
 import { KeyValueList } from "@/components/ui/key-value-list";
-import { Select } from "@/components/ui/select";
 
-import { Pencil } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { changedFields } from "@/components/document-editor";
@@ -14,11 +12,8 @@ import {
 import { Mono } from "@/components/ui/mono";
 import { apiErrorOf } from "@/lib/api";
 import {
-  DOCUMENT_TYPE_OPTIONS,
-  documentTypeLabel,
   formatFileSize,
   originLabel,
-  type DocumentType,
   type DocumentUpdateInput,
   type RevisionDocument,
 } from "@/lib/documents";
@@ -27,130 +22,6 @@ import { cn } from "@/lib/utils";
 
 const fieldControl =
   "w-full rounded-[var(--pf-radius-control)] border border-border bg-panel px-[11px] py-[9px] text-workspace-label text-ink outline-none focus:border-[#84a0b5] focus:shadow-[0_0_0_3px_#24557a12] disabled:cursor-not-allowed disabled:bg-[var(--pf-control-disabled)] disabled:text-muted";
-
-export function DocumentTypeSection({
-  row,
-  canMutate,
-  open,
-  onOpen,
-  onSave,
-  onDirtyChange,
-  children,
-}: {
-  row: RevisionDocument;
-  canMutate: boolean;
-  open: boolean;
-  onOpen: () => void;
-  onSave: (input: DocumentUpdateInput) => Promise<void>;
-  onDirtyChange?: (dirty: boolean) => void;
-  /** Status line above the confirmed type. */
-  children?: ReactNode;
-}) {
-  const editable = canMutate && row.status === "INCLUDED" && !row.classification_decision;
-  const selectId = useId();
-  const [type, setType] = useState<DocumentType>(row.document_type);
-  const typeTouched = useRef(false);
-  const typeBaseline = useRef(row.document_type);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const dirty = editable && open && type !== typeBaseline.current;
-
-  useEffect(() => {
-    if (typeTouched.current) return;
-    typeBaseline.current = row.document_type;
-    setType(row.document_type);
-    setError(null);
-  }, [row.id, row.document_type]);
-
-  useEffect(() => {
-    onDirtyChange?.(dirty);
-  }, [dirty, onDirtyChange]);
-
-  async function save() {
-    if (!editable || type === typeBaseline.current || saving) {
-      return;
-    }
-    setSaving(true);
-    setError(null);
-    try {
-      await onSave({ document_type: type });
-      typeTouched.current = false;
-      typeBaseline.current = type;
-      setSaving(false);
-    } catch (err) {
-      setError(apiErrorOf(err).detail);
-      setSaving(false);
-    }
-  }
-
-  return (
-    <InspectorSection>
-      {children}
-      <h3 className="m-0 mb-3 text-workspace-overline font-bold tracking-[0.72px] text-[var(--pf-text-tertiary)] uppercase">
-        Confirmed type
-      </h3>
-      <p className="m-0 text-workspace-body font-semibold text-ink">
-        {documentTypeLabel(row.display_document_type ?? row.document_type)}
-      </p>
-      {editable ? (
-        <div className="mt-[15px]">
-          {open ? (
-            <div className="flex flex-col gap-2.5">
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor={selectId}
-                  className="text-workspace-caption font-semibold text-muted"
-                >
-                  Document type
-                </label>
-                <Select
-                  id={selectId}
-                  value={type}
-                  disabled={saving}
-                  onValueChange={(value) => {
-                    typeTouched.current = true;
-                    setType(value as DocumentType);
-                  }}
-                  className="min-h-[38px] rounded-[var(--pf-radius-control)] border-border px-[11px] py-2 text-workspace-label"
-                >
-                  {DOCUMENT_TYPE_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-              <div>
-                <button
-                  type="button"
-                  className={docButtonClass("tiny", "primary")}
-                  disabled={saving || type === typeBaseline.current}
-                  onClick={() => void save()}
-                >
-                  {saving ? "Saving…" : "Save type"}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <button
-              type="button"
-              className={docButtonClass("tiny")}
-              onClick={onOpen}
-            >
-              <Pencil aria-hidden strokeWidth={1.8} />
-              Change type
-            </button>
-          )}
-          {error ? (
-            <p role="alert" className="m-0 mt-2 text-workspace-caption text-danger">
-              {error}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-    </InspectorSection>
-  );
-}
 
 export function DocumentMetadataPanel({
   row,

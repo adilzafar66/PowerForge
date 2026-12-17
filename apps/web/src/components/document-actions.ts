@@ -23,7 +23,7 @@ export function canReclassifyDocument(row: RevisionDocument): boolean {
   return (
     included(row) &&
     row.classification.enabled &&
-    row.classification.suggestion != null &&
+    row.processing?.status === "COMPLETED" &&
     !inFlight(row)
   );
 }

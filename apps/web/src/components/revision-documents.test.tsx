@@ -54,7 +54,6 @@ vi.mock("@/lib/documents", async (importOriginal) => ({
   retryProcessing: vi.fn(),
   listPages: vi.fn(),
   getPageArtifactUrl: vi.fn(),
-  acceptClassification: vi.fn(),
   reclassifyDocument: vi.fn(),
   retryClassification: vi.fn(),
   listClassificationPages: vi.fn(),
@@ -90,7 +89,6 @@ import { getExtractionStatuses, type ExtractionStatus } from "@/lib/extraction";
 import { RevisionDocuments } from "@/components/revision-documents";
 import { listRevisions } from "@/lib/projects";
 import {
-  acceptClassification,
   getDownloadUrl,
   getPageArtifactUrl,
   getClassification,
@@ -717,6 +715,8 @@ describe("RevisionDocuments filters", () => {
           suggestion: {
             prediction_id: "pred",
             predicted_type: "PANEL_SCHEDULE",
+            decision: { document_type: "PANEL_SCHEDULE", equipment: { registry_type: "BUS", subtype: "PANELBOARD" },
+              equipment_scope: "UNKNOWN", equipment_tag: null },
             confidence_band: "HIGH",
             accepted: false,
             requires_page_classification: false,
@@ -1257,13 +1257,19 @@ function summary(
   };
 }
 
+const transformerDecision = {
+  document_type: "SHOP_DRAWING", equipment: { registry_type: "TWO_WINDING_TRANSFORMER" },
+  equipment_scope: "SINGLE", equipment_tag: "TX-1",
+} as const;
+
 function suggestion(
   overrides: Partial<ClassificationSuggestion> = {},
 ): ClassificationSuggestion {
   return {
     prediction_id: "pred-1",
-    predicted_type: "TRANSFORMER_SHOP_DRAWING",
-    confidence_band: "HIGH",
+    predicted_type: "SHOP_DRAWING",
+    decision: transformerDecision,
+    confidence_band: "LOW",
     accepted: false,
     requires_page_classification: false,
     ...overrides,
@@ -1634,138 +1640,77 @@ describe("processing and page viewer", () => {
 });
 
 describe("AI classification drawer", () => {
-  const accept = vi.mocked(acceptClassification);
   const reclassify = vi.mocked(reclassifyDocument);
   const retry = vi.mocked(retryClassification);
   const classificationPages = vi.mocked(listClassificationPages);
   const update = vi.mocked(updateDocument);
 
-  it("accepts a matching suggestion and does not call classification while painting rows", async () => {
+  it("accepts a complete suggestion through the revision-fenced decision write", async () => {
     const user = userEvent.setup();
-    const row = makeRow({
-      name: "shop.pdf",
-      document_type: "TRANSFORMER_SHOP_DRAWING",
-      classification: {
-        enabled: true,
-        suggestion: suggestion(),
-        attempt: attempt({ status: "COMPLETED", pages_classified: 2 }),
-      },
+    const row = makeRow({ name: "shop.pdf", decision_revision: 4,
+      classification: { enabled: true, suggestion: suggestion(), attempt: attempt({ status: "COMPLETED" }) },
     });
     list.mockResolvedValue([row]);
-    accept.mockResolvedValue(row);
-    classificationDetail.mockResolvedValue({
-      enabled: true,
-      suggestion: suggestion(),
-      attempt: attempt({ status: "COMPLETED", pages_classified: 2 }),
-      confidence_score: 0.91,
-      alternatives: [{ type: "PANEL_SCHEDULE", score: 0.2 }],
-      rationale: "Ratings and an outline.",
-    });
+    update.mockResolvedValue(row);
     renderWorkspace(true);
-
-    expect(await screen.findByText("shop.pdf")).toBeInTheDocument();
-    expect(classificationDetail).not.toHaveBeenCalled();
-    expect(classificationPages).not.toHaveBeenCalled();
-
     const drawer = await openDrawer(user, "shop.pdf");
-    expect(classificationDetail).toHaveBeenCalledTimes(1);
-    expect(classificationPages).not.toHaveBeenCalled();
-    expect(
-      await within(drawer).findByText("Ratings and an outline."),
-    ).toBeInTheDocument();
-    expect(within(drawer).getByText("Score 0.91")).toBeInTheDocument();
-    expect(within(drawer).getByText("Confidence")).toBeInTheDocument();
-    list.mockResolvedValue([
-      makeRow({
-        name: "shop.pdf",
-        document_type: "TRANSFORMER_SHOP_DRAWING",
-        classification: {
-          enabled: true,
-          suggestion: suggestion({ accepted: true }),
-          attempt: attempt({ status: "COMPLETED", pages_classified: 2 }),
-        },
-      }),
-    ]);
-    await user.click(
-      within(drawer).getByRole("button", { name: "Accept suggestion" }),
-    );
-
-    expect(accept).toHaveBeenCalledWith(P, R, "rd-shop.pdf", "pred-1");
-    expect(
-      await within(drawer).findByText("Accepted AI classification"),
-    ).toBeInTheDocument();
-    expect(
-      within(drawer).queryByRole("button", { name: "Accept suggestion" }),
-    ).toBeNull();
+    expect(within(drawer).getByText("Confirmed classification")).toBeInTheDocument();
+    expect(within(drawer).getByText(/Two-winding transformer.*Single.*TX-1/)).toBeInTheDocument();
+    await user.click(within(drawer).getByRole("button", { name: "Accept suggestion" }));
+    expect(update).toHaveBeenCalledWith(P, R, row.id, { classification_decision: {
+      expected_decision_revision: 4, source_prediction_id: "pred-1", decision: transformerDecision,
+    } });
   });
 
-  it("uses the suggestion or keeps the current type without a mutation", async () => {
+  it("edits classification while AI is unavailable and clears the tag outside Single", async () => {
     const user = userEvent.setup();
-    list.mockResolvedValue([
-      makeRow({
-        name: "differ.pdf",
-        document_type: "ELECTRICAL_DRAWING",
-        classification: {
-          enabled: true,
-          suggestion: suggestion({ predicted_type: "SINGLE_LINE_DIAGRAM" }),
-          attempt: attempt({ status: "COMPLETED" }),
-        },
-      }),
-    ]);
-    const view = renderWorkspace(true);
-    let drawer = await openDrawer(user, "differ.pdf");
-    expect(within(drawer).getByText("AI suggestion")).toBeInTheDocument();
-    expect(
-      within(drawer).getAllByText("Single Line Diagram").length,
-    ).toBeGreaterThan(0);
-
-    await user.click(
-      within(drawer).getByRole("button", { name: "Keep current" }),
-    );
-    expect(accept).not.toHaveBeenCalled();
-    expect(update).not.toHaveBeenCalled();
-    expect(
-      within(drawer).getByText(
-        "Confirmed type kept. The suggestion stays unaccepted.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      within(drawer).queryByRole("button", { name: "Use AI suggestion" }),
-    ).toBeNull();
-    view.unmount();
-
-    renderWorkspace(true);
-    drawer = await openDrawer(user, "differ.pdf");
-    await user.click(
-      within(drawer).getByRole("button", { name: "Use AI suggestion" }),
-    );
-    expect(accept).toHaveBeenCalledWith(P, R, "rd-differ.pdf", "pred-1");
-  });
-
-  it("changes type through updateDocument", async () => {
-    const user = userEvent.setup();
-    list.mockResolvedValueOnce([makeRow({ name: "a.pdf" })]);
-    update.mockResolvedValue(
-      makeRow({ name: "a.pdf", document_type: "PANEL_SCHEDULE" }),
-    );
-    renderWorkspace(true);
-    const drawer = await openDrawer(user, "a.pdf");
-    await user.click(
-      within(drawer).getByRole("button", { name: "Change type" }),
-    );
-    await selectOption(
-      within(drawer).getByLabelText("Document type"),
-      "PANEL_SCHEDULE",
-    );
-    list.mockResolvedValueOnce([
-      makeRow({ name: "a.pdf", document_type: "PANEL_SCHEDULE" }),
-    ]);
-    await user.click(within(drawer).getByRole("button", { name: "Save type" }));
-
-    expect(update).toHaveBeenCalledWith(P, R, "rd-a.pdf", {
-      document_type: "PANEL_SCHEDULE",
+    const row = makeRow({ name: "manual.pdf", document_type: "SHOP_DRAWING", decision_revision: 3,
+      classification_decision: transformerDecision, classification: { enabled: false, suggestion: null, attempt: null },
     });
-    await waitFor(() => expect(list).toHaveBeenCalledTimes(2));
+    list.mockResolvedValue([row]);
+    update.mockResolvedValue(row);
+    renderWorkspace(true);
+    const drawer = await openDrawer(user, "manual.pdf");
+    await user.click(within(drawer).getByRole("button", { name: "Edit classification" }));
+    await selectOption(within(drawer).getByLabelText("Equipment scope"), "MULTIPLE");
+    expect(within(drawer).getByLabelText("Equipment tag")).toHaveValue("");
+    await user.click(within(drawer).getByRole("button", { name: "Save classification" }));
+    expect(update).toHaveBeenCalledWith(P, R, row.id, { classification_decision: {
+      expected_decision_revision: 3,
+      decision: { ...transformerDecision, equipment_scope: "MULTIPLE", equipment_tag: null },
+    } });
+  });
+
+  it("selects all eligible suggestions across filters, preserves edits and reports partial failure", async () => {
+    const user = userEvent.setup();
+    const first = makeRow({ name: "visible.pdf", decision_revision: 1, classification: {
+      enabled: true, suggestion: suggestion(), attempt: attempt({ status: "COMPLETED" }),
+    } });
+    const second = makeRow({ name: "hidden.pdf", decision_revision: 2, classification: {
+      enabled: true, suggestion: suggestion({ prediction_id: "pred-hidden" }), attempt: attempt({ status: "COMPLETED" }),
+    } });
+    list.mockImplementation(async (_project, _revision, filters) => filters?.status === "INCLUDED" ? [first, second] : [first]);
+    update.mockResolvedValueOnce(first).mockRejectedValueOnce(apiError(409, "Classification changed"));
+    renderWorkspace(true);
+    await user.click(await screen.findByRole("button", { name: "Review classifications" }));
+    const dialog = await screen.findByRole("dialog", { name: "Review classifications" });
+    await user.click(await within(dialog).findByRole("checkbox", { name: "Select all suggestions" }));
+    expect(within(dialog).getByRole("status")).toHaveTextContent("2 selected · 1 outside register filters");
+    const hidden = within(dialog).getByRole("checkbox", { name: "Select hidden.pdf" });
+    await user.click(hidden);
+    expect(within(dialog).getByRole("status")).toHaveTextContent("1 selected");
+    await user.click(hidden);
+    const tag = within(dialog).getByLabelText("Equipment tag for visible.pdf");
+    await user.clear(tag);
+    await user.type(tag, "TX-2");
+    expect(within(dialog).getByRole("link", { name: "Preview visible.pdf in a new tab" })).toHaveAttribute("target", "_blank");
+    expect(tag).toHaveValue("TX-2");
+    await user.click(within(dialog).getByRole("button", { name: "Confirm selected" }));
+    expect(await within(dialog).findByText("Saved")).toBeInTheDocument();
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Classification changed");
+    expect(update).toHaveBeenCalledTimes(2);
+    expect(update.mock.calls[0][3].classification_decision?.decision.equipment_tag).toBe("TX-2");
+    expect(update.mock.calls[1][3].classification_decision?.expected_decision_revision).toBe(2);
   });
 
   it("keeps a suggestion visible when the latest attempt failed", async () => {
@@ -1970,7 +1915,7 @@ describe("AI classification drawer", () => {
     await user.click(quickView("Removed"));
     const drawer = await openDrawer(user, "gone.pdf");
     expect(
-      within(drawer).getByText("Transformer Shop Drawing"),
+      within(drawer).getByText(/Two-winding transformer.*TX-1/),
     ).toBeInTheDocument();
     expect(
       within(drawer).queryByRole("button", { name: "Accept suggestion" }),

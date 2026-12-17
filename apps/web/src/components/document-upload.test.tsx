@@ -1,4 +1,3 @@
-import { selectOption } from "@/components/ui/control-test-helpers";
 /** @vitest-environment jsdom */
 import React from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -211,19 +210,12 @@ describe("DocumentUpload queue", () => {
 });
 
 describe("DocumentUpload batch document type", () => {
-  it("sends the chosen type for every file in the batch", async () => {
+  it("uploads the batch without a classification control", async () => {
     renderUpload();
-    await selectOption(
-      screen.getByLabelText("Document type for this batch"),
-      "SINGLE_LINE_DIAGRAM",
-    );
+    expect(screen.queryByLabelText("Document type for this batch")).toBeNull();
     choose([pdf("a.pdf"), pdf("b.pdf")]);
-
     await waitFor(() => expect(calls).toHaveLength(2));
-    expect(calls.map((c) => c.metadata)).toEqual([
-      { document_type: "SINGLE_LINE_DIAGRAM" },
-      { document_type: "SINGLE_LINE_DIAGRAM" },
-    ]);
+    expect(calls.map((call) => call.metadata)).toEqual([{}, {}]);
   });
 
   it("sends no document type when the batch is Unclassified", async () => {

@@ -222,7 +222,8 @@ export function classificationCell(row: RevisionDocument): CellState {
     };
   if (attempt?.status === "FAILED" && row.processing?.status === "COMPLETED")
     return { tone: "failed", label: "Failed", detail: "Retry available" };
-  if (suggestion && !suggestion.accepted)
+  if (suggestion && !suggestion.accepted &&
+      row.classification_source_prediction_id !== suggestion.prediction_id)
     return {
       tone: "review",
       label: "Needs review",
@@ -231,8 +232,8 @@ export function classificationCell(row: RevisionDocument): CellState {
   if (suggestion)
     return {
       tone: "ready",
-      label: "Accepted",
-      detail: `${confidenceBandLabel(suggestion.confidence_band)} confidence`,
+      label: suggestion.accepted ? "Accepted" : "Reviewed",
+      detail: suggestion.confidence_band ? `${confidenceBandLabel(suggestion.confidence_band)} confidence` : undefined,
     };
   return { tone: "neutral", label: "—", srLabel: "Not classified" };
 }
