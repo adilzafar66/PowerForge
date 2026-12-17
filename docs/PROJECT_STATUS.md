@@ -8,7 +8,7 @@ Living status of PowerForge phases. Update this file when a phase is specified, 
 
 UI-C visual fidelity rework follows the approved Projects/Revisions HTML layouts, including register toolbars, unified project details/revision activity, revision summary/workspaces/information, creation guidance rails, and edit sheets. Existing API/query/lifecycle safeguards remain. Validation: 291 frontend tests; desktop/mobile browser comparison; lint, TypeScript and production build. Necessary real-data and accessibility deviations are documented in the UI-C handoff.
 
-**Current planning work.** Phase 6.5 — [Document classification and extraction routing](specs/phase-6.5-extraction-routing.md). Milestone A is approved. Milestone B is independently approved at `dbc0c59`. Milestone C is implemented for independent review.
+**Current planning work.** Phase 6.5 — [Document classification and extraction routing](specs/phase-6.5-extraction-routing.md). Milestone A is approved. Milestone B is independently approved at `dbc0c59`. Milestone C is independently approved at `2b4dd53`. Milestone D is implemented for independent review.
 
 Phase 6R ran the qualified runtime `b1d089cc89b11317278bf58c95a4a6225ba7ec76` at schema `6r_0014t_parent_evidence`. Independent review approved Milestone 4 at `f4a6f33` and retained all seven bounded engineering exceptions, operational limitations and deferred improvements. External extraction admission is disabled in the verified running services. [Qualification and acceptance](PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision) · [Milestone 4 approval](PHASE6R_TARGET_VERIFICATION.md#final-independent-approval)
 
@@ -330,7 +330,7 @@ Phase 6R is the canonical release and acceptance record for the work originally 
 
 ## Phase 6.5 — Document classification and extraction routing
 
-**Milestone C implemented, pending independent review.** The automatic classifier uses one bounded request for all page thumbnails and returns four-field suggestions. Documents supports manual decisions, single-suggestion acceptance and batch review. The existing Standard extraction workflow remains available. The schema head is `65_0017_classification_review`. [Consolidated specification](specs/phase-6.5-extraction-routing.md) · [Qualification](PHASE65_QUALIFICATION.md)
+**Milestone D implemented, pending independent review.** Confirmed Single classifications can route to page-level attribute extraction against one immutable confirmed equipment owner. Standard retains page-level recognition followed by attribute extraction. Documents previews both routes and shows Direct results and discrepancies. The schema head is `65_0018_direct_extraction`. [Consolidated specification](specs/phase-6.5-extraction-routing.md) · [Qualification](PHASE65_QUALIFICATION.md)
 
 ## Phase sequencing
 

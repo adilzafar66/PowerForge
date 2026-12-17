@@ -14,15 +14,16 @@ from powerforge_ai.extraction import AttributeOutput, ExecutionUsage
 from powerforge_document_processing.storage import InMemoryObjectStorage
 from powerforge_extraction.execution import execute_unit
 from powerforge_extraction.stage_execution import FakeExtractionProvider
+from test_direct_extraction import confirm
 from test_extraction_operations import admitted_page, canonical_attribute, new_source
 from test_extraction_operations import operation_context as operation_context
 
 pytestmark = pytest.mark.integration
 
 
-@pytest.mark.parametrize("timeout", [False, True])
+@pytest.mark.parametrize("timeout, direct", [(False, False), (True, False), (False, True)])
 def test_debugger_partial_attempt_comparison_and_exact_export(
-    operation_context, monkeypatch, timeout
+    operation_context, monkeypatch, timeout, direct
 ):
     from types import SimpleNamespace
 
@@ -34,6 +35,8 @@ def test_debugger_partial_attempt_comparison_and_exact_export(
     if timeout:
         ctx["settings"].extraction_use_fake_provider = False
     source = new_source(ctx, "siemens-pattern-fixture.pdf")
+    if direct:
+        confirm(ctx, source)
     _, run_id, units = admitted_page(ctx, source)
     store = InMemoryObjectStorage()
     original = recognition_original = None
@@ -63,6 +66,13 @@ def test_debugger_partial_attempt_comparison_and_exact_export(
                 proposal={"value": 9007199254740993, "unit": "V"},
                 source={"kind": "LITERAL", "expression": "9007199254740993 V"},
             )
+            if direct:
+                ref = json.loads(request.text)["confirmed_equipment"]["local_ref"]
+                for assertion in payload["assertions"]:
+                    assertion["owner_refs"] = [ref]
+                payload["discrepancies"] = [
+                    {"kind": "AMBIGUOUS_OWNERSHIP", "detail": "Ambiguous option", "evidence": []}
+                ]
             original = (" " + json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode()
             return AttributeOutput(
                 original, ExecutionUsage(input_tokens=100, output_tokens=50), request
@@ -76,6 +86,8 @@ def test_debugger_partial_attempt_comparison_and_exact_export(
         )
 
     for stage in ("EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"):
+        if stage not in units:
+            continue
         assert execute_unit(
             units[stage],
             sessionmaker(ctx["factory"].kw["bind"], autoflush=True)
@@ -196,7 +208,11 @@ def test_debugger_partial_attempt_comparison_and_exact_export(
         assert detail["candidates"][24]["local_ref"] == "attribute-26"
         assert detail["candidates"][24]["normalized_value"] == "WYE"
         assert detail["candidates"][24]["proposed_value"] == "WYE"
-        assert detail["candidates"][24]["proposed_owners"][0]["local_ref"] == "equipment-1"
+        expected_owner = detail["confirmed_equipment"]["id"] if direct else "equipment-1"
+        assert detail["candidates"][24]["proposed_owners"][0]["local_ref"] == expected_owner
+        if direct:
+            assert detail["confirmed_equipment"]["decision"]["tag"] == "Confirmed TX"
+            assert detail["validated"]["discrepancies"][0]["kind"] == "AMBIGUOUS_OWNERSHIP"
         assert detail["candidates"][1]["proposed_value"] == "600.00"
         assert detail["candidates"][1]["proposed_unit"] == "V"
         assert detail["candidates"][2]["proposed_value"] == 9007199254740993

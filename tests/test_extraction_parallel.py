@@ -11,7 +11,7 @@ from contextlib import closing, contextmanager
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from statistics import mean, median
-from threading import Event, Lock, Thread
+from threading import Barrier, Event, Lock, Thread
 from time import monotonic, sleep
 from uuid import UUID, uuid4
 
@@ -30,6 +30,7 @@ from powerforge_extraction.orchestration import ACTIVE, ExtractionCoordinator
 from powerforge_extraction.publication_records import Candidate, Fragment
 from powerforge_extraction.response_audit import ResponseAudit
 from powerforge_extraction.stage_execution import StageResult
+from test_direct_extraction import confirm
 from test_extraction_operations import (
     detail_operation,
     new_source,
@@ -58,8 +59,14 @@ class ProviderFixture:
             stage = unit.stage
             (page,) = unit.page_numbers
             document_id = str(unit.document_id)
-        assert body["text"]["format"]["name"] == (
-            "equipment_recognition" if stage == RECOGNITION else "attribute_assertions_v1"
+        schema_name = body["text"]["format"]["name"]
+        direct = schema_name == "direct_attribute_assertions_v1"
+        assert schema_name == (
+            "direct_attribute_assertions_v1"
+            if direct and stage == ATTRIBUTES
+            else "equipment_recognition"
+            if stage == RECOGNITION
+            else "attribute_assertions_v1"
         )
         content = body["input"][0]["content"]
         if stage == RECOGNITION:
@@ -91,19 +98,27 @@ class ProviderFixture:
                     ],
                 }
             else:
-                assert [item["local_ref"] for item in wire["upstream"]["equipment"]] == [
-                    "equipment-1"
-                ]
+                if direct:
+                    owner_ref = wire["confirmed_equipment"]["local_ref"]
+                    assert "upstream" not in wire
+                else:
+                    assert [item["local_ref"] for item in wire["upstream"]["equipment"]] == [
+                        "equipment-1"
+                    ]
+                    owner_ref = "equipment-1"
                 from test_extraction_operations import canonical_attribute
 
                 output = {
                     "assertions": [
                         canonical_attribute(
+                            owner_refs=[owner_ref],
                             proposal={"value": str(600 + page), "unit": "V"},
                             source={"kind": "LITERAL", "expression": f"{600 + page} V"},
                         )
                     ]
                 }
+            if direct:
+                output["discrepancies"] = []
             result = {
                 "id": unit_id,
                 "status": "completed",
@@ -381,6 +396,34 @@ def test_two_slots_overlap_and_run_periodic_recovery(
     )
 
 
+def test_direct_pages_overlap_without_recognition(operation_context, s3_scratch_storage, tmp_path):
+    ctx, storage = operation_context, s3_scratch_storage
+    env = configure(ctx)
+    source = prepare_document(ctx, storage, 2, "direct-overlap.pdf")
+    confirm(ctx, source)
+    both_pages = Barrier(2, timeout=15)
+
+    def action(_call):
+        both_pages.wait()
+        return 200
+
+    provider = ProviderFixture(action)
+    directory = tmp_path / "direct-overlap"
+    with provider.serve() as origin, workers(ctx, storage, directory, origin, env, 2):
+        operation = admit(ctx, source)
+        run_id = wait_for(lambda: completed(ctx, operation), 25)
+    assert len(provider.calls) == 2 and overlap(provider.calls) == 2
+    assert {call["stage"] for call in provider.calls} == {ATTRIBUTES}
+    with ctx["factory"]() as session:
+        assert session.get(ExtractionRun, run_id).status == "COMPLETED"
+        results = session.scalars(select(StageResult).where(StageResult.run_id == run_id)).all()
+        assert len(results) == 2
+        assert len({result.direct_owner_id for result in results}) == 1
+        assert all(
+            result.direct_owner_id and not result.upstream_work_unit_id for result in results
+        )
+
+
 def test_concurrent_retry_redelivery_and_timeout(operation_context, s3_scratch_storage, tmp_path):
     ctx, storage = operation_context, s3_scratch_storage
     env = configure(ctx, timeout=4)
@@ -559,18 +602,23 @@ def test_same_run_lock_wait_and_lease_fencing(
             assert session.get(ResponseAudit, unit.id) is None
 
 
+@pytest.mark.parametrize("direct", [False, True])
 def test_worker_killed_after_dispatch_recovers_without_resend(
     operation_context,
     s3_scratch_storage,
     tmp_path,
+    direct,
 ):
     ctx, storage = operation_context, s3_scratch_storage
     env = configure(ctx, lease=3)
     source = prepare_document(ctx, storage, 2)
+    lost_stage = ATTRIBUTES if direct else RECOGNITION
+    if direct:
+        confirm(ctx, source)
     release = Event()
 
     def action(call):
-        if call["stage"] == RECOGNITION and call["page"] == 1:
+        if call["stage"] == lost_stage and call["page"] == 1:
             assert release.wait(20)
         return 200
 
@@ -582,7 +630,7 @@ def test_worker_killed_after_dispatch_recovers_without_resend(
                 operation = admit(ctx, source)
                 lost_call = wait_for(
                     lambda: next(
-                        (c for c in provider.calls if c["stage"] == RECOGNITION and c["page"] == 1),
+                        (c for c in provider.calls if c["stage"] == lost_stage and c["page"] == 1),
                         None,
                     ),
                     15,
@@ -604,6 +652,8 @@ def test_worker_killed_after_dispatch_recovers_without_resend(
         assert session.get(StageResult, unit.id) is None
         assert session.get(ExtractionRun, run_id).pages_processed == 1
     assert sum(c["page"] == 1 for c in provider.calls) == 1
+    if direct:
+        assert {call["stage"] for call in provider.calls} == {ATTRIBUTES}
 
 
 @contextmanager
