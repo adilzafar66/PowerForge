@@ -83,6 +83,7 @@ export function ExtractionRunHistory({ scope, runId, update, canMutate, currentP
       {active.map((active) => <section key={active.operation.id} className={runCard}>
         <RunHeading title="Current operation" state={itemLabel(active.item)} date={active.operation.created_at} />
         {active.operation.items.length > 1 && <p className="m-0 text-workspace-caption text-muted">Batch · {active.operation.items.length} documents</p>}
+        {active.item.route === "DIRECT" && <p className="m-0 text-muted">Direct · Confirmed equipment</p>}
         <OperationProgress item={active.item} />
         {canMutate && active.item.can_cancel && <OperationAction scope={scope} {...active} action="cancel" />}
         <RunTechnicalDetails operationId={active.operation.id} runId={active.item.extraction.run_id ?? undefined} />
@@ -95,7 +96,8 @@ export function ExtractionRunHistory({ scope, runId, update, canMutate, currentP
       {preAdmission.map((entry) => <section key={entry.operation.id} className={runCard}>
         <RunHeading title="Preparation operation" state={itemLabel(entry.item)} date={entry.operation.created_at} />
         <p className="m-0 text-muted">Pages {pageRanges(entry.item.pages)} · No extraction run admitted</p>
-        {entry.item.blocked_reason && <p className={extractionWarning}>{readableKey(entry.item.blocked_reason)}</p>}
+        {entry.item.blocked_reason && <p className={extractionWarning}>{entry.item.blocked_reason === "CLASSIFICATION_CHANGED"
+          ? "Classification changed. Review a new extraction." : readableKey(entry.item.blocked_reason)}</p>}
         {canMutate && !activeCount && (entry.item.layout.can_retry || entry.item.can_resume) && <OperationAction scope={scope} {...entry} action="retry" />}
         <RunTechnicalDetails operationId={entry.operation.id} />
       </section>)}
@@ -181,8 +183,16 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
   return <section className={runCard}>
     <RunHeading title={title} state={runState(run).label} date={run.created_at} />
     <p className="m-0 text-muted">Pages {pageRanges(run.selected_pages)} · {active ? Math.max(finished, run.pages_processed) : run.pages_processed}/{run.selected_pages.length} {active ? "selected pages finished" : "succeeded"}</p>
-    {!active && canView && <p className="m-0 text-muted">{run.status === "COMPLETED" && run.equipment_count === 0
+    {run.profile_version === "phase-65-direct-v1" && <p className="m-0 text-muted">Direct · Confirmed equipment · 0 recognition calls</p>}
+    {!active && canView && <p className="m-0 text-muted">{run.profile_version === "phase-65-direct-v1"
+      ? (run.attribute_count ? `${run.attribute_count} attributes` : "No attributes extracted")
+      : run.status === "COMPLETED" && run.equipment_count === 0
       ? "No equipment recognized" : `${run.equipment_count ?? 0} equipment · ${run.attribute_count ?? 0} attributes`}</p>}
+    {!!data?.attempts.some((attempt) => attempt.discrepancies?.length) && <div className={extractionWarning}>
+      <p className="m-0 font-semibold">Equipment scope review</p>
+      {data.attempts.flatMap((attempt) => attempt.discrepancies?.map((issue, index) =>
+        <p className="m-0" key={`${attempt.id}-${index}`}>Page {attempt.page_numbers[0]} · {issue.detail}</p>) ?? [])}
+    </div>}
     {(failed.length > 0 || failureReasons.length > 0 || capacityIssues.length > 0) && <div className={extractionWarning}>
       {failed.length > 0 && <p className="m-0">Failed pages {pageRanges(failed)}</p>}
       {failureReasons.map((reason) => <p key={reason} className="m-0">{reason}</p>)}

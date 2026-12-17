@@ -90,7 +90,7 @@ export function DocumentExtractionPanel({ scope, canMutate, onNavigate, onStart,
           <p className="m-0">{result.pages_succeeded} of {documentPages} document pages</p>}
         <p className="m-0">{result.pages_succeeded}/{result.requested_pages} requested pages succeeded</p>
         <p className="m-0 pt-1 text-workspace-label font-bold text-ink">
-          {result.recognition_empty ? "No equipment recognized" : `${result.equipment_count ?? 0} equipment observations · ${result.attribute_count ?? 0} attributes`}
+          {result.attributes_empty ? "Confirmed equipment · No attributes extracted" : result.recognition_empty ? "No equipment recognized" : result.profile_key === "phase-65-direct" ? `Confirmed equipment · ${result.attribute_count ?? 0} attributes` : `${result.equipment_count ?? 0} equipment observations · ${result.attribute_count ?? 0} attributes`}
         </p>
         <p className="m-0">{showingPrevious ? "Previous results" : "Latest results"} · <time dateTime={result.created_at}>{formatDateShort(result.created_at, true)}</time></p>
       </div>}

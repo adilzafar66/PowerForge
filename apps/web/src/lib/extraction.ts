@@ -11,6 +11,7 @@ export type RegisterRun = {
   created_at: string;
   profile_key: string;
   recognition_empty?: boolean;
+  attributes_empty?: boolean;
   requested_pages?: number;
   pages_succeeded?: number;
   equipment_count?: number;
@@ -25,7 +26,7 @@ export type ExtractionRuns = {
 export type ExtractionStatus = {
   revision_document_id: string;
   processing_run_id: string | null;
-  ineligible_reason: "REMOVED" | "READ_ONLY" | "PROCESSING_REQUIRED" | "NO_PAGE_ARTIFACTS" | null;
+  ineligible_reason: "REMOVED" | "READ_ONLY" | "PROCESSING_REQUIRED" | "NO_PAGE_ARTIFACTS" | "TOPOLOGY_DEFERRED" | null;
   extraction: ExtractionRuns;
   enrichment: RegisterRun | null;
   pre_admission_outcome?: "FAILED" | "BLOCKED" | "CANCELLED" | null;
@@ -42,7 +43,9 @@ export type EvidenceGroup = {
   matching_candidate_count: number;
   matching_attribute_count: number;
   matching_identification_count: number;
+  confirmed?: boolean;
 };
+export type ExtractionDiscrepancy = { kind: string; detail: string };
 export type Region = { x: string; y: string; width: string; height: string };
 export type ValueSourceSupport = "TEXT_MATCH" | "TEXT_MISMATCH" | "UNVERIFIED";
 export type ProposedValue = string | number | bigint | boolean | null;
@@ -121,6 +124,7 @@ export type RunAttempt = {
   id: string; stage: string; status: RunStatus; page_numbers: number[]; attempt_number: number;
   retryable: boolean; error_code: string | null; provider_calls: number; latency_ms: number | null;
   output_counts?: Record<string, number>;
+  discrepancies?: ExtractionDiscrepancy[];
   stage_outcome: "RESULT" | "NO_ELIGIBLE_ATTRIBUTES" | null;
   result_sha256: string | null;
   usage: { input_tokens: number; output_tokens: number } | null;
@@ -190,6 +194,7 @@ export const ineligibleLabel = {
   READ_ONLY: "Revision is read-only",
   PROCESSING_REQUIRED: "Source processing must complete",
   NO_PAGE_ARTIFACTS: "No processed page images are available",
+  TOPOLOGY_DEFERRED: "Standalone single-line diagram extraction is deferred",
 };
 
 const runStates: Record<RunStatus, CellState> = {
@@ -228,7 +233,7 @@ export function extractionCell(item?: ExtractionStatus): CellState {
     return outcome === "BLOCKED" ? { label: "Blocked", tone: "review" } : runStates[outcome];
   }
   if (!run && !item.pending_operation) {
-    if (item.ineligible_reason === "NO_PAGE_ARTIFACTS" || item.ineligible_reason === "PROCESSING_REQUIRED") {
+    if (item.ineligible_reason === "NO_PAGE_ARTIFACTS" || item.ineligible_reason === "PROCESSING_REQUIRED" || item.ineligible_reason === "TOPOLOGY_DEFERRED") {
       return { label: "Unavailable", tone: "neutral", detail: ineligibleLabel[item.ineligible_reason] };
     }
     return notExtracted;
@@ -236,7 +241,7 @@ export function extractionCell(item?: ExtractionStatus): CellState {
   const earlier = run && run.processing_run_id !== item.processing_run_id;
   const resultType = result?.status === "PARTIALLY_COMPLETED" ? "partial result" : "result";
   const available = result && result.id !== run?.id ? ` (previous ${resultType} available)` : "";
-  const label = run?.recognition_empty ? "No equipment recognized" : runState(run).label;
+  const label = run?.attributes_empty ? "No attributes extracted" : run?.recognition_empty ? "No equipment recognized" : runState(run).label;
   const detail = earlier || available ? `${label}${earlier ? " (earlier source)" : ""}${available}` : undefined;
   if (item.pending_operation) {
     return {
@@ -339,7 +344,7 @@ export function runHistoryAction(scope: DocumentScope, runId: string, action: "r
 }
 
 export function getRunSources(scope: DocumentScope, runId: string, signal?: AbortSignal) {
-  return request<{ items: SourceBinding[] }>(`${runPath(scope, runId)}/sources`, { signal });
+  return request<{ items: SourceBinding[]; route?: "DIRECT" | "STANDARD"; discrepancies?: (ExtractionDiscrepancy & { page_id: string; page_number: number })[] }>(`${runPath(scope, runId)}/sources`, { signal });
 }
 
 export function getPinnedRunPageImage(scope: DocumentScope, runId: string, pageId: string, signal?: AbortSignal) {

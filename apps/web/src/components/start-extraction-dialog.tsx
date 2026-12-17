@@ -1,5 +1,6 @@
 "use client";
 
+import { equipmentLabels } from "@/components/classification-fields";
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -196,7 +197,16 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
             ["Potential AI admissions", plan.provider_admissions ?? "Unavailable"],
             ["Source preparation", `${plan.items.flatMap((item) => item.pages).filter((page) => page.reuse_layout).length} ready to reuse`],
           ]} />
-          <p className="m-0">Source preparation is automatic. Attribute extraction runs only for pages with eligible recognized equipment. Actual OpenAI costs depend on usage and server budgets apply. {mode === "reextract" ? "A new run may incur additional charges." : "Compatible results may be reused."}</p>
+          {plan.items.some((item) => !!item.route && !item.error) && <ul className="m-0 space-y-1 pl-4">
+            {plan.items.filter((item) => !item.error).map((item) => <li key={item.revision_document_id}>
+              {item.filename} · {item.route === "DIRECT"
+                ? `Direct · ${[item.confirmed_equipment?.tag, equipmentLabels[[item.confirmed_equipment?.registry_type, item.confirmed_equipment?.subtype].filter(Boolean).join("/")]].filter(Boolean).join(" · ")}`
+                : "Standard"}
+            </li>)}
+          </ul>}
+          <p className="m-0">Source preparation is automatic. {plan.items.some((item) => item.route === "DIRECT")
+            ? "Direct runs attribute extraction for the confirmed equipment on each selected page. Standard runs attribute extraction after eligible recognition."
+            : "Attribute extraction runs only for pages with eligible recognized equipment."} Actual OpenAI costs depend on usage and server budgets apply. {mode === "reextract" ? "A new run may incur additional charges." : "Compatible results may be reused."}</p>
           {[...new Set([...plan.errors, ...plan.items.flatMap((item) => item.error ? [item.error] : [])])].map(
             (message) => <p role="alert" key={message} className="mb-0 text-danger">{message}</p>,
           )}

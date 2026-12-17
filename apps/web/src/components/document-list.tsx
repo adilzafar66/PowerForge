@@ -221,7 +221,7 @@ function DocumentRow({
             !extractionStatus?.pending_operation && (activeRun || !extractionStatus?.pre_admission_outcome);
           const selectedOnly = showCoverage && run.status === "COMPLETED" && total && (run.pages_succeeded ?? 0) < total;
           return <>
-            <CellStateView state={selectedOnly && !run.recognition_empty ? { ...status, label: "Completed · selected pages" } : status} />
+            <CellStateView state={selectedOnly && !run.recognition_empty && !run.attributes_empty ? { ...status, label: "Completed · selected pages" } : status} />
             {showCoverage && <div className="mt-1 space-y-0.5 text-workspace-caption text-muted">
               {!active && !!total && <p className="m-0">{run.pages_succeeded}/{total} document pages</p>}
               {(active || !total || run.status !== "COMPLETED") &&

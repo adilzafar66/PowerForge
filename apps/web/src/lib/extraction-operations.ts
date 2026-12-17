@@ -40,6 +40,8 @@ export type OperationPreview = {
     filename: string | null;
     processing_run_id: string;
     error: string | null;
+    route?: "DIRECT" | "STANDARD" | "TOPOLOGY_DEFERRED";
+    confirmed_equipment?: { registry_type: string; subtype: string | null; tag: string | null } | null;
     pages: { page_number: number; force_ocr: boolean; reuse_preparation: boolean; reuse_layout: boolean }[];
   }[];
   profile: { key: string; provider: string; model: string; enabled: boolean };
@@ -93,6 +95,7 @@ export type OperationDetail = {
     force_ocr_pages: number[];
     status: OperationStatus;
     blocked_reason: string | null;
+    route?: "STANDARD" | "DIRECT";
     can_resume: boolean;
     can_cancel: boolean;
     layout: OperationChild;

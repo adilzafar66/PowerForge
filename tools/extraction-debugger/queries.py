@@ -78,6 +78,7 @@ class AttemptDetail(BaseModel):
     request_sha256: str | None
     result_sha256: str | None
     upstream_sha256: str | None
+    confirmed_equipment: dict | None = None
     schema_version: str | None
     prompt_version: str | None
     rejections: list[dict]
@@ -168,6 +169,7 @@ def attempt_detail(engine, attempt_id):
     coalesce(a.request_hash,s.request_hash,e.provider_request_hash) AS request_sha256,
     s.result_hash AS result_sha256, s.upstream_hash AS upstream_sha256,
     c.schema_version, c.prompt_version, s.payload AS validated, u.performance,
+    owner.snapshot AS confirmed_equipment,
     CASE WHEN u.stage='EQUIPMENT_RECOGNITION' THEN coalesce(s.diagnostics,'[]'::jsonb)
         ELSE '[]'::jsonb END AS recognition_diagnostics,
     coalesce(a.attribute_reasoning_effort, u.execution_metadata->>'attribute_reasoning_effort')
@@ -176,6 +178,7 @@ def attempt_detail(engine, attempt_id):
     coalesce(a.fatal_diagnostics,c.validation_diagnostics,'[]'::jsonb) AS fatal
     {_JOINS} LEFT JOIN extraction_stage_results s ON s.work_unit_id=u.id
     LEFT JOIN extraction_unit_execution e ON e.work_unit_id=u.id
+    LEFT JOIN extraction_direct_run_owners owner ON owner.run_id=u.run_id
     WHERE u.id=:id AND u.stage IN ('ATTRIBUTE_EXTRACTION', 'EQUIPMENT_RECOGNITION')
     LIMIT 1
     """
@@ -195,7 +198,11 @@ def attempt_detail(engine, attempt_id):
                   'equipment_id', o.equipment_id, 'local_ref', e.local_ref) ORDER BY o.ordinal)
                 FROM extraction_attribute_owners o
                 JOIN extraction_candidates e ON e.id=o.equipment_id
-                WHERE o.candidate_id=c.id), '[]'::jsonb) AS proposed_owners,
+                WHERE o.candidate_id=c.id),
+                (SELECT jsonb_build_array(jsonb_build_object(
+                  'equipment_id', o.equipment_id, 'local_ref', o.equipment_id::text))
+                 FROM extraction_direct_attribute_owners o WHERE o.candidate_id=c.id),
+                '[]'::jsonb) AS proposed_owners,
               normalized_type, normalized_unit,
               coalesce(value_number::text, value_integer::text, value_text,
                        value_boolean::text) AS normalized_value,
@@ -222,6 +229,7 @@ def attempt_detail(engine, attempt_id):
         request_sha256=row["request_sha256"],
         result_sha256=row["result_sha256"],
         upstream_sha256=row["upstream_sha256"],
+        confirmed_equipment=row["confirmed_equipment"],
         schema_version=row["schema_version"],
         prompt_version=row["prompt_version"],
         fatal=row["fatal"],

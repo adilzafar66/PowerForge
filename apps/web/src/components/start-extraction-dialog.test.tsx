@@ -144,3 +144,18 @@ it("checks an ambiguous submission with the original reviewed request key", asyn
   expect(vi.mocked(startExtractionOperation).mock.calls[1]).toEqual(vi.mocked(startExtractionOperation).mock.calls[0]);
   expect(started).toHaveBeenCalledWith("operation", "source");
 });
+
+it("shows the server-confirmed Direct equipment before consent", async () => {
+  vi.mocked(previewExtractionOperation).mockImplementationOnce(async (_scope, selection) => {
+    const preview = makePreview(selection);
+    return { ...preview, items: preview.items.map((item) => ({
+      ...item, route: "DIRECT", confirmed_equipment: {
+        registry_type: "TWO_WINDING_TRANSFORMER", subtype: null, tag: "TX-1",
+      },
+    })) };
+  });
+  const modal = launch();
+  expect(await modal.findByText("schedule.pdf · Direct · TX-1 · Two-winding transformer")).toBeVisible();
+  expect(modal.getByRole("button", { name: "Start extraction" })).toBeDisabled();
+  expect(startExtractionOperation).not.toHaveBeenCalled();
+});

@@ -68,6 +68,7 @@ class UnitResponse(ReadModel):
     validation_diagnostics: list[ValidationIssue] = Field(default_factory=list)
     input_capacity: InputCapacity | None = None
     assertion_validation: "AssertionValidation | None" = None
+    discrepancies: list[dict] = Field(default_factory=list)
     stage_diagnostics: list[dict] = Field(default_factory=list)
     result_sha256: str | None = None
     provider_calls: int = 0
@@ -174,6 +175,7 @@ class RegisterRun(ReadModel):
     created_at: datetime
     profile_key: str
     recognition_empty: bool = False
+    attributes_empty: bool = False
     requested_pages: int = 0
     pages_succeeded: int = 0
     equipment_count: int = 0
@@ -196,7 +198,10 @@ class DocumentExtractionStatus(BaseModel):
     revision_document_id: UUID
     processing_run_id: UUID | None
     ineligible_reason: (
-        Literal["REMOVED", "READ_ONLY", "PROCESSING_REQUIRED", "NO_PAGE_ARTIFACTS"] | None
+        Literal[
+            "REMOVED", "READ_ONLY", "PROCESSING_REQUIRED", "NO_PAGE_ARTIFACTS", "TOPOLOGY_DEFERRED"
+        ]
+        | None
     )
     extraction: ExtractionRuns = Field(default_factory=ExtractionRuns)
     enrichment: RegisterRun | None = None

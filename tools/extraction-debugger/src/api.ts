@@ -59,6 +59,7 @@ export type Detail = {
   performance?: Performance | null;
   requested_reasoning_effort?: "none" | "low" | "medium" | null;
   attempt: Attempt; request_sha256: string | null; result_sha256: string | null;
+  confirmed_equipment?: Record<string, unknown> | null;
   upstream_sha256: string | null; schema_version: string | null; prompt_version: string | null;
   rejections: Rejection[]; fatal: Issue[];
   recognition_diagnostics?: { ref?: string; related_ref?: string; code: string; role?: string; locator?: number; omitted?: number }[];

@@ -241,6 +241,7 @@ class ExtractionReadService:
             "latency_ms",
             "estimated_cost",
             "stage_diagnostics",
+            "discrepancies",
             "validation_diagnostics",
             "input_capacity",
             "assertion_validation",
@@ -265,7 +266,15 @@ class ExtractionReadService:
             coverage=coverage,
             execution=execution,
             can_browse_candidates=self.session.scalar(
-                select(exists().where(Candidate.run_id == run_id))
+                select(
+                    exists().where(
+                        StageResult.run_id == run_id,
+                        StageResult.outcome == "RESULT",
+                        StageResult.direct_owner_id.is_not(None),
+                    )
+                )
+                if run.profile_version == "phase-65-direct-v1"
+                else select(exists().where(Candidate.run_id == run_id))
             ),
             attempts=[
                 UnitResponse.model_validate(
@@ -278,6 +287,11 @@ class ExtractionReadService:
                         "effective": r.status == WorkUnitStatus.COMPLETED,
                         "stage_outcome": results[r.id].outcome if r.id in results else None,
                         "stage_diagnostics": results[r.id].diagnostics if r.id in results else [],
+                        "discrepancies": (
+                            results[r.id].payload.get("discrepancies", [])
+                            if r.id in results and results[r.id].direct_owner_id is not None
+                            else []
+                        ),
                         "input_capacity": (r.performance or {}).get("input_capacity"),
                         "assertion_validation": _assertion_validation(audits.get(r.id)),
                         "retryable": bool(

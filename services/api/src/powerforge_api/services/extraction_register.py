@@ -160,6 +160,8 @@ def register_status(
                 processing_ids.append(processing_id)
             if read_only:
                 reason = "READ_ONLY"
+            elif association.document_type == "SINGLE_LINE_DIAGRAM":
+                reason = "TOPOLOGY_DEFERRED"
             elif not processing_id:
                 reason = "PROCESSING_REQUIRED"
             elif not has_image:
@@ -205,6 +207,7 @@ def register_status(
     active = run.status.in_(("PENDING", "RUNNING"))
     published = and_(run.execution_purpose == "EXTRACTION", has_candidates)
     empty = and_(run.execution_purpose == "EXTRACTION", run.status == "COMPLETED", ~has_candidates)
+    direct = run.profile_version == "phase-65-direct-v1"
     scoped = (
         select(
             run.id,
@@ -217,7 +220,8 @@ def register_status(
             *result_columns(),
             active.label("active"),
             published.label("populated"),
-            empty.label("recognition_empty"),
+            and_(empty, ~direct).label("recognition_empty"),
+            and_(empty, direct).label("attributes_empty"),
             func.row_number()
             .over(partition_by=(run.document_id, run.execution_purpose), order_by=order)
             .label("attempt_rank"),
@@ -253,7 +257,8 @@ def register_status(
                 and_(scoped.c.active, scoped.c.execution_purpose == "EXTRACTION"),
                 and_(scoped.c.populated, scoped.c.populated_rank == 1),
                 and_(
-                    or_(scoped.c.populated, scoped.c.recognition_empty), scoped.c.result_rank == 1
+                    or_(scoped.c.populated, scoped.c.recognition_empty, scoped.c.attributes_empty),
+                    scoped.c.result_rank == 1,
                 ),
             )
         )
@@ -272,13 +277,18 @@ def register_status(
                 status.pre_admission_outcome = None
         if row.active:
             runs.active_runs.append(value)
-        if row.result_rank == 1 and (row.populated or row.recognition_empty):
+        if row.result_rank == 1 and (
+            row.populated or row.recognition_empty or row.attributes_empty
+        ):
             runs.effective_result = value
         if row.populated and row.populated_rank == 1:
             runs.previous_populated_result = value
     for status in status_by_id.values():
         runs = status.extraction
-        if not (runs.effective_result and runs.effective_result.recognition_empty):
+        if not (
+            runs.effective_result
+            and (runs.effective_result.recognition_empty or runs.effective_result.attributes_empty)
+        ):
             runs.previous_populated_result = None
 
     return [status_by_id[id_] for id_ in dict.fromkeys(ids) if id_ in status_by_id]

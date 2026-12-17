@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from powerforge_api.schemas.extraction import AssertionCounts
 from powerforge_extraction.recognition import RecognitionRegion
 from powerforge_extraction.stage_contracts import (
+    AdmittedDirectDiscrepancy,
     AttributeSupportTrace,
     CalculationInput,
     CanonicalAttributeValue,
@@ -111,6 +112,7 @@ class Group(BaseModel):
     matching_candidate_count: int
     matching_attribute_count: int
     matching_identification_count: int
+    confirmed: bool = False
 
 
 class BrowserPage[T](BaseModel):
@@ -152,8 +154,15 @@ class PinnedRunPage(BaseModel):
     extraction_state: Literal["EXTRACTED", "NO_EQUIPMENT", "FAILED", "CANCELLED", "NOT_COMPLETED"]
 
 
+class PageDiscrepancy(AdmittedDirectDiscrepancy):
+    page_id: UUID
+    page_number: int
+
+
 class RunSources(BaseModel):
     items: list[PinnedRunPage]
+    route: Literal["STANDARD", "DIRECT"] = "STANDARD"
+    discrepancies: list[PageDiscrepancy] = Field(default_factory=list)
 
 
 class SignedArtifact(BaseModel):

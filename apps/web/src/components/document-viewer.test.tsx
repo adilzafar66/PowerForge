@@ -427,6 +427,29 @@ describe("DocumentViewer", () => {
     expect(nav.push).toHaveBeenLastCalledWith(`${BASE}?mode=evidence&evidenceTab=history`, { scroll: false });
   });
 
+  it("shows a successful Direct result without implying recognition and surfaces a discrepancy", async () => {
+    const run = { id: "10000000-0000-4000-8000-000000000001", status: "COMPLETED" as const,
+      processing_run_id: "processing", profile_key: "phase-65-direct",
+      created_at: "2026-10-21T12:00:00Z", attributes_empty: true };
+    vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
+      revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
+      extraction: { latest_attempt: run, effective_result: run, active_runs: [], previous_populated_result: null },
+      enrichment: null,
+    } });
+    vi.mocked(getRunSources).mockResolvedValue({ items: [], route: "DIRECT", discrepancies: [{
+      kind: "SECONDARY_EQUIPMENT", detail: "Separate auxiliary transformer in the schedule.",
+      page_number: 2, page_id: "page-2",
+    }] });
+    nav.search = "mode=evidence";
+    renderViewer();
+    const panel = within(screen.getByRole("complementary", { name: "Extraction sidebar" }));
+    expect(await panel.findByText("No attributes extracted for the confirmed equipment on the selected pages.")).toBeVisible();
+    expect(panel.queryByText("No equipment recognized on the selected pages.")).toBeNull();
+    await userEvent.click(await panel.findByText("Equipment scope review · 1"));
+    await userEvent.click(panel.getByRole("button", { name: "Page 2" }));
+    expect(nav.push.mock.lastCall?.[0]).toContain("page=2");
+  });
+
   it("defaults to a successful empty result and keeps the earlier result accessible", async () => {
     const user = userEvent.setup();
     const earlier = { id: "10000000-0000-4000-8000-000000000001", status: "COMPLETED" as const,

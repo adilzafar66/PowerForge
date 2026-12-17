@@ -130,9 +130,11 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
   const lastRun = status?.extraction.latest_attempt;
   const result = status?.extraction.effective_result;
   const active = activeExtractionRuns(status);
+  const directRun = browser.sources.data?.route === "DIRECT";
   const selectedRunEmpty = (runId === result?.id && result?.recognition_empty) ||
     (!!browser.sources.data?.items.length &&
       browser.sources.data.items.every((item) => item.extraction_state === "NO_EQUIPMENT"));
+  const selectedDirectEmpty = runId === result?.id && result?.attributes_empty;
   const reviewingEarlier = !!(runId && (runId !== browser.latest || status?.pending_operation ||
     active.length || status?.pre_admission_outcome || (lastRun && lastRun.id !== runId)));
   const historicalRun = useQuery({
@@ -228,7 +230,7 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
 
   return (
     <>
-      <SidebarHeading title="Equipment observations" description="Page-local results · Not engineer-verified"
+      <SidebarHeading title="Equipment observations" description={directRun ? "Confirmed equipment · Page-level attributes for review" : "Page-local results · Not engineer-verified"}
         count={groups ? `${constrained ? `${groups.matching_equipment_total} of ${groups.equipment_total}` : groups.equipment_total} equipment · ${groups.matching_attribute_total} attributes`
           : currentOnly && !mayList && equipmentTotal !== undefined ? `0 of ${equipmentTotal} equipment · 0 attributes` : undefined} />
       <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-auto px-4 py-3">
@@ -236,7 +238,7 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
           <button type="button" className={docButtonClass("ghost", "tiny")} onClick={() => update({
             equipmentGroup: null, candidate: null, fragment: null, memberCursor: null, page: returnPage, returnPage: null,
           })}><ArrowLeft aria-hidden /> Back to equipment</button>
-          {groupId !== "unassigned" && <button type="button" className={docButtonClass("ghost", "tiny")}
+          {groupId !== "unassigned" && !members?.group.confirmed && !directRun && <button type="button" className={docButtonClass("ghost", "tiny")}
             aria-label="Locate equipment"
             disabled={!identificationEvidence.length}
             aria-expanded={!!identification && identification.id === browser.candidateId && !showingParentEvidence}
@@ -248,13 +250,26 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
           {browser.explicitRun && browser.latest !== runId && <button type="button" className={docButtonClass("ghost", "tiny")}
             onClick={() => update({ ...clearEvidenceContext, extractionRun: null })}>View latest</button>}
         </PanelMessage>}
-        {selectedRunEmpty && <PanelMessage>
-          No equipment recognized on the selected pages.
+        {(selectedRunEmpty || selectedDirectEmpty) && <PanelMessage>
+          {selectedDirectEmpty ? "No attributes extracted for the confirmed equipment on the selected pages."
+            : "No equipment recognized on the selected pages."}
           {runId === browser.latest && status?.extraction.previous_populated_result && <button type="button"
             className={docButtonClass("ghost", "tiny")} onClick={() => update({
               ...clearEvidenceContext, extractionRun: status.extraction.previous_populated_result!.id,
             })}>View previous populated results</button>}
         </PanelMessage>}
+        {directRun && !opened && !!browser.sources.data?.discrepancies?.length && <details className="rounded-md border border-border p-3">
+          <summary className="cursor-pointer text-workspace-caption font-semibold text-ink">
+            Equipment scope review · {browser.sources.data.discrepancies.length}
+          </summary>
+          <ul className="m-0 space-y-2 pl-4 pt-2 text-workspace-caption">
+            {browser.sources.data.discrepancies.map((issue, index) => <li key={`${issue.page_id}-${index}`}>
+              <button type="button" className={docButtonClass("ghost", "tiny")}
+                onClick={() => update({ page: issue.page_number, candidate: null, fragment: null })}>Page {issue.page_number}</button>
+              {" "}{issue.detail}
+            </li>)}
+          </ul>
+        </details>}
         {statuses.error && <PanelMessage error retry={() => void statuses.refetch()}>{apiErrorOf(statuses.error).detail}</PanelMessage>}
         {browser.sources.error && <PanelMessage error retry={() => void browser.sources.refetch()}>Pinned run sources are unavailable.</PanelMessage>}
         {assertionCounts.quarantined > 0 && <PanelMessage>
@@ -302,11 +317,11 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
           {apiErrorOf(opened ? query.error : groupsQuery.error).detail}
         </PanelMessage>}
         {members && opened && <div className="min-w-0 [overflow-wrap:anywhere]">
-          <p className="m-0 text-workspace-caption text-muted">{identification?.registry_display_name ?? "Unassigned or uncertain ownership"}
+          <p className="m-0 text-workspace-caption text-muted">{members.group.confirmed ? "Confirmed equipment" : identification?.registry_display_name ?? "Unassigned or uncertain ownership"}
             {" · "}Page {members.group.page_numbers.join(", ")}</p>
           <h3 className="m-0 my-1 text-[18px] leading-tight font-bold tracking-tight text-ink">{members.group.label}</h3>
           <p className="m-0 text-workspace-caption text-muted">
-            {members.group.kind === "EQUIPMENT" && (members.group.tag ? `Observed tag: ${members.group.tag} · ` : "No observed tag · ")}
+            {members.group.kind === "EQUIPMENT" && (members.group.tag ? `${members.group.confirmed ? "Confirmed" : "Observed"} tag: ${members.group.tag} · ` : members.group.confirmed ? "No confirmed tag · " : "No observed tag · ")}
             {members.group.matching_attribute_count} {members.group.matching_attribute_count === 1 ? "attribute" : "attributes"}
           </p>
         </div>}
@@ -413,7 +428,9 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
           </section>
         )}
         {opened && members && <p className="m-0 text-workspace-caption text-muted">
-          Page-local observations. Equipment identity and conflicting values have yet to be reconciled.
+          {members.group.confirmed
+            ? "Attributes retain their page provenance and require engineering review."
+            : "Page-local observations. Equipment identity and conflicting values have yet to be reconciled."}
         </p>}
         {opened && members && <EvidencePagination page={members} onChange={(next) => update({ memberCursor: next })} />}
       </div>

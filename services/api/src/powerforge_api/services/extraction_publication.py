@@ -3,8 +3,8 @@
 from collections import defaultdict
 from uuid import UUID
 
-from sqlalchemy import Text, case, cast, exists, func, literal, or_, select, tuple_
-from sqlalchemy.dialects.postgresql import aggregate_order_by
+from sqlalchemy import Integer, Text, case, cast, exists, func, literal, or_, select, tuple_
+from sqlalchemy.dialects.postgresql import aggregate_order_by, array
 from sqlalchemy.orm import aliased
 
 from powerforge_api.exceptions import RevisionDocumentNotFound, StorageDownloadFailed
@@ -16,6 +16,7 @@ from powerforge_api.schemas.extraction_publication import (
     Group,
     GroupsPage,
     MembersPage,
+    PageDiscrepancy,
     ParentEquipment,
     PinnedPageImage,
     PinnedRunPage,
@@ -31,15 +32,22 @@ from powerforge_document_processing.models import DocumentPage
 from powerforge_document_processing.storage import StorageError
 from powerforge_engineering_model.registry import list_equipment_definitions
 from powerforge_extraction.dependencies import latest_units
+from powerforge_extraction.direct_ownership import DirectRunOwner
 from powerforge_extraction.enrichment_execution import read_exact
 from powerforge_extraction.enrichment_models import RunSourceEnrichmentBinding as Binding
-from powerforge_extraction.identities import identity_hash
+from powerforge_extraction.identities import canonical_json, identity_hash
 from powerforge_extraction.models import ExtractionWorkUnit
 from powerforge_extraction.pinned_sources import selected_snapshot
-from powerforge_extraction.publication_records import AttributeOwner, Candidate, Fragment
+from powerforge_extraction.publication_records import (
+    AttributeOwner,
+    Candidate,
+    DirectAttributeOwner,
+    Fragment,
+)
 from powerforge_extraction.response_audit import ResponseAudit
 from powerforge_extraction.stage_contracts import (
     CalculationInput,
+    DirectAttributeResult,
     PageAttributeResult,
     contract_hash,
 )
@@ -121,6 +129,7 @@ def _group(
     attribute_count,
     *,
     identification_label=None,
+    confirmed=False,
 ):
     return Group(
         kind="EQUIPMENT" if owner_id else "UNASSIGNED",
@@ -134,18 +143,26 @@ def _group(
         matching_candidate_count=total,
         matching_attribute_count=attribute_count,
         matching_identification_count=total - attribute_count,
+        confirmed=confirmed,
     )
 
 
 def _matching_group_expression():
     return case(
         (Candidate.kind == "EQUIPMENT", Candidate.id),
-        (Candidate.owner_mode.in_(("INDIVIDUAL", "SHARED")), AttributeOwner.equipment_id),
+        (
+            Candidate.owner_mode.in_(("INDIVIDUAL", "SHARED")),
+            func.coalesce(AttributeOwner.equipment_id, DirectAttributeOwner.equipment_id),
+        ),
     )
 
 
 def _candidate_rows(run_id, query, term):
     owner = aliased(Candidate)
+    direct = DirectRunOwner.snapshot["decision"]
+    owner_type = func.coalesce(
+        Candidate.registry_type, owner.registry_type, direct["registry_type"].astext
+    )
     group_id = _matching_group_expression()
     stmt = (
         select(
@@ -157,6 +174,8 @@ def _candidate_rows(run_id, query, term):
         .select_from(Candidate)
         .join(DocumentPage, DocumentPage.id == Candidate.document_page_id)
         .outerjoin(AttributeOwner, AttributeOwner.candidate_id == Candidate.id)
+        .outerjoin(DirectAttributeOwner, DirectAttributeOwner.candidate_id == Candidate.id)
+        .outerjoin(DirectRunOwner, DirectRunOwner.id == DirectAttributeOwner.equipment_id)
         .outerjoin(owner, owner.id == AttributeOwner.equipment_id)
         .where(Candidate.run_id == run_id)
         .distinct()
@@ -164,13 +183,13 @@ def _candidate_rows(run_id, query, term):
     if term:
         positions = _equipment_order(run_id)
         stmt = stmt.outerjoin(positions, positions.c.id == func.coalesce(owner.id, Candidate.id))
-        tag = func.coalesce(Candidate.tag, owner.tag)
+        tag = func.coalesce(Candidate.tag, owner.tag, direct["tag"].astext)
         display_name = case(
             (tag.is_not(None), tag),
             else_=func.concat(
                 case(
                     EQUIPMENT_NAMES,
-                    value=func.coalesce(Candidate.registry_type, owner.registry_type),
+                    value=owner_type,
                     else_="",
                 ),
                 " ",
@@ -205,7 +224,7 @@ def _candidate_rows(run_id, query, term):
         (Candidate.owner_mode, query.owner_mode),
         (Candidate.reconciliation_eligibility, "REVIEW_ONLY" if query.review_only else None),
         (Candidate.document_page_id, query.page_id),
-        (func.coalesce(Candidate.registry_type, owner.registry_type), query.equipment_type),
+        (owner_type, query.equipment_type),
     ):
         if value is not None:
             stmt = stmt.where(column == value)
@@ -243,7 +262,9 @@ def _page(session, query, scope, limit, stmt):
 
 
 def candidates(reader, run_id, query):
-    reader._run(run_id)
+    run = reader._run(run_id)
+    direct_row = reader.session.get(DirectRunOwner, run_id)
+    confirmed = direct_row.equipment() if direct_row is not None else None
     if (
         (query.view == "members") != (query.group_id is not None)
         or query.view != "members"
@@ -302,26 +323,54 @@ def candidates(reader, run_id, query):
 
     if query.view == "groups":
         owner = aliased(Candidate)
-        counts = (
-            select(
-                matching.c.group_id,
-                func.array_agg(
-                    aggregate_order_by(matching.c.page_number.distinct(), matching.c.page_number)
-                ).label("pages"),
-                func.count().label("size"),
-                func.count().filter(matching.c.kind == "ATTRIBUTE").label("attributes"),
-                func.min(matching.c.page_number).label("first_page"),
+        summary = select(
+            matching.c.group_id,
+            func.array_agg(
+                aggregate_order_by(matching.c.page_number.distinct(), matching.c.page_number)
+            ).label("pages"),
+            func.count().label("size"),
+            func.count().filter(matching.c.kind == "ATTRIBUTE").label("attributes"),
+            func.min(matching.c.page_number).label("first_page"),
+        ).group_by(matching.c.group_id)
+        include_owner = (
+            confirmed is not None
+            and query.kind != "ATTRIBUTE"
+            and not (query.origin or query.owner_mode or query.normalization or query.review_only)
+            and query.equipment_type in (None, confirmed.decision.registry_type)
+            and (
+                not term
+                or term in (confirmed.decision.tag or "").casefold()
+                or term in EQUIPMENT_NAMES[confirmed.decision.registry_type].casefold()
             )
-            .group_by(matching.c.group_id)
-            .subquery()
         )
+        if include_owner:
+            source_pages = select(DocumentPage.page_number).where(
+                DocumentPage.document_id == run.document_id,
+                DocumentPage.page_number.in_(run.selected_pages),
+            )
+            if query.page_id is not None:
+                source_pages = source_pages.where(DocumentPage.id == query.page_id)
+            pages = list(session.scalars(source_pages.order_by(DocumentPage.page_number)))
+            if pages:
+                summary = summary.union_all(
+                    select(
+                        literal(confirmed.id),
+                        array(pages),
+                        literal(0).cast(Integer),
+                        literal(0).cast(Integer),
+                        literal(pages[0]),
+                    ).where(~exists(select(1).where(matching.c.group_id == confirmed.id)))
+                )
+        counts = summary.subquery()
         positions = _equipment_order(run_id)
         stmt = (
             select(
                 counts.c.group_id,
-                owner.tag,
-                owner.registry_type,
-                positions.c.occurrence,
+                func.coalesce(owner.tag, DirectRunOwner.snapshot["decision"]["tag"].astext),
+                func.coalesce(
+                    owner.registry_type, DirectRunOwner.snapshot["decision"]["registry_type"].astext
+                ),
+                func.coalesce(positions.c.occurrence, literal(1)),
                 counts.c.pages,
                 counts.c.size,
                 counts.c.attributes,
@@ -332,6 +381,7 @@ def candidates(reader, run_id, query):
             )
             .select_from(counts)
             .outerjoin(owner, owner.id == counts.c.group_id)
+            .outerjoin(DirectRunOwner, DirectRunOwner.id == counts.c.group_id)
             .outerjoin(positions, positions.c.id == owner.id)
         )
         total = session.scalar(select(func.count()).select_from(counts))
@@ -358,8 +408,25 @@ def candidates(reader, run_id, query):
                 .group_by(owner.registry_type)
             ).all()
         )
+        if confirmed:
+            equipment_total += 1
+            owner_matches = session.scalar(
+                select(exists().where(counts.c.group_id == confirmed.id))
+            )
+            if owner_matches:
+                matching_equipment_by_type[confirmed.decision.registry_type] = 1
+                matching_equipment = 1
         return GroupsPage(
-            items=[_group(*row[:7]) for row in batch],
+            items=[
+                _group(
+                    *row[:7],
+                    confirmed=confirmed is not None and row.group_id == confirmed.id,
+                    identification_label=EQUIPMENT_NAMES[confirmed.decision.registry_type]
+                    if confirmed is not None and row.group_id == confirmed.id and not row[1]
+                    else None,
+                )
+                for row in batch
+            ],
             total=total,
             equipment_total=equipment_total,
             matching_equipment_total=matching_equipment,
@@ -388,6 +455,8 @@ def candidates(reader, run_id, query):
             )
             if not group_exists:
                 raise RevisionDocumentNotFound("Candidate group not found")
+            owner = None
+        elif confirmed is not None and confirmed.id == group_id:
             owner = None
         else:
             owner = session.scalar(
@@ -440,6 +509,12 @@ def candidates(reader, run_id, query):
                         AttributeOwner.equipment_id == query.equipment_id,
                     )
                 ),
+                exists(
+                    select(1).where(
+                        DirectAttributeOwner.candidate_id == matching.c.candidate_id,
+                        DirectAttributeOwner.equipment_id == query.equipment_id,
+                    )
+                ),
             )
         )
 
@@ -460,6 +535,20 @@ def candidates(reader, run_id, query):
         .order_by(matching.c.page_number)
     ).all()
     identification = _load_items(session, run_id, [owner.id])[0] if owner else None
+    if confirmed is not None and query.group_id == confirmed.id:
+        decision = confirmed.decision
+        group = _group(
+            confirmed.id,
+            decision.tag,
+            decision.registry_type,
+            None,
+            [page for page, _, _ in pages] or run.selected_pages,
+            sum(count for _, count, _ in pages),
+            sum(count for _, _, count in pages),
+            identification_label=decision.tag or EQUIPMENT_NAMES[decision.registry_type],
+            confirmed=True,
+        )
+        return MembersPage(items=items, group=group, identification=None, total=total, **cursors)
     group = _group(
         owner.id if owner else None,
         owner.tag if owner else None,
@@ -509,11 +598,7 @@ def _load_items(session, run_id, ids):
     for stage in session.scalars(
         select(StageResult).where(StageResult.work_unit_id.in_(stage_ids))
     ):
-        from powerforge_extraction.identities import canonical_json
-
-        result = PageAttributeResult.model_validate_json(canonical_json(stage.payload))
-        if contract_hash(result) != stage.result_hash:
-            raise ValueError("Stored attribute result identity differs")
+        result = _attribute_result(stage)
         stages[stage.work_unit_id] = result
     members = defaultdict(list)
     for attribute_id, equipment_id, ref in session.execute(
@@ -523,6 +608,14 @@ def _load_items(session, run_id, ids):
         .order_by(AttributeOwner.candidate_id, AttributeOwner.ordinal)
     ):
         members[attribute_id].append(ProposedOwner(equipment_id=equipment_id, local_ref=ref))
+    for attribute_id, equipment_id in session.execute(
+        select(DirectAttributeOwner.candidate_id, DirectAttributeOwner.equipment_id).where(
+            DirectAttributeOwner.run_id == run_id, DirectAttributeOwner.candidate_id.in_(ids)
+        )
+    ):
+        members[attribute_id].append(
+            ProposedOwner(equipment_id=equipment_id, local_ref=str(equipment_id))
+        )
     evidence = defaultdict(list)
     parent_evidence = defaultdict(list)
     for owner_id, evidence_id, role in session.execute(
@@ -556,8 +649,35 @@ def _load_items(session, run_id, ids):
     return items
 
 
+def _attribute_result(stage):
+    model = DirectAttributeResult if stage.direct_owner_id is not None else PageAttributeResult
+    result = model.model_validate_json(canonical_json(stage.payload))
+    if contract_hash(result) != stage.result_hash:
+        raise ValueError("Stored attribute result identity differs")
+    return result
+
+
 def sources(reader, run_id):
-    reader._run(run_id)
+    run = reader._run(run_id)
+    direct = run.profile_version == "phase-65-direct-v1"
+    discrepancies = []
+    if direct:
+        for records, page_id, number in reader.session.execute(
+            select(
+                StageResult.payload["discrepancies"],
+                StageResult.document_page_id,
+                DocumentPage.page_number,
+            )
+            .join(DocumentPage, DocumentPage.id == StageResult.document_page_id)
+            .where(StageResult.run_id == run_id, StageResult.direct_owner_id.is_not(None))
+            .order_by(DocumentPage.page_number)
+        ):
+            discrepancies.extend(
+                PageDiscrepancy.model_validate_json(
+                    canonical_json({**item, "page_id": str(page_id), "page_number": number})
+                )
+                for item in records
+            )
     rows = reader.session.execute(
         select(Binding, DocumentPage.page_number, StageResult.page_context_hash)
         .join(DocumentPage, DocumentPage.id == Binding.document_page_id)
@@ -565,7 +685,9 @@ def sources(reader, run_id):
             StageResult,
             (StageResult.run_id == Binding.run_id)
             & (StageResult.document_page_id == Binding.document_page_id)
-            & (StageResult.stage == "EQUIPMENT_RECOGNITION"),
+            & (
+                StageResult.stage == ("ATTRIBUTE_EXTRACTION" if direct else "EQUIPMENT_RECOGNITION")
+            ),
         )
         .where(Binding.run_id == run_id)
         .order_by(DocumentPage.page_number)
@@ -642,7 +764,9 @@ def sources(reader, run_id):
                 extraction_state=states.get(number, "NOT_COMPLETED"),
             )
         )
-    return RunSources(items=pages)
+    return RunSources(
+        items=pages, route="DIRECT" if direct else "STANDARD", discrepancies=discrepancies
+    )
 
 
 def _snapshot(session, binding):

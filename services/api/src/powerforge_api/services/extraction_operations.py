@@ -213,6 +213,7 @@ def operation_detail(session, settings, operation, *, can_write):
                 "processing_run_id": item.processing_run_id,
                 "pages": planned.selection.pages,
                 "force_ocr_pages": planned.selection.force_ocr_pages,
+                "route": planned.route or "STANDARD",
                 "status": "CANCELLED"
                 if item.cancel_requested_at
                 or (cancelled and (not extraction["run_id"] or extraction["status"] in ACTIVE))

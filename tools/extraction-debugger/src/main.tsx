@@ -218,11 +218,18 @@ function AttemptView({ id }: { id: string }) {
           "Estimated cost": row.cost === null ? null : `USD ${row.cost} · ${row.pricing_basis}`, "Output bytes": row.output_bytes,
           "Response SHA-256": row.output_sha256, "Expiry": date(row.expires_at), "Stage error": row.error_code,
           "Request SHA-256": detail.request_sha256, "Accepted SHA-256": detail.result_sha256,
-          "Recognition SHA-256": detail.upstream_sha256, Schema: detail.schema_version, Prompt: detail.prompt_version,
+          [detail.confirmed_equipment ? "Confirmed owner SHA-256" : "Recognition SHA-256"]: detail.upstream_sha256, Schema: detail.schema_version, Prompt: detail.prompt_version,
           ...(!recognition && { "Output contract": row.output_version }),
         }).map(([label, value]) => <div key={label}><dt>{label}</dt><dd><code>{value ?? "Unavailable"}</code>
           {label.endsWith("UUID") && typeof value === "string" && <Copy value={value} label={`Copy ${label}`} />}</dd></div>)}</dl>
       </details>
+      {detail.confirmed_equipment && <details><summary>Direct · Confirmed equipment</summary>
+        <JsonTree value={detail.confirmed_equipment} name="Confirmed equipment" />
+      </details>}
+      {Array.isArray(detail.validated?.discrepancies) && detail.validated.discrepancies.length > 0 &&
+        <details><summary>Reported equipment discrepancies</summary>
+          <JsonTree value={detail.validated.discrepancies} name="Discrepancies" />
+        </details>}
       <PerformanceSection detail={detail} />
       <Diagnostics issues={detail.fatal} fatal />
       <div className="actions"><button className="primary" disabled={retained !== "Within retention" || busy || raw !== undefined} onClick={() => void reveal()}>

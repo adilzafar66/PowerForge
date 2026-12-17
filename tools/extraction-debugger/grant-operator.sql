@@ -22,3 +22,5 @@ GRANT SELECT (candidate_id, role, localization, reason_code, ordinal, region, pa
     TO :"debugger_operator";
 GRANT SELECT (work_unit_id, provider_request_hash) ON public.extraction_unit_execution TO :"debugger_operator";
 GRANT SELECT (candidate_id, equipment_id, ordinal) ON public.extraction_attribute_owners TO :"debugger_operator";
+GRANT SELECT (run_id, snapshot) ON public.extraction_direct_run_owners TO :"debugger_operator";
+GRANT SELECT (candidate_id, equipment_id) ON public.extraction_direct_attribute_owners TO :"debugger_operator";
