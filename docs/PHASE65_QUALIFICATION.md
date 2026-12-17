@@ -342,3 +342,20 @@ Use up to 12 locators per assertion, including calculation input evidence, at mo
 ```
 
 </details>
+
+### Milestone D corrective pass
+
+- Complete Single decisions copied by inheritance or explicit document reuse remain Direct-eligible at local decision revision zero. Both paths were exercised without reconfirmation. The new run used a distinct owner, and the original Direct result stayed scoped to its revision.
+- A stale preview was rejected before recording consent. After submission, both classifications in a mixed batch were edited while source preparation was pending. The approved Direct run retained its original tag and dispatched only Stage 2. The approved Standard run retained both stages. Duplicate submission returned the original operation. A later Standard review reused its compatible run, and the original submission and later review remained distinguishable in history.
+- PostgreSQL rejects changes to the reviewed item scope and a supplied Direct owner that differs from its consented item. The substituted-owner test rolled back admission and then admitted the untouched operation against its approved owner. Previously authorized items retain their stored decisions. An item blocked by the former classification check can be explicitly resumed with its original review.
+- Preview reports route, reason, applicable confirmed equipment, selected pages, first-pass estimate and a separate retry-inclusive bound. Run Logs show the pinned Direct owner and the classification at submission, including manual or accepted-suggestion provenance, copied revision and edited fields when recorded. Historical reads use the original stored data. Earlier items without a full reviewed-classification snapshot do not gain retrospective provenance.
+
+| Verification | Result |
+|---|---|
+| Fresh and populated upgrade | Both reached `65_0019_reviewed_extraction`. All 37 existing data-table fingerprints matched on the populated upgrade, including 25 Direct owners, 33 Direct assertion-owner links and 118 response audits. A completed historical Direct owner and pinned source were readable through the API. |
+| Backend regression shard | 272 passed. Included routing, inherited and reused classification, mixed preparation, explicit consent, Standard request and profile checks, publication, and authenticated Debugger integration. The restricted-storage check was run separately. |
+| Database and worker checks | The deferred consent-guard rollback regression passed on the upgraded fixture. Four prefork checks passed with disposable PostgreSQL, Redis and MinIO, covering Standard and Direct overlap and worker-loss fencing. The separate restricted MinIO audit test passed. |
+| Frontend and Debugger | 108 targeted Documents tests and 15 Debugger tests passed. Web lint, type checking and both production builds passed. Chromium checked pinned confirmation provenance in Run Logs at 1440 px and the route, call estimates and consent barrier at 390 px. |
+| Resource identity | The Standard manifest, default profile and both fixture request digests matched Milestone D. The Direct profile and classifier contract identities also matched. |
+
+All verification used disposable infrastructure and fake or mocked providers. This pass is ready for independent Milestone D review.

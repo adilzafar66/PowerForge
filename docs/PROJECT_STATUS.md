@@ -330,7 +330,7 @@ Phase 6R is the canonical release and acceptance record for the work originally 
 
 ## Phase 6.5 — Document classification and extraction routing
 
-**Milestone D implemented, pending independent review.** Confirmed Single classifications can route to page-level attribute extraction against one immutable confirmed equipment owner. Standard retains page-level recognition followed by attribute extraction. Documents previews both routes and shows Direct results and discrepancies. The schema head is `65_0018_direct_extraction`. [Consolidated specification](specs/phase-6.5-extraction-routing.md) · [Qualification](PHASE65_QUALIFICATION.md)
+**Milestone D implemented, pending independent review.** Confirmed Single classifications can route to page-level attribute extraction against one immutable confirmed equipment owner. Standard retains page-level recognition followed by attribute extraction. Documents previews both routes and shows Direct results and discrepancies. The schema head is `65_0019_reviewed_extraction`. The Milestone D corrective pass pins valid inherited and reused decisions at submission and exposes the reviewed route and provenance in Documents and Run Logs. [Consolidated specification](specs/phase-6.5-extraction-routing.md) · [Qualification](PHASE65_QUALIFICATION.md)
 
 ## Phase sequencing
 
