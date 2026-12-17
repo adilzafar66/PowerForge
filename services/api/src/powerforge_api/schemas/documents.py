@@ -10,6 +10,10 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from powerforge_api.schemas.classification_decision import (
+    ClassificationDecision,
+    ClassificationDecisionWrite,
+)
 from powerforge_document_model import (
     ClassificationRunStatus,
     ClassificationStage,
@@ -192,6 +196,11 @@ class RevisionDocumentResponse(BaseModel):
     removed_at: datetime | None = None
     processing: ProcessingSummary | None = None
     classification: ClassificationSummaryResponse
+    display_document_type: DocumentClassification | None = None
+    decision_revision: int = 0
+    classification_decision: ClassificationDecision | None = None
+    classification_source_prediction_id: UUID | None = None
+    classification_edited_fields: list[str] | None = None
 
 
 class RevisionDocumentListResponse(BaseModel):
@@ -224,6 +233,14 @@ class _MetadataFields(BaseModel):
         if "document_type" in self.model_fields_set and self.document_type is None:
             raise ValueError("document_type must not be null")
         return self
+
+    @model_validator(mode="after")
+    def classification_write_is_atomic(self) -> Self:
+        if self.classification_decision is not None and self.document_type is not None:
+            raise ValueError("Supply classification through one field")
+        return self
+
+    classification_decision: ClassificationDecisionWrite | None = None
 
     def provided_metadata(self) -> dict[str, Any]:
         """The metadata fields the client actually sent, with their (possibly null) values."""

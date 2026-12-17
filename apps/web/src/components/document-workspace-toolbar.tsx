@@ -26,7 +26,7 @@ import {
 import { docButtonClass } from "@/components/documents-ui";
 import { Select } from "@/components/ui/select";
 import {
-  DOCUMENT_TYPE_OPTIONS,
+  DOCUMENT_TYPE_FILTER_OPTIONS,
   type ClassificationAttemptState,
   type ProcessingRunStatus,
 } from "@/lib/documents";
@@ -436,7 +436,7 @@ export function DocumentFiltersPopover({
               }
             >
               <option value="">All types</option>
-              {DOCUMENT_TYPE_OPTIONS.map((option) => (
+              {DOCUMENT_TYPE_FILTER_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>

@@ -22,7 +22,32 @@ export const DOCUMENT_TYPES = [
   "UNKNOWN",
 ] as const;
 
-export type DocumentType = (typeof DOCUMENT_TYPES)[number];
+const PHASE65_DOCUMENT_LABELS = {
+  SHOP_DRAWING: "Shop Drawing",
+  TECHNICAL_DATASHEET: "Technical Datasheet",
+  PRODUCT_CATALOGUE: "Product Catalogue",
+  NAMEPLATE: "Nameplate",
+  EQUIPMENT_PHOTOGRAPH: "Equipment Photograph",
+  TEST_REPORT: "Test Report",
+  PROTECTION_SETTINGS: "Protection Settings",
+  LOAD_SCHEDULE: "Load Schedule",
+  BILL_OF_MATERIALS: "Bill of Materials",
+  ELECTRICAL_LAYOUT: "Electrical Layout",
+  UTILITY_FAULT_DATA: "Utility Fault Data",
+  STUDY_REPORT: "Study Report",
+} as const;
+
+export type DocumentType = (typeof DOCUMENT_TYPES)[number] | keyof typeof PHASE65_DOCUMENT_LABELS;
+export type ClassificationDecision = {
+  document_type: DocumentType;
+  equipment: {
+    registry_type?: string | null;
+    general?: "MIXED_EQUIPMENT" | "OTHER_EQUIPMENT" | "UNKNOWN" | "NOT_APPLICABLE" | null;
+    subtype?: "SWITCHGEAR" | "SWITCHBOARD" | "PANELBOARD" | "MCC" | "JUNCTION_BOX" | null;
+  };
+  equipment_scope: "SINGLE" | "MULTIPLE" | "UNKNOWN" | "NOT_APPLICABLE";
+  equipment_tag: string | null;
+};
 export type DocumentOrigin = "UPLOADED" | "INHERITED";
 export type RevisionDocumentStatus = "INCLUDED" | "REMOVED";
 export type DocumentStatusFilter = RevisionDocumentStatus | "ALL";
@@ -48,6 +73,11 @@ export type RevisionDocument = {
   inherited_from_revision_identifier: string | null;
   status: RevisionDocumentStatus;
   document_type: DocumentType;
+  display_document_type?: DocumentType | null;
+  decision_revision?: number;
+  classification_decision?: ClassificationDecision | null;
+  classification_source_prediction_id?: string | null;
+  classification_edited_fields?: string[] | null;
   document_number: string | null;
   description: string | null;
   notes: string | null;
@@ -176,6 +206,11 @@ export type DocumentListFilters = {
  * `document_type` cannot be null.
  */
 export type DocumentUpdateInput = {
+  classification_decision?: {
+    expected_decision_revision: number;
+    decision: ClassificationDecision;
+    source_prediction_id?: string | null;
+  };
   document_type?: DocumentType;
   document_number?: string | null;
   description?: string | null;
@@ -188,6 +223,7 @@ export type ReuseInput = DocumentUpdateInput & {
 };
 
 export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
+  ...PHASE65_DOCUMENT_LABELS,
   SINGLE_LINE_DIAGRAM: "Single Line Diagram",
   ELECTRICAL_DRAWING: "Electrical Drawing",
   PANEL_SCHEDULE: "Panel Schedule",
@@ -212,6 +248,9 @@ export const DOCUMENT_TYPE_OPTIONS: { value: DocumentType; label: string }[] =
     value,
     label: DOCUMENT_TYPE_LABELS[value],
   }));
+
+export const DOCUMENT_TYPE_FILTER_OPTIONS = Object.entries(DOCUMENT_TYPE_LABELS)
+  .map(([value, label]) => ({ value: value as DocumentType, label }));
 
 export function documentTypeLabel(type: DocumentType): string {
   return DOCUMENT_TYPE_LABELS[type] ?? type;

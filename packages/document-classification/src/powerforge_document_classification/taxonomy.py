@@ -1,8 +1,6 @@
-"""Versioned document taxonomy. The live DocumentClassification enum is unchanged."""
+"""Frozen Phase 4 provider vocabulary, independent of the document storage enum."""
 
 from __future__ import annotations
-
-from powerforge_document_model import DocumentClassification
 
 TAXONOMY_VERSION = "document-taxonomy-v2"
 MIXED_DOCUMENT = "MIXED_DOCUMENT"
@@ -21,9 +19,24 @@ TYPE_DEFINITIONS: dict[str, str] = {
     ),
 }
 
-_LIVE_TYPES = tuple(member.value for member in DocumentClassification)
 DOCUMENT_TYPES: tuple[str, ...] = (
-    _LIVE_TYPES if MIXED_DOCUMENT in _LIVE_TYPES else _LIVE_TYPES + (MIXED_DOCUMENT,)
+    "SINGLE_LINE_DIAGRAM",
+    "ELECTRICAL_DRAWING",
+    "PANEL_SCHEDULE",
+    "EQUIPMENT_SCHEDULE",
+    "CABLE_SCHEDULE",
+    "TRANSFORMER_SHOP_DRAWING",
+    "SWITCHGEAR_SHOP_DRAWING",
+    "BREAKER_DOCUMENT",
+    "MOTOR_DATA",
+    "FAULT_DATA",
+    "SPECIFICATION",
+    "EQUIPMENT_PHOTO",
+    "NAMEPLATE_PHOTO",
+    "STUDY_DOCUMENT",
+    "MIXED_DOCUMENT",
+    "OTHER",
+    "UNKNOWN",
 )
 PAGE_TYPES: tuple[str, ...] = tuple(value for value in DOCUMENT_TYPES if value != MIXED_DOCUMENT)
 

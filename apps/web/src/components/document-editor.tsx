@@ -11,6 +11,7 @@ import { Mono } from "@/components/ui/mono";
 import { apiErrorOf } from "@/lib/api";
 import {
   DOCUMENT_TYPE_OPTIONS,
+  documentTypeLabel,
   formatFileSize,
   originLabel,
   updateDocument,
@@ -45,7 +46,7 @@ export function changedFields(
   draft: { type: DocumentType } & Record<TextField, string>,
 ): DocumentUpdateInput {
   const changes: DocumentUpdateInput = {};
-  if (draft.type !== row.document_type) {
+  if (!row.classification_decision && draft.type !== row.document_type) {
     changes.document_type = draft.type;
   }
   for (const field of ["document_number", "description", "notes"] as const) {
@@ -84,6 +85,10 @@ export function DocumentEditor({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
+
+  const typeOptions = row.classification_decision
+    ? [{ value: row.document_type, label: documentTypeLabel(row.document_type) }]
+    : DOCUMENT_TYPE_OPTIONS;
 
   const changes = changedFields(row, {
     type,
@@ -185,11 +190,11 @@ export function DocumentEditor({
             <Select
               id={`${titleId}-type`}
               value={type}
-              disabled={!editable || saving}
+              disabled={!editable || saving || Boolean(row.classification_decision)}
               onValueChange={(value) => setType(value as DocumentType)}
               className={cn(fieldClassName, "py-2")}
             >
-              {DOCUMENT_TYPE_OPTIONS.map((option) => (
+              {typeOptions.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>

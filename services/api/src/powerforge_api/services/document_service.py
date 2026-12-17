@@ -42,6 +42,12 @@ from powerforge_api.exceptions import (
     StorageDownloadFailed,
     StorageUploadFailed,
 )
+from powerforge_api.schemas.classification_decision import (
+    HISTORICAL_DISPLAY_TYPES,
+    ClassificationDecision,
+    ClassificationDecisionWrite,
+    EquipmentSelection,
+)
 from powerforge_api.schemas.documents import (
     ClassificationAlternativeResponse,
     ClassificationAttemptSummary,
@@ -434,6 +440,9 @@ class DocumentService:
                 or run.status != ClassificationRunStatus.COMPLETED
             ):
                 raise ClassificationNotAcceptable("Only a completed classification can be accepted")
+            if association.equipment_scope is not None:
+                raise ClassificationNotAcceptable("Use a complete classification decision")
+            association.decision_revision += 1
             association.document_type = prediction.predicted_type
             association.accepted_classification_prediction_id = prediction.id
             return _MutationResult(
@@ -603,6 +612,13 @@ class DocumentService:
             association = self._load_association(project_id, revision_id, revision_document_id)
             if association.status == RevisionDocumentStatus.REMOVED:
                 raise DocumentRemoved("Restore the document before editing its metadata")
+            decision_write = data.classification_decision
+            if decision_write is not None:
+                self._apply_classification(association, decision_write)
+            if "document_type" in updates:
+                if association.equipment_scope is not None:
+                    raise ClassificationNotAcceptable("Use a complete classification decision")
+                association.decision_revision += 1
             changed = sorted(
                 name for name, value in updates.items() if getattr(association, name) != value
             )
@@ -617,12 +633,14 @@ class DocumentService:
                 association.accepted_classification_prediction_id = None
                 cleared_acceptance = True
             changed_fields = list(changed)
+            if decision_write is not None or "document_type" in updates:
+                changed_fields.append("decision_revision")
             if cleared_acceptance:
                 changed_fields.append("accepted_classification_prediction_id")
             return _MutationResult(
                 association.id,
                 association.document_id,
-                changed=bool(changed) or cleared_acceptance,
+                changed=bool(changed_fields),
                 log_extra={"changed_fields": changed_fields},
             )
 
@@ -630,6 +648,42 @@ class DocumentService:
         if result.changed:
             self._log("document metadata updated", project_id, revision_id, result)
         return self._load_response(project_id, revision_id, result.revision_document_id)
+
+    def _apply_classification(
+        self, association: RevisionDocument, write: ClassificationDecisionWrite
+    ) -> None:
+        if association.decision_revision != write.expected_decision_revision:
+            raise ClassificationNotAcceptable("Classification changed. Reload before saving.")
+        decision = write.decision
+        edited = None
+        if write.source_prediction_id is not None:
+            summary = self._classification().summaries_for_documents([association.document_id])[
+                association.document_id
+            ]
+            prediction = summary.suggestion
+            if prediction is None or prediction.id != write.source_prediction_id:
+                raise ClassificationNotAcceptable("The suggested classification changed")
+            suggested = _decision_fields(prediction, prediction.predicted_type)
+            if suggested is None:
+                # Phase 4 has no equipment decision. Keep the raw prediction as provenance.
+                edited = ["equipment", "equipment_scope", "equipment_tag"]
+                if decision.document_type != prediction.predicted_type:
+                    edited.insert(0, "document_type")
+            else:
+                edited = [
+                    field
+                    for field in ClassificationDecision.model_fields
+                    if getattr(decision, field) != getattr(suggested, field)
+                ] or None
+        association.document_type = decision.document_type
+        association.equipment_type = decision.equipment.registry_type
+        association.equipment_choice = decision.equipment.general
+        association.equipment_subtype = decision.equipment.subtype
+        association.equipment_scope = decision.equipment_scope
+        association.equipment_tag = decision.equipment_tag
+        association.accepted_classification_prediction_id = write.source_prediction_id
+        association.classification_edited_fields = edited
+        association.decision_revision += 1
 
     def remove(
         self,
@@ -713,8 +767,17 @@ class DocumentService:
                     "The source document was removed from its revision; restore it first"
                 )
 
+            if "document_type" in overrides and source.equipment_scope is not None:
+                raise ClassificationNotAcceptable("Use a complete classification decision")
             fields = {
                 "document_type": source.document_type,
+                "equipment_type": source.equipment_type,
+                "equipment_choice": source.equipment_choice,
+                "equipment_subtype": source.equipment_subtype,
+                "equipment_scope": source.equipment_scope,
+                "equipment_tag": source.equipment_tag,
+                "classification_edited_fields": source.classification_edited_fields,
+                "decision_revision": source.decision_revision,
                 "document_number": source.document_number,
                 "description": source.description,
                 "notes": source.notes,
@@ -735,6 +798,10 @@ class DocumentService:
                 accepted_classification_prediction_id=accepted_prediction_id,
                 **fields,
             )
+            if data.classification_decision is not None:
+                self._apply_classification(association, data.classification_decision)
+            else:
+                association.decision_revision = 0
             self.session.add(association)
             self.session.flush()
             return _MutationResult(
@@ -1088,6 +1155,21 @@ def _like_pattern(term: str) -> str:
     return f"%{escaped}%"
 
 
+def _decision_fields(row, document_type: DocumentClassification) -> ClassificationDecision | None:
+    if row.equipment_scope is None:
+        return None
+    return ClassificationDecision(
+        document_type=document_type,
+        equipment=EquipmentSelection(
+            registry_type=row.equipment_type,
+            general=row.equipment_choice,
+            subtype=row.equipment_subtype,
+        ),
+        equipment_scope=row.equipment_scope,
+        equipment_tag=row.equipment_tag,
+    )
+
+
 def _to_response(
     association: RevisionDocument,
     document: Document,
@@ -1105,6 +1187,13 @@ def _to_response(
         inherited_from_revision_identifier=inherited_identifier,
         status=association.status,
         document_type=association.document_type,
+        display_document_type=HISTORICAL_DISPLAY_TYPES.get(
+            association.document_type, association.document_type
+        ),
+        decision_revision=association.decision_revision,
+        classification_decision=_decision_fields(association, association.document_type),
+        classification_source_prediction_id=association.accepted_classification_prediction_id,
+        classification_edited_fields=association.classification_edited_fields,
         document_number=association.document_number,
         description=association.description,
         notes=association.notes,
@@ -1143,7 +1232,10 @@ def _classification_summary(
             prediction_id=prediction.id,
             predicted_type=prediction.predicted_type,
             confidence_band=prediction.confidence_band,
-            accepted=association.accepted_classification_prediction_id == prediction.id,
+            accepted=(
+                association.accepted_classification_prediction_id == prediction.id
+                and association.classification_edited_fields is None
+            ),
             requires_page_classification=bool(suggestion_run.requires_page_classification),
         )
     attempt = None

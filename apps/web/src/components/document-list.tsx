@@ -199,7 +199,7 @@ function DocumentRow({
         </div>
       </td>
       <td className={cn(TD, "font-semibold text-ink [overflow-wrap:anywhere]")}>
-        {documentTypeLabel(row.document_type)}
+        {documentTypeLabel(row.display_document_type ?? row.document_type)}
       </td>
       <td className={TD}>
         <CellStateView

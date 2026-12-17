@@ -65,7 +65,10 @@ describe("document labels and formatting", () => {
     expect(DOCUMENT_TYPES[DOCUMENT_TYPES.indexOf("OTHER") - 1]).toBe("MIXED_DOCUMENT");
     expect(DOCUMENT_TYPES[DOCUMENT_TYPES.length - 1]).toBe("UNKNOWN");
     expect(documentTypeLabel("MIXED_DOCUMENT")).toBe("Mixed Document");
-    expect(Object.keys(DOCUMENT_TYPE_LABELS).sort()).toEqual([...DOCUMENT_TYPES].sort());
+    expect(Object.keys(DOCUMENT_TYPE_LABELS)).toHaveLength(29);
+    expect(Object.keys(DOCUMENT_TYPE_LABELS)).toEqual(expect.arrayContaining([...DOCUMENT_TYPES]));
+    expect(documentTypeLabel("SHOP_DRAWING")).toBe("Shop Drawing");
+    expect(documentTypeLabel("TECHNICAL_DATASHEET")).toBe("Technical Datasheet");
     expect(DOCUMENT_TYPE_OPTIONS.map((option) => option.value)).toEqual([...DOCUMENT_TYPES]);
     expect(documentTypeLabel("UNKNOWN")).toBe("Unclassified");
     expect(documentTypeLabel("SINGLE_LINE_DIAGRAM")).toBe("Single Line Diagram");

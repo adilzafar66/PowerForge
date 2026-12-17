@@ -46,7 +46,7 @@ export function DocumentTypeSection({
   /** Status line above the confirmed type. */
   children?: ReactNode;
 }) {
-  const editable = canMutate && row.status === "INCLUDED";
+  const editable = canMutate && row.status === "INCLUDED" && !row.classification_decision;
   const selectId = useId();
   const [type, setType] = useState<DocumentType>(row.document_type);
   const typeTouched = useRef(false);
@@ -90,7 +90,7 @@ export function DocumentTypeSection({
         Confirmed type
       </h3>
       <p className="m-0 text-workspace-body font-semibold text-ink">
-        {documentTypeLabel(row.document_type)}
+        {documentTypeLabel(row.display_document_type ?? row.document_type)}
       </p>
       {editable ? (
         <div className="mt-[15px]">

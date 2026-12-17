@@ -348,7 +348,7 @@ function SourceRow({
           {name}
         </p>
         <p className="m-0 mt-0.5 text-workspace-caption text-muted">
-          {documentTypeLabel(row.document_type)} ·{" "}
+          {documentTypeLabel(row.display_document_type ?? row.document_type)} ·{" "}
           {formatFileSize(row.document.size_bytes)}
         </p>
         {unavailable &&

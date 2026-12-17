@@ -60,7 +60,7 @@ export function DocumentClassificationPanel({
   const failed = attempt?.status === "FAILED";
   const typesDiffer =
     suggestion != null && suggestion.predicted_type !== row.document_type;
-  const editable = canMutate && row.status === "INCLUDED";
+  const editable = canMutate && row.status === "INCLUDED" && !row.classification_decision;
   const rationale = detail?.rationale ?? null;
   const keptCurrent = suggestion != null && kept === suggestion.prediction_id;
 
@@ -92,7 +92,7 @@ export function DocumentClassificationPanel({
               ],
               ["Accepted", suggestion.accepted ? "Yes" : "No"],
               ...(typesDiffer
-                ? ([["Confirmed", documentTypeLabel(row.document_type)]] as [
+                ? ([["Confirmed", documentTypeLabel(row.display_document_type ?? row.document_type)]] as [
                     string,
                     ReactNode,
                   ][])

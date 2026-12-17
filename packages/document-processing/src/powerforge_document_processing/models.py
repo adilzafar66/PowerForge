@@ -234,6 +234,15 @@ class RevisionDocument(Base):
     accepted_classification_prediction_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True)
     )
+    equipment_type: Mapped[str | None] = mapped_column(Text)
+    equipment_choice: Mapped[str | None] = mapped_column(Text)
+    equipment_subtype: Mapped[str | None] = mapped_column(Text)
+    equipment_scope: Mapped[str | None] = mapped_column(Text)
+    equipment_tag: Mapped[str | None] = mapped_column(Text)
+    classification_edited_fields: Mapped[list[str] | None] = mapped_column(JSONB(none_as_null=True))
+    decision_revision: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("0")
+    )
     document_number: Mapped[str | None] = mapped_column(Text)
     description: Mapped[str | None] = mapped_column(Text)
     notes: Mapped[str | None] = mapped_column(Text)
@@ -467,6 +476,8 @@ class DocumentClassificationRun(Base):
         ),
     )
 
+    inspection_manifest: Mapped[dict | None] = mapped_column(JSONB)
+
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
@@ -596,6 +607,11 @@ class ClassificationPrediction(Base):
         document_classification_enum,
         nullable=False,
     )
+    equipment_type: Mapped[str | None] = mapped_column(Text)
+    equipment_choice: Mapped[str | None] = mapped_column(Text)
+    equipment_subtype: Mapped[str | None] = mapped_column(Text)
+    equipment_scope: Mapped[str | None] = mapped_column(Text)
+    equipment_tag: Mapped[str | None] = mapped_column(Text)
     confidence_score: Mapped[Decimal] = mapped_column(Numeric, nullable=False)
     confidence_band: Mapped[ConfidenceBand] = mapped_column(confidence_band_enum, nullable=False)
     alternatives: Mapped[list] = mapped_column(
