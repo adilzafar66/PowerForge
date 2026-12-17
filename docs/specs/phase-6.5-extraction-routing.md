@@ -1,0 +1,294 @@
+# PowerForge Phase 6.5
+**Document classification and extraction routing**
+
+**Milestone A complete for review · 16 December 2026**
+
+This document combines the product specification, baseline audit (§6), implementation plan (§7), acceptance scenarios (§8), evaluation proposal (§9) and outstanding decisions (§10). Implementation has not started.
+
+**Baseline** [Phase 6R closure, c2ace73](https://github.com/adilzafar66/PowerForge/commit/c2ace73dca37138a2fc47fd601f335754654e388) · Qualified runtime `b1d089c` · Database head `6r_0014t_parent_evidence`
+
+## 1. Outcome and boundaries
+
+An engineer can upload a document without filling in metadata, review an automatic classification suggestion, and start extraction at any time after processing succeeds. PowerForge uses one document-wide decision to choose the workflow. A confirmed single piece of equipment can receive attributes from multiple pages under one candidate. Other eligible documents keep the Phase 6R recognition workflow.
+
+**Agreed product scope.** Sections 2–5 capture the agreed behavior. UI copy and edge-case defaults are proposed. The implementation details, edge-case defaults and evaluation design in sections 6–10 are Milestone A proposals for independent review. This plan authorizes no paid calls, deployment or mutation of a working database.
+
+| Included in 6.5 | Reserved for later |
+|---|---|
+| Existing PDF, PNG, JPEG and single/multipage TIFF sources | Phase 6.6 adds image formats, including HEIC/HEIF, and native spreadsheet ingestion, extraction and evidence |
+| Whole-document classification and routing, existing page selection | Page-range classification, hybrid routing and selective recognition within a single run |
+| One user-confirmed owner per direct extraction run, independent page requests | Phase 7 resolves physical identity across sources. Phase 8 handles system topology |
+| Grouping equivalent assertions for review | Cross-page inference, precedence and conflict resolution remain deferred. Phase 9 handles reconciliation |
+
+Retain the review-assisted scope of Phase 6R. Neither classification confirmation nor grouping verifies a proposed engineering value or writes it to the authored model.
+
+## 2. Engineer workflow
+
+1. **Upload.** Remove the classification control from the upload popover. Preserve batch upload, format checks, source identity and processing. Each new revision document starts unclassified.
+2. **Suggest.** After successful processing, automatically queue classification for every eligible new document under the configured provider controls. Classify the whole file, even when extraction later uses a subset of pages. Reuse an existing valid suggestion for an inherited file with the same processing and classifier identities. Avoid duplicate calls on retries of the same event.
+3. **Review.** Show confirmed metadata separately from the latest suggestion in the Documents inspector. Offer **Accept suggestion** and **Edit classification**. Permit manual entry before AI finishes, after a failure or without a suggestion. A later prediction cannot overwrite a manual decision. Keep classification optional.
+4. **Extract.** Show the selected pages, workflow, owner if applicable, reason for the route and expected calls in the existing extraction preview. Retain explicit extraction consent. A classification action never starts extraction. Do not ask engineers to choose stage numbers.
+5. **Inspect.** Show the route and confirmed inputs used by each run in Run Logs and the Debugger. The equipment viewer presents the owner, assertions, evidence and any discrepancies.
+6. **Correct.** Editing metadata affects future runs. Show when an existing result used different inputs. Offer a deliberate new extraction, retaining the original result and evidence. Never rewrite historical ownership.
+
+**Suggested inspector example**
+
+| Field | AI suggestion | Confirmed after review |
+|---|---|---|
+| Document type | Shop Drawing | Shop Drawing |
+| Equipment classification | Transformer | Transformer |
+| Equipment scope | Single | Single |
+| Equipment tag | TX-1 | TX-1 |
+
+Before acceptance the confirmed state is **Unclassified**. After confirmation the preview can say, “Extract attributes for TX-1 from pages 1–15. All selected pages will be assigned to this transformer.” Show a count of selected pages separately from the document page count. Avoid exposing confidence as proof of completeness.
+
+## 3. Classification contract
+
+### 3.1 Document type
+
+Use the following 19 labels. Group headings organize a searchable control and do not require another user selection.
+
+| Group | Allowed labels |
+|---|---|
+| Equipment documentation | Shop Drawing, Technical Datasheet, Product Catalogue, Nameplate, Equipment Photograph, Test Report, Protection Settings |
+| Schedules and lists | Equipment Schedule, Panel Schedule, Cable Schedule, Load Schedule, Bill of Materials |
+| Electrical drawings | Single-Line Diagram, Electrical Layout |
+| Engineering data and studies | Utility Fault Data, Study Report |
+| General | Mixed Document, Other, Unclassified |
+
+Classify the principal purpose of the uploaded file. A project-specific submittal with an embedded nameplate, bill of materials and diagram remains a Shop Drawing. A separately uploaded plate image is a Nameplate. A standalone table of circuits and loads is a Panel Schedule. A product family with unselected configurations is a Product Catalogue. A model-specific rating sheet is a Technical Datasheet.
+
+Use Mixed Document for substantive independent document types with no dominant purpose. Other means the type is understood but falls outside the list. Unclassified represents the absence of a confirmed type. AI may abstain when uncertain. File format is detected separately.
+
+### 3.2 Equipment classification
+
+Use registry-backed options with stable machine keys. The table maps all 20 current registry types. Display the grouped choices below and keep the registry as the authority for valid types. The assembly labels are subject hints and never establish an extracted bus-type assertion by themselves.
+
+| UI group | Display label → registry key or subtype |
+|---|---|
+| Sources and power conversion | Utility Source → `UTILITY_SOURCE` · Generator → `SYNCHRONOUS_GENERATOR` · Transformer → `TWO_WINDING_TRANSFORMER` · UPS → `UPS` · VFD → `VFD` |
+| Distribution equipment | Bus → `BUS`. Also expose Switchgear, Switchboard, Panelboard, Motor Control Centre and Junction Box as `BUS` with respective subtype hints `SWITCHGEAR`, `SWITCHBOARD`, `PANELBOARD`, `MCC`, `JUNCTION_BOX` |
+| Protection and switching | LV Circuit Breaker → `LV_BREAKER` · MV/HV Circuit Breaker → `HV_BREAKER` · Recloser → `RECLOSER` · Overcurrent Relay → `OVERCURRENT_RELAY` · Fuse → `FUSE` · Single-Throw Switch → `SINGLE_THROW_SWITCH` · Double-Throw Switch → `DOUBLE_THROW_SWITCH` · Current Transformer → `CT` |
+| Conductors | Cable → `CABLE` |
+| Motors and loads | Induction Motor → `INDUCTION_MOTOR` · Static Load → `STATIC_LOAD` · Lumped Load → `LUMPED_LOAD` |
+| Reactive equipment | Capacitor → `CAPACITOR` · Reactor → `REACTOR` |
+| General | Mixed Equipment, Other Equipment, Unknown, Not Applicable. None establishes an exact registry owner |
+
+Show the exact supported type in the confirmation summary wherever the short label is broader. A three-winding transformer must never silently map to a two-winding transformer. A general label cannot authorize direct extraction until the supported type is established.
+
+### 3.3 Equipment scope and tag
+
+| Scope | Meaning across the entire file |
+|---|---|
+| Single | One identifiable equipment occurrence, including one utility supply point where applicable |
+| Multiple | Two or more independent occurrences, including separately supplied devices within an assembly |
+| Unknown | Insufficient evidence to establish multiplicity |
+| Not Applicable | No applicable equipment subject for this document workflow |
+
+Count physical occurrences independently of pages, rows, poles and available options. Repeated views of TX-1 describe one unit. Five supplied transformers remain Transformer / Multiple. A panel with supplied branch breakers is Panelboard / Multiple. Integrated trip units, blank spaces, future provisions, unselected alternatives and reference-only equipment do not add occurrences.
+
+Show an optional equipment tag for Single. AI may suggest it. Users may enter, correct or clear it. Preserve meaningful punctuation and case. Never substitute a catalogue number or schedule position. Clear any active tag when leaving Single while preserving prior run snapshots. A null tag is valid.
+
+Mixed Equipment requires Multiple or Unknown. A standalone system-level Single-Line Diagram receives Not Applicable for both equipment fields. Do not infer that a mixed document requires mixed equipment or vice versa.
+
+## 4. Routing contract
+
+Resolve one route per document on the server. **Direct** means one Stage 2 request per selected eligible page before retries. **Standard** means Stage 1 on each selected page, followed by Stage 2 only after eligible recognition. Apply ordinary source, permission, cost and readiness checks to both routes.
+
+| Situation at preview | Required behavior |
+|---|---|
+| Pending, failed, disabled, unaccepted or unclassified | Standard remains available without waiting for classification |
+| Confirmed applicable source, Single and exact supported registry type | Direct, with the confirmed tag or null |
+| Confirmed Multiple or Unknown | Standard. Search the full qualified equipment registry, even when the primary subject is known |
+| Single with unresolved or unsupported type | No direct route. Offer Standard where applicable or let the engineer correct the classification |
+| Confirmed standalone system SLD | Show topology extraction as deferred to Phase 8. Do not start topology work or assign a single equipment owner |
+| Mixed equipment and topology | Allow Standard for eligible equipment content. Make the unprocessed topology scope visible |
+| Reference material, no equipment subject or uncertain applicability | Never infer supply from a document label. Resolve eligibility against the Phase 6R scope before direct extraction |
+
+The engineer may select pages as today. Selecting page 40 of a Multiple document does not silently convert it to Single. Never switch routes midway, automatically start a second workflow or rerun because AI classification finishes.
+
+## 5. Single-equipment extraction and review
+
+**One owner.** At run creation, establish one immutable equipment candidate using the confirmed type and optional tag. Record that the engineer established its identity, including any accepted suggestion reference. Use a server-issued ID independent of tag and page. Keep the candidate scoped to this extraction run. The same file may be used in another revision with a different decision.
+
+**Independent pages.** Retain preparation, rendering, source hashes, page selection, concurrency, audit, validation and publication controls. Give Stage 2 each selected page image, the appropriate attribute definitions and guidance, and the pinned document type, equipment type, scope, optional tag and owner reference. Do not pass another page’s AI output into the request. The confirmed metadata guides interpretation. It supplies no independent source evidence for an attribute.
+
+**Evidence and uncertainty.** Preserve each assertion’s page, source digest, evidence fragments, origin, conditions, calculation inputs, disposition and support status. An irrelevant page may complete with zero assertions. Do not treat an empty response as a verified absence of equipment. Keep conflicts, alternatives and provisional values distinct. Do not calculate across pages.
+
+**Discrepancies.** Allow direct Stage 2 to report a secondary supplied device, incompatible type, conflicting tag or ambiguous ownership with page and supporting location when available. Highlight the issue in the viewer and Run Logs. Keep unrelated values off the confirmed owner. Allow supported values for that owner to survive independently. A flag does not create a second device, alter metadata or trigger another call. If the engineer corrects scope, offer fresh Standard extraction.
+
+**Grouping.** Group equivalent assertions for the same owner at read time. Require the same attribute, equivalent canonical value and unit, matching conditions, disposition, origin and compatible supporting provenance. When equivalence is uncertain, retain separate rows. Expand a group to see every original assertion, page and evidence fragment. Never collapse distinct owners, change stored assertions, select a winner by frequency or promote the result to verified.
+
+For example, three equivalent 1,500 kVA ANN observations appear together with three source links. A 2,000 kVA AFN rating remains separate. Two different impedance values under the same stated conditions stay visible for review.
+
+## 6. Milestone A implementation audit and proposed design
+
+**Recommendation.** Extend the existing classifier, reviewed operation and page worker. Make the Stage 2 prerequisite explicit at the few boundaries that require ownership. Keep one source preparation path, one scheduler and one attribute admission and publication pipeline. A confirmed subject is run-scoped. It does not resolve identity across runs. No additional AI pass, generic workflow engine, new queue or authored equipment is needed.
+
+### 6.1 Findings at `c2ace73`
+
+The runtime paths reviewed under `packages`, `services`, `database`, `apps/web/src`, `tools` and Compose have no Git differences from `b1d089c`. This is a source and migration review. The checks in §§7–9 are future acceptance tests. Paths below use package module names, API services under `services/api/src/powerforge_api` and components under `apps/web/src`.
+
+| Boundary | Existing behavior and dependency | Required change or risk |
+|---|---|---|
+| Upload and review | `document-upload.tsx` and `use-upload-queue.ts` carry one type through the batch. The upload route defaults to `UNKNOWN` but accepts other types. `lib/documents.ts` mirrors 17 enum values. The editor, reuse dialog, register filters, inspector and mixed-page viewer consume them | Removing the dropdown alone leaves a write path. Start new uploads unclassified on both sides. Keep revision inheritance and explicit reuse distinct from upload |
+| Prediction lifecycle | `document_worker/celery_app.py` calls `maybe_enqueue_classification` after processing commits. `ClassificationService.ensure_document_classification` reuses by identity, can requeue pending work and leaves failures for explicit retry. A partial unique index and conditional PENDING claim limit duplicates | Preserve this flow. Enqueue can fail after commit and a killed worker can leave RUNNING. Surface stalled attempts, do not infer provider non-delivery or automatically backfill old files |
+| Suggestion identity | `identity.py` includes processing run, provider, model, classifier, taxonomy, prompts and sampling. `summaries_for_documents` selects a completed suggestion by processing run. `DocumentService.accept_prediction` checks document, document scope and completion. Neither requires the latest compatible classifier. Retry copies old identity while execution uses current settings | Check full compatibility on reads, acceptance and dispatch. Include reasoning settings and the new output and coverage policy in identity. Fence old queued work and offer explicit reclassification on drift |
+| Decision lifetime | `powerforge_document_processing/models.py` stores document predictions and revision-level type plus accepted prediction ID. Metadata edits can clear that ID. `revision_documents.py` copies both on inheritance and `document_service.py` handles reuse overrides | Protect against stale manual and AI writes, retain accepted versus edited inputs and isolate child edits. Keep the immutable file, processing and suggestions shared |
+| Consent and reuse | `operation_plan.py` hashes planned documents and one policy. `operations.py` stores an expiring review, recomputes it at submit and persists item selections. `run_planning.py` ensures by document plus profile, pages and prepared/spatial pairs | The current hash cannot distinguish two confirmed owners. One operation can mix routes across documents. Pin each item's effective profile and decision through asynchronous preparation, reuse and live admission |
+| Work and transport | `extraction_profile.py` fixes the stage tuple. `profiles.py`, `dependencies.py`, `orchestration.py` and `stage_execution.py` check the profile, page prerequisite, no-call outcome, dispatch and result. `stage_contracts.py` and `attribute_admission.py` require an actual recognition result | Removing a unit alone would break dispatch and validation. Keep Standard's exact wire contract. Direct needs a distinct validated input, response, profile and request digest |
+| Publication and reads | `publication_records.py` resolves owners through same-page equipment candidates. `extraction_service.py` and `extraction_register.py` already filter by optional revision context. The register counts page candidates and labels a completed run with none as `recognition_empty`. `extraction_publication.py` groups by owner and paginates assertions. Debugger SQL and column grants read those links | Use the existing revision context for Direct. Count a confirmed owner separately from recognized occurrences and assertion rows. Update all queries and grants together, including successful empty outcomes |
+
+### 6.2 Classification contract and provider boundary
+
+- Keep stable machine keys for unchanged meanings. Extend the PostgreSQL `document_classification` enum and the Python read enum without deleting historical labels. Define the 19 selectable labels separately from enum iteration in `taxonomy.py`. Use `UNKNOWN` for the Unclassified display state and distinguish AI abstention from a confirmed decision. Keep the 20 registry keys authoritative. Represent a general equipment choice separately from an exact key and allow the five §3.2 hints only for BUS. Validate the mapping against the registry and UI in tests.
+- Use one typed payload for predictions and edits with document type, equipment selection (exact key and optional subtype, or general choice), scope and nullable tag. Reject inconsistent combinations in §3. Preserve a null tag on Single and clear it on a deliberate scope change. Do not silently coerce an invalid prediction, infer an assembly attribute or assign a default owner.
+- Extend existing list, detail, history and accept responses. Show the current confirmation, latest compatible completed suggestion, newest attempt and inspected coverage independently. Use the existing metadata edit and prediction acceptance endpoints with an expected decision revision. Apply the complete decision atomically under existing project/revision write locks. Check the included association, latest compatible prediction ID and expected revision again on write. Return a stale conflict and refresh on mismatch. Unrelated metadata PATCHes leave the decision intact.
+- Keep explicit accept, manual and edited-suggestion provenance, including the source prediction and edited fields when applicable. Copy the decision by value on inheritance or unchanged reuse. Revalidate overrides as a whole. Never update a parent revision or create a verified user identity from the act of confirmation. Older labels can be shown with an unambiguous display mapping, e.g. transformer shop drawing → Shop Drawing. Historical type alone establishes neither exact equipment nor Single.
+- Reuse `powerforge_ai.providers`, the fake adapter, `openai_classification.py`, worker and evaluation manifest. The existing request contains filename, extension, page count, up to five low-detail thumbnails and up to twenty native excerpts of 2,000 characters each. Mixed, Unknown or confidence below 0.85 currently triggers page batches of eight. Those predictions do not revise document scope. Retain existing page history. Never use a page prediction to choose a route.
+- Separate document-wide intent from inspected coverage. Record selected image pages, actual nonempty excerpt pages, truncation and processing identity. For 40 pages the five image positions are 1, 10, 20, 30 and 40. T04's last-page breaker is sampled. T06 must also test an interior scan, e.g. page 21, with no native text. A high score cannot establish Single on unseen pages. If the provider proposes Single without adequate coverage, retain the original suggestion for evaluation and mark the coverage gap for explicit review. Never silently rewrite the prediction. See §10 for the proposed coverage policy.
+- Compose enables classification with a fake classification provider on the extraction worker. `AI_CLASSIFICATION_ENABLED` and `AI_PROVIDER` are independent of `EXTRACTION_EXTERNAL_ENABLED` and extraction consent. Require compatible enqueue and worker configuration, enforce enablement at dispatch and preserve fake/off defaults. Classification can expose metadata and text as well as images. Require provider-specific data permission before external use. The adapter permits three attempts per logical request even with SDK retries disabled. Account for attempts separately from successful usage. No new retry loop, implicit external activation or scheduled historical sweep.
+
+### 6.3 Route, identity and execution
+
+1. **Resolve once per document at review.** Apply §4 to the confirmed revision decision after ordinary source and access checks. A pending or failed new attempt does not revoke a valid confirmation. Without confirmation, Standard remains available. Return route or exclusion, reason, confirmed context, selected versus total pages, expected first attempts and maximum reservations in the existing sources/preview dialog. A deferred topology-only document is an exclusion, never a third executable route. Resolve hidden bulk selections too.
+2. **Bind approval.** Put the route, effective profile hash, decision revision, provenance and confirmed fields on each `PlannedDocument`. Include these in the existing review hash. Recompute under the submission lock before consuming consent. A changed decision requires review again. Ignore suggestion-only changes. Preserve request-key replay of the same admitted operation. Use the stored item after admission, including while preparing sources. Replace the single operation-wide profile comparison in `advance_item` and `live_admission_authorized` with an exact match to the approved item profile for new batches. Preserve validation of prior Standard operations. Recheck access, cancellation, versions, exact source bindings and owning operation at dispatch without consulting mutable classification to reroute.
+3. **Separate review identity from execution identity.** Standard retains its existing profile, input hash and document-wide compatible reuse. Store the reviewed context on the operation item and distinguish the original run from later reuse. Never attribute a later confirmation to the original call. For Direct, use `context_revision_id` and `context_fingerprint` on the run. Hash the route, revision association, confirmed decision and contract alongside the profile, selected pages and exact binding pairs. Look up compatible work before issuing a new owner UUID. Re-extraction creates a fresh owner on a new run. Retry keeps the original. A tag match never authorizes reuse.
+4. **Plan actual work.** For P selected pages Standard attempts P recognition requests plus K attribute requests where 0 ≤ K ≤ P. Keep the existing committed no-eligible-attributes outcome on other successful pages. Direct plans P attribute units and zero recognition units, even when a page may yield nothing. Reserve per document up to `min(max_calls, P × stage_count × max_attempts)`, reject if the first-pass maximum exceeds the run cap, then sum for the operation. Keep separate OCR bounds and existing page, image, token, parallelism and lease limits. Use each item's profile for admission, retries and completion. Show estimates separately from actual calls and reuse.
+5. **Build Direct only from a checked run owner.** Bind version, page context, owner snapshot digest, one opaque reference, confirmed type, optional subtype, scope, document type and nullable tag. Send the same pinned page rendition and `attribute_catalog_for_types` for the exact type. Treat metadata as data. Attach no synthetic recognition, parent, evidence or prior page outputs. The Standard prompt requires recognized occurrences and an assertions-only response. Use a separately pinned Direct envelope with common attribute rules and a bounded discrepancies list. Preserve Standard prompt bytes, definitions, notes, guidance, model settings, schema, manifest and request digests.
+6. **Publish through the existing transaction.** Validate each prerequisite independently, then share the reference-to-type map, claim admission, normalization, support traces, quarantine and evidence logic. Direct permits INDIVIDUAL with its sole reference, UNCERTAIN with that possible reference, or UNASSIGNED with none. Reject SHARED or foreign references without remapping. Keep uncertain and unassigned claims separate from established links. Bind discrepancy kind, reported detail and optional source location to this page and owner. Preserve invalid-locator diagnostics and valid sibling claims. An invalid envelope cannot publish. Recheck exact body, audit binding, lease and prerequisite at settlement. No automatic recovery calls for unknown outcomes.
+7. **Read without rewriting.** Present one confirmed candidate even for a successful Direct run with zero assertions. Show zero recognized occurrences, zero recognition calls and actual page completion. Distinguish “no attributes returned” from Standard’s empty recognition. Keep a failed run out of effective-result selection. Show historic inputs, current differences and an explicit Re-extract action. Group only equivalent assertions under the same run owner after filtering and before pagination. Use exact canonical values and units, matching condition, origin and disposition, and compatible support, uncertainty, rationale and calculation inputs. Keep uncertain comparisons separate. Expose group count and distinct assertion count, stable expansion to each original ID and signed evidence. Do not use rounded display strings, treat group size as confidence or merge Standard occurrences.
+
+**Specification dependency.** The [attribute objective](phase-6r-attribute-extraction-objective.md) and [page contract](phase-6r-page-attribute-extraction.md) currently assume recognition establishes the owner. In D, document the narrow confirmed-owner alternative for Direct here. Keep their engineering scope, conventions and Standard requirements intact. The [Phase 4 classification decision](../../decisions/ADR-006-ai-document-classification.md) remains the basis for separating suggestions from revision decisions. Record the narrower compatible-suggestion rule and changed taxonomy when B is approved. A primary subject hint never constitutes extracted equipment.
+
+### 6.4 Database impact and transition
+
+Use forward migrations from `6r_0014t_parent_evidence`. Names below describe proposed changes. Do not edit historical migrations, rewrite results, reset extraction data or mutate the authored model.
+
+| Slice | Smallest required storage change | Integrity proof |
+|---|---|---|
+| B · Classification | Extend the enum used by `revision_documents` and `classification_predictions` in 0004/0006. Commit new enum values before using them. Add nullable typed decision fields and revision/provenance on the association, document prediction fields, and a bounded inspection manifest on the classification run. Reuse the accepted prediction FK for acceptance and distinguish an edit's source | Old rows remain readable with no new owner authority. Enforce field combinations, document-only prediction scope and same-document links. Keep completed predictions immutable and the one-live-identity index. Exercise edit, clear, copy and race cases |
+| D · Intent and owner | Extend existing operation item JSON and pinned run configuration. Add an explicit route discriminator for extraction runs, preserving historical Standard and local enrichment. Use one immutable run-owner row keyed by run, with unique owner ID, revision/document binding, decision snapshot and digest | Enforce exactly one owner for Direct before work can commit, none on Standard or enrichment. Check initiating association, revision and source together. Reject missing or duplicate owners and snapshot changes. Read prior operation payloads without manufacturing confirmed metadata |
+| D · Work and results | Extend `ck_extraction_purpose_metadata` and `extraction_binding_guard` in 0012 for a validated Direct profile with only ATTRIBUTE_EXTRACTION. Update `extraction_stage_guard` and the 0011 result check. Add a run-owner reference and digest alternative to the page-upstream FK | Recognition remains Standard only. Standard Stage 2 still requires a completed same-run, same-page recognition hash. Direct requires its own run-owner composite FK and digest, no upstream unit and no recognition skip. Reject missing or simultaneous prerequisites, wrong stages and invalid retry metadata |
+| D–E · Publication and audit | Keep page candidates and fragments. Prefer a small Direct owner association referencing the run owner and exact assertion/run/page/unit over weakening `extraction_attribute_owners`. Store discrepancies in the immutable page result. Adapt 0014o and successor result, owner, support, audit and deferred completeness checks. Extend restricted Debugger projections and grants minimally | Enforce mutually exclusive link paths, cardinality, source, assertion ordinal, trace and request hashes. Preserve lease fencing and atomic response, assertion, owner and evidence publication. Corruption must roll back and settle without partial projections |
+
+**Migration risk.** `stage_execution.require_extraction_schema` accepts only the exact current head. Even B's taxonomy migration would disable Standard with the old binary. Update the expected head and schema fixtures together at each deployable boundary. Test clean creation and populated upgrades on disposable databases, including historical profiles, prediction links, in-flight simulations and original result/audit digests. Verify mismatched versions fail closed. Coordinate API and workers with drained work before any later authorized cutover. Rehearse restoring a compatible snapshot and binary on disposable services. No destructive downgrade or replay of historical work.
+
+## 7. Implementation plan and acceptance gates
+
+Proceed in order. Each milestone depends on review of the preceding one. Keep the specification here and collect verification in one qualification record during implementation.
+
+### A — Architecture audit and implementation plan · complete for review
+
+The baseline, dependency trace, proposed database changes, contracts, test cases, risks and decisions are in this document. The [roadmap](../ROADMAP.md) and [status](../PROJECT_STATUS.md) separate routing from Phase 6.6 format expansion. Exit requires review of the decisions in §10 before the affected implementation. No migrations, provider calls or deployment in A.
+
+### B — Taxonomy and persistence
+
+1. Freeze writable keys, historical read mappings, validity matrix, provenance and revision semantics. Extend shared models, API schemas, filters and UI types without changing extraction behavior.
+2. Deliver the classification migration and exact schema gate together. Update metadata, acceptance, inheritance and reuse writers under the existing lock order. Exercise the proposed Direct database invariants on disposable data before locking in the D design.
+
+**Exit.** Test all 19 labels, 20 exact types, five hints, four general choices and four scopes. Cover invalid combinations, false broad mappings, nullable and cleared tags, unknown legacy keys, stale edits, foreign predictions, removal/restore, read-only revisions and independent child overrides (T05, T07, T09, T10, T13). Pass fresh and populated upgrade tests, historical reads and a Standard smoke test. Extend `test_classification_domain`, `test_classification_api`, `test_documents_mutations_api`, `test_revision_documents` and schema tests.
+
+### C — Automatic classification and Documents review
+
+1. Version the document classifier, align the fake and external contracts, log inspected coverage and make dispatch and acceptance identity checks consistent. Keep old page predictions readable.
+2. Remove upload classification. Reuse inspector, editor, reuse dialog, filters, polling and accessible controls. Add separate suggestion and confirmed summaries, manual entry, explicit acceptance, batch review, failure and retry states. Until D, offer only existing extraction behavior.
+
+**Exit.** T01, T02, T04–T07, T10 and T14 pass for classification. Include duplicate delivery, profile drift, disabled dispatch, delayed results, failed reclassification, unsampled scans, manual edits during polling and hidden selections. Confirm zero extraction calls from classification actions. Exercise processing and classification worker, service, API, evaluation, mocked OpenAI adapter and Documents component tests.
+
+### D — Single-equipment extraction
+
+1. Implement the server route decision and mixed-document batch preview first. Bind consent, per-item profiles, scope and owner inputs through synchronous submission and asynchronous preparation.
+2. Add Direct storage, profile, transport and prerequisite validation together. Include the discrepancy envelope and its integrity checks here so the contract need not change in E. Reuse existing claim validation, page concurrency, settlement and signed evidence. Test every owner boundary with invalid inserts.
+3. Expose route, reason, counts, owner provenance and compatible retry controls in the existing launch dialog, Run Logs and authenticated Debugger. Keep this work off a deployment target until review surfaces in E are ready.
+
+**Exit.** T02–T07 and T09–T14 pass for execution. Include mixed batches, duplicate submissions, reuse/detachment, late cancellation, source changes, reordered completion, unknown outcomes, empty/partial results, zero recognition dispatch for Direct and no bypass of consent. Compare Standard wire bytes and identities to `c2ace73`. Run profile, stage-contract, operations, parallel, page-admission, canonical publication, schema and Debugger integration suites.
+
+### E — Grouping, discrepancies and historical review
+
+Extend existing candidate queries, cursors, viewer and logs. Show secondary device, incompatible type, conflicting tag and ambiguous ownership separately. Keep support, original expressions, conditions and all evidence available. Include differences from current metadata and correction through a new review and consent.
+
+**Exit.** T03, T06, T08–T10 and T13 pass across desktop, mobile and keyboard flows. Verify stable filtered totals across page boundaries, no lost evidence, separate conflicting or conditional values, correct owner on empty pages, no mixed-run navigation and no extra calls. Standard shared, uncertain and unassigned assertions remain accessible. Check restricted access and exports in the Debugger.
+
+### F — Evaluation and closure
+
+Run all scenarios on disposable services, repeat the publication rollback case under concurrency and qualify packaged API, workers, web and Debugger. Verify provider isolation, migration compatibility, lint, typing, build and browser workflows. Run only separately approved engineering comparisons.
+
+**Exit.** Record T01–T14 results, exact identities, failed checks, costs and unmeasured cases under §9. Require independent disposition of engineering limitations and no unresolved integrity failure. Update project status and confirm the Phase 6.6 handoff. Release and deployment require separate decisions.
+
+## 8. Acceptance scenarios
+
+Run these with deterministic fixtures before considering paid evaluation. Call counts below assume successful first attempts and exclude separate classification calls.
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| T01 | Upload a batch of existing supported file types | No classification dropdown. Each successful new processing run queues classification once. Failed processing has no classification dispatch |
+| T02 | AI suggests Single while an engineer starts Standard extraction | Standard stays available. A late suggestion cannot modify the approved route or an earlier manual edit |
+| T03 | Confirm one transformer across 15 eligible pages, including a page with no tag or rating | One owner, zero Stage 1 calls, 15 direct Stage 2 calls. Empty pages add no invented values. A null equipment tag works |
+| T04 | Generator, pages 1–39, and separately supplied breaker on page 40 | Generator / Multiple. With all pages selected, 40 Stage 1 calls and Stage 2 only for eligible results. Do not limit recognition to generators |
+| T05 | Five transformers, one three-pole breaker, a panel with populated branches, and a breaker with integral trip unit, in four separate files | Respectively Transformer / Multiple, Breaker / Single, Panelboard / Multiple and Breaker / Single. Use the appropriate registry breaker type |
+| T06 | Scanned package with a secondary device outside the default thumbnail sample | Include in false-Single evaluation. No unconfirmed direct routing. If incorrectly confirmed, test discrepancy reporting with a known contradictory page |
+| T07 | Standalone SLD, embedded diagram in a transformer submittal, generic catalogue and unsupported transformer type | SLD has both equipment fields N/A. Embedded diagram preserves Shop Drawing. No direct assignment from generic options or an unsupported registry type |
+| T08 | Repeated ratings, different cooling conditions, two conflicting impedances and different origins | Group only equivalent assertions. All evidence remains inspectable. No automatic resolution or double counting of original records |
+| T09 | Edit confirmed type, tag or scope after preview, during execution and after completion | Refresh stale preview. Preserve active and past runs. Reuse only compatible results and explicitly start any new extraction |
+| T10 | Reuse a document across revisions with different confirmed subjects | Shared source and valid machine suggestion. Separate decisions and no incompatible owner or result reuse |
+| T11 | Fail one page, retry, cancel, resume, redeliver work and simulate an unknown provider outcome | Preserve committed pages and owner IDs. No duplicate publication, unauthorized resend or reconstruction of missing evidence |
+| T12 | Attempt cross-run ownership, wrong-page Standard prerequisite, or corrupted evidence publication | Reject and roll back invalid publication. Verify settlement and absence of partial projections, including the historical rollback regression |
+| T13 | Open historical and new runs from Documents and authenticated Debugger | Correct route, owner provenance, evidence and audit readback. Legacy identities remain readable. Read-only revisions reject edits |
+| T14 | Classification disabled, provider unavailable or malformed suggestion returned | No implicit confirmation. Surface a clear state and permit manual classification and Standard extraction |
+
+## 9. Evaluation and sign-off
+
+**Software gate.** All T01–T14 scenarios must pass. Require zero silent route changes, AI-only confirmations, fabricated recognition results, unauthorized dispatches, wrong-owner database links, partial publications or lost historical evidence. A settlement failure, unexpected resend, attribution across revisions, changed Standard request or bypassed permission stops progression. Preserve first-failure diagnostics. A subsequent passing test alone does not resolve a failed integrity check.
+
+**Engineering corpus proposal.** Use six development documents and six unseen holdouts. Independently label one complete file per row in each split. Avoid repeated pages or revisions of one package across splits. This is a sampling plan, not a claim that holdout files have been obtained or adjudicated.
+
+| Case | Development target | Independent holdout target | Reviewed expectation |
+|---|---|---|---|
+| 1 | Multipage two-winding transformer submittal | Different supplier, single two-winding transformer | Single. Include one sparse page, cooling conditions and repeated ratings |
+| 2 | Tagged induction motor datasheet | Untagged synchronous generator nameplate | Single exact type. Include nullable tag and an unrelated reference tag |
+| 3 | Panel schedule with populated branches | Multi-device switchboard package | Multiple. Distinguish assembly members from integral components |
+| 4 | Long scan with secondary breaker | Different scan with a conflicting tag on an unsampled device page | Multiple. Compare observed coverage with complete-file labels. Test a deliberately wrong Single only in isolation |
+| 5 | Repeated identical supplied units | Different repeated equipment type | Multiple even with identical model descriptions |
+| 6 | Generic product catalogue | Standalone system SLD | No Direct. Check unselected alternatives and topology deferral separately |
+
+Use existing Phase 6R material only as development data after checking whole-file scope. The four 33-byte files in `evals/classification/fixtures` exercise the fake classifier only. Extend the existing evaluation manifest and reuse extraction fixtures. Before any paid test, independently review and pin file and page digests, inspected pages, expected labels, exact subjects and tags, eligible routes, contradiction pages, registry opportunities, evidence requirements and ambiguous cases. Keep restricted files outside Git. Freeze requested bodies, profiles, prices, retry policy, maximum attempts, budget and stop conditions under separate authorization.
+
+| Measure | Scoring and proposed decision |
+|---|---|
+| Classification | Report exact type, registry and hint, scope confusion, tag present/absent and abstention by split. Count false Single among all suggested Singles and among true Multiples. Report missed true Singles and unavailable suggestions. Require review of every false Single. All-Unknown cannot establish usefulness |
+| Direct versus Standard | Pair the same selected pages of the four confirmed Single cases, using Standard before confirmation and Direct after. Include sparse and empty pages and Standard skips. Compare engineering-correct owner-linked recall over all frozen opportunities, accepted assertion correctness, wrong owners, missed secondary equipment and discrepancies over known contradictions. Review every misassignment and material loss. Do not credit a confirmed owner as AI recognition |
+| Evidence and usability | Score readable values, contextual sufficiency and occurrence localization independently from engineering accuracy. Trace each grouped member to its original page and source. Verify correction, conflict visibility and access to the prior run |
+| Cost and reliability | Separate classification document calls, page batches and retries from extraction. Report actual admissions, skips, errors, tokens, elapsed time and spend per route. Direct can send pages that Standard skips |
+
+Keep failed cases in denominators, report indeterminate judgments separately and show counts alongside rates. With only six files per split this is a feasibility screen. Approve numerical quality gates and final source identities before any live execution. Without live evidence report software qualification only. Carry forward the [seven accepted Phase 6R exceptions and operational limits](../PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision), including historical Retry restrictions, the unexplained settlement failure and lack of an exact combined live trial. They grant no exceptions to the new route.
+
+## 10. Decisions for independent review
+
+The product requirements in §§2–5 stand. The following implementation defaults remain proposals.
+
+| Decide before | Recommendation | Consequence or alternative |
+|---|---|---|
+| B · Decision writes | Require complete atomic classification edits and an expected decision revision. Keep historical labels read-only where ambiguous. Reject explicit non-Unclassified upload types with a clear instruction to edit after upload | Update API clients and UI together. Do not silently discard supplied metadata. Confirm how explicit reuse overrides copy or clear a decision |
+| C · Batch acceptance | Require a deliberate summary showing every selected file, exact owner, scope and nullable tag. Reject stale decisions per file and report failures individually | If full review cannot be shown, restrict Single acceptance to individual files. Acceptance never includes extraction consent |
+| C · Inspection coverage | Start with bounded document sampling and Unknown when file-wide Single is unsupported. Compare broader coverage offline on T04/T06. Keep existing page predictions informational for now | Full scan inspection would affect latency, data sharing and cost. Decide whether to retain automatic page batches after measuring value. Do not add a second AI decision by default |
+| D · Applicability | Require an affirmative supported subject within Phase 6R scope. Generic options, unresolved types and mixed topology never qualify by label. For unclear but potentially applicable content offer Standard. Exclude confirmed topology-only or clearly inapplicable material with a reason | Start with §4 and the qualified source scope. Decide how standalone utility data, settings, schedules, photos and test reports demonstrate applicability before allowing Direct. Never route by filename, confidence or selected page count |
+| D · Storage and contract | Use the existing context pair, a run owner and separate Direct links. Use one operation policy with route-specific profile pins on planned items. Validate the two ownership alternatives in PostgreSQL before final DDL | Reject any design that weakens Standard or invents page recognition. Confirm discrepancy limits and empty-result presentation before freezing Direct |
+| F · Engineering sign-off | Freeze independent sources and numerical gates after reviewing actual opportunity counts. Default to deterministic verification until a live comparison has explicit approval | Report untested scope and avoid general accuracy or cost claims from fixture results |
+
+## Repository references
+
+The following links are pinned to the Phase 6R closeout revision. They describe the implementation before Phase 6.5.
+
+- [Roadmap and phase sequencing](https://github.com/adilzafar66/PowerForge/blob/c2ace73dca37138a2fc47fd601f335754654e388/docs/ROADMAP.md)
+- [Run identity and page planning](https://github.com/adilzafar66/PowerForge/blob/c2ace73dca37138a2fc47fd601f335754654e388/packages/extraction/src/powerforge_extraction/run_planning.py)
+- [Preview and provider limits](https://github.com/adilzafar66/PowerForge/blob/c2ace73dca37138a2fc47fd601f335754654e388/packages/extraction/src/powerforge_extraction/operation_plan.py)
+- [Stage 2 prerequisite checks](https://github.com/adilzafar66/PowerForge/blob/c2ace73dca37138a2fc47fd601f335754654e388/packages/extraction/src/powerforge_extraction/stage_execution.py)
+- [Database publication and ownership constraints](https://github.com/adilzafar66/PowerForge/blob/c2ace73dca37138a2fc47fd601f335754654e388/database/migrations/6r_0014o_attribute_publication.py)
+- [Classification sampling defaults](https://github.com/adilzafar66/PowerForge/blob/c2ace73dca37138a2fc47fd601f335754654e388/packages/document-classification/src/powerforge_document_classification/profile.py)
+- [Start Extraction interface](https://github.com/adilzafar66/PowerForge/blob/c2ace73dca37138a2fc47fd601f335754654e388/apps/web/src/components/start-extraction-dialog.tsx)
+- [Equipment types](https://github.com/adilzafar66/PowerForge/blob/c2ace73dca37138a2fc47fd601f335754654e388/packages/engineering-model/src/powerforge_engineering_model/enums.py)
+- [Registry definitions and bus subtypes](https://github.com/adilzafar66/PowerForge/blob/c2ace73dca37138a2fc47fd601f335754654e388/packages/engineering-model/src/powerforge_engineering_model/registry_v1.py)
+- [Document classification acceptance and reuse](https://github.com/adilzafar66/PowerForge/blob/c2ace73dca37138a2fc47fd601f335754654e388/services/api/src/powerforge_api/services/document_service.py)
+- [Local provider settings](https://github.com/adilzafar66/PowerForge/blob/c2ace73dca37138a2fc47fd601f335754654e388/docker-compose.yml)
+- [Phase 6R qualification and exceptions](https://github.com/adilzafar66/PowerForge/blob/c2ace73dca37138a2fc47fd601f335754654e388/docs/PHASE6R_ENGINEERING_QUALIFICATION.md)
