@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import base64
+import json
 import socket
 from types import SimpleNamespace
+from uuid import uuid4
 
 import httpx
 import pytest
@@ -293,7 +295,11 @@ def test_whole_document_wire_is_one_exact_image_only_request():
     from types import SimpleNamespace
     from unittest.mock import Mock
 
-    from powerforge_document_classification.whole_document import PROMPT, WholeDocumentRequest
+    from powerforge_document_classification.whole_document import (
+        CONTRACT_HASH,
+        PROMPT,
+        WholeDocumentRequest,
+    )
 
     sdk = Mock()
     sdk.responses.create.return_value = SimpleNamespace(
@@ -320,6 +326,7 @@ def test_whole_document_wire_is_one_exact_image_only_request():
     assert wire["model"] == settings.ai_classification_model
     assert wire["timeout"] == settings.ai_classification_timeout_seconds
     assert wire["instructions"] == PROMPT
+    assert CONTRACT_HASH == "b099519de6eb8a2ef60d454465ccabffa5b7c6ac7d2f885766dd41a44d2804c7"
     assert wire["store"] is False
     assert [item["image_url"] for item in wire["input"][0]["content"]] == [
         "data:image/webp;base64,cGFnZS1vbmU=",
@@ -358,46 +365,83 @@ def test_whole_document_wire_is_one_exact_image_only_request():
     )
 
 
-def test_whole_document_requests_mixed_equipment_even_when_one_registry_type_dominates():
+@pytest.mark.parametrize(
+    ("case", "pages", "registry_type", "subtype", "scope", "route"),
+    [
+        ("panel-1p-and-2p", 1, "BUS", "PANELBOARD", "SINGLE", "DIRECT"),
+        ("panel-3p-branch", 1, "BUS", "PANELBOARD", "MULTIPLE", "STANDARD"),
+        ("panel-indeterminate-poles", 1, "BUS", "PANELBOARD", "UNKNOWN", "STANDARD"),
+        ("panel-3p-main-and-indeterminate-branch", 1, "BUS", "PANELBOARD", "MULTIPLE", "STANDARD"),
+        ("same-type-panels", 2, "BUS", "PANELBOARD", "MULTIPLE", "STANDARD"),
+        ("switchboard-eligible-breakers", 2, "BUS", "SWITCHBOARD", "MULTIPLE", "STANDARD"),
+        ("mcc-with-eligible-starters", 2, "BUS", "MCC", "MULTIPLE", "STANDARD"),
+        ("panel-separately-supplied-transformer", 2, None, None, "MULTIPLE", "STANDARD"),
+        ("generator-and-breaker-on-page-40", 40, None, None, "MULTIPLE", "STANDARD"),
+        ("five-transformers", 5, "TWO_WINDING_TRANSFORMER", None, "MULTIPLE", "STANDARD"),
+        ("one-transformer-repeated-views", 5, "TWO_WINDING_TRANSFORMER", None, "SINGLE", "DIRECT"),
+        ("3p-breaker-with-integral-trip-unit", 1, "LV_BREAKER", None, "SINGLE", "DIRECT"),
+        ("two-pole-safety-switch", 1, "SINGLE_THROW_SWITCH", None, "SINGLE", "DIRECT"),
+    ],
+)
+def test_whole_document_refined_equipment_scope_contract(
+    case, pages, registry_type, subtype, scope, route
+):
+    """Exercise contract and routing with scripted labels, without testing model interpretation."""
     from unittest.mock import Mock
 
     from powerforge_document_classification.whole_document import WholeDocumentRequest
+    from powerforge_extraction.direct_ownership import extraction_route
 
+    general = "MIXED_EQUIPMENT" if registry_type is None else None
+    expected = {
+        "document_type": "SHOP_DRAWING",
+        "equipment": {"registry_type": registry_type, "general": general, "subtype": subtype},
+        "equipment_scope": scope,
+        "equipment_tag": None,
+    }
     sdk = Mock()
     sdk.responses.create.return_value = SimpleNamespace(
         status="completed",
         output=[],
-        output_text='{"document_type":"SHOP_DRAWING",'
-        '"equipment":{"registry_type":null,"general":"MIXED_EQUIPMENT","subtype":null},'
-        '"equipment_scope":"MULTIPLE","equipment_tag":null}',
+        output_text=json.dumps(expected),
         usage=_usage(),
     )
     request = WholeDocumentRequest(
-        filename="synthetic-assembly-and-transformer.pdf",
-        images=(
-            ClassificationImageInput(page_number=1, mime_type="image/webp", data=b"switchboard"),
-            ClassificationImageInput(page_number=2, mime_type="image/webp", data=b"transformer"),
+        filename=f"{case}.pdf",
+        images=tuple(
+            ClassificationImageInput(
+                page_number=page, mime_type="image/webp", data=f"fixture-page-{page}".encode()
+            )
+            for page in range(1, pages + 1)
         ),
     )
-    result = OpenAIClassificationProvider(_settings(), client=sdk).classify_whole_document(request)
-    instructions = sdk.responses.create.call_args.kwargs["instructions"]
-    assert (
-        "independently supplied equipment of two or more distinct supported registry types, "
-        "use MIXED_EQUIPMENT and MULTIPLE scope even if one type dominates."
-    ) in instructions
-    assert "Exclude integral components, generic requirements, reference-only equipment" in (
-        instructions
+    decision = (
+        OpenAIClassificationProvider(_settings(), client=sdk)
+        .classify_whole_document(request)
+        .result
     )
-    assert "One registry type can have MULTIPLE scope." in instructions
-    assert (
-        "Use MIXED_DOCUMENT when independent substantive document types have no dominant purpose."
-        in (instructions)
-    )
-    assert result.result.document_type == "SHOP_DRAWING"
-    assert result.result.equipment.general == "MIXED_EQUIPMENT"
-    assert result.result.equipment_scope == "MULTIPLE"
-    assert result.result.equipment_tag is None
+    assert decision.model_dump(mode="json") == expected
     sdk.responses.create.assert_called_once()
+    content = sdk.responses.create.call_args.kwargs["input"][0]["content"]
+    assert [base64.b64decode(item["image_url"].split(",", 1)[1]) for item in content] == [
+        image.data for image in request.images
+    ]
+
+    confirmed = SimpleNamespace(
+        id=uuid4(),
+        revision_id=uuid4(),
+        document_id=uuid4(),
+        decision_revision=1,
+        document_type=decision.document_type,
+        equipment_type=decision.equipment.registry_type,
+        equipment_subtype=decision.equipment.subtype,
+        equipment_scope=decision.equipment_scope,
+        equipment_tag=decision.equipment_tag,
+        accepted_classification_prediction_id=uuid4(),
+    )
+    actual_route, _, owner = extraction_route(confirmed)
+    assert actual_route == route
+    assert (owner is not None) == (route == "DIRECT")
 
 
 @pytest.mark.parametrize(

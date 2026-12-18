@@ -80,18 +80,20 @@ Show the exact supported type in the confirmation summary wherever the short lab
 
 | Scope | Meaning across the entire file |
 |---|---|
-| Single | One identifiable equipment occurrence, including one utility supply point where applicable |
+| Single | Exactly one established, independently extractable occurrence, including one utility supply point where applicable |
 | Multiple | Two or more independent occurrences, including separately supplied devices within an assembly |
 | Unknown | Insufficient evidence to establish multiplicity |
 | Not Applicable | No applicable equipment subject for this document workflow |
 
-Count physical occurrences independently of pages, rows, poles and available options. Repeated views of TX-1 describe one unit. Five supplied transformers remain Transformer / Multiple. A panel with supplied branch breakers is Panelboard / Multiple. Integrated trip units, blank spaces, future provisions, unselected alternatives and reference-only equipment do not add occurrences.
+Classify the equipment and determine its scope independently. An identifiable assembly retains its supported assembly type, even with independently extractable members. Multiple assemblies of the same type retain that classification with Multiple scope. Review all pages for separately supplied equipment. Use Mixed Equipment / Multiple when the source establishes eligible, independently supplied equipment of distinct supported registry types outside a common assembly relationship, regardless of relative frequency, prominence or page position.
+
+Count independently extractable physical occurrences, including eligible members of assemblies. Repeated views of TX-1 describe one occurrence. Five supplied transformers remain Transformer / Multiple. Integral components, generic requirements, blank spaces, future provisions, unselected alternatives and reference-only equipment do not add occurrences. Intentional markings can establish a selected configuration when distinguishable from ordinary formatting. Use Unknown if ambiguities in selection or the available detail prevent a reliable count.
+
+Align classifier scope with the Stage 1 LV breaker catalog restriction. Count eligible three-pole LV breakers and ignore one- and two-pole LV breakers. If indeterminate LV breaker pole counts prevent a reliable decision, use Unknown unless Multiple is already established. The restriction applies only to LV breakers. An assembly with no other eligible occurrences is Single only when supported by the available detail. For example, a lone panel with only one- and two-pole breakers is Single. With an eligible three-pole main or branch breaker it is Multiple. If its breakers cannot be counted reliably because the pole counts are unclear, it is Unknown.
 
 Show an optional equipment tag for Single. AI may suggest it. Users may enter, correct or clear it. Preserve meaningful punctuation and case. Never substitute a catalogue number or schedule position. Clear any active tag when leaving Single while preserving prior run snapshots. A null tag is valid.
 
 Mixed Equipment requires Multiple or Unknown. A standalone system-level Single-Line Diagram receives Not Applicable for both equipment fields. Do not infer that a mixed document requires mixed equipment or vice versa.
-
-The classifier proposes Mixed Equipment and Multiple whenever the package establishes independently supplied equipment of two or more distinct supported registry types, even when one type dominates the package. Integral components and reference-only equipment do not count toward this decision. Multiple occurrences of one registry type can retain that type with Multiple scope.
 
 ## 4. Routing contract
 
@@ -255,8 +257,8 @@ Run these with deterministic fixtures before considering paid evaluation. Call c
 | T01 | Upload a batch of existing supported file types | No classification dropdown. Each successful new processing run queues classification once. Failed processing has no classification dispatch |
 | T02 | AI suggests Single while an engineer starts Standard extraction | Standard stays available. A late suggestion cannot modify the approved route or an earlier manual edit |
 | T03 | Confirm one transformer across 15 eligible pages, including a page with no tag or rating | One owner, zero Stage 1 calls, 15 direct Stage 2 calls. Empty pages add no invented values. A null equipment tag works |
-| T04 | Generator, pages 1–39, and separately supplied breaker on page 40 | Generator / Multiple. With all pages selected, 40 Stage 1 calls and Stage 2 only for eligible results. Do not limit recognition to generators |
-| T05 | Five transformers, one three-pole breaker, a panel with populated branches, and a breaker with integral trip unit, in four separate files | Respectively Transformer / Multiple, Breaker / Single, Panelboard / Multiple and Breaker / Single. Use the appropriate registry breaker type |
+| T04 | Generator on pages 1–39, and a separately supplied eligible breaker on page 40 | Mixed Equipment / Multiple. One classifier request includes all 40 thumbnails in order. With all pages selected for Standard extraction, 40 Stage 1 calls and Stage 2 only for eligible results |
+| T05 | Transformer views versus five units, panelboard pole-count cases from §3.3, multiple panelboards, switchboard with eligible breakers, MCC with independently extractable starters, panelboard with separately supplied transformer, and eligible breaker with integral trip unit | Transformer / Single versus Transformer / Multiple. Apply §3.3 to the pole-count cases. Multiple panelboards and assemblies with eligible members retain their type with Multiple scope. Count a starter only where it maps independently to a supported registry type. The separately supplied transformer makes the package Mixed Equipment / Multiple. The integral trip unit leaves Breaker / Single |
 | T06 | Scanned package with a secondary device on a dense interior page | Send the full ordered thumbnail set or fail before dispatch. Include in false-Single evaluation. The later Direct workflow must report contradictory pages without rerouting |
 | T07 | Standalone SLD, embedded diagram in a transformer submittal, generic catalogue and unsupported transformer type | SLD has both equipment fields N/A. Embedded diagram preserves Shop Drawing. No direct assignment from generic options or an unsupported registry type |
 | T08 | Repeated ratings, different cooling conditions, two conflicting impedances and different origins | Group only equivalent assertions. All evidence remains inspectable. No automatic resolution or double counting of original records |
@@ -277,8 +279,8 @@ Run these with deterministic fixtures before considering paid evaluation. Call c
 |---|---|---|---|
 | 1 | Multipage two-winding transformer submittal | Different supplier, single two-winding transformer | Single. Include one sparse page, cooling conditions and repeated ratings |
 | 2 | Tagged induction motor datasheet | Untagged synchronous generator nameplate | Single exact type. Include nullable tag and an unrelated reference tag |
-| 3 | Panel schedule with populated branches | Multi-device switchboard package | Multiple. Distinguish assembly members from integral components |
-| 4 | Long scan with secondary breaker | Different scan with a conflicting tag on an interior device page | Multiple. Compare observed coverage with complete-file labels. Test a deliberately wrong Single only in isolation |
+| 3 | Panel schedule with source-reviewed breaker pole counts | Multi-device assembly package | Retain assembly type. Verify 1P/2P exclusion, supported 3P inclusions and appropriate Unknown for unreadable pole counts. Distinguish independently extractable members from integral components |
+| 4 | Long scan with a separately supplied eligible breaker | Different package with a separately supplied type on an interior page | Mixed Equipment / Multiple when the distinct device sits outside the assembly. Compare observed coverage with complete-file labels. Test a deliberately wrong Single only in isolation |
 | 5 | Repeated identical supplied units | Different repeated equipment type | Multiple even with identical model descriptions |
 | 6 | Generic product catalogue | Standalone system SLD | No Direct. Check unselected alternatives and topology deferral separately |
 
