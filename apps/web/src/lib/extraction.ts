@@ -48,6 +48,11 @@ export type EvidenceGroup = {
 };
 export type ExtractionDiscrepancy = { kind: string; detail: string };
 export type Region = { x: string; y: string; width: string; height: string };
+export type LocatorDecision = {
+  ordinal: number;
+  locator: { region: Region | null; whole_page_basis: string | null } | null;
+  issue: { category: string; error_type: string; path: (string | number)[] } | null;
+};
 export type ValueSourceSupport = "TEXT_MATCH" | "TEXT_MISMATCH" | "UNVERIFIED";
 export type ProposedValue = string | number | bigint | boolean | null;
 type Proposal = { value: Exclude<ProposedValue, null>; unit: string | null };
@@ -111,6 +116,44 @@ export type Candidate = CandidateBase & (
       locator_overflow: boolean;
     }
 );
+export type AttributeObservation = Extract<Candidate, { kind: "ATTRIBUTE" }> & {
+  page_number: number;
+  locators: LocatorDecision[];
+  calculation_input_locators: LocatorDecision[][];
+};
+export type AssertionGroup = {
+  id: string;
+  owner_id: string | null;
+  attribute_key: string;
+  canonical_value: AttributeObservation["canonical_value"];
+  condition: string | null;
+  origin: Origin;
+  disposition: string;
+  assertion_count: number;
+  page_numbers: number[];
+};
+export type AssertionGroupsPage = CursorPage<AssertionGroup> & { assertion_count: number };
+export type ReportedReviewIssue = {
+  id: string;
+  owner_id: string;
+  category: "SECONDARY_EQUIPMENT" | "INCOMPATIBLE_EQUIPMENT_TYPE" | "AMBIGUOUS_OWNERSHIP";
+  detail: string;
+  page_id: string;
+  page_number: number;
+  evidence: LocatorDecision[];
+};
+export type AttributeConflictIssue = {
+  id: string;
+  owner_id: string;
+  category: "ATTRIBUTE_CONFLICT";
+  attribute_key: string;
+  disposition: string;
+  condition: string | null;
+  context: "MATCHING_CONDITION" | "INCOMPLETE_CONTEXT";
+  assertion_count: number;
+  page_numbers: number[];
+};
+export type ReviewIssue = AttributeConflictIssue | ReportedReviewIssue;
 export type HistoryRun = Omit<RegisterRun, "profile_key"> & {
   selected_pages: number[];
   model: string;
@@ -154,11 +197,23 @@ export function failedRunPages(attempts: RunAttempt[]) {
 }
 
 export type AssertionCounts = { received: number; accepted: number; quarantined: number };
+export type ReviewClassificationFields = Pick<ReviewedClassification,
+  "document_type" | "registry_type" | "equipment_choice" | "subtype" | "scope" | "tag">;
+export type HistoricalClassificationReview = {
+  severity: "UNCHANGED" | "INFORMATIONAL" | "WARNING" | "UNAVAILABLE";
+  original: ReviewClassificationFields | null;
+  current: ReviewClassificationFields;
+  changed_fields: string[];
+  original_route: "DIRECT" | "STANDARD";
+  current_route: "DIRECT" | "STANDARD" | "TOPOLOGY_DEFERRED";
+  explanation: string;
+};
 export type RunDetail = {
   run: HistoryRun;
   operation_id?: string | null;
   reviewed_classification?: ReviewedClassification | null;
   reviewed_reuse?: { operation_id: string; classification: ReviewedClassification } | null;
+  classification_review?: HistoricalClassificationReview | null;
   confirmed_equipment?: {
     id: string;
     decision: Pick<ReviewedClassification, "registry_type" | "subtype" | "tag" | "source_prediction_id" | "decision_revision">;
@@ -319,6 +374,29 @@ export function getGroupCandidates(
     `${runPath(scope, runId)}/candidates${queryString({ view: "members", group_id: groupId, ...filters, cursor, candidate_id: candidateId })}`,
     { signal },
     { read: readCandidatePage },
+  );
+}
+
+export function getAttributeGroups(scope: DocumentScope, runId: string, filters: EvidenceFilters, cursor: string | null, signal?: AbortSignal) {
+  return request<AssertionGroupsPage>(
+    `${runPath(scope, runId)}/attribute-groups${queryString({ ...filters, cursor })}`,
+    { signal }, { read: readCandidatePage },
+  );
+}
+
+export function getReviewIssues(scope: DocumentScope, runId: string, cursor: string | null, signal?: AbortSignal) {
+  return request<CursorPage<ReviewIssue>>(
+    `${runPath(scope, runId)}/review-issues${queryString({ cursor })}`, { signal },
+  );
+}
+
+export function getReviewObservations(
+  scope: DocumentScope, runId: string, resource: "attribute-groups" | "review-issues", id: string,
+  filters: EvidenceFilters, cursor: string | null, signal?: AbortSignal,
+) {
+  return request<CursorPage<AttributeObservation>>(
+    `${runPath(scope, runId)}/${resource}/${encodeURIComponent(id)}/observations${queryString({ ...filters, cursor })}`,
+    { signal }, { read: readCandidatePage },
   );
 }
 

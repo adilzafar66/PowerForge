@@ -1,4 +1,5 @@
 import { extractionResponse, extractionStatus, operationsFixture } from "./extraction-fixtures.mjs";
+import { directReviewResponse, directRun } from "./direct-review-fixture.mjs";
 
 /** Synthetic records only. Served to both Next SSR and the browser. */
 const stamp = "2026-01-12T12:00:00Z";
@@ -226,6 +227,17 @@ const pageImages = {
 };
 /** Page images for signed artifact URLs. SVG keeps the fixture dependency-free. */
 export function fixtureAsset(url) {
+  const direct = url.pathname.match(/^\/fixture-assets\/(?:direct-)?page-([12])\.svg$/);
+  if (direct && process.env.VISUAL_DIRECT_REVIEW) {
+    const rows = direct[1] === "1" ? [[390, "Self-cooled (ONAN)", "750000 VA"]]
+      : [[320, "Self-cooled (ONAN)", "750 kVA"], [375, "Self-cooled (ONAN)", "800 kVA"],
+        [430, "Forced-air cooling (ONAF)", "1000 kVA"], [485, "Alternate fan package", "1250 kVA"],
+        [540, "Secondary equipment", "Auxiliary switch"]];
+    return { type: "image/svg+xml", body: sheet(`TX-01 · ${direct[1] === "1" ? "NAMEPLATE" : "RATING SCHEDULE"}`,
+      `<g stroke="#899aa8" fill="none"><rect x="54" y="258" width="740" height="300"/><path d="M430 258v300"/></g>
+        <g fill="#253d50" font-family="Arial,sans-serif" font-size="20">${rows.map(([y, label, value]) =>
+          `<text x="78" y="${y}">${label}</text><text x="475" y="${y}">${value}</text>`).join("")}</g>`) };
+  }
   const match = url.pathname.match(/^\/fixture-assets\/(page-\d)\.svg$/);
   if (!match || !pageImages[match[1]]) return undefined;
   return { type: "image/svg+xml", body: pageImages[match[1]] };
@@ -244,8 +256,14 @@ function documentResponse(url, rest) {
   const [, id, tail = ""] = rest.match(/^\/([^/]+)(.*)$/) ?? [];
   const row = documents.find((d) => d.id === id);
   if (!row) return undefined;
-  if (!tail) return row;
-  if (tail.startsWith("/extraction/") || tail.startsWith("/source-enrichment/")) return extractionResponse(url, tail);
+  if (!tail) return process.env.VISUAL_DIRECT_REVIEW && id === "doc"
+    ? { ...row, document_type: "SHOP_DRAWING",
+      document: { ...row.document, original_filename: "Transformer shop drawings.pdf" } }
+    : row;
+  if (tail.startsWith("/extraction/") || tail.startsWith("/source-enrichment/")) {
+    return (process.env.VISUAL_DIRECT_REVIEW && id === "doc" ? directReviewResponse(url, tail) : undefined) ??
+      extractionResponse(url, tail);
+  }
   if (tail === "/classification") return documentDetail(row);
   if (tail === "/classification/pages")
     return {
@@ -566,7 +584,15 @@ export function fixtureResponse(url, scenario, requestBody) {
   const suffix = revision[2];
   if (!suffix) return revisions.find((r) => r.id === revision[1]);
   if (suffix.startsWith("/extraction/operations")) return operationsFixture(url, requestBody, documents, revision[1]);
-  if (suffix === "/extraction/status") return extractionStatus(documents, url.searchParams, revision[1]);
+  if (suffix === "/extraction/status") {
+    const statuses = extractionStatus(documents, url.searchParams, revision[1]);
+    const document = process.env.VISUAL_DIRECT_REVIEW && statuses.items.find((item) => item.revision_document_id === "doc");
+    if (document) {
+      document.extraction.latest_attempt = directRun;
+      document.extraction.effective_result = directRun;
+    }
+    return statuses;
+  }
   if (suffix === "/documents") {
     const search = url.searchParams.get("search")?.toLowerCase();
     return {

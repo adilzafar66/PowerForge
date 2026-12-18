@@ -41,7 +41,8 @@ Run comparisons serially for each application checkout: Next development and pro
 
 ## Extraction review
 
-Set `VISUAL_EXTRACTION=1` for the evidence and history suite, or
-`VISUAL_EXTRACTION_OPERATIONS=1` for the consent wizard and operation suite. Use
-a separate `VISUAL_ARTIFACTS` directory for each mode. They exercise the current
-unified API shapes through synthetic fixtures at desktop and narrow widths.
+Set `VISUAL_EXTRACTION=1` for the Standard evidence and history suite,
+`VISUAL_EXTRACTION_OPERATIONS=1` for the consent wizard and operation suite, or
+`VISUAL_DIRECT_REVIEW=1` for Direct attribute groups, conflicts, evidence and
+historical classification. Use a separate `VISUAL_ARTIFACTS` directory for each
+mode. The suites use synthetic API fixtures at desktop and narrow widths.
