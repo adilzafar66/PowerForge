@@ -488,3 +488,35 @@ Score all attempted slots, including rejected or failed responses, against the f
 ```
 
 Schneider A reproduces the prior live request digest `5a61f4c42a7c06ee796f20db5053178209f6e158b1212129b25377c673a6e32b`. The baseline and candidate keep the same images and non-content fields. Missing and image-only inputs, multipage alignment, dense text, both limit types, artifact drift, one-shot mock execution and failure-inclusive scoring passed within a 64-test offline regression shard. Ruff and whitespace checks passed. The experiment awaits independent source-label and live execution approval.
+
+#### Authorized live comparison
+
+The 30 frozen slots completed on December 18, 2026, with zero retries and 30 unique provider response IDs. Each returned decision passed the provider JSON Schema and the local classifier contract. The comparison ran outside the application. There was no deployment or change to application classifications. The consumption ledger, individual outputs, usage and score are retained under the ignored `evals/classification/private/native-text-a4770b6/live-001/` directory.
+
+| Measure | A · Thumbnails | B · Thumbnails and native text |
+|---|---:|---:|
+| Document type correct | 12/15 | 9/15 |
+| Equipment registry type or general choice correct | 15/15 | 15/15 |
+| Equipment subtype correct | 13/15 | 14/15 |
+| Scope correct | 11/15 | 9/15 |
+| Principal tag correct | 6/15 | 12/15 |
+| All four fields correct | 0/15 | 6/15 |
+| False Single / false Multiple | 0 / 4 | 0 / 6 |
+| Cases with three identical valid decisions | 3/5 | 4/5 |
+| Provider schema / local validation failures | 0 / 0 | 0 / 0 |
+| Input tokens / cached input tokens | 27,579 / 25,266 | 47,349 / 38,191 |
+| Output tokens | 747 | 777 |
+| Median provider latency | 1,487 ms | 1,394 ms |
+| Estimated cost with reported caching | US$0.000857 | US$0.001686 |
+
+Total estimated token cost was US$0.002544 using published short-context Standard rates and reported cache usage. The uncached equivalent was US$0.008255. These are token-price estimates. [OpenAI API pricing](https://developers.openai.com/api/docs/pricing)
+
+| Case | A · Repetitions 1–3 | B · Repetitions 1–3 |
+|---|---|---|
+| Eaton 2N0M1 | Shop Drawing and Panelboard throughout. Scope Single, Multiple, Single. Tag null throughout. | Equipment Schedule and Panelboard throughout. Scope Multiple and tag null throughout. |
+| Schneider Panel B | Shop Drawing, Panelboard, Multiple and the correct tag throughout. | Shop Drawing, Multiple and the correct tag throughout. Subtype Switchboard, Panelboard, Panelboard. |
+| Three-pole main | Shop Drawing and Multiple throughout. Subtype Switchboard, Switchboard, Panelboard. Tag null throughout. | All three matched the frozen label, including the subtype and principal tag. |
+| Three-pole branches | Shop Drawing, Panelboard and Multiple throughout. Tag null throughout. | All three matched the frozen label, including the principal tag. |
+| Panelboard and transformer | Mixed Document throughout, differing from the frozen Shop Drawing label. Mixed Equipment, Multiple and null matched throughout. | Same result as A in all three repetitions. |
+
+Native text recovered the principal tag consistently on both positive breaker cases and corrected the three-pole main subtype. It did not resolve the false Multiple on Schneider. On Eaton 2N0M1, it made the false Multiple repeatable and changed the document type away from the frozen label. The mixed packet's document-type disagreement is shared by both arms, so it does not explain their difference. B used 72% more input tokens. The small cohort, related Eaton sheets and high cache usage limit generalization of the accuracy and latency results. Retain A as the production default. B's tag gains do not establish it as a correction for the scope problem.
