@@ -362,7 +362,7 @@ All verification used disposable infrastructure and fake or mocked providers. Th
 
 ## Milestone E — Direct review backend
 
-**Backend handoff** — Milestone D was independently approved at `9f785aa`. The backend qualification below was completed before the frontend follow-up. See [Documents review frontend](#milestone-e--documents-review-frontend) for browser verification. The independent Milestone E acceptance gate remains open.
+**Status** — Milestone D is independently approved at `9f785aa`. The Milestone E backend is ready for independent review. UI integration, visual design and the desktop, mobile and keyboard acceptance checks are deferred to the UI follow-up. The full Milestone E acceptance gate remains open.
 
 The Direct run exposes paginated attribute groups, consolidated review issues and observation expansion. The database compares exact canonical values and filters originals before grouping. Expanded observations retain the original source values, conditions, page and attempt identities, evidence IDs and locator decisions. Issues retain their original provider categories and locations or link to all original assertions in a potential attribute conflict. Run details compare the original execution context with the current confirmation and keep later reuse separate. See [Milestone E API contracts](specs/phase-6.5-extraction-routing.md#e--grouping-discrepancies-and-historical-review).
 
@@ -374,7 +374,7 @@ The Direct run exposes paginated attribute groups, consolidated review issues an
 | T13 · API, database and Debugger | The backend shard passed 349 tests, including fresh schema installation, Standard candidate and evidence compatibility, retry and cancellation, and authenticated Debugger and restricted MinIO audit access. Historical Direct and Standard records were read from the populated disposable fixture, including records predating full classification snapshots. The standalone Debugger API suite passed 10 tests after its historical row fixture was updated to include the existing nullable confirmed-equipment column. |
 | Change boundary | Ruff and whitespace checks passed. The schema remains at `65_0019_reviewed_extraction`. Extractor, classifier, provider and frontend source files retain their baseline contents. All verification used disposable services and mocked or fake providers. |
 
-The conflict projection compares recorded conditions literally and treats missing conditions as incomplete context. It makes no engineering equivalence or precedence decisions.
+The conflict projection compares recorded conditions literally and treats missing conditions as incomplete context. It makes no engineering equivalence or precedence decisions. UI and browser checks remain pending under the follow-up milestone.
 
 ### Milestone E corrective pass
 
@@ -398,21 +398,3 @@ Offline verification passed 153 tests against mocked providers and disposable Po
 The classifier now directs packages with independently supplied equipment of two or more distinct supported registry types to Mixed Equipment with Multiple scope, even when one type dominates. Integral components and reference-only equipment remain excluded. The Milestone D prompt snapshot above records the earlier dominance rule.
 
 An offline comparison of assembled 16-image requests verified that only the instructions changed and that the classifier contract hash changed from `a73c62ff459c77cd120749bc00282c1efa8d271bc69818d6bcd0e025c0909194` to `950a835825cd2068f1ce827e1d04099d9095bfd6a330e981d1bfb792f7cadd11`. The mocked-provider, disposable database and extraction regressions passed 163 tests. No live requests or service changes were made for this follow-up.
-
-## Milestone E — Documents review frontend
-
-**Status** — Frontend implementation and offline verification are complete. Independent Milestone E review remains open.
-
-- Direct review shows the pinned confirmed owner and uses the server's attribute groups and exact totals. Search, page scope, origin, ownership and review filters carry through to original observations. Conditions and technical dispositions remain visible. The expanded originals expose the proposed and normalized values, source expressions, origins, derivations and signed evidence.
-- Review issues are run-wide. The potential-conflict list expands into competing originals, while provider-reported equipment discrepancies show their own reported and invalid locations. Both navigate within the selected run's pinned sources. Narrow screens reveal the source canvas and return keyboard focus to the sidebar toggle.
-- Run Logs show the server comparison beside the original submission and later reuse provenance. A warning can advise re-extraction through the normal consent flow. Active Direct operations with published results can open those results while the run continues.
-- The first-page refresh after a publication-related cursor rejection preserves the selected run and filters. A late response from an earlier run cannot populate the current list. Standard uses its original equipment browse and evidence paths.
-
-| Check | Result |
-|---|---|
-| `npm run test` | 395 tests passed. Coverage includes scoped Direct requests, exact value readback, lazy observation expansion, stale cursor restart, delayed run-switch responses, signed evidence, missing and invalid locators, historical warnings and Standard behavior. |
-| `npm run lint`, `npx tsc --noEmit --incremental false`, `npm run build` | Passed. The production build used an isolated loopback fixture API. |
-| Production browser, Direct | 1440 × 1000 and 390 × 844 in Chrome. Nine captures passed and matched on repeat. Checks included keyboard traversal and activation, equivalent values in VA and kVA, conditional and alternative ratings, competing observations, reported and invalid locations, pinned source navigation and historical route changes. |
-| Production browser, Standard | The existing extraction scenario passed 32 captures across desktop and narrow widths, including equipment search, evidence, historical outcomes and read-only access. |
-
-The browser used the synthetic fixtures in `apps/web/visual`. Run the existing harness with `VISUAL_DIRECT_REVIEW=1` to reproduce Direct verification or `VISUAL_EXTRACTION=1` for Standard. Captures stay in the local `.visual-artifacts` directory. No backend behavior, working data or deployed services changed. No provider calls were made. Opening a saved URL after a full reload restores the pinned page for a reported discrepancy. Its approximate region can be selected again from Review issues. Live engineering behavior remains for Milestone F.

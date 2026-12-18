@@ -1,9 +1,9 @@
 # PowerForge Phase 6.5
 **Document classification and extraction routing**
 
-**Milestone E implemented · Independent acceptance pending**
+**Milestone E backend implemented · UI and full acceptance pending**
 
-This document combines the product specification, baseline audit (§6), implementation plan (§7), acceptance scenarios (§8), evaluation proposal (§9) and outstanding decisions (§10). Milestones A–D are approved. The [qualification record](../PHASE65_QUALIFICATION.md) records the Milestone E backend and frontend verification for independent review.
+This document combines the product specification, baseline audit (§6), implementation plan (§7), acceptance scenarios (§8), evaluation proposal (§9) and outstanding decisions (§10). Milestones A–D are approved. The [qualification record](../PHASE65_QUALIFICATION.md) records Milestone E backend verification separately from the pending UI acceptance.
 
 **Baseline** [Phase 6R closure, c2ace73](https://github.com/adilzafar66/PowerForge/commit/c2ace73dca37138a2fc47fd601f335754654e388) · Qualified runtime `b1d089c` · Database head `6r_0014t_parent_evidence`
 
@@ -238,11 +238,7 @@ The baseline, dependency trace, proposed database changes, contracts, test cases
 
 **History policy.** Compare the original confirmed execution context with the current saved revision decision. Ignore suggestion and provenance-only changes. A route, applicability or scope change warrants review, as does changing the exact Direct equipment type or subtype. Clearing a meaningful classification produces a warning even when the route and scope agree. Tag and document type changes are informational while context otherwise agrees. A Standard-to-Standard change of primary type or subtype is informational when scope and applicability agree. Historical Direct owner snapshots provide the original subject when full review provenance is unavailable. Standard reuse in another revision does not supply an original snapshot for that revision. Retry and Resume keep their original approval. Re-extraction requires deliberate review and consent.
 
-**Documents review.** A selected Direct run opens on its confirmed equipment and paginated attribute groups. Page scope, search, origin, ownership and review filters apply to groups and their original observations. Each group shows its normalized proposal when available, condition, origin, disposition, observation count and pages. Expansion preserves original values, derivations and source navigation. The Review issues view presents run-wide potential conflicts and AI-reported equipment discrepancies as separate advisory categories. Locate actions resolve only against the selected run's pinned source. Unavailable locators are described and whole-page access remains available. At narrow widths, locating evidence reveals the source canvas and retains the sidebar review state. On publication-related cursor conflicts, refresh the affected list from page one without changing the run or filters. Standard results retain their equipment observation browser.
-
-**Run Logs.** Display the recorded route, original and current classification, server severity and explanation, submission provenance and the separate later reuse context. A warning may suggest re-extraction where the original source is available. Retry and Resume keep the initial approval. Re-extract uses the current classification through the normal review and consent flow.
-
-**Acceptance.** Qualify T03, T06, T08–T10 and T13 against disposable or synthetic services. Exercise group and issue presentation, historical comparison, desktop and narrow-screen source navigation and keyboard controls. Milestone E remains open until independently accepted.
+**Acceptance.** Qualify backend portions of T03, T06, T08–T10 and T13 using disposable services. The separate UI follow-up owns group and issue presentation, historical comparison views, and desktop, mobile and keyboard checks. Milestone E remains open until those checks pass.
 
 ### F — Evaluation and closure
 
