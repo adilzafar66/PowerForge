@@ -620,6 +620,17 @@ class DocumentService:
             suggested = _decision_fields(prediction, prediction.predicted_type)
             if suggested is None:
                 raise ClassificationNotAcceptable("This historical prediction cannot be accepted")
+            # A tagless suggestion has no authority to clear a compatible confirmed tag.
+            current = _decision_fields(association, association.document_type)
+            if (
+                not write.clear_equipment_tag
+                and current is not None
+                and current.equipment_tag is not None
+                and decision.equipment_tag is None
+                and suggested.equipment_tag is None
+                and decision.equipment == current.equipment
+            ):
+                decision = decision.model_copy(update={"equipment_tag": current.equipment_tag})
             edited = [
                 field
                 for field in ClassificationDecision.model_fields

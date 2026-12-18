@@ -226,6 +226,63 @@ def test_accept_tagged_multiple_suggestion(classification_http):
     assert accepted.json()["classification_decision"] == suggestion["decision"]
 
 
+def test_accept_tagless_suggestion_preserves_compatible_manual_tag(classification_http):
+    project = classification_http["project_id"]
+    revision = classification_http["revision_id"]
+    row = upload(project, revision).json()
+    document_id = row["document"]["id"]
+    url = _doc(project, revision, row["id"])
+    decision = {
+        "document_type": "SHOP_DRAWING",
+        "equipment": {"registry_type": "BUS"},
+        "equipment_scope": "SINGLE",
+        "equipment_tag": "LP-1",
+    }
+    edited = client.patch(
+        url,
+        json={
+            "classification_decision": {
+                "expected_decision_revision": 0,
+                "decision": decision,
+            }
+        },
+    )
+    assert edited.status_code == 200, edited.text
+    seeded = _add_run(
+        document_id,
+        _complete_processing(document_id),
+        predicted_type=DocumentClassification.SHOP_DRAWING,
+    )
+    with get_session_factory()() as session:
+        prediction = session.get(ClassificationPrediction, uuid.UUID(seeded["prediction_id"]))
+        prediction.equipment_type = "BUS"
+        prediction.equipment_choice = None
+        prediction.equipment_scope = "MULTIPLE"
+        session.commit()
+    suggestion = client.get(url).json()["classification"]["suggestion"]
+    assert suggestion["decision"]["equipment_tag"] is None
+    write = {
+        "expected_decision_revision": 1,
+        "source_prediction_id": seeded["prediction_id"],
+        "decision": suggestion["decision"],
+    }
+    accepted = client.patch(url, json={"classification_decision": write})
+    assert accepted.status_code == 200, accepted.text
+    assert accepted.json()["classification_decision"]["equipment_tag"] == "LP-1"
+    cleared = client.patch(
+        url,
+        json={
+            "classification_decision": {
+                **write,
+                "expected_decision_revision": 2,
+                "clear_equipment_tag": True,
+            }
+        },
+    )
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()["classification_decision"]["equipment_tag"] is None
+
+
 def test_accept_rejects_cross_document_page_and_failed_run(
     classification_http: dict[str, Any],
 ) -> None:

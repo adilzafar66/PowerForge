@@ -31,9 +31,18 @@ export function ClassificationReviewDialog({ projectId, revisionId, visibleIds, 
   const [saving, setSaving] = useState(false);
   const rows: ReviewRow[] = draft ?? (query.data ?? []).flatMap((row) => {
     const suggestion = row.classification.suggestion;
-    return suggestion?.decision && !row.classification_manually_confirmed && documentNeedsReview(row) ? [{
-      row, decision: suggestion.decision, prediction: suggestion.prediction_id, selected: false,
-    }] : [];
+    if (!suggestion?.decision || row.classification_manually_confirmed || !documentNeedsReview(row)) return [];
+    const decision = suggestion.decision;
+    const current = row.classification_decision;
+    const compatible = current && (["registry_type", "general", "subtype"] as const).every(
+      (key) => (current.equipment[key] ?? null) === (decision.equipment[key] ?? null),
+    );
+    return [{
+      row,
+      decision: compatible && decision.equipment_tag === null
+        ? { ...decision, equipment_tag: current.equipment_tag } : decision,
+      prediction: suggestion.prediction_id, selected: false,
+    }];
   });
   const selected = rows.filter((item) => item.selected && !item.saved);
   const hidden = selected.filter(({ row }) => !visibleIds.has(row.id)).length;
@@ -55,6 +64,8 @@ export function ClassificationReviewDialog({ projectId, revisionId, visibleIds, 
             expected_decision_revision: item.row.decision_revision ?? 0,
             source_prediction_id: item.prediction,
             decision: item.decision,
+            ...(item.row.classification_decision?.equipment_tag && item.decision.equipment_tag === null
+              ? { clear_equipment_tag: true } : {}),
           } });
           result = { saved: true, selected: false, error: undefined };
         } catch (error) {

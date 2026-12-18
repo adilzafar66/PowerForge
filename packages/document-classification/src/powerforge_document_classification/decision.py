@@ -93,3 +93,10 @@ class ClassificationDecisionWrite(BaseModel):
     expected_decision_revision: Annotated[int, Field(strict=True, ge=0)]
     decision: ClassificationDecision
     source_prediction_id: UUID | None = None
+    clear_equipment_tag: bool = False
+
+    @model_validator(mode="after")
+    def clear_requires_null_tag(self):
+        if self.clear_equipment_tag and self.decision.equipment_tag is not None:
+            raise ValueError("Clearing an equipment tag requires a null tag")
+        return self

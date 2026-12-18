@@ -34,6 +34,16 @@ class ProviderClassificationDecision(BaseModel):
     model_config = ConfigDict(extra="forbid")
     classification: ClassificationDecision
 
+    @model_validator(mode="before")
+    @classmethod
+    def set_internal_tag(cls, value):
+        if isinstance(value, dict) and isinstance(value.get("classification"), dict):
+            decision = value["classification"]
+            if "equipment_tag" in decision:
+                raise ValueError("Classifier responses cannot contain equipment tags")
+            return {**value, "classification": {**decision, "equipment_tag": None}}
+        return value
+
 
 def _strict_object(**properties: dict) -> dict:
     return {
@@ -55,11 +65,7 @@ def _provider_schema() -> dict:
     registry_type, _ = equipment["registry_type"]["anyOf"]
     general, _ = equipment["general"]["anyOf"]
     subtype, _ = equipment["subtype"]["anyOf"]
-    tag, null = decision["properties"]["equipment_tag"]["anyOf"]
-
-    # Match Python str.strip() without depending on the regex engine's definition of \s.
-    whitespace = "\\x09-\\x0d\\x1c-\\x20\\x85\\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000"
-    tag["pattern"] = rf"^[^\x00]*[^\x00{whitespace}][^\x00]*$"
+    null = {"type": "null"}
 
     ordinary_types = _string_enum(*sorted(WRITABLE_DOCUMENT_TYPES - {"SINGLE_LINE_DIAGRAM"}))
     registry_choices = [
@@ -87,7 +93,6 @@ def _provider_schema() -> dict:
                             ]
                         },
                         equipment_scope=_string_enum("SINGLE", "MULTIPLE", "UNKNOWN"),
-                        equipment_tag={"anyOf": [tag, null]},
                     ),
                     _strict_object(
                         document_type=ordinary_types,
@@ -97,7 +102,6 @@ def _provider_schema() -> dict:
                             subtype=null,
                         ),
                         equipment_scope=_string_enum("MULTIPLE", "UNKNOWN"),
-                        equipment_tag=null,
                     ),
                     _strict_object(
                         document_type=_string_enum(*sorted(WRITABLE_DOCUMENT_TYPES)),
@@ -105,7 +109,6 @@ def _provider_schema() -> dict:
                             registry_type=null, general=_string_enum("NOT_APPLICABLE"), subtype=null
                         ),
                         equipment_scope=_string_enum("NOT_APPLICABLE"),
-                        equipment_tag=null,
                     ),
                 ]
             }

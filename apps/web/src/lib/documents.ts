@@ -214,6 +214,7 @@ export type DocumentUpdateInput = {
     expected_decision_revision: number;
     decision: ClassificationDecision;
     source_prediction_id?: string | null;
+    clear_equipment_tag?: boolean;
   };
   document_type?: DocumentType;
   document_number?: string | null;

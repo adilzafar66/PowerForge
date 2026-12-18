@@ -35,12 +35,11 @@ def validator(schema):
     return Draft202012Validator(schema)
 
 
-def decision(*, document_type="SHOP_DRAWING", equipment=PANEL, scope="SINGLE", tag=None):
+def decision(*, document_type="SHOP_DRAWING", equipment=PANEL, scope="SINGLE"):
     return {
         "document_type": document_type,
         "equipment": equipment,
         "equipment_scope": scope,
-        "equipment_tag": tag,
     }
 
 
@@ -93,11 +92,13 @@ def test_every_taxonomy_selection_scope_and_tag_combination(validator):
         *({**PANEL, "subtype": subtype} for subtype in ASSEMBLIES),
         *({"registry_type": None, "general": general, "subtype": None} for general in GENERAL),
     ]
-    for document_type, selection, scope, tag in product(
-        sorted(WRITABLE_DOCUMENT_TYPES), equipment, SCOPES, (None, "PNL-1/A")
+    for document_type, selection, scope in product(
+        sorted(WRITABLE_DOCUMENT_TYPES), equipment, SCOPES
     ):
-        payload = decision(document_type=document_type, equipment=selection, scope=scope, tag=tag)
-        assert validator.is_valid({"classification": payload}) == locally_valid(payload), payload
+        payload = decision(document_type=document_type, equipment=selection, scope=scope)
+        assert validator.is_valid({"classification": payload}) == locally_valid(
+            {**payload, "equipment_tag": None}
+        ), payload
 
 
 def test_equipment_roles_are_mutually_exclusive_and_only_bus_can_have_subtype(validator):
@@ -109,36 +110,12 @@ def test_equipment_roles_are_mutually_exclusive_and_only_bus_can_have_subtype(va
     ):
         selection = {"registry_type": registry_type, "general": general, "subtype": subtype}
         payload = decision(equipment=selection, scope=scope)
-        assert validator.is_valid({"classification": payload}) == locally_valid(payload), payload
+        assert validator.is_valid({"classification": payload}) == locally_valid(
+            {**payload, "equipment_tag": None}
+        ), payload
 
 
-def test_tag_validity_and_length_match_local_validator(validator):
-    whitespace = [chr(code) for code in range(0x3100) if chr(code).isspace()]
-    tags = [
-        None,
-        "",
-        "A\x00B",
-        " \x00",
-        "a" * 200,
-        "a" * 201,
-        "🔌" * 200,
-        "🔌" * 201,
-        "\ufeff",
-        "PNL A\n",
-        123,
-        False,
-        *whitespace,
-        *(f"{char}PNL{char}" for char in whitespace),
-        "".join(whitespace),
-    ]
-    for tag in tags:
-        payload = decision(tag=tag)
-        assert validator.is_valid({"classification": payload}) == locally_valid(payload), repr(tag)
-
-
-@pytest.mark.parametrize(
-    "field", ["document_type", "equipment", "equipment_scope", "equipment_tag"]
-)
+@pytest.mark.parametrize("field", ["document_type", "equipment", "equipment_scope"])
 def test_provider_requires_every_decision_field(validator, field):
     payload = decision()
     del payload[field]
@@ -152,17 +129,10 @@ def test_provider_requires_explicit_equipment_fields(validator, field):
     assert not validator.is_valid({"classification": decision(equipment=selection)})
 
 
-def test_reported_failure_and_strict_envelope(validator):
-    valid = decision(scope="MULTIPLE", tag="PNL-1")
+def test_tags_are_absent_and_envelope_is_strict(validator):
+    valid = decision(scope="MULTIPLE")
     assert validator.is_valid({"classification": valid})
-    assert not validator.is_valid(
-        {
-            "classification": {
-                **valid,
-                "equipment": {"registry_type": None, "subtype": None, "general": "MIXED_EQUIPMENT"},
-            }
-        }
-    )
+    assert not validator.is_valid({"classification": {**valid, "equipment_tag": None}})
     assert not validator.is_valid({"classification": {**valid, "document_type": "UNCLASSIFIED"}})
     assert not validator.is_valid({"classification": {**valid, "document_type": "STUDY_DOCUMENT"}})
     assert not validator.is_valid(valid)
