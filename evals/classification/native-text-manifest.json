@@ -1,0 +1,216 @@
+{
+  "baseline_commit": "a4770b6",
+  "baseline_contract": "eed39f4e666e5186317e81b269d93c361ede28c85507d66272cbdddb8bed3ba6",
+  "settings": {
+    "model": "gpt-6-luna",
+    "effort": "none",
+    "timeout_seconds": 60,
+    "max_retries": 0,
+    "max_output_tokens": 512,
+    "image_detail": "low",
+    "service_tier": "default",
+    "store": false
+  },
+  "cases": [
+    {
+      "id": "eaton-2n0m1",
+      "source": "101946_Eaton_Extracted.pdf",
+      "source_sha256": "51c6f62845bd11d0eb95b0e5594aeba05bd7797a817dcbf581d03b9ce3265af9",
+      "processing_run_id": "377eaa53-bad6-4291-afc6-876b3ae91102",
+      "pages": [
+        {
+          "source_page": 1,
+          "mime_type": "image/webp",
+          "image_sha256": "96d2b3d2321535019cf4db26a9b9721e70aa9f2ccc7201723dd49a2ddd9fb50b",
+          "text_sha256": "f51cc19780638e9826a74af31a5db19932f0783c1247165f83f28b5f8faca055"
+        }
+      ],
+      "expected": {
+        "document_type": "SHOP_DRAWING",
+        "equipment": {
+          "registry_type": "BUS",
+          "general": null,
+          "subtype": "PANELBOARD"
+        },
+        "equipment_scope": "SINGLE",
+        "equipment_tag": "2N0M1"
+      },
+      "variants": {
+        "A": {
+          "body_sha256": "12e29a8376fd272bda845044ce8ad5cc5b15af3d05ddcfe1c305b1d5c9edde61",
+          "identity": "bdb3b0a05305b8719137d8831e6d411fc45a7d63502ffed269d56b14aabd1607"
+        },
+        "B": {
+          "body_sha256": "249f183d848b5d07ba97e07cfcdcf54803f7e43bea81692724e2d27ca1b77d63",
+          "identity": "3691cc56bd046f0f67c85b3ffa2ce6fe920896c9f827e04d7c9d1c47001e73b7"
+        }
+      }
+    },
+    {
+      "id": "schneider-panel-b",
+      "source": "101235_Schneider_Extracted.pdf",
+      "source_sha256": "c43cd6debd5681f6e1125f8e819cc06767e73f418299cf23789cc957e6291c1d",
+      "processing_run_id": "f4fa8b8d-b210-45d2-b1cc-403d63fd4407",
+      "pages": [
+        {
+          "source_page": 1,
+          "mime_type": "image/webp",
+          "image_sha256": "04a1b18f46d2adc50c4b4b1099bb6b426aa5b8b1db3275e3d1e560cded655bd8",
+          "text_sha256": "ba276231f0c18777b84fc61e8f42beb4550869f113c2e58aa66f5b1eaa3bf1b0"
+        }
+      ],
+      "expected": {
+        "document_type": "SHOP_DRAWING",
+        "equipment": {
+          "registry_type": "BUS",
+          "general": null,
+          "subtype": "PANELBOARD"
+        },
+        "equipment_scope": "SINGLE",
+        "equipment_tag": "Panel B"
+      },
+      "variants": {
+        "A": {
+          "body_sha256": "5a61f4c42a7c06ee796f20db5053178209f6e158b1212129b25377c673a6e32b",
+          "identity": "5908047b52fc995e9909bc6352be140d59776f03e5a3aeeb049863c084e500d6"
+        },
+        "B": {
+          "body_sha256": "3fff7813240a25f3eeb8759c29b8efc8c2e1f58ed60c3bf4dd41ab5cfa084851",
+          "identity": "a9887e2e3c63b8289b221634a53b32ac3fca1cf23027a0fd0f6f3dadd4f777ef"
+        }
+      }
+    },
+    {
+      "id": "three-pole-main",
+      "source": "eaton-panel-drawings.pdf",
+      "source_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+      "processing_run_id": null,
+      "pages": [
+        {
+          "source_page": 66,
+          "mime_type": "image/webp",
+          "image_sha256": "c74b274857c31bf1972193a0b4cc99f55f4d954e32352e72ac4670fbad5669ee",
+          "text_sha256": "f1ed5f20c235b68ac8457fd23ccf6af9c28a2d2da219f3b13254b9eb4b7ac65a"
+        }
+      ],
+      "expected": {
+        "document_type": "SHOP_DRAWING",
+        "equipment": {
+          "registry_type": "BUS",
+          "general": null,
+          "subtype": "PANELBOARD"
+        },
+        "equipment_scope": "MULTIPLE",
+        "equipment_tag": "6CRU-2"
+      },
+      "variants": {
+        "A": {
+          "body_sha256": "555bc0e0188e7ab017959c5bd4534dd97189123742df1fdd73653b43021d16cb",
+          "identity": "76dc7aa953aed55958ced54196f0391d5d04e7592e641e6f85a3cb71c921cb25"
+        },
+        "B": {
+          "body_sha256": "6a7faa81324e319520a523ed45721c0dba698d43c201fb4e537c14ad9d7d5c74",
+          "identity": "3711f4cd359f0e24fdbd80c3f698360734f8da140b920108c6552730e7624070"
+        }
+      }
+    },
+    {
+      "id": "three-pole-branches",
+      "source": "eaton-panel-drawings.pdf",
+      "source_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+      "processing_run_id": null,
+      "pages": [
+        {
+          "source_page": 33,
+          "mime_type": "image/webp",
+          "image_sha256": "acee37765400535657cf2098c4a6391a234a210b10e8faefcc652c23d7fba683",
+          "text_sha256": "efbd0da9dfb09a82cec354538c5d8c6d0bb40bdb2c1ca42531d6dc7de9faa978"
+        },
+        {
+          "source_page": 34,
+          "mime_type": "image/webp",
+          "image_sha256": "65dab0bdb321211523e2de1c051a35b245dfeb48d3ebbed1c4f8494e7428b524",
+          "text_sha256": "6b594d2a2b9d8e1623cc7729b2e04676aa156d48ea877a566393fa44ccdb0019"
+        }
+      ],
+      "expected": {
+        "document_type": "SHOP_DRAWING",
+        "equipment": {
+          "registry_type": "BUS",
+          "general": null,
+          "subtype": "PANELBOARD"
+        },
+        "equipment_scope": "MULTIPLE",
+        "equipment_tag": "CDP-6EMS"
+      },
+      "variants": {
+        "A": {
+          "body_sha256": "ca3912f9fc33c9f0650c8484263e0531bbbe759ff89fc30f9a3885b7a9404a81",
+          "identity": "b7c30571971bc190371d997ed963be9158c0b608463472c24367f894e3395e55"
+        },
+        "B": {
+          "body_sha256": "4e384210c1391144462bfc74a302fa76fa6d4979d619d0ba6c9e04b9d9282649",
+          "identity": "cc45cc0e9bbe75b4c4008302cb6fc88e971c5ba0f693592c93bc619f18672c7d"
+        }
+      }
+    },
+    {
+      "id": "panel-and-transformer",
+      "source": "eaton-panel-drawings.pdf",
+      "source_sha256": "4b508db2d79ab46cb8da7384ce272fcc290efa6165e921359a25c4731791fb1c",
+      "processing_run_id": null,
+      "pages": [
+        {
+          "source_page": 31,
+          "mime_type": "image/webp",
+          "image_sha256": "4f37d6ad855e2f8a537f8f94fce7239ddb78fba9ef373f0f429d9c33b665f8c5",
+          "text_sha256": "88ac766f970f2cc85781e45ade6749ecde239ac6bd80351cb62aa59b73ae805f"
+        },
+        {
+          "source_page": 32,
+          "mime_type": "image/webp",
+          "image_sha256": "5e600c66c0f60251b4eaa08b719cc4c6f6543ca82134932222494815ca1615e9",
+          "text_sha256": "66d975e8251754521a07f6fdb326253dfb9598e365c5d4b80d523925bbb8cca9"
+        },
+        {
+          "source_page": 137,
+          "mime_type": "image/webp",
+          "image_sha256": "73a2d2edc91f92569d928375955b360250605c8e06bde5b32e6ee5e714dd4517",
+          "text_sha256": "51318ae90f6769618065eab3a2d796a099099eec9c8d2a88594a91f0e5637a3b"
+        },
+        {
+          "source_page": 138,
+          "mime_type": "image/webp",
+          "image_sha256": "b5a8ceef060afb40f668266cbf0e79135db4f058b5bdd2d6df04b64a8ade80e1",
+          "text_sha256": "88acf8e410549f70f2e9073e6860d0c373ed89ccb7b1b9dca1cae419d63f9ed6"
+        },
+        {
+          "source_page": 139,
+          "mime_type": "image/webp",
+          "image_sha256": "8e76e468c4281340e72bc733bfa38eb97c492520ce25c7a18b31c446ba74a2f0",
+          "text_sha256": "60942ce085027d700d5fe933a9d3c02b0abd0f6a41e34544a44ab1fe73cb74ec"
+        }
+      ],
+      "expected": {
+        "document_type": "SHOP_DRAWING",
+        "equipment": {
+          "registry_type": null,
+          "general": "MIXED_EQUIPMENT",
+          "subtype": null
+        },
+        "equipment_scope": "MULTIPLE",
+        "equipment_tag": null
+      },
+      "variants": {
+        "A": {
+          "body_sha256": "f9911fae03bcb57cdd6f365b7ae5551de1359c07647bdb753bb909206cf4b7fc",
+          "identity": "d5eecdd33ffeae6d3d1e2e5ca0fe898b60a3637be17fde3ed0483351beaae63e"
+        },
+        "B": {
+          "body_sha256": "d276f379bea2593bf911b124d8b59ff6afec5411a17bcd94322b535d0d9ec471",
+          "identity": "b1f9024a3fd61625fe60e9ccc4a79c754c33740b5fa986f496ba627bb15f1727"
+        }
+      }
+    }
+  ]
+}
