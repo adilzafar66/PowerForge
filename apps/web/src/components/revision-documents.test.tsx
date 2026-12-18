@@ -1647,22 +1647,23 @@ describe("AI classification drawer", () => {
 
   it("accepts a complete suggestion through the revision-fenced decision write", async () => {
     const user = userEvent.setup();
+    const taggedMultiple = { ...transformerDecision, equipment_scope: "MULTIPLE" as const };
     const row = makeRow({ name: "shop.pdf", decision_revision: 4,
-      classification: { enabled: true, suggestion: suggestion(), attempt: attempt({ status: "COMPLETED" }) },
+      classification: { enabled: true, suggestion: suggestion({ decision: taggedMultiple }), attempt: attempt({ status: "COMPLETED" }) },
     });
     list.mockResolvedValue([row]);
     update.mockResolvedValue(row);
     renderWorkspace(true);
     const drawer = await openDrawer(user, "shop.pdf");
     expect(within(drawer).getByText("Confirmed classification")).toBeInTheDocument();
-    expect(within(drawer).getByText(/Two-winding transformer.*Single.*TX-1/)).toBeInTheDocument();
+    expect(within(drawer).getByText(/Two-winding transformer.*Multiple.*TX-1/)).toBeInTheDocument();
     await user.click(within(drawer).getByRole("button", { name: "Accept suggestion" }));
     expect(update).toHaveBeenCalledWith(P, R, row.id, { classification_decision: {
-      expected_decision_revision: 4, source_prediction_id: "pred-1", decision: transformerDecision,
+      expected_decision_revision: 4, source_prediction_id: "pred-1", decision: taggedMultiple,
     } });
   });
 
-  it("edits classification while AI is unavailable and clears the tag outside Single", async () => {
+  it("edits classification while AI is unavailable and preserves the tag across applicable scopes and clears it for Mixed", async () => {
     const user = userEvent.setup();
     const row = makeRow({ name: "manual.pdf", document_type: "SHOP_DRAWING", decision_revision: 3,
       classification_decision: transformerDecision, classification: { enabled: false, suggestion: null, attempt: null },
@@ -1673,11 +1674,15 @@ describe("AI classification drawer", () => {
     const drawer = await openDrawer(user, "manual.pdf");
     await user.click(within(drawer).getByRole("button", { name: "Edit classification" }));
     await selectOption(within(drawer).getByLabelText("Equipment scope"), "MULTIPLE");
+    expect(within(drawer).getByLabelText("Equipment tag")).toHaveValue("TX-1");
+    await selectOption(within(drawer).getByLabelText("Equipment scope"), "UNKNOWN");
+    expect(within(drawer).getByLabelText("Equipment tag")).toHaveValue("TX-1");
+    await selectOption(within(drawer).getByLabelText("Equipment classification"), "MIXED_EQUIPMENT");
     expect(within(drawer).getByLabelText("Equipment tag")).toHaveValue("");
     await user.click(within(drawer).getByRole("button", { name: "Save classification" }));
     expect(update).toHaveBeenCalledWith(P, R, row.id, { classification_decision: {
       expected_decision_revision: 3,
-      decision: { ...transformerDecision, equipment_scope: "MULTIPLE", equipment_tag: null },
+      decision: { ...transformerDecision, equipment: { general: "MIXED_EQUIPMENT" }, equipment_scope: "UNKNOWN", equipment_tag: null },
     } });
   });
 
@@ -1794,6 +1799,7 @@ describe("AI classification drawer", () => {
     await user.click(hidden);
     expect(within(dialog).getByRole("status")).toHaveTextContent("1 selected");
     await user.click(hidden);
+    await selectOption(within(dialog).getByLabelText("Equipment scope for visible.pdf"), "MULTIPLE");
     const tag = within(dialog).getByLabelText("Equipment tag for visible.pdf");
     await user.clear(tag);
     await user.type(tag, "TX-2");
@@ -1803,7 +1809,7 @@ describe("AI classification drawer", () => {
     expect(await within(dialog).findByText("Saved")).toBeInTheDocument();
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Classification changed");
     expect(update).toHaveBeenCalledTimes(2);
-    expect(update.mock.calls[0][3].classification_decision?.decision.equipment_tag).toBe("TX-2");
+    expect(update.mock.calls[0][3].classification_decision?.decision).toMatchObject({ equipment_scope: "MULTIPLE", equipment_tag: "TX-2" });
     expect(update.mock.calls[1][3].classification_decision?.expected_decision_revision).toBe(2);
   });
 

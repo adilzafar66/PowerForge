@@ -73,7 +73,7 @@ def confirm(
                         "subtype": subtype,
                     },
                     "equipment_scope": "NOT_APPLICABLE" if topology else scope,
-                    "equipment_tag": None if topology or scope != "SINGLE" else tag,
+                    "equipment_tag": None if topology else tag,
                 },
             }
         },
@@ -218,6 +218,7 @@ def test_mixed_operation_retains_scope_and_stale_classification_blocks_admission
         new_source(ctx, name) for name in ("catalogue.pdf", "drawing.pdf", "sld.pdf")
     ]
     confirm(ctx, direct)
+    confirm(ctx, standard, scope="UNKNOWN", tag="Original panel")
     confirm(ctx, topology, document_type="SINGLE_LINE_DIAGRAM")
     plan, _ = reviewed(ctx, [topology])
     assert plan["review_hash"] is None and plan["items"][0]["route"] == "TOPOLOGY_DEFERRED"
@@ -228,7 +229,7 @@ def test_mixed_operation_retains_scope_and_stale_classification_blocks_admission
     assert by_route["DIRECT"]["first_pass_calls"] == 1
     assert by_route["DIRECT"]["routing_reason"] == "CONFIRMED_SINGLE"
     assert by_route["STANDARD"]["first_pass_calls"] == 2
-    assert by_route["STANDARD"]["routing_reason"] == "UNCONFIRMED"
+    assert by_route["STANDARD"]["routing_reason"] == "UNKNOWN_SCOPE"
     assert {item["route"] for item in plan["items"]} == {"STANDARD", "DIRECT"}
     confirm(ctx, direct, revision=1, tag="New tag")
     assert start_operation(ctx, stale).status_code == 409
@@ -251,7 +252,7 @@ def test_mixed_operation_retains_scope_and_stale_classification_blocks_admission
     pending = detail_operation(ctx, operation_id)["items"]
     assert any(item["layout"]["run_id"] and not item["extraction"]["run_id"] for item in pending)
     confirm(ctx, direct, revision=2, document_type="SINGLE_LINE_DIAGRAM")
-    confirm(ctx, standard, tag="Later classification")
+    confirm(ctx, standard, revision=1, scope="MULTIPLE", tag="Later panel")
     # A duplicate submission after either decision changes resolves to the same approved batch.
     assert start_operation(ctx, reviewed_body).json()["id"] == operation_id
 
@@ -311,7 +312,7 @@ def test_mixed_operation_retains_scope_and_stale_classification_blocks_admission
         report = client.get(f"{document_url(ctx, source)}/extraction/runs/{run_ids[route]}")
         assert report.status_code == 200, report.text
         info = report.json()
-        expected_tag = "New tag" if route == "DIRECT" else None
+        expected_tag = "New tag" if route == "DIRECT" else "Original panel"
         assert info["reviewed_classification"]["tag"] == expected_tag
         if route == "DIRECT":
             assert info["confirmed_equipment"]["decision"]["tag"] == expected_tag
@@ -326,7 +327,6 @@ def test_mixed_operation_retains_scope_and_stale_classification_blocks_admission
         )
 
     # A later confirmed Multiple decision can review the same Standard result for reuse.
-    confirm(ctx, standard, revision=1, scope="MULTIPLE")
     _, again = reviewed(ctx, [standard])
     reuse = start_operation(ctx, again)
     assert reuse.status_code == 202, reuse.text
@@ -337,7 +337,9 @@ def test_mixed_operation_retains_scope_and_stale_classification_blocks_admission
     historical = client.get(
         f"{document_url(ctx, standard)}/extraction/runs/{run_ids['STANDARD']}"
     ).json()
-    assert historical["reviewed_classification"]["scope"] is None
+    assert reused["reviewed_classification"]["tag"] == "Later panel"
+    assert historical["reviewed_classification"]["scope"] == "UNKNOWN"
+    assert historical["reviewed_classification"]["tag"] == "Original panel"
     assert historical["reviewed_reuse"]["classification"]["scope"] == "MULTIPLE"
 
 

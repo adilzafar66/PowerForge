@@ -1077,7 +1077,7 @@ def test_schema_successor_fences_old_attempts_and_reuses_only_current_prediction
     storage = InMemoryObjectStorage()
     ready = _ready(session, storage)
     document_id = ready.document.id
-    old_contract = "b099519de6eb8a2ef60d454465ccabffa5b7c6ac7d2f885766dd41a44d2804c7"
+    old_contract = "3b8c968dc719b3f0befd8099f620e0f1754cb1e67c64d2d6abd1f3bd71144c0a"
     with monkeypatch.context() as previous:
         previous.setattr(classification_service, "CONTRACT_HASH", old_contract)
         service, _, _, original = _finish(session, storage, ready)

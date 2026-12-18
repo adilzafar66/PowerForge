@@ -66,18 +66,9 @@ def _provider_schema() -> dict:
         {"$ref": "#/$defs/RegistryEquipment"},
         {"$ref": "#/$defs/BusWithSubtype"},
     ]
-    applicable_general = [value for value in general["enum"] if value != "NOT_APPLICABLE"]
-    single_general = [value for value in applicable_general if value != "MIXED_EQUIPMENT"]
-
-    def applicable_equipment(general_values: list[str]) -> dict:
-        return {
-            "anyOf": [
-                *registry_choices,
-                _strict_object(
-                    registry_type=null, general=_string_enum(*general_values), subtype=null
-                ),
-            ]
-        }
+    principal_general = [
+        value for value in general["enum"] if value not in {"MIXED_EQUIPMENT", "NOT_APPLICABLE"}
+    ]
 
     return {
         **_strict_object(
@@ -85,13 +76,26 @@ def _provider_schema() -> dict:
                 "anyOf": [
                     _strict_object(
                         document_type=ordinary_types,
-                        equipment=applicable_equipment(single_general),
-                        equipment_scope=_string_enum("SINGLE"),
+                        equipment={
+                            "anyOf": [
+                                *registry_choices,
+                                _strict_object(
+                                    registry_type=null,
+                                    general=_string_enum(*principal_general),
+                                    subtype=null,
+                                ),
+                            ]
+                        },
+                        equipment_scope=_string_enum("SINGLE", "MULTIPLE", "UNKNOWN"),
                         equipment_tag={"anyOf": [tag, null]},
                     ),
                     _strict_object(
                         document_type=ordinary_types,
-                        equipment=applicable_equipment(applicable_general),
+                        equipment=_strict_object(
+                            registry_type=null,
+                            general=_string_enum("MIXED_EQUIPMENT"),
+                            subtype=null,
+                        ),
                         equipment_scope=_string_enum("MULTIPLE", "UNKNOWN"),
                         equipment_tag=null,
                     ),

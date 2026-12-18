@@ -72,8 +72,8 @@ class ClassificationDecision(BaseModel):
         if self.equipment_tag is not None:
             if not self.equipment_tag.strip() or "\x00" in self.equipment_tag:
                 raise ValueError("Equipment tag must contain a valid identifier")
-            if self.equipment_scope != "SINGLE":
-                raise ValueError("Clear the equipment tag outside Single scope")
+            if self.equipment.general in {"MIXED_EQUIPMENT", "NOT_APPLICABLE"}:
+                raise ValueError("Mixed Equipment and Not Applicable require a null equipment tag")
         if (self.equipment_scope == "NOT_APPLICABLE") != (
             self.equipment.general == "NOT_APPLICABLE"
         ):

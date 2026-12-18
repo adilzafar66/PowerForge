@@ -50,7 +50,8 @@ def test_current_taxonomy_and_frozen_provider_vocabulary():
 @pytest.mark.parametrize(
     "changes",
     [
-        {"equipment_scope": "MULTIPLE"},
+        {"equipment_scope": "MULTIPLE", "equipment": {"general": "MIXED_EQUIPMENT"}},
+        {"equipment_scope": "NOT_APPLICABLE", "equipment": {"general": "NOT_APPLICABLE"}},
         {"equipment": {"registry_type": "THREE_WINDING_TRANSFORMER"}},
         {"equipment": {"registry_type": "CT", "subtype": "PANELBOARD"}},
         {"equipment": {"general": "MIXED_EQUIPMENT"}},
@@ -64,7 +65,7 @@ def test_reject_invalid_decision(changes):
         ClassificationDecision.model_validate(decision(**changes))
 
 
-def test_classification_revision_inheritance_reuse_and_clear(ctx):
+def test_classification_revision_inheritance_and_reuse_of_principal_tag(ctx):
     project, revision = ctx["project_id"], ctx["revision_id"]
     row = upload(project, revision).json()
     set_historical_type(row["id"], "TRANSFORMER_SHOP_DRAWING")
@@ -80,7 +81,7 @@ def test_classification_revision_inheritance_reuse_and_clear(ctx):
             json={
                 "classification_decision": {
                     "expected_decision_revision": 0,
-                    "decision": decision(equipment_tag=tag),
+                    "decision": decision(equipment_tag=tag, equipment_scope="MULTIPLE"),
                 }
             },
         )
@@ -116,17 +117,24 @@ def test_classification_revision_inheritance_reuse_and_clear(ctx):
         json={
             "classification_decision": {
                 "expected_decision_revision": 0,
-                "decision": decision(equipment_scope="MULTIPLE", equipment_tag=None),
+                "decision": decision(
+                    equipment_scope="UNKNOWN",
+                    equipment_tag=saved["classification_decision"]["equipment_tag"],
+                ),
             }
         },
     )
     assert cleared.status_code == 200, cleared.text
-    assert cleared.json()["classification_decision"]["equipment_tag"] is None
+    assert (
+        cleared.json()["classification_decision"]["equipment_tag"]
+        == saved["classification_decision"]["equipment_tag"]
+    )
     assert client.get(url).json()["classification_decision"] == saved["classification_decision"]
 
     with get_engine().connect() as conn, pytest.raises(IntegrityError), conn.begin():
         conn.exec_driver_sql(
-            "UPDATE revision_documents SET equipment_scope='MULTIPLE', equipment_tag='bad' "
+            "UPDATE revision_documents SET equipment_scope='MULTIPLE', equipment_type=NULL, "
+            "equipment_subtype=NULL, equipment_choice='MIXED_EQUIPMENT', equipment_tag='bad' "
             "WHERE id=%s",
             (row["id"],),
         )

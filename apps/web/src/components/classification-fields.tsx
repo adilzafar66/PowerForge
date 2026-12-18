@@ -55,6 +55,10 @@ function equipmentKey(equipment: ClassificationDecision["equipment"]) {
   return equipment.general ?? [equipment.registry_type, equipment.subtype].filter(Boolean).join("/");
 }
 
+function permitsTag(equipment: ClassificationDecision["equipment"], scope: ClassificationDecision["equipment_scope"]) {
+  return scope !== "NOT_APPLICABLE" && equipment.general !== "MIXED_EQUIPMENT" && equipment.general !== "NOT_APPLICABLE";
+}
+
 export function classificationLabels(value: ClassificationDecision) {
   return [DOCUMENT_TYPE_LABELS[value.document_type], equipmentLabels[equipmentKey(value.equipment)],
     scopes[value.equipment_scope], value.equipment_tag].filter(Boolean);
@@ -80,7 +84,7 @@ export function classificationFields(value: ClassificationDecision, onChange: (v
       const equipment_scope = general === "NOT_APPLICABLE" ? "NOT_APPLICABLE"
         : value.equipment_scope === "NOT_APPLICABLE" || (general === "MIXED_EQUIPMENT" && value.equipment_scope === "SINGLE")
           ? "UNKNOWN" : value.equipment_scope;
-      onChange({ ...value, equipment, equipment_scope, equipment_tag: equipment_scope === "SINGLE" ? value.equipment_tag : null });
+      onChange({ ...value, equipment, equipment_scope, equipment_tag: permitsTag(equipment, equipment_scope) ? value.equipment_tag : null });
     }}>
       {Object.entries(equipmentLabels).map(([key, title]) => <option key={key} value={key}>{title}</option>)}
     </Select>,
@@ -88,11 +92,11 @@ export function classificationFields(value: ClassificationDecision, onChange: (v
       const equipment_scope = next as ClassificationDecision["equipment_scope"];
       const equipment = equipment_scope === "NOT_APPLICABLE" ? { general: "NOT_APPLICABLE" as const }
         : value.equipment.general === "NOT_APPLICABLE" ? { general: "UNKNOWN" as const } : value.equipment;
-      onChange({ ...value, equipment, equipment_scope, equipment_tag: equipment_scope === "SINGLE" ? value.equipment_tag : null });
+      onChange({ ...value, equipment, equipment_scope, equipment_tag: permitsTag(equipment, equipment_scope) ? value.equipment_tag : null });
     }}>
       {Object.entries(scopes).map(([key, title]) => <option key={key} value={key} disabled={key === "SINGLE" && value.equipment.general === "MIXED_EQUIPMENT"}>{title}</option>)}
     </Select>,
-    <input key="tag" aria-label={label("Equipment tag")} className={inputClass} maxLength={200} disabled={value.equipment_scope !== "SINGLE"}
+    <input key="tag" aria-label={label("Equipment tag")} className={inputClass} maxLength={200} disabled={!permitsTag(value.equipment, value.equipment_scope)}
       value={value.equipment_tag ?? ""} onChange={(event) => onChange({ ...value, equipment_tag: event.target.value || null })} />,
   ];
 }

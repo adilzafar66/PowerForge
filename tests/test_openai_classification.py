@@ -330,7 +330,7 @@ def test_whole_document_wire_is_one_exact_image_only_request():
     assert wire["model"] == settings.ai_classification_model
     assert wire["timeout"] == settings.ai_classification_timeout_seconds
     assert wire["instructions"] == PROMPT
-    assert CONTRACT_HASH == "3b8c968dc719b3f0befd8099f620e0f1754cb1e67c64d2d6abd1f3bd71144c0a"
+    assert CONTRACT_HASH == "eed39f4e666e5186317e81b269d93c361ede28c85507d66272cbdddb8bed3ba6"
     assert wire["store"] is False
     assert [item["image_url"] for item in wire["input"][0]["content"]] == [
         "data:image/webp;base64,cGFnZS1vbmU=",
@@ -385,7 +385,7 @@ def test_whole_document_refined_equipment_scope_contract(
         "document_type": "SHOP_DRAWING",
         "equipment": {"registry_type": registry_type, "general": general, "subtype": subtype},
         "equipment_scope": scope,
-        "equipment_tag": None,
+        "equipment_tag": "LP-1" if subtype == "PANELBOARD" and case.startswith("panel-") else None,
     }
     sdk = Mock()
     sdk.responses.create.return_value = SimpleNamespace(
@@ -538,7 +538,7 @@ def test_whole_document_requires_explicit_nullable_fields(missing):
     assert error.value.code == ClassificationErrorCode.INVALID_PROVIDER_RESPONSE
 
 
-def test_whole_document_rejects_multiple_with_tag_without_retry_or_response_leak(caplog):
+def test_whole_document_rejects_mixed_equipment_with_tag_without_retry_or_response_leak(caplog):
     from unittest.mock import Mock
 
     from powerforge_document_classification.whole_document import WholeDocumentRequest
@@ -551,7 +551,11 @@ def test_whole_document_rejects_multiple_with_tag_without_retry_or_response_leak
             {
                 "classification": {
                     "document_type": "SHOP_DRAWING",
-                    "equipment": {"registry_type": "BUS", "general": None, "subtype": "PANELBOARD"},
+                    "equipment": {
+                        "registry_type": None,
+                        "general": "MIXED_EQUIPMENT",
+                        "subtype": None,
+                    },
                     "equipment_scope": "MULTIPLE",
                     "equipment_tag": "private-diagnostic-tag",
                 }

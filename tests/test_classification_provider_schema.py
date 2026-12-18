@@ -153,9 +153,16 @@ def test_provider_requires_explicit_equipment_fields(validator, field):
 
 
 def test_reported_failure_and_strict_envelope(validator):
-    valid = decision(scope="MULTIPLE")
+    valid = decision(scope="MULTIPLE", tag="PNL-1")
     assert validator.is_valid({"classification": valid})
-    assert not validator.is_valid({"classification": {**valid, "equipment_tag": "PNL-1"}})
+    assert not validator.is_valid(
+        {
+            "classification": {
+                **valid,
+                "equipment": {"registry_type": None, "subtype": None, "general": "MIXED_EQUIPMENT"},
+            }
+        }
+    )
     assert not validator.is_valid({"classification": {**valid, "document_type": "UNCLASSIFIED"}})
     assert not validator.is_valid({"classification": {**valid, "document_type": "STUDY_DOCUMENT"}})
     assert not validator.is_valid(valid)
