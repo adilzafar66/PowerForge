@@ -91,6 +91,8 @@ Show an optional equipment tag for Single. AI may suggest it. Users may enter, c
 
 Mixed Equipment requires Multiple or Unknown. A standalone system-level Single-Line Diagram receives Not Applicable for both equipment fields. Do not infer that a mixed document requires mixed equipment or vice versa.
 
+The classifier proposes Mixed Equipment and Multiple whenever the package establishes independently supplied equipment of two or more distinct supported registry types, even when one type dominates the package. Integral components and reference-only equipment do not count toward this decision. Multiple occurrences of one registry type can retain that type with Multiple scope.
+
 ## 4. Routing contract
 
 Resolve one route per document on the server. **Direct** means one Stage 2 request per selected eligible page before retries. **Standard** means Stage 1 on each selected page, followed by Stage 2 only after eligible recognition. Apply ordinary source, permission, cost and readiness checks to both routes.

@@ -698,6 +698,36 @@ def test_invalid_result_produces_no_suggestion(session: Session) -> None:
     assert service.latest_completed_document_prediction(ready.document.id) is None
 
 
+def test_incomplete_openai_response_records_diagnostic_without_a_prediction(
+    session: Session,
+) -> None:
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from extraction_worker.openai_classification import OpenAIClassificationProvider
+
+    storage = InMemoryObjectStorage()
+    ready = _ready(session, storage)
+    settings = _settings(ai_provider="openai")
+    client = Mock()
+    client.responses.create.return_value = SimpleNamespace(
+        status="incomplete",
+        incomplete_details=SimpleNamespace(reason="max_output_tokens"),
+        output=[],
+    )
+    provider = OpenAIClassificationProvider(settings, client=client)
+    service = ClassificationService(session, storage, RecordingEnqueue(), provider, settings)
+    run = service.ensure_document_classification(ready.document.id)
+    service.claim_and_classify(run.id)
+    service.claim_and_classify(run.id)
+
+    client.responses.create.assert_called_once()
+    assert run.status == ClassificationRunStatus.FAILED
+    assert run.error_code == ClassificationErrorCode.INVALID_PROVIDER_RESPONSE.value
+    assert run.error_message == "OpenAI reached the classification output token limit."
+    assert _predictions(session, run.id) == []
+
+
 def test_claim_runs_pending_to_completed_and_a_second_claim_is_idle(session: Session) -> None:
     storage = InMemoryObjectStorage()
     ready = _ready(session, storage)

@@ -330,11 +330,114 @@ def test_whole_document_wire_is_one_exact_image_only_request():
         for item in wire["input"][0]["content"]
     )
     assert "private org" not in str(wire)
+    equipment = wire["text"]["format"]["schema"]["$defs"]["EquipmentSelection"]["anyOf"]
+    null = {"type": "null"}
+    exact, bus, general = [branch["properties"] for branch in equipment]
+    assert exact == {
+        "registry_type": {"$ref": "#/$defs/EquipmentType"},
+        "general": null,
+        "subtype": null,
+    }
+    assert bus["registry_type"] == {"type": "string", "enum": ["BUS"]}
+    assert bus["general"] == null
+    assert "PANELBOARD" in bus["subtype"]["enum"]
+    assert general["registry_type"] == general["subtype"] == null
+    assert "UNKNOWN" in general["general"]["enum"]
+    assert all(
+        branch["required"] == ["registry_type", "general", "subtype"]
+        and branch["additionalProperties"] is False
+        for branch in equipment
+    )
 
     sdk.responses.create.return_value.output_text = '{"document_type":"SHOP_DRAWING"}'
     with pytest.raises(ClassificationProviderError) as error:
         adapter.classify_whole_document(request)
     assert error.value.code == ClassificationErrorCode.INVALID_PROVIDER_RESPONSE
+    assert (
+        error.value.diagnostic == "The OpenAI response failed classification contract validation."
+    )
+
+
+def test_whole_document_requests_mixed_equipment_even_when_one_registry_type_dominates():
+    from unittest.mock import Mock
+
+    from powerforge_document_classification.whole_document import WholeDocumentRequest
+
+    sdk = Mock()
+    sdk.responses.create.return_value = SimpleNamespace(
+        status="completed",
+        output=[],
+        output_text='{"document_type":"SHOP_DRAWING",'
+        '"equipment":{"registry_type":null,"general":"MIXED_EQUIPMENT","subtype":null},'
+        '"equipment_scope":"MULTIPLE","equipment_tag":null}',
+        usage=_usage(),
+    )
+    request = WholeDocumentRequest(
+        filename="synthetic-assembly-and-transformer.pdf",
+        images=(
+            ClassificationImageInput(page_number=1, mime_type="image/webp", data=b"switchboard"),
+            ClassificationImageInput(page_number=2, mime_type="image/webp", data=b"transformer"),
+        ),
+    )
+    result = OpenAIClassificationProvider(_settings(), client=sdk).classify_whole_document(request)
+    instructions = sdk.responses.create.call_args.kwargs["instructions"]
+    assert (
+        "independently supplied equipment of two or more distinct supported registry types, "
+        "use MIXED_EQUIPMENT and MULTIPLE scope even if one type dominates."
+    ) in instructions
+    assert "Exclude integral components, generic requirements, reference-only equipment" in (
+        instructions
+    )
+    assert "One registry type can have MULTIPLE scope." in instructions
+    assert (
+        "Use MIXED_DOCUMENT when independent substantive document types have no dominant purpose."
+        in (instructions)
+    )
+    assert result.result.document_type == "SHOP_DRAWING"
+    assert result.result.equipment.general == "MIXED_EQUIPMENT"
+    assert result.result.equipment_scope == "MULTIPLE"
+    assert result.result.equipment_tag is None
+    sdk.responses.create.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    ("status", "reason", "expected"),
+    [
+        (
+            "incomplete",
+            "max_output_tokens",
+            "OpenAI reached the classification output token limit.",
+        ),
+        (
+            "incomplete",
+            "content_filter",
+            "OpenAI stopped classification due to content filtering.",
+        ),
+        (
+            "incomplete",
+            "untrusted response data",
+            "OpenAI returned an incomplete classification response.",
+        ),
+        ("failed", None, "OpenAI did not complete the classification response."),
+        ("completed", None, "OpenAI returned a classification response without usage metadata."),
+    ],
+)
+def test_whole_document_response_failures_preserve_safe_diagnostics(status, reason, expected):
+    from unittest.mock import Mock
+
+    from powerforge_document_classification.whole_document import WholeDocumentRequest
+
+    sdk = Mock()
+    sdk.responses.create.return_value = SimpleNamespace(
+        status=status, incomplete_details=SimpleNamespace(reason=reason), output=[]
+    )
+    adapter = OpenAIClassificationProvider(_settings(), client=sdk)
+    request = WholeDocumentRequest(filename="fixture", images=(_image(),))
+    with pytest.raises(ClassificationProviderError) as error:
+        adapter.classify_whole_document(request)
+    assert error.value.code == ClassificationErrorCode.INVALID_PROVIDER_RESPONSE
+    assert error.value.diagnostic == expected
+    sdk.responses.create.assert_called_once()
 
 
 @pytest.mark.parametrize("limit", ["images", "payload", "context"])

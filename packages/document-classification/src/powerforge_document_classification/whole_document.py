@@ -35,6 +35,30 @@ for obj in [_SCHEMA, *_SCHEMA["$defs"].values()]:
         for prop in obj["properties"].values():
             prop.pop("default", None)
 
+# Enforce the selection rules in the provider schema as well as locally.
+_equipment = _SCHEMA["$defs"]["EquipmentSelection"]
+_registry_type, _ = _equipment["properties"]["registry_type"]["anyOf"]
+_general, _ = _equipment["properties"]["general"]["anyOf"]
+_subtype, _ = _equipment["properties"]["subtype"]["anyOf"]
+_null = {"type": "null"}
+_SCHEMA["$defs"]["EquipmentSelection"] = {
+    "anyOf": [
+        {
+            **_equipment,
+            "properties": {
+                "registry_type": registry_type,
+                "general": general,
+                "subtype": subtype,
+            },
+        }
+        for registry_type, general, subtype in (
+            (_registry_type, _null, _null),
+            ({"type": "string", "enum": ["BUS"]}, _null, _subtype),
+            (_null, _general, _null),
+        )
+    ]
+}
+
 CONTRACT_HASH = hashlib.sha256(
     json.dumps(
         [

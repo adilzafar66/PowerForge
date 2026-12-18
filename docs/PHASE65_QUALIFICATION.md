@@ -382,3 +382,19 @@ The conflict projection compares recorded conditions literally and treats missin
 - Clearing a confirmed Shop Drawing and Transformer decision now returns a historical review warning even when scope stays Unknown and routing stays Standard. The regression clears the decision through the document metadata API and reads the original run.
 
 The disposable regression shard passed 144 tests across Direct review and extraction, extraction operations, canonical publication and authenticated Extraction Debugger integration. Ruff lint, formatting and whitespace checks passed.
+
+### Live classification failure investigation
+
+Six one-page live classification requests on the existing configuration returned HTTP 200. Delta completed and saved a prediction with 51 output tokens. Two Schneider attempts and the Eaton, Siemens and Vista attempts failed with `INVALID_PROVIDER_RESPONSE`. The five failures saved neither predictions nor call usage. Their response bodies were unavailable, so the original rejection reasons and any connection to the 512-token output cap could not be established.
+
+The original wire schema admitted equipment field combinations that local validation rejected. The corrected equipment schema requires one exact registry type or one general classification and allows a subtype only for BUS. All three nullable equipment keys remain required. The classifier contract hash changes with the schema. Page coverage, instructions, model settings, output budget, classification fields and local decision validation are preserved.
+
+The failure record now distinguishes incomplete provider responses, output-token exhaustion, content filtering, missing usage metadata and contract validation failure with fixed diagnostic messages. It retains no provider payload or source content. Existing failed runs retain their original records. The historical failure causes and live behavior of the revised schema remain unverified.
+
+Offline verification passed 153 tests against mocked providers and disposable PostgreSQL. A JSON Schema comparison accepted all three valid equipment selections and rejected four invalid selections previously accepted by the wire schema. No provider calls were made and the working services were not redeployed.
+
+### Mixed equipment instruction follow-up
+
+The classifier now directs packages with independently supplied equipment of two or more distinct supported registry types to Mixed Equipment with Multiple scope, even when one type dominates. Integral components and reference-only equipment remain excluded. The Milestone D prompt snapshot above records the earlier dominance rule.
+
+An offline comparison of assembled 16-image requests verified that only the instructions changed and that the classifier contract hash changed from `a73c62ff459c77cd120749bc00282c1efa8d271bc69818d6bcd0e025c0909194` to `950a835825cd2068f1ce827e1d04099d9095bfd6a330e981d1bfb792f7cadd11`. The mocked-provider, disposable database and extraction regressions passed 163 tests. No live requests or service changes were made for this follow-up.

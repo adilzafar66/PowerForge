@@ -295,7 +295,7 @@ class ClassificationService:
         except ClassificationAssemblyError as exc:
             self._fail(run_id, exc.code)
         except ClassificationProviderError as exc:
-            self._fail(run_id, exc.code)
+            self._fail(run_id, exc.code, diagnostic=exc.diagnostic)
         except ValidationError:
             self._fail(run_id, ClassificationErrorCode.INVALID_PROVIDER_RESPONSE)
         except Exception as exc:
@@ -732,7 +732,9 @@ class ClassificationService:
             )
         )
 
-    def _fail(self, run_id: UUID, code: ClassificationErrorCode) -> None:
+    def _fail(
+        self, run_id: UUID, code: ClassificationErrorCode, *, diagnostic: str | None = None
+    ) -> None:
         self.session.rollback()
         run = self.session.get(DocumentClassificationRun, run_id)
         if run is None or run.status != ClassificationRunStatus.RUNNING:
@@ -740,7 +742,7 @@ class ClassificationService:
         document_id = run.document_id
         run.status = ClassificationRunStatus.FAILED
         run.error_code = code.value
-        run.error_message = _ERROR_MESSAGES.get(code, "Classification failed")
+        run.error_message = diagnostic or _ERROR_MESSAGES.get(code, "Classification failed")
         run.failed_at = datetime.now(UTC)
         self._commit()
         self._log_usage(run_id, document_id, ClassificationRunStatus.FAILED, error_code=code.value)

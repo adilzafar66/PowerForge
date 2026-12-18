@@ -23,6 +23,7 @@ class ClassificationErrorCode(StrEnum):
 class ClassificationProviderError(Exception):
     """A provider call failed before a usable classification result existed."""
 
-    def __init__(self, code: ClassificationErrorCode) -> None:
+    def __init__(self, code: ClassificationErrorCode, *, diagnostic: str | None = None) -> None:
         self.code = code
+        self.diagnostic = diagnostic
         super().__init__(code.value)

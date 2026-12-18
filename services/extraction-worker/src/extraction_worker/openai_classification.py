@@ -69,8 +69,25 @@ class OpenAIClassificationProvider:
             raise _map_sdk_error(exc) from None
         if _refused(response):
             raise ClassificationProviderError(ClassificationErrorCode.PROVIDER_REFUSAL)
+        if response.status == "incomplete":
+            reason = getattr(getattr(response, "incomplete_details", None), "reason", None)
+            raise ClassificationProviderError(
+                ClassificationErrorCode.INVALID_PROVIDER_RESPONSE,
+                diagnostic={
+                    "max_output_tokens": "OpenAI reached the classification output token limit.",
+                    "content_filter": "OpenAI stopped classification due to content filtering.",
+                }.get(reason, "OpenAI returned an incomplete classification response."),
+            )
         if response.status != "completed":
-            raise ClassificationProviderError(ClassificationErrorCode.INVALID_PROVIDER_RESPONSE)
+            raise ClassificationProviderError(
+                ClassificationErrorCode.INVALID_PROVIDER_RESPONSE,
+                diagnostic="OpenAI did not complete the classification response.",
+            )
+        if not getattr(response, "usage", None):
+            raise ClassificationProviderError(
+                ClassificationErrorCode.INVALID_PROVIDER_RESPONSE,
+                diagnostic="OpenAI returned a classification response without usage metadata.",
+            )
         try:
             return WholeDocumentResponse(
                 result=ClassificationDecision.model_validate_json(response.output_text),
@@ -78,7 +95,8 @@ class OpenAIClassificationProvider:
             )
         except (ValidationError, TypeError):
             raise ClassificationProviderError(
-                ClassificationErrorCode.INVALID_PROVIDER_RESPONSE
+                ClassificationErrorCode.INVALID_PROVIDER_RESPONSE,
+                diagnostic="The OpenAI response failed classification contract validation.",
             ) from None
 
     def classify_document(self, request: ClassifyDocumentRequest) -> DocumentClassificationResponse:
