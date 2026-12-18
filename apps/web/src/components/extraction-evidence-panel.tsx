@@ -5,13 +5,13 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ChevronLeft, ChevronRight, Focus, Info, Network, Scan } from "lucide-react";
 
 import { formatDateShort } from "@/lib/projects";
-import { DirectExtractionReview, type ReportedLocation } from "@/components/direct-extraction-review";
 import { useExtractionStatuses } from "@/components/document-extraction-panel";
-import { attributeSummaryValue, EvidencePagination, extractionWarning, PanelMessage, readableKey, EvidenceSearch } from "@/components/extraction-evidence-ui";
+import { attributeSummaryValue, EvidencePagination, extractionWarning, PanelMessage, readableKey } from "@/components/extraction-evidence-ui";
 import { clearEvidenceContext, ExtractionRunHistory } from "@/components/extraction-run-history";
 import { docButtonClass } from "@/components/documents-ui";
 import { Disclosure } from "@/components/ui/disclosure";
 import { KeyValueList } from "@/components/ui/key-value-list";
+import { SearchField } from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SidebarHeading } from "@/components/ui/sidebar-heading";
 import { Select } from "@/components/ui/select";
@@ -58,19 +58,11 @@ export function useViewerEvidence(scope: DocumentScope, params: Params, active: 
   const groupId = groupParam === "unassigned" ? groupParam : uuid(groupParam);
   const candidateId = uuid(params.get("candidate"));
   const opened = !!(runId && groupId);
-  const activeRun = activeExtractionRuns(status).some((run) => run.id === runId);
   const sources = useQuery({
     queryKey: [...key, "sources", runId],
     queryFn: ({ signal }) => getRunSources(scope, runId!, signal),
     enabled: active && !!runId,
-    refetchInterval: ({ state }) => jobInterval(activeRun, state.fetchFailureCount),
   });
-  const previousActiveRun = useRef(activeRun ? runId : null);
-  const refetchSources = sources.refetch;
-  useEffect(() => {
-    if (active && runId && !activeRun && previousActiveRun.current === runId) void refetchSources();
-    previousActiveRun.current = activeRun ? runId : null;
-  }, [active, activeRun, runId, refetchSources]);
   const selection = useQuery({
     queryKey: [...key, "candidate", runId, groupId, candidateId],
     queryFn: ({ signal }) => getGroupCandidates(scope, runId!, groupId!, {}, null, signal, candidateId!),
@@ -103,15 +95,13 @@ export function useViewerEvidence(scope: DocumentScope, params: Params, active: 
   };
 }
 
-export type Browser = ReturnType<typeof useViewerEvidence>;
+type Browser = ReturnType<typeof useViewerEvidence>;
 
 export function ExtractionEvidencePanel({
-  scope, params, browser, update, page, highlighted, canMutate, onReextract, onLocate, onReportedLocation, selectedReport,
+  scope, params, browser, update, page, highlighted, canMutate, onReextract, onLocate,
 }: {
   scope: DocumentScope; params: Params; browser: Browser; update: UpdateEvidenceRoute;
-  page: number; highlighted: boolean; canMutate: boolean; onLocate: (revealCanvas?: boolean) => void; onReextract: (run: HistoryRun, forceOcrPages: number[]) => void;
-  onReportedLocation: (location: ReportedLocation | null) => void;
-  selectedReport: string | null;
+  page: number; highlighted: boolean; canMutate: boolean; onLocate: () => void; onReextract: (run: HistoryRun, forceOcrPages: number[]) => void;
 }) {
   const run = browser.runId;
   const [visitedHistory, setVisitedHistory] = useState(browser.history);
@@ -119,13 +109,8 @@ export function ExtractionEvidencePanel({
   return <>
     <section id="viewer-equipment" role="tabpanel" aria-labelledby="viewer-tab-equipment"
       className={cn("flex min-h-0 flex-1 flex-col overflow-hidden", browser.history && "hidden")}>
-      {run && browser.sources.data?.route === "DIRECT" ?
-        <DirectExtractionReview key={JSON.stringify([browser.key, run])} scope={scope} runId={run} params={params} browser={browser}
-          update={update} page={page} onLocate={() => onLocate(true)} onReportedLocation={onReportedLocation} selectedReport={selectedReport} />
-        : run && browser.sources.isPending && !browser.sources.data ?
-          <p role="status" className="px-4 py-3 text-workspace-caption text-muted">Loading run sources…</p>
-          : <CandidateBrowser key={run} scope={scope} params={params} browser={browser}
-            update={update} page={page} highlighted={highlighted} onLocate={onLocate} />}
+      <CandidateBrowser key={run} scope={scope} params={params} browser={browser}
+        update={update} page={page} highlighted={highlighted} onLocate={onLocate} />
     </section>
     <section id="viewer-history" role="tabpanel" aria-labelledby="viewer-tab-history"
       className={cn("min-h-0 flex-1 overflow-auto", !browser.history && "hidden")}>
@@ -145,9 +130,11 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
   const lastRun = status?.extraction.latest_attempt;
   const result = status?.extraction.effective_result;
   const active = activeExtractionRuns(status);
+  const directRun = browser.sources.data?.route === "DIRECT";
   const selectedRunEmpty = (runId === result?.id && result?.recognition_empty) ||
     (!!browser.sources.data?.items.length &&
       browser.sources.data.items.every((item) => item.extraction_state === "NO_EQUIPMENT"));
+  const selectedDirectEmpty = runId === result?.id && result?.attributes_empty;
   const reviewingEarlier = !!(runId && (runId !== browser.latest || status?.pending_operation ||
     active.length || status?.pre_admission_outcome || (lastRun && lastRun.id !== runId)));
   const historicalRun = useQuery({
@@ -243,7 +230,7 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
 
   return (
     <>
-      <SidebarHeading title="Equipment observations" description="Page-local results · Not engineer-verified"
+      <SidebarHeading title="Equipment observations" description={directRun ? "Confirmed equipment · Page-level attributes for review" : "Page-local results · Not engineer-verified"}
         count={groups ? `${constrained ? `${groups.matching_equipment_total} of ${groups.equipment_total}` : groups.equipment_total} equipment · ${groups.matching_attribute_total} attributes`
           : currentOnly && !mayList && equipmentTotal !== undefined ? `0 of ${equipmentTotal} equipment · 0 attributes` : undefined} />
       <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-auto px-4 py-3">
@@ -251,7 +238,7 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
           <button type="button" className={docButtonClass("ghost", "tiny")} onClick={() => update({
             equipmentGroup: null, candidate: null, fragment: null, memberCursor: null, page: returnPage, returnPage: null,
           })}><ArrowLeft aria-hidden /> Back to equipment</button>
-          {groupId !== "unassigned" && !members?.group.confirmed && <button type="button" className={docButtonClass("ghost", "tiny")}
+          {groupId !== "unassigned" && !members?.group.confirmed && !directRun && <button type="button" className={docButtonClass("ghost", "tiny")}
             aria-label="Locate equipment"
             disabled={!identificationEvidence.length}
             aria-expanded={!!identification && identification.id === browser.candidateId && !showingParentEvidence}
@@ -263,13 +250,26 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
           {browser.explicitRun && browser.latest !== runId && <button type="button" className={docButtonClass("ghost", "tiny")}
             onClick={() => update({ ...clearEvidenceContext, extractionRun: null })}>View latest</button>}
         </PanelMessage>}
-        {selectedRunEmpty && <PanelMessage>
-          No equipment recognized on the selected pages.
+        {(selectedRunEmpty || selectedDirectEmpty) && <PanelMessage>
+          {selectedDirectEmpty ? "No attributes extracted for the confirmed equipment on the selected pages."
+            : "No equipment recognized on the selected pages."}
           {runId === browser.latest && status?.extraction.previous_populated_result && <button type="button"
             className={docButtonClass("ghost", "tiny")} onClick={() => update({
               ...clearEvidenceContext, extractionRun: status.extraction.previous_populated_result!.id,
             })}>View previous populated results</button>}
         </PanelMessage>}
+        {directRun && !opened && !!browser.sources.data?.discrepancies?.length && <details className="rounded-md border border-border p-3">
+          <summary className="cursor-pointer text-workspace-caption font-semibold text-ink">
+            Equipment scope review · {browser.sources.data.discrepancies.length}
+          </summary>
+          <ul className="m-0 space-y-2 pl-4 pt-2 text-workspace-caption">
+            {browser.sources.data.discrepancies.map((issue, index) => <li key={`${issue.page_id}-${index}`}>
+              <button type="button" className={docButtonClass("ghost", "tiny")}
+                onClick={() => update({ page: issue.page_number, candidate: null, fragment: null })}>Page {issue.page_number}</button>
+              {" "}{issue.detail}
+            </li>)}
+          </ul>
+        </details>}
         {statuses.error && <PanelMessage error retry={() => void statuses.refetch()}>{apiErrorOf(statuses.error).detail}</PanelMessage>}
         {browser.sources.error && <PanelMessage error retry={() => void browser.sources.refetch()}>Pinned run sources are unavailable.</PanelMessage>}
         {assertionCounts.quarantined > 0 && <PanelMessage>
@@ -282,7 +282,7 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
             options={[{ value: "all", label: "All pages" }, { value: "current", label: "Current page" }]}
             onChange={(value) => filter({ pageScope: value === "current" ? "current" : null })} />
           <div className="flex items-stretch gap-[7px]">
-            <EvidenceSearch value={search} onCommit={(value) => filter({ search: value || null })} />
+            <GroupSearch value={search} onCommit={(value) => filter({ search: value || null })} />
             <button type="button" className={cn(docButtonClass(), "h-[37px] px-[9px]")} aria-expanded={filtersOpen} aria-controls="equipment-filters"
               onClick={() => setFiltersOpen((open) => !open)}>Filters{Object.values(filters).filter(Boolean).length - Number(!!filters.search) - Number(!!filters.page_id) > 0 ? " · Active" : ""}</button>
           </div>
@@ -436,6 +436,28 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
       </div>
     </>
   );
+}
+
+function GroupSearch({ value, onCommit }: { value: string; onCommit: (value: string) => void }) {
+  const [draft, setDraft] = useState(value);
+  const last = useRef(value);
+  const callback = useRef(onCommit);
+  callback.current = onCommit;
+  useEffect(() => {
+    if (value === last.current) return;
+    last.current = value;
+    setDraft(value);
+  }, [value]);
+  useEffect(() => {
+    if (draft === last.current) return;
+    const delay = setTimeout(() => {
+      last.current = draft;
+      callback.current(draft);
+    }, 240);
+    return () => clearTimeout(delay);
+  }, [draft]);
+  return <SearchField value={draft} onChange={setDraft} maxLength={200} size="compact"
+    className="min-w-0 flex-1" label="Search tag, attribute or value" placeholder="Search tag, attribute or value…" />;
 }
 
 const engineeringWarnings: Readonly<Record<string, string>> = {

@@ -9,9 +9,8 @@ import { EvidencePagination, extractionChipTone, extractionWarning, PanelMessage
 import { itemActive, itemLabel, OperationAction, OperationProgress, useExtractionOperations } from "@/components/extraction-lifecycle";
 import type { UpdateEvidenceRoute } from "@/components/extraction-evidence-panel";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { documentTypeLabel, type DocumentType } from "@/lib/documents";
 import { apiErrorOf } from "@/lib/api";
-import { activeExtractionRuns, currentRunAttempts, failedRunPages, getHistory, getRunDetail, getRunSources, runHistoryAction, runState, type DocumentScope, type ExtractionStatus, type HistoricalClassificationReview, type HistoryRun, type ReviewClassificationFields, type RunDetail } from "@/lib/extraction";
+import { activeExtractionRuns, currentRunAttempts, failedRunPages, getHistory, getRunDetail, getRunSources, runHistoryAction, runState, type DocumentScope, type ExtractionStatus, type HistoryRun, type RunDetail } from "@/lib/extraction";
 import { pageRanges, type ReviewedClassification } from "@/lib/extraction-operations";
 import { formatDateShort } from "@/lib/projects";
 import { isRunning, jobInterval } from "@/lib/query-hooks";
@@ -29,7 +28,6 @@ export const clearEvidenceContext = {
   equipmentGroup: null, candidate: null, fragment: null, groupCursor: null,
   memberCursor: null, returnPage: null, search: null, pageScope: null, equipmentType: null,
   mapping: null, kind: null, origin: null, ownership: null, review: null,
-  directTab: null, reviewLocator: null,
 };
 
 export function ExtractionRunHistory({ scope, runId, update, canMutate, currentProcessingId, onReextract, status }: {
@@ -86,13 +84,9 @@ export function ExtractionRunHistory({ scope, runId, update, canMutate, currentP
       {active.map((active) => <section key={active.operation.id} className={runCard}>
         <RunHeading title="Current operation" state={itemLabel(active.item)} date={active.operation.created_at} />
         {active.operation.items.length > 1 && <p className="m-0 text-workspace-caption text-muted">Batch · {active.operation.items.length} documents</p>}
-        {active.item.route && <p className="m-0 text-muted">{active.item.route === "DIRECT" ? "Direct · Confirmed equipment" : readableKey(active.item.route)}</p>}
+        {active.item.route === "DIRECT" && <p className="m-0 text-muted">Direct · Confirmed equipment</p>}
         {active.item.reviewed_classification && <ClassificationReview classification={active.item.reviewed_classification} />}
         <OperationProgress item={active.item} />
-        {active.item.route === "DIRECT" && active.item.extraction.run_id && <ActiveDirectReview
-          scope={scope} runId={active.item.extraction.run_id} onResults={() => update({
-            ...clearEvidenceContext, extractionRun: active.item.extraction.run_id, evidenceTab: null, page: active.item.pages[0] ?? 1,
-          })} />}
         {canMutate && active.item.can_cancel && <OperationAction scope={scope} {...active} action="cancel" />}
         <RunTechnicalDetails operationId={active.operation.id} runId={active.item.extraction.run_id ?? undefined} />
       </section>)}
@@ -119,21 +113,6 @@ export function ExtractionRunHistory({ scope, runId, update, canMutate, currentP
       })}
       {query.data && <EvidencePagination page={query.data} onChange={setCursor} />}
     </div>
-  </>;
-}
-
-function ActiveDirectReview({ scope, runId, onResults }: { scope: DocumentScope; runId: string; onResults: () => void }) {
-  const key = keys.extractionDocument(scope.projectId, scope.revisionId, scope.documentId);
-  const detail = useQuery({
-    queryKey: [...key, "run", runId],
-    queryFn: ({ signal }) => getRunDetail(scope, runId, signal),
-    refetchInterval: ({ state }) => jobInterval(true, state.fetchFailureCount),
-  });
-  return <>
-    {detail.data?.can_browse_candidates && <button type="button" className={docButtonClass("tiny")} onClick={onResults}>View published results</button>}
-    {detail.data?.classification_review && <Disclosure label="Compare classification">
-      <HistoricalReview review={detail.data.classification_review} canReextract={false} />
-    </Disclosure>}
   </>;
 }
 
@@ -207,8 +186,7 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
   return <section className={runCard}>
     <RunHeading title={title} state={runState(run).label} date={run.created_at} />
     <p className="m-0 text-muted">Pages {pageRanges(run.selected_pages)} · {active ? Math.max(finished, run.pages_processed) : run.pages_processed}/{run.selected_pages.length} {active ? "selected pages finished" : "succeeded"}</p>
-    <p className="m-0 text-muted">{run.profile_version === "phase-65-direct-v1"
-      ? "Direct · Confirmed equipment · 0 recognition calls" : "Standard · Page-level recognition and attributes"}</p>
+    {run.profile_version === "phase-65-direct-v1" && <p className="m-0 text-muted">Direct · Confirmed equipment · 0 recognition calls</p>}
     {!active && canView && <p className="m-0 text-muted">{run.profile_version === "phase-65-direct-v1"
       ? (run.attribute_count ? `${run.attribute_count} attributes` : "No attributes extracted")
       : run.status === "COMPLETED" && run.equipment_count === 0
@@ -239,7 +217,6 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
           ...runMetrics(data),
         ]} />
         {data?.reviewed_classification && <ClassificationReview classification={data.reviewed_classification} />}
-        {data?.classification_review && <HistoricalReview review={data.classification_review} canReextract={canReextract} />}
         {data?.confirmed_equipment && <KeyValueList items={[
           ["Pinned equipment", equipmentIdentity(data.confirmed_equipment.decision)],
           ["Equipment reference", data.confirmed_equipment.id],
@@ -306,46 +283,12 @@ function equipmentIdentity(identity: Pick<ReviewedClassification, "registry_type
   return [equipmentLabels[key] ?? key, identity.tag].filter(Boolean).join(" · ");
 }
 
-function classificationSummary(decision: ReviewClassificationFields) {
-  return [
-    documentTypeLabel(decision.document_type as DocumentType),
-    equipmentIdentity(decision) || (decision.equipment_choice && readableKey(decision.equipment_choice)),
-    decision.scope && readableKey(decision.scope),
-  ].filter(Boolean).join(" · ");
-}
-
-function HistoricalReview({ review, canReextract }: { review: HistoricalClassificationReview; canReextract: boolean }) {
-  const fields: Record<string, string> = {
-    document_type: "Document type", registry_type: "Equipment type", equipment_choice: "Equipment classification",
-    subtype: "Equipment subtype", scope: "Equipment scope", tag: "Equipment tag", route: "Extraction route",
-  };
-  const route = (value: string) => value === "TOPOLOGY_DEFERRED" ? "Topology deferred" : readableKey(value);
-  return <section aria-label="Classification comparison" className="space-y-2 border-t border-border pt-2">
-    <h4 className="m-0 font-semibold text-ink">Classification comparison</h4>
-    <p className={review.severity === "WARNING" ? extractionWarning : "m-0 text-muted"}>
-      <strong>{review.severity === "WARNING" ? "Review recommended" : readableKey(review.severity)}.</strong>{" "}
-      {review.explanation}
-    </p>
-    <KeyValueList items={[
-      ["Original route", route(review.original_route)],
-      ["Original classification", review.original ? classificationSummary(review.original) : "Snapshot unavailable"],
-      ["Current route", route(review.current_route)],
-      ["Current classification", classificationSummary(review.current)],
-      ...(review.changed_fields.length ? [["Changed fields", review.changed_fields.map((field) => fields[field] ?? readableKey(field)).join(", ")] as [string, string]] : []),
-    ]} />
-    {review.severity === "WARNING" && canReextract && <p className="m-0 text-muted">
-      Re-extract to apply the current classification. Retry and Resume use the original approval.
-    </p>}
-  </section>;
-}
-
 function ClassificationReview({ classification, reused }: { classification: ReviewedClassification; reused?: boolean }) {
   const provenance = !classification.scope ? "No complete decision" : classification.source_prediction_id
     ? classification.edited_fields?.length ? "Accepted AI suggestion with edits" : "Accepted AI suggestion"
     : classification.manually_confirmed ? "Confirmed manually" : "Confirmed classification";
-  const title = reused ? "Latest review for reused results" : "Classification at submission";
-  return <section aria-label={title} className="space-y-1 [overflow-wrap:anywhere]">
-    <p className="m-0 font-semibold">{title}</p>
+  return <div className="space-y-1 [overflow-wrap:anywhere]">
+    <p className="m-0 font-semibold">{reused ? "Latest review for reused results" : "Classification at submission"}</p>
     <KeyValueList items={[
       ["Classification", [readableKey(classification.document_type),
         equipmentIdentity(classification) || (classification.equipment_choice && readableKey(classification.equipment_choice)),
@@ -358,7 +301,7 @@ function ClassificationReview({ classification, reused }: { classification: Revi
       ...(classification.edited_fields?.length
         ? [["Edited fields", classification.edited_fields.map(readableKey).join(", ")] as [string, string]] : []),
     ]} />
-  </section>;
+  </div>;
 }
 
 function RunTechnicalDetails({ runId, operationId, model, profile }: {

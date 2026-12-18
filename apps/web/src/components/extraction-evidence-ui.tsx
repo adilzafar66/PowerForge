@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { docButtonClass } from "@/components/documents-ui";
 import type { ChipTone } from "@/components/documents-ui";
-import { SearchField } from "@/components/ui/search-field";
 import type { Candidate } from "@/lib/extraction";
 import { cn } from "@/lib/utils";
 
@@ -51,26 +50,4 @@ export function EvidencePagination({ page, onChange }: {
       <button type="button" className={docButtonClass("tiny")} disabled={!page.next_cursor} onClick={() => onChange(page.next_cursor!)}>Next</button>
     </nav>
   );
-}
-
-export function EvidenceSearch({ value, onCommit }: { value: string; onCommit: (value: string) => void }) {
-  const [draft, setDraft] = useState(value);
-  const last = useRef(value);
-  const callback = useRef(onCommit);
-  callback.current = onCommit;
-  useEffect(() => {
-    if (value === last.current) return;
-    last.current = value;
-    setDraft(value);
-  }, [value]);
-  useEffect(() => {
-    if (draft === last.current) return;
-    const delay = setTimeout(() => {
-      last.current = draft;
-      callback.current(draft);
-    }, 240);
-    return () => clearTimeout(delay);
-  }, [draft]);
-  return <SearchField value={draft} onChange={setDraft} maxLength={200} size="compact"
-    className="min-w-0 flex-1" label="Search tag, attribute or value" placeholder="Search tag, attribute or value…" />;
 }

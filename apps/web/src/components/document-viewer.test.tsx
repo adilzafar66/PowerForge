@@ -64,9 +64,6 @@ vi.mock("@/lib/extraction", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/extraction")>()),
   getExtractionStatuses: vi.fn(),
   getGroups: vi.fn(),
-  getAttributeGroups: vi.fn(),
-  getReviewIssues: vi.fn(),
-  getReviewObservations: vi.fn(),
   getGroupCandidates: vi.fn(),
   getEvidence: vi.fn(),
   getHistory: vi.fn(),
@@ -81,12 +78,10 @@ vi.mock("@/lib/engineering-model", async (importOriginal) => ({
 }));
 
 import {
-  getAttributeGroups, getEvidence, getExtractionStatuses, getGroupCandidates, getGroups, getHistory,
-  getPinnedRunPageImage, getReviewIssues, getReviewObservations,
-  getRunDetail, getRunSources, type AssertionGroupsPage, type AttributeObservation, type Candidate, type EvidenceDetail, type ExtractionStatus,
+  getEvidence, getExtractionStatuses, getGroupCandidates, getGroups, getHistory,
+  getRunDetail, getRunSources, type Candidate, type EvidenceDetail, type ExtractionStatus,
 } from "@/lib/extraction";
 import { DocumentViewer, DocumentViewerPage } from "@/components/document-viewer";
-import { getEngineeringRegistry } from "@/lib/engineering-model";
 import {
   getDocument,
   getPageArtifactUrl,
@@ -214,10 +209,6 @@ beforeEach(() => {
     equipment_total: 0, matching_equipment_total: 0, matching_attribute_total: 0,
   });
   vi.mocked(getRunSources).mockResolvedValue({ items: [] });
-  vi.mocked(getAttributeGroups).mockResolvedValue({ items: [], total: 0, assertion_count: 0, next_cursor: null, previous_cursor: null });
-  vi.mocked(getReviewIssues).mockResolvedValue({ items: [], total: 0, next_cursor: null, previous_cursor: null });
-  vi.mocked(getEngineeringRegistry).mockResolvedValue({ registry_version: "fixture", equipment_types: [], requirement_rules: [], unit_families: [] });
-  vi.mocked(getPinnedRunPageImage).mockImplementation(async () => { throw new Error("No image fixture"); });
   vi.mocked(getExtractionStatuses).mockResolvedValue({
     "rd-a": {
       revision_document_id: "rd-a",
@@ -445,175 +436,18 @@ describe("DocumentViewer", () => {
       extraction: { latest_attempt: run, effective_result: run, active_runs: [], previous_populated_result: null },
       enrichment: null,
     } });
-    vi.mocked(getRunSources).mockResolvedValue({ route: "DIRECT", items: [{
-      page_id: "page-2", page_number: 2, page_image_id: "pinned-two", prepared_result_id: "prep",
-      spatial_result_id: "layout", layout_producer_run_id: "producer", prepared_manifest_hash: "hash",
-      spatial_manifest_hash: "hash", page_context_hash: "page-hash",
+    vi.mocked(getRunSources).mockResolvedValue({ items: [], route: "DIRECT", discrepancies: [{
+      kind: "SECONDARY_EQUIPMENT", detail: "Separate auxiliary transformer in the schedule.",
+      page_number: 2, page_id: "page-2",
     }] });
-    vi.mocked(getReviewIssues).mockResolvedValue({ total: 1, next_cursor: null, previous_cursor: null, items: [{
-      id: "scope-issue", category: "SECONDARY_EQUIPMENT", owner_id: "owner", detail: "Separate auxiliary transformer in the schedule.",
-      page_number: 2, page_id: "page-2", evidence: [],
-    }] });
-    vi.mocked(getRunDetail).mockResolvedValue({
-      run: { ...run, model: "fake", profile_version: "phase-65-direct-v1", profile_hash: "hash",
-        selected_pages: [2], pages_processed: 1, error_code: null },
-      confirmed_equipment: { id: "owner", decision: { registry_type: "BUS", subtype: "PANELBOARD",
-        tag: "PNL-A", source_prediction_id: null, decision_revision: 1 } },
-      attempts: [], coverage: { required_units: 1, completed_required_units: 1 }, execution: null,
-      can_retry: false, can_cancel: false, can_browse_candidates: true,
-    });
     nav.search = "mode=evidence";
-    const view = renderViewer();
+    renderViewer();
     const panel = within(screen.getByRole("complementary", { name: "Extraction sidebar" }));
-    expect(await panel.findByText("No attributes published for this run.")).toBeVisible();
-    expect(await panel.findByRole("heading", { name: "PNL-A" })).toBeVisible();
+    expect(await panel.findByText("No attributes extracted for the confirmed equipment on the selected pages.")).toBeVisible();
     expect(panel.queryByText("No equipment recognized on the selected pages.")).toBeNull();
-    expect(getGroups).not.toHaveBeenCalled();
-    await userEvent.click(panel.getByRole("button", { name: "Review issues" }));
-    nav.search = nav.push.mock.lastCall?.[0].split("?")[1] ?? "";
-    view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
-    await userEvent.click(await panel.findByText("Secondary equipment"));
-    expect(await panel.findByText("No source location reported.")).toBeVisible();
-    expect(panel.queryByRole("button", { name: /Locate reported region/ })).toBeNull();
-    await userEvent.click(panel.getByRole("button", { name: "View page 2" }));
+    await userEvent.click(await panel.findByText("Equipment scope review · 1"));
+    await userEvent.click(panel.getByRole("button", { name: "Page 2" }));
     expect(nav.push.mock.lastCall?.[0]).toContain("page=2");
-  });
-
-  it("paginates Direct groups, resets stale cursors and locates original signed evidence", async () => {
-    const user = userEvent.setup();
-    const runId = "10000000-0000-4000-8000-000000000001";
-    const ownerId = "20000000-0000-4000-8000-000000000002";
-    const candidateId = "30000000-0000-4000-8000-000000000003";
-    const region = { x: "0.1", y: "0.2", width: "0.3", height: "0.1" };
-    const run = { id: runId, status: "COMPLETED" as const, processing_run_id: "processing",
-      profile_key: "phase-65-direct", profile_version: "phase-65-direct-v1",
-      created_at: "2026-10-21T12:00:00Z", profile_hash: "hash", model: "fake", selected_pages: [1, 2],
-      pages_processed: 2, error_code: null };
-    vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
-      revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
-      extraction: { latest_attempt: run, effective_result: run, active_runs: [], previous_populated_result: null }, enrichment: null,
-    } });
-    vi.mocked(getRunDetail).mockResolvedValue({ run, attempts: [], coverage: { required_units: 2, completed_required_units: 2 },
-      execution: null, can_retry: false, can_cancel: false, can_browse_candidates: true,
-      confirmed_equipment: { id: ownerId, decision: { registry_type: "TWO_WINDING_TRANSFORMER", subtype: null,
-        tag: "TX-001", source_prediction_id: null, decision_revision: 1 } },
-    });
-    vi.mocked(getRunSources).mockResolvedValue({ route: "DIRECT", items: [1, 2].map((number) => ({
-      page_id: `page-${number}`, page_number: number, page_image_id: `pinned-${number}`, prepared_result_id: "prep",
-      spatial_result_id: "layout", layout_producer_run_id: "producer", prepared_manifest_hash: "hash",
-      spatial_manifest_hash: "hash", page_context_hash: "page-hash",
-    })) });
-    const voltage = { value_type: "NUMBER", value: "0.6", unit: "kV" };
-    const group = { id: "voltage", owner_id: ownerId, attribute_key: "primary_voltage",
-      canonical_value: voltage, condition: "Rated service", origin: "EXTRACTED" as const,
-      disposition: "SPECIFIED", assertion_count: 2, page_numbers: [1, 2] };
-    const observation: AttributeObservation = {
-      id: candidateId, page_id: "page-2", page_number: 2, attempt_id: "attempt", evidence_ids: ["fragment"],
-      kind: "ATTRIBUTE", attribute_key: "primary_voltage", attribute_display_name: "Primary voltage", owner_mode: "INDIVIDUAL",
-      proposed_owners: [{ equipment_id: ownerId, local_ref: "owner" }], origin: "EXTRACTED", disposition: "SPECIFIED",
-      condition: "Rated service", proposal: { value: "600", unit: "V" }, source: { kind: "LITERAL", expression: "600 V" },
-      rationale: null, inputs: [], normalization: "NORMALIZED", canonical_value: voltage, definition_compatibility: "APPLICABLE",
-      reconciliation_eligibility: "RECONCILIATION_ELIGIBLE", source_support: "TEXT_MATCH", locator_count: 1, locator_overflow: false,
-      support_trace: null, review_reasons: [], locators: [{ ordinal: 1, locator: { region, whole_page_basis: null }, issue: null }],
-      calculation_input_locators: [],
-    };
-    vi.mocked(getAttributeGroups).mockImplementation(async (_scope, _run, _filters, cursor) => {
-      if (cursor) throw Object.assign(new Error("stale"), { status: 409, apiError: { code: "extraction_review_changed" } });
-      return { items: [group], next_cursor: "stale-snapshot", previous_cursor: null, total: 2, assertion_count: 3 };
-    });
-    vi.mocked(getReviewObservations).mockResolvedValue({ items: [observation], total: 2, next_cursor: "originals-next", previous_cursor: null });
-    vi.mocked(getGroupCandidates).mockResolvedValue({ items: [observation], total: 1, next_cursor: null, previous_cursor: null,
-      group: { group_id: ownerId, kind: "EQUIPMENT", confirmed: true, label: "TX-001", tag: "TX-001", registry_type: "TWO_WINDING_TRANSFORMER",
-        page_numbers: [2], matching_candidate_count: 1, matching_attribute_count: 1, matching_identification_count: 0 },
-      identification: null,
-    });
-    vi.mocked(getEvidence).mockResolvedValue({ id: "fragment", candidate_id: candidateId, role: "ATTRIBUTE",
-      page_id: "page-2", page_image_id: "pinned-2", candidate_source_support: "TEXT_MATCH", input_ordinal: null,
-      localization: "VISUAL_REPORTED", region, page_image: { id: "pinned-2", sha256: "digest", url: "https://files.example/pinned-two.png",
-        expires_seconds: 90 }, page_image_width: 1000, page_image_height: 700,
-    });
-    nav.search = "mode=evidence&search=600&origin=EXTRACTED";
-    const view = renderViewer();
-    const panel = within(screen.getByRole("complementary", { name: "Extraction sidebar" }));
-    expect(await panel.findByText("2 groups · 3 original observations")).toBeVisible();
-    await user.click(panel.getByRole("button", { name: /^Next$/ }));
-    expect(await panel.findByText(/New pages were published/)).toBeVisible();
-    await user.click(await panel.findByText("Primary voltage"));
-    expect(await panel.findByText("600 V", { exact: true })).toBeVisible();
-    expect(panel.getByText("Normalized proposal · 0.6 kV")).toBeVisible();
-    expect(getReviewObservations).toHaveBeenCalledWith({ projectId: P, revisionId: R, documentId: "rd-a" },
-      runId, "attribute-groups", group.id, expect.objectContaining({ search: "600", origin: "EXTRACTED" }), null, expect.anything());
-    await user.click(panel.getByRole("button", { name: "Locate evidence" }));
-    nav.search = nav.push.mock.lastCall?.[0].split("?")[1] ?? "";
-    expect(nav.search).toContain(`equipmentGroup=${ownerId}`);
-    expect(nav.search).toContain("page=2");
-    expect(nav.search).toContain("search=600");
-    view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
-    expect(await screen.findByRole("img", { name: "Pinned source page 2" })).toHaveAttribute("src", "https://files.example/pinned-two.png");
-    expect(getEvidence).toHaveBeenCalledWith(expect.anything(), "fragment", expect.anything());
-    expect(getReviewIssues).not.toHaveBeenCalled();
-    vi.mocked(getReviewIssues).mockResolvedValue({ total: 2, next_cursor: null, previous_cursor: null, items: [{
-      id: "conflict", category: "ATTRIBUTE_CONFLICT", owner_id: ownerId, attribute_key: "primary_voltage",
-      disposition: "SPECIFIED", condition: "Rated service", context: "MATCHING_CONDITION",
-      assertion_count: 2, page_numbers: [1, 2],
-    }, { id: "scope-issue", category: "SECONDARY_EQUIPMENT", owner_id: ownerId,
-      detail: "Separate switch in the schedule.", page_id: "page-1", page_number: 1,
-      evidence: [{ ordinal: 1, locator: { region, whole_page_basis: null }, issue: null },
-        { ordinal: 2, locator: null, issue: { category: "FIELD_CONSTRAINT", error_type: "invalid_region", path: ["region"] } }],
-    }] });
-    vi.mocked(getPinnedRunPageImage).mockImplementation(async (_scope, _runId, pageId) => ({
-      page_image: { id: pageId.replace("page", "pinned"), sha256: "digest", url: "https://files.example/reported.png", expires_seconds: 90 },
-      page_image_width: 1000, page_image_height: 700,
-    }));
-    await user.click(panel.getByRole("button", { name: "Review issues" }));
-    nav.search = nav.push.mock.lastCall?.[0].split("?")[1] ?? "";
-    view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
-    await user.click(await panel.findByText("Potential conflict · Primary voltage"));
-    await waitFor(() => expect(getReviewObservations).toHaveBeenCalledWith(expect.anything(), runId,
-      "review-issues", "conflict", {}, null, expect.anything()));
-    await user.click(panel.getByText("Secondary equipment"));
-    expect(await panel.findByText(/Location 2 could not be used/)).toBeVisible();
-    await user.click(panel.getByRole("button", { name: "Locate reported region 1" }));
-    nav.search = nav.push.mock.lastCall?.[0].split("?")[1] ?? "";
-    expect(nav.search).toContain("reviewLocator=scope-issue-1");
-    expect(nav.search).not.toContain("fragment=");
-    view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
-    const image = await screen.findByRole("img", { name: "Pinned source page 1" });
-    fireEvent.load(image);
-    expect(await screen.findByRole("img", { name: "Approximate visual region" })).toBeVisible();
-  });
-
-  it("does not render a late Direct group response after switching the selected run", async () => {
-    const earlier = "10000000-0000-4000-8000-000000000001";
-    const selected = "10000000-0000-4000-8000-000000000002";
-    let finishEarlier: (page: AssertionGroupsPage) => void = () => {};
-    const pending = new Promise<AssertionGroupsPage>((resolve) => { finishEarlier = resolve; });
-    function groups(value: string): AssertionGroupsPage {
-      return { total: 1, assertion_count: 1, previous_cursor: null, next_cursor: null, items: [{
-        id: "same-group", owner_id: null, attribute_key: "primary_voltage", condition: null,
-        canonical_value: { value, unit: "kV", value_type: "NUMBER" }, origin: "EXTRACTED",
-        disposition: "SPECIFIED", assertion_count: 1, page_numbers: [1],
-      }] };
-    }
-    vi.mocked(getRunSources).mockResolvedValue({ route: "DIRECT", items: [] });
-    vi.mocked(getRunDetail).mockImplementation(async (_scope, id) => ({
-      run: { id, status: "COMPLETED", processing_run_id: "processing", created_at: "2026-01-20T12:00:00Z",
-        profile_version: "phase-65-direct-v1", profile_hash: "hash", model: "fake", error_code: null,
-        selected_pages: [1], pages_processed: 1 },
-      attempts: [], coverage: { required_units: 1, completed_required_units: 1 },
-      execution: null, can_retry: false, can_cancel: false, can_browse_candidates: true,
-    }));
-    vi.mocked(getAttributeGroups).mockImplementation(async (_scope, id) => id === earlier ? pending : groups("13.8"));
-    nav.search = `mode=evidence&extractionRun=${earlier}`;
-    const view = renderViewer();
-    await waitFor(() => expect(getAttributeGroups).toHaveBeenCalledWith(expect.anything(), earlier, expect.anything(), null, expect.anything()));
-    nav.search = `mode=evidence&extractionRun=${selected}`;
-    view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
-    expect(await screen.findByText("13.8 kV")).toBeVisible();
-    finishEarlier(groups("12.47"));
-    await pending;
-    expect(screen.queryByText("12.47 kV")).not.toBeInTheDocument();
-    expect(screen.getByText("13.8 kV")).toBeVisible();
   });
 
   it("defaults to a successful empty result and keeps the earlier result accessible", async () => {
@@ -820,11 +654,10 @@ describe("DocumentViewer", () => {
     expect(screen.getByRole("heading", { name: "Equipment observations" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Back to equipment" })).toBeVisible();
     if (grouped) {
-      expect(await registry.findByText("· 3 values")).toBeVisible();
       expect(registry.getByText("Rated Speed")).toBeVisible();
+      expect(registry.getByText("· 3 values")).toBeVisible();
       expect(registry.getAllByRole("button", { name: /^1800 rpm/ })).toHaveLength(2);
       expect(registry.getByRole("button", { name: /1900 rpm.*In bypass mode/ })).toBeVisible();
-      expect(getAttributeGroups).not.toHaveBeenCalled();
       const peer = registry.getByRole("button", { name: /1800 rpm.*alternate operating/ });
       await userEvent.click(peer);
       expect(nav.push.mock.lastCall?.[0]).toContain(`candidate=${secondAssertion.id}`);
@@ -907,14 +740,6 @@ describe("DocumentViewer", () => {
     vi.mocked(getHistory).mockResolvedValue({ items: [run], total: 1, next_cursor: null, previous_cursor: null });
     vi.mocked(getRunDetail).mockResolvedValue({ run, reviewed_classification: classification,
       confirmed_equipment: { id: "pinned-owner", decision: classification },
-      classification_review: {
-        original: classification, current: { ...classification, registry_type: null,
-          equipment_choice: "MIXED_EQUIPMENT", scope: "MULTIPLE", tag: null },
-        original_route: "DIRECT", current_route: "STANDARD", severity: "WARNING",
-        changed_fields: ["registry_type", "equipment_choice", "scope", "tag", "route"],
-        explanation: "The extraction route or applicable equipment scope changed after submission.",
-      },
-      reviewed_reuse: { operation_id: "reuse-op", classification: { ...classification, tag: "TX-Reuse" } },
       attempts: [], coverage: { required_units: 1, completed_required_units: 1 },
       execution: null, can_browse_candidates: true, can_retry: false, can_cancel: false,
     });
@@ -922,18 +747,10 @@ describe("DocumentViewer", () => {
     renderViewer();
     await userEvent.click(await screen.findByText("Run details"));
     expect(await screen.findByText("Two-winding transformer · TX-Original", { exact: true })).toBeVisible();
-    const submission = within(screen.getByRole("region", { name: "Classification at submission" }));
-    expect(submission.getByText("Accepted AI suggestion with edits")).toBeVisible();
-    expect(submission.getByText("original-revision")).toBeVisible();
-    expect(submission.getByText("original-prediction")).toBeVisible();
+    expect(screen.getByText("Accepted AI suggestion with edits")).toBeVisible();
+    expect(screen.getByText("original-revision")).toBeVisible();
+    expect(screen.getByText("original-prediction")).toBeVisible();
     expect(screen.getByText("pinned-owner")).toBeVisible();
-    const comparison = within(screen.getByRole("region", { name: "Classification comparison" }));
-    expect(comparison.getByText("Direct", { exact: true })).toBeVisible();
-    expect(comparison.getByText("Standard", { exact: true })).toBeVisible();
-    expect(comparison.getByText(/scope changed after submission/)).toBeVisible();
-    expect(comparison.getByText(/Shop Drawing · Mixed equipment · Multiple/)).toBeVisible();
-    expect(screen.getByText("Latest review for reused results")).toBeVisible();
-    expect(screen.getByText(/TX-Reuse/)).toBeVisible();
   });
 
   it("shows recorded run aggregates and keeps attempt telemetry out of Technical details", async () => {

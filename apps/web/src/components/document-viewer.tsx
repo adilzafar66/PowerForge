@@ -24,7 +24,6 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
-import type { ReportedLocation } from "@/components/direct-extraction-review";
 import {
   ExtractionEvidencePanel,
   useViewerEvidence,
@@ -266,15 +265,10 @@ export function DocumentViewer({
   const pinned = selectedFragment ?? boundImage;
   const pinnedUrl = evidenceArtifactUrl(pinned?.page_image.url ?? null);
   const [loadedPinnedUrl, setLoadedPinnedUrl] = useState<string | null>(null);
-  const [reportedLocation, setReportedLocation] = useState<ReportedLocation | null>(null);
-  const reportRegion = browser.sources.data?.route === "DIRECT" && reportedLocation &&
-    params.get("reviewLocator") === reportedLocation.key && browser.runId === reportedLocation.runId &&
-    boundImage && pageBindingId === reportedLocation.pageId ? reportedLocation.region : null;
   const pinnedRegions = useMemo(() => {
     if (selectedFragment?.localization === "VISUAL_REPORTED") return [evidenceRegionStyle(selectedFragment.region)].filter(Boolean);
-    if (reportRegion) return [evidenceRegionStyle(reportRegion)].filter(Boolean);
     return [];
-  }, [selectedFragment, reportRegion]);
+  }, [selectedFragment]);
 
   const processing = row.processing;
   const complete = processing?.status === "COMPLETED";
@@ -309,7 +303,6 @@ export function DocumentViewer({
 
   const [thumbsOpen, setThumbsOpen] = useState(true);
   const [panelOpen, setPanelOpen] = useState(true);
-  const sidebarToggle = useRef<HTMLButtonElement>(null);
   const [panelWidth, setPanelWidth] = useState(367);
   const [pageDraft, setPageDraft] = useState<string | null>(null);
   const [jumpError, setJumpError] = useState(false);
@@ -353,7 +346,6 @@ export function DocumentViewer({
     setJumpError(false);
     updateEvidenceRoute({
       page: next.page,
-      reviewLocator: null,
       ...(!browser.opened && params.get("pageScope") === "current" ? { groupCursor: null, memberCursor: null } : {}),
     }, "replace");
   }
@@ -431,7 +423,7 @@ export function DocumentViewer({
   const activeRegion = useRef<HTMLDivElement>(null);
   const [locateRequest, setLocateRequest] = useState(0);
   useEffect(() => {
-    if (!pinnedRegions.length || !pinnedUrl || loadedPinnedUrl !== pinnedUrl) return;
+    if (!selectedFragment || !pinnedUrl || loadedPinnedUrl !== pinnedUrl) return;
     const region = activeRegion.current;
     const viewport = scrollRef.current;
     if (!region || !viewport) return;
@@ -440,7 +432,7 @@ export function DocumentViewer({
     const dx = box.left < visible.left || box.right > visible.right ? box.left - visible.left - 16 : 0;
     const dy = box.top < visible.top || box.bottom > visible.bottom ? box.top - visible.top - 16 : 0;
     if (dx || dy) viewport.scrollBy?.({ left: dx, top: dy });
-  }, [pinnedRegions, pinnedUrl, loadedPinnedUrl, locateRequest]);
+  }, [selectedFragment, pinnedUrl, loadedPinnedUrl, locateRequest]);
 
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(
     null,
@@ -630,7 +622,6 @@ export function DocumentViewer({
           <ToolButton
             label="Toggle viewer sidebar"
             pressed={panelOpen}
-            buttonRef={sidebarToggle}
             onClick={() => setPanelOpen((open) => !open)}
           >
             <PanelRight />
@@ -771,15 +762,7 @@ export function DocumentViewer({
           ) : (
             <ExtractionEvidencePanel scope={scope} params={params} browser={browser} update={updateEvidenceRoute}
               page={requestedPage} highlighted={!!(pinnedRegions.length && pinnedUrl && loadedPinnedUrl === pinnedUrl)}
-              onLocate={(revealCanvas) => {
-                setLocateRequest((request) => request + 1);
-                if (revealCanvas && window.matchMedia?.("(max-width: 800px)").matches) {
-                  setPanelOpen(false);
-                  sidebarToggle.current?.focus();
-                }
-              }}
-              onReportedLocation={setReportedLocation}
-              selectedReport={reportRegion ? reportedLocation?.key ?? null : null}
+              onLocate={() => setLocateRequest((request) => request + 1)}
               canMutate={canMutate && browser.status?.ineligible_reason !== "READ_ONLY"}
               onReextract={(run, forceOcrPages) => setLaunch({
                 documentIds: [row.id], mode: "reextract", initialPages: pageRanges(run.selected_pages),
@@ -805,7 +788,6 @@ function ToolButton({
   disabled,
   onClick,
   className,
-  buttonRef,
   children,
 }: {
   label: string;
@@ -813,13 +795,11 @@ function ToolButton({
   disabled?: boolean;
   onClick: () => void;
   className?: string;
-  buttonRef?: React.Ref<HTMLButtonElement>;
   children: ReactNode;
 }) {
   return (
     <button
       type="button"
-      ref={buttonRef}
       aria-label={label}
       aria-pressed={pressed}
       disabled={disabled}
