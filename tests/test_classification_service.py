@@ -1069,6 +1069,54 @@ def test_incompatible_dispatch_and_retry_cannot_use_historical_identity(session)
     assert changed.reclassify_document(ready.document.id).id != run.id
 
 
+def test_schema_successor_fences_old_attempts_and_reuses_only_current_predictions(
+    session, monkeypatch
+):
+    from powerforge_document_classification import service as classification_service
+
+    storage = InMemoryObjectStorage()
+    ready = _ready(session, storage)
+    document_id = ready.document.id
+    old_contract = "b099519de6eb8a2ef60d454465ccabffa5b7c6ac7d2f885766dd41a44d2804c7"
+    with monkeypatch.context() as previous:
+        previous.setattr(classification_service, "CONTRACT_HASH", old_contract)
+        service, _, _, original = _finish(session, storage, ready)
+        assert (
+            service.latest_completed_document_prediction(document_id).classification_run_id
+            == original.id
+        )
+        pending = service.reclassify_document(document_id)
+
+    assert service.latest_completed_document_prediction(document_id) is None
+    assert (
+        service.ensure_document_classification(
+            document_id, processing_run_id=ready.processing.id
+        ).id
+        == pending.id
+    )
+    current, enqueue, provider = _service(session, storage)
+    current.claim_and_classify(pending.id)
+    assert pending.error_code == ClassificationErrorCode.CLASSIFICATION_INCOMPATIBLE
+    assert provider.document_requests == []
+    with pytest.raises(ClassificationNotRetryable):
+        current.retry_failed_classification(pending.id)
+
+    successor = current.reclassify_document(document_id)
+    assert enqueue.calls == [successor.id]
+    assert successor.prompt_version == classification_service.CONTRACT_HASH != old_contract
+    assert successor.classifier_identity_hash != original.classifier_identity_hash
+    current.claim_and_classify(successor.id)
+    assert current.ensure_document_classification(document_id).id == successor.id
+    assert (
+        current.latest_completed_document_prediction(document_id).classification_run_id
+        == successor.id
+    )
+    history = {entry.run.id: entry for entry in current.history_for_document(document_id)}
+    assert history[original.id].prediction is not None
+    assert original.status == ClassificationRunStatus.COMPLETED
+    assert len(provider.document_requests) == 1
+
+
 def test_queue_publish_failure_retries_same_run_and_fences_duplicate_delivery(session: Session):
     storage = InMemoryObjectStorage()
     ready = _ready(session, storage)

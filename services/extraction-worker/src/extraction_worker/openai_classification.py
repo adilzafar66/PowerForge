@@ -20,12 +20,12 @@ from powerforge_ai.providers import (
     PageClassificationResponse,
     PageClassificationResult,
 )
-from powerforge_document_classification.decision import ClassificationDecision
 from powerforge_document_classification.errors import (
     ClassificationErrorCode,
     ClassificationProviderError,
 )
 from powerforge_document_classification.whole_document import (
+    ProviderClassificationDecision,
     WholeDocumentRequest,
     WholeDocumentResponse,
 )
@@ -90,7 +90,9 @@ class OpenAIClassificationProvider:
             )
         try:
             return WholeDocumentResponse(
-                result=ClassificationDecision.model_validate_json(response.output_text),
+                result=ProviderClassificationDecision.model_validate_json(
+                    response.output_text
+                ).classification,
                 usage=_usage(self._settings, response, len(request.images), started),
             )
         except (ValidationError, TypeError):

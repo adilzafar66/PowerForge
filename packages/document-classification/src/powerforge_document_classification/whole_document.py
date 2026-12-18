@@ -26,38 +26,99 @@ MAX_OUTPUT_TOKENS = 512
 PROMPT = (
     files("powerforge_document_classification").joinpath("prompts/whole_document.txt").read_text()
 )
-_SCHEMA = ClassificationDecision.model_json_schema()
-_SCHEMA["$defs"]["DocumentClassification"]["enum"] = sorted(WRITABLE_DOCUMENT_TYPES)
-# The manually assembled Responses schema has the same required nullable fields as the contract.
-for obj in [_SCHEMA, *_SCHEMA["$defs"].values()]:
-    if "properties" in obj:
-        obj["required"] = list(obj["properties"])
-        for prop in obj["properties"].values():
-            prop.pop("default", None)
 
-# Enforce the selection rules in the provider schema as well as locally.
-_equipment = _SCHEMA["$defs"]["EquipmentSelection"]
-_registry_type, _ = _equipment["properties"]["registry_type"]["anyOf"]
-_general, _ = _equipment["properties"]["general"]["anyOf"]
-_subtype, _ = _equipment["properties"]["subtype"]["anyOf"]
-_null = {"type": "null"}
-_SCHEMA["$defs"]["EquipmentSelection"] = {
-    "anyOf": [
-        {
-            **_equipment,
-            "properties": {
-                "registry_type": registry_type,
-                "general": general,
-                "subtype": subtype,
-            },
-        }
-        for registry_type, general, subtype in (
-            (_registry_type, _null, _null),
-            ({"type": "string", "enum": ["BUS"]}, _null, _subtype),
-            (_null, _general, _null),
-        )
+
+class ProviderClassificationDecision(BaseModel):
+    """OpenAI requires a root object, so scope-specific alternatives sit one level below it."""
+
+    model_config = ConfigDict(extra="forbid")
+    classification: ClassificationDecision
+
+
+def _strict_object(**properties: dict) -> dict:
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": list(properties),
+        "additionalProperties": False,
+    }
+
+
+def _string_enum(*values: str) -> dict:
+    return {"type": "string", "enum": list(values)}
+
+
+def _provider_schema() -> dict:
+    decision = ClassificationDecision.model_json_schema()
+    definitions = decision["$defs"]
+    equipment = definitions["EquipmentSelection"]["properties"]
+    registry_type, _ = equipment["registry_type"]["anyOf"]
+    general, _ = equipment["general"]["anyOf"]
+    subtype, _ = equipment["subtype"]["anyOf"]
+    tag, null = decision["properties"]["equipment_tag"]["anyOf"]
+
+    # Match Python str.strip() without depending on the regex engine's definition of \s.
+    whitespace = "\\x09-\\x0d\\x1c-\\x20\\x85\\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000"
+    tag["pattern"] = rf"^[^\x00]*[^\x00{whitespace}][^\x00]*$"
+
+    ordinary_types = _string_enum(*sorted(WRITABLE_DOCUMENT_TYPES - {"SINGLE_LINE_DIAGRAM"}))
+    registry_choices = [
+        {"$ref": "#/$defs/RegistryEquipment"},
+        {"$ref": "#/$defs/BusWithSubtype"},
     ]
-}
+    applicable_general = [value for value in general["enum"] if value != "NOT_APPLICABLE"]
+    single_general = [value for value in applicable_general if value != "MIXED_EQUIPMENT"]
+
+    def applicable_equipment(general_values: list[str]) -> dict:
+        return {
+            "anyOf": [
+                *registry_choices,
+                _strict_object(
+                    registry_type=null, general=_string_enum(*general_values), subtype=null
+                ),
+            ]
+        }
+
+    return {
+        **_strict_object(
+            classification={
+                "anyOf": [
+                    _strict_object(
+                        document_type=ordinary_types,
+                        equipment=applicable_equipment(single_general),
+                        equipment_scope=_string_enum("SINGLE"),
+                        equipment_tag={"anyOf": [tag, null]},
+                    ),
+                    _strict_object(
+                        document_type=ordinary_types,
+                        equipment=applicable_equipment(applicable_general),
+                        equipment_scope=_string_enum("MULTIPLE", "UNKNOWN"),
+                        equipment_tag=null,
+                    ),
+                    _strict_object(
+                        document_type=_string_enum(*sorted(WRITABLE_DOCUMENT_TYPES)),
+                        equipment=_strict_object(
+                            registry_type=null, general=_string_enum("NOT_APPLICABLE"), subtype=null
+                        ),
+                        equipment_scope=_string_enum("NOT_APPLICABLE"),
+                        equipment_tag=null,
+                    ),
+                ]
+            }
+        ),
+        "$defs": {
+            "EquipmentType": definitions["EquipmentType"],
+            "RegistryEquipment": _strict_object(
+                registry_type=registry_type, general=null, subtype=null
+            ),
+            "BusWithSubtype": _strict_object(
+                registry_type=_string_enum("BUS"), general=null, subtype=subtype
+            ),
+        },
+    }
+
+
+_SCHEMA = _provider_schema()
 
 CONTRACT_HASH = hashlib.sha256(
     json.dumps(

@@ -301,13 +301,17 @@ def test_whole_document_wire_is_one_exact_image_only_request():
         WholeDocumentRequest,
     )
 
+    decision = {
+        "document_type": "SHOP_DRAWING",
+        "equipment": {"registry_type": "BUS", "general": None, "subtype": "PANELBOARD"},
+        "equipment_scope": "MULTIPLE",
+        "equipment_tag": None,
+    }
     sdk = Mock()
     sdk.responses.create.return_value = SimpleNamespace(
         status="completed",
         output=[],
-        output_text='{"document_type":"SHOP_DRAWING",'
-        '"equipment":{"registry_type":"BUS","general":null,"subtype":"PANELBOARD"},'
-        '"equipment_scope":"MULTIPLE","equipment_tag":null}',
+        output_text=json.dumps({"classification": decision}),
         usage=SimpleNamespace(input_tokens=200, output_tokens=50),
         id="fixture",
     )
@@ -326,7 +330,7 @@ def test_whole_document_wire_is_one_exact_image_only_request():
     assert wire["model"] == settings.ai_classification_model
     assert wire["timeout"] == settings.ai_classification_timeout_seconds
     assert wire["instructions"] == PROMPT
-    assert CONTRACT_HASH == "b099519de6eb8a2ef60d454465ccabffa5b7c6ac7d2f885766dd41a44d2804c7"
+    assert CONTRACT_HASH == "3b8c968dc719b3f0befd8099f620e0f1754cb1e67c64d2d6abd1f3bd71144c0a"
     assert wire["store"] is False
     assert [item["image_url"] for item in wire["input"][0]["content"]] == [
         "data:image/webp;base64,cGFnZS1vbmU=",
@@ -337,26 +341,10 @@ def test_whole_document_wire_is_one_exact_image_only_request():
         for item in wire["input"][0]["content"]
     )
     assert "private org" not in str(wire)
-    equipment = wire["text"]["format"]["schema"]["$defs"]["EquipmentSelection"]["anyOf"]
-    null = {"type": "null"}
-    exact, bus, general = [branch["properties"] for branch in equipment]
-    assert exact == {
-        "registry_type": {"$ref": "#/$defs/EquipmentType"},
-        "general": null,
-        "subtype": null,
-    }
-    assert bus["registry_type"] == {"type": "string", "enum": ["BUS"]}
-    assert bus["general"] == null
-    assert "PANELBOARD" in bus["subtype"]["enum"]
-    assert general["registry_type"] == general["subtype"] == null
-    assert "UNKNOWN" in general["general"]["enum"]
-    assert all(
-        branch["required"] == ["registry_type", "general", "subtype"]
-        and branch["additionalProperties"] is False
-        for branch in equipment
-    )
+    assert wire["text"]["format"]["strict"] is True
+    assert wire["text"]["format"]["schema"]["required"] == ["classification"]
 
-    sdk.responses.create.return_value.output_text = '{"document_type":"SHOP_DRAWING"}'
+    sdk.responses.create.return_value.output_text = json.dumps(decision)
     with pytest.raises(ClassificationProviderError) as error:
         adapter.classify_whole_document(request)
     assert error.value.code == ClassificationErrorCode.INVALID_PROVIDER_RESPONSE
@@ -403,7 +391,7 @@ def test_whole_document_refined_equipment_scope_contract(
     sdk.responses.create.return_value = SimpleNamespace(
         status="completed",
         output=[],
-        output_text=json.dumps(expected),
+        output_text=json.dumps({"classification": expected}),
         usage=_usage(),
     )
     request = WholeDocumentRequest(
@@ -514,7 +502,6 @@ def test_whole_document_limit_prevents_any_provider_call(monkeypatch, limit):
 
 @pytest.mark.parametrize("missing", ["registry_type", "general", "subtype", "equipment_tag"])
 def test_whole_document_requires_explicit_nullable_fields(missing):
-    import json
     from unittest.mock import Mock
 
     from powerforge_document_classification.decision import ClassificationDecision
@@ -538,7 +525,7 @@ def test_whole_document_requires_explicit_nullable_fields(missing):
     sdk.responses.create.return_value = SimpleNamespace(
         status="completed",
         output=[],
-        output_text=json.dumps(decision),
+        output_text=json.dumps({"classification": decision}),
         usage=SimpleNamespace(input_tokens=200, output_tokens=50),
     )
     provider = OpenAIClassificationProvider(Settings(_env_file=None), client=sdk)
@@ -549,3 +536,35 @@ def test_whole_document_requires_explicit_nullable_fields(missing):
     with pytest.raises(ClassificationProviderError) as error:
         provider.classify_whole_document(request)
     assert error.value.code == ClassificationErrorCode.INVALID_PROVIDER_RESPONSE
+
+
+def test_whole_document_rejects_multiple_with_tag_without_retry_or_response_leak(caplog):
+    from unittest.mock import Mock
+
+    from powerforge_document_classification.whole_document import WholeDocumentRequest
+
+    sdk = Mock()
+    sdk.responses.create.return_value = SimpleNamespace(
+        status="completed",
+        output=[],
+        output_text=json.dumps(
+            {
+                "classification": {
+                    "document_type": "SHOP_DRAWING",
+                    "equipment": {"registry_type": "BUS", "general": None, "subtype": "PANELBOARD"},
+                    "equipment_scope": "MULTIPLE",
+                    "equipment_tag": "private-diagnostic-tag",
+                }
+            }
+        ),
+        usage=_usage(),
+    )
+    request = WholeDocumentRequest(filename="fixture", images=(_image(),))
+    with pytest.raises(ClassificationProviderError) as error:
+        OpenAIClassificationProvider(_settings(), client=sdk).classify_whole_document(request)
+    assert error.value.code == ClassificationErrorCode.INVALID_PROVIDER_RESPONSE
+    assert (
+        error.value.diagnostic == "The OpenAI response failed classification contract validation."
+    )
+    sdk.responses.create.assert_called_once()
+    assert "private-diagnostic-tag" not in caplog.text
