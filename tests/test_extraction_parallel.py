@@ -119,6 +119,7 @@ class ProviderFixture:
                 }
             if direct:
                 output["discrepancies"] = []
+                output["equipment_tag"] = None
             result = {
                 "id": unit_id,
                 "status": "completed",

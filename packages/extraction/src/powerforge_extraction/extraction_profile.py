@@ -115,7 +115,7 @@ class ExtractionProfile(ExecutionProfile):
 
 DIRECT_KEY = "phase-65-direct"
 DIRECT_VERSION = "phase-65-direct-v1"
-DIRECT_PROMPT = "direct-attribute-engineering-v1"
+DIRECT_PROMPT = "direct-attribute-engineering-v2"
 DIRECT_STAGE = STAGES[1]
 
 

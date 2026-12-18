@@ -104,7 +104,7 @@ def recognition_result(row):
 
 def require_extraction_schema(session):
     versions = session.scalars(text("SELECT version_num FROM alembic_version")).all()
-    if versions != ["65_0020_principal_equipment_tag"]:
+    if versions != ["65_0021_direct_tag_observation"]:
         raise ValueError("Extraction requires the canonical Stage 2 publication database head")
 
 
@@ -461,7 +461,7 @@ class FakeExtractionProvider:
             raise ProviderFailure(ErrorCode.INVALID)
         if request.stage == STAGES[1]:
             raw = (
-                b'{"assertions":[],"discrepancies":[]}'
+                b'{"assertions":[],"discrepancies":[],"equipment_tag":null}'
                 if request.input_version == DIRECT_PAGE_INPUT_VERSION
                 else b'{"assertions":[]}'
             )

@@ -13,6 +13,9 @@ from powerforge_api.schemas.extraction_publication import (
     AttributeObservation,
     BrowserPage,
     CandidateItem,
+    DirectDisplayIdentity,
+    DirectTagGroup,
+    DirectTagObservation,
     EquipmentCandidate,
     Group,
     GroupsPage,
@@ -672,6 +675,54 @@ def _attribute_result(stage):
     return result
 
 
+def _direct_display_identity(session, run_id):
+    owner_row = session.get(DirectRunOwner, run_id)
+    if owner_row is None:
+        return None
+    owner = owner_row.equipment()
+    groups = {}
+    reliable = set()
+    for stage, number in session.execute(
+        select(StageResult, DocumentPage.page_number)
+        .join(DocumentPage, DocumentPage.id == StageResult.document_page_id)
+        .where(
+            StageResult.run_id == run_id,
+            StageResult.direct_owner_id == owner.id,
+            StageResult.payload.has_key("equipment_tag"),
+        )
+        .order_by(DocumentPage.page_number)
+    ):
+        observation = _attribute_result(stage).equipment_tag
+        if observation is None:
+            continue
+        groups.setdefault(observation.tag, []).append(
+            DirectTagObservation(
+                page_id=stage.document_page_id, page_number=number, evidence=observation.evidence
+            )
+        )
+        if any(entry.locator and entry.locator.region for entry in observation.evidence):
+            reliable.add(observation.tag)
+    tag = owner.decision.tag
+    if tag is not None:
+        status = "CONFIRMED"
+    elif len(reliable) == 1:
+        status = "EXTRACTED"
+        tag = next(iter(reliable))
+    elif reliable:
+        status = "MULTIPLE_TAGS"
+    else:
+        status = "UNTAGGED"
+    return DirectDisplayIdentity(
+        owner_id=owner.id,
+        registry_type=owner.decision.registry_type,
+        status=status,
+        tag=tag,
+        tag_groups=[
+            DirectTagGroup(tag=value, observations=groups[value]) for value in sorted(groups)
+        ],
+    )
+
+
 def sources(reader, run_id):
     run = reader._run(run_id)
     direct = run.profile_version == "phase-65-direct-v1"
@@ -780,7 +831,10 @@ def sources(reader, run_id):
             )
         )
     return RunSources(
-        items=pages, route="DIRECT" if direct else "STANDARD", discrepancies=discrepancies
+        items=pages,
+        route="DIRECT" if direct else "STANDARD",
+        discrepancies=discrepancies,
+        direct_identity=_direct_display_identity(reader.session, run_id) if direct else None,
     )
 
 

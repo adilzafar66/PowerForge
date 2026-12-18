@@ -29,10 +29,25 @@ def instructions(standard: str) -> str:
         "Recognition locations provide equipment identity context, not attribute evidence. ",
         "Confirmed identity is context and supplies no source evidence. ",
     )
+    paragraphs.insert(
+        -1,
+        (
+            "Report equipment_tag only when this page explicitly identifies the confirmed "
+            "equipment by its tag or designation. Preserve case and meaningful punctuation. "
+            "Respect intentional selections. Exclude model numbers, catalogue numbers, "
+            "circuit positions, unrelated tags and generic references. Do not infer a tag or copy "
+            "the confirmed tag as evidence. "
+            "Provide up to four source locations, including the region showing the identifier. "
+            "Return null when there is no reliable tag. Report a supported tag even "
+            "without attributes."
+        ),
+    )
     paragraphs[-1] = (
         "Use up to 12 locators per assertion, including calculation input evidence, at most eight "
-        "calculation inputs and at most 512 assertions. Return assertions and discrepancies. "
-        "Both may be empty. Report at most 16 incidental discrepancies for independently evident "
+        "calculation inputs and at most 512 assertions. Return assertions, discrepancies and "
+        "equipment_tag. "
+        "The assertion and discrepancy lists may be empty. Report at most 16 incidental "
+        "discrepancies for independently evident "
         "secondary equipment, an incompatible equipment type or materially ambiguous ownership. "
         "Briefly describe each and provide up to four approximate locators where available. "
         "Do not inventory secondary equipment or assign its attributes to the confirmed equipment."

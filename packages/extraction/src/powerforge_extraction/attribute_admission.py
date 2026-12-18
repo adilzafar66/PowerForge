@@ -30,6 +30,7 @@ from powerforge_extraction.stage_contracts import (
     AdmittedAttributeAssertion,
     AdmittedCalculationInput,
     AdmittedDirectDiscrepancy,
+    AdmittedDirectTag,
     AttributeLocatorDecision,
     AttributeProviderAssertion,
     AttributeSupportTrace,
@@ -39,6 +40,7 @@ from powerforge_extraction.stage_contracts import (
     DefinitionRef,
     DirectAttributeResult,
     DirectDiscrepancy,
+    DirectTagValue,
     ImageRecognitionResult,
     PageAttributeResult,
     SourceSupport,
@@ -86,7 +88,12 @@ class DirectDiscrepancyEnvelope(DirectDiscrepancy):
     evidence: list[object] = Field(max_length=4)
 
 
+class DirectTagEnvelope(DirectTagValue):
+    evidence: list[object] = Field(min_length=1, max_length=4)
+
+
 class DirectAttributeEnvelope(PageAttributeEnvelope):
+    equipment_tag: object | None
     discrepancies: list[DirectDiscrepancyEnvelope] = Field(max_length=16)
 
 
@@ -606,6 +613,16 @@ def _admit_envelope(raw, page_context_hash, upstream_hash, equipment, *, direct)
             )
             for index, item in enumerate(envelope.discrepancies)
         )
+        if envelope.equipment_tag is not None:
+            try:
+                tag = DirectTagEnvelope.model_validate(envelope.equipment_tag)
+                extra["equipment_tag"] = AdmittedDirectTag(
+                    tag=tag.tag, evidence=_locators(tag.evidence, "equipment_tag", "evidence")
+                )
+            except ValueError:
+                extra["equipment_tag_issue"] = ValidationIssue(
+                    category="SCHEMA", error_type="invalid_equipment_tag", path=("equipment_tag",)
+                )
     result_type = DirectAttributeResult if direct else PageAttributeResult
     return PageAttributeAdmission(
         output_text=raw,

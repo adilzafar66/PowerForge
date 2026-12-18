@@ -8,6 +8,7 @@ from pydantic import (
     ConfigDict,
     Field,
     StringConstraints,
+    field_validator,
     model_validator,
 )
 
@@ -450,9 +451,26 @@ class DirectProviderAssertion(AttributeProviderAssertion):
     model_config = {"json_schema_extra": _direct_transport_branches}
 
 
+class DirectTagValue(Contract):
+    tag: Annotated[str, Field(min_length=1, max_length=200)]
+
+    @field_validator("tag")
+    @classmethod
+    def valid_tag(cls, tag):
+        if not tag.strip() or "\x00" in tag:
+            raise ValueError("Equipment tag must contain a valid identifier")
+        tag.encode("utf-8")
+        return tag
+
+
+class DirectProviderTag(DirectTagValue):
+    evidence: tuple[ClaimLocator, ...] = Field(min_length=1, max_length=4)
+
+
 class DirectAttributeProviderResponse(Contract):
     assertions: tuple[DirectProviderAssertion, ...] = Field(max_length=MAX_ATTRIBUTE_ASSERTIONS)
     discrepancies: tuple[DirectProviderDiscrepancy, ...] = Field(max_length=16)
+    equipment_tag: DirectProviderTag | None
 
 
 class AttributeLocatorDecision(Contract):
@@ -601,5 +619,22 @@ class AdmittedDirectDiscrepancy(DirectDiscrepancy):
         return self
 
 
+class AdmittedDirectTag(DirectTagValue):
+    evidence: tuple[AttributeLocatorDecision, ...] = Field(min_length=1, max_length=4)
+
+    @model_validator(mode="after")
+    def evidence_order(self):
+        if [entry.ordinal for entry in self.evidence] != list(range(1, len(self.evidence) + 1)):
+            raise ValueError("Equipment tag locators must retain response order")
+        return self
+
+
 class DirectAttributeResult(PageAttributeResult):
     discrepancies: tuple[AdmittedDirectDiscrepancy, ...] = Field(max_length=16)
+    # Omitting absent fields preserves the canonical digest of historical Direct results.
+    equipment_tag: AdmittedDirectTag | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    equipment_tag_issue: ValidationIssue | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )

@@ -217,10 +217,30 @@ class PageDiscrepancy(AdmittedDirectDiscrepancy):
     page_number: int
 
 
+class DirectTagObservation(BaseModel):
+    page_id: UUID
+    page_number: int
+    evidence: tuple[AttributeLocatorDecision, ...]
+
+
+class DirectTagGroup(BaseModel):
+    tag: str
+    observations: list[DirectTagObservation]
+
+
+class DirectDisplayIdentity(BaseModel):
+    owner_id: UUID
+    registry_type: str
+    status: Literal["CONFIRMED", "EXTRACTED", "MULTIPLE_TAGS", "UNTAGGED"]
+    tag: str | None
+    tag_groups: list[DirectTagGroup]
+
+
 class RunSources(BaseModel):
     items: list[PinnedRunPage]
     route: Literal["STANDARD", "DIRECT"] = "STANDARD"
     discrepancies: list[PageDiscrepancy] = Field(default_factory=list)
+    direct_identity: DirectDisplayIdentity | None = None
 
 
 class SignedArtifact(BaseModel):

@@ -70,6 +70,7 @@ def test_debugger_partial_attempt_comparison_and_exact_export(
                 ref = json.loads(request.text)["confirmed_equipment"]["local_ref"]
                 for assertion in payload["assertions"]:
                     assertion["owner_refs"] = [ref]
+                payload["equipment_tag"] = None
                 payload["discrepancies"] = [
                     {"kind": "AMBIGUOUS_OWNERSHIP", "detail": "Ambiguous option", "evidence": []}
                 ]

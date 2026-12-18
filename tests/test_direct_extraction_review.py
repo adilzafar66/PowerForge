@@ -73,7 +73,7 @@ def calculated(input_value, *, uncertain=False):
 
 
 @pytest.fixture
-def pending_direct_review(operation_context):
+def pending_direct_review(operation_context, request):
     ctx = operation_context
     with pymupdf.open() as pdf:
         for page in range(3):
@@ -82,7 +82,7 @@ def pending_direct_review(operation_context):
             sheet.insert_text((44, 123), f"Transformer sheet {page + 1}")
         source = new_source(ctx, "review-schedule.pdf", pdf.tobytes())
     source["pages"] = [1, 2, 3]
-    confirm(ctx, source)
+    confirm(ctx, source, tag=getattr(request, "param", "Confirmed TX"))
     preparation(ctx, source)
     _, body = reviewed(ctx, [source])
     operation = start_operation(ctx, body)
@@ -134,6 +134,10 @@ def pending_direct_review(operation_context):
             ref = json.loads(request.text)["confirmed_equipment"]["local_ref"]
             page = int(request.unit_key.rsplit(":", 1)[-1])
             payload = {
+                "equipment_tag": {
+                    "tag": "TX-A" if page < 3 else "Tx-A",
+                    "evidence": [VISUAL, None] if page == 2 else [VISUAL],
+                },
                 "assertions": [
                     item | {"owner_refs": [] if item["owner_mode"] == "UNASSIGNED" else [ref]}
                     for item in proposals[page]
@@ -164,6 +168,24 @@ def pending_direct_review(operation_context):
         )
 
     return ctx, source, document_url(ctx, source) + "/extraction", run_id, publish
+
+
+@pytest.mark.parametrize("pending_direct_review", [None], indirect=True)
+def test_direct_display_groups_exact_tags_during_partial_publication(pending_direct_review):
+    _, _, base, run_id, publish = pending_direct_review
+    url = base + f"/runs/{run_id}/sources"
+    assert get(url)["direct_identity"]["status"] == "UNTAGGED"
+    publish(2)
+    identity = get(url)["direct_identity"]
+    assert (identity["status"], identity["tag"]) == ("EXTRACTED", "TX-A")
+    publish(1)
+    (group,) = get(url)["direct_identity"]["tag_groups"]
+    assert [item["page_number"] for item in group["observations"]] == [1, 2]
+    assert group["observations"][1]["evidence"][1]["locator"] is None
+    publish(3)
+    identity = get(url)["direct_identity"]
+    assert (identity["status"], identity["tag"]) == ("MULTIPLE_TAGS", None)
+    assert [item["tag"] for item in identity["tag_groups"]] == ["TX-A", "Tx-A"]
 
 
 @pytest.fixture

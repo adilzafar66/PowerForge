@@ -111,6 +111,16 @@ def test_direct_publication_is_page_bound_and_distinct_from_recognition(operatio
             source={"kind": "LITERAL", "expression": "Different source tag TX-01: 600 V"},
         )
         response = {
+            "equipment_tag": {
+                "tag": "TX-01",
+                "evidence": [
+                    {
+                        "region": {"x": "0.1", "y": "0.1", "width": "0.2", "height": "0.2"},
+                        "whole_page_basis": None,
+                    },
+                    None,
+                ],
+            },
             "assertions": []
             if empty
             else [
@@ -192,6 +202,15 @@ def test_direct_publication_is_page_bound_and_distinct_from_recognition(operatio
     report = client.get(base + "/sources").json()
     assert report["route"] == "DIRECT"
     assert len(report["discrepancies"]) == (0 if empty else 1)
+    identity = report["direct_identity"]
+    assert identity["owner_id"] == str(owner_id)
+    assert identity["status"] == ("EXTRACTED" if empty else "CONFIRMED")
+    assert identity["tag"] == ("TX-01" if empty else "Confirmed TX")
+    (group,) = identity["tag_groups"]
+    assert group["tag"] == "TX-01"
+    (observation,) = group["observations"]
+    assert observation["page_number"] == 1
+    assert observation["evidence"][1]["locator"] is None
     assert report["items"][0]["extraction_state"] == "EXTRACTED"
     groups = client.get(base + "/candidates?view=groups")
     assert groups.status_code == 200, groups.text
@@ -431,6 +450,9 @@ def test_direct_retry_preserves_15_page_run_snapshot_and_prior_publication(opera
         ctx["settings"],
         lambda _: FakeExtractionProvider("empty"),
     )
+    sources = client.get(url.removesuffix("/retry") + "/sources").json()
+    assert sources["direct_identity"]["status"] == "UNTAGGED"
+    assert sources["direct_identity"]["tag"] is None
     with ctx["factory"]() as session:
         assert session.get(ExtractionRun, run).status == "COMPLETED"
         assert session.get(DirectRunOwner, run).equipment() == owner
@@ -475,7 +497,11 @@ def test_database_rejects_corrupted_direct_owner_link(operation_context, monkeyp
             ref = json.loads(request.text)["confirmed_equipment"]["local_ref"]
             assert isinstance(response, AttributeOutput)
             raw = json.dumps(
-                {"assertions": [canonical_attribute(owner_refs=[ref])], "discrepancies": []}
+                {
+                    "assertions": [canonical_attribute(owner_refs=[ref])],
+                    "discrepancies": [],
+                    "equipment_tag": None,
+                }
             ).encode()
             return replace(response, output_text=raw, usage=ExecutionUsage())
 

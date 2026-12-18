@@ -13,7 +13,7 @@ pytestmark = pytest.mark.integration
 def test_phase6r_schema_exposes_only_unified_extraction(require_db):
     with get_engine().connect() as conn:
         assert conn.execute(text("SELECT version_num FROM alembic_version")).scalars().all() == [
-            "65_0020_principal_equipment_tag"
+            "65_0021_direct_tag_observation"
         ]
         catalog = inspect(conn)
         assert {

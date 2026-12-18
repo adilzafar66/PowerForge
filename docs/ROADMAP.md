@@ -98,6 +98,8 @@ Extend Phase 4 suggestions and revision-specific confirmation for PDF, PNG, JPEG
 
 [Specification, implementation audit and Milestones A–F](specs/phase-6.5-extraction-routing.md). Milestone D Standard and Direct routing is approved. Milestone E implements the Direct grouping, review-issues and historical comparison APIs. UI and browser acceptance remain open. Live engineering validation remains in Milestone F. The historical spreadsheet placement in the Phase 6R closure records is superseded by this sequence.
 
+Equipment tags are being moved out of AI classification. Manual tags stay on confirmed decisions. Standard keeps Stage 1 tags, and Direct Stage 2 publishes separately grouped source tags and a read-time display identity. Backend qualification awaits independent review. Milestone E frontend work remains deferred.
+
 ## Phase 6.6 — Additional image formats and spreadsheet ingestion
 
 Extend image support, including HEIC/HEIF, and add native spreadsheet ingestion, extraction and source-linked evidence. Define format-specific validation, source addressing and review before implementation. This scope follows 6.5 and precedes entity resolution.
