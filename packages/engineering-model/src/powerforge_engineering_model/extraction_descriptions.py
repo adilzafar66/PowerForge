@@ -19,9 +19,9 @@ EQUIPMENT_DESCRIPTIONS = MappingProxyType(
             "ratings or breakers does not by itself establish a bus assembly."
         ),
         EquipmentType.LV_BREAKER: (
-            "Circuit breaker explicitly identified for low-voltage service. "
-            "A multi-pole circuit breaker is one physical equipment occurrence, even when it "
-            "occupies multiple circuit positions."
+            "3-pole circuit breaker explicitly identified for low-voltage service. "
+            "A 3-pole circuit breaker is one physical equipment occurrence, even when it "
+            "occupies multiple circuit positions. Ignore 1-pole and 2-pole breakers."
         ),
         EquipmentType.HV_BREAKER: "Circuit breaker identified for medium- or high-voltage service.",
         EquipmentType.RECLOSER: "Protective interrupter that opens and automatically recloses.",
