@@ -343,7 +343,9 @@ The complete offline suite passed **55 tests**. Regressions include support-only
 
 ## R1.3C — Supplementary engineering reference and offline evaluation
 
-### Reference comparison
+The engineer-approved 14-page amendment is the active exact-selection benchmark. The earlier 16-page comparison remains below as a historical result. Use the [14-page evaluation](#active-14-page-benchmark) for future scoring.
+
+### Historical 16-page reference comparison
 
 The supplemental reference matches the source PDF SHA-256 used by R1.3 and accounts for all 107 original page ordinals. The 16 pages in the engineer's confirmed shortlist match the supplied extraction groups and every `engineer_selected` flag. I visually checked all 16 pages, with PDF annotations enabled, and reviewed selected nearby context sheets. The four groups resolve to three registry types: synchronous generator, two distinct LV breaker selections, and a double-throw transfer switch. All 50 proposed attribute checks use recognized registry keys, units or enum values and match the current registry display names and critical flags. All 30 proposed typed page links use supported relationship kinds and valid endpoints. Registry compatibility establishes the form of an assertion. Source applicability and equipment attribution still require engineering review.
 
@@ -363,7 +365,7 @@ Thirty pages changed relevance and 82 changed relevance or at least one role. Bo
 - The confirmed transfer-switch schedule and selected-code technical sheet contain useful attribute information. The three-cycle clearing footnote on page 97 stays relevant context despite leaving the supplemental critical set. Configuration options and default delays on the technical sheet require the ordered-code context. Power and interlock drawings remain useful even when they are outside the attribute shortlist.
 - The supplement adds relevance for marked outline or connection evidence, including the two-breaker arrangement and the separate quick-connect panel. It proposes excluding several accessory and control sheets previously retained as relevant or uncertain. The installer notice on page 73 is a concrete disagreement. The supplement calls it irrelevant to the study, while the original reference leaves it unresolved and the page documents conductor responsibilities. Preserve provenance and require review before treating that difference as an exclusion decision.
 
-### Evaluation methodology and recorded results
+### Evaluation methodology and historical 16-page results
 
 The [offline evaluator](evidence_evaluation.py) checks the PDF/source identity, validates the supplementary reference, and keeps three views separate: the original paid run, the recovered Stage 1 fragments on their original 20 admitted Stage 0 input pages, and the recovered Stage 0 evidence without a new Stage 1 response. The newly recovered records are never treated as inputs to the old consolidation. The evaluator scores these dimensions separately.
 
@@ -371,7 +373,7 @@ The [offline evaluator](evidence_evaluation.py) checks the PDF/source identity, 
 | --- | --- |
 | Engineering evidence retention | Relevant and critical pages retained, unresolved losses and evidence disposition. Recovery retention and successful analysis are separate. |
 | Equipment identification | Page-role recall and precision for recognition routing, with supply-candidate promotions included. Separately score admitted advisory supply types. Type coverage cannot distinguish the two LV breaker occurrences. |
-| Attribute extraction selection | Exact proposed PDF page set versus 16 nominated pages. Report recall, precision, missed and additional pages and coverage by equipment group. With a reviewed occurrence mapping, also score page attribution within each group. |
+| Attribute extraction selection | Exact proposed PDF page set versus the engineer-approved pages for the cited benchmark revision. Report recall, precision, missed and additional pages and coverage by equipment group. With a reviewed occurrence mapping, also score page attribution within each group. |
 | Equipment-to-page association | Score mapped occurrence/page pairs against proposed subject context, with coverage of confirmed attribute pages reported separately. Typed page-to-page links have their own diagnostic score. A shared type or page relationship does not establish occurrence membership. |
 | Topology and supplementary study information | Independent proposed-role coverage with strict role credit withheld for recovery and unresolved evidence. Track lost or unassigned diagram and study pages. |
 | Processing reduction | Report baseline and proposed detailed-page counts, evidence still retained, and recovery workload. Measure avoided downstream calls, net cost and latency only when there is a comparable downstream run. |
@@ -406,6 +408,42 @@ The recovered recognition proxy hits 1/4 generator pages (9), 1/5 main-breaker p
 
 Against a hypothetical all-page detailed pass, routing only the 16 confirmed pages would reduce detailed-page work by **91/107 pages (85.0%)**, while the supplement still asks to preserve 54 further context pages. This is a page-count scenario under an engineer-selected reference. It does not show that the model can achieve that reduction, which pages can bypass analysis, or how many downstream calls it would save. Multi-page requests, association and recovery can change that cost substantially.
 
+### Active 14-page benchmark
+
+The amended reference matches the same 107-page PDF and the engineer's approved page list. Its source identity, page flags and equipment groups agree. The evaluator accepted all 50 registry attribute checks and all 30 typed relationship records. The annotation changes do not alter their registry values or relationship endpoints. They refine the evidence cited for breaker frame, sensor, and trip-unit fields. Embedded notes remain proposed engineering judgments. The attachment and evaluation results are isolated from request construction.
+
+| Equipment | Exact attribute extraction pages | Supplementary evidence explicitly retained |
+| --- | --- | --- |
+| Generator | 9, 10, 16, 17 | Existing context remains available, including the BOM and model sheet. |
+| Main breaker | 32, 33, 36, 38 | 34, 37 |
+| Load bank breaker | 48, 49, 52, 54 | 50, 53 |
+| ATS-3 | 95, 98 | Existing context remains available, including the clearing note and related drawings. |
+
+Pages 38 and 54 now supply the marked, configuration-specific breaker rows. They distinguish the selected main and load-bank configurations. Keep the cover and BOM identifiers attached to the corresponding row, and keep frame rating separate from sensor rating. Pages 34 and 50 decode protection options, while 37 and 53 corroborate the selected trip-unit features. These four pages remain relevant support. They do not serve as whole-page substitutes for the marked rows. The critical flags move from pages 37 and 53 to pages 38 and 54. Relevance, role and typed relationship counts stay the same. The reference now has 14 extraction pages and 56 context pages.
+
+#### Exact matching against the revised benchmark
+
+The replay read the original seven recorded responses with the prior admissions and kept the historical consolidation on its original Stage 0 inputs. Replay outputs and request preview bytes matched the earlier replay. The original frozen pilot reference, historical results and prior 16-page comparison remain intact.
+
+| Existing route used as a proxy | Candidates | Exact hits | Recall vs. 14 | Precision | Missed | Additional |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original paid recognition | 4 | 0 | 0% | 0% | 14 | 4 |
+| Original paid support | 19 | 0 | 0% | 0% | 14 | 19 |
+| Archived Stage 1 recognition on original inputs | 10 | 0 | 0% | 0% | 14 | 10 |
+| Archived Stage 1 support on original inputs | 19 | 0 | 0% | 0% | 14 | 19 |
+| Recovered Stage 0 recognition | 19 | 7 | 50.0% | 36.8% | 7 | 12 |
+| Recovered Stage 0 support | 99 | 14 | 100% | 14.1% | 0 | 85 |
+
+The recognition proxy covers 1/4 generator pages (9), 2/4 main-breaker pages (32 and 38), 3/4 load-bank-breaker pages (48, 49 and 54), and 1/2 ATS-3 pages (95). It misses 10, 16, 17, 33, 36, 52 and 98. Its additional pages are 1, 4, 5, 14, 61, 62, 70, 74, 101, 102, 103 and 107. The improvement from 5/16 to 7/14 reflects the benchmark revision. The underlying recognition route still has 19 pages. No historical response emitted a dedicated attribute shortlist or verified equipment-to-page associations, so both remain unscored.
+
+#### Evidence retention and engineering-equivalent alternatives
+
+All three historical views retained 70/70 proposed relevant pages and 12/12 critical pages under the amended reference. All four newly designated supplementary breaker pages were retained and had recovered supporting uses. Recovered proposal matches remain 7/10 identification, 65/65 support, 13/15 topology and 16/17 other study. This measures evidence preservation and provisional routing independently from the exact extraction-page comparison.
+
+No alternate page was awarded engineering-equivalent credit. The trip-code and feature sheets on pages 34, 37, 50 and 53 are useful corroboration for configuration and protection-family interpretation. They do not provide the same marked configuration row as pages 38 and 54. Page 14 is a candidate to corroborate the generator model and standby rating. Any acceptance of it as equivalent should specify the particular attribute and operating basis that it covers. Such judgments remain separate and do not change exact recall or precision.
+
+Against a hypothetical 107-page detailed pass, the approved 14-page benchmark would target **93 fewer detailed pages (86.9%)** while retaining relevant context independently. The offline replay measures no downstream cost or latency savings.
+
 ### Architecture recommendation
 
 The current roles are adequate for keeping broad evidence categories and uncertainty visible. They cannot distinguish a primary attribute-bearing page from corroboration when both are `support`. Using the recognition shortlist for attributes underselects, while using supporting coverage for attributes overselects. Typed page relationships can join selections to supporting material, but they do not resolve selection conditions, repeated catalogue tables or two occurrences of the same registry type.
@@ -419,8 +457,8 @@ Use neutral examples in prompt revisions. Cover a marked rating row that needs a
 
 ### Proposed next live pilot
 
-Test one Cummins-only complete run after independent approval of exact prompts and schemas. First check provider-compatible wire schemas, recovery behavior and request density offline using synthetic fixtures plus the source images for payload accounting. Freeze the experiment settings and both evaluation references before any approval or dispatch. Record the new attribute route separately from the prior recognition and support projections. The identified 16-page shortlist is the primary exact-selection metric. Also report supporting/equivalent evidence after independent review, full evidence retention, topology/study coverage, request settlement and cost. Leave actual detailed extraction out of this pilot.
+Test one Cummins-only complete run after independent approval of exact prompts and schemas. First check provider-compatible wire schemas, recovery behavior and request density offline using synthetic fixtures plus the source images for payload accounting. Freeze the experiment settings and both evaluation references before any approval or dispatch. Record the new attribute route separately from the prior recognition and support projections. The active engineer-approved 14-page shortlist is the primary exact-selection metric. The earlier 16-page results remain historical. Treat pages 34, 37, 50 and 53 as supporting evidence, and record engineering-equivalent alternatives separately from the exact score. Also report supporting/equivalent evidence after independent review, full evidence retention, topology/study coverage, request settlement and cost. Leave actual detailed extraction out of this pilot.
 
 Use the current `gpt-5.4-mini-2026-03-17` candidate, 1,200 px lossless inputs and high detail, existing reasoning settings, two simultaneous requests and zero automatic retries. Propose at most **six Stage 0 and three Stage 1 attempts**, with up to two consolidation windows and one reduction, **nine attempts total**. Keep the 32,000/16,000 estimated input-token limits and 4,096/6,144 output caps as the budgeting envelope. The current recovered-input preview reserves **US$0.345986**. At all nine input and output caps the reservation is **US$0.373536**, so propose **US$0.38** as the ceiling. These estimates use the current standard rates and the existing request shape. The extra evidence hint and route have not been engineered into an exact body yet. Stage 0 has only about 207 estimated tokens of headroom at its densest current request. Recheck all six groups when the new schemas exist, and stop for separate approval if the revised request plan exceeds the limits. [Model and pricing](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
 
-The [executable evaluation](evidence_evaluation.py) writes the supplemental snapshot, complete page differences, missed and additional pages and offline scores to a separate private directory. The local result is `private/r13c-cummins/final-evaluation/evaluation.json`. The **59-test offline suite**, lint and formatting passed. No paid provider calls, database mutations or production changes were made. Stop for independent review before any new live pilot or R1.4 work.
+The [executable evaluation](evidence_evaluation.py) writes the supplemental snapshot, complete page differences, missed and additional pages and offline scores to a separate private directory. The active local result is `private/r13c-cummins-14p/evaluation/evaluation.json`. The prior 16-page result remains at `private/r13c-cummins/final-evaluation/evaluation.json`. The benchmark amendment does not change the proposed request settings or budget. The **59-test offline suite**, lint and formatting passed. No paid provider calls, database mutations or production changes were made. Stop for independent review before any new live pilot or R1.4 work.
