@@ -182,3 +182,20 @@ The pilot proposal is **Cummins only**, using the 107-page source and the six ex
 | Recovery and stop | Record refusals, invalid/incomplete outputs and unknown outcomes. Retain affected pages for review. Stop and return for approval if the validated plan cannot complete within the slot/estimated spend limits, if schema/auth is rejected, or if any repeat, higher-resolution or alternate configuration is needed. |
 
 For the approved run, retain a private ledger and record each request body digest, response/attempt status, timings, actual token categories, estimated billable cost and disposition. Score using the frozen reference and publish the review at the R1.3 gate. R1.2 ends before any chargeable request.
+
+### R1.2 corrective pass
+
+The corrective pass starts from `05a3649` and changes reconciliation and evaluation only.
+
+- **Relationship conflicts.** The planner collects both endpoints of validated relationship proposals from all consolidation windows and the final document result. If any of those pages also has an exclusion proposal, it is retained with `exclusion_conflicts_with_relationship`. The proposal and its originating consolidation result stay available for review. An unlinked page can still qualify for exclusion.
+- **Failure-inclusive evaluation.** Retention counts source pages the plan keeps. Analysis coverage counts completed Page Analysis records with admitted output, including completed records that report uncertainty. Verified engineering role recall counts reference-matched uses only on retained pages with completed analysis and no outstanding recovery or review. The scorer lists recovery pages, unresolved pages outside recovery, and critical pages requiring review. A failed Stage 0 page can remain retained and have proposed downstream uses while receiving zero analysis or verified routing credit. A failed consolidation scope requires recovery even if Page Analysis succeeded.
+- **Document structure.** Section boundaries and relationship accuracy use the final document result. The scorer indicates when final consolidation is unavailable and exposes intermediate window proposals for diagnosis. An artificial boundary at a window start and a relationship found only in a window receive no final score credit.
+
+All six new regression cases reproduced the review findings on the original implementation before the fixes. The complete offline suite passed **25 tests** after correction. Ruff lint, format and Git whitespace checks passed.
+
+| Repeated offline preflight | Pages accounted | Page Analysis | Document Consolidation preview |
+| --- | ---: | ---: | ---: |
+| Cummins | 107 | 6 | 1 |
+| Siemens | 358 | 18 | 7 |
+
+Compared every repeated request with its prior preflight record. Canonical body SHA-256 values, byte counts, request identities and redacted inspection records matched. Prompt and schema digests, model and render configuration, the reference digest, and the six pinned Cummins Stage 0 slots also matched. The proposed pilot remains capped at nine attempts and US$0.38. No paid provider calls were made. R1.3 remains at the independent review and explicit approval gate.

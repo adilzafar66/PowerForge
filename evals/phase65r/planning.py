@@ -250,6 +250,7 @@ def consolidate(source, rows, profile, material, execute):
 
 def reconcile(rows: list[dict], proposals: list[tuple], failures: list[tuple]) -> list[dict]:
     by_page = {}
+    relationship_pages = set()
     for row in rows:
         output = row["analysis"]
         uses = set()
@@ -271,6 +272,8 @@ def reconcile(rows: list[dict], proposals: list[tuple], failures: list[tuple]) -
         }
     for _, final, data in proposals:
         output = DocumentConsolidation.model_validate(data)
+        for link in output.relationships:
+            relationship_pages.update((link.source, link.target))
         for item in output.equipment:
             equipment = item.equipment.model_dump()
             for page in numbers(item.pages):
@@ -298,6 +301,8 @@ def reconcile(rows: list[dict], proposals: list[tuple], failures: list[tuple]) -
     for row in by_page.values():
         uses = row["uses"]
         review = row["review_reasons"]
+        if row["proposed_exclusions"] and row["page"] in relationship_pages:
+            review.add("exclusion_conflicts_with_relationship")
         eligible = (
             row["analysis"] is not None
             and row["analysis"]["relevance"] == "irrelevant"

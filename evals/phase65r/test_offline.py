@@ -365,7 +365,187 @@ def test_scoring_distinguishes_failure_retention_from_role_correctness(tmp_path)
     evaluation = score(plan, reference)
     assert evaluation["accounting"]["complete_ordered"]
     assert evaluation["retention"]["relevant_recall"] == 1
-    assert evaluation["role_recall"] == {"recognition": 0, "support": 0}
+    assert evaluation["verified_role_recall"] == {"recognition": 0, "support": 0}
     assert evaluation["relationships"] is None
     assert "critical_retention_or_routing_miss" in evaluation["pages"][0]["flags"]
     assert "irrelevant_page_retained" in evaluation["pages"][2]["flags"]
+
+
+@pytest.mark.parametrize(
+    "link_in_window, exclusion_in_window",
+    [
+        (False, False),
+        (True, False),
+        (False, True),
+    ],
+)
+def test_relationship_blocks_conflicting_exclusion(tmp_path, link_in_window, exclusion_in_window):
+    runner = OfflineRunner(replace(Profile(), window_pages=3))
+    link = {
+        "source": 1,
+        "target": 2,
+        "kind": "selection_to_reference",
+        "reason": "The second page can continue the first page's selection evidence.",
+    }
+
+    def reply(request):
+        if request.stage == PAGE_ANALYSIS:
+            return {
+                "status": "completed",
+                "output": {
+                    "pages": [
+                        preview_row(page)
+                        | {
+                            "roles": ["irrelevant"],
+                            "relevance": "irrelevant",
+                            "equipment": [],
+                        }
+                        for page in request.pages
+                    ]
+                },
+            }
+        if request.pages[0] != 1:
+            return proposal()
+        window = len(request.pages) == 3
+        uses = [use(1, 2, ["exclusion"])] if exclusion_in_window == window else []
+        if not window:
+            uses.append(use(3, 3, ["exclusion"]))
+        return proposal(uses=uses, relationships=[link] if link_in_window == window else [])
+
+    _, plan = runner.run(pdf_path(tmp_path, 4), tmp_path / "run", reply)
+    for row in plan["pages"][:2]:
+        assert row["retained"]
+        assert "review" in row["uses"]
+        assert "exclusion_conflicts_with_relationship" in row["review_reasons"]
+        assert "exclusion" not in row["uses"]
+        assert row["proposed_exclusions"]
+    assert not plan["pages"][2]["retained"]
+    assert all(
+        not row.get("review_reasons")
+        or "exclusion_conflicts_with_relationship" not in row["review_reasons"]
+        for row in plan["pages"][2:]
+    )
+
+
+def test_scoring_requires_successful_analysis_for_verified_routing(tmp_path):
+    runner = OfflineRunner(replace(Profile(), page_batch=1))
+
+    def reply(request):
+        if request.stage == PAGE_ANALYSIS:
+            if request.pages == (1,):
+                return {"status": "incomplete"}
+            row = preview_row(request.pages[0])
+            if row["page"] == 3:
+                row.update(
+                    relevance="uncertain",
+                    roles=["support", "uncertain"],
+                    uncertainty_reasons=["Unreadable model suffix"],
+                )
+            return {"status": "completed", "output": {"pages": [row]}}
+        return proposal(uses=[use(1, 3, ["support"])])
+
+    summary, plan = runner.run(pdf_path(tmp_path), tmp_path / "run", reply)
+    reference = {
+        "status": "synthetic",
+        "documents": [
+            {
+                "source_sha256": summary["source_sha256"],
+                "page_count": 3,
+                "document_type": "SHOP_DRAWING",
+                "engineering_review_alternatives": [],
+                "pages": [
+                    {
+                        "page": page,
+                        "relevance": "relevant",
+                        "section": "Electrical",
+                        "roles": ["supporting_engineering"],
+                        "critical": True,
+                        "reason": "Synthetic",
+                    }
+                    for page in (1, 2, 3)
+                ],
+            }
+        ],
+    }
+    evaluation = score(summary | plan, reference)
+    assert evaluation["retention"]["retained"] == 3
+    assert evaluation["retention"]["relevant_recall"] == 1
+    assert evaluation["verified_role_recall"] == {"support": 1 / 3}
+    assert evaluation["analysis_coverage"] == {"completed": 2, "total": 3, "coverage": 2 / 3}
+    assert evaluation["recovery_pages"] == [1]
+    assert evaluation["unresolved_pages"] == [3]
+    assert evaluation["critical_review_pages"] == [1, 3]
+    assert evaluation["pages"][0]["verified_uses"] == []
+    assert evaluation["pages"][1]["verified_uses"] == ["support"]
+    assert evaluation["pages"][2]["verified_uses"] == []
+
+
+@pytest.mark.parametrize("has_final", [True, False])
+def test_scoring_uses_only_final_document_structure_and_links(tmp_path, has_final):
+    runner = OfflineRunner(replace(Profile(), window_pages=2))
+    window_link = {"source": 3, "target": 4, "kind": "continuation", "reason": "Local guess"}
+    final_link = {"source": 1, "target": 2, "kind": "continuation", "reason": "Final link"}
+
+    def reply(request):
+        if request.stage == PAGE_ANALYSIS:
+            return {
+                "status": "completed",
+                "output": {
+                    "pages": [preview_row(page) for page in request.pages],
+                },
+            }
+        if len(request.pages) == 4 and not has_final:
+            return {"status": "incomplete"}
+        start = request.pages[0]
+        output = proposal(
+            sections=[
+                {
+                    "section_id": "A",
+                    "label": "Electrical",
+                    "type": "TECHNICAL_DATASHEET",
+                    "pages": [{"first": start, "last": request.pages[-1]}],
+                }
+            ]
+        )
+        if len(request.pages) == 4:
+            output["output"]["relationships"] = [final_link]
+        elif start == 3:
+            output["output"]["relationships"] = [window_link]
+        return output
+
+    summary, plan = runner.run(pdf_path(tmp_path, 4), tmp_path / "run", reply)
+    reference = {
+        "status": "synthetic",
+        "documents": [
+            {
+                "source_sha256": summary["source_sha256"],
+                "page_count": 4,
+                "document_type": "SHOP_DRAWING",
+                "engineering_review_alternatives": [],
+                "scorable_relationships": [["continuation", 1, 2]],
+                "pages": [
+                    {
+                        "page": page,
+                        "section": "Electrical",
+                        "relevance": "relevant",
+                        "roles": ["supporting_engineering"],
+                        "critical": page == 1,
+                        "reason": "Synthetic",
+                    }
+                    for page in (1, 2, 3, 4)
+                ],
+            }
+        ],
+    }
+    evaluation = score(summary | plan, reference)
+    assert evaluation["section_boundaries"]["proposed"] == 0
+    assert evaluation["relationships"]["proposed"] == int(has_final)
+    assert evaluation["relationships"]["matched"] == int(has_final)
+    assert evaluation["final_relationships"] == ([final_link] if has_final else [])
+    assert any(
+        item["proposal"]["relationships"] == [window_link]
+        for item in evaluation["intermediate_windows"]
+    )
+    assert evaluation["recovery_pages"] == ([] if has_final else [1, 2, 3, 4])
+    assert evaluation["analysis_coverage"]["coverage"] == 1
+    assert evaluation["verified_role_recall"]["support"] == int(has_final)
