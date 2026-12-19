@@ -1,0 +1,371 @@
+import base64
+import json
+from dataclasses import replace
+from pathlib import Path
+from threading import Barrier
+
+import pymupdf
+import pytest
+from evals.phase65r.contracts import AnalysisPage, DocumentConsolidation, PageAnalysis
+from evals.phase65r.ledger import read_json, validate_output
+from evals.phase65r.offline import OfflineRunner, preview_row
+from evals.phase65r.requests import (
+    DOCUMENT_CONSOLIDATION,
+    PAGE_ANALYSIS,
+    Profile,
+    RenderedPage,
+    UnavailablePage,
+    analysis_batches,
+    analysis_request,
+    sha,
+)
+from evals.phase65r.scoring import score
+from jsonschema import Draft202012Validator
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def pdf_path(tmp_path, count=3):
+    path = tmp_path / "synthetic.pdf"
+    with pymupdf.open() as pdf:
+        for page in range(1, count + 1):
+            sheet = pdf.new_page(width=612, height=792)
+            sheet.insert_text((50, 50), f"Synthetic page {page} GEN-X")
+            if page == 2:
+                sheet.add_highlight_annot(sheet.search_for("GEN-X"))
+                sheet.set_rotation(90)
+        pdf.save(path)
+    return path
+
+
+def run_fixture(request):
+    filename = "analysis.json" if request.stage == PAGE_ANALYSIS else "consolidation.json"
+    return read_json(FIXTURES / filename)
+
+
+def proposal(document_type="SHOP_DRAWING", **overrides):
+    return {
+        "status": "completed",
+        "output": {
+            "document_type": document_type,
+            "equipment": [],
+            "sections": [],
+            "relationships": [],
+            "uses": [],
+            "unresolved": [],
+        }
+        | overrides,
+    }
+
+
+def use(first, last, uses, reason="Fixture reason"):
+    return {"pages": [{"first": first, "last": last}], "uses": uses, "reason": reason}
+
+
+def test_fixture_produces_valid_outputs_and_exact_rendition_request(tmp_path):
+    pdf = pdf_path(tmp_path)
+    directory = tmp_path / "run"
+    called = {}
+
+    def reply(request):
+        called[request.stage] = request
+        return run_fixture(request)
+
+    summary, plan = OfflineRunner().run(pdf, directory, reply)
+    analysis = called[PAGE_ANALYSIS]
+    assert summary["analysis_requests"] == summary["consolidation_requests"] == 1
+    assert plan["status"] == "completed"
+    assert [item["uses"] for item in plan["pages"]] == [
+        ["recognition", "support"],
+        ["support"],
+        ["exclusion"],
+    ]
+    assert [item["retained"] for item in plan["pages"]] == [True, True, False]
+    assert plan["anchor_candidates"][0]["pages"] == [1, 2]
+    assert plan["whole_document_result"]["relationships"][0]["target"] == 2
+    assert sha(analysis.body) == analysis.body_sha256
+    body = json.loads(analysis.body)
+    assert body["reasoning"] == {"effort": "none"}
+    assert body["model"] == "gpt-5.4-mini-2026-03-17"
+    assert body["max_output_tokens"] == 4096
+    assert body["store"] is False
+    parts = body["input"][0]["content"]
+    assert [item["text"] for item in parts[::2]] == ["PDF page 1", "PDF page 2", "PDF page 3"]
+    assert analysis.rendition[1]["pdf_rotation"] == 90
+    assert max(analysis.rendition[1]["width"], analysis.rendition[1]["height"]) == 1200
+    for item, rendition in zip(parts[1::2], analysis.rendition, strict=True):
+        assert item["detail"] == "high"
+        data = base64.b64decode(item["image_url"].split(",", 1)[1])
+        assert sha(data) == rendition["image_sha256"]
+    # Confirm the annotation materially affects the rotated image.
+    with pymupdf.open(pdf) as doc:
+        sheet = doc[1]
+        pixmap = sheet.get_pixmap(matrix=pymupdf.Matrix(1.5, 1.5), annots=False)
+        assert (
+            pixmap.samples != sheet.get_pixmap(matrix=pymupdf.Matrix(1.5, 1.5), annots=True).samples
+        )
+    stage_one = json.loads(called[DOCUMENT_CONSOLIDATION].body)
+    stage_one_content = stage_one["input"][0]["content"]
+    assert stage_one["reasoning"] == {"effort": "low"}
+    assert stage_one["max_output_tokens"] == 6144
+    assert len(stage_one_content) == 1
+    context = json.loads(stage_one_content[0]["text"])
+    assert [row[0] for row in context["page_rows"]] == [1, 2, 3]
+    assert called[DOCUMENT_CONSOLIDATION].upstream
+    for request, schema in (
+        (analysis, PageAnalysis),
+        (called[DOCUMENT_CONSOLIDATION], DocumentConsolidation),
+    ):
+        contract = json.loads(request.body)["text"]["format"]["schema"]
+        assert contract == schema.model_json_schema()
+        Draft202012Validator.check_schema(contract)
+        Draft202012Validator(contract).validate(run_fixture(request)["output"])
+        for definition in (contract, *contract["$defs"].values()):
+            assert definition["additionalProperties"] is False
+            assert set(definition["required"]) == set(definition["properties"])
+
+
+@pytest.mark.parametrize("numbers", [[1, 1, 3], [1, 3], [1, 2, 4], [True, 2, 3]])
+def test_bad_analysis_index_cannot_be_committed(numbers):
+    profile = Profile()
+    request = analysis_request(
+        "source",
+        [RenderedPage(page, b"a", 1, {}) for page in (1, 2, 3)],
+        profile,
+        profile.material(),
+    )
+    with pytest.raises(ValueError):
+        validate_output(request, {"pages": [preview_row(page) for page in numbers]})
+
+
+def test_out_of_order_rows_are_admitted_in_source_order():
+    profile = Profile()
+    request = analysis_request(
+        "source",
+        [RenderedPage(page, b"a", 1, {}) for page in (1, 2, 3)],
+        profile,
+        profile.material(),
+    )
+    result = validate_output(request, {"pages": [preview_row(page) for page in [3, 1, 2]]})
+    assert [row.page for row in result.pages] == [1, 2, 3]
+
+
+@pytest.mark.parametrize("status", ["incomplete", "refused", "timeout", "missing", "invalid"])
+def test_failure_retained_and_retry_preserves_attempt_history(tmp_path, status):
+    directory = tmp_path / "run"
+    pdf = pdf_path(tmp_path)
+
+    def failed(request):
+        if request.stage != PAGE_ANALYSIS:
+            return run_fixture(request)
+        if status == "timeout":
+            raise TimeoutError
+        if status == "missing":
+            return None
+        if status == "invalid":
+            return {"status": "completed", "output": {"pages": [preview_row(1)]}}
+        return {"status": status, "output": {"pages": [preview_row(1)]}}
+
+    runner = OfflineRunner()
+    summary, plan = runner.run(pdf, directory, failed)
+    assert summary["page_statuses"] == {status: 3}
+    assert plan["status"] == "partial"
+    assert all(row["retained"] and "review" in row["uses"] for row in plan["pages"])
+    analysis = next(slot for slot in summary["requests"] if slot["stage"] == PAGE_ANALYSIS)
+    location = directory / "units" / analysis["identity"]
+    first = read_json(location / "latest.json")
+    assert first["output"] is None
+    reused, _ = runner.run(pdf, directory, run_fixture)
+    assert reused["page_statuses"] == {status: 3}
+    recovered, new_plan = runner.run(pdf, directory, run_fixture, retry_failed=True)
+    assert recovered["page_statuses"] == {"completed": 3}
+    second = read_json(location / "latest.json")
+    assert second["predecessor"] == first["attempt_id"]
+    assert len(list(location.glob("attempt-*.json"))) == 2
+    assert (
+        plan["completed_windows"][0]["request_identity"]
+        != (new_plan["completed_windows"][0]["request_identity"])
+    )
+
+
+def test_batches_split_for_capacity_and_keep_failed_page_visible():
+    profile = replace(Profile(), body_bytes=10_000)
+    source_pages = [
+        RenderedPage(1, b"x" * 3200, 500, {}),
+        RenderedPage(2, b"x" * 3200, 500, {}),
+        RenderedPage(3, b"x" * 9500, 500, {}),
+        UnavailablePage(4, "render_failed"),
+        RenderedPage(5, b"x" * 3200, 500, {}),
+    ]
+    planned = list(analysis_batches(source_pages, "s", profile, profile.material()))
+    assert [item.page if isinstance(item, UnavailablePage) else item.pages for item in planned] == [
+        (1,),
+        (2,),
+        3,
+        4,
+        (5,),
+    ]
+    assert planned[2].reason == "page_analysis_input_limit"
+
+
+def test_hierarchy_retains_cross_window_anchors_singletons_and_conflicts(tmp_path):
+    path = pdf_path(tmp_path, 5)
+    runner = OfflineRunner(replace(Profile(), page_batch=2, window_pages=2))
+    barrier = Barrier(2, timeout=5)
+    final = []
+
+    def reply(request):
+        if request.stage == PAGE_ANALYSIS:
+            if request.pages[-1] < 5:
+                barrier.wait()
+            rows = [preview_row(page) for page in request.pages]
+            for row in rows:
+                row["references"] = [{"kind": "drawing", "text": "COMMON"}]
+                if row["page"] == 5:
+                    row["equipment"] = [
+                        {
+                            "type": "FUSE",
+                            "other_label": None,
+                            "subtype": None,
+                            "context": "supply_candidate",
+                        }
+                    ]
+            return {"status": "completed", "output": {"pages": rows}}
+        if len(request.pages) <= 2:
+            return proposal(uses=[use(request.pages[0], request.pages[-1], ["support"])])
+        final.append(json.loads(json.loads(request.body)["input"][0]["content"][0]["text"]))
+        return proposal(
+            uses=[use(5, 5, ["exclusion"])],
+            relationships=[
+                {
+                    "source": 1,
+                    "target": 5,
+                    "kind": "shared_identifier",
+                    "reason": "Matching drawing.",
+                }
+            ],
+        )
+
+    summary, plan = runner.run(path, tmp_path / "run", reply)
+    assert summary["analysis_requests"] == 3
+    assert summary["consolidation_requests"] == 4
+    assert summary["peak_offline_overlap_per_document"] == 2
+    assert [item["scope"] for item in final[0]["windows"]] == [[1, 2], [3, 4], [5, 5]]
+    assert final[0]["repeated_source_anchors"] == [
+        {"anchor": "common", "kind": "drawing", "pages": [1, 2, 3, 4, 5]}
+    ]
+    assert final[0]["minority_equipment"] == [
+        {
+            "equipment": {
+                "type": "FUSE",
+                "context": "supply_candidate",
+                "other_label": None,
+                "subtype": None,
+            },
+            "pages": [5],
+        }
+    ]
+    fifth = plan["pages"][4]
+    assert fifth["retained"] and fifth["uses"] == ["recognition", "review", "support"]
+    assert fifth["advisory_equipment"][0]["type"] == "FUSE"
+
+
+@pytest.mark.parametrize(
+    "page_group",
+    [
+        [use(1, 4, ["support"])],
+        [use(2, 1, ["review"])],
+        [
+            {
+                "pages": [{"first": 1, "last": 2}, {"first": 2, "last": 3}],
+                "uses": ["support"],
+                "reason": "Overlap",
+            }
+        ],
+        [use(2, 2, ["support", "exclusion"])],
+    ],
+)
+def test_invalid_consolidation_ranges_and_conflicts_are_visible(tmp_path, page_group):
+    def reply(request):
+        return run_fixture(request) if request.stage == PAGE_ANALYSIS else proposal(uses=page_group)
+
+    _, plan = OfflineRunner().run(pdf_path(tmp_path), tmp_path / "run", reply)
+    assert plan["whole_document_result"] is None
+    assert plan["failed_scopes"] == [{"scope": [1, 3], "reason": "consolidation_invalid"}]
+    assert all(row["retained"] and "review" in row["uses"] for row in plan["pages"])
+
+
+def test_maximum_shape_is_bounded_and_accounted(tmp_path):
+    def reply(request):
+        assert len(request.body) < 8 * 1024**2
+        if request.stage == DOCUMENT_CONSOLIDATION:
+            assert request.estimated_input <= 16_000
+            return proposal()
+        assert request.estimated_input <= 32_000
+        rows = [preview_row(page) for page in request.pages]
+        for row in rows:
+            row.update(
+                relevance="uncertain",
+                roles=["uncertain"],
+                references=[{"kind": "drawing", "text": f"{i}" * 48} for i in range(8)],
+                equipment=[
+                    {
+                        "type": "OTHER",
+                        "other_label": chr(945 + i) * 48,
+                        "context": "reference",
+                        "subtype": None,
+                    }
+                    for i in range(6)
+                ],
+                section_hint="s" * 48,
+                continuation_hint="c" * 48,
+                relevance_reason="x" * 112,
+                uncertainty_reasons=["u" * 112] * 3,
+            )
+            AnalysisPage.model_validate(row)
+        return {"status": "completed", "output": {"pages": rows}}
+
+    summary, plan = OfflineRunner().run(pdf_path(tmp_path, 21), tmp_path / "run", reply)
+    assert summary["consolidation_requests"] > 1
+    assert [row["page"] for row in plan["pages"]] == list(range(1, 22))
+    assert all(row["retained"] and "review" in row["uses"] for row in plan["pages"])
+
+
+def test_scoring_distinguishes_failure_retention_from_role_correctness(tmp_path):
+    pdf = pdf_path(tmp_path)
+    summary, plan = OfflineRunner().run(pdf, tmp_path / "run", lambda _: None)
+    plan = summary | plan
+    expected = [
+        {
+            "page": page,
+            "relevance": relevance,
+            "roles": roles,
+            "section": section,
+            "critical": page == 1,
+            "reason": "Synthetic review",
+        }
+        for page, relevance, roles, section in [
+            (1, "relevant", ["equipment_identification"], "BOM"),
+            (2, "relevant", ["supporting_engineering"], "Technical"),
+            (3, "irrelevant", ["irrelevant"], "Terms"),
+        ]
+    ]
+    reference = {
+        "status": "provisional",
+        "documents": [
+            {
+                "source_sha256": summary["source_sha256"],
+                "page_count": 3,
+                "document_type": "SHOP_DRAWING",
+                "engineering_review_alternatives": [],
+                "pages": expected,
+            }
+        ],
+    }
+    evaluation = score(plan, reference)
+    assert evaluation["accounting"]["complete_ordered"]
+    assert evaluation["retention"]["relevant_recall"] == 1
+    assert evaluation["role_recall"] == {"recognition": 0, "support": 0}
+    assert evaluation["relationships"] is None
+    assert "critical_retention_or_routing_miss" in evaluation["pages"][0]["flags"]
+    assert "irrelevant_page_retained" in evaluation["pages"][2]["flags"]

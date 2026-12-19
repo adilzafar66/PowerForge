@@ -1,0 +1,47 @@
+{
+  "status": "completed",
+  "output": {
+    "pages": [
+      {
+        "page": 1,
+        "page_type": "BILL_OF_MATERIALS",
+        "relevance": "relevant",
+        "roles": ["identification", "support"],
+        "equipment": [
+          {"type": "SYNCHRONOUS_GENERATOR", "other_label": null, "subtype": null, "context": "supply_candidate"}
+        ],
+        "references": [{"kind": "tag", "text": "GEN-X"}],
+        "section_hint": "Project equipment",
+        "continuation_hint": null,
+        "uncertainty_reasons": [],
+        "relevance_reason": "The project list identifies a supplied generator."
+      },
+      {
+        "page": 2,
+        "page_type": "TECHNICAL_DATASHEET",
+        "relevance": "relevant",
+        "roles": ["support"],
+        "equipment": [
+          {"type": "SYNCHRONOUS_GENERATOR", "other_label": null, "subtype": null, "context": "reference"}
+        ],
+        "references": [{"kind": "tag", "text": "GEN-X"}],
+        "section_hint": "Electrical data",
+        "continuation_hint": null,
+        "uncertainty_reasons": [],
+        "relevance_reason": "The matched performance sheet supplies short-circuit data."
+      },
+      {
+        "page": 3,
+        "page_type": "OTHER",
+        "relevance": "irrelevant",
+        "roles": ["irrelevant"],
+        "equipment": [],
+        "references": [],
+        "section_hint": null,
+        "continuation_hint": null,
+        "uncertainty_reasons": [],
+        "relevance_reason": "Commercial invoice payment terms only."
+      }
+    ]
+  }
+}

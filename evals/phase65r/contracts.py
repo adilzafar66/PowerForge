@@ -1,0 +1,176 @@
+"""Provider wire contracts and validation for the isolated Phase 6.5R experiment."""
+
+from typing import Annotated, Literal, Self
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from powerforge_document_classification.decision import WRITABLE_DOCUMENT_TYPES
+from powerforge_engineering_model.enums import EquipmentType
+
+DocumentType = Literal[tuple(sorted(WRITABLE_DOCUMENT_TYPES))]
+PageType = Literal[
+    tuple(sorted(WRITABLE_DOCUMENT_TYPES - {"MIXED_DOCUMENT"}))
+    + (
+        "COVER",
+        "CONTENTS",
+        "DIVIDER",
+        "CONTINUATION",
+        "SCHEMATIC",
+        "WIRING_DIAGRAM",
+    )
+]
+RegistryType = Literal[tuple(equipment.value for equipment in EquipmentType) + ("OTHER",)]
+Page = Annotated[int, Field(ge=1)]
+Reason = Annotated[str, Field(min_length=1, max_length=112, pattern=r"\S")]
+Hint = Annotated[str, Field(min_length=1, max_length=48, pattern=r"\S")]
+Role = Literal[
+    "identification", "support", "topology", "study", "navigation", "irrelevant", "uncertain"
+]
+Use = Literal["recognition", "support", "topology", "study", "navigation", "exclusion", "review"]
+
+
+class WireModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+
+class TypeHint(WireModel):
+    type: RegistryType
+    other_label: Hint | None
+    subtype: Literal["SWITCHGEAR", "SWITCHBOARD", "PANELBOARD", "MCC", "JUNCTION_BOX"] | None
+    context: Literal["supply_candidate", "reference", "catalogue_alternative"]
+
+    @model_validator(mode="after")
+    def check_type(self) -> Self:
+        if (self.type == "OTHER") != (self.other_label is not None):
+            raise ValueError("Only OTHER requires an equipment label")
+        if self.subtype is not None and self.type != "BUS":
+            raise ValueError("Only BUS permits an assembly subtype")
+        return self
+
+
+class Anchor(WireModel):
+    kind: Literal["tag", "model", "feature", "drawing", "section", "continuation", "other"]
+    text: Hint
+
+
+class AnalysisPage(WireModel):
+    page: Page
+    page_type: PageType
+    relevance: Literal["relevant", "irrelevant", "uncertain"]
+    roles: Annotated[list[Role], Field(min_length=1, max_length=7)]
+    equipment: Annotated[list[TypeHint], Field(max_length=6)]
+    references: Annotated[list[Anchor], Field(max_length=8)]
+    section_hint: Hint | None
+    continuation_hint: Hint | None
+    uncertainty_reasons: Annotated[list[Reason], Field(max_length=3)]
+    relevance_reason: Reason
+
+    @model_validator(mode="after")
+    def check_roles(self) -> Self:
+        roles = set(self.roles)
+        if len(roles) != len(self.roles):
+            raise ValueError("Roles must be unique")
+        if self.relevance == "irrelevant" and not roles <= {"irrelevant", "navigation"}:
+            raise ValueError("Irrelevance cannot coexist with engineering or uncertainty roles")
+        if "irrelevant" in roles and self.relevance != "irrelevant":
+            raise ValueError("Irrelevant role requires irrelevant relevance")
+        if self.relevance == "relevant" and not roles.intersection(
+            {"identification", "support", "topology", "study"}
+        ):
+            raise ValueError("Relevant pages require an engineering role")
+        if self.relevance == "irrelevant" and (
+            self.uncertainty_reasons
+            or any(item.context == "supply_candidate" for item in self.equipment)
+        ):
+            raise ValueError("An uncertain or possible supply page cannot be irrelevant")
+        if (self.relevance == "uncertain" or "uncertain" in roles) and not self.uncertainty_reasons:
+            raise ValueError("Explain uncertainty")
+        return self
+
+
+class PageAnalysis(WireModel):
+    pages: Annotated[list[AnalysisPage], Field(min_length=1, max_length=20)]
+
+
+class Span(WireModel):
+    first: Page
+    last: Page
+
+
+class Scoped(WireModel):
+    pages: Annotated[list[Span], Field(min_length=1, max_length=24)]
+
+
+class Section(Scoped):
+    section_id: Hint
+    label: Hint
+    type: PageType
+
+
+class Advisory(Scoped):
+    equipment: TypeHint
+
+
+class PageUses(Scoped):
+    uses: Annotated[list[Use], Field(min_length=1, max_length=7)]
+    reason: Reason
+
+
+class Unresolved(Scoped):
+    reason: Reason
+
+
+class Relationship(WireModel):
+    source: Page
+    target: Page
+    kind: Literal[
+        "continuation",
+        "shared_identifier",
+        "bom_to_diagram",
+        "selection_to_reference",
+        "possible_alternate_representation",
+    ]
+    reason: Reason
+
+
+class DocumentConsolidation(WireModel):
+    document_type: DocumentType
+    equipment: Annotated[list[Advisory], Field(max_length=32)]
+    sections: Annotated[list[Section], Field(max_length=24)]
+    relationships: Annotated[list[Relationship], Field(max_length=32)]
+    uses: Annotated[list[PageUses], Field(max_length=40)]
+    unresolved: Annotated[list[Unresolved], Field(max_length=24)]
+
+    def check_scope(self, allowed: tuple[int, ...]) -> None:
+        first, last = allowed[0], allowed[-1]
+        sections = [item.section_id for item in self.sections]
+        if len(set(sections)) != len(sections):
+            raise ValueError("Section IDs must be unique within a response")
+        for group in (*self.equipment, *self.sections, *self.uses, *self.unresolved):
+            previous = first - 1
+            for span in group.pages:
+                if not previous < span.first <= span.last <= last:
+                    raise ValueError("Page spans must be ordered, disjoint and inside the scope")
+                previous = span.last
+        links = set()
+        for link in self.relationships:
+            if (
+                link.source == link.target
+                or not first <= link.source <= last
+                or not first <= link.target <= last
+            ):
+                raise ValueError("Relationship endpoints must be distinct and within the scope")
+            key = (link.kind, link.source, link.target)
+            if key in links:
+                raise ValueError("Duplicate relationship")
+            links.add(key)
+        for proposal in self.uses:
+            if len(set(proposal.uses)) != len(proposal.uses):
+                raise ValueError("Proposed uses must be unique")
+            if "exclusion" in proposal.uses and proposal.uses != ["exclusion"]:
+                raise ValueError("Exclusion cannot share a use record")
+
+
+def numbers(spans: list[Span]):
+    for span in spans:
+        yield from range(span.first, span.last + 1)

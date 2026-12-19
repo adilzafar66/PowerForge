@@ -1,0 +1,25 @@
+{
+  "status": "completed",
+  "output": {
+    "document_type": "MIXED_DOCUMENT",
+    "equipment": [
+      {
+        "pages": [{"first": 1, "last": 1}],
+        "equipment": {"type": "SYNCHRONOUS_GENERATOR", "other_label": null, "subtype": null, "context": "supply_candidate"}
+      }
+    ],
+    "sections": [
+      {"section_id": "A", "label": "Equipment list", "type": "BILL_OF_MATERIALS", "pages": [{"first": 1, "last": 1}]},
+      {"section_id": "B", "label": "Electrical data", "type": "TECHNICAL_DATASHEET", "pages": [{"first": 2, "last": 2}]}
+    ],
+    "relationships": [
+      {"source": 1, "target": 2, "kind": "selection_to_reference", "reason": "Both pages reference GEN-X."}
+    ],
+    "uses": [
+      {"pages": [{"first": 1, "last": 1}], "uses": ["recognition", "support"], "reason": "Supplied generator and project data."},
+      {"pages": [{"first": 2, "last": 2}], "uses": ["support"], "reason": "Matched electrical reference."},
+      {"pages": [{"first": 3, "last": 3}], "uses": ["exclusion"], "reason": "Payment terms without study information."}
+    ],
+    "unresolved": []
+  }
+}

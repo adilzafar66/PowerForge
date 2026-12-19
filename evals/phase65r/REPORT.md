@@ -123,3 +123,62 @@ Use identical source page sets, versions and prerequisites for matched baseline 
 - Verified 27 PDF page counts, opened/rendered all 702 development pages with annotations, reviewed overviews across the cohort and inspected all six named cases at higher resolution. Verified six source digests and an exact 1-based index across all 702 labels.
 - Focused offline tests of rendering, classification and extraction transport, structured contracts and recognition returned 190 passed, five skipped, and one existing failure in `test_canonical_resources_match_the_approved_contract`. The base uses a three-pole-only LV breaker catalogue instruction where the approved prompt fixture describes general multipole handling. The mismatch is already documented in the Phase 6.5 qualification as one of the baseline pin failures.
 - No extraction source, production classification, frontend or database changes. Private corpus assets, labels and provider information are excluded from Git.
+
+## R1.2 — Offline prototype and verification
+
+R1.1 was approved. The isolated prototype builds and inspects the actual Responses request bodies, runs against local fixtures, and publishes an auditable page plan and evaluation. Its CLI has no live provider operation. It keeps all PDF, rendition and response data from private runs under the ignored local output directory. Production extraction paths and the working database were outside this execution.
+
+### Prompts, contracts and request inspection
+
+- [Page Analysis prompt](prompts/page_analysis.txt) and [Document Consolidation prompt](prompts/document_consolidation.txt) are the exact instructions used in the request bodies, excluding the final newline.
+- The exact JSON Schemas come from [the two wire models](contracts.py) and are embedded under `text.format.schema`. The `schemas` command exports them directly. Objects are closed and all fields are required, with explicit nulls and empty arrays where appropriate. Local admission additionally checks batch membership, role consistency, section and link identities, scope bounds, and range ordering.
+- The [Page Analysis fixture](fixtures/analysis.json) and [Document Consolidation fixture](fixtures/consolidation.json) are validated examples. In the synthetic packet, page 1 is shortlisted for recognition and support, page 2 is retained for technical support only, and page 3 is an exclusion candidate with a payment-terms rationale. The linkage between pages 1 and 2 is preliminary. The prototype applies no actual production exclusions.
+- Each local `units/<request-identity>/request.json` contains a representative request with its exact schema, prompt and parameters. It substitutes a marker for each base64 image. The stored SHA-256 and byte count refer to the exact body, including the original image bytes. The synthetic fixture test reconstructs the full wire body, decodes the images and verifies both body and rendition digests.
+
+Each request uses `gpt-5.4-mini-2026-03-17`, `store: false`, `service_tier: default`, and `text.format` set to strict `json_schema`. A Page Analysis input contains alternating `input_text` labels such as `PDF page 1` and `input_image` data URLs of type `image/webp` with `detail: high`. Consolidation sends one `input_text` record with allowed scope and compact, explicitly named page columns. For a reduction call it sends contributing windows, repeated source anchors, minority type hints and unresolved page markers. Read the [request constructor](requests.py) and [consolidation planner](planning.py) for the exact wire rules.
+
+The deterministic plan keeps the full page analysis records and locally combines eligible page uses across stages. It retains positive and uncertain evidence even if consolidation proposes exclusion, requires a final-scope reason for an exclusion candidate, and preserves failed windows and blocked exclusion proposals. Matching literals are stored as reviewable candidates with page endpoints, without merging equipment. Each unit is tied to source, profile, exact body, rendition, and upstream settlement. Each retry has a separate attempt record. Only a validated completed result with the same identity is reusable.
+
+### Reproduce offline
+
+From the repository root with the development virtual environment:
+
+```sh
+.venv/bin/pytest -q evals/phase65r
+.venv/bin/python -m evals.phase65r.offline schemas evals/phase65r/private/r12-schemas
+.venv/bin/python -m evals.phase65r.offline preflight \
+  /Users/adilzafar/Downloads/powerforge_test_data/generator_drawings_cummins.pdf \
+  evals/phase65r/private/r12-cummins-review --preview-consolidation
+```
+
+`preflight` renders real page images. Its optional consolidation preview uses generic synthetic Stage 0 rows, so it tests sizing and request construction without inferring facts about the source. Replay uses `offline replay PDF RUN_DIR REPLIES_DIR`, with `<request identity>.json` response envelopes. The replay discovers dependent request identities after upstream fixture settlement. Use `--retry-failed` to admit fixtures added after an earlier run. A missing fixture produces explicit retained recovery records. Exact completed settlements are reused. `offline score PLAN_JSON REFERENCE_JSON OUTPUT_JSON` joins by source digest and original page and produces page-by-page reasons, critical losses or routing misses, role recall, use rates, and classification/section metrics. Typed link and equipment metrics require the optional adjudicated keys `scorable_relationships` (kind, source, target) and `scorable_equipment` (type, subtype, other label, context). The provisional reference's narrative links and labels have no numeric scores until those keys are reviewed and supplied.
+
+### Configuration, local measurements and verification
+
+| Parameter | Value |
+| --- | --- |
+| Render | PyMuPDF 1.28.2, Pillow 12.3.0, libwebp 1.6.0. RGB lossless WebP, 1,200 px long edge, color and annotations enabled, displayed PDF rotation preserved. |
+| Stage 0 | Normally 20 contiguous images, an 8 MiB body cap, 32,000 estimated input tokens, and at most 4,096 output tokens. Reasoning `none`. |
+| Stage 1 | At most 120 page rows in a first-pass window, an 8 MiB body cap, 16,000 estimated input tokens, and at most 6,144 output tokens including reasoning. Reasoning `low`. |
+| Local concurrency | Two active fixture units per document, including for independent first-pass consolidation windows, and four across documents sharing one runner. Rendering streams through Stage 0 batches. Hierarchical reduction requests settle sequentially. The multi-document cap is process-local. The proposed pilot is one document. |
+| Accounting | Exact serialized bytes. Image tokens use 32 px patches and the model's 1.2 multiplier. The input estimate counts half the visible ASCII bytes, all non-ASCII UTF-8 bytes and 256 overhead tokens, plus image tokens. These are estimates, and the output cap can still produce an incomplete model response. [Image tokenization](https://developers.openai.com/api/docs/guides/images-vision#patch-based-image-tokenization) |
+
+**Cummins offline preflight.** All 107 source ordinals were rendered, with six consecutive groups (20, 20, 20, 20, 20, 7 pages). Stage 0 bodies were 487,472–2,074,189 bytes and 10,883–29,438 estimated input tokens per request. Actual image inputs accounted for 136,071 estimated image tokens. Stage 0 totaled 153,859 estimated input tokens, including instructions, schema and framing. The full-document Stage 1 preview with synthetic compact rows fit in one request at 14,831 estimated input tokens and 31,564 body bytes. Total estimates for that seven-slot preview were 168,690 input tokens and 30,720 maximum output tokens, with a reservation of **$0.264757** at published uncached standard rates. Actual Stage 0 reply density will determine whether the live Stage 1 fits in one call. [Pricing](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+
+**Siemens offline stress preflight.** All 358 source ordinals were rendered. The 18 Stage 0 requests were within the configured limits. The synthetic Stage 1 preview needed six size-limited windows and one full-document reduction, demonstrating that the token limit can bind before the 120-row cap. Separate fixtures exercised successful multi-window consolidation and typed links across its windows.
+
+**Verification.** The R1.2-specific suite passed **19 tests**. The combined focused offline suite returned **209 passed, five skipped, one pre-existing failure**. The single failure is the R1.1 recognition prompt mismatch. Checks covered schema validity and mandatory keys, exact image and body digests, rotation and markup rendering, input and dense-row budget handling, bounded concurrent fixture work, out-of-order and invalid page sets, failed or incomplete responses and recovery, multi-window retention and linkage, minority type protection, rejected cross-scope proposals, and failure-inclusive scoring. Ruff lint, formatting and whitespace checks passed. These are offline contract and request-shape results. No provider-side schema acceptance, engineering accuracy, token usage, cost or live throughput has been measured.
+
+### Proposed R1.3 pilot authorization
+
+The pilot proposal is **Cummins only**, using the 107-page source and the six exact Stage 0 request identities and body hashes in the ignored `private/r12-cummins-review/pilot-proposal.json`. The file also pins the configuration and records the provisional reference digest. Independently adjudicate and freeze the reference before live extraction. Review the exact contracts and explicitly authorize paid execution after R1.2.
+
+| Item | Proposed pilot limit |
+| --- | --- |
+| Page Analysis | Six attempts total, two concurrent, each at most 32,000 estimated input and 4,096 output tokens. |
+| Document Consolidation | One complete-document attempt if the admitted input fits. If it does not fit before dispatch, at most two disjoint window attempts and one whole-document reduction. Each at most 16,000 estimated input and 6,144 output tokens. Inspect actual Stage 0-derived bodies and verify all planned slots fit within the ceiling before admitting the next call. |
+| Total | At most nine attempted calls, two concurrent for the one document, 120-second timeout per attempt, zero automatic retries. Use the pinned model, lossless images, high detail and text-only consolidation. |
+| Spending | **US$0.38 authorization ceiling.** Six Stage 0 and three Stage 1 calls at their estimated input caps and billed-output caps reserve US$0.373536 using $0.75 input and $4.50 output per million tokens. Count attempts with unknown settlement against the cap. The reservation uses local input estimates. Record and reconcile provider usage separately as soon as available. |
+| Recovery and stop | Record refusals, invalid/incomplete outputs and unknown outcomes. Retain affected pages for review. Stop and return for approval if the validated plan cannot complete within the slot/estimated spend limits, if schema/auth is rejected, or if any repeat, higher-resolution or alternate configuration is needed. |
+
+For the approved run, retain a private ledger and record each request body digest, response/attempt status, timings, actual token categories, estimated billable cost and disposition. Score using the frozen reference and publish the review at the R1.3 gate. R1.2 ends before any chargeable request.
