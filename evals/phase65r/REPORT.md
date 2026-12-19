@@ -199,3 +199,40 @@ All six new regression cases reproduced the review findings on the original impl
 | Siemens | 358 | 18 | 7 |
 
 Compared every repeated request with its prior preflight record. Canonical body SHA-256 values, byte counts, request identities and redacted inspection records matched. Prompt and schema digests, model and render configuration, the reference digest, and the six pinned Cummins Stage 0 slots also matched. The proposed pilot remains capped at nine attempts and US$0.38. No paid provider calls were made. R1.3 remains at the independent review and explicit approval gate.
+
+## R1.3 — Controlled Cummins pilot
+
+**Result.** The complete 107-page PDF was submitted across six pinned Page Analysis requests. One whole-document consolidation request consumed the settled page index, including explicit failure placeholders. All seven provider responses reached completion, but only one Page Analysis batch passed local admission. The consolidation response also failed local admission. The pilot stopped after seven attempts with zero retries, alternate configurations or fallback provider calls.
+
+The reference was frozen before dispatch from the pinned, approved provisional label set, without changing its values. The private run at `private/r13-cummins/` contains the frozen reference, page-by-page review, request and response ledger, validated plan, score and failure diagnostics. The tracked report contains aggregates only.
+
+| Measure | Measured outcome |
+| --- | --- |
+| Complete page accounting | 107/107 original page ordinals accounted for |
+| Admitted Page Analysis | 20/107 pages (18.7%). The successful batch covered pages 61–80. |
+| Admitted Document Consolidation | Unavailable. The final document type remained Unknown against the frozen Mixed Document label. |
+| Retention | 107/107 pages, including 75/75 relevant and 7/7 critical pages. All pages require recovery or review. |
+| Engineering routing | 0 verified role hits after consolidation failed. The one admitted Stage 0 batch independently matched four supporting-page and two study-page labels. |
+| Candidate exclusions | Zero admitted. There were no false exclusions. All 12 reference-irrelevant or navigation pages were retained with the rest of the document. |
+| Section and relationship accuracy | Zero of 23 reference section boundaries recovered in an admitted final result. No admitted page associations were available to assess. Typed relationship and equipment scores were unscored because the frozen reference records these in narrative form. |
+| Uncertainty and fallback | 87 pages lacked admitted Stage 0 analysis. All 107 entered the consolidation recovery scope. The seven critical review pages were 4, 16, 17, 32, 48, 95 and 97. |
+
+### Validation findings
+
+The provider accepted the request schema and returned completed responses. Local validation rejected five Stage 0 batches for cross-field inconsistencies. Across those responses, there were 37 cases of an equipment label inconsistent with the `OTHER` type rule, 20 assembly subtypes on non-`BUS` equipment, three relevant pages without an engineering role, and one proposed irrelevant page with possible supply or uncertainty evidence. A single invalid row invalidated its batch under the approved contract, so the failed batches contributed 87 recovery records.
+
+The rejected Stage 1 response proposed Mixed Document, seven sections, nine relationships and one exclusion record. Two equipment-label/type violations prevented admission. Those raw proposals are diagnostics. The frozen score credits neither their classification nor any section, association or exclusion from that response. No rows were repaired or readmitted.
+
+The resulting omissions are consequential for workflow planning even though the conservative fallback preserved every page. The critical generator selection/datasheet chain, both breaker selection chains and transfer-switch evidence all require review. Only four pages received a provisional recognition use from admitted data, and 19 received provisional supporting use. Those numbers cannot support a claim of downstream requests avoided. The 100% retention rate reflects the recovery policy. It provides no evidence that a qualified planning pass can safely exclude pages.
+
+### Usage, latency and cost
+
+| Stage | Attempts | Input tokens | Output tokens | Reasoning tokens within output | Estimated bill, USD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Page Analysis | 6 | 142,493 | 16,578 | 0 | 0.181471 |
+| Document Consolidation | 1 | 4,335 | 1,731 | 602 | 0.011041 |
+| Total | **7** | **146,828** | **18,309** | **602** | **0.192512** |
+
+Reported cached input was zero. The ledger reserved **US$0.294240** against the authorized **US$0.38**. Measured wall time was **62.69 s**, including 6.97 s for render and request verification, 46.98 s for Page Analysis and 8.71 s for Document Consolidation. Page Analysis provider latency ranged from 8.50 to 17.58 s with up to two concurrent requests. These timings include a failed semantic-admission campaign and do not establish qualified throughput.
+
+**Review gate.** Decide whether to express the equipment variant and role constraints in the provider schema, or separate recoverable row admission from page-accounting integrity while retaining original evidence. Both are follow-up proposals. The pinned pilot output and score remain unchanged. R1.4 has not begun.
