@@ -13,6 +13,7 @@ import pymupdf
 
 from powerforge_extraction.identities import identity_hash
 
+from .contracts import provider_schema
 from .ledger import inspect, locked_run, publish, read_json, settle
 from .planning import consolidate
 from .requests import (
@@ -116,18 +117,24 @@ class OfflineRunner:
                         data = (attempt or {}).get("output") or {}
                         output = {page["page"]: page for page in data.get("pages", [])}
                         status = attempt["status"] if attempt else "prepared"
+                        page_statuses = (attempt or {}).get("page_statuses", {})
+                        diagnostics = (attempt or {}).get("diagnostics", [])
                         upstream = identity_hash(
                             {
                                 "request_identity": batch.identity,
                                 "status": status,
                                 "result_sha256": attempt["result_sha256"] if attempt else None,
+                                "diagnostics": diagnostics,
                             }
                         )
                         rows.extend(
                             {
                                 "page": page,
-                                "status": status,
+                                "status": page_statuses.get(str(page), status),
                                 "analysis": output.get(page),
+                                "admission_diagnostics": [
+                                    issue for issue in diagnostics if page in issue["pages"]
+                                ],
                                 "settlement_identity": upstream,
                                 "rendition": rendition,
                             }
@@ -236,7 +243,7 @@ def main() -> None:
     if args.command == "schemas":
         args.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         for stage, schema in MODELS.items():
-            publish(args.directory / f"{stage}.schema.json", schema.model_json_schema())
+            publish(args.directory / f"{stage}.schema.json", provider_schema(schema))
         print("Structured Output schemas written.")
         return
     if args.command == "score":

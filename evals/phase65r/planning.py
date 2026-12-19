@@ -8,7 +8,7 @@ from time import monotonic
 
 from powerforge_extraction.identities import identity_hash
 
-from .contracts import DocumentConsolidation, numbers
+from .contracts import AdmittedConsolidation, numbers
 from .requests import Request, RequestLimit, consolidation_request
 
 ROLE_USES = {
@@ -26,6 +26,7 @@ class Window:
     pages: tuple[int, ...]
     summary: dict
     identity: str
+    affected_pages: tuple[int, ...] = ()
 
 
 def scope(pages: tuple[int, ...]) -> list[int]:
@@ -80,13 +81,15 @@ def consolidate(source, rows, profile, material, execute):
     """Use complete rows in the first pass and bound every subsequent reduction."""
     proposed = []
     failures = []
+    consolidation_diagnostics = []
     local_anchors = candidates(rows)
     type_pages = defaultdict(set)
     stage_zero_unresolved = []
     for row in rows:
         analysis = row["analysis"]
         if (
-            analysis is None
+            row["status"] != "completed"
+            or analysis is None
             or analysis["relevance"] == "uncertain"
             or analysis["uncertainty_reasons"]
         ):
@@ -101,19 +104,32 @@ def consolidate(source, rows, profile, material, execute):
     planning_started = monotonic()
 
     def accept(request, final, result):
+        diagnostics = result.get("diagnostics", [])
         identity = identity_hash(
             {
                 "request": request.identity,
                 "result": result["result_sha256"],
                 "status": result["status"],
+                "diagnostics": diagnostics,
             }
         )
+        consolidation_diagnostics.extend(
+            issue | {"request_identity": request.identity, "final": final} for issue in diagnostics
+        )
         output = result["output"]
+        affected = ()
         if output is None:
-            failures.append((request.pages, f"consolidation_{result['status']}"))
+            affected = request.pages
+            failures.append((affected, f"consolidation_{result['status']}"))
         else:
             proposed.append((request.identity, final, output))
-        return Window(request.pages, output or {"status": result["status"]}, identity)
+            if result["status"] == "partial":
+                affected = tuple(sorted({page for issue in diagnostics for page in issue["pages"]}))
+                # Use singleton spans so scattered errors do not mark intervening pages.
+                failures.extend(
+                    ((page,), "consolidation_component_quarantined") for page in affected
+                )
+        return Window(request.pages, output or {"status": result["status"]}, identity, affected)
 
     def first_pass(group, final):
         pages = tuple(row["page"] for row in group)
@@ -150,7 +166,11 @@ def consolidate(source, rows, profile, material, execute):
             for candidate in local_anchors
             if pages[0] <= candidate["pages"][0] and candidate["pages"][-1] <= pages[-1]
         ]
-        child_windows = [{"scope": scope(child.pages), "summary": child.summary} for child in group]
+        child_windows = [
+            {"scope": scope(child.pages), "summary": child.summary}
+            | ({"recovery_pages": child.affected_pages} if child.affected_pages else {})
+            for child in group
+        ]
         context = {
             "scope": scope(pages),
             "whole_document": final,
@@ -225,8 +245,13 @@ def consolidate(source, rows, profile, material, execute):
         failures.append((all_pages, "whole_document_consolidation_unavailable"))
 
     final_output = None if final is None else final.summary
-    document_type = (final_output or {}).get("document_type", "UNKNOWN")
-    page_plan = reconcile(rows, proposed, failures)
+    document_type = (final_output or {}).get("document_type") or "UNKNOWN"
+    incomplete = failures or any(item["status"] != "completed" for item in rows)
+    uncertain = any(
+        proposal["unresolved"] or any("review" in use["uses"] for use in proposal["uses"])
+        for _, _, proposal in proposed
+    )
+    page_plan = reconcile(rows, proposed, failures, allow_exclusions=not (incomplete or uncertain))
     return {
         "document_type": document_type,
         "whole_document_result": final_output if "document_type" in (final_output or {}) else None,
@@ -238,9 +263,8 @@ def consolidate(source, rows, profile, material, execute):
             }
             for request_id, final, proposal in proposed
         ],
-        "status": "partial"
-        if failures or any(item["analysis"] is None for item in rows)
-        else "completed",
+        "status": "partial" if incomplete else "completed",
+        "consolidation_diagnostics": consolidation_diagnostics,
         "failed_scopes": [{"scope": scope(pages), "reason": reason} for pages, reason in failures],
         "anchor_candidates": local_anchors,
         "pages": page_plan,
@@ -248,7 +272,9 @@ def consolidate(source, rows, profile, material, execute):
     }
 
 
-def reconcile(rows: list[dict], proposals: list[tuple], failures: list[tuple]) -> list[dict]:
+def reconcile(
+    rows: list[dict], proposals: list[tuple], failures: list[tuple], *, allow_exclusions: bool
+) -> list[dict]:
     by_page = {}
     relationship_pages = set()
     for row in rows:
@@ -258,6 +284,8 @@ def reconcile(rows: list[dict], proposals: list[tuple], failures: list[tuple]) -
         if output is None:
             review.add(row["status"])
         else:
+            if row["status"] != "completed":
+                review.add("page_analysis_component_quarantined")
             uses.update(ROLE_USES[role] for role in output["roles"] if role in ROLE_USES)
             if any(item["context"] == "supply_candidate" for item in output["equipment"]):
                 uses.add("recognition")
@@ -271,7 +299,7 @@ def reconcile(rows: list[dict], proposals: list[tuple], failures: list[tuple]) -
             "advisory_equipment": list((output or {}).get("equipment", [])),
         }
     for _, final, data in proposals:
-        output = DocumentConsolidation.model_validate(data)
+        output = AdmittedConsolidation.model_validate(data)
         for link in output.relationships:
             relationship_pages.update((link.source, link.target))
         for item in output.equipment:
@@ -310,7 +338,11 @@ def reconcile(rows: list[dict], proposals: list[tuple], failures: list[tuple]) -
             and not review
             and "review" not in uses
         )
-        excluded = eligible and any(item["final"] for item in row["proposed_exclusions"])
+        excluded = (
+            allow_exclusions
+            and eligible
+            and any(item["final"] for item in row["proposed_exclusions"])
+        )
         if row["proposed_exclusions"] and not excluded:
             review.add("exclusion_requires_review")
         if not uses and not excluded:

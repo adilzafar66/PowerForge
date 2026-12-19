@@ -16,7 +16,7 @@ from PIL import Image, features
 
 from powerforge_extraction.identities import canonical_json, identity_hash
 
-from .contracts import DocumentConsolidation, PageAnalysis
+from .contracts import DocumentConsolidation, PageAnalysis, provider_schema
 
 PROMPTS = Path(__file__).parent / "prompts"
 PAGE_ANALYSIS = "page_analysis"
@@ -68,7 +68,7 @@ class Profile:
             "contracts": {
                 stage: {
                     "prompt_sha256": sha((PROMPTS / f"{stage}.txt").read_bytes()),
-                    "schema_sha256": identity_hash(schema.model_json_schema()),
+                    "schema_sha256": identity_hash(provider_schema(schema)),
                 }
                 for stage, schema in MODELS.items()
             },
@@ -261,7 +261,7 @@ def build_request(
                 "type": "json_schema",
                 "name": stage,
                 "strict": True,
-                "schema": MODELS[stage].model_json_schema(),
+                "schema": provider_schema(MODELS[stage]),
             }
         },
         "max_output_tokens": output_cap,

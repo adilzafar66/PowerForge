@@ -133,42 +133,143 @@ class Relationship(WireModel):
     reason: Reason
 
 
-class DocumentConsolidation(WireModel):
-    document_type: DocumentType
+class ConsolidationComponents(WireModel):
     equipment: Annotated[list[Advisory], Field(max_length=32)]
     sections: Annotated[list[Section], Field(max_length=24)]
     relationships: Annotated[list[Relationship], Field(max_length=32)]
     uses: Annotated[list[PageUses], Field(max_length=40)]
     unresolved: Annotated[list[Unresolved], Field(max_length=24)]
 
+
+class DocumentConsolidation(ConsolidationComponents):
+    document_type: DocumentType
+
     def check_scope(self, allowed: tuple[int, ...]) -> None:
-        first, last = allowed[0], allowed[-1]
-        sections = [item.section_id for item in self.sections]
-        if len(set(sections)) != len(sections):
+        if len({item.section_id for item in self.sections}) != len(self.sections):
             raise ValueError("Section IDs must be unique within a response")
-        for group in (*self.equipment, *self.sections, *self.uses, *self.unresolved):
-            previous = first - 1
-            for span in group.pages:
-                if not previous < span.first <= span.last <= last:
-                    raise ValueError("Page spans must be ordered, disjoint and inside the scope")
-                previous = span.last
-        links = set()
-        for link in self.relationships:
-            if (
-                link.source == link.target
-                or not first <= link.source <= last
-                or not first <= link.target <= last
-            ):
-                raise ValueError("Relationship endpoints must be distinct and within the scope")
-            key = (link.kind, link.source, link.target)
-            if key in links:
-                raise ValueError("Duplicate relationship")
-            links.add(key)
-        for proposal in self.uses:
-            if len(set(proposal.uses)) != len(proposal.uses):
-                raise ValueError("Proposed uses must be unique")
-            if "exclusion" in proposal.uses and proposal.uses != ["exclusion"]:
-                raise ValueError("Exclusion cannot share a use record")
+        if len({(link.kind, link.source, link.target) for link in self.relationships}) != len(
+            self.relationships
+        ):
+            raise ValueError("Duplicate relationship")
+        for item in (
+            *self.equipment,
+            *self.sections,
+            *self.uses,
+            *self.unresolved,
+            *self.relationships,
+        ):
+            check_component(item, allowed)
+
+
+class AdmittedConsolidation(ConsolidationComponents):
+    # Null denotes a quarantined or absent classification in the local projection only.
+    document_type: DocumentType | None
+
+
+def check_component(item: Scoped | Relationship, allowed: tuple[int, ...]) -> None:
+    first, last = allowed[0], allowed[-1]
+    if isinstance(item, Relationship):
+        if (
+            item.source == item.target
+            or not first <= item.source <= last
+            or not first <= item.target <= last
+        ):
+            raise ValueError("Relationship endpoints must be distinct and within the scope")
+        return
+    previous = first - 1
+    for span in item.pages:
+        if not previous < span.first <= span.last <= last:
+            raise ValueError("Page spans must be ordered, disjoint and inside the scope")
+        previous = span.last
+    if isinstance(item, PageUses):
+        if len(set(item.uses)) != len(item.uses):
+            raise ValueError("Proposed uses must be unique")
+        if "exclusion" in item.uses and item.uses != ["exclusion"]:
+            raise ValueError("Exclusion cannot share a use record")
+
+
+def provider_schema(model: type[PageAnalysis] | type[DocumentConsolidation]) -> dict:
+    """Put supported, mutually exclusive alternatives below the closed root object."""
+    schema = model.model_json_schema()
+    definitions = schema["$defs"]
+    equipment = definitions["TypeHint"]
+    fields = equipment["properties"]
+
+    def equipment_alternatives(context: dict) -> dict:
+        return {
+            "anyOf": [
+                equipment
+                | {
+                    "properties": fields
+                    | {
+                        "type": {"type": "string", "enum": types},
+                        "other_label": label,
+                        "subtype": subtype,
+                        "context": context,
+                    }
+                }
+                for types, label, subtype in (
+                    (["BUS"], {"type": "null"}, fields["subtype"]),
+                    (["OTHER"], fields["other_label"]["anyOf"][0], {"type": "null"}),
+                    (
+                        [name for name in fields["type"]["enum"] if name not in {"BUS", "OTHER"}],
+                        {"type": "null"},
+                        {"type": "null"},
+                    ),
+                )
+            ]
+        }
+
+    definitions["TypeHint"] = equipment_alternatives(fields["context"])
+    if model is PageAnalysis:
+        contexts = [name for name in fields["context"]["enum"] if name != "supply_candidate"]
+        definitions["NonSupplyTypeHint"] = equipment_alternatives(
+            {"type": "string", "enum": contexts}
+        )
+        page = definitions["AnalysisPage"]
+        props = page["properties"]
+        roles = props["roles"]["items"]["enum"]
+        definitions["AnalysisPage"] = {
+            "anyOf": [
+                page
+                | {
+                    "properties": props
+                    | {
+                        "relevance": {"type": "string", "enum": [relevance]},
+                        "roles": props["roles"] | {"items": {"type": "string", "enum": allowed}},
+                        **constraints,
+                    }
+                }
+                for relevance, allowed, constraints in (
+                    ("relevant", [role for role in roles if role != "irrelevant"], {}),
+                    (
+                        "uncertain",
+                        [role for role in roles if role != "irrelevant"],
+                        {"uncertainty_reasons": props["uncertainty_reasons"] | {"minItems": 1}},
+                    ),
+                    (
+                        "irrelevant",
+                        ["irrelevant", "navigation"],
+                        {
+                            "uncertainty_reasons": props["uncertainty_reasons"] | {"maxItems": 0},
+                            "equipment": props["equipment"]
+                            | {
+                                "items": {"$ref": "#/$defs/NonSupplyTypeHint"},
+                            },
+                        },
+                    ),
+                )
+            ]
+        }
+
+    def strip_titles(node):
+        if isinstance(node, list):
+            return [strip_titles(item) for item in node]
+        if isinstance(node, dict):
+            return {key: strip_titles(value) for key, value in node.items() if key != "title"}
+        return node
+
+    return strip_titles(schema)
 
 
 def numbers(spans: list[Span]):

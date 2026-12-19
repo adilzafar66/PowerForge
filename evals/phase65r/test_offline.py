@@ -6,7 +6,13 @@ from threading import Barrier
 
 import pymupdf
 import pytest
-from evals.phase65r.contracts import AnalysisPage, DocumentConsolidation, PageAnalysis
+from evals.phase65r.contracts import (
+    AnalysisPage,
+    DocumentConsolidation,
+    PageAnalysis,
+    TypeHint,
+    provider_schema,
+)
 from evals.phase65r.ledger import read_json, validate_output
 from evals.phase65r.offline import OfflineRunner, preview_row
 from evals.phase65r.requests import (
@@ -117,12 +123,13 @@ def test_fixture_produces_valid_outputs_and_exact_rendition_request(tmp_path):
         (called[DOCUMENT_CONSOLIDATION], DocumentConsolidation),
     ):
         contract = json.loads(request.body)["text"]["format"]["schema"]
-        assert contract == schema.model_json_schema()
+        assert contract == provider_schema(schema)
         Draft202012Validator.check_schema(contract)
         Draft202012Validator(contract).validate(run_fixture(request)["output"])
         for definition in (contract, *contract["$defs"].values()):
-            assert definition["additionalProperties"] is False
-            assert set(definition["required"]) == set(definition["properties"])
+            for variant in definition.get("anyOf", [definition]):
+                assert variant["additionalProperties"] is False
+                assert set(variant["required"]) == set(variant["properties"])
 
 
 @pytest.mark.parametrize("numbers", [[1, 1, 3], [1, 3], [1, 2, 4], [True, 2, 3]])
@@ -189,7 +196,6 @@ def test_failure_retained_and_retry_preserves_attempt_history(tmp_path, status):
 
 
 def test_batches_split_for_capacity_and_keep_failed_page_visible():
-    profile = replace(Profile(), body_bytes=10_000)
     source_pages = [
         RenderedPage(1, b"x" * 3200, 500, {}),
         RenderedPage(2, b"x" * 3200, 500, {}),
@@ -197,6 +203,9 @@ def test_batches_split_for_capacity_and_keep_failed_page_visible():
         UnavailablePage(4, "render_failed"),
         RenderedPage(5, b"x" * 3200, 500, {}),
     ]
+    profile = Profile()
+    single = analysis_request("s", source_pages[:1], profile, profile.material())
+    profile = replace(profile, body_bytes=len(single.body) + 100)
     planned = list(analysis_batches(source_pages, "s", profile, profile.material()))
     assert [item.page if isinstance(item, UnavailablePage) else item.pages for item in planned] == [
         (1,),
@@ -290,9 +299,11 @@ def test_invalid_consolidation_ranges_and_conflicts_are_visible(tmp_path, page_g
         return run_fixture(request) if request.stage == PAGE_ANALYSIS else proposal(uses=page_group)
 
     _, plan = OfflineRunner().run(pdf_path(tmp_path), tmp_path / "run", reply)
-    assert plan["whole_document_result"] is None
-    assert plan["failed_scopes"] == [{"scope": [1, 3], "reason": "consolidation_invalid"}]
-    assert all(row["retained"] and "review" in row["uses"] for row in plan["pages"])
+    assert plan["document_type"] == "SHOP_DRAWING"
+    assert plan["whole_document_result"]["uses"] == []
+    assert plan["status"] == "partial"
+    assert plan["consolidation_diagnostics"][0]["path"] == ["uses", 0]
+    assert all(row["retained"] for row in plan["pages"])
 
 
 def test_maximum_shape_is_bounded_and_accounted(tmp_path):
@@ -419,7 +430,7 @@ def test_relationship_blocks_conflicting_exclusion(tmp_path, link_in_window, exc
         assert "exclusion_conflicts_with_relationship" in row["review_reasons"]
         assert "exclusion" not in row["uses"]
         assert row["proposed_exclusions"]
-    assert not plan["pages"][2]["retained"]
+    assert plan["pages"][2]["retained"] == (not link_in_window and not exclusion_in_window)
     assert all(
         not row.get("review_reasons")
         or "exclusion_conflicts_with_relationship" not in row["review_reasons"]
@@ -549,3 +560,189 @@ def test_scoring_uses_only_final_document_structure_and_links(tmp_path, has_fina
     assert evaluation["recovery_pages"] == ([] if has_final else [1, 2, 3, 4])
     assert evaluation["analysis_coverage"]["coverage"] == 1
     assert evaluation["verified_role_recall"]["support"] == int(has_final)
+
+
+def test_equipment_schema_and_local_validation_agree_exhaustively():
+    from itertools import product
+    from typing import get_args
+
+    from evals.phase65r.contracts import RegistryType
+
+    type_schema = TypeHint.model_json_schema()
+    subtypes = type_schema["properties"]["subtype"]["anyOf"][0]["enum"]
+    stage_zero = Draft202012Validator(provider_schema(PageAnalysis))
+    stage_one = Draft202012Validator(provider_schema(DocumentConsolidation))
+    for kind, label, subtype, context in product(
+        get_args(RegistryType),
+        [None, "Auxiliary control", "", "   ", 1, "x" * 49],
+        [None, *subtypes, "GENERATOR"],
+        ["supply_candidate", "reference", "catalogue_alternative"],
+    ):
+        hint = dict(type=kind, other_label=label, subtype=subtype, context=context)
+        try:
+            TypeHint.model_validate(hint)
+        except ValueError:
+            valid = False
+        else:
+            valid = True
+        row = preview_row(1) | {"equipment": [hint]}
+        response = proposal(equipment=[{"equipment": hint, "pages": [{"first": 1, "last": 1}]}])
+        assert stage_zero.is_valid({"pages": [row]}) == valid
+        assert stage_one.is_valid(response["output"]) == valid
+
+
+@pytest.mark.parametrize(
+    "relevance, roles, uncertain, provider_valid, local_valid",
+    [
+        ("relevant", ["support"], [], True, True),
+        ("relevant", ["navigation"], [], True, False),
+        ("relevant", ["irrelevant"], [], False, False),
+        ("irrelevant", ["support"], [], False, False),
+        ("irrelevant", ["navigation"], ["ambiguous"], False, False),
+        ("irrelevant", ["navigation"], [], True, True),
+        ("uncertain", ["support"], [], False, False),
+        ("uncertain", ["uncertain"], ["Unclear source"], True, True),
+        ("relevant", ["support", "uncertain"], [], True, False),
+        ("relevant", ["support", "support"], [], True, False),
+    ],
+)
+def test_relevance_schema_keeps_remaining_semantics_local(
+    relevance, roles, uncertain, provider_valid, local_valid
+):
+    row = preview_row(1) | {
+        "relevance": relevance,
+        "roles": roles,
+        "uncertainty_reasons": uncertain,
+    }
+    assert Draft202012Validator(provider_schema(PageAnalysis)).is_valid({"pages": [row]}) == (
+        provider_valid
+    )
+    if local_valid:
+        AnalysisPage.model_validate(row)
+    else:
+        with pytest.raises(ValueError):
+            AnalysisPage.model_validate(row)
+
+
+@pytest.mark.parametrize("invalid_hints", [False, True])
+def test_bad_page_and_bad_hint_leave_other_records_intact(tmp_path, invalid_hints):
+    pages = [preview_row(page) for page in range(1, 21)]
+    pages[1]["roles"] = ["navigation"]
+    if invalid_hints:
+        pages[2]["equipment"].extend(
+            [
+                {"type": "OTHER", "other_label": None, "subtype": None, "context": "reference"},
+                {
+                    "type": "FUSE",
+                    "other_label": None,
+                    "subtype": "PANELBOARD",
+                    "context": "reference",
+                },
+            ]
+        )
+    raw = {"status": "completed", "output": {"pages": pages}}
+
+    def reply(request):
+        return raw if request.stage == PAGE_ANALYSIS else proposal()
+
+    directory = tmp_path / "run"
+    summary, plan = OfflineRunner().run(pdf_path(tmp_path, 20), directory, reply)
+    expected = (
+        {"completed": 18, "invalid": 1, "partial": 1}
+        if invalid_hints
+        else {
+            "completed": 19,
+            "invalid": 1,
+        }
+    )
+    assert summary["page_statuses"] == expected
+    assert sum(row["analysis"] is not None for row in plan["pages"]) == 19
+    assert plan["pages"][1]["retained"] and plan["pages"][1]["analysis"] is None
+    third = plan["pages"][2]
+    assert third["analysis"]["equipment"] == pages[2]["equipment"][:1]
+    assert third["uses"] == (["review", "support"] if invalid_hints else ["support"])
+    assert [issue["path"] for issue in third["admission_diagnostics"]] == (
+        [["pages", 2, "equipment", 1], ["pages", 2, "equipment", 2]] if invalid_hints else []
+    )
+    request = next(row for row in summary["requests"] if row["stage"] == PAGE_ANALYSIS)
+    (input_path,) = (directory / "units" / request["identity"]).glob("input-*.json")
+    assert read_json(input_path) == raw
+
+
+@pytest.mark.parametrize("numbers", [[1, 1, 3], [1, 3], [1, 2, 4], [True, 2, 3]])
+def test_page_correspondence_failure_fences_entire_batch(numbers):
+    from evals.phase65r.admission import admit_pages
+
+    result = admit_pages({"pages": [preview_row(page) for page in numbers]}, (1, 2, 3))
+    assert result["status"] == "invalid"
+    assert result["output"] is None
+    assert result["diagnostics"][0]["code"] == "page_correspondence"
+
+
+def test_invalid_equipment_preserves_stage_one_components_and_blocks_exclusion(tmp_path):
+    raw = read_json(FIXTURES / "consolidation.json")
+    raw["output"]["equipment"][0]["equipment"]["other_label"] = "Generator"
+    raw["output"]["relationships"].append(
+        {"source": 1, "target": 4, "kind": "continuation", "reason": "Out of scope"}
+    )
+
+    def reply(request):
+        if request.stage == DOCUMENT_CONSOLIDATION:
+            return raw
+        return run_fixture(request)
+
+    _, plan = OfflineRunner().run(pdf_path(tmp_path), tmp_path / "run", reply)
+    final = plan["whole_document_result"]
+    assert plan["status"] == "partial"
+    assert final["document_type"] == "MIXED_DOCUMENT"
+    assert final["equipment"] == []
+    assert final["sections"] == raw["output"]["sections"]
+    assert final["relationships"] == raw["output"]["relationships"][:1]
+    assert plan["pages"][2]["retained"] and "review" in plan["pages"][2]["uses"]
+    assert {tuple(issue["path"]) for issue in plan["consolidation_diagnostics"]} == {
+        ("equipment", 0, "equipment"),
+        ("relationships", 1),
+    }
+
+
+def test_duplicate_sections_and_missing_classification_leave_independent_components():
+    from evals.phase65r.admission import admit_consolidation
+
+    section = {
+        "section_id": "A",
+        "label": "Schedule",
+        "type": "EQUIPMENT_SCHEDULE",
+        "pages": [{"first": 1, "last": 2}],
+    }
+    raw = proposal(
+        sections=[section, section, section | {"section_id": "B"}],
+        uses=[use(2, 2, ["support"]), use(2, 2, ["exclusion"])],
+    )["output"]
+    del raw["document_type"]
+    result = admit_consolidation(raw, (1, 2))
+    assert result["status"] == "partial"
+    assert result["output"]["document_type"] is None
+    assert result["output"]["sections"] == [section | {"section_id": "B"}]
+    assert [issue["code"] for issue in result["diagnostics"]] == [
+        "literal_error",
+        "duplicate_component",
+        "duplicate_component",
+        "exclusion_dependency_conflict",
+    ]
+
+
+def test_uncertain_consolidation_cannot_authorize_exclusion(tmp_path):
+    def reply(request):
+        result = run_fixture(request)
+        if request.stage == DOCUMENT_CONSOLIDATION:
+            result["output"]["unresolved"] = [
+                {
+                    "pages": [{"first": 2, "last": 2}],
+                    "reason": "Applicability unclear",
+                }
+            ]
+        return result
+
+    _, plan = OfflineRunner().run(pdf_path(tmp_path), tmp_path / "run", reply)
+    assert all(row["retained"] for row in plan["pages"])
+    assert plan["pages"][2]["proposed_exclusions"]

@@ -13,8 +13,9 @@ from pydantic import ValidationError
 
 from powerforge_extraction.identities import canonical_json, identity_hash
 
+from .admission import admit_consolidation, admit_pages
 from .contracts import DocumentConsolidation
-from .requests import MODELS, Request, sample_context
+from .requests import MODELS, PAGE_ANALYSIS, Request, sample_context
 
 Reply = Callable[[Request], dict | None]
 FAILURES = {"refused", "incomplete", "timeout", "error", "missing", "invalid"}
@@ -105,9 +106,12 @@ def settle(directory: Path, request: Request, reply: Reply, retry_failed: bool) 
             publish(unit / f"input-{attempt['attempt_id']}.json", raw)
             status = raw["status"]
             if status == "completed":
-                result = validate_output(request, raw["output"])
-                data = result.model_dump()
-                attempt.update(status=status, output=data, result_sha256=identity_hash(data))
+                admit = admit_pages if request.stage == PAGE_ANALYSIS else admit_consolidation
+                result = admit(raw["output"], request.pages)
+                data = result["output"]
+                attempt.update(
+                    result, result_sha256=identity_hash(data) if data is not None else None
+                )
             elif status in FAILURES:
                 attempt["status"] = status
             else:
