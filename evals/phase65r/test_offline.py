@@ -746,3 +746,114 @@ def test_uncertain_consolidation_cannot_authorize_exclusion(tmp_path):
     _, plan = OfflineRunner().run(pdf_path(tmp_path), tmp_path / "run", reply)
     assert all(row["retained"] for row in plan["pages"])
     assert plan["pages"][2]["proposed_exclusions"]
+
+
+def test_diagnostic_shortlist_includes_supply_candidate_promotions(tmp_path):
+    from evals.phase65r.diagnostic_replay import stage_zero_metrics
+
+    def reply(request):
+        result = run_fixture(request)
+        if request.stage == PAGE_ANALYSIS:
+            result["output"]["pages"][0]["roles"] = ["support"]
+        return result
+
+    directory = tmp_path / "run"
+    _, plan = OfflineRunner().run(pdf_path(tmp_path), directory, reply)
+    rows = read_json(directory / "page-analysis.json")["pages"]
+    gold = {
+        "pages": [
+            {
+                "page": row["page"],
+                "roles": ["equipment_identification", "supporting_engineering"],
+                "relevance": "relevant",
+            }
+            for row in rows
+        ]
+    }
+    metrics = stage_zero_metrics(rows, gold)
+    recognition = [row["page"] for row in plan["pages"] if "recognition" in row["uses"]]
+    assert recognition == [1]
+    assert metrics["proposed_uses"] == {"support": 2}
+    assert metrics.get("effective_uses", metrics["proposed_uses"]) == {
+        "recognition": len(recognition),
+        "support": 2,
+    }
+    assert metrics["supply_candidate_promotions"] == [1]
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+@pytest.mark.parametrize("tamper", ["page_statuses", "status", "diagnostics", "output"])
+def test_reuse_rejects_modified_partial_settlement(tmp_path, tamper, legacy):
+    from evals.phase65r.ledger import publish
+
+    def reply(request):
+        result = run_fixture(request)
+        if request.stage == PAGE_ANALYSIS:
+            result["output"]["pages"][0]["equipment"].append(
+                {
+                    "type": "OTHER",
+                    "other_label": None,
+                    "subtype": None,
+                    "context": "reference",
+                }
+            )
+        return result
+
+    source = pdf_path(tmp_path)
+    directory = tmp_path / "run"
+    runner = OfflineRunner()
+    summary, plan = runner.run(source, directory, reply)
+    batch = next(row for row in summary["requests"] if row["stage"] == PAGE_ANALYSIS)
+    unit = directory / "units" / batch["identity"]
+    previous = read_json(unit / "latest.json")
+    assert previous["status"] == "partial"
+    assert previous["page_statuses"]["1"] == "partial"
+    assert plan["pages"][2]["retained"]
+    if legacy:
+        del previous["admission_sha256"]
+        publish(unit / "latest.json", previous)
+        publish(unit / f"attempt-{previous['attempt_id']}.json", previous)
+    reused, replayed = runner.run(source, directory, lambda _: pytest.fail("Unexpected dispatch"))
+    assert reused["page_statuses"]["partial"] == 1
+    assert replayed["pages"][2]["retained"]
+
+    if tamper == "page_statuses":
+        previous["page_statuses"]["1"] = "completed"
+    elif tamper == "status":
+        previous["status"] = "completed"
+    elif tamper == "diagnostics":
+        previous["diagnostics"] = []
+    else:
+        previous["output"]["pages"][0]["roles"] = ["navigation", "support"]
+    # Simulate a modified settlement even if both local copies were changed.
+    publish(unit / "latest.json", previous)
+    publish(unit / f"attempt-{previous['attempt_id']}.json", previous)
+    with pytest.raises(ValueError, match="settlement.*integrity"):
+        runner.run(source, directory, lambda _: pytest.fail("Unexpected dispatch"))
+    assert read_json(directory / "plan.json")["pages"][2]["retained"]
+
+
+def test_partial_consolidation_cannot_regain_exclusion_authority(tmp_path):
+    from evals.phase65r.ledger import publish
+
+    def reply(request):
+        result = run_fixture(request)
+        if request.stage == DOCUMENT_CONSOLIDATION:
+            result["output"]["equipment"][0]["equipment"]["other_label"] = "Generator"
+        return result
+
+    source = pdf_path(tmp_path)
+    directory = tmp_path / "run"
+    runner = OfflineRunner()
+    summary, plan = runner.run(source, directory, reply)
+    assert plan["status"] == "partial" and plan["pages"][2]["retained"]
+    batch = next(row for row in summary["requests"] if row["stage"] == DOCUMENT_CONSOLIDATION)
+    unit = directory / "units" / batch["identity"]
+    attempt = read_json(unit / "latest.json")
+    attempt["status"] = "completed"
+    attempt["diagnostics"] = []
+    publish(unit / "latest.json", attempt)
+    publish(unit / f"attempt-{attempt['attempt_id']}.json", attempt)
+    with pytest.raises(ValueError, match="settlement.*integrity"):
+        runner.run(source, directory, lambda _: pytest.fail("Unexpected dispatch"))
+    assert read_json(directory / "plan.json")["pages"][2]["retained"]

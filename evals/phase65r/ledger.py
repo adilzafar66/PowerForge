@@ -73,6 +73,60 @@ def inspect(directory: Path, request: Request) -> dict:
     return meta
 
 
+def admission_state(attempt: dict) -> dict:
+    return {
+        "request_identity": attempt["request_identity"],
+        "status": attempt["status"],
+        "output": attempt["output"],
+        "page_statuses": attempt.get("page_statuses", {}),
+        "diagnostics": attempt.get("diagnostics", []),
+        "diagnostic": attempt.get("diagnostic"),
+    }
+
+
+def admit(request: Request, output):
+    validator = admit_pages if request.stage == PAGE_ANALYSIS else admit_consolidation
+    return validator(output, request.pages)
+
+
+def verify_settlement(unit: Path, request: Request, attempt: dict) -> str:
+    try:
+        attempt_id = attempt["attempt_id"]
+        if len(attempt_id) != 32 or any(char not in "0123456789abcdef" for char in attempt_id):
+            raise ValueError("Invalid attempt ID")
+        if attempt["request_identity"] != request.identity:
+            raise ValueError("Request mismatch")
+        if read_json(unit / f"attempt-{attempt_id}.json") != attempt:
+            raise ValueError("Attempt record mismatch")
+        state = admission_state(attempt)
+        digest = identity_hash(state)
+        if "admission_sha256" in attempt:
+            if attempt["admission_sha256"] != digest:
+                raise ValueError("Admission digest mismatch")
+        elif attempt["status"] in {"completed", "partial"} or attempt["output"] is not None:
+            # Old settlements hashed only the admitted output. Re-admit from the
+            # archived input to verify recovery fields before granting authority.
+            raw = read_json(unit / f"input-{attempt_id}.json")
+            if (
+                raw["status"] != "completed"
+                or admission_state(
+                    {"request_identity": request.identity} | admit(request, raw["output"])
+                )
+                != state
+            ):
+                raise ValueError("Archived input does not reproduce admission")
+        elif attempt["status"] not in FAILURES or state["page_statuses"]:
+            raise ValueError("Unverified legacy outcome")
+        output = state["output"]
+        if (identity_hash(output) if output is not None else None) != attempt["result_sha256"]:
+            raise ValueError("Output digest mismatch")
+        if attempt["status"] == "completed":
+            validate_output(request, output)
+        return digest
+    except (KeyError, TypeError, ValueError, OSError) as exc:
+        raise ValueError("Local settlement integrity check failed") from exc
+
+
 def settle(directory: Path, request: Request, reply: Reply, retry_failed: bool) -> dict:
     inspect(directory, request)
     unit = directory / request.identity
@@ -80,15 +134,9 @@ def settle(directory: Path, request: Request, reply: Reply, retry_failed: bool) 
     previous = None
     if latest.is_file():
         previous = read_json(latest)
-        if previous["request_identity"] != request.identity:
-            raise ValueError("Local attempt belongs to a different request")
-        if previous["status"] == "completed":
-            result = validate_output(request, previous["output"])
-            if identity_hash(result.model_dump()) != previous["result_sha256"]:
-                raise ValueError("Local settlement digest mismatch")
-            return previous
-        if not retry_failed:
-            return previous
+        digest = verify_settlement(unit, request, previous)
+        if previous["status"] == "completed" or not retry_failed:
+            return previous | {"admission_sha256": digest}
     attempt = {
         "attempt_id": uuid4().hex,
         "predecessor": previous["attempt_id"] if previous else None,
@@ -107,8 +155,7 @@ def settle(directory: Path, request: Request, reply: Reply, retry_failed: bool) 
             publish(unit / f"input-{attempt['attempt_id']}.json", raw)
             status = raw["status"]
             if status == "completed":
-                admit = admit_pages if request.stage == PAGE_ANALYSIS else admit_consolidation
-                result = admit(raw["output"], request.pages)
+                result = admit(request, raw["output"])
                 data = result["output"]
                 attempt.update(
                     result, result_sha256=identity_hash(data) if data is not None else None
@@ -123,6 +170,7 @@ def settle(directory: Path, request: Request, reply: Reply, retry_failed: bool) 
         # Error text from a fixture can embed private source data.
         attempt.update(status="invalid", diagnostic=type(exc).__name__)
     attempt["offline_elapsed_ms"] = round((monotonic() - started) * 1000, 2)
+    attempt["admission_sha256"] = identity_hash(admission_state(attempt))
     publish(unit / f"attempt-{attempt['attempt_id']}.json", attempt)
     publish(latest, attempt)
     return attempt

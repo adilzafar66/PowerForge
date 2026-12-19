@@ -21,6 +21,17 @@ ROLE_USES = {
 ENGINEERING_USES = {"recognition", "support", "topology", "study"}
 
 
+def explicit_page_uses(analysis: dict) -> set[str]:
+    return {ROLE_USES[role] for role in analysis["roles"] if role in ROLE_USES}
+
+
+def stage_zero_uses(analysis: dict) -> set[str]:
+    uses = explicit_page_uses(analysis)
+    if any(item["context"] == "supply_candidate" for item in analysis["equipment"]):
+        uses.add("recognition")
+    return uses
+
+
 @dataclass(frozen=True)
 class Window:
     pages: tuple[int, ...]
@@ -105,7 +116,7 @@ def consolidate(source, rows, profile, material, execute):
 
     def accept(request, final, result):
         diagnostics = result.get("diagnostics", [])
-        identity = identity_hash(
+        identity = result.get("admission_sha256") or identity_hash(
             {
                 "request": request.identity,
                 "result": result["result_sha256"],
@@ -286,9 +297,7 @@ def reconcile(
         else:
             if row["status"] != "completed":
                 review.add("page_analysis_component_quarantined")
-            uses.update(ROLE_USES[role] for role in output["roles"] if role in ROLE_USES)
-            if any(item["context"] == "supply_candidate" for item in output["equipment"]):
-                uses.add("recognition")
+            uses = stage_zero_uses(output)
             if output["relevance"] == "uncertain" or output["uncertainty_reasons"]:
                 review.update(output["uncertainty_reasons"] or ["page_analysis_uncertain"])
         by_page[row["page"]] = {

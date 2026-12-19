@@ -119,13 +119,15 @@ class OfflineRunner:
                         status = attempt["status"] if attempt else "prepared"
                         page_statuses = (attempt or {}).get("page_statuses", {})
                         diagnostics = (attempt or {}).get("diagnostics", [])
-                        upstream = identity_hash(
-                            {
-                                "request_identity": batch.identity,
-                                "status": status,
-                                "result_sha256": attempt["result_sha256"] if attempt else None,
-                                "diagnostics": diagnostics,
-                            }
+                        upstream = (
+                            attempt["admission_sha256"]
+                            if attempt
+                            else identity_hash(
+                                {
+                                    "request_identity": batch.identity,
+                                    "status": status,
+                                }
+                            )
                         )
                         rows.extend(
                             {

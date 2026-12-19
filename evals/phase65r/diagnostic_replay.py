@@ -10,7 +10,7 @@ from powerforge_extraction.identities import identity_hash
 
 from .admission import admit_consolidation, admit_pages
 from .ledger import inspect, locked_run, publish, read_json, unique_keys
-from .planning import ROLE_USES, compact_page, consolidate, reconcile
+from .planning import compact_page, consolidate, explicit_page_uses, reconcile, stage_zero_uses
 from .requests import PAGE_ANALYSIS, Profile, canonical_json, reserve_usd, sha
 from .scoring import GOLD_USES, score
 
@@ -35,26 +35,37 @@ def stage_zero_metrics(rows, gold):
     confusion = Counter()
     expected_uses = Counter()
     proposed_uses = Counter()
+    effective_uses = Counter()
     role_hits = Counter()
+    effective_hits = Counter()
+    supply_candidate_promotions = []
     rows_by_page = {row["page"]: row for row in rows}
     for expected in gold["pages"]:
         row = rows_by_page[expected["page"]]
-        analysis = row["analysis"] or {}
+        analysis = row["analysis"]
         reference = expected["relevance"]
-        confusion[(reference, analysis.get("relevance", "unavailable"))] += 1
+        confusion[(reference, (analysis or {}).get("relevance", "unavailable"))] += 1
         expected_roles = {GOLD_USES[role] for role in expected["roles"] if role in GOLD_USES}
-        roles = {ROLE_USES[role] for role in analysis.get("roles", []) if role in ROLE_USES}
+        roles = explicit_page_uses(analysis) if analysis is not None else set()
+        effective = stage_zero_uses(analysis) if analysis is not None else set()
+        if "recognition" in effective - roles:
+            supply_candidate_promotions.append(row["page"])
         proposed_uses.update(roles)
+        effective_uses.update(effective)
         expected_uses.update(expected_roles)
         role_hits.update(expected_roles.intersection(roles))
+        effective_hits.update(expected_roles.intersection(effective))
     return {
         "statuses": dict(Counter(row["status"] for row in rows)),
         "relevance": [
             {"reference": g, "proposal": p, "pages": n} for (g, p), n in sorted(confusion.items())
         ],
         "proposed_uses": dict(proposed_uses),
+        "effective_uses": dict(effective_uses),
+        "supply_candidate_promotions": supply_candidate_promotions,
         "reference_uses": dict(expected_uses),
         "matching_uses": dict(role_hits),
+        "effective_matching_uses": dict(effective_hits),
     }
 
 
@@ -206,6 +217,9 @@ def replay(original: Path, destination: Path):
                 "frozen_reference_sha256": reference_hash,
                 "original_stage_zero": stage_zero_metrics(original_rows, gold),
                 "recovered_stage_zero": stage_zero_metrics(rows, gold),
+                "original_input_stage_one_replay_recognition_pages": [
+                    row["page"] for row in plan["pages"] if "recognition" in row["uses"]
+                ],
                 "affected_pages": [row["page"] for row in rows if row["admission_diagnostics"]],
                 "otherwise_valid_pages_previously_rejected": [
                     row["page"]
