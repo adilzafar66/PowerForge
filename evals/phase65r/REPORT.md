@@ -252,3 +252,80 @@ Stage 0 first verifies the response envelope and exact 1-based page membership, 
 Stage 1 validates classification, section, equipment, relationship, use and unresolved records independently. Bounds and ordering are checked per record, and duplicate section or relation identities quarantine the affected records. Valid independent results survive. Exclusion proposals stay visible for review. They have no authority when consolidation is incomplete, partly invalid or unresolved, or when the exclusion conflicts with retained engineering evidence or a proposed relationship. The [admission rules](admission.py) preserve original inputs in the private ledger and attach diagnostics with response paths, affected pages and validation reasons to the admitted projection. A page or component can be quarantined without replacing a model value or treating the remaining projection as the original response.
 
 The full offline suite passed **45 tests**, including equipment schema/local agreement across the registry, role constraints that remain local, one invalid page among 19 valid pages, hint quarantine on a recoverable page, independent Stage 1 fragment admission, duplicate and out-of-range dependencies, recovery status, and conservative exclusion. Ruff lint, formatting and Git whitespace checks passed. Production behavior and provider transport are outside this change.
+
+### R1.3B — Offline replay of the seven recorded responses
+
+The [diagnostic replay](diagnostic_replay.py) read the original responses and frozen reference into a separate private directory. It verified the original Stage 1 request body digest and its page rows against the archived Stage 0 index. The original reports, responses, request artifacts and score matched their pre-replay digests. The recovered results below are offline projections of historical responses.
+
+| Cummins Stage 0 measure | Original R1.3 | Offline recovered |
+| --- | ---: | ---: |
+| Source pages accounted for | 107 | 107 |
+| Fully admitted pages | 20 | 57 |
+| Usable page records with quarantined equipment hints | 0 | 45 |
+| Unavailable page records | 87 | 5 |
+| Usable page coverage | 20/107 (18.7%) | 102/107 (95.3%) |
+| Reference-relevant pages marked relevant | 4/75 | 72/75 |
+| Recognition use matches against frozen labels | 0/5 | 5/5 |
+| Supporting use matches | 4/75 | 75/75 |
+| Topology use matches | 0/20 | 16/20 |
+| Study use matches | 2/14 | 14/14 |
+| Recognition shortlist / support proposals | 4 / 19 | 19 / 99 |
+
+The role comparison uses the recorded Stage 0 roles that survived admission, including roles on pages with quarantined hints. It measures diagnostic agreement with the frozen page labels. A live qualification score would still distinguish those partially admitted pages and downstream recovery. Of 12 frozen irrelevant or navigation pages, the recovered records called two irrelevant, two relevant and three uncertain, with five still unavailable. Of the 75 frozen relevant pages, three were called uncertain and none irrelevant. Of 20 frozen unresolved pages, one was called irrelevant. The larger shortlist includes 14 pages without a frozen recognition role, often an accessory sheet, supporting catalogue page or schematic. Retaining those pages can preserve evidence, while sending all of them to equipment recognition would add work. Four topology roles were missed, on pages 6, 7, 86 and 98. Forty-five usable pages still report uncertainty, including 14 with fully valid field combinations.
+
+**Quarantine accounting.** No historical Stage 0 batch had broken page correspondence. Fifty distinct pages produced validation diagnostics. Thirty-seven otherwise valid pages were previously lost with their batches. Forty-five pages kept their independent page evidence after quarantine, and five still lacked usable page records (2, 3, 8, 24 and 27). There were 37 equipment-label/type diagnostics and 20 assembly-subtype diagnostics. Representative cases include OTHER with a null label, a registry LV breaker with a descriptive label and SWITCHBOARD subtype, OTHER carrying SWITCHBOARD or PANELBOARD, and a double-throw switch carrying an identification string in `other_label`. The most frequent subtype mismatches were OTHER with SWITCHBOARD (11) or PANELBOARD (8). Three pages claimed relevance with navigation-only roles. Two pages claimed irrelevance despite uncertainty or potential supply evidence. One of those two conflicts surfaced after isolating an invalid equipment hint. Diagnostics count the first equipment-rule error within a hint, so the combination totals do not treat a hint with two inconsistent fields as two cases.
+
+| Critical PDF page | Recovered disposition |
+| --- | --- |
+| 4 | Partial. The project BOM identifies the generator and supplies a valid synchronous-generator candidate. The adjacent switch hint is quarantined. The BOM remains recognition and support evidence. |
+| 16 | Fully admitted. Alternator selection-table support is recognized, with a generator reference. The selection still requires linking to the BOM and technical sheet. |
+| 17 | Partial. The marked alternator datasheet is retained as support and study evidence. Its unlabelled OTHER hint is quarantined. |
+| 32 | Partial. The selected main breaker is recognized in the page reason and role. Its LV breaker hint carried both a descriptive label and an assembly subtype that are incompatible with the type. |
+| 48 | Fully admitted. The selected load-bank breaker has a valid LV breaker candidate and remains distinct from the main breaker in the source. |
+| 95 | Partial. The equipment schedule and tag identify the transfer switch in the page explanation and recognition role. The structured supply hint is quarantined because it puts the tag in `other_label`. Valid double-throw switch hints elsewhere are references. |
+| 97 | Fully admitted. The withstand and clearing note remains supporting and study evidence. It does not establish a separate device. |
+
+The recorded analysis therefore identified the generator, the two selected breakers and the transfer switch at page level. Structured supply hints survived for the generator and load-bank breaker on the critical pages. Main-breaker and transfer-switch identification still require review of quarantined hints. The same-page data do not establish the cross-page selections, trip applicability, transfer-switch wiring or clearing obligations as verified engineering conclusions.
+
+#### Original Stage 1 response, evaluated against its actual inputs
+
+The original request had **20 admitted page rows (61–80) and 87 failure placeholders**. Its classification independently admits as Mixed Document and agrees with the frozen label. Two of five equipment records remain quarantined for incompatible `other_label` values. The three surviving hints are references in the controls and outline material. Seven sections and nine relationships survive structurally. They describe the original 20-page window. No document-wide grouping of the newly recovered records occurred.
+
+| Proposed section | Source review |
+| --- | --- |
+| 61–62 | Coherent breaker accessory and lug/terminal subsection. This is embedded in the load-bank breaker material, not a major document boundary. |
+| 63–64 | Coherent trip-curve subsection. The plots describe different portions of protection behavior and should remain distinct. |
+| 65–67 | Coherent communications gateway data, specifications, dimensions and ordering. Matches the start of the broader controls/accessories reference section. |
+| 68–70 | Coherent auxiliary I/O module subsection, with marked option material. Useful finer division inside controls/accessories. |
+| 74–75 | Related generator arrangement outlines with visible project markup. Preserve drawing variants and legible drawing references. |
+| 76–78 | Related generator and enclosure outline views. Useful local grouping, but the split from 74–75 is finer than the frozen boundary. |
+| 79–80 | Related tank layout and detail drawings. Distinct local subject within the broader generator outline/package reference section. |
+
+Only 2 of 7 proposed section starts match the 23 frozen major boundaries (65 and 74), with no additional match at ±1 page. The remaining starts are largely defensible subsection boundaries in the evidence actually received. Treating the consolidation as a whole-document map would miss the BOM, generator/alternator technical sections and transfer-switch approval and drawing sets.
+
+Eight of the nine proposed relationships are local continuations. The links 65→66 and 66→67 connect gateway sheets. The links 68→69 and 69→70 connect auxiliary I/O specification, configuration and ordering sheets. The link 74→75 connects related genset arrangement drawings. The links 76→77 and 77→78 connect related genset/enclosure views. The link 79→80 connects tank outline and detail. These are plausible source associations, with drawing variants still requiring review in the outline groups. The ninth link, 63→64, is useful as a companion-curve relationship. Its alternate-representation label could incorrectly collapse distinct protection plots. None of the links resolves the frozen generator feature-code-to-datasheet chain, breaker selection-to-trip relationships, or transfer-switch approval and wiring relationships. Narrative reference links have no numeric accuracy score.
+
+The sole exclusion proposal targets page 73. The rendered installer notice is mostly procedural but distinguishes responsibility for control, load and power conductor installation and termination. The frozen reference marks it unresolved, and the same Stage 1 response flags it for review. The conflict blocks exclusion. The replay retains all 107 pages with zero authorized exclusions. Its proposed recognition uses on breaker accessory sheets and general outline drawings warrant review before downstream dispatch.
+
+#### Recovered-input preview and R1.3C proposal
+
+The separate consolidation preview serializes all 107 page ordinals with the 102 recovered records and five failure placeholders. The full request exceeds the existing 16,000 estimated input-token limit. The same batching rules produce two whole-row windows and one prospective reduction.
+
+| Stage 1 request draft | Scope | Exact preview bytes | Estimated input tokens |
+| --- | --- | ---: | ---: |
+| First window | 1–53 | 29,946 | 14,347 |
+| Second window | 54–107 | 30,577 | 14,566 |
+| Whole-document reduction | 1–107 | 13,139 | 6,362 |
+
+The reduction draft uses placeholder window results. Actual summaries may be denser. Its three-slot estimate at full output caps is **US$0.109400**. Revised Stage 0 preflight fits the same six groups and original image digests, with the highest request at 31,793 estimated input tokens. Its estimated reservation is **US$0.236586**. The combined recovered-input preview is **US$0.345986**, using the existing token rates and maximum output allocations. These are estimates, not measured provider charges. The nine-slot reservation at existing input and output caps remains **US$0.373536**.
+
+Propose one Cummins-only R1.3C retest using the revised schemas and prompts, the frozen PDF/reference, and the existing pinned model, 1,200 px lossless high-detail images, reasoning levels, two in-flight requests, 20-page batching and current token limits. Authorize at most **six Stage 0 attempts and three Stage 1 attempts, nine attempts total and US$0.38**, with zero automatic retries. Use one Stage 1 call when it fits, or two bounded first-pass windows and one final reduction. Inspect actual request bodies before dispatch, count unsettled attempts against the reservation, and return for approval if the verified shape or cost cannot fit. The private proposal pins the six revised bodies and the unchanged source and reference digests. Compare the retest separately to both the original and offline-recovered metrics, and review critical-page roles, typed hints, link fidelity and unsafe exclusions before extending the corpus.
+
+Reproduce R1.3B without provider transport:
+
+```sh
+.venv/bin/python -m evals.phase65r.diagnostic_replay \
+  evals/phase65r/private/r13-cummins evals/phase65r/private/r13b-cummins-replay
+```
+
+The current replay, source review and R1.3C proposal are under the ignored `private/r13b-cummins/` directory. The complete 45-test offline suite, lint and formatting passed. No paid calls were made. R1.3C and R1.4 remain at the independent review gate.

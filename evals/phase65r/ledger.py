@@ -21,13 +21,14 @@ Reply = Callable[[Request], dict | None]
 FAILURES = {"refused", "incomplete", "timeout", "error", "missing", "invalid"}
 
 
-def read_json(path: Path):
-    def unique_keys(pairs):
-        value = dict(pairs)
-        if len(value) != len(pairs):
-            raise ValueError("Duplicate JSON key")
-        return value
+def unique_keys(pairs):
+    value = dict(pairs)
+    if len(value) != len(pairs):
+        raise ValueError("Duplicate JSON key")
+    return value
 
+
+def read_json(path: Path):
     return json.loads(path.read_text(), object_pairs_hook=unique_keys)
 
 
