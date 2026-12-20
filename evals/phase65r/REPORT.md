@@ -543,3 +543,62 @@ Follow-up regressions against `e629239` reproduced both planner failures. Two ca
 The trial planner now resolves dependencies iteratively. It starts from completed Stage 0 evidence with no review blockers. A direct attribute cue can establish an independent selection source. Equipment identification or a supply candidate can also establish a source when the page has no selection-dependent hints. A dependent page becomes available to later links only after a valid final proposal ties it to a grounded source and all of its provisional selection hints have resolved. Direction, shared-identifier matching, quarantine and final review checks still apply. The planner stops when no more proposals can resolve. Unanchored cycles and broken chains stay retained for review.
 
 The regressions cover reverse proposal order, a cycle with identification roles, both identification and direct evidence as roots, generic supporting evidence without a selection, and a quarantined link in the chain. All **86 offline tests** passed, along with lint and formatting. The dense Cummins preflight reproduced the previous request identities and the US$0.358372 reservation across nine attempts. Prompt, schema, and profile fingerprints matched. No paid calls, production changes, database mutations or R1.3E execution took place.
+
+## R1.3F — Attribute-page selection failure analysis
+
+R1.3E completed the Cummins pilot after reusing the six Stage 0 settlements and making three Stage 1 calls. The continuation finished at nine cumulative attempts and US$0.239018 in usage-based estimated cost. The frozen 14-page benchmark scored **2/14 recall (14.3%)** and **2/4 precision (50%)**. All 107 pages were retained, including all benchmark pages, and all Stage 0 analyses were admitted. The final shortlist covered both ATS benchmark pages and none of the generator or two breaker pages. Equipment-to-page association and detailed extraction quality were outside this pilot.
+
+### Coverage through the pipeline
+
+Counts are distinct original PDF pages. The proposal rows count candidates before the next gate. Wire admission checks the record shape and scope. It grants no applicability authority. Each precision denominator is the number of pages at that step. The recognition row is a routing comparison.
+
+| Step | Candidate pages | Benchmark matches | Recall | Precision |
+| --- | ---: | ---: | ---: | ---: |
+| Effective Stage 0 identification | 40 | 9/14 | 64.3% | 22.5% |
+| Stage 0 direct hints | 25 | 6/14 | 42.9% | 24.0% |
+| Stage 0 selection-dependent hints | 59 | 13/14 | 92.9% | 22.0% |
+| Stage 0 direct or selection-dependent union | 71 | 13/14 | 92.9% | 18.3% |
+| Stage 1 first-pass raw window proposals | 11 | 6/14 | 42.9% | 54.5% |
+| Stage 1 first-pass wire-admitted window proposals | 10 | 6/14 | 42.9% | 60.0% |
+| Stage 1 final raw and wire-admitted proposals | 8 | 4/14 | 28.6% | 50.0% |
+| Locally admitted final shortlist | 4 | 2/14 | 14.3% | 50.0% |
+
+There were 13 raw candidate records across the windows, 12 after wire admission, and eight distinct-page records in the final response. The Stage 0 union is an independent preliminary shortlist with 58 exact-benchmark additions. It covers four generator pages, four main-breaker pages, three load-bank breaker pages, and both ATS pages. Its breadth supports testing it as an evidence pool for association. It would send 71 pages forward if used directly for extraction. No engineering-equivalence credit was assigned to exact additions.
+
+The trace assigns the 12 misses to their first observable routing boundary. One marked selection cover had identification evidence but no attribute cue. Eight pages had applicable cues and never received a window or final candidate. One cue received a wire-admitted window proposal that was missing from the final response. Its window proposal also misstated the cue's basis. Two final candidates were held for review. Those candidates pointed to the load-bank breaker as support for the main-breaker selection. An intermediate quarantine affected an unrelated page and left the plan partial. The final response was available and scored.
+
+Source review found earlier evidence-quality issues even where a page cleared the cue-availability check. Selected generator rows and alternator identifiers were represented by broad headings or partial rating anchors. The marked reactance column was absent from the hints. Several marked breaker tables were treated as generic alternatives, and one code anchor came from an adjacent performance column. Conversely, the two exact additions had legible battery and charger identities. The battery was outside the selected AC scope, and the charger was conditional auxiliary context under the frozen benchmark. The pipeline treated those identities as sufficient for detailed selection. A page can contain accurately read engineering data while its relevance to the selected study scope remains unresolved.
+
+### Continuation request comparison
+
+The unchanged first-pass estimator put the whole document at 28,656 tokens and the two half-documents at 16,740 and 16,435 against the 16,000-token cap. Recursive splitting produced four proposed windows and a final reduction. That shape would have required 11 total attempts, so no Stage 1 calls were made in the first run.
+
+The continuation encoded repeated categorical Stage 0 labels with column-specific integer codebooks inside each first-pass input. Both sent contexts expand to the complete original page rows, including literal anchors, reasons, nulls, and original hint indexes. The two windows covered original pages 1–53 and 54–107 at 13,322 and 13,421 estimated tokens. The final reduction covered all 107 pages, at 14,792 estimated input tokens. Only the first-pass context encoding and the window scopes changed from the blocked plan. The model, system instructions, response schema, reasoning, rendering, and request caps matched. No information loss was found in the first-pass encoding. The four smaller windows were never sent, so differences attributable to longer window scopes or model interpretation of integer labels remain unmeasured.
+
+The existing reduction format does discard context when it replaces full rows with intermediate proposals, repeated anchors, minority equipment, and an index of applicable cues. In this recording, the full load-bank order identifier on its cover was present in the first-pass row and absent from the final request. Its cover had no applicable hint and its identifier appeared only once as a reference. The reduction carried the dependent catalogue cue from the other window and a summarized cover proposal, without the literal identifier needed to compare them. This is an observed information gap. The trace cannot establish that this gap alone caused the omission.
+
+### Next experiment
+
+The next experiment should measure preliminary evidence recall and definitive selection separately. Keep a frozen, reference-blind baseline from the R1.3E recording. Test the Stage 0 direct/dependent union as a high-recall input to association. Carry explicit selection and identification pages as supporting links even when they contain no applicable attribute cue. Evaluate this baseline before adding any prompt variant.
+
+- **Stage 0.** Compare the current prompt with concise short-circuit, coordination, and arc-flash objectives, plus a compact registry-derived field guide. For the equipment present here, the registry exposes generator reactances and base quantities, breaker interrupting/frame/sensor/trip attributes, and switch withstand/closing and transition attributes. Ask for the source role and condition relevant to those fields. Preserve arrows, boxes and highlights with the exact marked code or row/column and nearby qualifier. Distinguish selected rows from catalogue alternatives, defaults from as-left settings, and auxiliary scope from primary study equipment. Preserve identifiers on BOM and selection-only covers. Keep values and definitive ownership out of this stage. Test objective guidance and marked-selection guidance separately if budget permits.
+- **Stage 1.** Keep document consolidation, broad preliminary routing, candidate link proposals, and review. Carry selection anchors and unresolved dependencies through reduction, keyed to the original page and hint, and account for any items excluded by list limits. The observed candidate lists were far below the 40-record cap. The more relevant contract limitations were one selection-page pointer per cue, short free-text anchors, and no structured marker, condition, or occurrence identity. The pilot does not isolate the effect of those limitations from model omission. Compare the retention of eligible cues and links before granting Stage 1 exclusion or attribute-selection authority.
+- **Stages 2 and 3.** Use Stage 2 to recognize equipment occurrences and establish which identified devices are in study scope. Let Stage 3 associate page evidence with those occurrences, resolve the selection chain, distinguish primary extraction pages from supporting material, and decide the detailed shortlist. The main and load-bank breakers demonstrate the risk of resolving applicability from generic breaker families before recognition. Preserve local quarantine and unresolved evidence. Stage 4 can then perform detailed extraction on the admitted per-occurrence pages.
+- **Evaluation.** Compare Stage 0 evidence and Stage 1 carry-forward recall, Stage 2 occurrence coverage, and Stage 3 exact recall, precision and occurrence association. Report equivalent evidence only after independent engineering review. Measure detailed extraction workload and request capacity separately. Preflight real admitted context across scope and density, including selected identifiers unique to one page, before seeking approval for another live experiment. A single Cummins run supports this design comparison. It does not estimate how well the change generalizes.
+
+Two candidate prompt instructions for the offline comparison are:
+
+> Identify evidence relevant to short-circuit, coordination, or arc-flash studies. Record a marked selection as the exact identifier or row and column, with its condition and visible marker. Distinguish selected equipment from catalogue options and auxiliary or default information.
+>
+> Carry eligible attribute cues and exact selection identifiers into the consolidated evidence index. Record proposed links and unresolved dependencies with original page and cue references. Leave definitive equipment applicability to association after recognition.
+
+The [offline diagnostics](attribute_diagnostics.py) validate archived request bindings and settlements, re-admit recorded responses, and trace raw proposals, wire admission, links, review, and shortlist decisions separately. The frozen reference enters only the offline evaluator. The committed report contains aggregate findings. The 16-page review and source evidence stay under the ignored private directory.
+
+```sh
+.venv/bin/python -m evals.phase65r.attribute_diagnostics \
+  evals/phase65r/private/r13e-cummins-continuation \
+  evals/phase65r/private/r13e-cummins-continuation/reference-14p.frozen.json \
+  evals/phase65r/private/r13f-cummins-diagnostics
+```
+
+Use a fresh output directory for another diagnostic run. The trace reproduced byte for byte and its final metrics matched the archived score. The full offline suite passed 87 tests, including the new archive and stage-trace regression. Lint, formatting, and whitespace checks passed. No active prompts, schemas, routing code, production behavior, model settings, database, or deployment were changed. No paid calls were made. Proposed changes remain at the independent-review gate.
