@@ -8,12 +8,12 @@ from powerforge_provenance.spatial_geometry import NormalizedRegion
 
 from .experimental_normalization import normalize_labeled_quantity
 from .hybrid_investigation import _output
-from .hybrid_localization import native_index
+from .hybrid_localization import Result, atoms, locate, native_index
 from .ledger import read_json
 from .localization_replay import Citation, _json_fields, replay_citation
 from .requests import sha
 from .stage4_evaluation import locator_key
-from .stage4_hybrid_contract import LiteralEvidence, admit_response
+from .stage4_hybrid_contract import LiteralEvidence, admit_response, evidence_roles
 from .stage4_hybrid_preview import SCHEMA_NAME
 from .stage4_preview import PROFILE
 
@@ -37,7 +37,7 @@ def _normalization_citations(admission):
             if (
                 item["status"] == "bound"
                 and item["reported"]["representation"] == "LITERAL"
-                and item["reported"]["role"] == "VALUE"
+                and "VALUE" in evidence_roles(item["reported"])
                 and item["path"][0] == "evidence"
             ):
                 yield _citation(row["index"], item, "assertion_literal")
@@ -48,7 +48,10 @@ def _table_candidates(item, bindings, index):
     # Use the supplied row label to enumerate candidate cells, never to
     # select a column or establish occurrence ownership.
     reported = item["reported"]
-    if not reported["table_ref"] or reported["role"] not in ("VALUE", "CALCULATION_INPUT"):
+    if not reported["table_ref"] or not set(evidence_roles(reported)) & {
+        "VALUE",
+        "CALCULATION_INPUT",
+    }:
         return []
     candidates = {}
     for heading in bindings:
@@ -66,7 +69,43 @@ def _table_candidates(item, bindings, index):
     return list(candidates.values())
 
 
-def _localize(admission, pages):
+def _quotation_location(index, citation, policy):
+    strict = locate(
+        index, citation.expression, context=citation.distinguishing_context, region=citation.box
+    )
+    context = citation.distinguishing_context
+    if (
+        policy == "A"
+        or not context
+        or strict.selected
+        or strict.basis == "unverified_table_columns"
+    ):
+        return strict
+    enclosing = index.search(context)
+    if len(enclosing) == 1 and policy in ("C", "D"):
+        parts = atoms(context)
+        # A bare number or paired number/unit alone cannot serve as context.
+        if sum(part.isalpha() and len(part) >= 2 for part in parts) >= 2:
+            matches = tuple(
+                hit
+                for hit in index.search(citation.expression, contextual_number=True)
+                if set(hit.refs) <= set(enclosing[0].refs)
+            )
+            if len(matches) == 1:
+                return Result("located", matches, matches[0], "verified_enclosing_text")
+            if matches:
+                return Result("ambiguous", matches, basis="competing_enclosed_values")
+    fallback = locate(index, citation.expression, region=citation.box)
+    if not fallback.hits:
+        return strict
+    if enclosing:
+        # An actually located but incompatible context is different from
+        # a descriptive context that cannot be found in the document.
+        return Result("ambiguous", fallback.hits, basis="context_conflict")
+    return Result(fallback.status, fallback.hits, fallback.selected, "optional_context_unlocated")
+
+
+def _localize(admission, pages, policy="A"):
     candidates, diagnostics = {}, {}
     for row in admission["accepted"]:
         bindings = [item for item in row["locators"] if item["status"] in ("bound", "text_pending")]
@@ -86,7 +125,14 @@ def _localize(admission, pages):
                 )
             if reported["representation"] == "LITERAL":
                 item_query = _citation(row["index"], item, "hybrid_literal")
-                localized = replay_citation(item_query, pages)["hybrid"]
+                localized = (
+                    replay_citation(item_query, pages)["hybrid"]
+                    if policy == "A"
+                    else asdict(
+                        _quotation_location(pages[item["page"]], item_query, policy),
+                        dict_factory=_json_fields,
+                    )
+                )
                 from_table = _table_candidates(item, bindings, pages[item["page"]])
                 # Keep the competing cells as alternatives. An engineering
                 # reviewer must link a particular cell to its row and column.
@@ -94,17 +140,20 @@ def _localize(admission, pages):
                     localized["hits"] if localized["status"] in ("located", "ambiguous") else []
                 )
                 selected = localized["selected"]
-                if item_query.distinguishing_context:
+                if item_query.distinguishing_context and (policy == "A" or from_table):
                     context = pages[item["page"]].search(item_query.distinguishing_context)
                     context_refs = set(context[0].refs) if len(context) == 1 else set()
-                    derived = [hit for hit in derived if set(hit["refs"]) <= context_refs]
+                    if context or policy == "A":
+                        derived = [hit for hit in derived if set(hit["refs"]) <= context_refs]
                     if selected not in derived:
                         selected = None
                 if from_table:
                     selected = None
                 for hit in derived:
                     locations.append(("DERIVED", hit))
-                diagnostics[evidence_key] = {
+                diagnostics[evidence_key] = (
+                    {"localization_basis": localized["basis"]} if policy != "A" else {}
+                ) | {
                     "status": "ambiguous"
                     if len(from_table) > 1
                     else ("table_candidate" if from_table else localized["status"]),
@@ -118,7 +167,11 @@ def _localize(admission, pages):
                     "path": item["path"],
                     "page": item["page"],
                     "provenance": provenance,
-                    "role": reported["role"],
+                    **(
+                        {"roles": reported["roles"]}
+                        if "roles" in reported
+                        else {"role": reported["role"]}
+                    ),
                     "table_ref": reported["table_ref"],
                     "heading_axis": reported["heading_axis"],
                     "location": location,
@@ -127,7 +180,17 @@ def _localize(admission, pages):
     return candidates, diagnostics
 
 
-def resolve_recorded(previews, number, receipt, pdf):
+def resolve_recorded(
+    previews,
+    number,
+    receipt,
+    pdf,
+    *,
+    policy="A",
+    schema_name=SCHEMA_NAME,
+    admit=admit_response,
+    literal_type=LiteralEvidence,
+):
     """Re-admit and independently localize one receipt for the pinned hybrid arm."""
     manifest = read_json(previews / "manifest.json")
     entries = manifest["requests"]
@@ -146,7 +209,7 @@ def resolve_recorded(previews, number, receipt, pdf):
     if (
         sha(request_wire) != entry["body_sha256"]
         or entry["body_sha256"] != wrapped["request_identity"]
-        or body["text"]["format"]["name"] != SCHEMA_NAME
+        or body["text"]["format"]["name"] != schema_name
     ):
         raise ValueError("Hybrid receipt does not bind to the exact request")
     content = body["input"][0]["content"]
@@ -165,13 +228,13 @@ def resolve_recorded(previews, number, receipt, pdf):
     ):
         raise ValueError("Hybrid receipt is scoped to a different equipment occurrence")
     response = wrapped.get("response")
-    admission = admit_response(response, body["model"], entry["occurrence"], set(scope)) | {
+    admission = admit(response, body["model"], entry["occurrence"], set(scope)) | {
         "request_identity": entry["body_sha256"],
         "receipt_sha256": sha(receipt_wire),
         "source_sha256": manifest["source_sha256"],
     }
     pages = {page: native_index(pdf, page) for page in scope} if admission["accepted"] else {}
-    candidates, diagnostics = _localize(admission, pages)
+    candidates, diagnostics = _localize(admission, pages, policy)
     normalization = {}
     citations = tuple(_normalization_citations(admission))
     if citations:
@@ -185,13 +248,13 @@ def resolve_recorded(previews, number, receipt, pdf):
                     citation,
                     pages[citation.page],
                     citation_source=_normalization_citations,
-                    locator_type=LiteralEvidence,
+                    locator_type=literal_type,
                 )
             ):
                 normalization[citation.index] = result | {
                     "evidence_key": locator_key(citation.index, citation.path)
                 }
-    return {
+    return ({"localization_policy": policy} if policy != "A" else {}) | {
         "request": entry,
         "admission": admission,
         "candidates": candidates,

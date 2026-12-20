@@ -82,7 +82,11 @@ def provider_schema():
     return structured_schema(HybridResponse.model_json_schema(), attribute_constraints=True)
 
 
-def _project_evidence(entries, pages, path):
+def evidence_roles(item):
+    return item["roles"] if "roles" in item else (item["role"],)
+
+
+def _project_evidence(entries, pages, path, adapter):
     projected, bindings = [], []
     calculation = path[0] == "inputs"
     for i, item in enumerate(entries):
@@ -93,15 +97,19 @@ def _project_evidence(entries, pages, path):
             "reported": None,
         }
         try:
-            evidence = EVIDENCE.validate_python(item)
+            evidence = adapter.validate_python(item)
         except ValidationError:
             binding["status"] = "invalid_hybrid_evidence"
         else:
             binding["reported"] = evidence.model_dump(mode="json")
+            binding["reported"].setdefault(
+                "representation", "LITERAL" if evidence.quotation is not None else "VISUAL"
+            )
+            roles = evidence_roles(binding["reported"])
             if evidence.page not in pages:
                 binding["status"] = "page_out_of_scope"
-            elif (calculation and evidence.role == "VALUE") or (
-                not calculation and evidence.role == "CALCULATION_INPUT"
+            elif (calculation and "VALUE" in roles) or (
+                not calculation and "CALCULATION_INPUT" in roles
             ):
                 binding["status"] = "role_path_mismatch"
             elif evidence.region is None and evidence.whole_page_basis is None:
@@ -117,18 +125,20 @@ def _project_evidence(entries, pages, path):
     return projected, bindings
 
 
-def _project_assertion(raw, pages):
+def _project_assertion(raw, pages, *, adapter=EVIDENCE):
     if not isinstance(raw, dict):
         return raw, []
     item, bindings = dict(raw), []
     if isinstance(item.get("evidence"), list):
-        item["evidence"], bindings = _project_evidence(item["evidence"], pages, ("evidence",))
+        item["evidence"], bindings = _project_evidence(
+            item["evidence"], pages, ("evidence",), adapter
+        )
     if isinstance(item.get("inputs"), list):
         inputs = []
         for i, term in enumerate(item["inputs"]):
             if isinstance(term, dict) and isinstance(term.get("evidence"), list):
                 locators, decisions = _project_evidence(
-                    term["evidence"], pages, ("inputs", i, "evidence")
+                    term["evidence"], pages, ("inputs", i, "evidence"), adapter
                 )
                 term = term | {"evidence": locators}
                 bindings.extend(decisions)

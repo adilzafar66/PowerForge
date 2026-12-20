@@ -211,9 +211,13 @@ class PageIndex:
                     return tuple(found.values())
         return tuple(found.values())
 
-    def search(self, query):
+    def search(self, query, *, contextual_number=False):
         phrase = atoms(query)
-        if not distinctive(phrase) or len(phrase) > 64:
+        if (
+            not phrase
+            or len(phrase) > 64
+            or not (distinctive(phrase) or contextual_number and _plain_number(phrase[0]))
+        ):
             return ()
         hits = {}
         for i, entries in self.postings.get(phrase[0], ()):

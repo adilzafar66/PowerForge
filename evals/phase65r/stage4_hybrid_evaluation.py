@@ -8,6 +8,7 @@ from powerforge_provenance.spatial_geometry import NormalizedRegion
 
 from .attribute_coverage import Record
 from .stage4_evaluation import AssertionReview, EvidenceReview, compare_stage4, locator_key
+from .stage4_hybrid_contract import EvidenceRole, evidence_roles
 from .stage4_hybrid_evidence import resolve_recorded
 
 
@@ -22,6 +23,7 @@ class HybridReview(Record):
     reference_occurrence: str
     locations: dict[str, Literal["ACCURATE", "INCORRECT", "UNRESOLVED"]]
     assertions: list[HybridAssertionReview]
+    role_additions: dict[str, list[EvidenceRole]] = {}
 
 
 def _aligned(cell, heading, axis):
@@ -39,7 +41,7 @@ def _table_linked(cell, picked):
     axes = {
         heading["heading_axis"]
         for heading in picked
-        if heading["role"] == "HEADING"
+        if "HEADING" in evidence_roles(heading)
         and heading["heading_axis"]
         and heading["table_ref"] == cell["table_ref"]
         and heading["page"] == cell["page"]
@@ -53,17 +55,17 @@ def _table_linked(cell, picked):
 def _engineering_gates(row, judgment, picked):
     claim = row["assertion"]
     own = [item for item in picked if item["assertion"] == row["index"]]
-    roles = {item["role"] for item in picked}
+    roles = {role for item in picked for role in evidence_roles(item)}
     ownership = bool(roles & {"OWNERSHIP", "SELECTION"})
     conditions = judgment.conditions_supported and (
         claim["condition"] is None or "CONDITION" in roles
     )
     if claim["origin"] == "CALCULATED":
-        values = [item for item in own if item["role"] == "CALCULATION_INPUT"]
+        values = [item for item in own if "CALCULATION_INPUT" in evidence_roles(item)]
         covered = {item["path"][1] for item in values}
         adequate = judgment.calculation_supported and covered == set(range(len(claim["inputs"])))
     else:
-        values = [item for item in own if item["role"] == "VALUE"]
+        values = [item for item in own if "VALUE" in evidence_roles(item)]
         adequate = bool(values)
     tables = [item for item in values if item["table_ref"]]
     if judgment.tabular or tables:
@@ -88,6 +90,19 @@ def _project_review(replay, review):
     if judgments.keys() != rows.keys() or len(judgments) != len(review.assertions):
         raise ValueError("Review must cover each admitted assertion exactly once")
     accurate = {key for key, state in review.locations.items() if state == "ACCURATE"}
+    if review.role_additions:
+        if replay.get("localization_policy") != "D" or not review.role_additions.keys() <= accurate:
+            raise ValueError("Additional roles require accurate, independently reviewed evidence")
+        candidates = dict(candidates)
+        for key, roles in review.role_additions.items():
+            item = candidates[key]
+            if len(set(roles)) != len(roles) or set(roles) & set(evidence_roles(item)):
+                raise ValueError("Additional roles must be distinct")
+            if {"HEADING", "CALCULATION_INPUT"} & set(roles) or (
+                "VALUE" in roles and item["path"][0] != "evidence"
+            ):
+                raise ValueError("Additional roles cannot manufacture axes or change input scope")
+            candidates[key] = item | {"roles": [*evidence_roles(item), *roles]}
     locator_ids = {}
     for key in sorted(accurate):
         source = candidates[key]
@@ -146,9 +161,11 @@ def _project_review(replay, review):
     return projected, evidence, converted
 
 
-def score_recorded(previews, number, receipt, pdf, review, reference, interpretation, matched):
+def score_recorded(
+    previews, number, receipt, pdf, review, reference, interpretation, matched, **replay_options
+):
     """Recompute evidence and corrections from the receipt before any scoring."""
-    replay = resolve_recorded(previews, number, receipt, pdf)
+    replay = resolve_recorded(previews, number, receipt, pdf, **replay_options)
     if reference.source_sha256 != replay["admission"]["source_sha256"]:
         raise ValueError("Engineering reference differs from the reviewed source")
     projected, evidence, converted = _project_review(replay, review)

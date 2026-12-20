@@ -1303,3 +1303,18 @@ Rebuild into an unused ignored directory:
 ```
 
 All **250 Phase 6.5R offline tests** passed, including six hybrid regressions. Ruff lint, formatting and whitespace checks passed. The archived H.3D aggregate reproduced byte for byte with the shared experimental adapters. The body changes are confined to the prompt and response format. The prototype, prompt and response contract are evaluation-only. The workflow stops here for independent review before R1.3H.3F. No provider requests, exact counts, uploads, working-database changes or deployment occurred.
+
+## R1.3H.3F — Archived evidence recovery
+
+The three H.3E receipts were re-admitted and localized on the pinned original without references available to the matcher. A repeats the strict historical method. B falls back to the exact quotation when optional context has no match, retaining conflicting located context as ambiguity. C also permits a short numerical quote inside a unique, distinctive and exactly located enclosing expression. D permits independently reviewed additional roles on a checked source region. The D role review does not manufacture table axes or reassign calculation input evidence. Repeated cells still require identified row and column locations and independently reviewed applicability.
+
+| Archived H.3E replay | Located / ambiguous / unresolved literal items | Reviewed candidate locations accurate / incorrect / unresolved | Supported recall | Supported precision |
+| --- | ---: | ---: | ---: | ---: |
+| A — Strict | 21 / 17 / 156 | 30 / 22 / 0 | 0/37 | 0/40 |
+| B — Quotation first | 94 / 38 / 62 | 93 / 22 / 138 | 3/37 | 3/40 |
+| C — Enclosed numerics | 94 / 38 / 62 | 93 / 22 / 138 | 3/37 | 3/40 |
+| D — Verified shared roles | 94 / 38 / 62 | 93 / 22 / 138 | 8/37 | 8/40 |
+
+Two table-candidate items are separate from the located, ambiguous and unresolved counts in each row. Each arm retained 36/37 correct normalized values and the same results under the frozen and alternative interpretations. A had 19 accurate and two incorrect deterministic nominations. B, C and D each had 76 accurate, two incorrect and 16 unresolved nominations. No nomination automatically verified an engineering assertion. Review was deliberately limited to reconstructable paths and preserved other competing locations for review.
+
+Quotation-first recovery restored the project voltage and interrupting rating for the main breaker and the exact load-bank catalogue number. D additionally linked the generator manufacturer, model and standby rating, the main breaker order code and the load-bank voltage. The archived responses supplied descriptive context for most short values, so C added no further live-archive localization. Synthetic bounds tests show how an exact enclosure can safely support a short number while retaining ambiguous duplicates and scale. The selected design carries quotation-first matching and shared roles into the next arm, with exact numerical enclosure as a narrow optional case.
