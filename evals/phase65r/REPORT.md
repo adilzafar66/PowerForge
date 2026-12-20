@@ -683,3 +683,66 @@ The opt-in preview uses 18 pages per Stage 0 batch and 6,144 output tokens per c
 For a separately approved single-document Cummins test, propose **six Stage 0 attempts plus no more than three Stage 1 attempts**, two in flight and zero automatic retries. At the recorded token rates, reserve up to **US$0.433332** at all applicable caps under a proposed **US$0.44** limit. The Stage 1 gate must fit the actual admitted rows into an approved whole-document call or two windows plus one reduction. Stop before sending any Stage 1 call if the first-pass shape exceeds that allowance. Inspect the actual reduction and remaining reservation before sending it. Retain evidence locally and stop if it cannot fit. Score evidence and identity carry-forward against the unchanged benchmark and report the number of pages that would need recognition or association. Defer paid Stage 2 or Stage 3 work to separate approval.
 
 All 90 offline tests passed, along with lint, formatting and whitespace checks. The legacy and R1.3D Cummins preflights reproduced their respective profile fingerprints, seven and nine exact request summaries, and body digests. Original pilot artifact digests, R1.3E plan and accounting bindings, and the frozen reference matched. The inspected revised requests contained no benchmark markers. No provider calls, database changes, deployment, production edits or Stage 2/3 execution took place. The project is at the independent-review gate.
+
+## R1.3H — Direct engineering review experiment
+
+The opt-in [offline pathway](direct_review.py) prepares one whole-document Responses request. It preserves the multi-stage prototype and uses its settled results only for comparison. The [engineering prompt](prompts/direct_engineering_review.txt) asks the reviewer to understand the supplied scope, identify subjects and groups, follow marked selections and cross-page evidence, and propose a minimal set of applicable pages for each in-scope subject. It separates primary extraction, supporting evidence, and selection sources. The task stops before detailed attribute values.
+
+The system instructions append a generated guide with the approved descriptions of all **20 supported equipment types** and **296 registry attribute entries** across those types. The guide carries field keys and descriptions of equipment, without detailed value extraction rules. The request receives only the source, the generic instructions, and the registry. The scoring command loads the frozen reference separately.
+
+### Provider and representation review
+
+The proposed first model is **GPT-6.3 Astra** (`gpt-6.3-astra`), with standard service, fixed `high` reasoning, and a 32,768-token output allowance including reasoning. Its Responses support includes image input and Structured Outputs. OpenAI documents a 1,050,000-token context and a 922,000-token input maximum. The public model page gives an alias. The preflight binds that exact model string and the eventual response must record the returned model. [OpenAI model and pricing](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
+
+Use **107 labeled, lossless upright page images** rendered at a 2,688 px long edge with annotations enabled. Each original PDF page heading is followed by the page's native text in source stream order and then its image. This adds searchable identifiers without depending on a textual reading of marks, tables or drawings. The source provides 239,038 native-text bytes, with one blank native-text page. The request includes that page's image. The local raster inspection verified the original order, orientation, dimensions, and payload digests. Fine print and provider interpretation of marks still require live and engineering review.
+
+The image budget uses the documented original-detail 32 px patch method for the Astra family as a planning estimate. The Responses vision guide documents WebP, original detail, limits of 1,500 image items and 512 MB total payload, and a separate 30,000-patch limit per rendered image. The prepared payload satisfies the documented local size and count checks. The exact billed token count and project-tier acceptance remain unmeasured. [OpenAI images and vision](https://developers.openai.com/api/docs/guides/images-vision)
+
+| Local preflight | Whole-document request bytes | Estimated input tokens | Estimated cost at full output cap |
+| --- | ---: | ---: | ---: |
+| Astra, 2,688 px images plus native text | 22,566,953 | 809,342 | US$14.915552 |
+| Astra, same images without native text | 22,218,100 | 686,894 | US$12.956384 |
+| Astra, complete native text only | 371,128 | 135,097 | US$2.391496 |
+| Astra, original PDF inline with high detail | 16,681,344 | Unavailable offline | Unavailable offline |
+| GPT-5.4 mini, 1,500 px images plus native text | 11,892,836 | 351,687 | US$0.411221 |
+
+- **Inline PDF.** The exact original PDF is 12,499,041 bytes, within the documented 50 MB file allowance. OpenAI supplies extracted text and page images, with a PDF detail setting. The local preflight cannot verify the provider raster size, treatment of visible annotations, or billing for the resulting document context. This is a viable alternative after provider token counting and an independently approved fidelity check. [OpenAI file inputs](https://developers.openai.com/api/docs/guides/file-inputs)
+- **Images and text.** The preferred payload estimates 670,824 image tokens and 138,518 text, schema and framing tokens. Images alone preserve the rendered page and would fit the same model. Text alone preserves the native stream and page labels, with no visual evidence for arrows, boxes or handwritten selections. Each measured variant includes all original pages. The preflight exposes an over-cap or uncounted request and never samples, truncates or uses the multi-stage planner.
+- **Historical model comparison.** The R1.3E GPT-5.4 mini snapshot uses the same evidence prompt and output contract at 1,500 px because its 400,000-token context cannot hold the full 2,688 px hybrid request. The smaller view changes visual fidelity as well as model capability. Treat this as a separate comparison of end-to-end configurations. No comparison attempt is included in the proposed primary approval. [OpenAI GPT-5.4 mini model](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+
+### Proposal, admission and measurement
+
+The [closed structured output](direct_review_contract.py) contains document classification and overview, subject or group IDs, equipment type/scope, literal tag or model when visible, evidence page collections with anchors and concise judgments, dependency endpoints, and unresolved concerns. Assembly links refer to proposed subject IDs. The contract allows shared evidence across subjects. It has no per-page annotation requirement, extraction-value fields, or prescribed equipment count. Nullable fields are required keys with null allowed. [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+
+Admission binds the local response receipt to the exact request identity and validates the full response and page positions against that PDF. It rejects invalid pages, duplicate subject IDs or route pages, bad dependency endpoints, cycles in assembly parent references, and a primary route claimed for reference, out-of-scope auxiliary or unresolved subjects. A dependency must cite pages already bound to the subject. Missing, incomplete, refused, invalid, and unexpected-model responses grant no engineering proposal. Structural checks do not establish that an anchor or applicability judgment is true.
+
+The [offline scorer](direct_review_evaluation.py) re-admits the recorded response before using any stored proposal. It reports unique-page recall and precision, per-equipment exact page coverage, critical omissions, supporting evidence coverage, unique pages and occurrence-page workload. Equipment subject precision and recall and exact equipment-to-page associations require an independent one-to-one review mapping to the benchmark groups, with registry type agreement. Incorrect occurrence-page pairs are reported separately. Keep reviewed equivalent evidence and independently judged redundant assignments separate from the exact score. Record provider usage and latency when available, with uncached cost identified as an estimate. None of the direct-review quality, usage, or latency measures have live observations.
+
+| Comparison against the frozen Cummins benchmark | Candidate pages | Exact matching pages | Recall | Precision |
+| --- | ---: | ---: | ---: | ---: |
+| R1.3E admitted final shortlist | 4 | 2 | 14.3% | 50.0% |
+| R1.3G applicable preliminary evidence pool | 71 | 13 | 92.9% | 18.3% |
+| R1.3G pool with identification evidence added | 81 | 14 | 100% | 17.3% |
+| R1.3H direct review | Pending | Pending | Pending | Pending |
+
+The frozen reference defines four equipment subjects and 14 primary pages for this comparison. The R1.3G pools measure coverage for later association and should not be interpreted as final extraction shortlists. R1.3E used nine provider attempts, 169,812 input tokens and 24,813 output tokens, at an estimated US$0.239018. Its observed request elapsed times ranged from 8.48 to 15.30 seconds. The sum across calls was 108.81 seconds. Those calls ran in two sessions with overlap and do not give a comparable whole-document latency.
+
+### Proposed live gate
+
+Submit **one generation attempt** of the exact Astra hybrid request after independent approval, with zero automatic retries, no file uploads, no tools, and a proposed **US$17.00 total ceiling**. Reserve up to US$16.366080 for generation at 900,000 counted input tokens and 32,768 output tokens, using the long-context US$16/US$60 per million Standard rates. The whole request is in the long-context pricing tier. The proposed Astra body uses explicit-only prompt caching with zero breakpoints, which the provider documents as creating no cache writes. [OpenAI long-context pricing](https://developers.openai.com/api/docs/models/gpt-6.3-astra) · [OpenAI prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching#how-caching-works)
+
+Authorize at most **one separate input-token count request** only if its pricing is confirmed within the same ceiling and transfer of the document to that endpoint is approved. Before generation, verify the exact request digest, supported settings and model access, count the complete input with equivalent instruction/schema/reasoning settings, enforce the 900,000-token gate and reserve the full output cap. Stop if billing, provider capacity or the complete input cannot be verified. Stop after the first completed, incomplete or failed generation settlement. The mini comparison, alternate representations and any second task require separate approval. [OpenAI input-token count endpoint](https://developers.openai.com/api/reference/resources/responses/subresources/input_tokens/methods/count)
+
+The private `r13h-review-astra-hybrid/` directory has the exact request body, instructions, user task, registry guide, response schema, manifest and proposed live limits. The comparison is in `private/r13h-review-comparison/`. Reproduce with a fresh restricted output directory:
+
+```sh
+.venv/bin/python -m evals.phase65r.direct_review preflight \
+  /Users/adilzafar/Downloads/powerforge_test_data/generator_drawings_cummins.pdf \
+  evals/phase65r/private/r13h-review-astra-hybrid
+```
+
+### Deferred R1.3G review items
+
+Keep the dense-window failure and absent final reduction under review if multi-stage work resumes. Local preservation of 535 cue slots does not demonstrate that the entire evidence index can reach a provider reduction. The reduction includes singleton exact tag, model and drawing literals, while a one-off identifier recorded solely as a feature or other reference can stay in the local page record without reaching the reduction. The historical diagnostic also fails closed when it cannot reconstruct capacity-generated recovery scopes from provider settlements. These issues remain scoped to the multi-stage experiment. The proposed Stage 2 and 3 contracts and association quality still require independent validation. No separate R1.3G review note was supplied with this task.
+
+The offline suite passed 106 tests, including full-order source binding, all four representations, invalid references and associations, incomplete responses, benchmark isolation, and scoring with independent mappings and equivalence reviews. Historical artifacts and frozen references matched. No paid calls, provider token counts, document uploads, production changes, database changes, deployment, or subsequent milestone execution occurred.
