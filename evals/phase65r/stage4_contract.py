@@ -100,6 +100,10 @@ def _project_assertion(raw, pages):
 
 def admit_output(raw, occurrence, pages):
     """Reuse Standard claim admission with page-aware, occurrence-bound evidence."""
+    return _admit_output(raw, occurrence, pages, _project_assertion, {"bound"})
+
+
+def _admit_output(raw, occurrence, pages, projector, admissible):
     identity = {
         "output_sha256": sha(raw),
         "accepted": [],
@@ -124,7 +128,7 @@ def admit_output(raw, occurrence, pages):
                 signature = f"invalid-proposal-{index}"
             identity["value_proposals"].append({"index": index, "identity": signature})
         try:
-            assertion, binding = _project_assertion(raw_assertion, pages)
+            assertion, binding = projector(raw_assertion, pages)
             # The production primitive assigns definitions, resolves unit aliases,
             # checks origin/ownership, and retains source observations for review.
             admitted = _admit_claim(assertion, index + 1, equipment, direct=True)
@@ -141,7 +145,7 @@ def admit_output(raw, occurrence, pages):
             )
             if admitted.locator_overflow:
                 for entry in binding:
-                    if entry["status"] == "bound":
+                    if entry["status"] in admissible:
                         entry["status"] = "locator_overflow"
             else:
                 for entry, decision in zip(binding, decisions, strict=True):
@@ -163,13 +167,13 @@ def admit_output(raw, occurrence, pages):
             }
         )
     loss = bool(identity["rejected"]) or any(
-        loc["status"] != "bound" for row in identity["accepted"] for loc in row["locators"]
+        loc["status"] not in admissible for row in identity["accepted"] for loc in row["locators"]
     )
     status = "completed" if not loss else ("partial" if identity["accepted"] else "invalid")
     return identity | {"status": status, "fatal": None}
 
 
-def admit_provider_response(response, model, occurrence, pages):
+def admit_provider_response(response, model, occurrence, pages, *, output_admission=admit_output):
     identity = {
         "status": "unavailable",
         "accepted": [],
@@ -197,4 +201,4 @@ def admit_provider_response(response, model, occurrence, pages):
         return identity | {"fatal": "invalid_provider_output"}
     if len(texts) != 1 or not isinstance(texts[0], str):
         return identity | {"fatal": "invalid_provider_output"}
-    return admit_output(texts[0].encode(), occurrence, pages)
+    return output_admission(texts[0].encode(), occurrence, pages)

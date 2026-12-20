@@ -26,7 +26,16 @@ HEADING = re.compile(
 QUANTITY = re.compile(r"^([+-]?\d+(?:\.\d+)?)(?:\s*(%))?\s+(.+)$")
 
 
-def normalize_labeled_quantity(output, admission, equipment, citation, index):
+def normalize_labeled_quantity(
+    output,
+    admission,
+    equipment,
+    citation,
+    index,
+    *,
+    citation_source=stage4_citations,
+    locator_type=PageLocator,
+):
     """Propose a correction only from the assertion's own pinned source region.
 
     Recompute the witness at the point of use. A bare or stale text hit cannot
@@ -42,7 +51,7 @@ def normalize_labeled_quantity(output, admission, equipment, citation, index):
         or citation.box is None
         or sha(output) != admission["output_sha256"]
         or identity_hash(equipment) != admission["occurrence_identity"]
-        or citation not in stage4_citations(admission)
+        or citation not in citation_source(admission)
     ):
         return None
     original = next(
@@ -52,14 +61,14 @@ def normalize_labeled_quantity(output, admission, equipment, citation, index):
     if raw.get("source") != original["source"] or raw.get("proposal") != original["proposal"]:
         return None
     try:
-        reported = PageLocator.model_validate(raw["evidence"][citation.path[-1]])
+        reported = locator_type.model_validate(raw["evidence"][citation.path[-1]])
     except (IndexError, KeyError, TypeError, ValueError):
         return None
     if reported.page != citation.page or not reported.region:
         return None
     if reported.region.model_dump(mode="json") != citation.box.model_dump(mode="json"):
         return None
-    witness = locate(index, citation.expression).selected
+    witness = locate(index, citation.expression, context=citation.distinguishing_context).selected
     if witness is None or not contained(witness.region, citation.box):
         return None
     correction = _normalize(raw, original, equipment, witness)
