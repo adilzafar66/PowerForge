@@ -9,6 +9,8 @@ from decimal import Decimal
 from typing import Literal
 
 from powerforge_document_processing.native_spatial import extract_native
+from powerforge_engineering_model.units import UNITS
+from powerforge_extraction.unit_notation import _SI_SYMBOL
 from powerforge_provenance.spatial_geometry import (
     CoordinateFrame,
     NormalizedRegion,
@@ -18,17 +20,58 @@ from powerforge_provenance.spatial_geometry import (
     union_regions,
 )
 
-# Keep quantity and identifier spelling. Punctuation adjacent to fields can vary
-# between source encodings, but decimal points, signs, slashes and scale survive.
-ATOMS = re.compile(r"[-+]?\d+(?:[.,]\d+)*(?=[^\w.]|$)|[^\W_]+(?:[-.][^\W_]+)*|[%±/@<>≤≥≈°×+-]")
-PHASE_GLYPHS = str.maketrans({"φ": "ø", "ϕ": "ø", "ɸ": "ø", "∅": "ø", "׎": "ø"})
+from .requests import sha
+
+# Fractional, scale and comparison markers are significant, even when they
+# are separate native readings. Do not compatibility-fold exponent glyphs.
+NUMBER = r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+NUMBER_RE = re.compile(NUMBER)
+WORD = r"[^\W\d_][^\W_]*(?:[./_+:-][^\W_]+)*"
+LEXEMES = re.compile(
+    rf"(?P<quantity>{NUMBER})(?P<suffix>{WORD})?|(?P<word>{WORD})|"
+    r"(?P<operator>[%‰±/@<>≤≥≈°×·⋅+−–^*=#&_\\⁰¹²³⁴⁵⁶⁷⁸⁹-])"
+)
+PHASE_GLYPHS = str.maketrans({"Ø": "ø", "φ": "ø", "ϕ": "ø", "ɸ": "ø", "∅": "ø", "׎": "ø"})
 QUOTES = re.compile(r'“([^”]+)”|"([^"]+)"')
 MAX_HITS = 64
 
 
+def _unit_symbol(text):
+    return text in UNITS or _SI_SYMBOL.fullmatch(text) is not None
+
+
+def _number(text):
+    return re.sub(r"^([+-]?)\.", r"\g<1>0.", text)
+
+
 def atoms(text):
-    text = unicodedata.normalize("NFKC", text).casefold().translate(PHASE_GLYPHS)
-    return tuple(ATOMS.findall(text.replace("−", "-").replace("–", "-")))
+    normalized = unicodedata.normalize("NFC", text).translate(PHASE_GLYPHS).replace("−", "-")
+    normalized = (
+        normalized.replace("℃", "°C").replace("℉", "°F").replace("<=", "≤").replace(">=", "≥")
+    )
+    result = []
+    for match in LEXEMES.finditer(normalized):
+        if quantity := match["quantity"]:
+            suffix = match["suffix"]
+            if suffix and not (_unit_symbol(suffix) or suffix == "ø"):
+                # Keep numeric-leading catalogue codes such as 3.3S intact.
+                result.append(quantity + suffix)
+            else:
+                result.append(_number(quantity))
+                if suffix:
+                    result.append(suffix.replace("µ", "μ"))
+        elif word := match["word"]:
+            if _unit_symbol(word):
+                result.append(word.replace("µ", "μ"))
+            elif word.casefold() in ("percent", "pct"):
+                result.append("%")
+            elif any(letter.isdigit() for letter in word):
+                result.append(word)
+            else:
+                result.append(word.casefold())
+        else:
+            result.append(match["operator"])
+    return tuple(result)
 
 
 def distinctive(parts):
@@ -117,7 +160,7 @@ def horizontal_rows(readings):
 
 
 class PageIndex:
-    def __init__(self, rows):
+    def __init__(self, rows, *, source_sha256=None, page=None):
         # Original provider/renderer order is immaterial. Index exact atom
         # sequences within a physical row and hold token bounds for witnesses.
         postings = defaultdict(list)
@@ -126,6 +169,8 @@ class PageIndex:
             for index, (token, _) in enumerate(entries):
                 postings[token].append((index, entries))
         self.postings = dict(postings)
+        self.source_sha256 = source_sha256
+        self.page = page
 
     def table_values(self, query):
         # A value can occur in several columns on one physical row. Retain
@@ -149,15 +194,15 @@ class PageIndex:
             tail = entries[index + len(label) :]
             # Keep explicit missing table cells distinct from numeric cells.
             if not tail or not all(
-                _plain_number(part) or atoms(item.text) in (("n", "/", "a"), ("-",))
-                for part, item in tail
+                _plain_number(part) or atoms(item.text) in (("n/a",), ("-",)) for part, item in tail
             ):
                 continue
             for token, item in tail:
                 if (
-                    token == value
+                    _plain_number(token)
+                    and Decimal(token) == Decimal(value)
                     and item.trusted
-                    and atoms(item.text) == (value,)
+                    and atoms(item.text) == (token,)
                     and item.ref not in found
                 ):
                     found[item.ref] = {
@@ -186,7 +231,33 @@ class PageIndex:
             if i and entries[i - 1][1].ref == window[0][1].ref:
                 continue
             end = i + len(phrase)
-            if end < len(entries) and entries[end][1].ref == window[-1][1].ref:
+            if end < len(entries):
+                following, following_reading = entries[end]
+                if following_reading.ref == window[-1][1].ref or (
+                    _plain_number(phrase[-1])
+                    and (
+                        following
+                        in ("%", "‰", "^", "⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹")
+                        or _unit_symbol(following)
+                    )
+                ):
+                    continue
+            if (
+                i
+                and _plain_number(phrase[0])
+                and entries[i - 1][0]
+                in (
+                    "<",
+                    ">",
+                    "≤",
+                    "≥",
+                    "≈",
+                    "±",
+                    "+",
+                    "-",
+                    "–",
+                )
+            ):
                 continue
             readings = tuple(dict.fromkeys(item for _, item in window))
             if not all(item.trusted for item in readings):
@@ -233,12 +304,14 @@ def native_index(document, page):
         (
             *horizontal_rows(item for item, inline in readings if inline),
             *((item,) for item, inline in readings if not inline),
-        )
+        ),
+        source_sha256=sha(document),
+        page=page,
     )
 
 
 def _plain_number(atom):
-    return re.fullmatch(r"[+-]?\d+(?:\.\d+)?", atom) is not None
+    return NUMBER_RE.fullmatch(atom) is not None
 
 
 def _near_with_axis_overlap(box, target):
@@ -259,6 +332,11 @@ def locate(index, query, context=None, region=None):
     if not index.postings:
         return Result("no_text")
     hits = index.search(query)
+    table = index.table_values(query)
+    if len(table) > 1:
+        return Result(
+            "ambiguous", tuple(row["cell"] for row in table), basis="unverified_table_columns"
+        )
     if not hits:
         return Result("unresolved")
     choices = hits
@@ -274,8 +352,10 @@ def locate(index, query, context=None, region=None):
             if not in_context:
                 return Result("unresolved", hits)
             choices, basis = in_context, "text_and_context"
-        elif len(hits) > 1:
-            return Result("ambiguous", hits)
+        else:
+            return Result(
+                "ambiguous" if context_hits else "unresolved", hits, basis="context_not_established"
+            )
     if len(choices) > 1 and region and region.width * region.height <= Decimal("0.06"):
         inside = tuple(hit for hit in choices if contained(hit.region, region))
         if len(inside) == 1:

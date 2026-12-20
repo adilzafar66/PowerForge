@@ -6,8 +6,14 @@ from decimal import Decimal
 from powerforge_engineering_model.enums import EquipmentType
 from powerforge_engineering_model.registry import get_attribute_definition
 from powerforge_extraction.attribute_admission import AssertionRejected, _admit_claim
+from powerforge_extraction.identities import identity_hash
+from powerforge_extraction.response_diagnostics import read_response_json
+from powerforge_provenance.spatial_geometry import contained
 
-from .hybrid_localization import atoms
+from .hybrid_localization import atoms, locate
+from .localization_replay import stage4_citations
+from .requests import sha
+from .stage4_contract import PageLocator
 
 # An explicit phase count in a heading is distinguishable from a scalar.
 # Leave all other numerical prefixes, ranges and compound pairs under the
@@ -20,12 +26,57 @@ HEADING = re.compile(
 QUANTITY = re.compile(r"^([+-]?\d+(?:\.\d+)?)(?:\s*(%))?\s+(.+)$")
 
 
-def normalize_labeled_quantity(raw, original, equipment, witness):
-    """Return a separate proposed canonical value or abstain.
+def normalize_labeled_quantity(output, admission, equipment, citation, index):
+    """Propose a correction only from the assertion's own pinned source region.
 
-    The witness must be the complete independently located literal. Neither
-    provider output nor original admission is modified.
+    Recompute the witness at the point of use. A bare or stale text hit cannot
+    authorize normalization, even if its spelling is an exact match.
     """
+    if (
+        not admission.get("source_sha256")
+        or not admission.get("request_identity")
+        or index.source_sha256 != admission["source_sha256"]
+        or index.page != citation.page
+        or citation.page not in admission["pages"]
+        or citation.query_kind != "assertion_literal"
+        or citation.box is None
+        or sha(output) != admission["output_sha256"]
+        or identity_hash(equipment) != admission["occurrence_identity"]
+        or citation not in stage4_citations(admission)
+    ):
+        return None
+    original = next(
+        row["assertion"] for row in admission["accepted"] if row["index"] == citation.index
+    )
+    raw = read_response_json(output)["assertions"][citation.index]
+    if raw.get("source") != original["source"] or raw.get("proposal") != original["proposal"]:
+        return None
+    try:
+        reported = PageLocator.model_validate(raw["evidence"][citation.path[-1]])
+    except (IndexError, KeyError, TypeError, ValueError):
+        return None
+    if reported.page != citation.page or not reported.region:
+        return None
+    if reported.region.model_dump(mode="json") != citation.box.model_dump(mode="json"):
+        return None
+    witness = locate(index, citation.expression).selected
+    if witness is None or not contained(witness.region, citation.box):
+        return None
+    correction = _normalize(raw, original, equipment, witness)
+    if correction is None:
+        return None
+    return correction | {
+        "source_sha256": index.source_sha256,
+        "request_identity": admission["request_identity"],
+        "output_sha256": admission["output_sha256"],
+        "index": citation.index,
+        "page": citation.page,
+        "citation_path": citation.path,
+        "witness_region": witness.region.model_dump(mode="json"),
+    }
+
+
+def _normalize(raw, original, equipment, witness):
     if (
         original.get("normalization") != "UNRESOLVED"
         or "UNIT_AMBIGUOUS" not in original["review_reasons"]

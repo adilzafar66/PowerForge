@@ -1147,3 +1147,51 @@ Use hybrid localization as the default for a controlled successor. Ask for separ
 PowerForge should derive geometry and witness references from the pinned native or canonical OCR representation, validate page and version membership, check for competing readings, and preserve both the model region and derived region with their provenance. A verified located quotation is evidence for a reading, and engineering support still requires sufficient ownership, conditions and selection. For dense tables require a verifiable row and column relationship. For graphical evidence use the reported region, provenance and independent visual or appropriate spatial review. For scanned pages run the existing pinned OCR path and leave low-confidence or conflicting spans unresolved. Reuse the viewer's normalized geometry with explicit derived and original states and stable page-image identifiers. The next experiment should compare a role-aware evidence contract and hybrid review against the existing H.3C output without revising its engineering instructions or normalization semantics. Those changes remain proposed for R1.3H.3E.
 
 All **205 Phase 6.5R offline tests** passed, including 18 new regressions for spatial matches, repeated text, dense table ambiguity, source binding and normalization. Ruff lint, formatting and Git whitespace checks passed. The production prompt, schema, profile and deterministic dispatch pins passed in the Phase 6.5R suite. The original archive and detailed comparison remain private. No provider calls, token counts, uploads or working-database operations occurred.
+
+## R1.3H.3D corrective pass — Engineering-safe localization
+
+Seven regressions reproduced against `dfeb4c0` before the fix. The previous matcher equated mega- and milli-prefixed values, could ignore a detached percent sign or the leading decimal point in `.8`, accepted a Prime row when explicit Standby context was unestablished, selected the first lexical cell of a repeated-value row, and accepted a normalization witness without a source binding. The corrected matcher folds ordinary prose case independently of unit symbols, keeps numerical and identifier punctuation significant, and refuses matches that clip neighboring quantity modifiers. Explicit context must resolve and include the candidate. An approximate box cannot override either missing context or an unresolved table column.
+
+On original Cummins page 17, a direct query for `DC 0.030` formerly returned the first cell as a unique match. It now exposes all four cells and remains ambiguous, including with an advisory spatial box. The direct test and the archived compound assertion both preserve the candidates without granting column or engineering credit. Repeated cells are recognized by numeric equivalence while retaining their original printed spellings. For the normalization replay, the engine recomputes the literal from the document-bound positioned index on the cited page. It checks the request, output and occurrence binding, the assertion and locator ordinal, the original output's matching region, and containment of the witness. The page 17 power-factor heading cannot qualify a page 14 assertion. Original evidence, assertions and admission remain separate from each proposed canonical correction.
+
+### Corrected offline replay
+
+The tables compare the experimental replay of the archived outputs. No model output was regenerated. Human support from the original and recovered evidence was adjudicated after the blind matcher ran. Raw locator validity, a textual match and complete engineering support are reported separately.
+
+| Replay | Original localization | Corrected localization |
+| --- | --- | --- |
+| H.3B legacy text, 70 anchors | 0 complete anchors located, 18 anchors with a located quoted fragment | 0 complete anchors located, 17 anchors with a located quoted fragment |
+| H.3C deterministic text, 86 locators | 14 located, 5 ambiguous, 67 unresolved | 14 located, 13 ambiguous, 59 unresolved |
+| H.3C hybrid nomination, 86 locators | 15 located, 4 ambiguous, 67 unresolved | 15 located, 12 ambiguous, 59 unresolved |
+
+The eight reclassified H.3C citations have 25 competing table cells. Human review found four incorrect evidence-role replacements in both candidate arms and three contextual headings that did not establish the claim. The matched words were present in the source. None of those wrong-role or contextual candidates received engineering support from the replacement. The automated stage emitted no engineering verification.
+
+The H.3B rated-voltage fragment lost its independent match because the PDF prints a standalone dash immediately before `347/600`. The corrected matcher preserves that potentially significant sign when the quote starts at the number. The second voltage quote also remains unresolved. The strict fragment-only score therefore loses one field. The historical H.3B assessment considered the full anchor and remains unchanged. The H.3C power-factor correction still yields one source-bound normalization recovery, and the corrected run introduced no normalization regression.
+
+| Scoring configuration | Original recall / precision | Corrected recall / precision | Corrected origin aligned, frozen / alternative |
+| --- | ---: | ---: | ---: |
+| H.3B historical manual anchors | 35/37 / 35/38 | 35/37 / 35/38 | Historical score preserved |
+| H.3B reviewed fragments alone | 5/37 / 5/38 | 4/37 / 4/38 | — |
+| H.3C A — original spatial evidence | 28/37 / 28/41 | 28/37 / 28/41 | 19/28 / 21/28 |
+| H.3C B — text only | 4/37 / 4/41 | 4/37 / 4/41 | 3/4 / 4/4 |
+| H.3C C — original valid evidence plus reviewed hybrid recovery | 31/37 / 31/41 | 31/37 / 31/41 | 22/31 / 24/31 |
+
+Recall and precision in the table are identical under both engineering interpretations. H.3C A retains 36/37 correct normalized values. B and C retain the counterfactual 37/37 including the bound power-factor recovery. Hybrids still need a verified row-to-column link for table evidence and an independent interpretation of graphical marks. The archived responses lack a role-specific context contract. The scorer also keeps H.3B fragment-only support within the existing human-reviewed support and deduplicated proposal denominators.
+
+### Reproduce the corrective replay
+
+Run from the repository root. The example uses the private configuration and independent decisions for this replay. The configuration supplies the original PDF path, H.3B and H.3C preview and receipt directories, plus scoring paths for the frozen and alternative references, benchmark, independent review input, parent occurrence archive and historical H.3B results. Its separate decisions file binds engineering judgments to response identities and the exact nominated regions. The replay command does not load scoring inputs. The score command rejects missing or stale region judgments and writes aggregate and paired results. The private JSON inputs and output directory are excluded from Git.
+
+```sh
+R13H3D_REPLAY=evals/phase65r/private/r13h3d-corrective
+.venv/bin/python -m evals.phase65r.hybrid_investigation replay \
+  "$R13H3D_REPLAY/configuration.json" "$R13H3D_REPLAY"
+.venv/bin/python -m evals.phase65r.hybrid_investigation score \
+  "$R13H3D_REPLAY/configuration.json" "$R13H3D_REPLAY"
+.venv/bin/pytest -q evals/phase65r
+.venv/bin/ruff check evals/phase65r
+.venv/bin/ruff format --check evals/phase65r
+git diff --check
+```
+
+A second replay in a separate private output directory reproduced the aggregate JSON byte for byte. The 219 Phase 6.5R offline tests, lint, formatting and whitespace checks passed. The Stage 4 prompt, schema and pinned request identities were preserved. This pass made no provider requests and stops before R1.3H.3E.

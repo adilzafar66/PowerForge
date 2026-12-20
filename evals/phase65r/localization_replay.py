@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass
 
 from powerforge_provenance.spatial_geometry import NormalizedRegion
 
-from .hybrid_localization import locate, quoted_anchors
+from .hybrid_localization import Result, locate, quoted_anchors
 
 
 @dataclass(frozen=True)
@@ -17,6 +17,7 @@ class Citation:
     query_kind: str
     box: NormalizedRegion | None = None
     whole_page_reason: str | None = None
+    distinguishing_context: str | None = None
 
 
 def stage4_citations(admission):
@@ -73,17 +74,30 @@ def replay_citation(citation, pages):
     if citation.page not in pages:
         raise ValueError("Cannot localize against an unsupplied page")
     index = pages[citation.page]
+    if index.page is not None and index.page != citation.page:
+        raise ValueError("Position index differs from the cited page")
     query = citation.expression
     fragments = ()
     if citation.query_kind == "prose_anchor":
         fragments = quoted_anchors(query)
-    text = locate(index, query)
-    hybrid = locate(index, query, region=citation.box)
+    text = locate(index, query, context=citation.distinguishing_context)
+    hybrid = locate(index, query, context=citation.distinguishing_context, region=citation.box)
     clauses = (
         (part.strip() for part in re.split(r";|,\s+", query))
         if citation.query_kind == "assertion_literal"
         else ()
     )
+    groups = [
+        (clause, candidates) for clause in clauses if (candidates := index.table_values(clause))
+    ]
+    competing = tuple(
+        candidate["cell"]
+        for _, candidates in groups
+        if len(candidates) > 1
+        for candidate in candidates
+    )
+    if competing:
+        text = hybrid = Result("ambiguous", competing, basis="unverified_table_columns")
     table = [
         {
             "clause": clause,
@@ -93,8 +107,7 @@ def replay_citation(citation, pages):
                 for pair in candidates
             ],
         }
-        for clause in clauses
-        if (candidates := index.table_values(clause))
+        for clause, candidates in groups
     ]
     return {
         "table_rows": table,
@@ -102,7 +115,13 @@ def replay_citation(citation, pages):
         "text": asdict(text, dict_factory=_json_fields),
         "hybrid": asdict(hybrid, dict_factory=_json_fields),
         "quoted_fragments": [
-            {"text": quote, "result": asdict(locate(index, quote), dict_factory=_json_fields)}
+            {
+                "text": quote,
+                "result": asdict(
+                    locate(index, quote, context=citation.distinguishing_context),
+                    dict_factory=_json_fields,
+                ),
+            }
             for quote in fragments
         ],
     }
