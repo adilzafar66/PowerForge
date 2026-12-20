@@ -283,7 +283,9 @@ def evaluate(plan, reference, gold):
         "other_study_information": coverage["study"],
         "verified_role_recall": result["verified_role_recall"],
         "supply_type_proposals": precision_recall(reference_supply, declared_supply),
-        "attribute_selection": None,
+        "attribute_selection": attribute_selection(gold, plan["attribute_selection"])
+        if plan.get("attribute_selection") is not None
+        else None,
         "routing_proxies_not_attribute_selection": shortlist_proxies,
         "proposed_typed_page_relationships": (
             result["relationships"] if result["final_consolidation_available"] else None
@@ -300,6 +302,7 @@ def evaluate_files(
     destination,
     selection=None,
     associations=None,
+    trial_plan=None,
 ):
     destination = destination.resolve()
     for source in (original_run, replay_run):
@@ -336,6 +339,16 @@ def evaluate_files(
         "recovered_stage_zero_without_stage_one": stage_zero_plan(binding, recovered),
     }
     results = {name: evaluate(plan, reference, gold) for name, plan in views.items()}
+    trial_result = None
+    if trial_plan is not None:
+        trial = read_json(trial_plan)
+        if (
+            trial["source_sha256"] != source
+            or trial["page_count"] != len(pages)
+            or "attribute_selection" not in trial
+        ):
+            raise ValueError("Trial plan must match the source and carry the dedicated route")
+        trial_result = evaluate(trial, reference, gold)
     preselected = len(gold["engineer_selected_pages"])
     comparison = compare_references(old, gold)
     submitted_selection = read_json(selection) if selection is not None else None
@@ -359,6 +372,7 @@ def evaluate_files(
                 "validation": validation,
                 "comparison": comparison,
                 "historical_views": results,
+                **({"attribute_routing_trial": trial_result} if trial_result is not None else {}),
                 "processing_reduction": {
                     "all_page_baseline": len(pages),
                     "confirmed_reference_selected_pages": preselected,
@@ -388,6 +402,7 @@ def main():
     parser.add_argument("destination", type=Path)
     parser.add_argument("--selection", type=Path)
     parser.add_argument("--associations", type=Path)
+    parser.add_argument("--trial-plan", type=Path)
     args = parser.parse_args()
     evaluate_files(
         args.source_pdf,
@@ -397,6 +412,7 @@ def main():
         args.destination,
         args.selection,
         args.associations,
+        args.trial_plan,
     )
     print("Supplementary reference and offline scores written locally.")
 

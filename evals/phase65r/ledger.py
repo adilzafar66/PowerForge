@@ -15,7 +15,7 @@ from powerforge_extraction.identities import canonical_json, identity_hash
 
 from .admission import admit_consolidation, admit_pages
 from .contracts import DocumentConsolidation
-from .requests import MODELS, PAGE_ANALYSIS, Request, sample_context
+from .requests import PAGE_ANALYSIS, Request, models_for, sample_context
 
 Reply = Callable[[Request], dict | None]
 FAILURES = {"refused", "incomplete", "timeout", "error", "missing", "invalid"}
@@ -54,7 +54,7 @@ def locked_run(directory: Path):
 
 
 def validate_output(request: Request, output):
-    result = MODELS[request.stage].model_validate(output)
+    result = models_for(request.attribute_routing)[request.stage].model_validate(output)
     if isinstance(result, DocumentConsolidation):
         result.check_scope(request.pages)
     else:
@@ -86,7 +86,7 @@ def admission_state(attempt: dict) -> dict:
 
 def admit(request: Request, output):
     validator = admit_pages if request.stage == PAGE_ANALYSIS else admit_consolidation
-    return validator(output, request.pages)
+    return validator(output, request.pages, attribute_routing=request.attribute_routing)
 
 
 def verify_settlement(unit: Path, request: Request, attempt: dict) -> str:

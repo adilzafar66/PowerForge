@@ -459,6 +459,45 @@ Use neutral examples in prompt revisions. Cover a marked rating row that needs a
 
 Test one Cummins-only complete run after independent approval of exact prompts and schemas. First check provider-compatible wire schemas, recovery behavior and request density offline using synthetic fixtures plus the source images for payload accounting. Freeze the experiment settings and both evaluation references before any approval or dispatch. Record the new attribute route separately from the prior recognition and support projections. The active engineer-approved 14-page shortlist is the primary exact-selection metric. The earlier 16-page results remain historical. Treat pages 34, 37, 50 and 53 as supporting evidence, and record engineering-equivalent alternatives separately from the exact score. Also report supporting/equivalent evidence after independent review, full evidence retention, topology/study coverage, request settlement and cost. Leave actual detailed extraction out of this pilot.
 
-Use the current `gpt-5.4-mini-2026-03-17` candidate, 1,200 px lossless inputs and high detail, existing reasoning settings, two simultaneous requests and zero automatic retries. Propose at most **six Stage 0 and three Stage 1 attempts**, with up to two consolidation windows and one reduction, **nine attempts total**. Keep the 32,000/16,000 estimated input-token limits and 4,096/6,144 output caps as the budgeting envelope. The current recovered-input preview reserves **US$0.345986**. At all nine input and output caps the reservation is **US$0.373536**, so propose **US$0.38** as the ceiling. These estimates use the current standard rates and the existing request shape. The extra evidence hint and route have not been engineered into an exact body yet. Stage 0 has only about 207 estimated tokens of headroom at its densest current request. Recheck all six groups when the new schemas exist, and stop for separate approval if the revised request plan exceeds the limits. [Model and pricing](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+Use the current `gpt-5.4-mini-2026-03-17` candidate, 1,200 px lossless inputs and high detail, existing reasoning settings, two simultaneous requests and zero automatic retries. Propose at most **six Stage 0 and three Stage 1 attempts**, with up to two consolidation windows and one reduction, **nine attempts total**. Keep the 32,000/16,000 estimated input-token limits and 4,096/6,144 output caps as the budgeting envelope. The current recovered-input preview reserves **US$0.345986**. At all nine input and output caps the reservation is **US$0.373536**, so propose **US$0.38** as the ceiling. These original estimates use the recorded standard rates and the pre-prototype request shape. The [attribute-routing preflight below](#r13c--attribute-routing-prototype-and-offline-preflight) gives the revised request sizes and reservation. Stop for separate approval if the verified request plan or spending ceiling cannot be met. [Model and pricing](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
 
 The [executable evaluation](evidence_evaluation.py) writes the supplemental snapshot, complete page differences, missed and additional pages and offline scores to a separate private directory. The active local result is `private/r13c-cummins-14p/evaluation/evaluation.json`. The prior 16-page result remains at `private/r13c-cummins/final-evaluation/evaluation.json`. The benchmark amendment does not change the proposed request settings or budget. The **59-test offline suite**, lint and formatting passed. No paid provider calls, database mutations or production changes were made. Stop for independent review before any new live pilot or R1.4 work.
+
+
+## R1.3C — Attribute-routing prototype and offline preflight
+
+The opt-in `--attribute-routing` profile implements the dedicated candidate route for offline evaluation. It uses the [Stage 0 prompt](prompts/page_analysis_attributes.txt), [Stage 1 prompt](prompts/document_consolidation_attributes.txt), and [trial schemas](contracts.py). The default profile, original prompt/schema fingerprints, and historical Cummins responses and scores stay intact.
+
+| Component | Trial behavior |
+| --- | --- |
+| Stage 0 evidence | Up to two independently bounded evidence hints per page. Each records direct, selection-dependent, corroborating or uncertain evidence, a field family, a short source anchor, and an optional advisory equipment type. Equipment identification, engineering support, topology and study roles stay separate. Malformed hints are quarantined and a partially admitted page requires review. |
+| Stage 1 proposals | The separate `attribute_candidates` component refers to the original PDF page and the one-based Stage 0 hint index. A direct candidate uses no selection page. A selection-dependent candidate requires a distinct, available selection page with engineering evidence and an admitted selection or shared-identifier link in the final consolidation. |
+| Consolidation and recovery | First-pass requests carry the Stage 0 hints. The reduction carries an indexed copy of direct and selection-dependent hints so it can consider links that cross window boundaries. Intermediate proposals remain available without granting selection authority. Only evidence-backed final proposals enter the attribute shortlist. Blocked proposals retain explicit review reasons. Missing or wholly quarantined final components yield an unavailable shortlist. Existing protections block conflicting exclusions and retain independent context. |
+| Scoring boundary | The new route proposes pages for later detailed work. It does not extract attribute values, establish equipment ownership, or invoke Stage 4. The offline evaluator reads a trial plan after settlement using `--trial-plan` and scores its exact shortlist separately from recognition, support and equivalent-evidence review. The engineer-approved 14-page reference and occurrence groups enter scoring only. |
+
+### Request preflight and verification
+
+The first 20-page trial preflight split three Stage 0 groups at the existing 32,000 estimated input-token limit. Together with the consolidation preview, it produced 12 planned attempts and a US$0.412248 reservation. Capping the trial groups at 19 pages kept six Stage 0 requests and all 107 original renditions. A comparison against the prior default-profile preflight reproduced its original request identities, body digests and profile. The trial uses the same pinned model, 1,200 px render, high detail, output caps and concurrency. Only the opt-in prompts, schemas, context, and trial batch size change.
+
+| Revised request | Scope | Exact body bytes | Estimated input tokens |
+| --- | --- | ---: | ---: |
+| Stage 0 group 1 | 1–19 | 1,643,351 | 30,747 |
+| Stage 0 group 2 | 20–38 | 1,768,740 | 30,751 |
+| Stage 0 group 3 | 39–57 | 1,675,824 | 30,751 |
+| Stage 0 group 4 | 58–76 | 2,029,568 | 30,202 |
+| Stage 0 group 5 | 77–95 | 1,136,680 | 27,640 |
+| Stage 0 group 6 | 96–107 | 818,788 | 19,622 |
+| Stage 1 preview window 1 | 1–53 | 29,168 | 13,743 |
+| Stage 1 preview window 2 | 54–107 | 29,589 | 13,936 |
+| Stage 1 preview reduction | 1–107 | 27,233 | 12,869 |
+
+The six Stage 0 request bodies contain the real Cummins page images. Stage 1 sizing uses synthetic Stage 0 rows with two hints per page and two populated synthetic window summaries. The reduction contains 107 indexed direct or selection-dependent cues and 18 synthetic proposals from each window. The preview reserves **US$0.351232** at standard token rates and full output caps. The nine-attempt reservation at the existing input and output caps remains **US$0.373536**. These estimates support retaining the proposed **US$0.38** ceiling, subject to checking the actual Stage 1 request shapes and reservation before dispatch. They establish request sizing under the preview fixture. They do not establish provider schema acceptance, actual usage, 14-page benchmark performance, or downstream savings.
+
+Reproduce the exact schema exports and request preflight locally:
+
+```sh
+.venv/bin/python -m evals.phase65r.offline schemas   evals/phase65r/private/attribute-routing-schemas --attribute-routing
+.venv/bin/python -m evals.phase65r.offline preflight   /Users/adilzafar/Downloads/powerforge_test_data/generator_drawings_cummins.pdf   evals/phase65r/private/attribute-routing-review-preflight   --attribute-routing --preview-consolidation
+```
+
+The private `attribute-routing-review-preflight/pilot-proposal.json` pins the six exact Stage 0 request identities, model configuration, original and 14-page reference digests, and the proposed call and cost limits. The **69-test offline suite** passed, including provider-schema shape, cross-window selection links, quarantine, missing and blocked candidates, unaffected independent routes, cache reuse, and exact shortlist scoring. Lint, formatting and whitespace checks passed. Stop for independent review and explicit approval before any paid pilot or transfer. No provider calls, production changes, database writes or R1.4 work were performed.

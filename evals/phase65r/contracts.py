@@ -92,6 +92,27 @@ class PageAnalysis(WireModel):
     pages: Annotated[list[AnalysisPage], Field(min_length=1, max_length=20)]
 
 
+class AttributeEvidence(WireModel):
+    basis: Literal["direct", "selection_dependent", "corroborating", "uncertain"]
+    equipment_type: RegistryType | None
+    field_family: Literal["identity", "configuration", "rating", "impedance", "protection", "other"]
+    anchor: Hint
+
+
+class AttributeAnalysisPage(AnalysisPage):
+    attribute_evidence: Annotated[list[AttributeEvidence], Field(max_length=2)]
+
+    @model_validator(mode="after")
+    def check_attribute_evidence(self) -> Self:
+        if self.attribute_evidence and self.relevance == "irrelevant":
+            raise ValueError("Irrelevant pages cannot claim attribute evidence")
+        return self
+
+
+class AttributePageAnalysis(WireModel):
+    pages: Annotated[list[AttributeAnalysisPage], Field(min_length=1, max_length=20)]
+
+
 class Span(WireModel):
     first: Page
     last: Page
@@ -133,6 +154,16 @@ class Relationship(WireModel):
     reason: Reason
 
 
+class AttributeCandidate(WireModel):
+    page: Page
+    hint: Annotated[int, Field(ge=1, le=2)]
+    selection_page: Page | None
+    reason: Reason
+
+
+AttributeCandidates = Annotated[list[AttributeCandidate], Field(max_length=40)]
+
+
 class ConsolidationComponents(WireModel):
     equipment: Annotated[list[Advisory], Field(max_length=32)]
     sections: Annotated[list[Section], Field(max_length=24)]
@@ -166,8 +197,34 @@ class AdmittedConsolidation(ConsolidationComponents):
     document_type: DocumentType | None
 
 
-def check_component(item: Scoped | Relationship, allowed: tuple[int, ...]) -> None:
+class AttributeConsolidation(DocumentConsolidation):
+    attribute_candidates: AttributeCandidates
+
+    def check_scope(self, allowed: tuple[int, ...]) -> None:
+        super().check_scope(allowed)
+        if len({(item.page, item.hint) for item in self.attribute_candidates}) != len(
+            self.attribute_candidates
+        ):
+            raise ValueError("Duplicate attribute candidate")
+        for item in self.attribute_candidates:
+            check_component(item, allowed)
+
+
+class AdmittedAttributeConsolidation(AdmittedConsolidation):
+    attribute_candidates: AttributeCandidates
+
+
+def check_component(
+    item: Scoped | Relationship | AttributeCandidate, allowed: tuple[int, ...]
+) -> None:
     first, last = allowed[0], allowed[-1]
+    if isinstance(item, AttributeCandidate):
+        if item.page not in allowed or (
+            item.selection_page is not None
+            and (item.selection_page == item.page or item.selection_page not in allowed)
+        ):
+            raise ValueError("Attribute candidate and distinct selection page must be in scope")
+        return
     if isinstance(item, Relationship):
         if (
             item.source == item.target
@@ -188,7 +245,7 @@ def check_component(item: Scoped | Relationship, allowed: tuple[int, ...]) -> No
             raise ValueError("Exclusion cannot share a use record")
 
 
-def provider_schema(model: type[PageAnalysis] | type[DocumentConsolidation]) -> dict:
+def provider_schema(model: type[WireModel]) -> dict:
     """Put supported, mutually exclusive alternatives below the closed root object."""
     schema = model.model_json_schema()
     definitions = schema["$defs"]
@@ -221,15 +278,16 @@ def provider_schema(model: type[PageAnalysis] | type[DocumentConsolidation]) -> 
         }
 
     definitions["TypeHint"] = equipment_alternatives(fields["context"])
-    if model is PageAnalysis:
+    if model in (PageAnalysis, AttributePageAnalysis):
+        page_name = "AnalysisPage" if model is PageAnalysis else "AttributeAnalysisPage"
         contexts = [name for name in fields["context"]["enum"] if name != "supply_candidate"]
         definitions["NonSupplyTypeHint"] = equipment_alternatives(
             {"type": "string", "enum": contexts}
         )
-        page = definitions["AnalysisPage"]
+        page = definitions[page_name]
         props = page["properties"]
         roles = props["roles"]["items"]["enum"]
-        definitions["AnalysisPage"] = {
+        definitions[page_name] = {
             "anyOf": [
                 page
                 | {
@@ -256,6 +314,14 @@ def provider_schema(model: type[PageAnalysis] | type[DocumentConsolidation]) -> 
                             | {
                                 "items": {"$ref": "#/$defs/NonSupplyTypeHint"},
                             },
+                            **(
+                                {
+                                    "attribute_evidence": props["attribute_evidence"]
+                                    | {"maxItems": 0}
+                                }
+                                if model is AttributePageAnalysis
+                                else {}
+                            ),
                         },
                     ),
                 )

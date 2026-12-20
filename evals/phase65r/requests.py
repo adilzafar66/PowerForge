@@ -16,12 +16,30 @@ from PIL import Image, features
 
 from powerforge_extraction.identities import canonical_json, identity_hash
 
-from .contracts import DocumentConsolidation, PageAnalysis, provider_schema
+from .contracts import (
+    AttributeConsolidation,
+    AttributePageAnalysis,
+    DocumentConsolidation,
+    PageAnalysis,
+    provider_schema,
+)
 
 PROMPTS = Path(__file__).parent / "prompts"
 PAGE_ANALYSIS = "page_analysis"
 DOCUMENT_CONSOLIDATION = "document_consolidation"
 MODELS = {PAGE_ANALYSIS: PageAnalysis, DOCUMENT_CONSOLIDATION: DocumentConsolidation}
+ATTRIBUTE_MODELS = {
+    PAGE_ANALYSIS: AttributePageAnalysis,
+    DOCUMENT_CONSOLIDATION: AttributeConsolidation,
+}
+
+
+def models_for(attribute_routing: bool):
+    return ATTRIBUTE_MODELS if attribute_routing else MODELS
+
+
+def prompt_path(stage: str, attribute_routing: bool) -> Path:
+    return PROMPTS / f"{stage}{'_attributes' if attribute_routing else ''}.txt"
 
 
 @dataclass(frozen=True)
@@ -44,6 +62,7 @@ class Profile:
     input_usd_per_million: float = 0.75
     output_usd_per_million: float = 4.50
     max_pdf_bytes: int = 250 * 1024**2
+    attribute_routing: bool = False
 
     def __post_init__(self):
         if self.detail != "high" or not 1 <= self.long_edge <= 1200:
@@ -54,8 +73,12 @@ class Profile:
             raise ValueError("Invalid slot configuration")
 
     def material(self):
+        settings = asdict(self)
+        if not self.attribute_routing:
+            # Keep historical profile and request identities byte-for-byte reproducible.
+            del settings["attribute_routing"]
         return {
-            **asdict(self),
+            **settings,
             "renderer": {
                 "pymupdf": pymupdf.VersionBind,
                 "pillow": Image.__version__,
@@ -67,10 +90,10 @@ class Profile:
             },
             "contracts": {
                 stage: {
-                    "prompt_sha256": sha((PROMPTS / f"{stage}.txt").read_bytes()),
+                    "prompt_sha256": sha(prompt_path(stage, self.attribute_routing).read_bytes()),
                     "schema_sha256": identity_hash(provider_schema(schema)),
                 }
-                for stage, schema in MODELS.items()
+                for stage, schema in models_for(self.attribute_routing).items()
             },
         }
 
@@ -101,6 +124,7 @@ class Request:
     output_cap: int
     rendition: tuple[dict, ...]
     upstream: tuple[str, ...]
+    attribute_routing: bool = False
 
     def summary(self) -> dict:
         return {
@@ -254,14 +278,14 @@ def build_request(
     output_cap = profile.analysis_output if analysis else profile.consolidation_output
     body = {
         "model": profile.model,
-        "instructions": (PROMPTS / f"{stage}.txt").read_text().rstrip("\n"),
+        "instructions": prompt_path(stage, profile.attribute_routing).read_text().rstrip("\n"),
         "input": [{"role": "user", "content": content}],
         "text": {
             "format": {
                 "type": "json_schema",
                 "name": stage,
                 "strict": True,
-                "schema": provider_schema(MODELS[stage]),
+                "schema": provider_schema(models_for(profile.attribute_routing)[stage]),
             }
         },
         "max_output_tokens": output_cap,
@@ -307,6 +331,7 @@ def build_request(
         output_cap,
         rendition,
         upstream,
+        attribute_routing=profile.attribute_routing,
     )
 
 

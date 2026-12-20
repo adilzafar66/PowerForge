@@ -6,8 +6,11 @@ from typing import get_args
 from pydantic import TypeAdapter, ValidationError
 
 from .contracts import (
+    AdmittedAttributeConsolidation,
     AdmittedConsolidation,
     AnalysisPage,
+    AttributeAnalysisPage,
+    AttributeEvidence,
     ConsolidationComponents,
     DocumentType,
     Relationship,
@@ -40,7 +43,7 @@ def list_within(value, field) -> bool:
     )
 
 
-def admit_pages(raw, allowed: tuple[int, ...]) -> dict:
+def admit_pages(raw, allowed: tuple[int, ...], *, attribute_routing: bool = False) -> dict:
     if not isinstance(raw, dict) or set(raw) != {"pages"} or not isinstance(raw["pages"], list):
         return {
             "status": "invalid",
@@ -73,6 +76,7 @@ def admit_pages(raw, allowed: tuple[int, ...]) -> dict:
     diagnostics = []
     statuses = {}
     admitted = []
+    page_model = AttributeAnalysisPage if attribute_routing else AnalysisPage
     for index, row in enumerate(rows):
         page = row["page"]
         path = ("pages", index)
@@ -92,7 +96,29 @@ def admit_pages(raw, allowed: tuple[int, ...]) -> dict:
                 for hint in equipment
             ):
                 raise ValueError("An uncertain or possible supply page cannot be irrelevant")
-            result = AnalysisPage.model_validate(row | {"equipment": valid_hints})
+            evidence = {}
+            if attribute_routing:
+                cues = row.get("attribute_evidence")
+                valid_cues = []
+                if not list_within(cues, page_model.model_fields["attribute_evidence"]):
+                    hint_errors.append(
+                        diagnostic(
+                            (*path, "attribute_evidence"),
+                            (page,),
+                            "component_list",
+                            "Missing, malformed or out-of-bounds evidence list",
+                        )
+                    )
+                else:
+                    for offset, cue in enumerate(cues):
+                        try:
+                            valid_cues.append(AttributeEvidence.model_validate(cue).model_dump())
+                        except ValidationError as exc:
+                            hint_errors.extend(
+                                errors_at((*path, "attribute_evidence", offset), (page,), exc)
+                            )
+                evidence = {"attribute_evidence": valid_cues}
+            result = page_model.model_validate(row | {"equipment": valid_hints} | evidence)
         except (ValidationError, ValueError) as exc:
             diagnostics.extend(hint_errors)
             diagnostics.extend(errors_at(path, (page,), exc))
@@ -110,9 +136,14 @@ def admit_pages(raw, allowed: tuple[int, ...]) -> dict:
     }
 
 
-def component_pages(raw, allowed: tuple[int, ...]) -> tuple[int, ...]:
+def component_pages(
+    raw, allowed: tuple[int, ...], *, attribute_candidate: bool = False
+) -> tuple[int, ...]:
     if not isinstance(raw, dict):
         return allowed
+    if attribute_candidate:
+        page = raw.get("page")
+        return (page,) if type(page) is int and page in allowed else allowed
     if "source" in raw and "target" in raw:
         endpoints = (raw["source"], raw["target"])
         if all(type(page) is int and page in allowed for page in endpoints):
@@ -137,7 +168,7 @@ def component_pages(raw, allowed: tuple[int, ...]) -> tuple[int, ...]:
     return allowed
 
 
-def admit_consolidation(raw, allowed: tuple[int, ...]) -> dict:
+def admit_consolidation(raw, allowed: tuple[int, ...], *, attribute_routing: bool = False) -> dict:
     if not isinstance(raw, dict):
         return {
             "status": "invalid",
@@ -147,7 +178,12 @@ def admit_consolidation(raw, allowed: tuple[int, ...]) -> dict:
             ],
         }
     diagnostics = []
-    fields = ConsolidationComponents.model_fields
+    projection = AdmittedAttributeConsolidation if attribute_routing else AdmittedConsolidation
+    fields = (
+        {name: field for name, field in projection.model_fields.items() if name != "document_type"}
+        if attribute_routing
+        else ConsolidationComponents.model_fields
+    )
     for key in sorted(set(raw) - (set(fields) | {"document_type"})):
         diagnostics.append(diagnostic((key,), allowed, "extra_forbidden", "Unexpected field"))
     try:
@@ -182,13 +218,27 @@ def admit_consolidation(raw, allowed: tuple[int, ...]) -> dict:
                     and type(entry.get("target")) is int
                 ):
                     key = (entry["kind"], entry["source"], entry["target"])
+                if (
+                    name == "attribute_candidates"
+                    and type(entry.get("page")) is int
+                    and type(entry.get("hint")) is int
+                ):
+                    key = (entry["page"], entry["hint"])
             if key is not None:
                 duplicate_keys[key] += 1
             try:
                 item = model.model_validate(entry)
                 check_component(item, allowed)
             except ValueError as exc:
-                diagnostics.extend(errors_at((name, index), component_pages(entry, allowed), exc))
+                diagnostics.extend(
+                    errors_at(
+                        (name, index),
+                        component_pages(
+                            entry, allowed, attribute_candidate=name == "attribute_candidates"
+                        ),
+                        exc,
+                    )
+                )
             else:
                 candidates.append((index, item, key))
 
@@ -197,7 +247,11 @@ def admit_consolidation(raw, allowed: tuple[int, ...]) -> dict:
                 diagnostics.append(
                     diagnostic(
                         (name, index),
-                        component_pages(item.model_dump(), allowed),
+                        component_pages(
+                            item.model_dump(),
+                            allowed,
+                            attribute_candidate=name == "attribute_candidates",
+                        ),
                         "duplicate_component",
                         "Ambiguous repeated identity",
                     )
@@ -217,6 +271,10 @@ def admit_consolidation(raw, allowed: tuple[int, ...]) -> dict:
     for _, item in components["uses"]:
         if any(use not in {"exclusion", "navigation"} for use in item.uses):
             protected.update(numbers(item.pages))
+    for _, item in components.get("attribute_candidates", []):
+        protected.add(item.page)
+        if item.selection_page is not None:
+            protected.add(item.selection_page)
 
     for index, item in components["uses"]:
         if item.uses == ["exclusion"] and (
@@ -233,7 +291,7 @@ def admit_consolidation(raw, allowed: tuple[int, ...]) -> dict:
 
     # Syntactically valid exclusions remain diagnostic proposals. The planner
     # grants authority only to a fully admitted, unambiguous consolidation.
-    data = AdmittedConsolidation(
+    data = projection(
         document_type=document_type,
         **{name: [item for _, item in entries] for name, entries in components.items()},
     ).model_dump()

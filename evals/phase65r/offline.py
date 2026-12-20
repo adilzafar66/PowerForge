@@ -18,11 +18,11 @@ from .ledger import inspect, locked_run, publish, read_json, settle
 from .planning import consolidate
 from .requests import (
     DOCUMENT_CONSOLIDATION,
-    MODELS,
     PAGE_ANALYSIS,
     Profile,
     UnavailablePage,
     analysis_batches,
+    models_for,
     render_pages,
     reserve_usd,
     sha,
@@ -153,7 +153,9 @@ class OfflineRunner:
                 # Synthetic compact rows exercise actual Stage 1 request planning without
                 # creating purported analysis or an accuracy result for a private source.
                 preview_rows = [
-                    row | {"analysis": stage_one_preview(row["page"])}
+                    row
+                    | {"analysis": stage_one_preview(row["page"])}
+                    | ({"status": "completed"} if self.profile.attribute_routing else {})
                     if row["status"] == "prepared"
                     else row
                     for row in rows
@@ -161,6 +163,13 @@ class OfflineRunner:
 
                 def preview(request):
                     execute(request, None)
+                    if self.profile.attribute_routing:
+                        output = preview_attribute_window(request.pages)
+                        return {
+                            "status": "completed",
+                            "result_sha256": identity_hash(output),
+                            "output": output,
+                        }
                     return {"status": "preview_only", "result_sha256": None, "output": None}
 
                 consolidate(source, preview_rows, self.profile, self.material, preview)
@@ -200,9 +209,9 @@ class OfflineRunner:
             return summary, result
 
 
-def preview_row(page: int) -> dict:
+def preview_row(page: int, *, attribute_routing: bool = False) -> dict:
     """A synthetic normal-density shape with no corpus-dependent cues."""
-    return {
+    row = {
         "page": page,
         "page_type": "TECHNICAL_DATASHEET",
         "relevance": "relevant",
@@ -221,6 +230,61 @@ def preview_row(page: int) -> dict:
         "continuation_hint": None,
         "uncertainty_reasons": [],
     }
+    if attribute_routing:
+        row["attribute_evidence"] = [
+            {
+                "basis": "selection_dependent",
+                "equipment_type": "LV_BREAKER",
+                "field_family": "rating",
+                "anchor": "Marked frame and voltage row",
+            },
+            {
+                "basis": "corroborating",
+                "equipment_type": "LV_BREAKER",
+                "field_family": "protection",
+                "anchor": "Trip curves for available options",
+            },
+        ]
+    return row
+
+
+def preview_attribute_window(pages: tuple[int, ...]) -> dict:
+    """Populate reduction previews with synthetic window proposals, not source findings."""
+    first, last = pages[0], pages[-1]
+    span = [{"first": first, "last": last}]
+    targets = pages[1::3][:32]
+    return {
+        "document_type": "MIXED_DOCUMENT",
+        "equipment": [],
+        "sections": [
+            {
+                "section_id": "window",
+                "label": "Illustrative equipment data",
+                "type": "TECHNICAL_DATASHEET",
+                "pages": span,
+            }
+        ],
+        "relationships": [
+            {
+                "source": first,
+                "target": page,
+                "kind": "selection_to_reference",
+                "reason": "Illustrative selection to rating-table relationship",
+            }
+            for page in targets
+        ],
+        "uses": [{"pages": span, "uses": ["support"], "reason": "Illustrative reference data"}],
+        "unresolved": [],
+        "attribute_candidates": [
+            {
+                "page": page,
+                "hint": 1,
+                "selection_page": first,
+                "reason": "Illustrative selected rating row that needs a second page",
+            }
+            for page in targets
+        ],
+    }
 
 
 def main() -> None:
@@ -232,11 +296,13 @@ def main() -> None:
     for command in (preflight, replay):
         command.add_argument("source", type=Path)
         command.add_argument("directory", type=Path)
+        command.add_argument("--attribute-routing", action="store_true")
     preflight.add_argument("--preview-consolidation", action="store_true")
     replay.add_argument("replies", type=Path, help="Local <request identity>.json envelopes")
     replay.add_argument("--retry-failed", action="store_true", help="Re-read failed local fixtures")
     schemas = commands.add_parser("schemas", help="Export the exact provider schemas locally")
     schemas.add_argument("directory", type=Path)
+    schemas.add_argument("--attribute-routing", action="store_true")
     evaluation = commands.add_parser("score", help="Compare a local plan to private reference data")
     evaluation.add_argument("plan", type=Path)
     evaluation.add_argument("reference", type=Path)
@@ -244,7 +310,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.command == "schemas":
         args.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-        for stage, schema in MODELS.items():
+        for stage, schema in models_for(args.attribute_routing).items():
             publish(args.directory / f"{stage}.schema.json", provider_schema(schema))
         print("Structured Output schemas written.")
         return
@@ -260,12 +326,23 @@ def main() -> None:
             path = args.replies / f"{request.identity}.json"
             return read_json(path) if path.is_file() else None
 
-    summary, _ = OfflineRunner().run(
+    # The attribute schema needs more input headroom on large image batches.
+    profile = Profile(
+        attribute_routing=args.attribute_routing,
+        page_batch=19 if args.attribute_routing else 20,
+    )
+    preview = None
+    if getattr(args, "preview_consolidation", False):
+
+        def preview(page):
+            return preview_row(page, attribute_routing=profile.attribute_routing)
+
+    summary, _ = OfflineRunner(profile).run(
         args.source,
         args.directory,
         reply,
         retry_failed=getattr(args, "retry_failed", False),
-        stage_one_preview=preview_row if getattr(args, "preview_consolidation", False) else None,
+        stage_one_preview=preview,
     )
     print(
         f"{summary['analysis_requests']} Page Analysis, "

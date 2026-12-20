@@ -99,6 +99,13 @@ def test_historical_roles_are_diagnostics_with_no_attribute_shortlist():
     assert scores["equipment_to_page_association"] is None
     assert scores["routing_proxies_not_attribute_selection"]["support"]["precision"] == 0.5
     assert scores["proposed_typed_page_relationships"] is None
+    trial = evaluate(plan | {"attribute_selection": {"pages": [2]}}, reference, gold)
+    assert trial["attribute_selection"]["matched_pages"] == [2]
+    assert trial["attribute_selection"]["recall"] == 0.5
+    assert (
+        trial["routing_proxies_not_attribute_selection"]
+        == (scores["routing_proxies_not_attribute_selection"])
+    )
 
 
 def test_attribute_selection_rejects_unknown_or_repeated_pages():
