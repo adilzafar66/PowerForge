@@ -6,10 +6,12 @@ from dataclasses import replace
 import pytest
 from evals.phase65r.direct_review import (
     ASTRA,
+    LUNA,
     MINI,
     ReviewProfile,
     admit_response,
     build_preflight,
+    preflight_profile,
     registry_guide,
     save_preflight,
     verify_preflight,
@@ -294,3 +296,106 @@ def test_comparison_validates_frozen_reference_and_rebuilds_admission(tmp_path):
     reference.write_text("{}")
     with pytest.raises(ValueError, match="frozen reference"):
         evaluate(folder, reference, e, r, tmp_path / "changed")
+
+
+def test_luna_preflight_distinguishes_exact_wire_body_from_vision_scenarios(tmp_path):
+    profile = preflight_profile()
+    source = pdf_path(tmp_path, 4)
+    wire, manifest = build_preflight(source, profile)
+    body = json.loads(wire)
+    assert body["model"] == LUNA
+    assert body["reasoning"] == {"effort": "high"}
+    assert body["max_output_tokens"] == 32_768
+    assert body["prompt_cache_options"] == {"mode": "explicit"}
+    assert body["store"] is False and body["truncation"] == "disabled"
+    parts = body["input"][0]["content"]
+    assert all(part["detail"] == "original" for part in parts[2::2])
+    assert len(parts) == 9 and len(body["input"]) == 1
+    assert all("Native PDF text follows:\n" in part["text"] for part in parts[1::2])
+    assert [page["page"] for page in manifest["pages"]] == [1, 2, 3, 4]
+    assert all(max(page["width"], page["height"]) == 1152 for page in manifest["pages"])
+    assert manifest["estimated_image_tokens"] is None
+    assert manifest["estimated_input_tokens"] is None
+    assert manifest["fits_estimated_context"] is None
+    assert manifest["context_gate"] == 1_017_232
+    assert manifest["reference_grid_32px_patch_count"] == sum(
+        page["reference_32px_patches"] for page in manifest["pages"]
+    )
+    assert [row["image_tokens"] for row in manifest["vision_sensitivity_scenarios"]] == [
+        manifest["reference_grid_32px_patch_count"],
+        2 * manifest["reference_grid_32px_patch_count"],
+    ]
+    assert manifest["estimated_text_and_framing_tokens"] == sum(
+        manifest[field]
+        for field in (
+            "estimated_native_text_tokens",
+            "estimated_instruction_tokens",
+            "estimated_schema_and_format_tokens",
+            "estimated_text_framing_tokens",
+        )
+    )
+    assert all(
+        marker not in wire
+        for marker in (
+            b"engineer_selected_pages",
+            b"extraction_groups",
+            b"frozen_reference",
+        )
+    )
+
+    # A locally blocked estimate must not sample, change detail, or drop the native text.
+    limited_wire, limited = build_preflight(source, replace(profile, reservation_input_limit=1))
+    assert limited["fits_estimated_context"] is False
+    assert limited_wire == wire
+    assert all(
+        not row["fits_model_context_reservation"] for row in limited["vision_sensitivity_scenarios"]
+    )
+    assert limited["page_count"] == 4
+
+
+def test_luna_standard_pricing_boundary_and_cache_accounting():
+    profile = preflight_profile()
+    assert profile.pricing_tier(272_000) == "short"
+    assert profile.cost(272_000, 32_768) == 0.043584
+    assert profile.pricing_tier(272_001) == "long"
+    assert profile.cost(272_001, 32_768) == 0.0789762
+    assert profile.cost(profile.context_gate, profile.output_limit) == 0.2280224
+    assert (
+        profile.cost(
+            300_000,
+            10_000,
+            cached_input=50_000,
+            cache_write_30m=100_000,
+            cache_write_12h=50_000,
+        )
+        == 0.0785
+    )
+    with pytest.raises(ValueError, match="exceed total input"):
+        profile.cost(1000, 10, cached_input=1001)
+    with pytest.raises(ValueError, match="exceeds the model capacity"):
+        replace(profile, reservation_input_limit=1_017_233)
+
+    # Selecting Luna in the CLI does not change the historical comparison profiles.
+    assert preflight_profile(ASTRA) == ReviewProfile()
+    assert preflight_profile(MINI) == ReviewProfile(
+        model=MINI,
+        long_edge=1500,
+        reservation_input_limit=360_000,
+    )
+
+
+def test_luna_admission_uses_luna_prices_and_rejects_mismatched_model():
+    from dataclasses import asdict
+
+    manifest = {
+        "request_identity": "luna-fixture",
+        "page_count": 4,
+        "profile": asdict(preflight_profile()),
+    }
+    draft = proposal(subject("one", [1]))
+    admitted = admit_response(manifest, receipt(manifest, draft, model=LUNA))
+    assert admitted["status"] == "completed" and admitted["proposal"] == draft
+    assert admitted["uncached_cost_estimate_usd"] == 0.060375
+    incomplete = admit_response(manifest, receipt(manifest, draft, status="incomplete", model=LUNA))
+    assert incomplete["status"] == "incomplete" and incomplete["proposal"] is None
+    assert admit_response(manifest, receipt(manifest, draft, model=ASTRA))["status"] == "invalid"

@@ -686,6 +686,8 @@ All 90 offline tests passed, along with lint, formatting and whitespace checks. 
 
 ## R1.3H — Direct engineering review experiment
 
+R1.3H.1 below supersedes the initial Astra recommendation with the Luna preflight. The Astra and GPT-5.4 mini configurations remain available for separate comparison.
+
 The opt-in [offline pathway](direct_review.py) prepares one whole-document Responses request. It preserves the multi-stage prototype and uses its settled results only for comparison. The [engineering prompt](prompts/direct_engineering_review.txt) asks the reviewer to understand the supplied scope, identify subjects and groups, follow marked selections and cross-page evidence, and propose a minimal set of applicable pages for each in-scope subject. It separates primary extraction, supporting evidence, and selection sources. The task stops before detailed attribute values.
 
 The system instructions append a generated guide with the approved descriptions of all **20 supported equipment types** and **296 registry attribute entries** across those types. The guide carries field keys and descriptions of equipment, without detailed value extraction rules. The request receives only the source, the generic instructions, and the registry. The scoring command loads the frozen reference separately.
@@ -738,7 +740,7 @@ The private `r13h-review-astra-hybrid/` directory has the exact request body, in
 ```sh
 .venv/bin/python -m evals.phase65r.direct_review preflight \
   /Users/adilzafar/Downloads/powerforge_test_data/generator_drawings_cummins.pdf \
-  evals/phase65r/private/r13h-review-astra-hybrid
+  evals/phase65r/private/r13h-review-astra-hybrid --model gpt-6.3-astra
 ```
 
 ### Deferred R1.3G review items
@@ -746,3 +748,49 @@ The private `r13h-review-astra-hybrid/` directory has the exact request body, in
 Keep the dense-window failure and absent final reduction under review if multi-stage work resumes. Local preservation of 535 cue slots does not demonstrate that the entire evidence index can reach a provider reduction. The reduction includes singleton exact tag, model and drawing literals, while a one-off identifier recorded solely as a feature or other reference can stay in the local page record without reaching the reduction. The historical diagnostic also fails closed when it cannot reconstruct capacity-generated recovery scopes from provider settlements. These issues remain scoped to the multi-stage experiment. The proposed Stage 2 and 3 contracts and association quality still require independent validation. No separate R1.3G review note was supplied with this task.
 
 The offline suite passed 106 tests, including full-order source binding, all four representations, invalid references and associations, incomplete responses, benchmark isolation, and scoring with independent mappings and equivalence reviews. Historical artifacts and frozen references matched. No paid calls, provider token counts, document uploads, production changes, database changes, deployment, or subsequent milestone execution occurred.
+
+## R1.3H.1 — GPT-6 Luna direct review preflight
+
+The preferred initial experiment now uses **`gpt-6-luna`**, fixed **high** reasoning, and a single whole-document generation request with **32,768 maximum output tokens**, including reasoning. It sends all **107 original Cummins pages in order**, with annotated upright lossless WebP images at a **1,152 px long edge**, native PDF text, and the original one-based page labels. The request uses Standard service, disables truncation, and requests `original` detail. The instructions, comprehensive registry guide, response schema, and evaluation methodology match R1.3H exactly. The Astra and GPT-5.4 mini profiles remain available via explicit model selection. Their Cummins request bodies and manifests reproduced byte for byte.
+
+### Provider compatibility and pricing
+
+On December 20, 2026, OpenAI lists the exact model ID `gpt-6-luna`, Responses support, image inputs, Structured Outputs, and fixed reasoning settings from `none` through `max`, including `high`. The model card lists a **1,050,000-token context window** and **128,000 maximum output tokens**. It does not give a separate maximum-input figure. The preflight therefore uses **1,017,232 input tokens** as the derived context allowance at the proposed output cap. This is an arithmetic allowance and reservation basis, not a verified provider input limit. The Free tier is listed as unsupported. Project-level model access and acceptance were outside the offline check. [OpenAI GPT-6 Luna model](https://developers.openai.com/api/docs/models/gpt-6-luna)
+
+The Responses schema supports the `original` image-detail setting. OpenAI describes it as the option for preserving supplied image dimensions subject to model-specific preprocessing. The Luna-only Decisions API also lists `original`. The vision guide and official image calculator do not list a **GPT-6 Luna** Responses resizing profile, patch size, or billing multiplier. Their **GPT-5.6 Luna** entry refers to a different model. The preflight preserves the exact requested pixels locally and leaves the provider image count, derived total input, and pricing tier unknown for this Luna request. The provider's treatment of those pixels and project-level acceptance of `original` still require review. [OpenAI Responses image schema](https://developers.openai.com/api/reference/resources/responses/methods/create) · [OpenAI Luna-only Decisions schema](https://developers.openai.com/api/reference/resources/decisions/methods/create) · [OpenAI vision guidance](https://developers.openai.com/api/docs/guides/images-vision) · [OpenAI image calculator](https://developers.openai.com/api/docs/guides/image-cost-calculator)
+
+| GPT-6 Luna Standard per million tokens | Input | Output | Cached input | 30-minute cache write | 12-hour cache write |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Up to 272,000 total input tokens | US$0.10 | US$0.50 | US$0.01 | US$0.125 | US$0.25 |
+| Above 272,000 total input tokens | US$0.20 | US$0.75 | US$0.02 | US$0.25 | US$0.50 |
+
+Long-context rates apply to all tokens in the request once the input crosses the threshold. Cache reads and writes have their own input rates. This request sets explicit-only caching with no breakpoints, which OpenAI documents as producing no prompt-cache writes. The **US$0.2280224** maximum Standard uncached reservation uses the derived input allowance and the full output cap at the long rates. It is below the proposed **US$0.25** ceiling. A 10% regional premium would raise that reservation to **US$0.25082464**, so that billing configuration falls outside the proposed ceiling. The applicable tier, regional pricing, and acceptance of the explicit cache setting must be confirmed before any live run. [OpenAI Standard pricing](https://developers.openai.com/api/docs/pricing?image-pricing-expanded=true&latest-pricing-expanded=true) · [OpenAI prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching#how-caching-works)
+
+### Complete-document offline comparison
+
+The local estimate separates **121,059 native-text tokens**, **5,437 instruction and registry tokens**, **1,814 schema and format tokens**, and **10,208 page-label and framing tokens**, for **138,518 non-image tokens** at every resolution. These are conservative local byte-based estimates, not provider token counts. At that estimated non-image load, Luna would have **133,482 image tokens** of headroom before long pricing. No documented Luna-specific image accounting establishes which side of that threshold the request will actually fall on.
+
+Each comparison sends the same pages, text, instructions, schema, and output cap. The 32 px reference-grid counts describe local geometry. The scenarios apply **hypothetical** one- and two-token units per reference grid cell without resizing. They illustrate sensitivity to image accounting and do not establish a Luna multiplier, a predicted token range, or provider context fit. In each scenario the cost includes all 32,768 allowed output tokens.
+
+| Long edge | Width range × height range (px) | Exact request bytes | Reference grid cells | 1 token per cell · image / total / cost | 2 tokens per cell · image / total / cost |
+| --- | --- | ---: | ---: | --- | --- |
+| 1,024 | 792–1,024 × 663–1,024 | 7,823,522 | 81,760 | 81,760 / 220,278 / US$0.038412 · short | 163,520 / 302,038 / US$0.084984 · long |
+| **1,152** | **891–1,152 × 746–1,152** | **8,940,790** | **103,536** | **103,536 / 242,054 / US$0.040589 · short** | **207,072 / 345,590 / US$0.093694 · long** |
+| 1,500 | 1,160–1,500 × 971–1,500 | 11,892,866 | 177,613 | 177,613 / 316,131 / US$0.087802 · long | 355,226 / 493,744 / US$0.123325 · long |
+| 1,800 | 1,391–1,800 × 1,165–1,800 | 14,583,446 | 256,386 | 256,386 / 394,904 / US$0.103557 · long | 512,772 / 651,290 / US$0.154834 · long |
+
+The 1,152 px human visual review used crops decoded from the exact lossless request images. Equipment identifiers, highlighted catalogue cells, green arrows, and representative breaker ratings and alternator reactance rows were legible in the inspected crops. Fine contact-table annotations, drawing footnotes, and crowded wire identifiers were difficult to read reliably at native scale on some landscape sheets. Several were clearer at 1,500 or 1,800 px. Native PDF text can preserve supporting strings, while interpreting a mark against an exact table cell still depends on the image. These are visual observations and do not measure Luna's review performance. The preferred preflight retains the requested 1,152 px for every page. The larger renders are explicit comparison artifacts.
+
+### Verification and proposed live limits
+
+The restricted `private/r13h1-review-luna-1152/` directory contains the exact request, instructions, complete registry guide, schema, manifest, visual QA, and proposed approval configuration. The three other resolutions use separate restricted directories. All 428 image/text pairs were audited against the source order, native text, and lossless payload hashes. The R1.3H comparison reproduced the historical R1.3E and R1.3G baseline scores, leaving the Luna outcome unavailable. Historical source bindings, pilot artifact digests, and the frozen reference matched. The reference remained outside request construction.
+
+```sh
+.venv/bin/python -m evals.phase65r.direct_review preflight \
+  /Users/adilzafar/Downloads/powerforge_test_data/generator_drawings_cummins.pdf \
+  evals/phase65r/private/r13h1-review-luna-1152
+```
+
+Use a fresh output directory when reproducing. Set `--long-edge` explicitly for a different optical comparison. The proposed approval is **one Luna generation attempt**, **zero automatic retries**, **zero token-count calls**, and **zero file uploads**, under **US$0.25 total** on eligible Standard uncached pricing. The request uses a single inline whole-document Responses payload. Stop if the exact configuration, original-detail treatment, applicable prices, or budget cannot be confirmed to the reviewer's satisfaction. The offline tool does not reduce resolution, omit text, sample pages, or truncate when a capacity check is uncertain or fails. The prior Astra proposal is historical and does not authorize a comparison call.
+
+The offline suite passed 109 tests, including Luna request/response bindings, cache and long-context rate boundaries, capacity checks, incomplete-response handling, and benchmark isolation. Lint, formatting, and whitespace checks passed. No provider calls, token-count requests, uploads, production changes or database mutations occurred. Live work remains stopped for independent review and explicit approval.

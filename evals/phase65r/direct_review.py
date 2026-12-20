@@ -6,6 +6,7 @@ import io
 import json
 import os
 from dataclasses import asdict, dataclass
+from decimal import Decimal
 from functools import cache
 from math import ceil, isfinite
 from pathlib import Path
@@ -27,11 +28,34 @@ PRIVATE_ROOT = Path(__file__).resolve().parent / "private"
 PROMPT = Path(__file__).with_name("prompts") / "direct_engineering_review.txt"
 REVIEW_SCHEMA_NAME = "direct_engineering_review"
 ASTRA = "gpt-6.3-astra"
+LUNA = "gpt-6-luna"
 MINI = "gpt-5.4-mini-2026-03-17"
+MODELS = (LUNA, ASTRA, MINI)
 REPRESENTATIONS = ("hybrid", "images", "text", "pdf")
 IMAGE_LIMIT = 1500
 BODY_LIMIT = 512_000_000
 FILE_LIMIT = 50_000_000
+LONG_CONTEXT_THRESHOLD = 272_000
+LUNA_SPENDING_CEILING = Decimal("0.25")
+LUNA_OUTPUT_LIMIT = 32_768
+LUNA_RESERVATION_INPUT_LIMIT = 1_050_000 - LUNA_OUTPUT_LIMIT
+
+
+@dataclass(frozen=True)
+class TokenRates:
+    input: float
+    output: float
+    cached_input: float
+    cache_write_30m: float
+    cache_write_12h: float
+
+
+# USD per million, Standard. The long rate applies to the full request.
+STANDARD_RATES = {
+    LUNA: (TokenRates(0.10, 0.50, 0.01, 0.125, 0.25), TokenRates(0.20, 0.75, 0.02, 0.25, 0.50)),
+    ASTRA: (TokenRates(8, 40, 0.40, 10, 20), TokenRates(16, 60, 0.80, 20, 40)),
+    MINI: (TokenRates(0.75, 4.50, 0.075, 0.75, 0.75),),
+}
 
 USER_TASK = (
     "Review the complete document and return the engineering review proposal in the requested "
@@ -51,7 +75,7 @@ class ReviewProfile:
     def __post_init__(self):
         if self.representation not in REPRESENTATIONS:
             raise ValueError("Unknown document representation")
-        if self.model not in (ASTRA, MINI) or self.reasoning not in ("high", "xhigh"):
+        if self.model not in MODELS or self.reasoning not in ("high", "xhigh"):
             raise ValueError("Unknown direct-review model or reasoning profile")
         if not 1 <= self.long_edge <= 6000 or not 1 <= self.output_limit <= 128_000:
             raise ValueError("Invalid image dimension or output bound")
@@ -60,7 +84,7 @@ class ReviewProfile:
 
     @property
     def context_limit(self):
-        return 1_050_000 if self.model == ASTRA else 400_000
+        return 400_000 if self.model == MINI else 1_050_000
 
     @property
     def input_limit(self):
@@ -74,15 +98,67 @@ class ReviewProfile:
 
     @property
     def patch_limit(self):
-        return 30_000 if self.model == ASTRA else 10_000
+        # The vision guide does not publish a GPT-6 Luna model-specific limit.
+        return {ASTRA: 30_000, MINI: 10_000, LUNA: None}[self.model]
 
-    def cost(self, input_tokens, output_tokens):
-        rates = (
-            (0.75, 4.50)
-            if self.model == MINI
-            else ((16, 60) if input_tokens > 272_000 else (8, 40))
+    @property
+    def image_token_multiplier(self):
+        return {ASTRA: 1.2, MINI: 1.2, LUNA: None}[self.model]
+
+    def pricing_tier(self, input_tokens):
+        if self.model == MINI:
+            return "standard"
+        return "long" if input_tokens > LONG_CONTEXT_THRESHOLD else "short"
+
+    def cost(
+        self,
+        input_tokens,
+        output_tokens,
+        *,
+        cached_input=0,
+        cache_write_30m=0,
+        cache_write_12h=0,
+    ):
+        counts = (input_tokens, output_tokens, cached_input, cache_write_30m, cache_write_12h)
+        if any(type(count) is not int or count < 0 for count in counts):
+            raise ValueError("Token counts must be nonnegative integers")
+        uncached = input_tokens - cached_input - cache_write_30m - cache_write_12h
+        if uncached < 0:
+            raise ValueError("Cache token counts exceed total input")
+        rates = STANDARD_RATES[self.model][int(self.pricing_tier(input_tokens) == "long")]
+        usd = (
+            sum(
+                count * Decimal(str(rate))
+                for count, rate in zip(
+                    (uncached, output_tokens, cached_input, cache_write_30m, cache_write_12h),
+                    (
+                        rates.input,
+                        rates.output,
+                        rates.cached_input,
+                        rates.cache_write_30m,
+                        rates.cache_write_12h,
+                    ),
+                    strict=True,
+                )
+            )
+            / 1_000_000
         )
-        return round((input_tokens * rates[0] + output_tokens * rates[1]) / 1_000_000, 6)
+        return float(usd) if self.model == LUNA else round(float(usd), 6)
+
+
+def preflight_profile(model=LUNA, representation="hybrid", long_edge=None):
+    """The CLI prefers Luna while the archived model defaults remain reproducible."""
+    edge, reservation = {
+        LUNA: (1152, LUNA_RESERVATION_INPUT_LIMIT),
+        ASTRA: (2688, 900_000),
+        MINI: (1500, 360_000),
+    }[model]
+    return ReviewProfile(
+        model=model,
+        representation=representation,
+        long_edge=edge if long_edge is None else long_edge,
+        reservation_input_limit=reservation,
+    )
 
 
 @cache
@@ -113,12 +189,17 @@ def render(page, profile):
         matrix=pymupdf.Matrix(scale, scale), colorspace=pymupdf.csRGB, alpha=False, annots=True
     )
     patches = ceil(pixmap.width / 32) * ceil(pixmap.height / 32)
-    if patches > profile.patch_limit:
+    if profile.patch_limit is not None and patches > profile.patch_limit:
         raise ValueError("A complete page exceeds the original-detail patch limit")
     image = Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples)
     stream = io.BytesIO()
     image.save(stream, format="WEBP", lossless=True)
-    return stream.getvalue(), pixmap.width, pixmap.height, ceil(patches * 1.2)
+    tokens = (
+        ceil(patches * profile.image_token_multiplier)
+        if profile.image_token_multiplier is not None
+        else None
+    )
+    return stream.getvalue(), pixmap.width, pixmap.height, tokens
 
 
 def document_content(pdf_bytes, profile):
@@ -170,6 +251,8 @@ def document_content(pdf_bytes, profile):
                     image_bytes=len(image),
                     estimated_image_tokens=tokens,
                 )
+                if profile.model == LUNA:
+                    entry["reference_32px_patches"] = ceil(width / 32) * ceil(height / 32)
             pages.append(entry)
     if representation == "pdf":
         if len(pdf_bytes) >= FILE_LIMIT:
@@ -183,6 +266,57 @@ def document_content(pdf_bytes, profile):
             }
         )
     return content, pages
+
+
+def luna_estimates(profile, content, pages, instructions, response_format, text_tokens):
+    """Keep unknown vision accounting separate from illustrative cost scenarios."""
+    native = b"".join(
+        part["text"].partition("\nNative PDF text follows:\n")[2].encode()
+        for part in content
+        if part["type"] == "input_text"
+    )
+    # estimate_text adds one 256-token margin. Put that margin in framing only.
+    native_tokens, instructions_tokens, schema_tokens = (
+        estimate_text(data) - estimate_text(b"")
+        for data in (native, instructions.encode(), canonical_json(response_format).encode())
+    )
+    reference_patches = [
+        page["reference_32px_patches"] for page in pages if "reference_32px_patches" in page
+    ]
+    scenarios = []
+    for factor in (1, 2) if reference_patches else ():
+        image = sum(ceil(patches * factor) for patches in reference_patches)
+        total = text_tokens + image
+        scenarios.append(
+            {
+                "hypothetical_tokens_per_reference_patch": factor,
+                "image_tokens": image,
+                "input_tokens": total,
+                "pricing_tier": profile.pricing_tier(total),
+                "fits_model_context_reservation": total <= profile.context_gate,
+                "cost_at_output_cap_usd": profile.cost(total, profile.output_limit),
+            }
+        )
+    reserved = profile.cost(profile.context_gate, profile.output_limit)
+    return {
+        "max_output_tokens": profile.output_limit,
+        "estimated_native_text_tokens": native_tokens if profile.representation != "pdf" else None,
+        "estimated_instruction_tokens": instructions_tokens,
+        "estimated_schema_and_format_tokens": schema_tokens,
+        "estimated_text_framing_tokens": (
+            text_tokens - native_tokens - instructions_tokens - schema_tokens
+        ),
+        "long_context_threshold_input_tokens": LONG_CONTEXT_THRESHOLD,
+        "short_tier_image_token_allowance_using_text_estimate": (
+            LONG_CONTEXT_THRESHOLD - text_tokens if reference_patches else None
+        ),
+        "reference_grid_32px_patch_count": sum(reference_patches) if reference_patches else None,
+        "requested_image_detail": "original" if reference_patches else None,
+        "image_accounting_verified": False if reference_patches else None,
+        "vision_sensitivity_scenarios": scenarios,
+        "proposed_spending_ceiling_usd": float(LUNA_SPENDING_CEILING),
+        "reservation_fits_spending_ceiling": Decimal(str(reserved)) <= LUNA_SPENDING_CEILING,
+    }
 
 
 def build_preflight(pdf_path, profile):
@@ -212,7 +346,9 @@ def build_preflight(pdf_path, profile):
         "store": False,
         "truncation": "disabled",
         "service_tier": "default",
-        **({"prompt_cache_options": {"mode": "explicit"}} if profile.model == ASTRA else {}),
+        **(
+            {"prompt_cache_options": {"mode": "explicit"}} if profile.model in (ASTRA, LUNA) else {}
+        ),
     }
     wire = canonical_json(body).encode()
     if len(wire) > BODY_LIMIT:
@@ -225,9 +361,20 @@ def build_preflight(pdf_path, profile):
         ]
     )
     estimated_text = estimate_text(visible.encode()) + 32 * len(content)
-    image_tokens = sum(page.get("estimated_image_tokens", 0) for page in pages)
-    estimated_input = None if profile.representation == "pdf" else estimated_text + image_tokens
-    fit = None if estimated_input is None else estimated_input <= profile.context_gate
+    image_estimates = [page.get("estimated_image_tokens", 0) for page in pages]
+    image_tokens = None if None in image_estimates else sum(image_estimates)
+    estimated_input = (
+        None
+        if profile.representation == "pdf" or image_tokens is None
+        else estimated_text + image_tokens
+    )
+    fit = (
+        False
+        if estimated_text > profile.context_gate
+        else None
+        if estimated_input is None
+        else estimated_input <= profile.context_gate
+    )
     binding = {
         "source_sha256": sha(pdf),
         "source_bytes": len(pdf),
@@ -252,6 +399,11 @@ def build_preflight(pdf_path, profile):
         "reservation_at_caps_usd": profile.cost(profile.context_gate, profile.output_limit),
         "system_instruction_sha256": sha(instructions.encode()),
         "schema_identity": identity_hash(schema),
+        **(
+            luna_estimates(profile, content, pages, instructions, body["text"], estimated_text)
+            if profile.model == LUNA
+            else {}
+        ),
     }
 
 
@@ -367,7 +519,7 @@ def main():
     preflight = modes.add_parser("preflight")
     preflight.add_argument("pdf", type=Path)
     preflight.add_argument("directory", type=Path)
-    preflight.add_argument("--model", choices=(ASTRA, MINI), default=ASTRA)
+    preflight.add_argument("--model", choices=MODELS, default=LUNA)
     preflight.add_argument("--representation", choices=REPRESENTATIONS, default="hybrid")
     preflight.add_argument("--long-edge", type=int)
     replay = modes.add_parser("admit")
@@ -377,13 +529,7 @@ def main():
     args = parser.parse_args()
     directory = private_destination(args.directory)
     if args.mode == "preflight":
-        mini = args.model == MINI
-        profile = ReviewProfile(
-            model=args.model,
-            representation=args.representation,
-            long_edge=args.long_edge if args.long_edge is not None else 1500 if mini else 2688,
-            reservation_input_limit=360_000 if mini else 900_000,
-        )
+        profile = preflight_profile(args.model, args.representation, args.long_edge)
         manifest = save_preflight(args.pdf, directory, profile)
         print(
             f"Prepared {manifest['page_count']} complete PDF pages offline. "
