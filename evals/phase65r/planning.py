@@ -329,7 +329,49 @@ def consolidate(source, rows, profile, material, execute):
         failures.append((all_pages, "whole_document_consolidation_unavailable"))
 
     final_output = None if final is None else final.summary
+    page_plan, selection, incomplete = project_plan(
+        rows,
+        proposed,
+        failures,
+        proposal_scopes,
+        final_output,
+        consolidation_diagnostics,
+        attribute_routing=profile.attribute_routing,
+    )
     document_type = (final_output or {}).get("document_type") or "UNKNOWN"
+    return {
+        "document_type": document_type,
+        "whole_document_result": final_output if "document_type" in (final_output or {}) else None,
+        "completed_windows": [
+            {
+                "request_identity": request_id,
+                "scope": "document" if final else "window",
+                "proposal": proposal,
+            }
+            for request_id, final, proposal in proposed
+        ],
+        "status": "partial" if incomplete else "completed",
+        "consolidation_diagnostics": consolidation_diagnostics,
+        "failed_scopes": [{"scope": scope(pages), "reason": reason} for pages, reason in failures],
+        "anchor_candidates": local_anchors,
+        "pages": page_plan,
+        **selection,
+        "offline_consolidation_ms": round((monotonic() - planning_started) * 1000, 2),
+    }
+
+
+def project_plan(
+    rows,
+    proposed,
+    failures,
+    proposal_scopes,
+    final_output,
+    consolidation_diagnostics,
+    *,
+    attribute_routing,
+    allow_exclusions=True,
+):
+    """Project page uses and any historical attribute shortlist from admitted inputs."""
     incomplete = failures or any(item["status"] != "completed" for item in rows)
     uncertain = any(
         proposal["unresolved"] or any("review" in use["uses"] for use in proposal["uses"])
@@ -340,12 +382,12 @@ def consolidate(source, rows, profile, material, execute):
         rows,
         proposed,
         failures,
-        allow_exclusions=not (incomplete or uncertain),
+        allow_exclusions=allow_exclusions and not (incomplete or uncertain),
         proposal_scopes=proposal_scopes,
         provisional=provisional,
     )
     selection = {}
-    if profile.attribute_routing:
+    if attribute_routing:
         unavailable = any(
             issue["final"]
             and issue["path"][:1] == ["attribute_candidates"]
@@ -375,25 +417,7 @@ def consolidate(source, rows, profile, material, execute):
             if pending:
                 row["review_reasons"] = sorted(set(row["review_reasons"]) | pending)
                 row["uses"] = sorted(set(row["uses"]) | {"review"})
-    return {
-        "document_type": document_type,
-        "whole_document_result": final_output if "document_type" in (final_output or {}) else None,
-        "completed_windows": [
-            {
-                "request_identity": request_id,
-                "scope": "document" if final else "window",
-                "proposal": proposal,
-            }
-            for request_id, final, proposal in proposed
-        ],
-        "status": "partial" if incomplete else "completed",
-        "consolidation_diagnostics": consolidation_diagnostics,
-        "failed_scopes": [{"scope": scope(pages), "reason": reason} for pages, reason in failures],
-        "anchor_candidates": local_anchors,
-        "pages": page_plan,
-        **selection,
-        "offline_consolidation_ms": round((monotonic() - planning_started) * 1000, 2),
-    }
+    return page_plan, selection, incomplete
 
 
 def reconcile(

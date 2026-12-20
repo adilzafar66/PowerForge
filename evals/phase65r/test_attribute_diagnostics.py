@@ -1,3 +1,4 @@
+from copy import deepcopy
 from dataclasses import replace
 
 import pytest
@@ -75,6 +76,27 @@ def test_trace_distinguishes_stage_omission_quarantine_and_local_review(tmp_path
         "final_proposal_quarantined": 1,
     }
     assert audit["traces"][5]["stage_one"][-1]["quarantine"][0]["pages"] == [6]
+
+    forged = deepcopy(plan)
+    forged["attribute_selection"]["pages"].append(4)
+    forged["attribute_selection"]["proposals"][0]["decision"] = "candidate"
+    forged["pages"][3]["uses"].append("attribute_candidate")
+    with pytest.raises(ValueError, match="reconstructed local admission"):
+        trace_pages(gold, rows, forged, stage_zero, stage_one)
+
+    archived_window = next(item for item in stage_one if item["scope"] == [1, 4])
+    unit = folder / "units" / archived_window["request_identity"]
+    settled = read_json(unit / "latest.json")
+    (unit / f"input-{settled['attempt_id']}.json").unlink()
+    saved = read_json(folder / "summary.json")
+    raw_zero, raw_missing = load_trace(folder, plan, rows, saved)
+    missing_audit = trace_pages(gold, rows, plan, raw_zero, raw_missing)
+    assert missing_audit["stage_metrics"]["window_raw_proposals"] is None
+    assert missing_audit["stage_metrics"]["final_shortlist"] == keys["final_shortlist"]
+    assert missing_audit["earliest_observable_misses"]["window_response_unavailable"] == 1
+    assert (
+        "no_window_or_final_attribute_proposal" not in missing_audit["earliest_observable_misses"]
+    )
 
     request = next(x for x in summary["requests"] if x["stage"] == DOCUMENT_CONSOLIDATION)
     inspection_path = folder / "units" / request["identity"] / "request.json"

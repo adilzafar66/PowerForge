@@ -18,7 +18,7 @@ from .ledger import (
     unique_keys,
     verify_settlement,
 )
-from .planning import attribute_hint, stage_zero_uses
+from .planning import attribute_hint, project_plan, stage_zero_uses
 from .requests import DOCUMENT_CONSOLIDATION, PAGE_ANALYSIS, Request, sha
 
 APPLICABLE = {"direct", "selection_dependent"}
@@ -107,7 +107,14 @@ def archive_units(directory, binding, summaries):
                 {"request_identity": request.identity} | admit(request, raw["output"])
             ) != admission_state(attempt):
                 raise ValueError("Raw fixture did not reproduce its archived admission")
-        yield request, attempt, digest, raw
+        archived = (
+            "missing"
+            if not input_file.is_file() or raw.get("status") == "missing"
+            else "recorded"
+            if raw.get("status") == "completed"
+            else "noncompleted"
+        )
+        yield request, attempt, digest, raw, archived
 
 
 def load_trace(directory, plan, rows, summary):
@@ -118,7 +125,7 @@ def load_trace(directory, plan, rows, summary):
     source_parents = set()
     reduction_parents = set()
     units = list(archive_units(directory, plan, summary["requests"]))
-    for request, attempt, digest, raw in units:
+    for request, attempt, digest, raw, archived in units:
         if request.stage != PAGE_ANALYSIS:
             continue
         entries = {record["page"]: record for record in (attempt["output"] or {}).get("pages", [])}
@@ -136,6 +143,7 @@ def load_trace(directory, plan, rows, summary):
                 raise ValueError("Stage 0 page index disagrees with settlement")
             stage_zero[page] = {
                 "request_identity": request.identity,
+                "response_archive": archived,
                 "recorded_rows": [
                     record
                     for record in (raw_rows if isinstance(raw_rows, list) else [])
@@ -158,7 +166,7 @@ def load_trace(directory, plan, rows, summary):
             )
         source_parents.add(expected_digest)
 
-    for request, attempt, digest, raw in units:
+    for request, attempt, digest, raw, archived in units:
         if request.stage != DOCUMENT_CONSOLIDATION:
             continue
         body = json.loads(request.body)
@@ -188,6 +196,7 @@ def load_trace(directory, plan, rows, summary):
                 "final": final,
                 "request_identity": request.identity,
                 "status": attempt["status"],
+                "response_archive": archived,
                 "raw": raw_output if isinstance(raw_output, dict) else {},
                 "admitted": output,
                 "diagnostics": attempt.get("diagnostics", []),
@@ -201,6 +210,70 @@ def load_trace(directory, plan, rows, summary):
     ):
         raise ValueError("Whole-document result disagrees with the archived Stage 1 plan")
     return stage_zero, stage_one
+
+
+def reconstruct_admission(rows, plan, stages):
+    """Regenerate the local decisions from archived admissions before scoring."""
+    proposals, failures, scope_by_request, diagnostics = [], [], {}, []
+    final = None
+    for record in stages:
+        start, end = record["scope"]
+        pages = tuple(range(start, end + 1))
+        request_id, is_final = record["request_identity"], record["final"]
+        if is_final:
+            final = record["admitted"]
+        diagnostics.extend(
+            item | {"request_identity": request_id, "final": is_final}
+            for item in record["diagnostics"]
+        )
+        if record["admitted"] is None:
+            failures.append((pages, f"consolidation_{record['status']}"))
+        else:
+            proposals.append((request_id, is_final, record["admitted"]))
+            scope_by_request[request_id] = pages
+            if record["status"] == "partial":
+                affected = sorted(
+                    {page for item in record["diagnostics"] for page in item["pages"]}
+                )
+                failures.extend(
+                    ((page,), "consolidation_component_quarantined") for page in affected
+                )
+    if not any(record["final"] for record in stages):
+        failures.append(
+            (tuple(row["page"] for row in rows), "whole_document_consolidation_unavailable")
+        )
+    failure_index = {(pages[0], pages[-1], reason) for pages, reason in failures}
+    stored_failures = {(*item["scope"], item["reason"]) for item in plan["failed_scopes"]}
+    if stored_failures != failure_index:
+        raise ValueError("Cannot reconstruct all stored recovery scopes from the request archive")
+    projected, selection, _ = project_plan(
+        rows,
+        proposals,
+        failures,
+        scope_by_request,
+        final,
+        diagnostics,
+        attribute_routing=True,
+    )
+    selection = selection["attribute_selection"]
+    if identity_hash(selection) != identity_hash(plan["attribute_selection"]):
+        raise ValueError("Stored shortlist differs from reconstructed local admission")
+    fields = (
+        "page",
+        "status",
+        "analysis",
+        "settlement_identity",
+        "review_reasons",
+        "uses",
+        "retained",
+    )
+
+    def comparable(records):
+        return [{key: row[key] for key in fields} for row in records]
+
+    if identity_hash(comparable(projected)) != identity_hash(comparable(plan["pages"])):
+        raise ValueError("Stored page routing differs from reconstructed local admission")
+    return {row["page"]: row for row in projected}, selection
 
 
 def trace_pages(gold, rows, plan, stage_zero, stage_one):
@@ -239,65 +312,72 @@ def trace_pages(gold, rows, plan, stage_zero, stage_one):
                         for record in scoped
                     )
                 )
-                if scoped
+                if scoped and (variant == "admitted" or len(scoped) == len(group))
                 else None
             )
-    selection = plan["attribute_selection"]
+    final_rows, selection = reconstruct_admission(rows, plan, stage_one)
     stages["final_shortlist"] = None if selection is None else set(selection["pages"])
-    final_rows = {row["page"]: row for row in plan["pages"]}
-    if set(final_rows) != allowed or len(plan["pages"]) != len(allowed):
-        raise ValueError("Plan page index disagrees with the archived Stage 0 index")
-    if any(
-        any(
-            row[key] != final_rows[page][key]
-            for key in ("analysis", "status", "settlement_identity")
-        )
-        for page, row in indexed_rows.items()
-    ):
-        raise ValueError("Plan contains different Stage 0 evidence")
-    if selection is not None:
-        final_candidates = plan["whole_document_result"]["attribute_candidates"]
-        decisions = selection["proposals"]
-        if (
-            [
-                {key: item[key] for key in ("page", "hint", "selection_page", "reason")}
-                for item in decisions
-            ]
-            != final_candidates
-            or any(
-                item["evidence"] != attribute_hint(indexed_rows[item["page"]], item["hint"])
-                for item in decisions
-            )
-            or stages["final_shortlist"]
-            != {item["page"] for item in decisions if item["decision"] == "candidate"}
-            or stages["final_shortlist"]
-            != {page for page, row in final_rows.items() if "attribute_candidate" in row["uses"]}
-        ):
-            raise ValueError(
-                "Shortlist decisions disagree with the admitted final proposals or evidence"
-            )
 
     groups = {row["id"]: set(row["pages"]) for row in gold["extraction_groups"]}
     reference_rows = {row["page"]: row for row in gold["pages"]}
     traces = []
+    # Partial raw archives still support positive observations, never a claim of silence.
+    window_raw = set().union(
+        *(
+            proposal_pages(record["raw"].get("attribute_candidates", []), allowed)
+            for record in stage_one
+            if not record["final"]
+        )
+    )
+    final_raw = set().union(
+        *(
+            proposal_pages(record["raw"].get("attribute_candidates", []), allowed)
+            for record in stage_one
+            if record["final"]
+        )
+    )
     misses = Counter()
     for page in sorted(expected | (stages["final_shortlist"] or set())):
         if page not in expected:
             finding = "additional_shortlist_page"
         elif stages["final_shortlist"] is None:
-            finding = "final_shortlist_unavailable"
+            finding = (
+                "final_response_unavailable"
+                if any(
+                    record["final"] and record["response_archive"] != "recorded"
+                    for record in stage_one
+                )
+                else "final_shortlist_unavailable"
+            )
+        elif indexed_rows[page]["status"] != "completed":
+            finding = "stage_zero_analysis_unavailable"
         elif page in stages["final_shortlist"]:
             finding = "matched"
         elif page not in stages["stage_zero_applicable_union"]:
-            finding = "stage_zero_applicable_hint_missing"
+            finding = (
+                "stage_zero_applicable_hint_missing"
+                if (stage_zero.get(page) or {}).get("response_archive") == "recorded"
+                else "stage_zero_response_unavailable"
+            )
         elif page in (stages["final_admitted_proposals"] or set()):
             finding = "local_admission_blocked"
-        elif page in (stages["final_raw_proposals"] or set()):
+        elif page in final_raw:
             finding = "final_proposal_quarantined"
+        elif any(
+            record["final"] and record["response_archive"] != "recorded" for record in stage_one
+        ):
+            finding = "final_response_unavailable"
         elif page in (stages["window_admitted_proposals"] or set()):
             finding = "window_proposal_omitted_at_reduction"
-        elif page in (stages["window_raw_proposals"] or set()):
+        elif page in window_raw:
             finding = "window_proposal_quarantined_and_not_recovered"
+        elif any(
+            not record["final"]
+            and record["scope"][0] <= page <= record["scope"][1]
+            and record["response_archive"] != "recorded"
+            for record in stage_one
+        ):
+            finding = "window_response_unavailable"
         else:
             finding = "no_window_or_final_attribute_proposal"
         if page in expected and finding != "matched":
@@ -313,7 +393,14 @@ def trace_pages(gold, rows, plan, stage_zero, stage_one):
             consolidation.append(
                 {
                     **{
-                        key: record[key] for key in ("scope", "final", "request_identity", "status")
+                        key: record[key]
+                        for key in (
+                            "scope",
+                            "final",
+                            "request_identity",
+                            "status",
+                            "response_archive",
+                        )
                     },
                     "raw_candidates_or_dependents": matching_records(
                         raw.get("attribute_candidates", []), page
@@ -369,7 +456,10 @@ def trace_pages(gold, rows, plan, stage_zero, stage_one):
         },
         "earliest_observable_misses": dict(misses),
         "recorded_stage_one_scopes": [
-            {key: record[key] for key in ("scope", "final", "status", "diagnostics")}
+            {
+                key: record[key]
+                for key in ("scope", "final", "status", "response_archive", "diagnostics")
+            }
             for record in stage_one
         ],
         "traces": traces,
