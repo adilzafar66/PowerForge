@@ -3,7 +3,7 @@
 import re
 import unicodedata
 from bisect import bisect_left, bisect_right
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Literal
@@ -176,45 +176,39 @@ class PageIndex:
         # A value can occur in several columns on one physical row. Retain
         # each cell as a separate candidate, including the original row label.
         phrase = atoms(query)
-        if (
-            len(phrase) < 2
-            or not any(part.isalpha() and len(part) >= 2 for part in phrase[:-1])
-            or not _plain_number(phrase[-1])
-        ):
+        unit = _table_unit(phrase[-1:])
+        end = len(phrase) - bool(unit)
+        if end < 2 or not _plain_number(phrase[end - 1]):
             return ()
-        label, value = phrase[:-1], phrase[-1]
+        label, value = phrase[: end - 1], Decimal(phrase[end - 1])
+        if not any(part.isalpha() and len(part) >= 2 for part in label):
+            return ()
         found = {}
         for index, entries in self.postings.get(label[0], ()):
-            span = entries[index : index + len(label)]
-            if tuple(part for part, _ in span) != label:
+            stop = index + len(label)
+            span = entries[index:stop]
+            if tuple(part for part, _ in span) != label or not _reading_boundary(entries, index):
+                continue
+            if not _reading_boundary(entries, stop):
                 continue
             label_tokens = tuple(dict.fromkeys(item for _, item in span))
             if not all(item.trusted for item in label_tokens):
                 continue
-            tail = entries[index + len(label) :]
-            # Keep explicit missing table cells distinct from numeric cells.
-            if not tail or not all(
-                _plain_number(part) or atoms(item.text) in (("n/a",), ("-",)) for part, item in tail
-            ):
-                continue
-            for token, item in tail:
-                if (
-                    _plain_number(token)
-                    and Decimal(token) == Decimal(value)
-                    and item.trusted
-                    and atoms(item.text) == (token,)
-                    and item.ref not in found
-                ):
-                    found[item.ref] = {
-                        "label": Hit(
-                            " ".join(r.text for r in label_tokens),
-                            tuple(r.ref for r in label_tokens),
-                            union_regions(tuple(r.region for r in label_tokens)),
-                        ),
-                        "cell": Hit(item.text, (item.ref,), item.region),
-                    }
-                    if len(found) >= MAX_HITS:
-                        return tuple(found.values())
+            tail = tuple(dict.fromkeys(item for _, item in entries[stop:]))
+            matches = [
+                (source_unit, cell)
+                for magnitude, source_unit, cell in _table_cells(tail)
+                if magnitude == value and (unit is None or source_unit == unit)
+            ]
+            counts = Counter(source_unit for source_unit, _ in matches)
+            for source_unit, cell in matches:
+                # A bare quote may identify repeated equal cells with a common
+                # unit, but never combine conflicting units into one group.
+                if unit is None and source_unit is not None and counts[source_unit] < 2:
+                    continue
+                found[cell[0].ref] = {"label": _hit(label_tokens), "cell": _hit(cell)}
+                if len(found) >= MAX_HITS:
+                    return tuple(found.values())
         return tuple(found.values())
 
     def search(self, query):
@@ -262,15 +256,75 @@ class PageIndex:
             readings = tuple(dict.fromkeys(item for _, item in window))
             if not all(item.trusted for item in readings):
                 continue
-            refs = tuple(item.ref for item in readings)
-            hits[refs] = Hit(
-                " ".join(item.text for item in readings),
-                refs,
-                union_regions(tuple(item.region for item in readings)),
-            )
+            hit = _hit(readings)
+            hits[hit.refs] = hit
             if len(hits) >= MAX_HITS:
                 break
         return tuple(hits.values())
+
+
+def _reading_boundary(entries, offset):
+    return offset in (0, len(entries)) or entries[offset - 1][1].ref != entries[offset][1].ref
+
+
+def _hit(readings):
+    return Hit(
+        " ".join(item.text for item in readings),
+        tuple(item.ref for item in readings),
+        union_regions(tuple(item.region for item in readings)),
+    )
+
+
+def _table_unit(parts):
+    if len(parts) == 1 and (_unit_symbol(parts[0]) or parts[0] in ("%", "‰")):
+        return parts[0]
+    return None
+
+
+def _near_inline(left, right):
+    return right.region.x - left.region.right <= min(left.region.height, right.region.height)
+
+
+def _table_cells(tail):
+    tokens = [atoms(item.text) for item in tail]
+    trailing = _table_unit(tokens[-1]) if tokens and tail[-1].trusted else None
+    cells = []
+    for i, (item, parts) in enumerate(zip(tail, tokens, strict=True)):
+        if not item.trusted or not parts or not _plain_number(parts[0]):
+            continue
+        unit = _table_unit(parts[1:])
+        if len(parts) > 1 and unit is None:
+            continue  # A range, compound expression or unrecognized suffix.
+        if i and (
+            tokens[i - 1]
+            in (("+",), ("±",), ("–",), ("/",), ("<",), (">",), ("≤",), ("≥",), ("≈",))
+            or (tokens[i - 1] == ("-",) and _near_inline(tail[i - 1], item))
+        ):
+            continue
+        cell = (item,)
+        if i + 1 < len(tail):
+            following = tokens[i + 1]
+            next_unit = _table_unit(following)
+            if following in (("+",), ("±",), ("–",), ("/",), ("^",)) or (
+                following == ("-",)
+                and _near_inline(item, tail[i + 1])
+                and i + 2 < len(tail)
+                and tokens[i + 2]
+                and _plain_number(tokens[i + 2][0])
+            ):
+                continue
+            if next_unit:
+                if not tail[i + 1].trusted or unit is not None:
+                    continue
+                unit = next_unit
+                if i + 1 < len(tail) - 1:
+                    cell += (tail[i + 1],)
+        cells.append((Decimal(parts[0]), unit, cell))
+    # A terminal unit can qualify the row when every explicit unit agrees.
+    # Keep the terminal reading separate from every candidate cell geometry.
+    if trailing and all(unit in (None, trailing) for _, unit, _ in cells):
+        return [(value, unit or trailing, cell) for value, unit, cell in cells]
+    return cells
 
 
 def native_index(document, page):

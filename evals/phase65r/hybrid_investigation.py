@@ -57,15 +57,31 @@ def _archived(previews, archive, number, request, stage4):
         or sha(receipt_path.read_bytes()) != old["receipt_sha256"]
     ):
         raise ValueError("The settled response does not bind the pinned preview")
-    pages = set(request["original_pages"])
+    content = request_body["input"][0]["content"]
+    original_pages = [int(part["text"].splitlines()[0].split()[3]) for part in content[1::2]]
+    if original_pages != request["original_pages"]:
+        raise ValueError("Page scope differs from the pinned preview")
+    pages = set(original_pages)
     model = request_body["model"]
     if stage4:
-        rebuilt = admit_stage4(response, model, request["occurrence"], pages)
+        [subject] = read_response_json(content[0]["text"].encode())["upstream"]["equipment"]
+        occurrence = request["occurrence"]
+        if (
+            subject["local_ref"] != occurrence["subject_id"]
+            or subject["registry_type"] != occurrence["equipment_type"]
+            or any(
+                subject[key] != occurrence[key]
+                for key in ("model", "tag", "distinguishing_identity")
+            )
+        ):
+            raise ValueError("Occurrence differs from the pinned preview")
+        rebuilt = admit_stage4(response, model, occurrence, pages)
     else:
         rebuilt = admit_trial(response, model, request, pages)
-    if any(old.get(key) != value for key, value in rebuilt.items()):
+    bound = rebuilt | {"request_identity": digest, "receipt_sha256": sha(receipt_path.read_bytes())}
+    if old != bound:
         raise ValueError("Re-admission differs from the archived result")
-    return old, _output(response), sha(raw_response)
+    return bound, _output(response), sha(raw_response)
 
 
 def blind_replay(pdf, trials):
@@ -111,7 +127,7 @@ def blind_replay(pdf, trials):
                             output, bound, request["occurrence"], citation, pages[citation.page]
                         )
                     ):
-                        recovery[citation.index] = correction
+                        recovery[citation.index] = correction | {"response_identity": response}
             result.append(
                 {
                     "request": request,
@@ -266,10 +282,36 @@ def _score_legacy(run, decision, history):
     }, verdicts
 
 
-def aggregate(replay, scoring):
+def _replay_identity(replay):
+    # Timing is observational. Every scoring input, including repeated list
+    # entries and each proposed canonical value, participates in this check.
+    return identity_hash(
+        {
+            **{key: value for key, value in replay.items() if key not in ("timings", "runs")},
+            "runs": {
+                label: [
+                    {key: value for key, value in run.items() if key != "duration"} for run in runs
+                ]
+                for label, runs in replay["runs"].items()
+            },
+        }
+    )
+
+
+def _verified_replay(replay, pdf, trials):
+    rebuilt = blind_replay(pdf, trials)
+    if _replay_identity(replay) != _replay_identity(rebuilt):
+        raise ValueError(
+            "Stored replay differs from the independently rebuilt evidence and corrections"
+        )
+    return rebuilt
+
+
+def aggregate(replay, scoring, trials):
     pdf = Path(scoring["pdf"])
-    if sha(pdf.read_bytes()) != replay["source_sha256"]:
-        raise ValueError("Review does not use the replayed original")
+    # Score only the independently reconstructed data, including the canonical
+    # recoveries. A replay snapshot is an audit artifact, not scoring authority.
+    replay = _verified_replay(replay, pdf.read_bytes(), trials)
     reference = load_reference(
         Path(scoring["reference"]), pdf, Path(scoring["benchmark"]), Path(scoring["review_input"])
     )
@@ -367,7 +409,11 @@ def main():
         publish(args.output / "replay.json", report)
     else:
         replay = read_json(args.output / "replay.json")
-        report = aggregate(replay, configuration["scoring"] | {"pdf": configuration["pdf"]})
+        report = aggregate(
+            replay,
+            configuration["scoring"] | {"pdf": configuration["pdf"]},
+            configuration["trials"],
+        )
         publish(args.output / "aggregate.json", report)
 
 

@@ -69,9 +69,12 @@ def normalize_labeled_quantity(output, admission, equipment, citation, index):
         "source_sha256": index.source_sha256,
         "request_identity": admission["request_identity"],
         "output_sha256": admission["output_sha256"],
+        "occurrence_identity": admission["occurrence_identity"],
+        "assertion_identity": identity_hash(raw),
         "index": citation.index,
         "page": citation.page,
         "citation_path": citation.path,
+        "citation_region": citation.box.model_dump(mode="json"),
         "witness_region": witness.region.model_dump(mode="json"),
     }
 

@@ -1195,3 +1195,21 @@ git diff --check
 ```
 
 A second replay in a separate private output directory reproduced the aggregate JSON byte for byte. The 219 Phase 6.5R offline tests, lint, formatting and whitespace checks passed. The Stage 4 prompt, schema and pinned request identities were preserved. This pass made no provider requests and stops before R1.3H.3E.
+
+## R1.3H.3D final corrective pass — Units in repeated cells and normalization verification
+
+The three reported table rows reproduced a false unique lexical selection against `dc3d33c`. A row can now contribute separate numeric candidates when units are embedded in cells, positioned separately, or declared in a trailing unit column. Ancillary text and missing-cell markers can coexist with those readings. Candidate comparison retains the written unit and scale, so equal numbers in megaohms and milliohms are kept distinct. When the row has a compatible trailing unit, its reading stays separate from the candidate cell regions. Equal cells remain ambiguous even when the model's approximate box favors one. Column applicability still requires independent evidence.
+
+The old aggregate scorer accepted an archived correction after its document identity, page and witness region were changed. In the Cummins replay, this let an unbound normalization raise supported recall from 30/37 to 31/37. Scoring now independently reads the PDF and pinned request archives, validates the settled responses and Stage 4 occurrence and page scope against each request body, re-admits the responses, and rebuilds localization and normalization. The correction records the original assertion, occurrence, request, response and output identities, source page, original citation path and region, plus the derived witness region and canonical value. Scoring compares the rebuilt data to the stored replay, excluding only timing observations, then uses the rebuilt corrections. An altered, removed, duplicated or transplanted correction fails before reference scoring. The original provider result and admission remain intact.
+
+| Replay | Supported recall | Supported precision |
+| --- | ---: | ---: |
+| H.3B historical manual anchors | 35/37 | 35/38 |
+| H.3B reviewed fragments alone | 4/37 | 4/38 |
+| H.3C A — original spatial evidence | 28/37 | 28/41 |
+| H.3C B — text only | 4/37 | 4/41 |
+| H.3C C — original valid evidence plus reviewed hybrid recovery | 31/37 | 31/41 |
+
+Both interpretations produced the same recall and precision as the preceding corrective pass. The H.3C power-factor recovery remained 0.8, with no normalization or scoring regression. H.3C table diagnostics grew from 25 to 27 entries because the same page 10 rated-speed cell was found for two archived citations. They share one underlying region and supply no additional evidence of direct coupling. Automated located and ambiguous counts and all independently reviewed field scores were unchanged.
+
+The preceding reproduction commands use the same entry point. Use a fresh ignored output directory for the rebuilt replay because older correction records lack the additional bindings. The two final runs used `evals/phase65r/private/r13h3d-final` and `evals/phase65r/private/r13h3d-final-reproduced` and produced byte-identical aggregate JSON. The full offline suite passed **244 tests**, including 25 new regressions. Ruff lint, formatting and whitespace checks passed. No provider calls were made and the Stage 4 prompts, schemas, request identities, historical artifacts and production behavior were preserved. This pass stops before R1.3H.3E.

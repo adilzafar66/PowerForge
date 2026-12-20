@@ -318,3 +318,72 @@ def test_workflow_rejects_stale_or_missing_independent_region_review():
     decisions[1]["identity"] = "stale"
     with pytest.raises(ValueError, match="stale"):
         _reviewed_candidates(run, decisions)
+
+
+@pytest.mark.parametrize(
+    ("label", "cells", "query"),
+    [
+        ("Current", ("100 A", "100 A"), "Current 100 A"),
+        ("DC", ("0.030", "0.030", "s"), "DC 0.030"),
+        ("Rated speed", ("1800", "1800", "rpm"), "Rated speed 1800"),
+    ],
+)
+def test_repeated_table_cells_with_units_are_not_unique_lexical_matches(label, cells, query):
+    tokens = [reading("label", label, "0.02")] + [
+        reading(f"cell{i}", text, f"0.{i + 2}") for i, text in enumerate(cells)
+    ]
+    index = PageIndex([tokens])
+    assert len(index.search(query)) == 1
+    result = locate(index, query)
+    assert result.status == "ambiguous"
+    assert result.selected is None
+    assert [hit.refs[0] for hit in result.hits] == ["cell0", "cell1"]
+
+
+def test_ancillary_table_cells_do_not_hide_repeats_or_merge_prefixes():
+    readings = (
+        reading("label", "Resistance", "0.02"),
+        reading("first", "100 MΩ", "0.15"),
+        reading("note", "Cold", "0.28"),
+        reading("second", "100", "0.41"),
+        reading("unit", "MΩ", "0.54"),
+        reading("third", "100 mΩ", "0.68"),
+    )
+    index = PageIndex([readings])
+    # A geometric hint must leave both megaohm cells unresolved.
+    result = locate(index, "Resistance 100 MΩ", region=box("0.02", "0.09", "0.25", "0.04"))
+    assert result.status == "ambiguous"
+    assert [hit.refs for hit in result.hits] == [("first",), ("second", "unit")]
+
+
+def test_trailing_unit_column_does_not_become_part_of_either_cell_box():
+    index = PageIndex(
+        [
+            (
+                reading("label", "Rated speed", "0.02"),
+                reading("first", "1800", "0.15"),
+                reading("note", "Nominal", "0.28"),
+                reading("second", "1800", "0.41"),
+                reading("units", "rpm", "0.85"),
+            )
+        ]
+    )
+    result = locate(index, "Rated speed 1800 rpm")
+    assert result.status == "ambiguous"
+    assert [hit.refs for hit in result.hits] == [("first",), ("second",)]
+
+
+def test_separate_missing_cell_does_not_hide_repeated_values():
+    index = PageIndex(
+        [
+            (
+                reading("label", "DC", "0.02"),
+                reading("first", "0.030", "0.17"),
+                reading("missing", "-", "0.38"),
+                reading("second", "0.030", "0.58"),
+            )
+        ]
+    )
+    result = locate(index, "DC 0.030")
+    assert result.status == "ambiguous"
+    assert [hit.refs for hit in result.hits] == [("first",), ("second",)]
