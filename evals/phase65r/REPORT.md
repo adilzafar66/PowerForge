@@ -851,7 +851,9 @@ For the supported denominator, the minimum additions to A are **zero** for the g
 | Load-bank quick-connect panel | 3 | 3 | 3 | The BOM establishes that the selected 400 A, 600 V ASCO panel ships loose. The drawing supplies the maximum voltage, duration and conditional short-circuit rating for the documented family. Confirm applicability to the shipped configuration and whether PowerForge should treat a terminal connection panel as a BUS. |
 | ATS-3 metering CT group | 2 | 3 | 4 | The load-side diagram supports three phase CTs. The 400 A ATS schedule and conditional ratio table support a 400:5 candidate in B. The neutral CT is an option. The BOM and schedule use different metering accessory codes. Reconcile them before treating the diagram ratio as installed. The source does not establish individual CT nameplates, accuracy or burden. |
 
-### Architecture and proposed controlled extraction trial
+### Architecture and historical extraction trial proposal
+
+R1.3H.2A below supersedes this trial matrix and response contract. The original proposal and replay results are retained for comparison.
 
 Retain whole-document review for broad occurrence identification and cross-page discovery on this prototype. Pass selected pages and their selection and condition sources forward as a linked bundle. A future review contract should distinguish exact marked project selections, applicable catalogue lookups, shared study references and topology. Each link should cite the identifier, selected region, relationship and unresolved condition. The extraction stage should report missing source roles, for example an exact configuration decoder or voltage-qualified ratings table. A targeted recovery step can search the existing local evidence index by identifier, document adjacency and table role, then require an independently checkable link before adding a page. This experiment does not justify promoting every supporting page to the extraction bundle or multiplying the scope from an unverified CT diagram. The active Luna review prompt and contract remain unchanged.
 
@@ -871,3 +873,64 @@ Propose **eight generation attempts maximum, one in flight, zero automatic retri
 ### Verification and review artifacts
 
 The complete Phase 6.5R offline suite passed **120 tests**. Ruff lint, format and whitespace checks passed. Re-admission, independent exact-score reproduction, original PDF and benchmark bindings, and all eight preview body hashes were verified. The frozen attribute reference, per-attribute adjudications, source crops and exact trial request previews are retained under the ignored private directory. They were excluded from Git. No provider calls, token-count requests, uploads, production changes or database mutations occurred. The milestone is stopped for independent review.
+
+## R1.3H.2A — Extraction trial qualification
+
+This corrective pass replaces the R1.3H.2 trial matrix with eight offline previews. The new design measures the effect of preserving Luna's own selection sources before testing human-curated recovery. It uses the same Luna profile, extraction instructions, registry projection method and strict response schema for each arm. Each occurrence has the same guidance across its arms, with the registry fields scoped to its equipment type. The whole-document Luna review and its original admission are unchanged.
+
+| Configuration | Generator | Main breaker | Load-bank breaker | ATS-3 | Requests | Distinct pages / assignments |
+| --- | --- | --- | --- | --- | ---: | ---: |
+| A — Primary | — | Yes | Yes | — | 2 | 6 / 10 |
+| B — Primary + selection sources | Yes | Yes | Yes | Yes | 4 | 18 / 25 |
+| B + targeted recovery | — | Yes | Yes | — | 2 | 11 / 17 |
+
+B uses the same occurrence's admitted primary and selection-source routes, deduplicated in original PDF order. It adds neither supporting-route pages nor manual pages unless they were already present in a B route. The targeted control keeps B and adds the main's marked brand decoder and its own marked 100%-rated trip row. The main needs both pages to close the brand and construction gaps under the frozen evidence paths. The 100% marked row supplies stronger selection provenance than a supplementary construction page or the unmarked counterpart row already in B. The load-bank breaker needs only its marked N-prefix decoder. The minimum was checked against all frozen evidence-path alternatives. The separate frame-rating conflict and installed protection settings remain open. These are manually curated bundles for a controlled evidence comparison. Automated routing is unchanged.
+
+The breaker-only evidence ceiling is **9/20 recoverable in A**, **17/20 in B** and **20/20 after targeted recovery**. The explicit counts are **2/20**, **8/20** and **12/20**, using the frozen origin labels. The generator and ATS-3 B requests independently cover **17/17** and **9/9** recoverable with **11/17** and **9/9** explicit. These are offline evidence judgments.
+
+### Source adjudication and separate review table
+
+The source recheck covers all **46 supported attributes and 31 unresolved fields** in the historical reference. The original PDF, reference identity, and scoring denominator were retained. A private, standalone HTML review table has one row per registry field, including expected value, unit, applicability, original PDF pages and anchors, evidence origin, rationale and open questions. The accompanying private corrections note proposes alternative origin labels and records source discrepancies for engineer approval. Key dispositions are:
+
+- The selected blank main prefix and N-prefixed load-bank code map to Square D and Schneider Electric respectively. The common co-branded cover cannot establish both selected brands. The marked source decoder and exact order code support a proposed explicit semantic-decoding origin. The existing frozen recoverable paths remain the trial baseline.
+- Both marked trip rows show a 400 A sensor and electronic LSI 3.3S. The exact main code has a marked 100% row. The selected load-bank 80% row uses the base code and requires the full project order-code link. The marked 400 A L-frame group and corroborating 400 A curves favor a 400-frame interpretation. The competing 600 A family heading and lack of a reconciled exact-order AF declaration keep the frame rating unresolved. Sensor current, maximum dial setting, rated trip amperes and commissioned pickup are distinct quantities. The 80% application label does not establish a 320 A pickup.
+- The selected generator reactances use the stated 600 V, 250 kVA, 105 °C-rise full-load basis and ±10% tolerance. The unnamed reactance axes and DC time-constant interpretation remain inferred. The generic open-circuit row supplies neither axis nor order. The alternative pole count from rated speed and frequency is a calculation. The direct-coupling and four-pole statements provide the preferred explicit path.
+- ATS-3 retains the 35 kA WCR at 600 V for three cycles and the upstream clearing caveat. The ATS control schematic refers to nameplate-based frequency. The scheduled generator frequency alone does not substantiate an unconditional ATS-duration value in seconds. The WCR does not establish an independent SCCR, Icw, peak withstand, or transfer time.
+
+### Provider contract and assertion admission
+
+The [trial validator](attribute_trial_admission.py) uses separate strict response branches for sourced/inferred, calculated and unresolved assertions. Every assertion requires at least one positive original PDF page and a descriptive anchor. Calculated assertions require a named relationship, rationale, and named input values with units where applicable and their own citations. Unresolved assertions carry null value and unit, explain the evidence limitation, and identify the evidence needed. An inferred assertion needs a rationale distinct from simply repeating its citation. The provider schema and local validator share the common field shapes, origin rules and bounds. Local checks enforce the selected equipment's registry membership, exact input scalar type and enum, supported source units and lossless normalization, plus membership of every assertion and calculation-input citation in that occurrence's supplied pages. The source review still has to judge the meaning of an anchor, engineering applicability and arithmetic. [OpenAI Structured Outputs schema support](https://developers.openai.com/api/docs/guides/structured-outputs#supported-schemas)
+
+The offline settlement checks the request body fingerprint and scope against the batch and verifies the receipt's request binding. The original private response is retained. Invalid assertion rows are quarantined with raw-output indices and validation reasons. Valid siblings are preserved in their original form, including the source scalar and units. An incomplete or refused response has no admitted rows. Malformed or ambiguous output envelopes yield no credit. Partial success, valid empty output, total rejection and provider failure remain distinct.
+
+### Scoring frozen before execution
+
+Use the unchanged 46-attribute reference and its 31 unresolved fields. Score each occurrence and arm separately. Pair the same breaker between A, B and B + recovery. Report the four-occurrence B baseline separately and use a common two-breaker denominator of 20 for comparisons across the three configurations.
+
+| Measure | Pre-registered rule |
+| --- | --- |
+| Value and unit correctness | Normalize accepted values via the registry for comparison, preserving raw values. Compare equivalent unit representations and reviewed names. Compare exact decimals by default. Accept numerical rounding or an engineering equivalence only when supported by the cited source and adjudicated. A catalogue tolerance qualifies the engineering rating and is not a blanket extraction tolerance. |
+| Applicability | Require the selected occurrence, applicable row or variant, and the stated conditions such as voltage, rating basis, mode, temperature or duration. Check those conditions independently of numeric match. Wrong equipment, wrong variant, or a missing essential condition receives no full attribute credit. |
+| Provenance and origin | Verify that the anchor identifies enough source context and that the fact, selection link and qualifiers are supplied within the request. Record explicit and fully supported inference/calculation separately. Verify calculation inputs and arithmetic. Record equivalent technical evidence separately from original project-mark provenance. A matching value without a valid evidence path receives no supported credit. |
+| Supported recall | Count unique supported correct keys divided by all frozen supported keys for the tested occurrence(s), including missed, abstained or failed keys. Also report recall divided by the audited recoverable keys in the specific bundle, alongside the offline evidence ceiling. |
+| Precision and unsupported output | Divide supported correct claims by all distinct non-null value proposals, including faulty or rejected proposals with a readable non-null value. Count exact duplicate proposals once and report their frequency. Distinct conflicting claims are counted separately and the key earns at most one recall credit. Report wrong values, unsupported assumptions, wrong ownership, malformed/rejected rows and provenance failures separately. A failed or empty call has undefined precision and zero supported recall. |
+| Abstentions and unresolved fields | Separate cited unresolved responses, omitted fields, rejected attempts and call failures. Score whether an unresolved response cites a genuine limitation and identifies the missing evidence. Report appropriate abstention and unsupported value proposals on the 31 unresolved fields separately. They do not inflate supported recall. |
+
+### Exact request verification and limits
+
+The original 107-page request regenerated byte for byte from the source PDF. The eight superseded H.2 previews also reproduced byte for byte with the implementation at `a6810f4`. Each revised body then reproduced identically in a second offline preflight. Every included native-text block and original-detail lossless WebP payload matched its archived page digest and original position. The two historical manifests remain intact. Changes in request fingerprints reflect the revised page scopes, registry unit guidance, occurrence binding and assertion contract. No unexplained mismatch remained in the recorded files. The private preview manifest contains complete request SHA-256 hashes, scopes, schema and instruction fingerprints, per-request byte counts and costs. The revised batch identity is `8a1d6c619dfce6719763a7c1cc6fe014463fbd6a1c10d2210682e5bdeb56157e`.
+
+| Request | Pages | Exact bytes | Hypothetical total input tokens |
+| --- | ---: | ---: | ---: |
+| Main breaker A | 5 | 445,164 | 16,201–21,241 |
+| Load-bank breaker A | 5 | 446,399 | 16,211–21,251 |
+| Generator B | 5 | 443,901 | 18,364–23,404 |
+| Main breaker B | 7 | 633,058 | 19,927–26,839 |
+| Load-bank breaker B | 7 | 634,293 | 19,937–26,849 |
+| ATS-3 B | 6 | 454,403 | 22,563–28,323 |
+| Main breaker B + recovery | 9 | 753,380 | 24,664–33,592 |
+| Load-bank breaker B + recovery | 8 | 695,433 | 21,990–29,910 |
+
+At full output caps the two original-detail planning scenarios estimate **US$0.048754–0.053909** for all eight requests. These scenarios do not establish billed vision token counts. Retain the proposed **US$0.07 ceiling**, **eight generation attempts**, one in flight, zero retries and zero file uploads. Use Luna high reasoning, identical lossless original-detail page payloads at 1,152 px with native text, Standard service, a verified **40,000 input-token maximum** and **8,192 output tokens per request**, including reasoning. The proposed input gates are below the long-context threshold and reserve **US$0.064768** in total at eligible uncached Standard rates. With a 10% regional premium that reservation would exceed the ceiling. A billing-equivalent input bound for each exact request is required before dispatch. Any token-count request needs separate approval for document transfer and its cost must fit the same ceiling. No estimate or preview authorizes generation. [OpenAI Luna model and pricing](https://developers.openai.com/api/docs/models/gpt-6-luna) · [OpenAI input count endpoint](https://developers.openai.com/api/reference/resources/responses/subresources/input_tokens/methods/count)
+
+Verification passed the complete Phase 6.5R offline suite of **156 tests**, Ruff lint and formatting, and whitespace checks. The source material, review table, detailed reference and request previews are excluded from Git. No provider calls, counts, uploads, production changes or database changes were made. Stop for independent review before R1.3H.3.

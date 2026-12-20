@@ -1,16 +1,18 @@
 """Construct offline, reference-free previews for a controlled attribute comparison."""
 
-from typing import Literal
+import base64
 
 from powerforge_engineering_model.extraction_descriptions import (
     EQUIPMENT_DESCRIPTIONS,
     EQUIPMENT_EXTRACTION_GUIDANCE,
 )
-from powerforge_engineering_model.registry import get_equipment_definition
-from powerforge_extraction.identities import canonical_json
+from powerforge_engineering_model.registry import get_equipment_definition, supported_input_units
+from powerforge_extraction.identities import canonical_json, identity_hash
 
-from .attribute_coverage import Record, reopen_admission, subject_configurations
+from .attribute_coverage import reopen_admission, subject_configurations
+from .attribute_trial_admission import AttributeResult
 from .direct_review import BODY_LIMIT, IMAGE_LIMIT, LUNA, ReviewProfile, private_destination
+from .direct_review_contract import IN_SCOPE
 from .ledger import locked_run, publish, read_json
 from .requests import estimate_text, sha
 
@@ -34,31 +36,13 @@ Preserve source value, unit, and conditions. Keep settings distinct from equipme
 
 Return EXTRACTED when the linked source establishes the value, INFERRED when a defensible
 engineering interpretation supplies it, and CALCULATED only with applicable sourced inputs and
-the stated relationship. Use decimal strings for non-integer numbers. Return UNRESOLVED with
-null value when candidate evidence conflicts, depends on unavailable selection evidence, or is
-insufficiently specific. Explain what evidence would settle it. Do not assume typical values,
-transfer attributes between occurrences, extrapolate from unselected variants, or retrieve outside
-information.
+the stated relationship. Give each calculation input its own name, value, unit and supporting
+evidence. Use decimal strings for non-integer numbers and specify a supported source unit for
+unit-bearing attributes. For UNRESOLVED return null value and unit, cite the conflicting or
+incomplete source evidence, and specify what would settle the question in needed_evidence.
+Do not assume typical values, transfer attributes between occurrences, extrapolate from unselected
+variants, or retrieve outside information.
 """
-
-
-class Citation(Record):
-    page: int
-    anchor: str
-
-
-class Assertion(Record):
-    attribute: str
-    value: str | bool | int | None
-    unit: str | None
-    conditions: str | None
-    origin: Literal["EXTRACTED", "INFERRED", "CALCULATED", "UNRESOLVED"]
-    reason: str
-    evidence: list[Citation]
-
-
-class AttributeResult(Record):
-    assertions: list[Assertion]
 
 
 def build_preview(original, manifest, subject, pages):
@@ -83,6 +67,7 @@ def build_preview(original, manifest, subject, pages):
             "key": field.key,
             "type": field.value_type,
             "unit": field.canonical_unit,
+            "supported_units": supported_input_units(definition.key, field.key),
             "allowed_values": field.allowed_values,
             "notes": field.notes,
         }
@@ -96,23 +81,35 @@ def build_preview(original, manifest, subject, pages):
         + canonical_json(fields)
     )
     identity = {
-        key: subject[key] for key in ("equipment_type", "tag", "model", "distinguishing_identity")
+        key: subject[key]
+        for key in ("subject_id", "equipment_type", "tag", "model", "distinguishing_identity")
     }
     content = [{"type": "input_text", "text": "Recognized occurrence\n" + canonical_json(identity)}]
     patches = 0
     for page in sorted(pages):
         offset = page * 2 - 1
         text_part, image_part = source_parts[offset : offset + 2]
+        prefix = (
+            f"Original PDF page {page} of {manifest['page_count']}.\nNative PDF text follows:\n"
+        )
+        page_meta = manifest["pages"][page - 1]
         if (
             text_part["type"] != "input_text"
-            or not text_part["text"].startswith(
-                f"Original PDF page {page} of {manifest['page_count']}.\n"
-            )
+            or not text_part["text"].startswith(prefix)
             or (image_part["type"], image_part["detail"]) != ("input_image", "original")
+            or not image_part["image_url"].startswith("data:image/webp;base64,")
         ):
             raise ValueError("Original evidence page is out of order or missing")
+        native = text_part["text"][len(prefix) :].encode()
+        image = base64.b64decode(image_part["image_url"].split(",", 1)[1], validate=True)
+        if (
+            page_meta["page"] != page
+            or sha(native) != page_meta["native_text_sha256"]
+            or sha(image) != page_meta["image_sha256"]
+        ):
+            raise ValueError("Original page image or native text digest mismatch")
         content.extend((text_part, image_part))
-        patches += manifest["pages"][page - 1]["reference_32px_patches"]
+        patches += page_meta["reference_32px_patches"]
     body = {
         "model": LUNA,
         "reasoning": {"effort": PROFILE.reasoning},
@@ -143,6 +140,8 @@ def build_preview(original, manifest, subject, pages):
     scenarios = [text_tokens + count * patches for count in (1, 2)]
     return body, {
         "original_pages": sorted(pages),
+        "instructions_sha256": sha(instructions.encode()),
+        "schema_sha256": identity_hash(body["text"]["format"]["schema"]),
         "body_sha256": sha(wire),
         "bytes": len(wire),
         "non_image_tokens_estimate": text_tokens,
@@ -155,38 +154,65 @@ def build_preview(original, manifest, subject, pages):
     }
 
 
-def prepare_previews(preflight, archive, curated_additions, directory):
-    """Accept independently curated page bundles, with no reference values or scores."""
+def prepare_previews(preflight, archive, selected_subjects, curated_additions, directory):
+    """Use archived primary and selection routes, plus a separate curated control."""
     manifest, admission = reopen_admission(preflight, archive)
-    subjects = {item["subject_id"]: item for item in admission["proposal"]["subjects"]}
+    subjects = {
+        item["subject_id"]: item
+        for item in admission["proposal"]["subjects"]
+        if item["scope"] in IN_SCOPE and item["granularity"] == "occurrence"
+    }
+    selected = set(selected_subjects)
     if (
-        not 1 <= len(curated_additions) <= MAX_GENERATIONS // 2
-        or not curated_additions.keys() <= subjects.keys()
+        not selected
+        or len(selected) != len(selected_subjects)
+        or not selected <= subjects.keys()
+        or not curated_additions.keys() <= selected
+        or len(selected) + 2 * len(curated_additions) > MAX_GENERATIONS
     ):
-        raise ValueError("Preview plan must select up to four admitted subjects")
+        raise ValueError("Invalid occurrence plan or generation limit")
+    scopes = {}
+    for key in selected_subjects:
+        routes = subject_configurations(subjects[key])
+        scopes[key] = {"B": routes["B"]}
+        if key in curated_additions:
+            pages = curated_additions[key]
+            additions = set(pages)
+            if (
+                not additions
+                or len(additions) != len(pages)
+                or routes["B"] & additions
+                or any(type(page) is not int for page in additions)
+            ):
+                raise ValueError("Recovery must add distinct pages beyond primary and selection")
+            scopes[key].update({"A": routes["A"], "B+recovery": routes["B"] | additions})
     original = read_json(preflight / "request.json")
     previews = []
-    for key, pages in curated_additions.items():
-        subject = subjects[key]
-        primary = subject_configurations(subject)["A"]
-        additions = set(pages)
-        if (
-            not additions
-            or len(additions) != len(pages)
-            or primary & additions
-            or any(type(page) is not int for page in additions)
-        ):
-            raise ValueError("Augmented arm must add distinct original pages to the primary bundle")
-        for arm, scope in (("primary", primary), ("augmented", primary | additions)):
-            body, estimate = build_preview(original, manifest, subject, scope)
+    for arm in ("A", "B", "B+recovery"):
+        for key, bundles in scopes.items():
+            if arm not in bundles:
+                continue
+            subject = subjects[key]
+            body, estimate = build_preview(original, manifest, subject, bundles[arm])
             if max(estimate["hypothetical_input_tokens"]) > INPUT_GATE:
-                raise ValueError(
-                    "Preview exceeds the proposed input gate under the planning scenario"
+                raise ValueError("Preview exceeds the input gate under the planning scenario")
+            previews.append(
+                (
+                    body,
+                    estimate
+                    | {
+                        "subject_id": key,
+                        "equipment_type": subject["equipment_type"],
+                        "arm": arm,
+                        "curated_additions": sorted(curated_additions[key])
+                        if arm == "B+recovery"
+                        else [],
+                    },
                 )
-            previews.append((body, estimate | {"subject_id": key, "arm": arm}))
+            )
     target = private_destination(directory)
     with locked_run(target):
-        if (target / "manifest.json").exists():
+        if any(item.name != ".lock" for item in target.iterdir()):
             raise ValueError("Request previews already exist")
         for number, (body, _) in enumerate(previews, 1):
             path = target / f"request-{number:02}.json"
@@ -195,6 +221,8 @@ def prepare_previews(preflight, archive, curated_additions, directory):
         aggregate = {
             "source_sha256": manifest["source_sha256"],
             "parent_request_identity": manifest["request_identity"],
+            "parent_proposal_identity": identity_hash(admission["proposal"]),
+            "request_batch_identity": identity_hash([entry for _, entry in previews]),
             "generation_attempts": len(previews),
             "automatic_retries": 0,
             "input_gate_per_request": INPUT_GATE,

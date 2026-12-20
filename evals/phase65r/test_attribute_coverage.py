@@ -193,7 +193,9 @@ def test_archive_rejects_stored_admission_and_receipt_edits(monkeypatch, tmp_pat
         },
     )
     assert reopen_admission(preflight, archive)[1] == admitted
-    output = prepare_previews(preflight, archive, {"breaker": [1, 4]}, tmp_path / "previews")
+    output = prepare_previews(
+        preflight, archive, ["breaker"], {"breaker": [4]}, tmp_path / "previews"
+    )
     for i, plan in enumerate(output["requests"], 1):
         request = tmp_path / "previews" / f"request-{i:02}.json"
         assert sha(request.read_bytes()) == plan["body_sha256"]
