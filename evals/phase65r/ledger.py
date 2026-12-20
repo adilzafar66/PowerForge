@@ -54,7 +54,9 @@ def locked_run(directory: Path):
 
 
 def validate_output(request: Request, output):
-    result = models_for(request.attribute_routing)[request.stage].model_validate(output)
+    result = models_for(request.attribute_routing, request.evidence_routing)[
+        request.stage
+    ].model_validate(output)
     if isinstance(result, DocumentConsolidation):
         result.check_scope(request.pages)
     else:
@@ -85,8 +87,14 @@ def admission_state(attempt: dict) -> dict:
 
 
 def admit(request: Request, output):
-    validator = admit_pages if request.stage == PAGE_ANALYSIS else admit_consolidation
-    return validator(output, request.pages, attribute_routing=request.attribute_routing)
+    if request.stage == PAGE_ANALYSIS:
+        return admit_pages(
+            output,
+            request.pages,
+            attribute_routing=request.attribute_routing,
+            evidence_routing=request.evidence_routing,
+        )
+    return admit_consolidation(output, request.pages, attribute_routing=request.attribute_routing)
 
 
 def verify_settlement(unit: Path, request: Request, attempt: dict) -> str:

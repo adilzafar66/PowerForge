@@ -20,9 +20,11 @@ from .contracts import (
     AttributeConsolidation,
     AttributePageAnalysis,
     DocumentConsolidation,
+    EvidencePageAnalysis,
     PageAnalysis,
     provider_schema,
 )
+from .registry_guidance import registry_guidance
 
 PROMPTS = Path(__file__).parent / "prompts"
 PAGE_ANALYSIS = "page_analysis"
@@ -34,12 +36,25 @@ ATTRIBUTE_MODELS = {
 }
 
 
-def models_for(attribute_routing: bool):
+def models_for(attribute_routing: bool, evidence_routing: bool = False):
+    if evidence_routing:
+        return MODELS | {PAGE_ANALYSIS: EvidencePageAnalysis}
     return ATTRIBUTE_MODELS if attribute_routing else MODELS
 
 
-def prompt_path(stage: str, attribute_routing: bool) -> Path:
-    return PROMPTS / f"{stage}{'_attributes' if attribute_routing else ''}.txt"
+def prompt_path(stage: str, attribute_routing: bool, evidence_routing: bool = False) -> Path:
+    suffix = "_evidence" if evidence_routing else "_attributes" if attribute_routing else ""
+    return PROMPTS / f"{stage}{suffix}.txt"
+
+
+def request_instructions(stage: str, profile: Profile) -> str:
+    prompt = prompt_path(stage, profile.attribute_routing, profile.evidence_routing)
+    text = prompt.read_text().rstrip("\n")
+    return (
+        text + "\n\n" + registry_guidance()
+        if (profile.evidence_routing and stage == PAGE_ANALYSIS)
+        else text
+    )
 
 
 @dataclass(frozen=True)
@@ -64,6 +79,7 @@ class Profile:
     max_pdf_bytes: int = 250 * 1024**2
     attribute_routing: bool = False
     attribute_reduction_input: int = 22_000
+    evidence_routing: bool = False
 
     def __post_init__(self):
         if self.detail != "high" or not 1 <= self.long_edge <= 1200:
@@ -72,13 +88,18 @@ class Profile:
             raise ValueError("Page or window limit exceeds the experiment contract")
         if not 1 <= self.per_document <= self.global_slots:
             raise ValueError("Invalid slot configuration")
+        if self.attribute_routing and self.evidence_routing:
+            raise ValueError("Select a single experimental profile")
 
     def material(self):
         settings = asdict(self)
+        if not self.evidence_routing:
+            del settings["evidence_routing"]
         if not self.attribute_routing:
             # Keep historical profile and request identities byte-for-byte reproducible.
             del settings["attribute_routing"]
-            del settings["attribute_reduction_input"]
+            if not self.evidence_routing:
+                del settings["attribute_reduction_input"]
         return {
             **settings,
             "renderer": {
@@ -92,12 +113,22 @@ class Profile:
             },
             "contracts": {
                 stage: {
-                    "prompt_sha256": sha(prompt_path(stage, self.attribute_routing).read_bytes()),
+                    "prompt_sha256": (
+                        sha(request_instructions(stage, self).encode())
+                        if self.evidence_routing
+                        else sha(prompt_path(stage, self.attribute_routing).read_bytes())
+                    ),
                     "schema_sha256": identity_hash(provider_schema(schema)),
                 }
-                for stage, schema in models_for(self.attribute_routing).items()
+                for stage, schema in models_for(
+                    self.attribute_routing, self.evidence_routing
+                ).items()
             },
         }
+
+
+def evidence_profile() -> Profile:
+    return Profile(evidence_routing=True, page_batch=18, analysis_output=6144)
 
 
 @dataclass(frozen=True)
@@ -127,6 +158,7 @@ class Request:
     rendition: tuple[dict, ...]
     upstream: tuple[str, ...]
     attribute_routing: bool = False
+    evidence_routing: bool = False
 
     def summary(self) -> dict:
         return {
@@ -264,7 +296,7 @@ def consolidation_request(
         upstream=upstream,
         input_limit=(
             profile.attribute_reduction_input
-            if profile.attribute_routing and final_reduction
+            if (profile.attribute_routing or profile.evidence_routing) and final_reduction
             else None
         ),
     )
@@ -290,14 +322,16 @@ def build_request(
     output_cap = profile.analysis_output if analysis else profile.consolidation_output
     body = {
         "model": profile.model,
-        "instructions": prompt_path(stage, profile.attribute_routing).read_text().rstrip("\n"),
+        "instructions": request_instructions(stage, profile),
         "input": [{"role": "user", "content": content}],
         "text": {
             "format": {
                 "type": "json_schema",
                 "name": stage,
                 "strict": True,
-                "schema": provider_schema(models_for(profile.attribute_routing)[stage]),
+                "schema": provider_schema(
+                    models_for(profile.attribute_routing, profile.evidence_routing)[stage]
+                ),
             }
         },
         "max_output_tokens": output_cap,
@@ -344,6 +378,7 @@ def build_request(
         rendition,
         upstream,
         attribute_routing=profile.attribute_routing,
+        evidence_routing=profile.evidence_routing,
     )
 
 

@@ -602,3 +602,84 @@ The [offline diagnostics](attribute_diagnostics.py) validate archived request bi
 ```
 
 Use a fresh output directory for another diagnostic run. The trace reproduced byte for byte and its final metrics matched the archived score. The full offline suite passed 87 tests, including the new archive and stage-trace regression. Lint, formatting, and whitespace checks passed. No active prompts, schemas, routing code, production behavior, model settings, database, or deployment were changed. No paid calls were made. Proposed changes remain at the independent-review gate.
+
+## R1.3G — Evidence routing and equipment association design
+
+The opt-in `--evidence-routing` experiment preserves admitted evidence through Page Analysis and Document Consolidation. Definitive attribute-page selection is reserved for the proposed equipment association stage. The experiment has no provider transport. The default and R1.3D attribute profiles retain their historical prompts, response schemas, request identities and behavior.
+
+### R1.3F diagnostic correction
+
+The trace now records whether each response is present, missing, or noncompleted. A missing raw response leaves raw coverage unavailable for that scope. A separately verified admission can still establish that a proposal exists or support reconstructing the local shortlist. If neither route establishes a response, the trace does not label the gap a model omission. A successful recorded empty list remains distinguishable from an unavailable response or component. The diagnostic also fails closed if the stored recovery scopes cannot be reconstructed from its archived request settlements.
+
+The diagnostic verifies the inputs and Stage 1 request bindings, re-admits archived raw data when available, and reconstructs page routing, review, and dependency resolution from the archived Stage 0 index and Stage 1 admissions using the planner's deterministic projection. Changes to stored shortlist decisions, even when the edited page uses appear consistent, are rejected. The regression removes a window response from a synthetic archive and verifies that the corresponding omission becomes unobservable while the verified shortlist still reproduces.
+
+The original Cummins R1.3F result reproduced. Stage counts, benchmark hits and the distribution of the 12 earliest observable misses matched. The rebuilt final shortlist remains four pages with two exact matches. All three original Stage 1 raw responses were present, so the missing-response correction changed no measured Cummins counts. The corrected private trace adds archive availability and distinguishes that metadata from the original scores.
+
+### Stage 0 and Stage 1 contracts
+
+- **Stage 0 evidence collection.** [Exact prompt template](prompts/page_analysis_evidence.txt), [registry guide generator](registry_guidance.py), [wire contract](contracts.py). The transmitted instructions are the template followed by the generated guide. The prompt sets short-circuit, coordination, and arc-flash evidence objectives. It asks for project scope, literal identifiers including order-code suffixes, visible marks and associated row, column and condition, and any unresolved dependency. Each `EvidencePage` carries standard roles and type hints plus up to five ordered `EngineeringEvidence` cues, up to 12 references with 96-character text, and an explicit `evidence_overflow` flag. Relative to R1.3D, this increases cue capacity from two and reference capacity from eight. Nullable fields preserve uncertainty or absence without forcing a fabricated selector. The five-cue cap and bounded text keep acquisition finite. Overflow and malformed records trigger review. Recovered malformed cues leave a null ordinal slot so surviving evidence never inherits a different cue's identity. Stage 0 does not extract attribute values or assign ownership.
+- **Stage 1 preliminary routing.** [Exact prompt](prompts/document_consolidation_evidence.txt), [wire contract](contracts.py). This profile uses `DocumentConsolidation` with classification and five scoped components for sections, advisory equipment, relationships, uses and unresolved issues. The response schema has no attribute-candidate field. Exclusion proposals can be examined as diagnostics, and this profile retains every page for association. Project-scope identity or selection cues also enter preliminary recognition routing even without an attribute cue. This keeps a marked cover or BOM addressable.
+- **Evidence propagation.** Both Stage 1 request shapes use original page and one-based cue positions. Window inputs receive complete compact page rows. Reductions receive a deterministic engineering index from Stage 0 alongside any window proposals, including singleton tag/model/drawing references and all admitted cues with marked selections, exact identifiers, conditions and unanswered dependencies. A dictionary compresses repeated categorical labels in the first five cue columns. Literal anchors, identifiers and marks stay readable. The local `evidence_handoff` is built directly from Stage 0 and binds each page to its settlement. It and the complete page records survive incomplete or quarantined consolidation, missing proposals and over-cap reductions. The planner reports recovery when a context cannot fit. It does not silently trim an index to force a request through.
+- **Contracts and schema export.** `EvidencePageAnalysis` is the strict provider schema. `AdmittedEvidencePage` is the local recovery shape, including null cue slots. The Stage 1 wire schema is `DocumentConsolidation`, and its partial local projection is `AdmittedConsolidation`. Exporting the opt-in profile writes the exact JSON schemas and exact transmitted instruction text, including the registry guide. Historical exports are unchanged.
+
+```sh
+.venv/bin/python -m evals.phase65r.offline schemas \
+  evals/phase65r/private/r13g-current-schemas --evidence-routing
+.venv/bin/python -m evals.phase65r.evidence_baseline \
+  evals/phase65r/private/r13e-cummins-continuation \
+  evals/phase65r/private/r13e-cummins-continuation/reference-14p.frozen.json \
+  evals/phase65r/private/r13g-current-replay
+```
+
+Use fresh destinations for repeat runs. Replay request construction uses the archived evidence without benchmark access. Scoring loads the frozen reference afterwards.
+
+### Proposed Stage 2 and Stage 3 handoff
+
+Data flow runs from source-bound Stage 0 page/cue records and Stage 1 advisory routes through Stage 2 occurrence evidence to Stage 3 per-occurrence page associations. Stage 4 would receive the admitted primary pages and identified supporting context. The contracts below are design proposals for subsequent review. This milestone implements no Stage 2 or Stage 3 request construction, transport, or decisions.
+
+| Contract area | Proposed data and responsibilities |
+| --- | --- |
+| Common references | An evidence reference carries the source digest, original page, optional one-based cue ordinal, and Stage 0 settlement digest. Where available, use the qualified extraction locator or region as an additional locator. Records carry the original literal and condition. Any normalized lookup key is separate from the source literal. |
+| Stage 2 inputs | Bind upright page context and evidence references to the Stage 1 manifest. Schedule recognition from identification and selection sources, tagged drawings and uncertain supply candidates, preserving fallback access to the full evidence pool. Use the qualified image recognition infrastructure and `equipment-recognition-v2` per-page schema where suitable. |
+| Stage 2 outputs | Preserve each admitted `ImageRecognitionResult`, including page-context hash, response ordinal `local_ref`, registry type, raw tag, region/page/unresolved evidence, and any parent reference. A proposed handoff wrapper binds stage manifest and recognition settlement. A document-scoped occurrence ID should derive from source, page-context hash, recognition settlement and local reference. The wrapper carries a scope assessment of supplied, reference, auxiliary or unresolved, with evidence references and reasons until document association can confirm it. |
+| Stage 2 AI and deterministic boundary | Recognition proposes occurrences, tags, and membership from visible evidence. Deterministic admission verifies IDs, source/rendition binding, tags, evidence locators, and local parent graph validity. Preserve repeated or untagged observations and disputed supply scope. A shared model, similar catalogue code or common default never joins separate occurrences by itself. |
+| Stage 3 inputs | Bind the completed or partial Stage 2 occurrence manifest, exact Stage 0 cue/reference index and Stage 1 advisory links. Include cross-window evidence with the same source IDs and link provenance. For each occurrence, present explicit selection sources and applicable identity/attribute candidates, along with support, alternatives, conditions, conflicts, and missing anchors. |
+| Stage 3 output proposal | An occurrence association carries the admitted occurrence ID and evidence-backed selection/dependency links. Its page-use records carry the original page, cue references, reason, explicit applicability condition, and one of primary, support, shared reference, or unresolved. Any proposed duplicate-occurrence or assembly-membership link carries source and target occurrence IDs and distinct supporting references. Keep unresolved alternatives and the competing IDs. Detailed values remain outside the contract. |
+| Stage 3 AI and deterministic boundary | AI proposes occurrence equivalence, dependency resolution and page uses from the supplied evidence. Deterministic validation checks source/scope, provenance and link direction, retains unconfirmed alternatives, prevents circular selection from granting applicability, and rejects quarantined evidence as authority. Distinguish project selection from variants/defaults, comparably rated main and load-bank devices, and a member from its assembly. A common technical table may support multiple occurrences with separate selection links and conditions. Grant primary routing only for a grounded per-occurrence use. Retain ambiguous relationships for engineering review. |
+
+The qualified recognition infrastructure supplies page-local identities and grounded locators. Document-level distinct supplied equipment and equipment-to-page association remain hypotheses until the proposed contracts are evaluated. The next comparison should separate per-page recognition recall, occurrence grouping/supply-scope accuracy, exact and equivalent association recall, relationship coverage and downstream work.
+
+### Recorded baseline and offline capacity
+
+| Measure from the R1.3E archive | Result |
+| --- | --- |
+| Admitted Stage 0 analyses | 107/107 |
+| Direct evidence pages | 25 candidates, 6/14 exact benchmark coverage |
+| Selection-dependent evidence pages | 59 candidates, 13/14 coverage |
+| Direct/dependent union | 71 candidates, 13/14 coverage, 18.3% exact precision |
+| Effective identification | 40 candidates, 9/14 coverage |
+| Additional identification outside the union | 10 candidates, one benchmark page |
+| Identification outside the union with a literal tag/model/drawing reference | 9 candidates, one benchmark page (selection-only proxy) |
+| Union plus effective identification | 81 candidates, 14/14 coverage, 17.3% exact precision |
+| Recorded final Stage 1 engineering evidence retention | 70/70 relevant and 12/12 critical pages; 107/107 pages retained |
+| Recorded exact typed final links | 13 proposed against 30 reference links, zero exact matches |
+| Recorded tag/model/drawing reference records | 81 records across 63 distinct case-sensitive literals; 11 literals appear as exact scalar strings in the old final request |
+| Recorded attempts and usage estimate | 9, US$0.239018 |
+
+The selection-only proxy identifies a workload, not a verified OEM selection. The legacy schema did not carry structured marks. Its source-level strength or absence cannot be measured from replay beyond the visible literals and recorded anchors. Likewise, exact typed link scoring does not adjudicate possible engineering-equivalent links.
+
+The revised replay carries all **167 recorded cues**, all **81 literal reference records**, and all **107 source settlement bindings**. It leaves newly proposed structured mark, condition and dependency fields unknown where the old record cannot establish them. Its Stage 1 preview uses real old Stage 0 evidence as input and synthetic Stage 1 replies to exercise capacity. It does not measure revised model behavior, relationship quality, or association.
+
+| Offline request capacity | Attempt shape | Estimated reservation at full output caps |
+| --- | --- | ---: |
+| Revised Stage 1 on recorded evidence with synthetic window replies | Two windows, 14,708 and 14,779 estimated input tokens; one reduction, 14,029 | US$0.115581 for Stage 1 |
+| Real PDF rendition preflight with synthetic two-cue rows | Six Stage 0 requests, two Stage 1 windows and one reduction | US$0.423641 total |
+| Real PDF rendition preflight with synthetic five-cue rows | Six Stage 0 requests and four first-pass Stage 1 windows. Final reduction unavailable at the configured cap | US$0.455500 for the generated requests, outside the proposed gate |
+
+The opt-in preview uses 18 pages per Stage 0 batch and 6,144 output tokens per call to leave more room for evidence. Stage 1 retains the 16,000 estimated input-token ceiling for first-pass and intermediate work and 22,000 for a final reduction. Its output ceiling is 6,144. The pinned model and high-detail images match the prior trial. The five-cue stress case preserves 535 ordinal slots locally and reports the reduction failure. No provider acceptance or actual use was measured for the revised profile.
+
+### Proposed next live experiment and review gate
+
+For a separately approved single-document Cummins test, propose **six Stage 0 attempts plus no more than three Stage 1 attempts**, two in flight and zero automatic retries. At the recorded token rates, reserve up to **US$0.433332** at all applicable caps under a proposed **US$0.44** limit. The Stage 1 gate must fit the actual admitted rows into an approved whole-document call or two windows plus one reduction. Stop before sending any Stage 1 call if the first-pass shape exceeds that allowance. Inspect the actual reduction and remaining reservation before sending it. Retain evidence locally and stop if it cannot fit. Score evidence and identity carry-forward against the unchanged benchmark and report the number of pages that would need recognition or association. Defer paid Stage 2 or Stage 3 work to separate approval.
+
+All 90 offline tests passed, along with lint, formatting and whitespace checks. The legacy and R1.3D Cummins preflights reproduced their respective profile fingerprints, seven and nine exact request summaries, and body digests. Original pilot artifact digests, R1.3E plan and accounting bindings, and the frozen reference matched. The inspected revised requests contained no benchmark markers. No provider calls, database changes, deployment, production edits or Stage 2/3 execution took place. The project is at the independent-review gate.

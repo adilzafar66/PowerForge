@@ -23,8 +23,10 @@ from .requests import (
     Profile,
     UnavailablePage,
     analysis_batches,
+    evidence_profile,
     models_for,
     render_pages,
+    request_instructions,
     reserve_usd,
     sha,
     source_bytes,
@@ -161,6 +163,7 @@ class OfflineRunner:
                 raise ValueError("Missing or repeated page in the local index")
             analysis_ms = round((monotonic() - analysis_started) * 1000, 2)
             result = None
+            preview_result = None
             if reply is not None or verification_source is not None:
                 result = consolidate(source, rows, self.profile, self.material, execute)
                 publish(directory / "plan.json", binding | result)
@@ -170,7 +173,11 @@ class OfflineRunner:
                 preview_rows = [
                     row
                     | {"analysis": stage_one_preview(row["page"])}
-                    | ({"status": "completed"} if self.profile.attribute_routing else {})
+                    | (
+                        {"status": "completed"}
+                        if self.profile.attribute_routing or self.profile.evidence_routing
+                        else {}
+                    )
                     if row["status"] == "prepared"
                     else row
                     for row in rows
@@ -178,8 +185,10 @@ class OfflineRunner:
 
                 def preview(request):
                     execute(request, None)
-                    if self.profile.attribute_routing:
+                    if self.profile.attribute_routing or self.profile.evidence_routing:
                         output = preview_attribute_window(request.pages, dense=dense_preview)
+                        if self.profile.evidence_routing:
+                            del output["attribute_candidates"]
                         return {
                             "status": "completed",
                             "result_sha256": identity_hash(output),
@@ -187,7 +196,9 @@ class OfflineRunner:
                         }
                     return {"status": "preview_only", "result_sha256": None, "output": None}
 
-                consolidate(source, preview_rows, self.profile, self.material, preview)
+                preview_result = consolidate(
+                    source, preview_rows, self.profile, self.material, preview
+                )
             publish(directory / "page-analysis.json", binding | {"pages": rows})
             requests.sort(
                 key=lambda item: (
@@ -220,6 +231,14 @@ class OfflineRunner:
                 "offline_analysis_ms": analysis_ms,
                 "offline_wall_ms": round((monotonic() - started) * 1000, 2),
             }
+            if preview_result is not None and self.profile.evidence_routing:
+                handoff = preview_result["evidence_handoff"]
+                summary["evidence_preview"] = {
+                    "status": preview_result["status"],
+                    "failed_scopes": preview_result["failed_scopes"],
+                    "retained_ordinal_slots": len(handoff["cue_index"]),
+                    "document_consolidation_available": handoff["document_consolidation_available"],
+                }
             publish(directory / "summary.json", summary)
             return summary, result
 
@@ -298,6 +317,28 @@ def preview_row(page: int, *, attribute_routing: bool = False, dense: bool = Fal
     return row
 
 
+def preview_evidence_row(page: int, *, dense: bool = False) -> dict:
+    row = preview_row(page)
+    cues = [
+        {
+            "kind": "selection" if index == 1 else "attribute",
+            "basis": "direct" if index == 1 else "selection_dependent",
+            "scope": "project" if index == 1 else "reference",
+            "equipment_type": "LV_BREAKER",
+            "field_family": "configuration" if index == 1 else "rating",
+            "anchor": f"Marked catalogue row {index} on sheet {page:03}",
+            "identifier": f"EXAMPLE-{page:03}-{index}",
+            "mark": {"kind": "box", "row": f"Model {index}", "column": "Selected"}
+            if index == 1
+            else None,
+            "condition": "Project option",
+            "dependency": "Selected order code" if index != 1 else None,
+        }
+        for index in range(1, 6 if dense else 3)
+    ]
+    return row | {"engineering_evidence": cues, "evidence_overflow": False}
+
+
 def preview_attribute_window(pages: tuple[int, ...], *, dense: bool = False) -> dict:
     """Populate reduction previews with synthetic window proposals, not source findings."""
     first, last = pages[0], pages[-1]
@@ -356,14 +397,18 @@ def main() -> None:
     for command in (preflight, replay):
         command.add_argument("source", type=Path)
         command.add_argument("directory", type=Path)
-        command.add_argument("--attribute-routing", action="store_true")
+        mode = command.add_mutually_exclusive_group()
+        mode.add_argument("--attribute-routing", action="store_true")
+        mode.add_argument("--evidence-routing", action="store_true")
     preflight.add_argument("--preview-consolidation", action="store_true")
     preflight.add_argument("--dense-preview", action="store_true")
     replay.add_argument("replies", type=Path, help="Local <request identity>.json envelopes")
     replay.add_argument("--retry-failed", action="store_true", help="Re-read failed local fixtures")
     schemas = commands.add_parser("schemas", help="Export the exact provider schemas locally")
     schemas.add_argument("directory", type=Path)
-    schemas.add_argument("--attribute-routing", action="store_true")
+    schema_mode = schemas.add_mutually_exclusive_group()
+    schema_mode.add_argument("--attribute-routing", action="store_true")
+    schema_mode.add_argument("--evidence-routing", action="store_true")
     evaluation = commands.add_parser("score", help="Compare a local plan to private reference data")
     evaluation.add_argument("plan", type=Path)
     evaluation.add_argument("reference", type=Path)
@@ -371,8 +416,13 @@ def main() -> None:
     args = parser.parse_args()
     if args.command == "schemas":
         args.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-        for stage, schema in models_for(args.attribute_routing).items():
+        for stage, schema in models_for(args.attribute_routing, args.evidence_routing).items():
             publish(args.directory / f"{stage}.schema.json", provider_schema(schema))
+        if args.evidence_routing:
+            for stage in models_for(False, True):
+                (args.directory / f"{stage}.prompt.txt").write_text(
+                    request_instructions(stage, evidence_profile())
+                )
         print("Structured Output schemas written.")
         return
     if args.command == "score":
@@ -388,17 +438,25 @@ def main() -> None:
             return read_json(path) if path.is_file() else None
 
     # The attribute schema needs more input headroom on large image batches.
-    profile = Profile(
-        attribute_routing=args.attribute_routing,
-        page_batch=19 if args.attribute_routing else 20,
+    profile = (
+        evidence_profile()
+        if args.evidence_routing
+        else Profile(
+            attribute_routing=args.attribute_routing,
+            page_batch=19 if args.attribute_routing else 20,
+        )
     )
     dense_preview = getattr(args, "dense_preview", False)
-    if dense_preview and not (profile.attribute_routing and args.preview_consolidation):
-        parser.error("--dense-preview requires --attribute-routing and --preview-consolidation")
+    if dense_preview and not (
+        (profile.attribute_routing or profile.evidence_routing) and args.preview_consolidation
+    ):
+        parser.error("--dense-preview requires an experimental profile and --preview-consolidation")
     preview = None
     if getattr(args, "preview_consolidation", False):
 
         def preview(page):
+            if profile.evidence_routing:
+                return preview_evidence_row(page, dense=dense_preview)
             return preview_row(
                 page, attribute_routing=profile.attribute_routing, dense=dense_preview
             )

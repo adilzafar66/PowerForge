@@ -9,6 +9,13 @@ from time import monotonic
 from powerforge_extraction.identities import identity_hash
 
 from .contracts import AdmittedAttributeConsolidation, AdmittedConsolidation, numbers
+from .evidence_routing import (
+    EVIDENCE_COLUMNS,
+    MARK_COLUMNS,
+    compact_cue,
+    evidence_index,
+    pack_cue_categories,
+)
 from .requests import Request, RequestLimit, consolidation_request
 
 ROLE_USES = {
@@ -27,7 +34,13 @@ def explicit_page_uses(analysis: dict) -> set[str]:
 
 def stage_zero_uses(analysis: dict) -> set[str]:
     uses = explicit_page_uses(analysis)
-    if any(item["context"] == "supply_candidate" for item in analysis["equipment"]):
+    if any(item["context"] == "supply_candidate" for item in analysis["equipment"]) or any(
+        cue is not None
+        and cue["kind"] in {"identity", "selection"}
+        and cue["scope"] == "project"
+        and cue["basis"] in {"direct", "selection_dependent"}
+        for cue in analysis.get("engineering_evidence", [])
+    ):
         uses.add("recognition")
     return uses
 
@@ -70,19 +83,29 @@ WINDOW_COLUMNS = {
 }
 
 
-def compact_window(summary: dict) -> dict:
+EVIDENCE_WINDOW_COLUMNS = {
+    key: value for key, value in WINDOW_COLUMNS.items() if key != "attribute_candidates"
+} | {"unresolved": ("pages", "reason")}
+
+
+def compact_window(summary: dict, columns=WINDOW_COLUMNS) -> dict:
     return {
-        key: [[item[column] for column in WINDOW_COLUMNS[key]] for item in value]
-        if key in WINDOW_COLUMNS
+        key: [[item[column] for column in columns[key]] for item in value]
+        if key in columns
         else value
         for key, value in summary.items()
     }
 
 
-def compact_page(row: dict, *, attribute_routing: bool = False) -> list:
+def compact_page(
+    row: dict,
+    *,
+    attribute_routing: bool = False,
+    evidence_routing: bool = False,
+) -> list:
     output = row["analysis"]
     if output is None:
-        column_count = len(PAGE_COLUMNS) + (1 if attribute_routing else 0)
+        column_count = len(PAGE_COLUMNS) + attribute_routing + 2 * evidence_routing
         return [row["page"], row["status"], *([None] * (column_count - 2))]
     data = output | {
         "status": row["status"],
@@ -96,6 +119,13 @@ def compact_page(row: dict, *, attribute_routing: bool = False) -> list:
             None
             if evidence is None
             else [[item[key] for key in ATTRIBUTE_COLUMNS] for item in evidence]
+        )
+    if evidence_routing:
+        values.extend(
+            (
+                [compact_cue(cue) for cue in output["engineering_evidence"]],
+                output["evidence_overflow"],
+            )
         )
     return values
 
@@ -182,6 +212,19 @@ def consolidate(source, rows, profile, material, execute):
     def first_pass(group, final):
         pages = tuple(row["page"] for row in group)
         parent_ids = tuple(dict.fromkeys(row["settlement_identity"] for row in group))
+        page_rows = [
+            compact_page(
+                row,
+                attribute_routing=profile.attribute_routing,
+                evidence_routing=profile.evidence_routing,
+            )
+            for row in group
+        ]
+        cue_category_labels = (
+            pack_cue_categories(cue for row in page_rows for cue in (row[-2] or []))
+            if profile.evidence_routing
+            else []
+        )
         try:
             request = consolidation_request(
                 source,
@@ -190,16 +233,27 @@ def consolidate(source, rows, profile, material, execute):
                     "scope": scope(pages),
                     "whole_document": final,
                     "page_columns": PAGE_COLUMNS
-                    + (("attribute_evidence",) if profile.attribute_routing else ()),
+                    + (("attribute_evidence",) if profile.attribute_routing else ())
+                    + (
+                        ("engineering_evidence", "evidence_overflow")
+                        if profile.evidence_routing
+                        else ()
+                    ),
                     "equipment_columns": TYPE_COLUMNS,
                     "reference_columns": ANCHOR_COLUMNS,
-                    "page_rows": [
-                        compact_page(row, attribute_routing=profile.attribute_routing)
-                        for row in group
-                    ],
+                    "page_rows": page_rows,
                     **(
                         {"attribute_columns": ATTRIBUTE_COLUMNS}
                         if profile.attribute_routing
+                        else {}
+                    ),
+                    **(
+                        {
+                            "cue_columns": EVIDENCE_COLUMNS,
+                            "mark_columns": MARK_COLUMNS,
+                            "cue_category_labels": cue_category_labels,
+                        }
+                        if profile.evidence_routing
                         else {}
                     ),
                 },
@@ -223,11 +277,18 @@ def consolidate(source, rows, profile, material, execute):
             for candidate in local_anchors
             if pages[0] <= candidate["pages"][0] and candidate["pages"][-1] <= pages[-1]
         ]
+        columns = (
+            EVIDENCE_WINDOW_COLUMNS
+            if profile.evidence_routing
+            else WINDOW_COLUMNS
+            if profile.attribute_routing
+            else None
+        )
         child_windows = [
             {
                 "scope": scope(child.pages),
                 "summary": (
-                    compact_window(child.summary) if profile.attribute_routing else child.summary
+                    compact_window(child.summary, columns) if columns is not None else child.summary
                 ),
             }
             | ({"recovery_pages": child.affected_pages} if child.affected_pages else {})
@@ -267,6 +328,13 @@ def consolidate(source, rows, profile, material, execute):
                 for page, hint, basis, equipment_type, field, anchor in cues
             ]
             context["window_columns"] = WINDOW_COLUMNS
+        if profile.evidence_routing:
+            context["window_columns"] = EVIDENCE_WINDOW_COLUMNS
+            index = evidence_index([row for row in rows if pages[0] <= row["page"] <= pages[-1]])
+            index["cue_category_labels"] = pack_cue_categories(
+                cue for _, _, cue in index["cue_index"]
+            )
+            context["engineering_index"] = index
         try:
             request = consolidation_request(
                 source, pages, context, parent_ids, profile, material, final_reduction=final
@@ -337,8 +405,16 @@ def consolidate(source, rows, profile, material, execute):
         final_output,
         consolidation_diagnostics,
         attribute_routing=profile.attribute_routing,
+        allow_exclusions=not profile.evidence_routing,
     )
     document_type = (final_output or {}).get("document_type") or "UNKNOWN"
+    handoff = {}
+    if profile.evidence_routing:
+        handoff["evidence_handoff"] = evidence_index(rows) | {
+            "source_sha256": source,
+            "page_settlements": [[row["page"], row["settlement_identity"]] for row in rows],
+            "document_consolidation_available": "document_type" in (final_output or {}),
+        }
     return {
         "document_type": document_type,
         "whole_document_result": final_output if "document_type" in (final_output or {}) else None,
@@ -356,6 +432,7 @@ def consolidate(source, rows, profile, material, execute):
         "anchor_candidates": local_anchors,
         "pages": page_plan,
         **selection,
+        **handoff,
         "offline_consolidation_ms": round((monotonic() - planning_started) * 1000, 2),
     }
 
@@ -446,6 +523,13 @@ def reconcile(
                 review.update(output["uncertainty_reasons"] or ["page_analysis_uncertain"])
             if any(cue["basis"] == "uncertain" for cue in output.get("attribute_evidence", [])):
                 review.add("attribute_applicability_uncertain")
+            if output.get("evidence_overflow"):
+                review.add("engineering_evidence_overflow")
+            if any(
+                cue is None or cue["basis"] == "uncertain"
+                for cue in output.get("engineering_evidence", [])
+            ):
+                review.add("engineering_evidence_requires_review")
         by_page[row["page"]] = {
             **row,
             "uses": uses,

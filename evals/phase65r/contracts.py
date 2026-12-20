@@ -113,6 +113,67 @@ class AttributePageAnalysis(WireModel):
     pages: Annotated[list[AttributeAnalysisPage], Field(min_length=1, max_length=20)]
 
 
+ExactText = Annotated[str, Field(min_length=1, max_length=96, pattern=r"\S")]
+
+
+class EvidenceAnchor(Anchor):
+    text: ExactText
+
+
+class SelectionMark(WireModel):
+    kind: Literal["arrow", "highlight", "box", "check", "other"]
+    row: ExactText | None
+    column: ExactText | None
+
+
+class EngineeringEvidence(WireModel):
+    kind: Literal["identity", "selection", "attribute", "support", "topology", "study"]
+    basis: Literal["direct", "selection_dependent", "corroborating", "uncertain"]
+    scope: Literal[
+        "project", "catalogue_alternative", "default", "reference", "auxiliary", "unknown"
+    ]
+    equipment_type: RegistryType | None
+    field_family: (
+        Literal[
+            "identity",
+            "configuration",
+            "rating",
+            "impedance",
+            "protection",
+            "topology",
+            "operating_condition",
+            "other",
+        ]
+        | None
+    )
+    anchor: Reason
+    identifier: ExactText | None
+    mark: SelectionMark | None
+    condition: ExactText | None
+    dependency: ExactText | None
+
+
+class EvidencePage(AnalysisPage):
+    references: Annotated[list[EvidenceAnchor], Field(max_length=12)]
+    engineering_evidence: Annotated[list[EngineeringEvidence], Field(max_length=5)]
+    evidence_overflow: bool
+
+    @model_validator(mode="after")
+    def check_engineering_evidence(self) -> Self:
+        if self.relevance == "irrelevant" and (self.evidence_overflow or self.engineering_evidence):
+            raise ValueError("Pages with engineering evidence or overflow cannot be irrelevant")
+        return self
+
+
+class AdmittedEvidencePage(EvidencePage):
+    # A quarantined slot remains addressable by its original cue ordinal.
+    engineering_evidence: Annotated[list[EngineeringEvidence | None], Field(max_length=5)]
+
+
+class EvidencePageAnalysis(WireModel):
+    pages: Annotated[list[EvidencePage], Field(min_length=1, max_length=20)]
+
+
 class Span(WireModel):
     first: Page
     last: Page
@@ -292,8 +353,12 @@ def provider_schema(model: type[WireModel]) -> dict:
         }
 
     definitions["TypeHint"] = equipment_alternatives(fields["context"])
-    if model in (PageAnalysis, AttributePageAnalysis):
-        page_name = "AnalysisPage" if model is PageAnalysis else "AttributeAnalysisPage"
+    if model in (PageAnalysis, AttributePageAnalysis, EvidencePageAnalysis):
+        page_name = {
+            PageAnalysis: "AnalysisPage",
+            AttributePageAnalysis: "AttributeAnalysisPage",
+            EvidencePageAnalysis: "EvidencePage",
+        }[model]
         contexts = [name for name in fields["context"]["enum"] if name != "supply_candidate"]
         definitions["NonSupplyTypeHint"] = equipment_alternatives(
             {"type": "string", "enum": contexts}
@@ -334,6 +399,15 @@ def provider_schema(model: type[WireModel]) -> dict:
                                     | {"maxItems": 0}
                                 }
                                 if model is AttributePageAnalysis
+                                else {}
+                            ),
+                            **(
+                                {
+                                    "engineering_evidence": props["engineering_evidence"]
+                                    | {"maxItems": 0},
+                                    "evidence_overflow": {"type": "boolean", "enum": [False]},
+                                }
+                                if model is EvidencePageAnalysis
                                 else {}
                             ),
                         },

@@ -8,11 +8,14 @@ from pydantic import TypeAdapter, ValidationError
 from .contracts import (
     AdmittedAttributeConsolidation,
     AdmittedConsolidation,
+    AdmittedEvidencePage,
     AnalysisPage,
     AttributeAnalysisPage,
     AttributeEvidence,
     ConsolidationComponents,
     DocumentType,
+    EngineeringEvidence,
+    EvidenceAnchor,
     Relationship,
     TypeHint,
     check_component,
@@ -43,7 +46,45 @@ def list_within(value, field) -> bool:
     )
 
 
-def admit_pages(raw, allowed: tuple[int, ...], *, attribute_routing: bool = False) -> dict:
+def recover_engineering_evidence(row, path, page, issues):
+    """Retain independent evidence and reserve original ordinals for invalid cues."""
+    recovered = {}
+    for name, contract in (
+        ("engineering_evidence", EngineeringEvidence),
+        ("references", EvidenceAnchor),
+    ):
+        field = AdmittedEvidencePage.model_fields[name]
+        records = row.get(name)
+        if not list_within(records, field):
+            issues.append(
+                diagnostic(
+                    (*path, name),
+                    (page,),
+                    "component_list",
+                    "Missing, malformed or out-of-bounds evidence list",
+                )
+            )
+        maximum = next(item.max_length for item in field.metadata if hasattr(item, "max_length"))
+        recovered[name] = []
+        for index, record in enumerate(records[:maximum] if isinstance(records, list) else []):
+            try:
+                item = contract.model_validate(record).model_dump()
+            except ValidationError as exc:
+                issues.extend(errors_at((*path, name, index), (page,), exc))
+                if name == "engineering_evidence":
+                    recovered[name].append(None)
+            else:
+                recovered[name].append(item)
+    return recovered
+
+
+def admit_pages(
+    raw,
+    allowed: tuple[int, ...],
+    *,
+    attribute_routing: bool = False,
+    evidence_routing: bool = False,
+) -> dict:
     if not isinstance(raw, dict) or set(raw) != {"pages"} or not isinstance(raw["pages"], list):
         return {
             "status": "invalid",
@@ -76,7 +117,13 @@ def admit_pages(raw, allowed: tuple[int, ...], *, attribute_routing: bool = Fals
     diagnostics = []
     statuses = {}
     admitted = []
-    page_model = AttributeAnalysisPage if attribute_routing else AnalysisPage
+    page_model = (
+        AdmittedEvidencePage
+        if evidence_routing
+        else AttributeAnalysisPage
+        if attribute_routing
+        else AnalysisPage
+    )
     for index, row in enumerate(rows):
         page = row["page"]
         path = ("pages", index)
@@ -118,6 +165,8 @@ def admit_pages(raw, allowed: tuple[int, ...], *, attribute_routing: bool = Fals
                                 errors_at((*path, "attribute_evidence", offset), (page,), exc)
                             )
                 evidence = {"attribute_evidence": valid_cues}
+            if evidence_routing:
+                evidence = recover_engineering_evidence(row, path, page, hint_errors)
             result = page_model.model_validate(row | {"equipment": valid_hints} | evidence)
         except (ValidationError, ValueError) as exc:
             diagnostics.extend(hint_errors)
