@@ -18,15 +18,23 @@ PROMPT_PATH = Path(__file__).with_name("prompts") / "stage4_hybrid_attribute_eng
 SCHEMA_NAME = "stage4_hybrid_attribute_assertions_v1"
 
 
-def build_request(baseline, entry, response_identity):
+def build_request(
+    baseline,
+    entry,
+    response_identity,
+    *,
+    prompt_path=PROMPT_PATH,
+    schema_name=SCHEMA_NAME,
+    schema_builder=provider_schema,
+):
     body = baseline | {
-        "instructions": PROMPT_PATH.read_text(),
+        "instructions": prompt_path.read_text(),
         "text": {
             "format": {
                 "type": "json_schema",
-                "name": SCHEMA_NAME,
+                "name": schema_name,
                 "strict": True,
-                "schema": provider_schema(),
+                "schema": schema_builder(),
             }
         },
     }
@@ -88,7 +96,11 @@ def prepare_hybrid_previews(baseline, archive, directory):
         ):
             raise ValueError("H.3C request differs from the approved comparison profile")
         previews.append(build_request(body, entry, response))
-    reserve = len(entries) * Decimal(str(PROFILE.cost(PROFILE.context_gate, PROFILE.output_limit)))
+    return write_previews(previous, previews, directory)
+
+
+def write_previews(previous, previews, directory):
+    reserve = len(previews) * Decimal(str(PROFILE.cost(PROFILE.context_gate, PROFILE.output_limit)))
     if reserve > CEILING:
         raise ValueError("Proposed reservation exceeds the spending ceiling")
     requests = [entry for _, entry in previews]
@@ -97,8 +109,8 @@ def prepare_hybrid_previews(baseline, archive, directory):
         "baseline_batch_identity": previous["request_batch_identity"],
         "request_batch_identity": identity_hash(requests),
         "requests": requests,
-        "generation_attempts": len(entries),
-        "proposed_count_attempts": len(entries),
+        "generation_attempts": len(previews),
+        "proposed_count_attempts": len(previews),
         "input_gate_per_request": PROFILE.context_gate,
         "max_output_tokens_per_request": PROFILE.output_limit,
         "reservation_at_verified_gates_usd": str(reserve),

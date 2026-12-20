@@ -56,3 +56,54 @@ def test_repeat_in_one_enclosing_row_stays_ambiguous():
     assert result.status == "ambiguous"
     assert result.selected is None
     assert len(result.hits) == 2
+
+
+def test_compact_multi_role_record_keeps_admission_and_scoring_separate():
+    from evals.phase65r.stage4_compact import admit_output, provider_schema
+    from evals.phase65r.stage4_hybrid_evaluation import HybridAssertionReview, _engineering_gates
+    from evals.phase65r.test_stage4_candidate import OWNER, assertion
+    from jsonschema import Draft202012Validator
+
+    from powerforge_extraction.identities import canonical_json
+
+    cited = {
+        "page": 2,
+        "roles": ["VALUE", "OWNERSHIP", "CONDITION"],
+        "quotation": "Main breaker, 600 V AC",
+        "context": None,
+        "region": None,
+        "whole_page_basis": None,
+        "table_ref": None,
+        "heading_axis": None,
+    }
+    raw = assertion(evidence=[cited])
+    schema = provider_schema()
+    Draft202012Validator.check_schema(schema)
+    Draft202012Validator(schema).validate({"assertions": [raw]})
+    ledger = admit_output(canonical_json({"assertions": [raw]}).encode(), OWNER, {2})
+    [row] = ledger["accepted"]
+    assert row["locators"][0]["status"] == "text_pending"
+    assert ledger["status"] == "completed"
+    judgment = HybridAssertionReview(
+        index=0,
+        evidence=[],
+        applicable=True,
+        conditions_supported=True,
+        rationale="Reviewed record",
+    )
+    assert _engineering_gates(row, judgment, []) == (False, False)
+    checked = cited | {"assertion": 0, "path": ["evidence", 0]}
+    assert _engineering_gates(row, judgment, [checked]) == (True, True)
+    assert _engineering_gates(row, judgment.model_copy(update={"tabular": True}), [checked]) == (
+        False,
+        True,
+    )
+
+
+def test_compact_prompt_changes_evidence_only():
+    from evals.phase65r.stage4_compact_preview import PROMPT
+    from evals.phase65r.stage4_hybrid_preview import PROMPT_PATH
+
+    old = PROMPT_PATH.read_text().split("\n\n")
+    new = PROMPT.read_text().split("\n\n")
+    assert [i for i, (a, b) in enumerate(zip(old, new, strict=True)) if a != b] == [10]
