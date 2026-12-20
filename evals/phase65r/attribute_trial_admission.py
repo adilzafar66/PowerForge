@@ -53,7 +53,17 @@ class Citation(Record):
     page: int = Field(ge=1)
     anchor: Note
 
-    _specific_anchor = field_validator("anchor")(meaningful)
+    @field_validator("anchor")
+    @classmethod
+    def specific_anchor(cls, value):
+        words = " ".join(value.casefold().split()).strip(" .:;!()[]")
+        if re.fullmatch(
+            r"(?:see\s+)?(?:(?:original|pdf)\s+)*(?:pages?|pp?\.?)"
+            r"\s*#?\s*\d+(?:\s*[-–/]\s*\d+|\s+of\s+\d+)?",
+            words,
+        ):
+            raise ValueError("Cite a source detail within the page")
+        return meaningful(value)
 
 
 class CalculationInput(Record):
@@ -258,12 +268,15 @@ def admit_provider_response(response, model, subject, pages):
     if response.get("status") != "completed":
         return unavailable | {"fatal": "provider_response_not_completed"}
     try:
-        parts = [
-            part
-            for item in response["output"]
-            if item["type"] == "message"
-            for part in item["content"]
-        ]
+        parts = []
+        for item in response["output"]:
+            if item["type"] != "message":
+                continue
+            if item.get("role") != "assistant":
+                return unavailable | {"fatal": "unexpected_message_role"}
+            if item.get("status") != "completed":
+                return unavailable | {"fatal": "provider_message_not_completed"}
+            parts.extend(item["content"])
         texts = [part.get("text") for part in parts if part["type"] == "output_text"]
         if any(part["type"] == "refusal" for part in parts):
             return unavailable | {"fatal": "refusal"}

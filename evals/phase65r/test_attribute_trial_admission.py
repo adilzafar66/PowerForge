@@ -160,7 +160,14 @@ def test_invalid_json_does_not_supply_assertions(raw):
             {
                 "model": LUNA,
                 "status": "completed",
-                "output": [{"type": "message", "content": [{"type": "refusal"}]}],
+                "output": [
+                    {
+                        "type": "message",
+                        "role": "assistant",
+                        "status": "completed",
+                        "content": [{"type": "refusal"}],
+                    }
+                ],
             },
             "refusal",
         ),
@@ -171,6 +178,44 @@ def test_invalid_json_does_not_supply_assertions(raw):
 def test_incomplete_and_refused_responses_cannot_supply_assertions(payload, fatal):
     result = admit_provider_response(payload, LUNA, {"equipment_type": "LV_BREAKER"}, {2})
     assert result["fatal"] == fatal and not result["accepted"]
+
+
+@pytest.mark.parametrize(
+    ("overrides", "fatal"),
+    [
+        ({"status": "incomplete"}, "provider_message_not_completed"),
+        ({"status": "in_progress"}, "provider_message_not_completed"),
+        ({"status": None}, "provider_message_not_completed"),
+        ({"role": "user"}, "unexpected_message_role"),
+        ({"role": "developer"}, "unexpected_message_role"),
+        ({"role": None}, "unexpected_message_role"),
+    ],
+)
+def test_completed_response_rejects_invalid_nested_message(overrides, fatal):
+    message = {
+        "type": "message",
+        "status": "completed",
+        "role": "assistant",
+        "content": [{"type": "output_text", "text": json.dumps({"assertions": [extracted()]})}],
+    }
+    response = {"model": LUNA, "status": "completed", "output": [{"type": "reasoning"}, message]}
+    good = admit_provider_response(response, LUNA, {"equipment_type": "LV_BREAKER"}, {2})
+    assert good["accepted"][0]["assertion"] == extracted()
+    for candidate in ([message | overrides], [message, (message | {"content": []} | overrides)]):
+        denied = admit_provider_response(
+            response | {"output": candidate}, LUNA, {"equipment_type": "LV_BREAKER"}, {2}
+        )
+        assert denied["fatal"] == fatal and not denied["accepted"]
+
+
+@pytest.mark.parametrize("generic", ["See page 2", "See p. 2", "Page 4 of 107", "See PDF page 2."])
+def test_page_only_anchors_quarantine_lone_assertion(generic):
+    valid = extracted(evidence=[{"page": 2, "anchor": "Page 2, Table 11 selected G column"}])
+    invalid = extracted(evidence=[{"page": 2, "anchor": generic}])
+    result = run([valid, invalid])
+    assert result["status"] == "partial"
+    assert result["accepted"] == [{"index": 0, "assertion": valid}]
+    assert [item["index"] for item in result["rejected"]] == [1]
 
 
 def test_preview_arms_and_response_settlement_are_archive_bound(monkeypatch, tmp_path):
@@ -212,6 +257,8 @@ def test_preview_arms_and_response_settlement_are_archive_bound(monkeypatch, tmp
         {"assertions": [extracted(), extracted(evidence=[anchor(3)])]},
         model=LUNA,
     )
+    message = actual["response"]["output"][0]
+    message.update(role="assistant", status="completed")
     publish(response, actual)
     settled = tmp_path / "settled"
     result = admit_preview_response(target, 1, response, settled)
@@ -220,6 +267,13 @@ def test_preview_arms_and_response_settlement_are_archive_bound(monkeypatch, tmp
     assert read_json(settled / "admission.json") == result
     with pytest.raises(ValueError, match="does not bind"):
         admit_preview_response(target, 2, response, tmp_path / "wrong")
+
+    message["status"] = "in_progress"
+    publish(response, actual)
+    blocked = tmp_path / "blocked"
+    result = admit_preview_response(target, 1, response, blocked)
+    assert result["fatal"] == "provider_message_not_completed"
+    assert (blocked / "receipt.json").read_bytes() == response.read_bytes()
 
     modified = read_json(target / "manifest.json")
     modified["requests"][0]["original_pages"].append(3)
