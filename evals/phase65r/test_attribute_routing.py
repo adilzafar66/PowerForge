@@ -249,7 +249,10 @@ def test_cross_window_review_and_relationship_direction(tmp_path, issue, reverse
         if request.stage == PAGE_ANALYSIS:
             rows = [
                 preview_row(page, attribute_routing=True)
-                | {"attribute_evidence": [cue("selection_dependent")] if page == 3 else []}
+                | {
+                    "attribute_evidence": [cue("selection_dependent")] if page == 3 else [],
+                    "roles": ["identification" if page == 1 else "support"],
+                }
                 for page in request.pages
             ]
             if issue == "quarantine" and 1 in request.pages:
@@ -349,3 +352,74 @@ def test_attribute_reduction_capacity_at_two_applicable_hints_per_page(tmp_path)
     assert reduction["estimated_input_tokens"] <= profile.attribute_reduction_input
     assert plan["status"] == "completed"
     assert plan["attribute_selection"] == {"pages": [], "proposals": []}
+
+
+@pytest.mark.parametrize(
+    "scenario, expected",
+    [
+        ("cycle", []),
+        ("chain", [3, 4]),
+        ("quarantined_chain", []),
+        ("unidentified_root", []),
+        ("direct_root", [3, 4]),
+    ],
+)
+def test_selection_dependencies_require_a_grounded_chain(tmp_path, scenario, expected):
+    root = 4 if scenario == "cycle" else 1
+    unresolved = {
+        "pages": [{"first": 3, "last": 3}],
+        "reason": "Generator model selection is outside the window",
+        "awaiting_selection_hint": 1,
+    }
+
+    def reply(request):
+        if request.stage == PAGE_ANALYSIS:
+            rows = [
+                preview_row(page, attribute_routing=True) | {"attribute_evidence": []}
+                for page in request.pages
+            ]
+            for row in rows:
+                match row["page"]:
+                    case 1:
+                        if scenario == "direct_root":
+                            row["attribute_evidence"] = [cue("direct")]
+                        elif scenario != "unidentified_root":
+                            row["roles"] = ["identification"]
+                    case 3:
+                        row["attribute_evidence"] = [cue("selection_dependent")]
+                        if scenario == "quarantined_chain":
+                            row["attribute_evidence"].append(cue("direct") | {"anchor": ""})
+                    case 4:
+                        row["attribute_evidence"] = [cue("selection_dependent")]
+                if scenario == "cycle" and row["page"] in {3, 4}:
+                    row["roles"] = ["identification"]
+            return {"status": "completed", "output": {"pages": rows}}
+        if len(request.pages) == 4:
+            return proposal(
+                # The last link in the chain comes first in the returned proposal.
+                attribute_candidates=[candidate(4, selection=3), candidate(3, selection=root)],
+                relationships=[
+                    {
+                        "source": source,
+                        "target": target,
+                        "kind": "selection_to_reference",
+                        "reason": "Selection matches the reference identifier",
+                    }
+                    for source, target in ((3, 4), (root, 3))
+                ],
+            )
+        return proposal(
+            attribute_candidates=[],
+            unresolved=[unresolved] if scenario != "cycle" and 3 in request.pages else [],
+        )
+
+    profile = replace(Profile(attribute_routing=True), window_pages=2)
+    _, plan = OfflineRunner(profile).run(pdf_path(tmp_path, 4), tmp_path / "run", reply)
+    assert plan["attribute_selection"]["pages"] == expected
+    assert plan["completed_windows"][1]["proposal"]["unresolved"] == (
+        [] if scenario == "cycle" else [unresolved]
+    )
+    assert all(row["retained"] for row in plan["pages"])
+    assert all(
+        ("review" in row["uses"]) == (row["page"] not in expected) for row in plan["pages"][2:]
+    )

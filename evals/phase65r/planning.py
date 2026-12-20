@@ -528,41 +528,79 @@ def project_attribute_selection(page_plan: list[dict], final: dict, provisional:
         for link in final["relationships"]
         if link["kind"] == "shared_identifier"
     }
-    admitted = set()
+    usable_sources = {
+        row["page"]: row["analysis"]
+        for row in page_plan
+        if row["status"] == "completed"
+        and not row["review_reasons"]
+        and row["analysis"] is not None
+        and ENGINEERING_USES.intersection(stage_zero_uses(row["analysis"]))
+    }
+    ready = set()
+    for page, analysis in usable_sources.items():
+        bases = {cue["basis"] for cue in analysis.get("attribute_evidence", [])}
+        if not provisional.get(page) and (
+            "direct" in bases
+            or ("selection_dependent" not in bases and "recognition" in stage_zero_uses(analysis))
+        ):
+            ready.add(page)
+
+    resolved_hints = defaultdict(set)
     decisions = []
+    pending = []
     for candidate in final["attribute_candidates"]:
-        row = by_page[candidate["page"]]
-        source = by_page.get(candidate["selection_page"])
+        page = candidate["page"]
+        row = by_page[page]
+        selection = candidate["selection_page"]
         cue = attribute_hint(row, candidate["hint"])
+        item = candidate | {"evidence": cue}
         decision = "candidate"
         if row["status"] != "completed" or row["review_reasons"]:
             decision = "candidate_page_requires_review"
         elif cue is None or cue["basis"] not in {"direct", "selection_dependent"}:
             decision = "no_applicable_attribute_hint"
-        elif cue["basis"] == "direct" and source is not None:
+        elif cue["basis"] == "direct" and selection is not None:
             decision = "unexpected_selection_dependency"
-        elif cue["basis"] == "selection_dependent" and (
-            source is None
-            or source["status"] != "completed"
-            or source["review_reasons"]
-            or provisional.get(source["page"])
-            or source["analysis"] is None
-            or not ENGINEERING_USES.intersection(stage_zero_uses(source["analysis"]))
-            or any(
-                hint == candidate["hint"] and source["page"] in pages
-                for hint, _, pages in provisional.get(row["page"], [])
-            )
-            or (
-                (source["page"], row["page"]) not in selection_links
-                and frozenset((row["page"], source["page"])) not in shared_ids
-            )
-        ):
+        elif cue["basis"] == "selection_dependent":
             decision = "selection_dependency_unresolved"
-        decisions.append(candidate | {"decision": decision, "evidence": cue})
+            if (
+                selection in usable_sources
+                and (
+                    (selection, page) in selection_links
+                    or frozenset((selection, page)) in shared_ids
+                )
+                and not any(
+                    hint == candidate["hint"] and selection in pages
+                    for hint, _, pages in provisional.get(page, [])
+                )
+            ):
+                pending.append(item)
+        item["decision"] = decision
+        decisions.append(item)
         if decision == "candidate":
-            admitted.add(row["page"])
+            resolved_hints[page].add(candidate["hint"])
 
-    # Evaluate every proposal against the same pre-selection page state.
+    # Only a path from independent selection evidence can enable a dependent page.
+    # Resolve provisional hints before using that page as the source of another link.
+    while pending:
+        waiting = []
+        for item in pending:
+            if item["selection_page"] not in ready:
+                waiting.append(item)
+                continue
+            item["decision"] = "candidate"
+            page = item["page"]
+            resolved_hints[page].add(item["hint"])
+            if page in usable_sources and all(
+                hint in resolved_hints[page] for hint, _, _ in provisional.get(page, [])
+            ):
+                ready.add(page)
+        if len(waiting) == len(pending):
+            break
+        pending = waiting
+
+    admitted = set(resolved_hints)
+    # Publish review and routing after settlement so proposal order cannot affect eligibility.
     for item in decisions:
         row = by_page[item["page"]]
         if item["decision"] != "candidate":
