@@ -17,6 +17,7 @@ from powerforge_engineering_model.registry import (
 
 from .contracts import Relationship, TypeHint, check_component
 from .ledger import locked_run, publish, read_json, unique_keys
+from .offline import verify_trial_plan
 from .planning import reconcile
 from .requests import sha
 from .scoring import GOLD_USES, precision_recall, score
@@ -244,6 +245,8 @@ def stage_zero_plan(binding, rows):
 
 
 def evaluate(plan, reference, gold):
+    if "attribute_selection" in plan:
+        raise ValueError("Score a trial plan through archived settlement verification")
     result = score(plan, reference)
     rows = plan["pages"]
     retained = {row["page"] for row in rows if row["retained"]}
@@ -283,15 +286,22 @@ def evaluate(plan, reference, gold):
         "other_study_information": coverage["study"],
         "verified_role_recall": result["verified_role_recall"],
         "supply_type_proposals": precision_recall(reference_supply, declared_supply),
-        "attribute_selection": attribute_selection(gold, plan["attribute_selection"])
-        if plan.get("attribute_selection") is not None
-        else None,
+        "attribute_selection": None,
         "routing_proxies_not_attribute_selection": shortlist_proxies,
         "proposed_typed_page_relationships": (
             result["relationships"] if result["final_consolidation_available"] else None
         ),
         "equipment_to_page_association": None,
     }
+
+
+def evaluate_trial(source_pdf, trial_plan, reference, gold):
+    verified = verify_trial_plan(source_pdf, trial_plan)
+    selection = verified.pop("attribute_selection")
+    result = evaluate(verified, reference, gold)
+    if selection is not None:
+        result["attribute_selection"] = attribute_selection(gold, {"pages": selection["pages"]})
+    return result
 
 
 def evaluate_files(
@@ -308,6 +318,10 @@ def evaluate_files(
     for source in (original_run, replay_run):
         if (resolved := source.resolve()) == destination or resolved in destination.parents:
             raise ValueError("Evaluation output must be separate from historical artifacts")
+    if trial_plan is not None and (
+        (archive := trial_plan.resolve().parent) == destination or archive in destination.parents
+    ):
+        raise ValueError("Evaluation output must be separate from the trial archive")
     attached = supplementary.read_bytes()
     reference = json.loads(attached, object_pairs_hook=unique_keys)
     original_reference = read_json(original_run / "reference.frozen.json")
@@ -339,16 +353,9 @@ def evaluate_files(
         "recovered_stage_zero_without_stage_one": stage_zero_plan(binding, recovered),
     }
     results = {name: evaluate(plan, reference, gold) for name, plan in views.items()}
-    trial_result = None
-    if trial_plan is not None:
-        trial = read_json(trial_plan)
-        if (
-            trial["source_sha256"] != source
-            or trial["page_count"] != len(pages)
-            or "attribute_selection" not in trial
-        ):
-            raise ValueError("Trial plan must match the source and carry the dedicated route")
-        trial_result = evaluate(trial, reference, gold)
+    trial_result = (
+        evaluate_trial(source_pdf, trial_plan, reference, gold) if trial_plan is not None else None
+    )
     preselected = len(gold["engineer_selected_pages"])
     comparison = compare_references(old, gold)
     submitted_selection = read_json(selection) if selection is not None else None

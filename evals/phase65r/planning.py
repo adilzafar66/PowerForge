@@ -60,6 +60,23 @@ PAGE_COLUMNS = (
 TYPE_COLUMNS = ("type", "context", "subtype", "other_label")
 ANCHOR_COLUMNS = ("kind", "text")
 ATTRIBUTE_COLUMNS = ("basis", "equipment_type", "field_family", "anchor")
+WINDOW_COLUMNS = {
+    "equipment": ("pages", "equipment"),
+    "sections": ("pages", "section_id", "label", "type"),
+    "relationships": ("source", "target", "kind", "reason"),
+    "uses": ("pages", "uses", "reason"),
+    "unresolved": ("pages", "reason", "awaiting_selection_hint"),
+    "attribute_candidates": ("page", "hint", "selection_page", "reason"),
+}
+
+
+def compact_window(summary: dict) -> dict:
+    return {
+        key: [[item[column] for column in WINDOW_COLUMNS[key]] for item in value]
+        if key in WINDOW_COLUMNS
+        else value
+        for key, value in summary.items()
+    }
 
 
 def compact_page(row: dict, *, attribute_routing: bool = False) -> list:
@@ -101,6 +118,7 @@ def candidates(rows: list[dict]) -> list[dict]:
 def consolidate(source, rows, profile, material, execute):
     """Use complete rows in the first pass and bound every subsequent reduction."""
     proposed = []
+    proposal_scopes = {}
     failures = []
     consolidation_diagnostics = []
     local_anchors = candidates(rows)
@@ -151,6 +169,8 @@ def consolidate(source, rows, profile, material, execute):
             failures.append((affected, f"consolidation_{result['status']}"))
         else:
             proposed.append((request.identity, final, output))
+            if profile.attribute_routing:
+                proposal_scopes[request.identity] = request.pages
             if result["status"] == "partial":
                 affected = tuple(sorted({page for issue in diagnostics for page in issue["pages"]}))
                 # Use singleton spans so scattered errors do not mark intervening pages.
@@ -204,7 +224,12 @@ def consolidate(source, rows, profile, material, execute):
             if pages[0] <= candidate["pages"][0] and candidate["pages"][-1] <= pages[-1]
         ]
         child_windows = [
-            {"scope": scope(child.pages), "summary": child.summary}
+            {
+                "scope": scope(child.pages),
+                "summary": (
+                    compact_window(child.summary) if profile.attribute_routing else child.summary
+                ),
+            }
             | ({"recovery_pages": child.affected_pages} if child.affected_pages else {})
             for child in group
         ]
@@ -225,12 +250,27 @@ def consolidate(source, rows, profile, material, execute):
         if profile.attribute_routing:
             # The final pass can resolve a selection from another window even
             # when neither window could propose the complete candidate.
-            context["attribute_index_columns"] = ("page", "hint", *ATTRIBUTE_COLUMNS)
+            cues = [cue for cue in candidate_cues if pages[0] <= cue[0] <= pages[-1]]
+            types = sorted({cue[3] for cue in cues if cue[3] is not None})
+            type_indexes = {name: index for index, name in enumerate(types)}
+            context["attribute_index_columns"] = (
+                "page",
+                "hint",
+                "basis",
+                "equipment_type_index",
+                "field_family",
+                "anchor",
+            )
+            context["attribute_equipment_types"] = types
             context["attribute_index"] = [
-                cue for cue in candidate_cues if pages[0] <= cue[0] <= pages[-1]
+                [page, hint, basis, type_indexes.get(equipment_type), field, anchor]
+                for page, hint, basis, equipment_type, field, anchor in cues
             ]
+            context["window_columns"] = WINDOW_COLUMNS
         try:
-            request = consolidation_request(source, pages, context, parent_ids, profile, material)
+            request = consolidation_request(
+                source, pages, context, parent_ids, profile, material, final_reduction=final
+            )
             return accept(request, final, execute(request))
         except RequestLimit:
             return None
@@ -295,7 +335,15 @@ def consolidate(source, rows, profile, material, execute):
         proposal["unresolved"] or any("review" in use["uses"] for use in proposal["uses"])
         for _, _, proposal in proposed
     )
-    page_plan = reconcile(rows, proposed, failures, allow_exclusions=not (incomplete or uncertain))
+    provisional = defaultdict(list)
+    page_plan = reconcile(
+        rows,
+        proposed,
+        failures,
+        allow_exclusions=not (incomplete or uncertain),
+        proposal_scopes=proposal_scopes,
+        provisional=provisional,
+    )
     selection = {}
     if profile.attribute_routing:
         unavailable = any(
@@ -306,13 +354,27 @@ def consolidate(source, rows, profile, material, execute):
         )
         selection = {
             "attribute_selection": (
-                project_attribute_selection(page_plan, final_output)
+                project_attribute_selection(page_plan, final_output, provisional)
                 if final_output is not None
                 and "attribute_candidates" in final_output
                 and not unavailable
                 else None
             )
         }
+        settled = {
+            (item["page"], item["hint"])
+            for item in (selection["attribute_selection"] or {}).get("proposals", [])
+            if item["decision"] == "candidate"
+        }
+        for row in page_plan:
+            pending = {
+                reason
+                for hint, reason, _ in provisional[row["page"]]
+                if (row["page"], hint) not in settled
+            }
+            if pending:
+                row["review_reasons"] = sorted(set(row["review_reasons"]) | pending)
+                row["uses"] = sorted(set(row["uses"]) | {"review"})
     return {
         "document_type": document_type,
         "whole_document_result": final_output if "document_type" in (final_output or {}) else None,
@@ -335,7 +397,13 @@ def consolidate(source, rows, profile, material, execute):
 
 
 def reconcile(
-    rows: list[dict], proposals: list[tuple], failures: list[tuple], *, allow_exclusions: bool
+    rows: list[dict],
+    proposals: list[tuple],
+    failures: list[tuple],
+    *,
+    allow_exclusions: bool,
+    proposal_scopes: dict | None = None,
+    provisional: dict | None = None,
 ) -> list[dict]:
     by_page = {}
     relationship_pages = set()
@@ -361,7 +429,7 @@ def reconcile(
             "proposed_exclusions": [],
             "advisory_equipment": list((output or {}).get("equipment", [])),
         }
-    for _, final, data in proposals:
+    for request_id, final, data in proposals:
         if "attribute_candidates" in data:
             output = AdmittedAttributeConsolidation.model_validate(data)
             for item in output.attribute_candidates:
@@ -391,7 +459,22 @@ def reconcile(
                         row["review_reasons"].add(proposal.reason)
         for uncertainty in output.unresolved:
             for page in numbers(uncertainty.pages):
-                by_page[page]["review_reasons"].add(uncertainty.reason)
+                row = by_page[page]
+                hint = getattr(uncertainty, "awaiting_selection_hint", None)
+                if (
+                    hint is not None
+                    and not final
+                    and provisional is not None
+                    and proposal_scopes
+                    and row["status"] == "completed"
+                    and (cue := attribute_hint(row, hint)) is not None
+                    and cue["basis"] == "selection_dependent"
+                ):
+                    provisional[page].append(
+                        (hint, uncertainty.reason, proposal_scopes[request_id])
+                    )
+                else:
+                    row["review_reasons"].add(uncertainty.reason)
     for pages, reason in failures:
         for page in pages:
             by_page[page]["review_reasons"].add(reason)
@@ -427,22 +510,30 @@ def reconcile(
     return list(by_page.values())
 
 
-def project_attribute_selection(page_plan: list[dict], final: dict) -> dict:
+def attribute_hint(row: dict, index: int) -> dict | None:
+    cues = (row["analysis"] or {}).get("attribute_evidence", [])
+    return cues[index - 1] if 1 <= index <= len(cues) else None
+
+
+def project_attribute_selection(page_plan: list[dict], final: dict, provisional: dict) -> dict:
     """Publish only final, evidence-bound candidates. Preserve blocked proposals for review."""
     by_page = {row["page"]: row for row in page_plan}
-    links = {
+    selection_links = {
+        (link["source"], link["target"])
+        for link in final["relationships"]
+        if link["kind"] == "selection_to_reference"
+    }
+    shared_ids = {
         frozenset((link["source"], link["target"]))
         for link in final["relationships"]
-        if link["kind"] in {"selection_to_reference", "shared_identifier"}
+        if link["kind"] == "shared_identifier"
     }
     admitted = set()
     decisions = []
     for candidate in final["attribute_candidates"]:
         row = by_page[candidate["page"]]
         source = by_page.get(candidate["selection_page"])
-        cues = (row["analysis"] or {}).get("attribute_evidence", [])
-        index = candidate["hint"] - 1
-        cue = cues[index] if 0 <= index < len(cues) else None
+        cue = attribute_hint(row, candidate["hint"])
         decision = "candidate"
         if row["status"] != "completed" or row["review_reasons"]:
             decision = "candidate_page_requires_review"
@@ -454,8 +545,17 @@ def project_attribute_selection(page_plan: list[dict], final: dict) -> dict:
             source is None
             or source["status"] != "completed"
             or source["review_reasons"]
-            or not ENGINEERING_USES.intersection(source["uses"])
-            or frozenset((row["page"], source["page"])) not in links
+            or provisional.get(source["page"])
+            or source["analysis"] is None
+            or not ENGINEERING_USES.intersection(stage_zero_uses(source["analysis"]))
+            or any(
+                hint == candidate["hint"] and source["page"] in pages
+                for hint, _, pages in provisional.get(row["page"], [])
+            )
+            or (
+                (source["page"], row["page"]) not in selection_links
+                and frozenset((row["page"], source["page"])) not in shared_ids
+            )
         ):
             decision = "selection_dependency_unresolved"
         decisions.append(candidate | {"decision": decision, "evidence": cue})

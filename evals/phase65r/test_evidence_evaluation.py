@@ -99,13 +99,8 @@ def test_historical_roles_are_diagnostics_with_no_attribute_shortlist():
     assert scores["equipment_to_page_association"] is None
     assert scores["routing_proxies_not_attribute_selection"]["support"]["precision"] == 0.5
     assert scores["proposed_typed_page_relationships"] is None
-    trial = evaluate(plan | {"attribute_selection": {"pages": [2]}}, reference, gold)
-    assert trial["attribute_selection"]["matched_pages"] == [2]
-    assert trial["attribute_selection"]["recall"] == 0.5
-    assert (
-        trial["routing_proxies_not_attribute_selection"]
-        == (scores["routing_proxies_not_attribute_selection"])
-    )
+    with pytest.raises(ValueError, match="trial"):
+        evaluate(plan | {"attribute_selection": {"pages": [2]}}, reference, gold)
 
 
 def test_attribute_selection_rejects_unknown_or_repeated_pages():
@@ -113,3 +108,87 @@ def test_attribute_selection_rejects_unknown_or_repeated_pages():
     for pages in ([1, 1], [True], [5]):
         with pytest.raises(ValueError, match="distinct original PDF page"):
             attribute_selection(gold, {"pages": pages})
+
+
+def test_trial_score_is_reconstructed_from_archived_admissions(tmp_path):
+    from copy import deepcopy
+
+    from evals.phase65r.evidence_evaluation import evaluate_trial
+    from evals.phase65r.ledger import publish, read_json
+    from evals.phase65r.offline import OfflineRunner
+    from evals.phase65r.requests import DOCUMENT_CONSOLIDATION, PAGE_ANALYSIS, Profile
+    from evals.phase65r.test_attribute_routing import candidate, cue
+    from evals.phase65r.test_offline import pdf_path, proposal
+
+    source = pdf_path(tmp_path, 4)
+    archive = tmp_path / "archive"
+
+    def reply(request):
+        if request.stage == PAGE_ANALYSIS:
+            return {
+                "status": "completed",
+                "output": {
+                    "pages": [
+                        preview_row(page, attribute_routing=True)
+                        | {
+                            "attribute_evidence": [
+                                cue("direct") if page == 2 else cue("corroborating")
+                            ]
+                        }
+                        for page in request.pages
+                    ]
+                },
+            }
+        return proposal(attribute_candidates=[candidate(2), candidate(3)])
+
+    summary, _ = OfflineRunner(Profile(attribute_routing=True)).run(source, archive, reply)
+    gold = reference_document() | {"source_sha256": summary["source_sha256"]}
+    reference = {"status": "synthetic", "documents": [gold]}
+    path = archive / "plan.json"
+    scores = evaluate_trial(source, path, reference, gold)
+    assert scores["attribute_selection"]["matched_pages"] == [2]
+    assert scores["attribute_selection"]["recall"] == 0.5
+    assert scores["attribute_selection"]["additional_pages"] == []
+    assert scores["routing_proxies_not_attribute_selection"]["support"]["additional_pages"] == [
+        3,
+        4,
+    ]
+
+    original = read_json(path)
+    for altered in (
+        original | {"attribute_selection": {"pages": [2]}},
+        original | {"attribute_selection": None},
+        original | {"whole_document_result": None},
+        original | {"completed_windows": []},
+    ):
+        publish(path, altered)
+        with pytest.raises(ValueError, match="Inconsistent trial plan"):
+            evaluate_trial(source, path, reference, gold)
+
+    altered = deepcopy(original)
+    altered["attribute_selection"]["pages"] = [2, 3]
+    altered["attribute_selection"]["proposals"][1].update(
+        decision="candidate", evidence=cue("direct")
+    )
+    altered["pages"][2]["analysis"]["attribute_evidence"] = [cue("direct")]
+    altered["pages"][2].update(uses=["attribute_candidate", "support"], review_reasons=[])
+    publish(path, altered)
+    with pytest.raises(ValueError, match="Stored plan differs from the archived admissions"):
+        evaluate_trial(source, path, reference, gold)
+
+    publish(path, original)
+    attempt_dir = (
+        archive
+        / "units"
+        / next(
+            item["identity"]
+            for item in summary["requests"]
+            if item["stage"] == DOCUMENT_CONSOLIDATION
+        )
+    )
+    attempt = read_json(attempt_dir / "latest.json")
+    attempt["output"]["attribute_candidates"][0]["reason"] = "Modified archived decision"
+    publish(attempt_dir / "latest.json", attempt)
+    publish(attempt_dir / f"attempt-{attempt['attempt_id']}.json", attempt)
+    with pytest.raises(ValueError, match="Local settlement integrity check failed"):
+        evaluate_trial(source, path, reference, gold)

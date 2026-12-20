@@ -63,6 +63,7 @@ class Profile:
     output_usd_per_million: float = 4.50
     max_pdf_bytes: int = 250 * 1024**2
     attribute_routing: bool = False
+    attribute_reduction_input: int = 22_000
 
     def __post_init__(self):
         if self.detail != "high" or not 1 <= self.long_edge <= 1200:
@@ -77,6 +78,7 @@ class Profile:
         if not self.attribute_routing:
             # Keep historical profile and request identities byte-for-byte reproducible.
             del settings["attribute_routing"]
+            del settings["attribute_reduction_input"]
         return {
             **settings,
             "renderer": {
@@ -249,6 +251,8 @@ def consolidation_request(
     upstream: tuple[str, ...],
     profile: Profile,
     material: dict,
+    *,
+    final_reduction: bool = False,
 ) -> Request:
     return build_request(
         source,
@@ -258,6 +262,11 @@ def consolidation_request(
         profile,
         material,
         upstream=upstream,
+        input_limit=(
+            profile.attribute_reduction_input
+            if profile.attribute_routing and final_reduction
+            else None
+        ),
     )
 
 
@@ -272,9 +281,12 @@ def build_request(
     image_tokens: int = 0,
     rendition: tuple[dict, ...] = (),
     upstream: tuple[str, ...] = (),
+    input_limit: int | None = None,
 ) -> Request:
     analysis = stage == PAGE_ANALYSIS
     input_cap = profile.analysis_input if analysis else profile.consolidation_input
+    if input_limit is not None:
+        input_cap = input_limit
     output_cap = profile.analysis_output if analysis else profile.consolidation_output
     body = {
         "model": profile.model,

@@ -6,6 +6,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from itertools import batched
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import BoundedSemaphore, Lock
 from time import monotonic
 
@@ -14,7 +15,7 @@ import pymupdf
 from powerforge_extraction.identities import identity_hash
 
 from .contracts import provider_schema
-from .ledger import inspect, locked_run, publish, read_json, settle
+from .ledger import inspect, locked_run, publish, read_json, settle, verify_settlement
 from .planning import consolidate
 from .requests import (
     DOCUMENT_CONSOLIDATION,
@@ -47,7 +48,11 @@ class OfflineRunner:
         *,
         retry_failed=False,
         stage_one_preview=None,
+        dense_preview=False,
+        verification_source=None,
     ):
+        if verification_source is not None and (reply is not None or stage_one_preview is not None):
+            raise ValueError("Trial verification requires archived settlements")
         started = monotonic()
         pdf_bytes = source_bytes(pdf_path, self.profile)
         source = sha(pdf_bytes)
@@ -57,6 +62,11 @@ class OfflineRunner:
             units = directory / "units"
             units.mkdir(mode=0o700, exist_ok=True)
             binding = {"source_sha256": source, "page_count": len(pdf), "profile": self.material}
+            if verification_source is not None and (
+                read_json(verification_source / "manifest.json") != binding
+                or directory.resolve() == verification_source.resolve()
+            ):
+                raise ValueError("Trial archive must match the source and current profile")
             manifest = directory / "manifest.json"
             if manifest.is_file() and read_json(manifest) != binding:
                 raise ValueError("Run directory is already bound to a different source or profile")
@@ -68,7 +78,12 @@ class OfflineRunner:
 
             def execute(request, transport=reply):
                 nonlocal active, peak
-                if transport is None:
+                if verification_source is not None:
+                    archived = verification_source / "units" / request.identity
+                    attempt = read_json(archived / "latest.json")
+                    digest = verify_settlement(archived, request, attempt)
+                    result = attempt | {"admission_sha256": digest}
+                elif transport is None:
                     result = None
                     inspect(units, request)
                 else:
@@ -146,7 +161,7 @@ class OfflineRunner:
                 raise ValueError("Missing or repeated page in the local index")
             analysis_ms = round((monotonic() - analysis_started) * 1000, 2)
             result = None
-            if reply is not None:
+            if reply is not None or verification_source is not None:
                 result = consolidate(source, rows, self.profile, self.material, execute)
                 publish(directory / "plan.json", binding | result)
             if stage_one_preview is not None:
@@ -164,7 +179,7 @@ class OfflineRunner:
                 def preview(request):
                     execute(request, None)
                     if self.profile.attribute_routing:
-                        output = preview_attribute_window(request.pages)
+                        output = preview_attribute_window(request.pages, dense=dense_preview)
                         return {
                             "status": "completed",
                             "result_sha256": identity_hash(output),
@@ -209,7 +224,35 @@ class OfflineRunner:
             return summary, result
 
 
-def preview_row(page: int, *, attribute_routing: bool = False) -> dict:
+def verify_trial_plan(source_pdf: Path, plan_path: Path) -> dict:
+    """Rebuild the trial from its bound requests and archived admissions before scoring."""
+    try:
+        trial = read_json(plan_path)
+        if not isinstance(trial, dict) or not isinstance(trial.get("profile"), dict):
+            raise ValueError("Expected a plan with a bound request profile")
+        settings = {
+            key: value
+            for key, value in trial["profile"].items()
+            if key not in {"renderer", "contracts"}
+        }
+        if settings.get("attribute_routing") is not True:
+            raise ValueError("Expected the dedicated attribute-routing profile")
+        with TemporaryDirectory(prefix="phase65r-trial-") as scratch:
+            OfflineRunner(Profile(**settings)).run(
+                source_pdf, Path(scratch), verification_source=plan_path.parent
+            )
+            verified = read_json(Path(scratch) / "plan.json")
+        timing = "offline_consolidation_ms"
+        if identity_hash({key: value for key, value in trial.items() if key != timing}) != (
+            identity_hash({key: value for key, value in verified.items() if key != timing})
+        ):
+            raise ValueError("Stored plan differs from the archived admissions")
+    except (KeyError, TypeError, ValueError, OSError) as exc:
+        raise ValueError(f"Inconsistent trial plan or archive. {exc}") from exc
+    return verified
+
+
+def preview_row(page: int, *, attribute_routing: bool = False, dense: bool = False) -> dict:
     """A synthetic normal-density shape with no corpus-dependent cues."""
     row = {
         "page": page,
@@ -245,14 +288,21 @@ def preview_row(page: int, *, attribute_routing: bool = False) -> dict:
                 "anchor": "Trip curves for available options",
             },
         ]
+        if dense:
+            row["attribute_evidence"][0]["anchor"] = (
+                f"Frame designation and marked rating row {page:03}"
+            )
+            row["attribute_evidence"][1].update(
+                basis="direct", anchor=f"Protection curve marked operating point {page:03}"
+            )
     return row
 
 
-def preview_attribute_window(pages: tuple[int, ...]) -> dict:
+def preview_attribute_window(pages: tuple[int, ...], *, dense: bool = False) -> dict:
     """Populate reduction previews with synthetic window proposals, not source findings."""
     first, last = pages[0], pages[-1]
     span = [{"first": first, "last": last}]
-    targets = pages[1::3][:32]
+    targets = pages[1:33] if dense else pages[1::3][:32]
     return {
         "document_type": "MIXED_DOCUMENT",
         "equipment": [],
@@ -269,7 +319,12 @@ def preview_attribute_window(pages: tuple[int, ...]) -> dict:
                 "source": first,
                 "target": page,
                 "kind": "selection_to_reference",
-                "reason": "Illustrative selection to rating-table relationship",
+                "reason": (
+                    "Model selection identifies the applicable marked configuration "
+                    f"on source page {page:03}"
+                    if dense
+                    else "Illustrative selection to rating-table relationship"
+                ),
             }
             for page in targets
         ],
@@ -278,11 +333,16 @@ def preview_attribute_window(pages: tuple[int, ...]) -> dict:
         "attribute_candidates": [
             {
                 "page": page,
-                "hint": 1,
-                "selection_page": first,
-                "reason": "Illustrative selected rating row that needs a second page",
+                "hint": hint,
+                "selection_page": first if hint == 1 else None,
+                "reason": (
+                    f"Marked applicability on engineering selection row {page:03} cue {hint}"
+                    if dense
+                    else "Illustrative selected rating row that needs a second page"
+                ),
             }
-            for page in targets
+            for page in (pages[1:21] if dense else targets)
+            for hint in ((1, 2) if dense else (1,))
         ],
     }
 
@@ -298,6 +358,7 @@ def main() -> None:
         command.add_argument("directory", type=Path)
         command.add_argument("--attribute-routing", action="store_true")
     preflight.add_argument("--preview-consolidation", action="store_true")
+    preflight.add_argument("--dense-preview", action="store_true")
     replay.add_argument("replies", type=Path, help="Local <request identity>.json envelopes")
     replay.add_argument("--retry-failed", action="store_true", help="Re-read failed local fixtures")
     schemas = commands.add_parser("schemas", help="Export the exact provider schemas locally")
@@ -331,11 +392,16 @@ def main() -> None:
         attribute_routing=args.attribute_routing,
         page_batch=19 if args.attribute_routing else 20,
     )
+    dense_preview = getattr(args, "dense_preview", False)
+    if dense_preview and not (profile.attribute_routing and args.preview_consolidation):
+        parser.error("--dense-preview requires --attribute-routing and --preview-consolidation")
     preview = None
     if getattr(args, "preview_consolidation", False):
 
         def preview(page):
-            return preview_row(page, attribute_routing=profile.attribute_routing)
+            return preview_row(
+                page, attribute_routing=profile.attribute_routing, dense=dense_preview
+            )
 
     summary, _ = OfflineRunner(profile).run(
         args.source,
@@ -343,6 +409,7 @@ def main() -> None:
         reply,
         retry_failed=getattr(args, "retry_failed", False),
         stage_one_preview=preview,
+        dense_preview=dense_preview,
     )
     print(
         f"{summary['analysis_requests']} Page Analysis, "

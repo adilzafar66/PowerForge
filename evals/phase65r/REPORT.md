@@ -464,7 +464,7 @@ Use the current `gpt-5.4-mini-2026-03-17` candidate, 1,200 px lossless inputs an
 The [executable evaluation](evidence_evaluation.py) writes the supplemental snapshot, complete page differences, missed and additional pages and offline scores to a separate private directory. The active local result is `private/r13c-cummins-14p/evaluation/evaluation.json`. The prior 16-page result remains at `private/r13c-cummins/final-evaluation/evaluation.json`. The benchmark amendment does not change the proposed request settings or budget. The **59-test offline suite**, lint and formatting passed. No paid provider calls, database mutations or production changes were made. Stop for independent review before any new live pilot or R1.4 work.
 
 
-## R1.3C — Attribute-routing prototype and offline preflight
+## R1.3D — Attribute-routing prototype and offline preflight
 
 The opt-in `--attribute-routing` profile implements the dedicated candidate route for offline evaluation. It uses the [Stage 0 prompt](prompts/page_analysis_attributes.txt), [Stage 1 prompt](prompts/document_consolidation_attributes.txt), and [trial schemas](contracts.py). The default profile, original prompt/schema fingerprints, and historical Cummins responses and scores stay intact.
 
@@ -475,7 +475,7 @@ The opt-in `--attribute-routing` profile implements the dedicated candidate rout
 | Consolidation and recovery | First-pass requests carry the Stage 0 hints. The reduction carries an indexed copy of direct and selection-dependent hints so it can consider links that cross window boundaries. Intermediate proposals remain available without granting selection authority. Only evidence-backed final proposals enter the attribute shortlist. Blocked proposals retain explicit review reasons. Missing or wholly quarantined final components yield an unavailable shortlist. Existing protections block conflicting exclusions and retain independent context. |
 | Scoring boundary | The new route proposes pages for later detailed work. It does not extract attribute values, establish equipment ownership, or invoke Stage 4. The offline evaluator reads a trial plan after settlement using `--trial-plan` and scores its exact shortlist separately from recognition, support and equivalent-evidence review. The engineer-approved 14-page reference and occurrence groups enter scoring only. |
 
-### Request preflight and verification
+### Initial request preflight and verification at `30e4a27`
 
 The first 20-page trial preflight split three Stage 0 groups at the existing 32,000 estimated input-token limit. Together with the consolidation preview, it produced 12 planned attempts and a US$0.412248 reservation. Capping the trial groups at 19 pages kept six Stage 0 requests and all 107 original renditions. A comparison against the prior default-profile preflight reproduced its original request identities, body digests and profile. The trial uses the same pinned model, 1,200 px render, high detail, output caps and concurrency. Only the opt-in prompts, schemas, context, and trial batch size change.
 
@@ -501,3 +501,37 @@ Reproduce the exact schema exports and request preflight locally:
 ```
 
 The private `attribute-routing-review-preflight/pilot-proposal.json` pins the six exact Stage 0 request identities, model configuration, original and 14-page reference digests, and the proposed call and cost limits. The **69-test offline suite** passed, including provider-schema shape, cross-window selection links, quarantine, missing and blocked candidates, unaffected independent routes, cache reuse, and exact shortlist scoring. Lint, formatting and whitespace checks passed. Stop for independent review and explicit approval before any paid pilot or transfer. No provider calls, production changes, database writes or R1.4 work were performed.
+
+### R1.3D independent-review corrective pass
+
+Regression tests run against `30e4a27` reproduced four failures. A final dependency could not clear an intermediate review marker, a shortlist with only page numbers received trial credit, a reversed selection link incorrectly admitted a candidate, and a 107-page fixture with two applicable hints per page never produced a final reduction request. The baseline report also assigned the prototype to R1.3C. R1.3C established the supplementary reference and evaluation methodology. The prototype and this corrective pass belong to R1.3D.
+
+- **Provisional review.** A window can record a missing external selection using `awaiting_selection_hint` on a single-page unresolved record. Only a completed Stage 0 `selection_dependent` hint can receive this treatment. The page stays retained and the window record remains in the diagnostics. The matching provisional reason clears only after a final candidate links to completed engineering evidence from outside that window. Other hints still pending, generic Stage 0 or Stage 1 uncertainty, final review, quarantine and recovery continue to require review. The Stage 0 prompt distinguishes missing external context from ambiguous or unreadable evidence. The Stage 1 prompt reserves the marker for the former.
+- **Link direction.** `selection_to_reference` runs from the selection page to the attribute-reference page. `shared_identifier` supports either direction. Intermediate links remain proposals. Only an admitted final link can establish the dependency for the shortlist.
+- **Trial scoring.** `--trial-plan` uses the plan's adjacent manifest and settled request archive. The evaluator rebuilds the exact requests from the source and bound profile, verifies their archived admissions, and recomputes the final plan in a temporary directory. It rejects differences in the shortlist, final proposals, evidence, recovery, or routing. It scores only the recomputed candidate pages. An unavailable final selection remains unavailable. Manually supplied page lists and equivalent-evidence reviews stay in the separate `--selection` comparison. The archived run is read-only during verification.
+- **Reduction context.** Window components use shared column definitions, and indexed cues use a local equipment-type lookup. The reduction retains original page and hint indexes, evidence text, field families, dependency endpoints, reasons, window scopes and recovery pages. The request identity still binds its upstream settlements, and the complete intermediate projections remain in the local plan. Compaction alone left the dense reduction above 16,000 estimated input tokens. The trial therefore allows **22,000** estimated input tokens for the final reduction only. The 16,000-token cap remains on first-pass and intermediate consolidation. Model, reasoning, rendering, concurrency and request-output ceilings remain pinned.
+
+#### Corrected Cummins preflight
+
+Both previews prepared six Stage 0 requests with the trial's 19-page cap, two first-pass windows and one final reduction. They used all 107 original source renditions. Stage 1 inputs were synthetic. The dense preview carried 214 applicable cues with original hint positions, 40 candidate proposals per window, and 32 directed relationships per window. The regression checks that the compact payload reconstructs those window proposals and preserves the two upstream settlements.
+
+| Stage 1 request | Scope | Normal estimated input tokens | Dense estimated input tokens | Dense body bytes |
+| --- | --- | ---: | ---: | ---: |
+| First-pass window 1 | 1–53 | 14,213 | 14,690 | 31,062 |
+| First-pass window 2 | 54–107 | 14,406 | 14,892 | 31,501 |
+| Final reduction | 1–107 | 11,538 | 20,277 | 42,132 |
+
+The normal preview reserved **US$0.351096** and the dense preview **US$0.358372**, each using the full 43,008 combined output-token caps. The nine-attempt estimate at all applicable input and output caps is **US$0.378036**, within the proposed **US$0.38** ceiling. Keep the proposed maximum at six Stage 0 and three Stage 1 attempts, two in flight, and zero automatic retries. Real response density can change the window count or make a request exceed a limit. Before dispatch, verify actual bodies and cumulative reservation, and stop if the plan requires a fourth consolidation attempt or exceeds the monetary ceiling. Provider acceptance, actual token use and shortlist quality require a separately approved live pilot.
+
+Reproduce the dense preflight locally:
+
+```sh
+.venv/bin/python -m evals.phase65r.offline preflight \
+  /Users/adilzafar/Downloads/powerforge_test_data/generator_drawings_cummins.pdf \
+  evals/phase65r/private/r13d-cummins-corrective-dense \
+  --attribute-routing --preview-consolidation --dense-preview
+```
+
+The normal preview omits `--dense-preview` and uses a separate output directory. Corrected request summaries and the local pilot proposal are in `private/r13d-cummins-corrective-dense/`. The exact trial schemas are in `private/r13d-cummins-corrective-schemas/`.
+
+All **81 offline tests** passed, along with lint, formatting and whitespace checks. The full default-profile Cummins preflight reproduced the request identities and body hashes from `30e4a27`, including consolidation. All 51 attested original pilot artifacts still match their recorded digests. The 14-page historical evaluation and supplementary snapshot reproduced byte for byte. Neither frozen reference digest nor benchmark-only fields appeared in the inspected trial requests. The work stops for independent review. No paid calls, production changes, database mutations or R1.3E execution took place.

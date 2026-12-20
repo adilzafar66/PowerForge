@@ -141,6 +141,18 @@ class Unresolved(Scoped):
     reason: Reason
 
 
+class AttributeUnresolved(Unresolved):
+    awaiting_selection_hint: Annotated[int, Field(ge=1, le=2)] | None
+
+    @model_validator(mode="after")
+    def check_hint_scope(self) -> Self:
+        if self.awaiting_selection_hint is not None and (
+            len(self.pages) != 1 or self.pages[0].first != self.pages[0].last
+        ):
+            raise ValueError("A pending selection must reference a single page and hint")
+        return self
+
+
 class Relationship(WireModel):
     source: Page
     target: Page
@@ -198,6 +210,7 @@ class AdmittedConsolidation(ConsolidationComponents):
 
 
 class AttributeConsolidation(DocumentConsolidation):
+    unresolved: Annotated[list[AttributeUnresolved], Field(max_length=24)]
     attribute_candidates: AttributeCandidates
 
     def check_scope(self, allowed: tuple[int, ...]) -> None:
@@ -211,6 +224,7 @@ class AttributeConsolidation(DocumentConsolidation):
 
 
 class AdmittedAttributeConsolidation(AdmittedConsolidation):
+    unresolved: Annotated[list[AttributeUnresolved], Field(max_length=24)]
     attribute_candidates: AttributeCandidates
 
 

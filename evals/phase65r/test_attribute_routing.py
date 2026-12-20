@@ -2,7 +2,7 @@ import json
 from dataclasses import replace
 
 import pytest
-from evals.phase65r.offline import OfflineRunner, preview_row
+from evals.phase65r.offline import OfflineRunner, preview_attribute_window, preview_row
 from evals.phase65r.requests import PAGE_ANALYSIS, Profile
 from evals.phase65r.test_offline import pdf_path, proposal, use
 from jsonschema import Draft202012Validator
@@ -219,3 +219,133 @@ def test_recovery_on_one_candidate_keeps_independent_supported_candidate(tmp_pat
     assert plan["attribute_selection"]["pages"] == [1, 3]
     assert plan["consolidation_diagnostics"][0]["pages"] == [2]
     assert plan["pages"][1]["uses"] == ["review", "support"]
+
+
+@pytest.mark.parametrize(
+    "issue, reverse, kind, expected",
+    [
+        ("provisional", False, "selection_to_reference", [3]),
+        ("genuine", False, "selection_to_reference", []),
+        ("final", False, "selection_to_reference", []),
+        ("quarantine", False, "selection_to_reference", []),
+        ("stage_zero", False, "selection_to_reference", []),
+        ("no_final_proposal", False, "selection_to_reference", []),
+        ("different_hint", False, "selection_to_reference", []),
+        ("provisional", True, "selection_to_reference", []),
+        (None, True, "selection_to_reference", []),
+        (None, True, "shared_identifier", [3]),
+    ],
+)
+def test_cross_window_review_and_relationship_direction(tmp_path, issue, reverse, kind, expected):
+    source, target = (3, 1) if reverse else (1, 3)
+    link = {"source": source, "target": target, "kind": kind, "reason": "Same marked frame"}
+    unresolved = {
+        "pages": [{"first": 3, "last": 3}],
+        "reason": "Applicability remains unresolved",
+        "awaiting_selection_hint": {"genuine": None, "different_hint": 2}.get(issue, 1),
+    }
+
+    def reply(request):
+        if request.stage == PAGE_ANALYSIS:
+            rows = [
+                preview_row(page, attribute_routing=True)
+                | {"attribute_evidence": [cue("selection_dependent")] if page == 3 else []}
+                for page in request.pages
+            ]
+            if issue == "quarantine" and 1 in request.pages:
+                rows[0]["attribute_evidence"] = [cue("direct") | {"anchor": ""}]
+            if issue == "stage_zero" and 3 in request.pages:
+                rows[request.pages.index(3)]["uncertainty_reasons"] = ["Two competing marked rows"]
+            return {"status": "completed", "output": {"pages": rows}}
+        if len(request.pages) == 4:
+            return proposal(
+                attribute_candidates=[]
+                if issue == "no_final_proposal"
+                else [candidate(3, selection=1)],
+                relationships=[link],
+                unresolved=[unresolved] if issue == "final" else [],
+            )
+        return proposal(
+            attribute_candidates=[],
+            unresolved=[unresolved]
+            if issue
+            in {
+                "provisional",
+                "genuine",
+                "quarantine",
+                "stage_zero",
+                "no_final_proposal",
+                "different_hint",
+            }
+            and 3 in request.pages
+            else [],
+        )
+
+    profile = replace(Profile(attribute_routing=True), window_pages=2)
+    _, plan = OfflineRunner(profile).run(pdf_path(tmp_path, 4), tmp_path / "run", reply)
+    assert plan["attribute_selection"]["pages"] == expected
+    assert plan["pages"][2]["retained"]
+    assert ("review" in plan["pages"][2]["uses"]) == (not expected)
+    if issue == "provisional" and expected:
+        assert plan["completed_windows"][1]["proposal"]["unresolved"] == [unresolved]
+
+
+def test_attribute_reduction_capacity_at_two_applicable_hints_per_page(tmp_path):
+    profile = replace(Profile(attribute_routing=True), page_batch=19)
+
+    def reply(request):
+        if request.stage == PAGE_ANALYSIS:
+            return response_rows(
+                request,
+                [preview_row(page, attribute_routing=True, dense=True) for page in request.pages],
+            )
+        context = json.loads(json.loads(request.body)["input"][0]["content"][0]["text"])
+        if "windows" in context:
+            assert len(context["attribute_index"]) == 214
+            assert len(context["windows"]) == 2
+            assert context["attribute_equipment_types"] == ["LV_BREAKER"]
+            assert context["attribute_index"][0] == [
+                1,
+                1,
+                "selection_dependent",
+                0,
+                "rating",
+                "Frame designation and marked rating row 001",
+            ]
+            assert context["attribute_index"][-1] == [
+                107,
+                2,
+                "direct",
+                0,
+                "protection",
+                "Protection curve marked operating point 107",
+            ]
+            assert len(request.upstream) == 2
+            for window in context["windows"]:
+                first, last = window["scope"]
+                expected = preview_attribute_window(tuple(range(first, last + 1)), dense=True)
+                decoded = {
+                    key: [
+                        dict(zip(context["window_columns"][key], row, strict=True)) for row in rows
+                    ]
+                    if key in context["window_columns"]
+                    else rows
+                    for key, rows in window["summary"].items()
+                }
+                assert decoded == expected
+            return proposal(attribute_candidates=[])
+        return {
+            "status": "completed",
+            "output": preview_attribute_window(request.pages, dense=True),
+        }
+
+    summary, plan = OfflineRunner(profile).run(pdf_path(tmp_path, 107), tmp_path / "run", reply)
+    assert summary["analysis_requests"] == 6
+    assert summary["consolidation_requests"] == 3
+    assert summary["estimated_request_reservation_usd"] <= 0.38
+    windows, reduction = summary["requests"][6:-1], summary["requests"][-1]
+    assert all(item["estimated_input_tokens"] <= profile.consolidation_input for item in windows)
+    assert profile.consolidation_input < reduction["estimated_input_tokens"]
+    assert reduction["estimated_input_tokens"] <= profile.attribute_reduction_input
+    assert plan["status"] == "completed"
+    assert plan["attribute_selection"] == {"pages": [], "proposals": []}
