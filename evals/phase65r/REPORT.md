@@ -2705,3 +2705,96 @@ cmp "$study/scores.json" "$out/scores.json"
 No provider requests, uploads, attribute extraction generations, held-out cases, Stage 5 implementation or production changes occurred.
 
 The eight preview pairs, role-independent projection and scores reproduced byte for byte in a separate private directory. The complete offline suite passed **362 tests**. Ruff lint, formatting and Git whitespace checks passed.
+
+### H.9E live execution
+
+The approved request binding `20a31d7c961d28fb51cee868069d4fd0a2f307343dec23f3eec42e484431a921` and its independent reproduction agreed for all eight count and generation bodies, original PDFs, instructions and provider settings. The maximum exact count was 160,331 input tokens. The eight exact counts all passed, giving a full-output reservation of **US$1.672752** under the approved **US$2.92** ceiling. The Standard Terra short-context settlement uses US$1 per million uncached input tokens, US$0.05 per million cached input and US$5 per million output. The frozen explicit cache profile permits no cache writes. [Terra model capacity and pricing](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [Exact-input count pricing](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
+
+The live archive stores the request and count bytes, original provider responses and full local admissions before engineering review. The offline worksheet keeps returned and automatically admitted source pages as separate sets. A separate row-bound source judgment determines identity, status at the published reference, applicability of each claimed page on matched individuals, and a sufficient existing page subset where one is supported. The scoring path pins the revised benchmark and uses the established H.7D source-tag ledger without changing it. Source adjudication was performed with the submitted claims visible. Precision uses admitted supplied individual candidates, including wrong-type candidates on recognized physical subjects. Page precision uses admitted equipment–page pairs for matched individuals. All expected reference equipment and page pairs remain in the end-to-end recall denominators. Group and configuration credit is separate.
+
+Triton explicitly resolved one transformer, one item-22 load-break switch and both verified groups of quantity three. It retained the bayonet code conflict. The load-break switch can use p1 for a scoped attempt while the SWT symbol and operator relationship on later sheets remain provisional. The response also elevated the dual-voltage selector to a separate double-throw device despite its own uncertainty about throw construction. This creates an unsupported extra extraction route. The ATS ordering form independently establishes one package. The response correctly preserved the Type C selection versus Type D typical drawing conflict and the wrong Type B withstand-row scope, but also asserted two supplied individual switches from the package's utility and generator switching-device options. Those options describe the selected package construction. Treating them individually would double count equipment. The package remains supportable from its selected ordering information without adopting the conflicting withstand rating.
+
+Schneider retained all 30 expected individuals and separated occupied three-pole blocks from prepared spaces and lower-pole rows. Every recognized occurrence had applicable cited material after source review. M1 is identifiable in the position and schedule evidence, while the dedicated tag is null against the frozen printed-tag judgment. Its parent is correct. The omitted tag could affect asset export or later identity reconciliation even though the occurrence remains identifiable. The broad p2 trip-unit requirement was kept conditional for the exact breakers. It does not establish the ordered or installed trip hardware.
+
+Delta identified a single transformer, retaining the project specification, nameplate design and final-impedance caveat. The customer form on p4 prints 028780 as a tag alongside matching project information. It corroborates the customer reference. The inherited source-tag judgment remains null for the supplied asset, so the submitted number appears separately as a strict tag discrepancy. Bussmann correctly kept both markings as catalogue selections with unresolved supply and quantity. Neither selection created an individual route. The p2 curve range and p3 generic family curves do not identify exact 40 A or 45 A curves. Treating alternatives or shipping carton counts as installed quantities would overstate recognition.
+
+Eaton kept the transformer and switchboard as separate supplied subjects, both main breakers, both distribution sections and all nine named feeder positions. The response explicitly withheld the exact connection between the REX nameplate serial and the transformer shown across the switchboard vendor boundary. The original transformer specification and nameplate form the sufficient subset. Cell 4A and cell 2A correctly identify the main and sub-main positions. Their parent fields point only to the broader four-cell switchboard, omitting the immediate physical cell. The D-MAIN switchboard and 52-SM dedicated tags are also blank. These gaps affect containment and identity export even when the correct technical schedule can be routed. The auxiliary sensors and arresters remain eligible for context only.
+
+Teksan recovered the principal generator set, two individually numbered fire-pump breakers and all three named ATS packages. It kept the selected alternator attached to the generator and excluded the marked four-pole mainline breaker from the three-pole LV breaker class. The fire-pump positions establish two physical occurrences, while the record does not map the redundant service to a particular number or resolve immediate enclosure. The response incorrectly promoted two generator auxiliaries, the jacket heater and the battery charger, to separate static-load routes. It also promoted four internal disconnect positions per bypass ATS to eight independent switches. Package details and the adjacent service-entrance breaker titles do not verify separate supply or protective function. Sending those ten rows downstream would create extra load and switch records and could misattribute package-level conditions to internals. The three genuine ATS package routes remain recoverable from their individually marked supply selections.
+
+UPS retained all ten expected individuals, their printed tags and all nine expected immediate physical parents. The named BOM and marked ABB catalogue rows establish the seven breaker selections. The unbound generic transformer data cannot resolve the 50 versus 55 kVA discrepancy for either exact transformer. Likewise the TMUPS-S100 schematic cannot establish the contents of the selected 1100B. The model kept three CT and fuse proposals at group level with unknown quantities. Review holds those claims because attachment, quantity and supply remain unresolved. The package row proposed 33 pages, including broad product material and three generic start-up forms. Pages 4, 8 and 74 are a sufficient reviewed subset for an initial, bounded extraction attempt. The omitted exact p5 technical reference for the UPS remains recorded against the frozen benchmark. The reviewed subset accounts for the selected power system and BOM basis without importing the external bypass and unresolved template material.
+
+| Document | Individual recall | Individual precision | Extra individuals | Printed tags correct | Position correct | Immediate parent correct | Correct group quantity | Reviewed sufficient individuals |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Delta | 1/1 | 1/1 | 0 | — | — | — | — | 1 |
+| Triton | 2/2 | 2/3 | 1 | — | 1/1 | 1/1 | 2/2 | 2 |
+| Bussmann | — | — | 0 | — | — | — | — | 0 |
+| ATS | 1/1 | 1/3 | 2 | — | — | — | — | 1 |
+| Schneider | 30/30 | 30/30 | 0 | 9/10 | 30/30 | 21/21 | — | 30 |
+| Eaton | 15/15 | 15/15 | 0 | 10/12 | 14/14 | 11/13 | — | 15 |
+| Teksan | 6/6 | 6/16 | 10 | 3/3 | 5/5 | 0 comparable | — | 6 |
+| UPS | 10/10 | 10/10 | 0 | 10/10 | 10/10 | 9/9 | — | 10 |
+| **Total** | **65/65** | **65/78 (83.3%)** | **13** | **32/35** | **60/60** | **42/44** | **2/2** | **65** |
+
+There were zero missing or duplicated eligible individuals and zero wrong-type matches. Precision includes the unsupported extra candidates under their submitted types. There were 29 correct null tags, three missing printed tags and one strict spurious-tag outcome on the Delta customer reference discussed above. There were no incorrect or competing printed tags in the comparable admitted matches. The 60 position checks are conditional on an identifiable position or distinguishing physical location. Two Teksan fire-pump parent claims were unresolved and stayed outside the 44 independently comparable immediate-parent checks. Both Bussmann configurations were identified separately. Neither counts as a physical occurrence. Three unmatched UPS groups retain their unresolved status, without creating individual extraction requests.
+
+| Document | Returned and admitted page pairs, all rows | Proposed pairs on matched individuals | Exact relevant pairs / expected | Independently applicable | Inapplicable | Applicability unresolved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Delta | 4 / 4 | 4 | 2/2 | 4 | 0 | 0 |
+| Triton | 15 / 15 | 7 | 3/3 | 5 | 0 | 2 |
+| Bussmann | 8 / 8 | 0 | — | — | — | — |
+| ATS | 12 / 12 | 8 | 2/2 | 4 | 2 | 2 |
+| Schneider | 45 / 45 | 41 | 30/30 | 37 | 0 | 4 |
+| Eaton | 48 / 48 | 41 | 17/17 | 33 | 3 | 5 |
+| Teksan | 103 / 103 | 55 | 15/15 | 47 | 0 | 8 |
+| UPS | 168 / 168 | 97 | 26/27 | 41 | 3 | 53 |
+| **Total** | **403 / 403** | **253** | **95/96 (99.0%)** | **171** | **8** | **74** |
+
+All eight responses completed and all 104 rows and 403 distinct equipment–page pairs survived structural admission. Structural admission made no applicability or ownership determination. Of the 253 proposed pairs on matched equipment, 95 exactly match a frozen reference page, 76 more were independently applicable, eight were irrelevant to that occurrence, and 74 remained unverified. Exact page precision is **95/253 (37.5%)** and engineering-confirmed page precision is **171/253 (67.6%)**. The original page sets also contain associations on context, groups and false individuals. Their presence in the automatically admitted inventory does not contribute applicability credit. All independently sufficient subsets retain supported conditions and leave unresolved technical claims out of the readiness decision.
+
+| Original three-document cohort | Archived H.9D Terra, revised evaluation | Fresh H.9E Terra |
+| --- | ---: | ---: |
+| Individuals matched | 42/42 | 42/42 |
+| Correct quantity groups | 2/2, identified across archived rows | 2/2, explicit group rows |
+| Exact relevant equipment–page pairs | 56/60 | 59/60 |
+| Independently applicable page pairs / proposed on matched individuals | 67/73 (91.8%) | 83/145 (57.2%) |
+| Applicable technical page assignments missing | 3 | 1 |
+| Applicable selection page assignments missing | 1 | 0 |
+| Individuals with sufficient cited material | 42/42 | 42/42 |
+
+The fresh cohort repeated the recognition coverage and group quantities without requiring individual fuse phase claims. It improved exact page coverage by three pairs and nearly doubled the number of associated pairs to review. The largest growth is in UPS generic and conditional documentation. The comparison uses one generation per archived and fresh condition on these documents. It does not measure repeat-to-repeat variation.
+
+| Document | Exact input tokens | Output tokens | Reasoning tokens included | Generation time | Settled US$ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Delta | 12,105 | 1,433 | 1,175 | 34.9 s | 0.019270 |
+| Triton | 6,423 | 3,916 | 2,717 | 79.3 s | 0.026003 |
+| Bussmann | 8,068 | 1,436 | 898 | 28.3 s | 0.015248 |
+| ATS | 15,446 | 2,772 | 1,896 | 65.2 s | 0.029306 |
+| Schneider | 23,804 | 5,136 | 1,470 | 82.3 s | 0.049484 |
+| Eaton | 28,430 | 7,315 | 3,755 | 138.7 s | 0.065005 |
+| Teksan | 107,425 | 7,434 | 2,635 | 141.6 s | 0.144595 |
+| UPS | 160,331 | 9,385 | 3,743 | 181.1 s | 0.207256 |
+| **Total** | **362,032** | **38,827** | **18,289** | **751.4 s** | **0.556167** |
+
+Eight free counts took 12.9 summed provider seconds. Eight generations settled sequentially, with zero retries, no over-limit holds and no uncertain settlements. No generation reached its output cap.
+
+**Readiness decision.** Proceed to a controlled H.3B integration on independently reviewed individual occurrences and their applicable page subsets, subject to separate authorization. The unreviewed H.9E output is unsuitable for direct automatic dispatch. In particular, ATS and Teksan would generate false independent routes and UPS could pass nearly a third of the entire document for one occurrence. Preserve the complete automatically associated inventory in the audit and hold false candidates, unresolved groups and unsupported conditions out of the extraction inputs. This uses the current H.9E and H.3B boundary without introducing a recognition stage.
+
+The [private review table](private/r13h9e/live-engineering-comparison.md) accounts for every returned row and shows returned, automatically admitted, independently verified and sufficient pages. To reproduce the receipt projection and both score cohorts with no provider calls:
+
+```sh
+source="$HOME/Downloads/powerforge_test_data"
+archive=evals/phase65r/private
+study="$archive/r13h9e"
+out=$(mktemp -d "$study/live-reproduced.XXXXXX")
+.venv/bin/python -m evals.phase65r.inventory_refinement_qualification project \
+  "$source" "$archive" "$out/live-projection.json"
+.venv/bin/python -m evals.phase65r.inventory_refinement_qualification score \
+  "$archive" "$out/live-projection.json" "$study/live-judgments.json" "$out/live-scores.json"
+cmp "$study/live-projection.json" "$out/live-projection.json"
+cmp "$study/live-scores.json" "$out/live-scores.json"
+```
+
+The raw and automatic projection binding is `9e8e855b1528e76e09076184646189ac9b02eecc64d628196e230f75fb798860`. No H.3B extraction, Stage 5 implementation, held-out validation or production modifications occurred.
+
+The independently reopened live projection and scores reproduced byte for byte. All **364 Phase 6.5R offline tests** passed. Ruff lint, formatting and Git whitespace checks passed. Private documents, original provider artifacts and adjudications remain outside Git.
