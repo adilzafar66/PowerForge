@@ -1455,7 +1455,7 @@ Both independent offline builds produced the same exact review bytes. These rang
 
 Match independently verified, unique individual occurrences one-to-one by source evidence and exact tag or identity, considering the assembly parent. Score groups, omissions, duplicates and merged reports separately. Report equipment-specific and per-document page assignments and exact agreement with relevant and selection-source evidence. A retained technical page can yield a valid assertion only when identity, applicability, value, conditions and cited source support are independently verified. The complete reference is the end-to-end recall denominator. The attribute denominator for matched occurrences gives conditional extraction recall. The non-null assertion denominator gives supported precision, with warnings for locally rejected assertions, duplicates, unsupported values and misleading or cross-equipment anchors. Source-stated conditions and calculated quantities retain their basis. Per-document averages omit undefined denominators and report how many documents contribute to each ratio.
 
-The replay preserves the adjudicated primary failure cause and provenance at each occurrence and assertion. Review counts, exact counts, usage, cost, timing, blocked routes and human verification time are separate operational measures. Source gaps, individual model errors, deterministic local rejections and whole-document group deferral remain distinguishable. No historical or live reruns are part of the primary benchmark.
+Replay checks the archived pre-generation reference binding before applying any human judgment. An individually verified equivalent citation can support the same frozen field only when it binds an exact admitted citation for the same occurrence with valid conditions. The replay preserves the adjudicated primary failure cause and provenance at each occurrence and assertion. Review counts, exact counts, usage, cost, timing, blocked routes and human verification time are separate operational measures. Source gaps, individual model errors, deterministic local rejections and whole-document group deferral remain distinguishable. No historical or live reruns are part of the primary benchmark.
 
 ### Offline reproduction
 
@@ -1469,4 +1469,97 @@ The replay preserves the adjudicated primary failure cause and provenance at eac
 git diff --check
 ```
 
-The complete offline suite passed 259 tests. Live execution was independently authorized after the intended offline gate. Review prompts, response contracts, extraction settings and routing are pinned for the batch. The live assessment is recorded separately below after the original attempts and citation adjudications settle.
+The complete offline suite passed at the preflight gate. Live execution was authorized before the first count. Review prompts, response contracts, extraction settings and routing are pinned for the batch. The live assessment is recorded separately below after the original attempts and citation adjudications settle.
+
+Reproduce the scoring replay once the private adjudications are present:
+
+```sh
+.venv/bin/python -m evals.phase65r.multidocument_scoring \
+  /Users/adilzafar/Downloads/powerforge_test_data \
+  evals/phase65r/private/r13h4/previews \
+  evals/phase65r/private/r13h4/live \
+  evals/phase65r/private/r13h4/frozen \
+  evals/phase65r/private/r13h4/judgments \
+  evals/phase65r/private/r13h4/aggregate-final
+```
+
+### Live results and recommendation
+
+The original eight documents were run once through whole-document review. An invalid review remained a document-level failure. No prompts, schemas, source bundles or model decisions were changed during dispatch, and no failed case was rerun.
+
+| Source | H.1 input tokens | H.1 admission | Individual recognition | Supported attributes | Generation attempts | Provider and count time | Estimated cost |
+|---|---:|---|---:|---:|---:|---:|---:|
+| ats drawing | 17,190 | invalid | 0/1 (0.0%) | 0/7 (0.0%) | 1 | 45.0 s | US$0.005220 |
+| dist drawings schneider | 25,548 | invalid | 0/189 (0.0%) | 0/606 (0.0%) | 1 | 89.8 s | US$0.010287 |
+| fuse drawing bussman | 9,812 | completed | 2/2 configurations | 22/22 (100.0%) | 3 | 62.0 s | US$0.006818 |
+| generator drawings teksan 2 | 109,169 | invalid | 0/7 (0.0%) | 0/79 (0.0%) | 1 | 106.5 s | US$0.019468 |
+| mixed drawings eaton 2 | 30,174 | completed | 15/15 (100.0%) | 86/127 (67.7%) | 16 | 516.8 s | US$0.054921 |
+| mv transformer delta | 13,849 | completed | 1/1 (100.0%) | 9/13 (69.2%) | 2 | 87.3 s | US$0.009725 |
+| mv transformer triton | 8,167 | invalid | 0/8 (0.0%) | 0/20 (0.0%) | 1 | 45.4 s | US$0.004439 |
+| ups mixed drawings | 162,075 | invalid | 0/10 (0.0%) | 0/56 (0.0%) | 1 | 160.1 s | US$0.028748 |
+
+| Metric | Pooled | Mean across documents with defined denominators |
+|---|---:|---:|
+| Recognition recall | 6.9% | 28.6% (7) |
+| Recognition precision | 100.0% | 100.0% (2) |
+| Configuration coverage | 100.0% | 100.0% (1) |
+| Page coverage | 7.6% | 36.7% (8) |
+| Page precision | 82.6% | 83.3% (3) |
+| Engineering page precision | 95.7% | 88.9% (3) |
+| Selection source coverage | 28.6% | 33.3% (6) |
+| Raw value recall | 12.2% | 27.8% (8) |
+| Normalized value recall | 13.0% | 30.0% (8) |
+| End to end supported recall | 12.6% | 29.6% (8) |
+| Conditional supported recall | 72.2% | 79.0% (3) |
+| Supported precision | 76.5% | 80.7% (3) |
+| Submission supported precision | 75.5% | 80.3% (3) |
+| Explicit supported recall | 12.3% | 29.6% (8) |
+| Recoverable supported recall | 33.3% | 50.0% (4) |
+| Origin accuracy | 91.7% | 96.3% (3) |
+| Condition accuracy | 98.3% | 99.3% (3) |
+| Tag accuracy | 78.6% | 78.6% (1) |
+| Identity accuracy | 13.3% | 33.3% (3) |
+| Assembly accuracy | 0.0% | 0.0% (1) |
+
+| Registry type | Individual matches | Supported fields | Conditional supported recall | Admitted supported precision |
+|---|---:|---:|---:|---:|
+| BUS | 3/12 (25.0%) | 20/83 (24.1%) | 20/21 (95.2%) | 20/22 (90.9%) |
+| CABLE | — | — | — | — |
+| CT | — | — | — | — |
+| DOUBLE_THROW_SWITCH | 0/4 (0.0%) | 0/28 (0.0%) | — | — |
+| FUSE | 0/6 (0.0%) | 22/28 (78.6%) | 22/22 (100.0%) | 22/22 (100.0%) |
+| LV_BREAKER | 11/201 (5.5%) | 60/702 (8.5%) | 60/97 (61.9%) | 60/89 (67.4%) |
+| OTHER | — | — | — | — |
+| SINGLE_THROW_SWITCH | 0/1 (0.0%) | 0/2 (0.0%) | — | — |
+| SYNCHRONOUS_GENERATOR | 0/1 (0.0%) | 0/32 (0.0%) | — | — |
+| TWO_WINDING_TRANSFORMER | 2/5 (40.0%) | 15/44 (34.1%) | 15/22 (68.2%) | 15/20 (75.0%) |
+| UPS | 0/1 (0.0%) | 0/11 (0.0%) | — | — |
+
+The run used **26 generation attempts and 26 free exact-input counts**, with 453,478 input and 188,559 output tokens. Usage at Standard rates totaled **US$0.139627**, or US$0.000615 per original PDF page and US$0.000604 per planned individual occurrence. The sequential batch took 18.6 minutes of wall time. Count and generation latency summed to 18.5 minutes. The estimated hands-on post-response review effort was 46 minutes. The private per-document results record adjudication scope and all page and field findings.
+
+Of 23 occurrence-page assignments, 19 matched the intended equipment evidence pages and 4 fell outside the exact reference. Independent page review verified 3 relevant alternatives, one unnecessary assignment and zero wrong-equipment page assignments. Verified evidence supported 117 frozen fields. Another 14 assertions carried valid engineering information beyond the frozen field rows. 22 non-null admitted assertions lacked distinct support or additional valid information. 8 of 17 abstentions were corroborated, and 2 individual assertions were quarantined by local admission. Of the admitted non-null assertions, 16 had misleading citations, 2 pointed to the wrong equipment and 2 lacked sufficient cited support.
+
+A technically plausible value and a structurally valid page citation receive separate judgments. The independent review accepted original text anchors and verified equivalent evidence on the supplied pages when applicable. Duplicate assertions cannot increase supported recall. Origin and conditions are reported among correct normalized fields, while supported recall covers the entire frozen denominator.
+
+
+Every generation's input usage matched its exact count. All eight whole-document inputs and all 18 extraction inputs fit the selected gates and short-context pricing. Extraction input sizes ranged from 3,319 to 10,854 tokens. The summed full-output reservations were US$0.4713318. The provider recorded 134,533 reasoning tokens and zero cached input or cache-write tokens. No input-cap failures or output-cap truncations occurred.
+
+The three admitted documents sent 23 equipment-page assignments across three distinct Delta pages, one fuse page and seven Eaton pages. The corresponding within-document page reductions were 25%, 75% and 56.3%. Six other review associations belonged to unresolved, grouped or reference-only evidence and were preserved without dispatch. The five rejected documents have no meaningful downstream page reduction. Of the 16 admitted individual matches, exact tags were correct for 11 of 14 with reference tags. Exact model identities were correct for two of 15 scored subjects with a frozen model or configuration identifier. The 13 matched Eaton child subjects carried zero explicit, correct parent links, despite correctly identifying the individual equipment. Fuses with unknown installed quantity do not contribute to the individual recognition ratios.
+
+| Failure | Observed effect |
+|---|---|
+| Triton self-dependency | A single-page reference for an arrester supplied the same page as both dependency endpoints. The completed provider response contained usable transformer identification, but H.1 rejected the entire review. |
+| ATS scope contradiction | It labeled the marked ATS as reference equipment while assigning primary pages. The scope rule rejected the document and no ATS extraction ran. |
+| Schneider duplicate route and grouping | Two different anchors referred to the same page within one primary route. The response also assigned primary pages to reference and auxiliary equipment. Diagnostic output proposed nine buses and three individual breakers plus four breaker groups. H.1 rejected the whole response. The groups did not establish the 189 individual equipment occurrences in the reference. |
+| Teksan invalid parent link | The raw response found the seven principal subjects, including the two separate fire-pump breakers. A reference-only alternator group had an assembly parent, which violated the pinned contract and stopped extraction for the document. |
+| UPS duplicate selection routes | The raw response repeated selection pages for the UPS and bypass cabinet. It also contained a same-page factory wiring dependency. Review admission rejected the document despite identifying the main supplied UPS and several assembly members. |
+| Eaton scalar normalization and evidence interpretation | Two true voltage designations arrived as compound source strings and were rejected as registry scalars. On admitted breaker rows, exact-code errors, incorrect trip-function suffixes, a conflated neighboring frame rating and missed separate trip kits reduced support. The same selected page yielded different order-code and trip-rating results for otherwise matching breaker variants. |
+| Delta precise identity and alternatives | The response correctly identified the single transformer. It mistyped the exact catalogue code and cooling class. Abstaining on the installed primary configuration was reasonable, but the separate documented winding configurations were still recoverable as conditional values. |
+
+The five document failures reflect model proposals that violated the pinned H.1 contract and a deterministic admission design that discards every route when any subject fails structural validation. None came from provider capacity. Separately, the benchmark shows engineering interpretation and citation problems on admitted requests, even with an exact page bundle. Eaton's transformer response supplied a valid catalogue identity absent from the frozen supported-field rows. It is preserved as additional evidence alongside the other valid out-of-reference assertions. The scoring denominator remains 930. The two previously reviewed development documents went in opposite directions, with the fuse fully supported for the two known configurations and the UPS rejected. The document set and single draw per input limit any estimate of frequency outside this evaluation.
+
+**Recommendation.** Proceed with targeted corrections before expanding or qualifying the architecture. Retain the H.3B extraction arm as the comparison baseline. First address H.1 admission granularity so a malformed dependency, duplicate-page citation or erroneous scope link quarantines the affected relationship or subject while the intact, structurally verified subjects remain visible. Require explicit positive evidence before granting an extraction route. Second verify the grouping and parent-link behavior on dense assemblies, including whether a group can be safely resolved to independently traceable circuit occurrences. Third qualify conditional scalar representation and exact catalogue-row attribution in H.3B, focusing on the observed compound voltage strings, frame versus trip evidence and nearby but inapplicable code matches. These priorities reflect measured impact. Five document-level rejections dominated end-to-end recall, the dense Schneider schedule alone accounted for 606 reference attributes, and the remaining extraction errors were concentrated in known evidence and representation problems. No proposed correction was executed on the primary run.
+
+The original provider responses, attempted request bodies, exact counts, admissions, frozen reference index and field-by-field judgments remain in the private evaluation directory. The aggregate was reproduced byte-for-byte from a separately built preflight in a separate output directory. The user-facing reference and comparison tables carry original source positions without exposing private values or anchors in Git. No Cummins generation, retries, production changes, deployment or database changes occurred.
+
+Final verification passed all **261 Phase 6.5R offline tests**, Ruff lint, formatting and whitespace checks. The report fingerprint correction was verified independently against the H.3H archive and left all earlier scores intact.

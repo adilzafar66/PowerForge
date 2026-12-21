@@ -243,3 +243,76 @@ def test_scoring_conditions_end_to_end_misses_and_review_binding(pdf):
     trial["subject"]["granularity"] = "group"
     with pytest.raises(ValueError, match="individual occurrence"):
         score_document(benchmark, [trial], admission, [review])
+
+
+def test_selected_configuration_and_unresolved_group_do_not_gain_individual_credit(pdf):
+    from evals.phase65r.multidocument_scoring import checked_reviews
+
+    baseline = reference(pdf)
+    grouped = {"subject": subject("g", granularity="group"), "pages": [1], "status": "unresolved"}
+    group_review = OccurrenceReview.model_validate(
+        {
+            "subject_id": "g",
+            "occurrence_id": None,
+            "association_rationale": "Schedule group covers two distinct positions",
+            "grouped_occurrences": ["f1", "f2"],
+            "request_sha256": None,
+            "response_sha256": None,
+            "assertions": [],
+        }
+    )
+    result = score_document(baseline, [grouped], {}, [group_review])
+    assert result["FUSE"]["reference_occurrences_in_reported_groups"] == 2
+    assert result["FUSE"].get("matched_occurrences", 0) == 0
+    assert summarize({"a": result})["overall"]["metrics"]["recognition_recall"]["pooled"] == 0
+
+    configured = baseline.model_copy(
+        update={"occurrences": [baseline.occurrences[0].model_copy(update={"individual": False})]}
+    )
+    configuration = grouped | {"subject": subject("g")}
+    identified = group_review.model_copy(update={"occurrence_id": "f1", "grouped_occurrences": []})
+    counts = score_document(configured, [configuration], {}, [identified])["FUSE"]
+    assert counts["matched_occurrences"] == 0
+    assert counts["matched_configurations"] == 1
+    assert counts["reported_individuals"] == 0
+    inconsistent = identified.model_copy(update={"response_sha256": "different"})
+    with pytest.raises(ValueError, match="another request or response"):
+        checked_reviews(configured, [configuration], {}, [inconsistent])
+
+
+def test_alternative_evidence_requires_exact_original_anchor_binding(pdf):
+    kind = "FUSE"
+    benchmark = reference(pdf)
+    trial = {"subject": subject(), "pages": [1], "status": "completed"}
+    assertion = {
+        "value": 40,
+        "unit": "A",
+        "attribute": "current_rating",
+        "origin": "EXTRACTED",
+        "evidence": [loc(1)],
+    }
+    admission = {"one": {"accepted": [{"index": 0, "assertion": assertion}]}}
+    review = OccurrenceReview.model_validate(
+        {
+            "subject_id": "one",
+            "occurrence_id": "f1",
+            "association_rationale": "Exact tag",
+            "request_sha256": None,
+            "response_sha256": None,
+            "assertions": [
+                {
+                    "index": 0,
+                    "assertion_sha256": identity_hash(assertion),
+                    "field_index": 0,
+                    "evidence": "valid",
+                    "conditions_correct": True,
+                    "equivalent_evidence": [loc(1)],
+                    "rationale": "Reviewed equivalent BOM rating with same selection",
+                }
+            ],
+        }
+    )
+    assert score_document(benchmark, [trial], admission, [review])[kind]["supported"] == 1
+    review.assertions[0].equivalent_evidence[0].anchor = "Another table row"
+    with pytest.raises(ValueError, match="exact admitted citation anchors"):
+        score_document(benchmark, [trial], admission, [review])

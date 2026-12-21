@@ -1,7 +1,10 @@
 """Reference validation and failure-inclusive scoring, isolated from request construction."""
 
+import argparse
+import json
 from collections import Counter, defaultdict
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
 from statistics import fmean
 from typing import Literal
 
@@ -16,7 +19,7 @@ from powerforge_extraction.identities import identity_hash
 
 from .attribute_coverage import Claim, Locator, Record, registry_fingerprint
 from .direct_review_contract import IN_SCOPE
-from .ledger import read_json
+from .ledger import locked_run, publish, read_json
 from .requests import sha
 
 
@@ -51,17 +54,39 @@ class AssertionReview(Record):
     index: int = Field(ge=0)
     assertion_sha256: str
     field_index: int | None = Field(ge=0)
-    evidence: Literal["valid", "misleading", "cross_equipment", "insufficient"]
+    evidence: Literal["valid", "misleading", "cross_equipment", "insufficient", "unreviewed"]
     conditions_correct: bool
     additional_valid: bool = False
+    abstention_scope_unresolved: bool = False
+    equivalent_text_value: bool = False
+    equivalent_evidence: list[Locator] = Field(default_factory=list)
     rationale: str = Field(min_length=1)
+
+
+class PageJudgment(Record):
+    page: int = Field(ge=1)
+    disposition: Literal["equivalent", "unnecessary", "wrong_equipment"]
 
 
 class OccurrenceReview(Record):
     subject_id: str
     occurrence_id: str | None
     association_rationale: str = Field(min_length=1)
-    failure_causes: list[str] = Field(default_factory=list)
+    failure_causes: list[
+        Literal[
+            "recognition",
+            "grouping_or_identity",
+            "page_selection",
+            "missing_source",
+            "engineering_interpretation",
+            "extraction",
+            "evidence_attribution",
+            "local_validation_or_normalization",
+            "provider_or_capacity",
+        ]
+    ] = Field(default_factory=list)
+    grouped_occurrences: list[str] = Field(default_factory=list)
+    page_judgments: list[PageJudgment] = Field(default_factory=list)
     response_sha256: str | None
     request_sha256: str | None
     assertions: list[AssertionReview]
@@ -132,8 +157,6 @@ def freeze_reference(draft, destination, source):
     validate_reference(reference, source)
     body = reference.model_dump(mode="json")
     with destination.open("x", encoding="utf-8") as stream:
-        import json
-
         json.dump({"reference": body, "sha256": identity_hash(body)}, stream, indent=2)
     return reference
 
@@ -167,6 +190,24 @@ def checked_reviews(reference, trials, admitted, reviews):
             trial.get("response_sha256"),
         ):
             raise ValueError("Assertion review is bound to another request or response")
+        judged_pages = {item.page for item in review.page_judgments}
+        if len(judged_pages) != len(review.page_judgments) or not judged_pages <= set(
+            trial["pages"]
+        ):
+            raise ValueError("Page adjudication must bind the actual occurrence bundle")
+        if review.page_judgments and occurrence is None:
+            raise ValueError("Page adjudication requires a verified subject association")
+        if review.grouped_occurrences and (
+            subject["granularity"] != "group"
+            or review.occurrence_id is not None
+            or not set(review.grouped_occurrences) <= expected.keys()
+            or len(set(review.grouped_occurrences)) != len(review.grouped_occurrences)
+            or any(
+                expected[key].equipment_type != subject["equipment_type"]
+                for key in review.grouped_occurrences
+            )
+        ):
+            raise ValueError("Invalid reviewed group membership")
         if review.occurrence_id is not None:
             if (
                 occurrence is None
@@ -194,6 +235,31 @@ def checked_reviews(reference, trials, admitted, reviews):
                 or occurrence.fields[row.field_index].key != assertion["attribute"]
             ):
                 raise ValueError("Adjudication must preserve occurrence and attribute")
+            if row.equivalent_text_value and (
+                row.field_index is None
+                or assertion["attribute"] not in {"manufacturer", "fuse_class", "model"}
+                or not isinstance(assertion["value"], str)
+            ):
+                raise ValueError("Use reviewed manufacturer, model or fuse-class aliases")
+            if row.equivalent_evidence and (
+                row.evidence != "valid"
+                or row.field_index is None
+                or not {(locator.page, locator.anchor) for locator in row.equivalent_evidence}
+                <= {
+                    (locator["page"], locator["anchor"])
+                    for locator in assertion["evidence"]
+                    + [
+                        citation
+                        for item in assertion.get("inputs", [])
+                        for citation in item["evidence"]
+                    ]
+                }
+            ):
+                raise ValueError("Reviewed alternative must bind exact admitted citation anchors")
+            if row.abstention_scope_unresolved and (
+                assertion["value"] is not None or row.evidence != "valid" or occurrence is None
+            ):
+                raise ValueError("An appropriate scoped abstention requires verified null evidence")
             if row.additional_valid and (
                 occurrence is None
                 or row.evidence != "valid"
@@ -216,7 +282,8 @@ def assertion_scores(occurrence, accepted, judgments, pages):
             counts["appropriate_abstentions"] += int(
                 occurrence is not None
                 and (
-                    assertion["attribute"] in occurrence.unresolved
+                    judgment.abstention_scope_unresolved
+                    or assertion["attribute"] in occurrence.unresolved
                     or (
                         judgment.field_index is not None
                         and not any(
@@ -238,7 +305,7 @@ def assertion_scores(occurrence, accepted, judgments, pages):
         kind = occurrence.equipment_type
         actual = normalize(kind, field.key, assertion["value"], assertion["unit"])
         expected = normalize(kind, field.key, field.value, field.unit)
-        correct = actual == expected
+        correct = actual == expected or judgment.equivalent_text_value
         if field.canonical_tolerance is not None and isinstance(expected, (int, Decimal)):
             correct = abs(actual - expected) <= Decimal(str(field.canonical_tolerance))
         if assertion["unit"] == field.unit:
@@ -266,9 +333,18 @@ def assertion_scores(occurrence, accepted, judgments, pages):
         if (
             judgment.evidence == "valid"
             and judgment.conditions_correct
-            and any(path.pages <= cited_pages and path.pages <= pages for path in field.paths)
+            and (
+                any(path.pages <= cited_pages and path.pages <= pages for path in field.paths)
+                or (
+                    judgment.equivalent_evidence
+                    and {item.page for item in judgment.equivalent_evidence} <= pages
+                )
+            )
         ):
             hits["supported"].add(idx)
+            hits[
+                "supported_explicit" if field.origin == "EXTRACTED" else "supported_recoverable"
+            ].add(idx)
     counts.update({metric: len(indices) for metric, indices in hits.items()})
     counts["unsupported_assertions"] = (
         counts["non_null_assertions"] - counts["supported"] - counts["additional_valid"]
@@ -284,7 +360,10 @@ def score_document(reference, trials, admitted, reviews):
         counts = per_type[item.equipment_type]
         counts["expected_occurrences"] += int(item.individual)
         counts["expected_fields"] += len(item.fields)
+        counts["expected_explicit"] += sum(field.origin == "EXTRACTED" for field in item.fields)
+        counts["expected_recoverable"] += sum(field.origin != "EXTRACTED" for field in item.fields)
         counts["configuration_references"] += int(not item.individual)
+    grouped = defaultdict(set)
     for trial in trials:
         subject = trial["subject"]
         kind = subject["equipment_type"]
@@ -294,6 +373,11 @@ def score_document(reference, trials, admitted, reviews):
         if subject["scope"] in IN_SCOPE | {"unresolved"}:
             counts["reported_subjects"] += 1
             counts["unresolved_groups"] += int(subject["granularity"] == "group")
+            counts["reported_individuals"] += int(
+                subject["granularity"] == "occurrence"
+                and (occurrence is None or occurrence.individual)
+            )
+        grouped[kind].update(review.grouped_occurrences)
         if occurrence is not None:
             counts["matched_occurrences"] += int(occurrence.individual)
             counts["matched_configurations"] += int(not occurrence.individual)
@@ -312,7 +396,15 @@ def score_document(reference, trials, admitted, reviews):
                 and subject["parent_subject_id"] in judged
                 and judged[subject["parent_subject_id"]].occurrence_id == occurrence.parent_id
             )
-        pages = set(trial["pages"])
+        proposed = set(trial["pages"])
+        pages = (
+            proposed
+            if subject["scope"] in IN_SCOPE
+            and subject["granularity"] == "occurrence"
+            and subject["equipment_type"] != "OTHER"
+            else set()
+        )
+        counts["proposal_only_page_assignments"] += len(proposed - pages)
         relevant = (
             {locator.page for locator in occurrence.primary + occurrence.selection}
             if (occurrence is not None)
@@ -323,14 +415,20 @@ def score_document(reference, trials, admitted, reviews):
         counts.update(
             page_assignments=len(pages),
             relevant_assignments=len(pages & relevant),
-            unnecessary_assignments=len(pages - relevant),
+            assignments_outside_reference=len(pages - relevant),
+            engineering_relevant_assignments=len(
+                (pages & relevant)
+                | {item.page for item in review.page_judgments if item.disposition == "equivalent"}
+            ),
             correctly_routed_selection=len(selected & selection),
             extraction_capacity_failures=int(
                 trial["status"] in {"request_capacity", "input_capacity"}
             ),
         )
+        counts.update(f"page_adjudicated_{item.disposition}" for item in review.page_judgments)
         admission = admitted.get(subject["subject_id"], {})
         counts["locally_rejected_assertions"] += len(admission.get("rejected", []))
+        counts["local_rejected_non_null"] += admission.get("rejected_non_null", 0)
         counts.update(
             assertion_scores(
                 occurrence,
@@ -344,21 +442,31 @@ def score_document(reference, trials, admitted, reviews):
         counts = per_type[item.equipment_type]
         counts["reference_assignments"] += len({loc.page for loc in item.primary + item.selection})
         counts["reference_selection_sources"] += len({loc.page for loc in item.selection})
+    for kind, group_ids in grouped.items():
+        per_type[kind]["reference_occurrences_in_reported_groups"] = len(group_ids)
+    for counts in per_type.values():
+        counts["submitted_non_null"] = (
+            counts["non_null_assertions"] + counts["local_rejected_non_null"]
+        )
     return {key: dict(value) for key, value in per_type.items()}
 
 
 RATIOS = {
     "recognition_recall": ("matched_occurrences", "expected_occurrences"),
-    "recognition_precision": ("matched_occurrences", "reported_subjects"),
+    "recognition_precision": ("matched_occurrences", "reported_individuals"),
     "configuration_coverage": ("matched_configurations", "configuration_references"),
     "page_coverage": ("relevant_assignments", "reference_assignments"),
     "page_precision": ("relevant_assignments", "page_assignments"),
+    "engineering_page_precision": ("engineering_relevant_assignments", "page_assignments"),
     "selection_source_coverage": ("correctly_routed_selection", "reference_selection_sources"),
     "raw_value_recall": ("raw_correct", "expected_fields"),
     "normalized_value_recall": ("normalized_correct", "expected_fields"),
     "end_to_end_supported_recall": ("supported", "expected_fields"),
     "conditional_supported_recall": ("supported", "matched_fields"),
     "supported_precision": ("supported", "non_null_assertions"),
+    "submission_supported_precision": ("supported", "submitted_non_null"),
+    "explicit_supported_recall": ("supported_explicit", "expected_explicit"),
+    "recoverable_supported_recall": ("supported_recoverable", "expected_recoverable"),
     "origin_accuracy": ("origin_correct", "normalized_correct"),
     "condition_accuracy": ("conditions_correct", "normalized_correct"),
     "tag_accuracy": ("tag_correct", "tag_denominator"),
@@ -426,16 +534,32 @@ def replay_corpus(source, previews, archive, references, judgments):
         or read_json(archive / "started.json")["preflight_binding"] != corpus["binding"]
     ):
         raise ValueError("Archive must bind the exact preflight corpus")
+    index = read_json(references / "index.json")
+    authorization = read_json(archive / "authorization.json")
+    if (
+        index["reference_binding"] != identity_hash(index["references"])
+        or authorization["frozen_reference_binding"] != index["reference_binding"]
+        or authorization["preflight_binding"] != corpus["binding"]
+        or [row["document"] for row in index["references"]] != list(DOCUMENTS)
+    ):
+        raise ValueError("Scoring references differ from the pre-generation freeze")
     rows = read_json(archive / "results.json")
     if [row["document"] for row in rows] != list(DOCUMENTS):
         raise ValueError("Archive does not account for the complete corpus")
-    for row, preview in zip(rows, corpus["documents"], strict=True):
+    for row, preview, frozen_row in zip(
+        rows, corpus["documents"], index["references"], strict=True
+    ):
         name = row["document"]
         original = source / f"{name}.pdf"
         frozen = references / f"{name}.json"
         reference = reopen_reference(frozen, original)
-        if preview["document"] != name or preview["source_sha256"] != reference.source_sha256:
-            raise ValueError("Reference and request use different originals")
+        reference_sha256 = read_json(frozen)["sha256"]
+        if (
+            preview["document"] != name
+            or preview["source_sha256"] != reference.source_sha256
+            or (frozen_row["document"], frozen_row["reference_sha256"]) != (name, reference_sha256)
+        ):
+            raise ValueError("Reference and request are outside the pre-generation freeze")
         review_attempt = row["review"]
         location = archive / name
         candidate_routes = []
@@ -471,6 +595,23 @@ def replay_corpus(source, previews, archive, references, judgments):
             if raw is not None:
                 admission = admit_provider_response(raw, "gpt-6-luna", subject, set(pages))
                 verify_admission(target, admission, trial)
+                rejected = {item["index"] for item in admission.get("rejected", [])}
+                if rejected:
+                    proposal = next(
+                        part["text"]
+                        for item in raw["output"]
+                        if item["type"] == "message"
+                        for part in item["content"]
+                        if part["type"] == "output_text"
+                    )
+                    assertions = json.loads(proposal)["assertions"]
+                    admission = admission | {
+                        "rejected_non_null": sum(
+                            isinstance(assertions[index], dict)
+                            and assertions[index].get("value") is not None
+                            for index in rejected
+                        )
+                    }
                 admitted[subject["subject_id"]] = admission
         adjudication = read_json(judgments / f"{name}.json")
         if adjudication["reference_sha256"] != read_json(frozen)["sha256"] or adjudication[
@@ -484,7 +625,9 @@ def replay_corpus(source, previews, archive, references, judgments):
         reviewed = [OccurrenceReview.model_validate(item) for item in adjudication["occurrences"]]
         scored[name] = score_document(reference, row["extractions"], admitted, reviewed)
         attempts = [review_attempt, *row["extractions"]]
-        page_union = {page for trial in row["extractions"] for page in trial["pages"]}
+        proposed_pages = {page for trial in row["extractions"] for page in trial["pages"]}
+        generated = [trial for trial in row["extractions"] if "reservation_usd" in trial]
+        page_union = {page for trial in generated for page in trial["pages"]}
         usage = Counter()
         for attempt in attempts:
             usage.update(
@@ -517,10 +660,12 @@ def replay_corpus(source, previews, archive, references, judgments):
             ),
             "known_cost_per_source_page_usd": cost / reference.page_count,
             "known_cost_per_expected_occurrence_usd": cost / len(reference.occurrences),
-            "distinct_routed_pages": len(page_union),
-            "routed_page_reduction": 1 - len(page_union) / reference.page_count
-            if (review_attempt["status"] == "completed")
-            else None,
+            "distinct_proposed_pages": len(proposed_pages),
+            "distinct_extraction_pages": len(page_union),
+            "generated_equipment_page_assignments": sum(len(trial["pages"]) for trial in generated),
+            "extraction_page_reduction": (
+                1 - len(page_union) / reference.page_count if generated else None
+            ),
             "human_verification_minutes": adjudication["verification_minutes"],
             "document_failure_attribution": adjudication["document_failure_attribution"],
         }
@@ -548,6 +693,13 @@ def verified_attempt(directory, request, record):
             raise ValueError("Archived input token count mismatch")
     if "response_sha256" not in stored:
         return None
+    count = stored.get("input_tokens_exact")
+    if (
+        type(count) is not int
+        or not 0 < count <= request.gate
+        or Decimal(stored["reservation_usd"]) != request.reserve(count)
+    ):
+        raise ValueError("Generation receipt violates its pinned input reservation")
     path = directory / "provider-response.bin"
     if sha(path.read_bytes()) != stored["response_sha256"]:
         raise ValueError("Archived provider response digest mismatch")
@@ -561,3 +713,24 @@ def verify_admission(directory, admission, record):
         or admission["status"] != record["status"]
     ):
         raise ValueError("Stored admission differs from independently validated provider response")
+
+
+def main():
+    from .direct_review import private_destination
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("source", "previews", "archive", "references", "judgments", "output"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    result = replay_corpus(
+        args.source, args.previews, args.archive, args.references, args.judgments
+    )
+    with locked_run(private_destination(args.output)):
+        target = args.output / "aggregate.json"
+        if target.exists():
+            raise ValueError("Use an empty output directory to preserve the previous replay")
+        publish(target, result)
+
+
+if __name__ == "__main__":
+    main()
