@@ -1408,3 +1408,65 @@ Carry forward **the H.3B textual page-anchor architecture with human engineering
 Preserve the source-bound normalization and spatial diagnostics for offline examination. Defer provider/local table identifier parity, multiline evidence localization, repeated-cell heading binding, OCR conflict review and cost of human adjudication to separate work after multi-document results warrant it. The Cummins runs represent one document, three occurrences and one trial per live arm. They establish a defensible next evaluation candidate with no production qualification. The private human-readable comparison covers every benchmark field, including omitted, unsupported, condition-specific and unreviewed assertions.
 
 The full Phase 6.5R offline suite passed **255 tests**. Lint, formatting and whitespace checks passed. All historical responses and frozen references remain intact. No further Cummins runs, private-data disposal, production modifications, working-database changes, deployment or R1.3H.4 execution occurred. This investigation stops for one independent review.
+
+## R1.3H.4 — Multi-document end-to-end evaluation
+
+The H.3H load-bank request fingerprint was reconciled against the exact archived request, preview manifest, generation attempt and receipt. All four contain the corrected SHA-256 `e0aada5576e442a6491918b5c1408d48a8e50a00f8180a09d86c1e8e15211aed`. The discrepancy was a transcription error in the report. It did not affect the archived input or historical results.
+
+### Corpus and reference
+
+The eight original PDFs total 227 pages. A native-text page here means it has at least one non-whitespace character. This includes drawing footers and unreliable font encodings. Page roles, selections and ratings were reviewed from the PDF renders as well as the available text. Local OCR assisted the audit of drawings with poor text encoding. The request builder supplies the original native PDF text under the existing profile.
+
+| Source | Pages | Pages with native text | Study scope and evaluation risks |
+|---|---:|---:|---|
+| Delta transformer | 4 | 3 | Layout, nameplate and installation notes. Dual primary voltage and design-versus-measured impedance. Key native glyphs are unreliable. |
+| Triton transformer | 4 | 2 | Pad-mount drawings, nameplate, switch and per-phase fuse positions. Dual voltage and conflicting bayonet order-code suffixes. The measured impedance nameplate field is blank. |
+| Bussmann fuse | 4 | 4 | Marked order codes, rating clauses and curves. Two selected configurations are known. Installed quantity and circuit positions are unresolved. |
+| ATS drawing | 8 | 8 | Bypass ATS catalogue with marked ordering options. The protective-device conditions and applicability of the standard-bypass withstand table require separate evaluation. |
+| Schneider distribution | 17 | 12 | Switchboard and dense panel schedules. Individual circuit positions, linked multipole symbols, dashed prepared spaces, review marks and series ratings. Drawing text often consists of stamps. |
+| Eaton mixed | 16 | 16 | Transformer and four-cell switchboard package. Main, sub-main and distribution breakers have separate frame, trip and release fields. Generic device guides and provisions do not establish supplied equipment. |
+| Teksan generator | 61 | 57 | Generator BOM, matched alternator sheet, breaker datasheets and three ATS branches. Repeated breakers, alternate ratings, saturation and scope differences challenge association. |
+| UPS mixed | 113 | 113 | BOM, one-line, internal drawings, service and seismic records. The five power modules belong to one UPS configuration. External equipment and individually tagged cabinet members have distinct scope. |
+
+No two of the 27 corpus files were byte-identical. A low-resolution visual fingerprint sweep using rendered page dimensions and pixels found no exact page-render matches across the eight selected documents. It found nine Teksan matches with two reserved generator packets. This sweep detects identical renders at the audit scale and leaves near-duplicate or reprinted content possible. The prior local R1.1 development reference contains byte-identical Bussmann and UPS sources. The other six original byte hashes were absent from that reference and were not found in the inspected historical provider manifests. Treat the eight-document cohort as six first-known live exposures plus two previously reviewed development documents, subject to the archive's coverage. Preserve the 19 other originals for later validation and track the Teksan overlap when selecting a clean holdout.
+
+The source review pinned 231 individually enumerated occurrences and two marked configurations with unknown installed quantities. The eight references contain 930 condition-qualified supported attribute rows, with 918 explicit, eight inferred and four calculated rows, and 2,852 unresolved registry-field entries. Counts include repeated devices and separately qualified values. The separately tracked configuration rows contribute technical attribute judgments and receive no individual recognition credit. The private reference tables include assembly identity, field-by-field provenance and conditions, and source ambiguities. Reference files are frozen before any provider request and bound to each original file and the registry snapshot. The request builder takes PDF bytes and admitted provider output as inputs. It never reads the reference or adjudication files.
+
+### Frozen pathway and preflight
+
+One H.1 whole-document request uses GPT-6 Luna high reasoning, the full original source order, 1,152 px long-edge, lossless original-detail WebP, native PDF text and the H.1 registry guidance and structured output. Extraction uses the exact H.3B prompt, registry notes, schema and textual page-anchor admission with the H.3B 32,768-token output cap including reasoning. Its identity comes from the admitted review. Its page scope is the exact union of that occurrence's primary and selection-source routes. Supporting pages are recorded for review. The runner never adds them to extraction unless the admitted model independently routes the same pages as primary or selection sources.
+
+Subject groups, unresolved supply scope, unregistered types and occurrences with no primary evidence retain separate dispositions. An oversized input is recorded in full and its generation is skipped. Invalid, incomplete and refused reviews confer no routing authority. Valid H.3B assertions survive rejected siblings and retain their original citation and normalization inputs. Every subject, attempt, raw response and admission stays in the private archive. Replay independently rebuilds page bundles and admissions before applying manually reviewed scoring judgments.
+
+| Source | Serialized review bytes | Offline input sensitivity range | Exact-input gate |
+|---|---:|---:|---:|
+| Delta transformer | 340,726 | 15,970–20,002 | 272,000 |
+| Triton transformer | 416,368 | 12,533–16,277 | 272,000 |
+| Bussmann fuse | 380,368 | 14,935–18,967 | 272,000 |
+| ATS drawing | 1,319,429 | 24,086–32,150 | 272,000 |
+| Schneider distribution | 1,663,140 | 31,008–47,424 | 272,000 |
+| Eaton mixed | 1,203,113 | 32,565–47,109 | 272,000 |
+| Teksan generator | 6,099,972 | 127,845–185,157 | 272,000 |
+| UPS mixed | 15,738,992 | 163,864–276,544 | 320,000 |
+
+Both independent offline builds produced the same exact review bytes. These ranges use the existing one- and two-token-per-reference-patch scenarios alongside estimates for text, instructions, framing and schema. Exact input counts govern dispatch, including the 48,000-token limit for each dynamically derived attribute request. A review can group breaker schedules or fail to identify equipment, so the actual number of attribute calls is an evaluation result. If every individually supported reference occurrence routes successfully, there could be about 231 attribute requests plus the eight review requests. The ceiling allows up to 256 attribute generations and eight review generations with one request in flight, zero automatic retries and at most 264 separately recorded free input counts. The frozen worst-case reservation is **US$5.816768** under a **US$5.82 ceiling**, including the long-context tier for UPS. Pricing uses uncached Standard rates and no regional premium. Verify the input count and reserve the complete output cap before each generation. Stop on an unconfirmed count or generation outcome, pricing anomaly or exhausted budget. A count above its gate records a request-capacity failure and leaves the other independent cases eligible. [Luna model and pricing](https://developers.openai.com/api/docs/models/gpt-6-luna) · [Exact-input count pricing](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
+
+### Scoring
+
+Match independently verified, unique individual occurrences one-to-one by source evidence and exact tag or identity, considering the assembly parent. Score groups, omissions, duplicates and merged reports separately. Report equipment-specific and per-document page assignments and exact agreement with relevant and selection-source evidence. A retained technical page can yield a valid assertion only when identity, applicability, value, conditions and cited source support are independently verified. The complete reference is the end-to-end recall denominator. The attribute denominator for matched occurrences gives conditional extraction recall. The non-null assertion denominator gives supported precision, with warnings for locally rejected assertions, duplicates, unsupported values and misleading or cross-equipment anchors. Source-stated conditions and calculated quantities retain their basis. Per-document averages omit undefined denominators and report how many documents contribute to each ratio.
+
+The replay preserves the adjudicated primary failure cause and provenance at each occurrence and assertion. Review counts, exact counts, usage, cost, timing, blocked routes and human verification time are separate operational measures. Source gaps, individual model errors, deterministic local rejections and whole-document group deferral remain distinguishable. No historical or live reruns are part of the primary benchmark.
+
+### Offline reproduction
+
+```sh
+.venv/bin/python -m evals.phase65r.multidocument \
+  /Users/adilzafar/Downloads/powerforge_test_data \
+  evals/phase65r/private/r13h4/previews
+.venv/bin/python -m pytest -q evals/phase65r
+.venv/bin/ruff check evals/phase65r
+.venv/bin/ruff format --check evals/phase65r
+git diff --check
+```
+
+The complete offline suite passed 259 tests. Live execution was independently authorized after the intended offline gate. Review prompts, response contracts, extraction settings and routing are pinned for the batch. The live assessment is recorded separately below after the original attempts and citation adjudications settle.
