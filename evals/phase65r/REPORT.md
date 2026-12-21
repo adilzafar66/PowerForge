@@ -1371,3 +1371,40 @@ The batch SHA-256 is `961141ed8a78139f4213e658c6ec47975bacc8d3a71246da87fbc8e662
 ```
 
 All **255 Phase 6.5R offline tests** passed before dispatch, along with lint, formatting and Git whitespace checks.
+
+## R1.3H.3H — Controlled live comparison and Cummins closeout
+
+OpenAI Standard short-context pricing was verified before dispatch. The three free exact-input counts were 17,981, 26,111 and 23,457. Each matched generation usage and fit the 48,000-token gate. The counted full-output-cap reservation was US$0.0559069 under the authorized US$0.064 ceiling. All three pinned Luna requests completed sequentially with no retries, cache charges, or separate file uploads. [GPT-6 Luna rates](https://developers.openai.com/api/docs/models/gpt-6-luna) · [Exact-input count pricing](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
+
+| H.3H occurrence | Input | Output | Reasoning | Latency | Usage-based estimate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Generator | 17,981 | 18,454 | 12,344 | 111.98 s | US$0.0110251 |
+| Main breaker | 26,111 | 15,974 | 12,948 | 111.70 s | US$0.0105981 |
+| Load-bank breaker | 23,457 | 14,335 | 9,562 | 87.03 s | US$0.0095132 |
+| **Total** | **67,549** | **48,763** | **34,854** | **310.71 s** | **US$0.0311364** |
+
+### Common field basis and evidence review
+
+The compared arms covered the same three occurrences and 37 engineering fields. The H.3H manual review independently checked the resulting locations against the source. The review used the unchanged frozen and alternative interpretations and preserved the same denominator under both. Raw value correctness checks the engineering quantity in the submitted proposal, including valid unit conversions, before consulting the admission normalization decision. H.3H yielded 36/37 by that check and 36/37 after normalization. The main-breaker manufacturer was the single wrong reference value. All 44 non-null proposals remained in the precision denominator. Additional load-bank ratings for other conditions did not gain project support.
+
+| Arm | Evidence method and execution | Correct normalized fields | Supported recall | Supported precision | Correct origin, frozen / alternative | Usage-based cost |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| H.3B | Live, human-reviewed page anchors | 35/37 | 35/37 | 35/38 | 24/35 / 26/35 | US$0.0162586 |
+| H.3C | Live, human-reviewed spatial evidence | 36/37 | 28/37 | 28/41 | 19/28 / 21/28 | US$0.0230976 |
+| H.3D | Offline reviewed recovery from H.3C | 37/37 | 31/37 | 31/41 | 22/31 / 24/31 | Reuses H.3C |
+| H.3E | Live, strict hybrid | 36/37 | 0/37 | 0/40 | Undefined | US$0.0364652 |
+| H.3H | Live, compact hybrid and reviewed roles | 36/37 | 7/37 | 7/44 | 7/7 / 7/7 | US$0.0311364 |
+
+Recall and precision in this table agree under both interpretations. The comparison holds the occurrence and field denominators fixed and uses the same engineering references. It combines different evidence contracts and human review workflows. H.3B's human-reviewed location basis is textual page anchors, not the hybrid candidate geometry. Its historical audit had 65 accurate anchors and five misleading anchors. H.3C reviewed 74 of 86 boxes as accurate. H.3D reused those exact response bytes and produced 15 hybrid nominations, with four wrong evidence-role replacements blocked during review. H.3E reviewed 19 of 21 deterministic nominations as accurate and left 156 literal items unresolved. These evidence denominators measure different units and should remain separate.
+
+H.3H nominated 47 literal locations, retained three ambiguous items and left 23 literal items unresolved. The independent review confirmed all 47 nominated locations in the supplied pages and flagged five other, non-nominated candidates as incorrect for the evidence role. None of the positions automatically established engineering verification. The final reviewed proofs were the generator model, voltage, phase count and pole count, the main-breaker project interrupting rating and pole count, and the exact load-bank order code.
+
+Of 115 quarantined evidence items, 113 used descriptive table references where local validation required a short identifier and two used the value role at a calculation-input path. The strict provider schema admitted the descriptive identifiers because the wire projection omitted the local length and pattern restrictions. One main-breaker run used valid table identifiers but still lacked localized short headings and complete row or column evidence for several claims. The load-bank BOM quotation also crossed a native reading-line boundary. All observed weaknesses were scored under the approved contract. No response was repaired or rerun.
+
+### Architecture decision for R1.3H.4
+
+Carry forward **the H.3B textual page-anchor architecture with human engineering adjudication** into the independent multi-document evaluation. It retained 35 of 37 supported fields, the strongest coverage in this controlled Cummins comparison, while its manual citation audit exposed five misleading anchors for review. It also used the least provider time and spend among the live arms. Total provider latency was about 119 seconds for H.3B, 188 seconds for H.3C, 389 seconds for H.3E and 311 seconds for H.3H. H.3H improved support over H.3E and matched H.3C value correctness, but its table-ID rejection and localization failures reduced usable traceability under the predefined test.
+
+Preserve the source-bound normalization and spatial diagnostics for offline examination. Defer provider/local table identifier parity, multiline evidence localization, repeated-cell heading binding, OCR conflict review and cost of human adjudication to separate work after multi-document results warrant it. The Cummins runs represent one document, three occurrences and one trial per live arm. They establish a defensible next evaluation candidate with no production qualification. The private human-readable comparison covers every benchmark field, including omitted, unsupported, condition-specific and unreviewed assertions.
+
+The full Phase 6.5R offline suite passed **255 tests**. Lint, formatting and whitespace checks passed. All historical responses and frozen references remain intact. No further Cummins runs, private-data disposal, production modifications, working-database changes, deployment or R1.3H.4 execution occurred. This investigation stops for one independent review.
