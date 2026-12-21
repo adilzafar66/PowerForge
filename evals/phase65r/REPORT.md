@@ -2321,3 +2321,128 @@ Each arm gives one vote per matched physical identity. Two distinct printed form
 The regenerated H.9C package retains **22 generation previews and 22 count previews**, split into eight Stage 1, eight graphical, two production controls and four focused discovery requests. All eight Stage 1 and both production control bodies and count bodies matched byte for byte. The original page assignments and caps are unchanged. The full reservation remains **US$0.514176** under the proposed **US$0.515** ceiling, with one generation in flight and zero retries. Stage 2 local sensitivity estimates range from 11,571 to 43,822 input tokens. The whole-document UPS upper estimate still crosses the 200,000 gate. The two-page Delta focus estimates 12,636–14,652 input tokens against its 12,000 gate. Both require an exact count before any later generation. Existing capacity, pricing and stopping conditions still apply.
 
 The final private package is under `private/r13h9b-final-bounded/`. Its preview binding is `22ec94d4b5127ebd939ee2f5dbba38c41c03893265b3df12966b619a68d07ad1`. A second build reproduced the previews, replay and scores byte for byte. Independent checks recomputed source pages, generation and count bindings, and the reservation. All **347 offline tests**, Ruff lint, formatting and whitespace checks passed. H.3B and production extraction remain unchanged. No provider calls, uploads, Stage 5 implementation or held-out validation occurred.
+
+## R1.3H.9C — Controlled live qualification of Stages 1–3
+
+H.9C uses commit `6132549` and the final H.9B manifest `22ec94d4b5127ebd939ee2f5dbba38c41c03893265b3df12966b619a68d07ad1`. The executor verifies an independent preview reproduction, the original PDF digests, exact generation and count bytes, family gates, the closed structured contracts and recognition contexts. The paired Triton page 2 bodies share the same bound PNG, PDF ordinal, page context and recognition response schema. They differ in the approved question and graphical guidance. The count and generation workflow has no reference inputs. Engineering review consumes the results separately with original request, response and source bindings.
+
+OpenAI documents Luna Responses image input, Structured Outputs, a 1,050,000-token context and 128,000 maximum output tokens. Standard short-context pricing was US$0.10 per million input and US$0.50 per million output, with the higher rate applicable above 272,000 input tokens. Exact input counts were free. The reservation retained the targeted family's higher 12-hour cache-write allowance and preserved the explicit nonwriting profiles for whole-document and focused requests. [Luna model and pricing](https://developers.openai.com/api/docs/models/gpt-6-luna) · [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) · [Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching) · [Exact count pricing](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
+
+All 22 exact counts fit the relevant gates. The maxima were 162,227 for Stage 1, 4,507 for graphical recognition, 4,438 for controls and 7,515 for focused discovery. Full-output reservation after counting was **US$0.27938680**. No estimation uncertainty required a substitute or omission. The sequential executor keeps an attempt marker before sending a request and will stop on unknown settlement, with no retries.
+
+### Stage 1 and cumulative recognition
+
+The eight original PDFs contributed 227 pages. Scoring reopened the corrected source references and used a separate source adjudication of every admitted recognition row. It matched physical identity and registry eligibility independently of tag transcription, supply status, proposed technical configuration and routing. Drawing positions and group quantities received no individual tag or occurrence credit by themselves. The two Bussmann configurations have their own denominator. The frozen diagnostics used H.9B request contexts. A union with fresh recognition is an offline comparison of identifiable equipment.
+
+| Document | Expected individuals | Stage 1 | Frozen graphical matches | New vs Stage 1 | Fresh Stage 3 | Offline union |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Delta transformer | 1 | 1 | 0 | 0 | 1 | 1 |
+| Triton transformer | 8 | 1 | 1 | 0 | 1 | 1 |
+| Bussmann fuse | 0 | 0 | 0 | 0 | 0 | 0 |
+| ATS | 1 | 0 | 1 | 1 | 0 | 1 |
+| Schneider distribution | 30 | 0 | 21 | 21 | 0 | 21 |
+| Eaton mixed drawings | 15 | 13 | 0 | 0 | 13 | 13 |
+| Teksan generator | 6 | 3 | 0 | 0 | 3 | 3 |
+| UPS mixed drawings | 10 | 8 | 0 | 0 | 8 | 8 |
+| **Total** | **71** | **26** | **23** | **22** | **26** | **48** |
+
+Fresh recognition had **36.6% pooled recall** and **47.0% mean document recall** across the seven documents with individuals. The offline union was **67.6% pooled** and **71.3% mean document recall**. Its 22 additions consist of 17 LV breakers, four buses and one ATS. Fresh Stage 1 matched 18/41 LV breakers, 1/12 buses, 5/5 two-winding transformers, 1/1 generator and 1/1 UPS. It matched 0/6 fuses, 0/4 double-throw switches and 0/1 single-throw switch. Both Bussmann configuration selections were missed. Of the 26 physical matches, 25 had supplied scope, 23 carried a physical-position field, and 5 of 23 comparable model identities had an exact literal match. Five had competing model or catalogue claims and 13 omitted those claims. The position-field count measures submitted discriminators. Source adjudication determined the physical matches.
+
+Of 77 admitted nodes, 26 matched unique individuals, three were rejected as scored candidates after source review, four remained unresolved, three were groups and 41 were ancillary or technical context. This gives 26/33 confirmed among individually judged or unresolved candidate claims, with 26/29 among the resolved candidate claims. The three rejected cases were the Triton switch class and two UPS disconnect classifications. The UPS battery-rack positions preserve useful identity evidence even though the proposals used OTHER for the LV breakers. Teksan separated the generator set, its supplier and the selected alternator. It described three ATS configurations and an aggregate group without resolving the three physical occurrences. Eaton distinguished individual breaker positions from repeated drawing views. No source-established repeated Stage 1 identity was credited twice.
+
+| Stage 1 rows | Offered | Admitted |
+| --- | ---: | ---: |
+| Evidence locators | 109 | 109 |
+| Nodes | 79 | 77 |
+| Role associations | 133 | 71 |
+| Relationships | 76 | 53 |
+| Coverage | 202 | 59 |
+| Unresolved observations | 29 | 29 |
+
+All eight provider messages completed. One packet fully admitted and seven partly admitted. ATS and Schneider returned zero nodes, zero locators, and only orphan associations. These are coverage failures in the output itself. The dominant admission failures elsewhere were literal descriptions or compound strings in fields intended for a single evidence ID, and invalid coverage and relationship entries. Triton lost a fuse node with a compound identity-evidence reference. Delta, Triton and Teksan each lost every proposed role association. UPS retained eight scored individuals while all 113 coverage rows were quarantined. The diagnostics record 230 field or row quarantine entries and five document-level coverage-gap entries. Several diagnostics can refer to one proposal. No request reached its output cap. The larger capacity margin therefore does not explain the incomplete graph.
+
+### Stage 2 targeting and paired graphical diagnostics
+
+Fresh Stage 1 produced three conditional targets. Eaton p2 arose from a supply-selection conflict. UPS p2 and p3 arose from inventory-gap signals on a transmittal index and a BOM divider. All three differ from the eight approved diagnostic pages and were held. The fresh planner produced no targets for the empty Schneider and ATS packets. This is the material silent-omission result. The current triggers can flag continuation headings yet miss useful graphical pages with a missing graph. The two paired production controls and eight graphical requests were each run once on the frozen inputs. No fresh upstream targeting was replaced with the diagnostic results.
+
+The graphical arm admitted 81 sighting rows. Source review matched 24 rows to 23 unique eligible individuals, excluded 49, and held eight unresolved. The duplicate matched row was the same Triton transformer on both pages. The controls matched both of their rows. Only Triton p2 and ATS p6 are paired, so that result does not estimate comparative precision across the remaining six pages. The 49 exclusions include two internal ATS switch options, two misclassified Triton selector sightings, three Eaton CT mounting-provision rows, and 42 prepared, one-pole or two-pole Schneider rows outside the qualification. Four rows across Triton p1 and Eaton p10 were flagged as exact repeats at admission. They supplied no additional individual credit.
+
+- **Triton p2.** Both arms recognized the same transformer. The graphical prompt additionally recognized the two fuse families but used shared callout boxes rather than distinct H1/H2/H3 positions. It also misclassified the dual-voltage selector. Neither arm resolved any of the six individual phase fuses or the load-break switch. On p1, the graphical arm did locate three physically distinct bayonet-holder positions, F1/F2/F3, with the item-25 assembly evidence. There was insufficient evidence to map those positions to the frozen H1/H2/H3 phase identities. The current-limiting fuse sightings repeated the same location. The focused query separately addressed group-level assembly evidence.
+- **ATS p6.** Both arms recovered the supplied package. The graphical arm split two internal selectable switching devices into equipment rows. The ordering form establishes package configuration, while the separate supply of those devices is unsupported. The production control localized the marked package more tightly.
+- **Schneider p8, p13, p14 and p15.** Source adjudication confirmed 9, 6, 3 and 3 individuals, respectively. It separated occupied three-pole blocks from prepared space and out-of-scope pole counts. Recognition admission rejected 59 associations because the proposals supplied conflicting parent fields and parent locators in the wrong regions. One additional equipment locator was invalid, with other source evidence available for that occurrence. Useful physical positions and parent relationships are separate outcomes.
+- **Eaton p10.** The drawing identifies mounting provisions in three phase positions. Three overlapping CT rows did not establish that CTs were supplied. The route stayed held.
+
+| Tag outcome per matched individual | Fresh Stage 1 | Frozen graphical | Paired production controls |
+| --- | ---: | ---: | ---: |
+| Correct printed tag | 18 | 4 | 0 |
+| Incorrect printed tag | 1 | 0 | 0 |
+| Missing printed tag | 1 | 0 | 0 |
+| Spurious printed tag on genuinely untagged equipment | 0 | 0 | 0 |
+| Correct null | 6 | 19 | 2 |
+| Competing printed tag claims | 0 | 0 | 0 |
+
+None of the frozen targets exposed the occurrence with a missing Stage 1 tag or the occurrence with an incorrect tag. Missing-tag recovery and incorrect-tag correction each had zero eligible exposures and zero recoveries. There were no spurious Stage 1 tags to correct. The Schneider schedule circuit positions were scored as physical discriminators.
+
+### Stage 3, page roles and focused discovery
+
+The executed fresh chain consists of Stage 1 followed by deterministic association and consolidation. This preserved all 26 recognized physical identities with no credited merge, added identity or lost identity. One Eaton bus reached an unverified extraction-candidate state. No identity, applicability, operating basis or relationship qualified for autonomous verification in the fresh chain. The strict physical-parent result was **0/52** expected relationships, including **0/20** for recognized children. The fresh handoff admitted no system-membership edge. Broad context about the UPS system and its distinct enclosure and rack nodes survived. The missing or backwards immediate links left its breakers without verified parents. Eaton's similar failures involved reversing enclosure-to-device direction and proposing technical or configuration links for repeated breaker families. A component relation can support conditional technical applicability without giving its identity or technical values to the principal equipment. No such attribute transfer was authorized by the fresh graph. Testing whether any transferred attributes would be correct would require a separately approved extraction comparison.
+
+| Frozen exact equipment–page role | Exact | Proposed | Expected | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Primary | 2 | 5 | 94 | 40.0% | 2.1% |
+| Selection source | 0 | 21 | 13 | 0.0% | 0.0% |
+
+These counts deduplicate by equipment, page and role, leaving unmatched proposed subjects in the precision denominator. Both exact primary matches were in Eaton, and their submitted literals were unverified. The table measures correct page assignment independently of the locator. Of 21 selection proposals, ten were actually frozen primary references on the correct matched subject, eight were on unmatched subjects, and three were outside the exact reference and require further review. A useful technical page can therefore lower exact selection-source precision. The 12 independently confirmed Eaton links supported bounded technical/configuration use and cannot resolve the missing project-selection links.
+
+There were 53 admitted Stage 1 relationship proposals. Source adjudication sampled 45. It found 22 wrong-role or reversed edges, one contradiction, four insufficient proposals, and 18 technically supportable links. Four required corroboration or valid locators missing in the original assertion. Replaying the original bindings with those independent decisions confirmed 14 links under the verifier. Zero reviewed physical-parent links survived the original evidence bindings. Separately, applying the same promotion checks to the two frozen ATS sightings admitted one candidate with the production control's specific region and independently confirmed marked order. The whole-page graphical sighting remained held and its two internal options were independently excluded. No autonomous promotion occurred. This independent test exercised promotion on frozen sighting bytes and did not feed an extraction call.
+
+All four focused responses partly admitted. They offered four relationship assertions. The only admitted one repeated the existing Triton ELSP group-to-transformer parent proposal, with a new BOM locator crossing a neighbouring row. Independent page review supports the group relationship from item 5. The locator is insufficiently tight and supplies no phase ownership. Zero genuinely new relationships, zero admitted counterevidence rows and two unresolved findings survived. Delta's useful distinction between an applicable nameplate drawing and unverified production impedance lacked locally verified literal anchors. The ATS family-versus-selected-bypass distinction remained unresolved, and its explicit double-sided-only qualification failed locator admission. Schneider correctly noted that its supplied pages omitted several individual panels. Its counterevidence array contained prose with IDs, so the proposed technical link and related counterevidence were held. No focus response verified a relationship autonomously.
+
+Replaying the same bounded focus selection with fresh Stage 1 alone yields four different bodies. They address Bussmann p2–3, Teksan p3 and p6, Eaton p1 and p3, and Delta p1 and p3 on different context bindings. All were held. None of the frozen focused findings was applied to the fresh graph. There is no live recovery or focus uplift to report for the fresh branch.
+
+### Operating results and production implications
+
+| Family | Generations | Input tokens | Output tokens | Reasoning tokens included | Sequential generation time | Settled US$ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Whole-document | 8 | 377,200 | 111,611 | 70,446 | 744.7 s | 0.09352550 |
+| Frozen graphical | 8 | 32,832 | 26,426 | 17,423 | 189.8 s | 0.01731640 |
+| Production controls | 2 | 8,792 | 1,137 | 972 | 11.2 s | 0.00149991 |
+| Frozen focus | 4 | 18,848 | 20,701 | 17,622 | 140.3 s | 0.01223530 |
+| **Total** | **22** | **437,672** | **159,875** | **106,463** | **1,085.9 s** | **0.12457711** |
+
+The 22 exact counts took 22.6 seconds of provider time. The totals include 1,456 cache-read tokens and 40,138 short-cache writes. No retries, substitutions or capacity holds occurred. The measured Stage 1 mean was 93.1 seconds and US$0.01169 per document. The complete diagnostic matrix averaged US$0.01557 per original document or US$0.000549 per original page. Provider time is summed across sequential requests. It excludes PDF preparation and engineering review. Independent workload included 160 admitted recognition rows, 45 sampled Stage 1 edges, four focused transcripts and region overlays for ten recognition requests. Reviewer time was not instrumented.
+
+| Document | Generation attempts | Sum generation time | Settled US$ |
+| --- | ---: | ---: | ---: |
+| Delta transformer | 2 | 121.6 s | 0.01124060 |
+| Triton transformer | 5 | 174.1 s | 0.01540648 |
+| Bussmann fuse | 1 | 47.1 s | 0.00455240 |
+| ATS | 4 | 112.7 s | 0.01085081 |
+| Schneider distribution | 6 | 225.5 s | 0.02107600 |
+| Eaton mixed drawings | 2 | 170.0 s | 0.01662403 |
+| Teksan generator | 1 | 129.0 s | 0.02086160 |
+| UPS mixed drawings | 1 | 106.1 s | 0.02396520 |
+
+H.9C does not qualify this graph for autonomous production routing. The highest-impact defects are empty inventories that fail to trigger targeted recovery, brittle cross-references in otherwise useful outputs, and lack of source-grounded selection and parent evidence. Qualify narrower corrections offline first. Use source-driven completeness signals for occupied schedules or drawn inventories, test them explicitly against divider and catalogue pages, and preserve only source-discriminated physical occurrence claims. Tighten the relationship and locator wire contract so explicit endpoint direction and one evidence ID per reference survive local admission. Keep graphical recognition conditional. Require occupied position, pole eligibility and scope evidence before promotion. The two paired cases do not justify replacing production recognition. Focused calls averaged 35.1 seconds and US$0.00306 and yielded no new admitted edges. Their next qualification should address source-locator and counterevidence admission before increasing frequency. Retain H.3B as the experimental Stage 4 control. No Stage 4 generation, Stage 5 implementation, held-out validation or production changes were made.
+
+### Reproduction
+
+The private H.9C directory contains the 22 generation and count bodies, original responses, per-attempt timings and usage, admission audit, source adjudication with row and edge bindings, and human-readable comparison ledger. Reopen the approved H.9B previews and live receipts with the following offline commands. Supply a separate private directory to reproduce the replay and scores.
+
+```sh
+source_dir="$HOME/Downloads/powerforge_test_data"
+archive=evals/phase65r/private
+baseline="$archive/r13h9b-final-bounded"
+live="$archive/r13h9c"
+output=$(mktemp -d "$live/reproduced.XXXXXX")
+.venv/bin/python -m evals.phase65r.h9_qualification \
+  "$source_dir" "$baseline/previews" "$baseline/reproduced.KwDZdV" "$live/live" "$output"
+.venv/bin/python -m evals.phase65r.h9_engineering_score \
+  "$source_dir" "$archive" "$output/replay.json" "$live/engineering-review.json" "$output/scores.json"
+cmp "$live/replay/replay.json" "$output/replay.json"
+cmp "$live/scores.json" "$output/scores.json"
+```
+
+The receipt binding is `d5d8c7a740e38f4ceb68bdcb04e2b9373055aacb27b5ce886213c782e397d408`. The scorer keeps the frozen H.4–H.9B references and metrics intact. The H.9C source adjudications and complete comparison remain private.
+
+The two offline replay outputs matched byte for byte. The complete Phase 6.5R suite passed **351 tests**. Ruff lint, format and Git whitespace checks passed.

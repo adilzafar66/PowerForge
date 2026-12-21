@@ -314,8 +314,9 @@ def run_batch(
                     row | {"status": "count_failed", "error_type": type(exc).__name__},
                 )
                 raise ValueError("Exact-input count failed before generation") from None
+            gate = input_limit(item) if callable(input_limit) else input_limit
             state = row | {
-                "status": "counted" if tokens <= input_limit else "input_capacity",
+                "status": "counted" if tokens <= gate else "input_capacity",
                 "input_tokens_exact": tokens,
                 "count_response_sha256": sha(data),
                 "count_latency_seconds": monotonic() - started,

@@ -44,6 +44,7 @@ def verify_receipts(
         directory = live / item.key
         counted = (directory / "count-response.bin").read_bytes()
         tokens = json.loads(counted, object_pairs_hook=unique_keys)["input_tokens"]
+        gate = input_limit(item) if callable(input_limit) else input_limit
         if (
             pin != expected
             or read_json(directory / "attempt.json") != row
@@ -51,7 +52,7 @@ def verify_receipts(
             or (directory / "count-request.json").read_bytes() != item.count_wire
             or type(tokens) is not int
             or tokens < 1
-            or count["status"] != ("counted" if tokens <= input_limit else "input_capacity")
+            or count["status"] != ("counted" if tokens <= gate else "input_capacity")
             or any(count.get(key) != value for key, value in expected.items())
             or count["count_response_sha256"] != sha(counted)
             or count["input_tokens_exact"] != tokens
