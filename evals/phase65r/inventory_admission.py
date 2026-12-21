@@ -21,13 +21,13 @@ def meaningful(text):
     return bool(text.strip()) and not PAGE_ONLY.fullmatch(text.strip())
 
 
-def admit_inventory(payload, pages):
+def admit_inventory(payload, pages, *, item_contract=Item, source_contract=Source):
     keep, issues = [], []
     if not isinstance(payload.get("equipment"), list):
         issues.append({"ordinal": None, "code": "missing_equipment_array"})
     for ordinal, raw in enumerate(rows(payload, "equipment"), 1):
         try:
-            item = Item.model_validate(raw | {"sources": []})
+            item = item_contract.model_validate(raw | {"sources": []})
             quantity = item.quantity
             if (
                 not isinstance(raw.get("sources"), list)
@@ -42,7 +42,7 @@ def admit_inventory(payload, pages):
         sources = []
         for offset, citation in enumerate(raw["sources"], 1):
             try:
-                source = Source.model_validate(citation)
+                source = source_contract.model_validate(citation)
                 if source.page > pages or not meaningful(source.description):
                     raise ValueError("Invalid source page or description")
                 sources.append(source.model_dump(mode="json"))

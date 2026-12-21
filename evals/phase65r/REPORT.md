@@ -2610,3 +2610,98 @@ cmp "$study/h9d-scores.json" "$output/scores.json"
 The worksheet binding is `878d2613182f115da1295636aec76b7f04259701b4a5c152a243720623e3aa6b`. No targeted recognition, attribute generation, Stage 5 work, held-out validation or production changes occurred in H.9D.
 
 The offline worksheet and scores reproduced byte for byte. The full Phase 6.5R offline suite passed **358 tests**. Ruff lint, formatting and Git whitespace checks passed.
+
+## H.9E — Simplified Stage 1 recognition refinement
+
+### Exact contract and instructions
+
+H.9E follows the approved H.9D simplified recognition branch and keeps Terra. The offline request builder reopens the three original Terra request bodies, checks their fingerprints and requires identical instructions before applying the three requested replacements in document interpretation, equipment identification and source association. A regression checks the resulting complete instruction digest and reverses the three edits to recover the original bytes. The registry suffix is copied verbatim. The other instruction text, original page images, native text, user message and model settings carry forward without edits.
+
+The closed [response contract](inventory_refinement.py) retains `equipment_type`, `kind`, `scope`, `tag`, `position`, `parent_assembly`, `quantity`, `sources` and `uncertainties`, along with document-level unresolved observations. Each source has `page` and `description`. Manufacturer, model and phase data can appear in a relevant description without becoming dedicated recognition fields.
+
+The private review package provides the complete [request instructions](private/r13h9e/previews/instructions.txt), exact [before-and-after diff](private/r13h9e/previews/instructions.diff), complete [JSON Schema](private/r13h9e/previews/response-schema.json) and [example inventory](private/r13h9e/example-inventory.json). The actual instruction string has SHA-256 `cd15ef2a7cbb9301c0775c499b2aad20795c4d337a308344aab4c17ca238d96f`. The diff displays a final line ending for readability.
+
+Local admission retains the submitted inventory and reports rejected items and source rows. Out-of-document pages, generic page-only descriptions and unexpected source fields are quarantined individually. The same original PDF page can be cited for several occurrences. Quantity groups stay unexpanded. The admitted record carries the supplied descriptions and original PDF ordinals. A valid citation attests to the structure and page bound. Independent review determines source applicability, ownership and sufficiency. The refined runtime has no replacement evidence classifications. H.9D's role-based admission and historical scores remain available through their original contracts.
+
+### Revised source benchmark
+
+The revised three-document cohort contains **42 individuals and two quantity-based groups**. The five additional documents were checked for written equipment evidence on the original pages. The complete eight-document view contains **65 individuals, two quantity groups and two separately retained catalogue configurations**. The H.9D 48-individual evaluation, H.6 corrected source references and their original judgments remain frozen.
+
+| Document | Individuals | Quantity groups | Recognition basis reviewed offline |
+| --- | ---: | ---: | --- |
+| Schneider distribution | 30 | 0 | Identified panels and switchboards and occupied three-pole schedule positions. Dashed provisions and one- and two-pole rows are excluded. |
+| Triton transformer | 2 | 2 | Approved p1 assembly specification and parts list identify the transformer and one item-22 load-break switch. Item 5 lists three ELSP fuses and item 25 lists three bayonet fuses. |
+| UPS mixed drawings | 10 | 0 | Project BOM names the UPS, two different transformer positions, five bypass cabinet breakers and two separately named rack disconnects. The physical cabinet and rack relationships remain corroborating context. |
+| Delta transformer | 1 | 0 | Project technical schedule and matching design-nameplate reference establish one transformer across multiple views. |
+| Bussmann fuse | 0 | 0 | Two marked catalogue configurations are retained for selection review. Carton quantity and generic product illustrations do not establish project quantity or distinct physical fuse individuals. |
+| ATS | 1 | 0 | Marked ordering fields establish one package. Internal switch options identify configuration of that package. |
+| Eaton mixed drawings | 15 | 0 | Specified transformer and switchboard, tagged populated distribution BOM rows and the named main/submain breaker schedule establish the distinct subjects. CT mounting provisions and empty positions give no individual credit. |
+| Teksan generator | 6 | 0 | Generator and named ATS rows in the project BOM, corroborating marked ATS sheets, and the two marked fire-pump breaker positions. The alternator is a selected component. The main breaker remains outside the existing three-pole eligibility. |
+
+Triton item 12 is the lifting hook. The revised load-break citation is p1, item 22. Original phase-specific fuse rows remain in the historical benchmark. The new group view credits a stated family and verified quantity once. Distinct holder positions, schematic continuity and phase assignments are outside the group recognition criterion. It keeps the conflicting bayonet code suffixes open for extraction. In UPS, the revised page reference includes p39/41 as project-marked breaker selections and p74 for the specifically marked UPS-1 1100B 50 kVA selection. These annotations leave the old H.9D exact page denominators intact. The private eight-document benchmark binding is `a56089bdd7fd6701ef2d41a52bafb08d3a745b9a04f567ca534f26168dfa1062`.
+
+### Historical replay with source roles removed
+
+This replay starts from the same admitted H.9D responses, including H.4's existing partial recovery. It re-verifies the request and response bindings and reuses admitted identity dispositions. Where the revised benchmark removes historical phase-specific fuse individuals, their explicit family and quantity evidence is checked separately. The role-independent view retains original source descriptions from all source roles. A's explicitly bound evidence IDs on admitted nodes and identity claims are resolved against its original packet. B's primary, supporting and selection citations are all included. C and D keep their inline sources. Page sets deduplicate within each occurrence. The replay gives no credit to unresolved graph IDs or unadmitted rows.
+
+| Historical arm | Schneider | Triton individuals | UPS | Revised individuals | Triton groups | Enough verified source material for an attempt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A — H.9C Luna | 0/30 | 1/2 | 8/10 | 9/42 | 0/2 | 9/42 |
+| B — H.4 Luna, recovered | 12/30 | 1/2 | 10/10 | 23/42 | 1/2 | 23/42 |
+| C — inventory Luna | 17/30 | 2/2 | 10/10 | 29/42 | 1/2 | 29/42 |
+| D — inventory Terra | 30/30 | 2/2 | 10/10 | 42/42 | 2/2 | 42/42 |
+
+H.4 and C both stated the ELSP count of three and got the bayonet count wrong. A reported bayonet family information with insufficient quantity evidence. D's original response explicitly cites both p1 quantity-three BOM entries. Its phase- or position-specific rows are treated as claims about those two groups for this separate replay. No revised individual fuse credit was awarded. The older strict-role readiness figures of **0, 23, 11 and 9** are preserved. Here readiness means there is enough individually applicable, adequately described material in already associated pages to attempt extraction of available information. It needs a separately reviewed, sufficient page subset. It does not imply all desirable pages, all attributes, verified conditions or correct downstream extraction. The group catalogue discrepancy remains unresolved despite valid group recognition.
+
+The page metrics evaluate only matched individual equipment-page pairs for precision. End-to-end recall uses the full, deduplicated 60-pair reference, including missed individuals. An exact page hit alone does not validate its description or applicability. Additional useful pages need independent source review. The private worksheet includes the underlying citations, the applicable page subset, and uncertainty or exclusion judgments. Group page evidence is visible separately and does not add to individual page recall.
+
+| Historical arm | Exact page recall, all expected | Exact page recall, recognized only | Exact precision | Applicability-confirmed precision | Adequate descriptions | Incorrect or irrelevant | Applicability unresolved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 15/60 | 15/23 | 15/20 | 17/20 | 20/20 | 1 | 2 |
+| B | 40/60 | 40/41 | 40/82 | 61/82 | 82/82 | 9 | 12 |
+| C | 43/60 | 43/47 | 43/62 | 51/62 | 62/62 | 9 | 2 |
+| D | 56/60 | 56/60 | 56/73 | 67/73 | 72/73 | 2 | 3 |
+
+D's remaining offered page was insufficiently described. Its p7 switchboard heading did not locate applicable main-bus technical information, which was established independently on the already associated p3. A's blank UPS test form and broad catalogue material illustrate the difference between a locatable description and useful evidence for the occurrence. The unlinked Rex transformer specification remains questionable in the UPS records. A project transmittal or generic trip-unit requirement alone does not establish a particular selected panel or breaker. Explicit p39/41 marked rows and named UPS equipment positions establish applicable references without requiring a particular classification in the response.
+
+| Historical arm | Missing applicable technical assignments, recognized / entire benchmark | Missing selection assignments, recognized / entire benchmark | Median associated pages | Median estimated page-material input tokens per recognized occurrence |
+| --- | ---: | ---: | ---: | ---: |
+| A | 7 / 44 | 1 / 3 | 2 | 3,540–5,556 |
+| B | 1 / 20 | 0 / 0 | 4 | 4,600–8,344 |
+| C | 3 / 16 | 1 / 1 | 2 | 3,491–5,507 |
+| D | 3 / 3 | 1 / 1 | 1 | 1,430–2,438 |
+
+The per-occurrence estimate uses the exact archived inline WebP and page text footprint, with one and two illustrative tokens per 32-pixel patch and a text estimate. It excludes the downstream prompt, schema, framing and output. It is a planning range and does not establish provider accounting. D's largest associated page-material scenario was about 10.2k tokens. Readiness uses a narrower, independently reviewed sufficient subset of the already associated pages. Misses count the exact reference assignments even when an adequate alternative is available. D omitted three exact technical assignments and one selection assignment despite providing enough material for an attempt on each recognized individual. The [private comparison](private/r13h9e/engineering-comparison.md) gives each occurrence's offered and reviewed pages, missing material and estimated input footprint.
+
+The replay suggests that role labels masked usable associations in H.9D. It does not measure the revised prompt's effects on recall, selection, source descriptions or engineering extraction. The eight-document qualification should report those outcomes independently. H.3B remains the later experimental extraction baseline.
+
+### Proposed live qualification
+
+One refined Terra whole-document request per existing corpus document, with high reasoning, all archived 1,152 px original-detail hybrid page pairs, and a 32,768 output token limit. The proposed qualification has up to eight free exact-input counts and eight sequential generations, zero retries and a 200,000 exact-input gate. Count and generation are separately authorized stages; hold a request if its exact input is over the gate or its bindings or pricing cannot be settled. No clipping, resolution changes, substitute cases, targeting or extraction calls are included. The largest preview is the UPS body at 15,729,627 bytes. The older exact input counts for comparable representations ranged from about 8k to 162k. The revised requests have new instruction and schema bytes and require their own authorized counts.
+
+Terra Standard short-context rates are US$1 per million uncached input tokens and US$5 per million output tokens. Each request reserves US$0.36384 at the exact gate and full output. Eight reserve **US$2.91072**. Propose a **US$2.92 hard ceiling**, with the uncached profile and all approved inputs below long-context pricing. Using historical input counts only as a planning proxy with the full new output caps would reserve about US$1.69. The [private preview manifest](private/r13h9e/previews/manifest.json) binds each exact generation and count body. Its binding is `20a31d7c961d28fb51cee868069d4fd0a2f307343dec23f3eec42e484431a921`. [Terra capacity and rates](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [Free exact-input counting](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
+
+Reproduce the package and role-independent replay offline with the private frozen reference and source judgments:
+
+```sh
+source="$HOME/Downloads/powerforge_test_data"
+archive=evals/phase65r/private
+baseline="$archive/r13h9b-final-bounded"
+study="$archive/r13h9e"
+out=$(mktemp -d "$study/reproduced.XXXXXX")
+.venv/bin/python -m evals.phase65r.inventory_refinement \
+  "$source" "$baseline/previews" "$baseline/reproduced.KwDZdV" \
+  "$archive/recognition-comparison/h9d-previews" "$out/previews"
+.venv/bin/python -m evals.phase65r.inventory_refinement_score project \
+  "$source" "$archive" "$out/historical-projection.json"
+.venv/bin/python -m evals.phase65r.inventory_refinement_score score \
+  "$out/historical-projection.json" "$study/reference.json" \
+  "$study/page-judgments.json" "$out/scores.json"
+diff -qr "$study/previews" "$out/previews"
+cmp "$study/historical-projection.json" "$out/historical-projection.json"
+cmp "$study/scores.json" "$out/scores.json"
+```
+
+No provider requests, uploads, attribute extraction generations, held-out cases, Stage 5 implementation or production changes occurred.
+
+The eight preview pairs, role-independent projection and scores reproduced byte for byte in a separate private directory. The complete offline suite passed **362 tests**. Ruff lint, formatting and Git whitespace checks passed.
