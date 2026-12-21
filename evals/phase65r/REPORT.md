@@ -2874,3 +2874,25 @@ The eight H.9F documents yielded 47 eligible configuration representatives, incl
 The selected cohort covers 329 of the 453 frozen rows, including 328 with a complete frozen evidence path. The UPS bypass path still lacks page 5. The remaining rows are 89 deliberately unsampled repeat-occurrence rows and 35 rows without an eligible individual handoff, including seven ATS, 22 catalogue-only Bussmann and six Triton fuse rows. The Triton quantity groups remain intact. No model count, tag, identity or page association was repaired.
 
 The 44 generation and 44 free exact-count previews reproduced byte for byte. Proposed controls are one request in flight, zero retries, 60,000 exact input and 32,768 output tokens per request, and a US$0.99 hard aggregate ceiling. Estimated spend at full output caps is US$0.765–0.775, with a US$0.984896 worst-case reservation at the gates. Hold over-limit requests without changes and stop for uncertain settlement. The private manifest binding is `d2ef6c1e849b17b93e4c339b0c9f91fd9c0c69748287a9733d6d75580851f476`. Fifty-seven targeted tests, lint, formatting and whitespace checks passed. No provider requests were sent.
+
+### H.10C live results
+
+All 44 exact counts and 44 pinned Luna High generations completed sequentially with zero retries, failures or capacity holds. The counts ranged from 2,695 to 15,260 tokens and reserved US$0.7484199 against the US$0.99 ceiling. New calls used 275,239 input tokens and 217,486 output tokens, including 173,727 reasoning tokens, and cost US$0.1362669. Summed generation latency was 1,244.4 seconds, with 17.7 seconds for counts. These totals exclude three byte-identical H.10B reuses.
+
+| Document | New / reused | Admitted / rejected assertions | New value matches / fields | Frozen support from reused reviews |
+|---|---:|---:|---:|---:|
+| Delta | 1 / 0 | 14 / 0 | 6/13 | — |
+| Triton | 2 / 0 | 13 / 0 | 10/14 | — |
+| Bussmann | 0 / 0 | — | — | — |
+| ATS drawing | 0 / 0 | — | — | — |
+| Schneider | 19 / 1 | 172 / 0 | 78/91 | 3/4 |
+| Eaton | 12 / 0 | 114 / 0 | 71/100 | — |
+| Teksan | 4 / 1 | 76 / 0 | 26/30 | 29/32 |
+| UPS | 6 / 1 | 66 / 0 | 27/34 | 10/11 |
+| Total | 44 / 3 | 455 / 0 | 218/282 | 42/47 |
+
+The selected cohort covers 329/453 frozen fields, with 328 complete frozen evidence paths. The 89 repeat-occurrence rows and 35 rows without eligible individual handoffs remain outside the scored cohort. On fresh responses, 258 of 282 fields could be mapped to an admitted assertion, including abstentions. Normalized comparison uses the frozen value and tolerance. For attributes with multiple reference rows, only an exact normalized condition label qualifies for automatic assignment. This leaves some potentially equivalent qualified assertions unassigned. All 406 newly admitted assertions require independent review of source support, ownership and applicability. The 96 non-null fresh assertions without an automatic field assignment include additional fields and unresolved row assignments. No engineering precision or supported recall was inferred for fresh results.
+
+The three reused responses retain 44/47 normalized matches, 14/47 supported fields with shared applicability off and 42/47 with it on. The previously verified UPS bypass evidence on pages 4 and 8 raises the reused total to 43/47 under the separate equivalent-evidence interpretation. The original frozen UPS path still requires excluded page 5.
+
+The private H.10C archive preserves the frozen source associations, original responses, admissions, receipts and per-assertion scoring output. Offline replay reproduced the scores byte for byte. Fifty-seven targeted tests, lint, formatting and whitespace checks passed.
