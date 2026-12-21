@@ -1,6 +1,6 @@
 """Independent promotion of admitted recognition sightings, kept outside provider inputs."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Literal
 
 from powerforge_extraction.identities import identity_hash
@@ -68,7 +68,13 @@ def resolve_sightings(
     packet_hash = identity_hash(packet.model_dump(mode="json"))
     preliminary = consolidate(source, packet, native_pages, reviews=relationship_reviews)
     links = {row.id: row for row in packet.relationships}
-    selected, reports = {}, {}
+    valid_reviews = {
+        key: review
+        for key, review in (relationship_reviews or {}).items()
+        if key in links
+        and decision_for(source, packet, links[key], review, native_pages) == "verified_review"
+    }
+    selected, repeated, reports = {}, {}, {}
     for key in sorted(sightings):
         node = nodes[key]
         decision = decisions.get(key)
@@ -85,7 +91,9 @@ def resolve_sightings(
             and decision.packet_sha256 == packet_hash
             and decision.node_sha256 == identity_hash(node.model_dump(mode="json"))
             and all(
-                ref in evidence and localize(evidence[ref], native_pages) != "literal_unverified"
+                ref in evidence
+                and evidence[ref].page in native_pages
+                and localize(evidence[ref], native_pages) != "literal_unverified"
                 for ref in refs
             )
             and decision.evidence_sha256
@@ -122,7 +130,11 @@ def resolve_sightings(
         parent_verified = (
             parent_edge is not None
             and parent_edge.kind == "physical_parent"
-            and (parent_edge.source, parent_edge.target) == (key, decision.parent)
+            and parent_edge.target == decision.parent
+            and (
+                parent_edge.source == key
+                or (decision.disposition == "same" and parent_edge.source == decision.duplicate)
+            )
             and preliminary["relationships"].get(parent_edge.id) == "verified_review"
         )
         conflicting_parent = any(
@@ -139,6 +151,8 @@ def resolve_sightings(
             and (physical.region is not None or physical.modality == "literal")
             and decision.physical in node.evidence
             and bool(decision.position and decision.position.strip())
+            and (node.position is None or node.position == decision.position)
+            and node.scope in {"unresolved", "supplied"}
         )
         if decision.disposition == "same":
             duplicate = nodes.get(decision.duplicate)
@@ -153,26 +167,29 @@ def resolve_sightings(
                 and (duplicate.kind, duplicate.registry_type) == (node.kind, node.registry_type)
                 and not (duplicate.position and duplicate.position != decision.position)
                 and not any(edge.kind == "distinct" for edge in same_edges)
-                and any(
-                    edge.kind == "same"
-                    and decision_for(
-                        source,
-                        packet,
-                        edge,
-                        (relationship_reviews or {}).get(edge.id),
-                        native_pages,
+                and any(edge.kind == "same" and edge.id in valid_reviews for edge in same_edges)
+            )
+            confirmed = (
+                same
+                and precise
+                and node.quantity in {None, 1}
+                and (
+                    parent_ok
+                    or (
+                        decision.parent_state == "unresolved"
+                        and not conflicting_parent
+                        and decision.parent is None
+                        and decision.parent_link is None
                     )
-                    == "verified_review"
-                    for edge in same_edges
                 )
             )
+            if confirmed:
+                repeated[key] = decision
             reports[key] = {
-                "state": "repeated_sighting" if same and precise and parent_ok else "held",
+                "state": "repeated_sighting" if confirmed else "held",
                 "authority": "independent_engineer",
                 "reason": decision.rationale,
-                "existing_occurrence": decision.duplicate
-                if same and precise and parent_ok
-                else None,
+                "existing_occurrence": decision.duplicate if confirmed else None,
             }
             continue
         if (
@@ -183,6 +200,12 @@ def resolve_sightings(
             or not parent_ok
             or decision.duplicate is not None
             or not collisions <= set(decision.distinct_from)
+            or any(
+                edge.kind == "same"
+                and edge.id in valid_reviews
+                and key in {edge.source, edge.target}
+                for edge in links.values()
+            )
         ):
             reports[key] = {
                 "state": "held",
@@ -222,13 +245,66 @@ def resolve_sightings(
             "authority": "deterministic_rejection",
             "reason": "distinct claims share the same source position",
         }
+    while True:
+        result = consolidate_projection(
+            source, packet, selected, repeated, native_pages, valid_reviews
+        )
+        by_member = {
+            node["id"]: item for item in result["handoffs"] for node in item["observations"]
+        }
+        failed = set()
+        for key, promotion in (selected | repeated).items():
+            handoff = by_member[key]
+            expected_parent = by_member[promotion.parent]["id"] if promotion.parent else None
+            parent_conflict = any(
+                edge["kind"] == "physical_parent"
+                and edge["source"] == handoff["id"]
+                and edge["decision"] == "conflict"
+                for edge in handoff["relationships"]
+            )
+            if (
+                parent_conflict
+                or (
+                    promotion.parent_state != "unresolved"
+                    and handoff["physical_parent"] != expected_parent
+                )
+                or (key in repeated and by_member[promotion.duplicate]["id"] != handoff["id"])
+            ):
+                failed.add(key)
+        if not failed:
+            break
+        # Failed projections cannot supply authority to another occurrence.
+        for key in failed:
+            selected.pop(key, None)
+            repeated.pop(key, None)
+            reports[key] = {
+                "state": "held",
+                "authority": "deterministic_rejection",
+                "reason": "conflicting projected identity or physical parent",
+            }
+
+    for key, promotion in repeated.items():
+        reports[key]["existing_occurrence"] = by_member[promotion.duplicate]["id"]
+    for key in selected:
+        item = by_member[key]
+        report = reports[key]
+        report["physical_parent"] = item["physical_parent"]
+        item["route"] = report["state"]
+        item["promotion"] = report
+        item["revision"] = identity_hash({"projection": item["revision"], "promotion": report})
+    return {"handoff": result, "decisions": reports}
+
+
+def consolidate_projection(source, packet, selected, repeated, native_pages, reviews):
+    """Rebind only verified decisions over unchanged edges and witness records."""
+    if not selected and not repeated:
+        return consolidate(source, packet, native_pages, reviews=reviews)
+    updates = selected | repeated
     projection = packet.model_copy(
         update={
             "nodes": [
-                node.model_copy(
-                    update={"scope": "supplied", "position": selected[node.id].position}
-                )
-                if node.id in selected
+                node.model_copy(update={"scope": "supplied", "position": updates[node.id].position})
+                if node.id in updates
                 else node
                 for node in packet.nodes
             ],
@@ -241,12 +317,13 @@ def resolve_sightings(
             ],
         }
     )
-    result = consolidate(source, projection, native_pages)
-    for item in result["handoffs"]:
-        if item["id"] in selected:
-            report = reports[item["id"]]
-            item["route"] = report["state"]
-            item["physical_parent"] = report["physical_parent"]
-            item["promotion"] = report
-            item["revision"] = identity_hash({"projection": item["revision"], "promotion": report})
-    return {"handoff": result, "decisions": reports}
+    digest = identity_hash(projection.model_dump(mode="json"))
+    rebound = {key: replace(review, packet_sha256=digest) for key, review in reviews.items()}
+    return consolidate(
+        source,
+        projection,
+        native_pages,
+        reviews=rebound,
+        preferred_ids={node.id for node in packet.nodes if node.scope == "supplied"}
+        - repeated.keys(),
+    )

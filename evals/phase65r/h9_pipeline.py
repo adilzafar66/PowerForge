@@ -382,6 +382,11 @@ class VerifiedDecision:
 
 def decision_for(source, review, link, verification, native_pages):
     evidence = {item.id: item for item in review.evidence}
+    nodes = {node.id: node for node in review.nodes}
+    if not row_in_scope(link, evidence, nodes, max(native_pages, default=0)) or any(
+        evidence[ref].page not in native_pages for ref in link.evidence
+    ):
+        return "review"
     if verification is None:
         return (
             "focus"
@@ -401,7 +406,7 @@ def decision_for(source, review, link, verification, native_pages):
     return "verified_review"
 
 
-def consolidate(source, review, native_pages, *, reviews=None, basis_packets=()):
+def consolidate(source, review, native_pages, *, reviews=None, basis_packets=(), preferred_ids=()):
     """Resolve only independently verified edges. Preserve competing physical claims."""
     reviews = reviews or {}
     nodes = {item.id: item for item in review.nodes}
@@ -445,7 +450,11 @@ def consolidate(source, review, native_pages, *, reviews=None, basis_packets=())
             continue
         for key in members:
             aliases[key] = members
-    canonical = {key: min(members) for key, members in aliases.items()}
+    preferred = set(preferred_ids)
+    canonical = {
+        key: min(members, key=lambda member: (member not in preferred, member))
+        for key, members in aliases.items()
+    }
     hierarchy = defaultdict(set)
     for edge in review.relationships:
         if edge.kind == "physical_parent" and states[edge.id] == "verified_review":

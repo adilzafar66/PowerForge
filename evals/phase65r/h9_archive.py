@@ -3,6 +3,7 @@
 import argparse
 import base64
 import json
+import re
 from collections import Counter
 from dataclasses import asdict
 from decimal import Decimal
@@ -410,33 +411,131 @@ def stage1_body(original):
     ).encode()
 
 
-def graphical_body(control, target):
-    """Reuse the production image and response schema with a question-specific prompt."""
+TARGET_QUESTIONS = {
+    "scope_selection_conflict": (
+        "Which equipment, if any, is actually selected or supplied? Cite the project marking "
+        "and distinguish the package from optional or internal parts."
+    ),
+    "review_coverage_gap": (
+        "Which occupied equipment positions in this inventory have distinct source evidence? "
+        "Report each supported position once and keep grouped or ambiguous positions unresolved."
+    ),
+    "declared_group": (
+        "Can the group be separated into distinguishable installed devices from this page? "
+        "Cite a specific position for each supported device."
+    ),
+    "adjacent_inventory_continuation": (
+        "Inspect this page independently for occupied equipment positions and cross-view "
+        "references. Identify only positions with distinguishing evidence. Record uncertainty "
+        "when a view may repeat equipment shown elsewhere."
+    ),
+    "corroborated_inventory_neighbor": (
+        "Check the occupied rows and drawing references on this page for distinct positions "
+        "and for repeated views or a continued inventory."
+    ),
+    "independent_inventory_gap": (
+        "Does the page contain an actual equipment inventory or merely a heading or reference? "
+        "Locate distinct installed positions only where supported."
+    ),
+    "text_poor_drawing_check": (
+        "Inspect the drawing for distinguishable supplied equipment and its physical positions. "
+        "Keep unlabelled or unclear graphical marks unresolved."
+    ),
+    "missing_tag_with_source": (
+        "Check the equipment's own source label. Copy an installed tag exactly when it is "
+        "shown and use null when it is absent or ambiguous."
+    ),
+    "ambiguous_tag_with_source": (
+        "Which printed label belongs to this equipment position? Separate the tag from "
+        "parent labels, schedule positions and catalogue codes."
+    ),
+    "unresolved_identity_with_source": (
+        "Resolve the conflicting or incomplete identity using the source position, exact role "
+        "of each label and any clearly supported physical parent."
+    ),
+}
+
+
+def project_endpoint(node, visible):
+    row = node.model_dump(mode="json")
+    row["evidence"] = [key for key in row["evidence"] if key in visible]
+    row["identity"] = [item for item in row["identity"] if item["evidence"] in visible]
+    has_position_claim = any(item.role == "position" for item in node.identity)
+    scoped_position = any(item["role"] == "position" for item in row["identity"])
+    if not scoped_position and (has_position_claim or not row["evidence"]):
+        row["position"] = None
+    return row
+
+
+def graphical_context(target, packet):
+    page = target["page"]
+    reasons = target["reasons"]
+    questions = [TARGET_QUESTIONS[reason] for reason in reasons if reason in TARGET_QUESTIONS]
+    if not questions:
+        raise ValueError("Target has no actionable recognition question")
+    visible = {loc.id: loc for loc in packet.evidence if loc.page == page}
+    prior = []
+    for node in packet.nodes:
+        if node.scope not in {"supplied", "unresolved"} or node.kind not in {
+            "principal",
+            "component",
+            "assembly",
+            "group",
+        }:
+            continue
+        row = project_endpoint(node, visible)
+        if not row["evidence"] and not row["identity"]:
+            continue
+        # Neighboring inventory and group quantities are excluded from discovery context.
+        if node.kind == "group" and "adjacent_inventory_continuation" in reasons:
+            continue
+        identity_refs = {item["evidence"] for item in row["identity"]}
+        refs = list(dict.fromkeys(row["evidence"] + [item["evidence"] for item in row["identity"]]))
+        prior.append(
+            {
+                "occurrence_id": node.id,
+                "kind": node.kind,
+                "registry_type": node.registry_type,
+                "proposed_scope": node.scope,
+                "physical_discriminator": row["position"],
+                "identity_observations": row["identity"],
+                "same_page_locators": [
+                    {
+                        "id": ref,
+                        "page": page,
+                        "modality": visible[ref].modality,
+                        "region": visible[ref].region,
+                        "proposed_visual_anchor": visible[ref].text[:160]
+                        if visible[ref].modality == "visual"
+                        else None,
+                        "literal": visible[ref].text[:160]
+                        if ref in identity_refs and visible[ref].modality == "literal"
+                        else None,
+                    }
+                    for ref in refs
+                ],
+            }
+        )
+    return {
+        "original_pdf_page": page,
+        "recognition_questions": questions,
+        "stage1_proposals_to_check": prior[:8],
+    }
+
+
+def graphical_body(control, target, packet):
+    """Preserve the qualified image/schema and supply only page-bound Stage 1 context."""
     body = json.loads(control, object_pairs_hook=unique_keys)
     body["instructions"] = (PROMPTS / "h9_graphical_recognition.txt").read_text().strip()
-    question = {"original_pdf_page": target["page"], "resolution_questions": target["reasons"]}
-    body["input"][0]["content"].append({"type": "input_text", "text": canonical_json(question)})
+    context = graphical_context(target, packet)
+    body["input"][0]["content"].append({"type": "input_text", "text": canonical_json(context)})
     return canonical_json(body).encode()
 
 
-def focus_body(original, packet, edge):
+def focused_context(packet, edge):
+    """Project the evidence graph onto the authorized original pages."""
     evidence = {loc.id: loc for loc in packet.evidence}
     pages = {evidence[ref].page for ref in edge.evidence}
-    prompt = (PROMPTS / "h9_focus.txt").read_text().strip()
-    body = body_with_contract(
-        original, prompt, FocusedReview, "h9_focused_relationship", FOCUS_OUTPUT
-    )
-    source_parts = body["input"][0]["content"]
-    selected = []
-    # H.1 representation uses one labelled text item followed by its page image.
-    for index, item in enumerate(source_parts[:-1]):
-        if item.get("type") == "input_text" and source_parts[index + 1]["type"] == "input_image":
-            labels = item["text"].splitlines()[0]
-            for page in pages:
-                if labels.startswith(f"Original PDF page {page} of "):
-                    selected.extend((item, source_parts[index + 1]))
-    if len(selected) != 2 * len(pages):
-        raise ValueError("Focus request did not reproduce original page pairs")
     endpoints = [node for node in packet.nodes if node.id in {edge.source, edge.target}]
     nearby = [
         node
@@ -446,10 +545,13 @@ def focus_body(original, packet, edge):
         and any(evidence[key].page in pages for key in node.evidence)
     ]
     endpoints.extend(nearby[:4])
+    visible = {ref: loc for ref, loc in evidence.items() if loc.page in pages}
+    projected = [project_endpoint(node, visible) for node in endpoints]
     refs = sorted(
         {
             *edge.evidence,
-            *(ref for node in endpoints for ref in node.evidence if evidence[ref].page in pages),
+            *(ref for row in projected for ref in row["evidence"]),
+            *(item["evidence"] for row in projected for item in row["identity"]),
         }
     )
     kinds = (
@@ -457,18 +559,54 @@ def focus_body(original, packet, edge):
         if edge.kind == "physical_parent"
         else ["selected_component", "technical_reference"]
     )
-    context = {
+    return {
         "question": edge.model_dump(mode="json"),
         "allowed_pages": sorted(pages),
         "allowed_relationship_kinds": kinds,
-        "source_locators": [evidence[ref].model_dump(mode="json") for ref in refs],
-        "endpoints": [node.model_dump(mode="json") for node in endpoints],
+        "source_locators": [visible[ref].model_dump(mode="json") for ref in refs],
+        "endpoints": projected,
     }
+
+
+PAGE_LABEL = re.compile(r"Original PDF page ([1-9][0-9]*) of ([1-9][0-9]*)\.")
+
+
+def focus_page_pairs(content, pages):
+    pairs = {}
+    for index, item in enumerate(content):
+        if item["type"] != "input_text":
+            continue
+        lines = item["text"].splitlines()
+        label = PAGE_LABEL.fullmatch(lines[0]) if lines else None
+        if label is None:
+            continue
+        page = int(label[1])
+        if page in pages:
+            if (
+                page in pairs
+                or index + 1 == len(content)
+                or content[index + 1]["type"] != "input_image"
+            ):
+                raise ValueError("Focused page has missing or duplicate source items")
+            pairs[page] = (item, content[index + 1])
+    if pairs.keys() != set(pages):
+        raise ValueError("Focused source pages are unavailable")
+    return [item for page in sorted(pairs) for item in pairs[page]]
+
+
+def focus_body(original, packet, edge):
+    context = focused_context(packet, edge)
+    pages = context["allowed_pages"]
+    prompt = (PROMPTS / "h9_focus.txt").read_text().strip()
+    body = body_with_contract(
+        original, prompt, FocusedReview, "h9_focused_relationship", FOCUS_OUTPUT
+    )
+    selected = focus_page_pairs(body["input"][0]["content"], pages)
     body["input"][0]["content"] = [
         {"type": "input_text", "text": canonical_json(context)},
         *selected,
     ]
-    return canonical_json(body).encode(), sorted(pages)
+    return canonical_json(body).encode(), pages
 
 
 def admit_focused_fixture(pdf, wire, pin, response, packet):
@@ -482,7 +620,13 @@ def admit_focused_fixture(pdf, wire, pin, response, packet):
     body = json.loads(wire, object_pairs_hook=unique_keys)
     if body["text"]["format"]["schema"] != FocusedReview.model_json_schema():
         raise ValueError("Unexpected focused response contract")
-    context = json.loads(body["input"][0]["content"][0]["text"], object_pairs_hook=unique_keys)
+    content = body["input"][0]["content"]
+    context = json.loads(content[0]["text"], object_pairs_hook=unique_keys)
+    edge = next((row for row in packet.relationships if row.id == context["question"]["id"]), None)
+    if edge is None or context != focused_context(packet, edge):
+        raise ValueError("Focused context contains unavailable or inconsistent references")
+    if content[1:] != focus_page_pairs(content[1:], context["allowed_pages"]):
+        raise ValueError("Focused request contains out-of-scope source items")
     scope = FocusScope(
         frozenset(row["id"] for row in context["endpoints"]),
         frozenset(context["allowed_pages"]),
@@ -601,7 +745,7 @@ def run(source, archive, output):
                     write_preview(
                         output,
                         f"target-{name}-{n:03d}",
-                        graphical_body(control, target),
+                        graphical_body(control, target, doc["packet"]),
                         name,
                         "stage2_graphical",
                         [n],

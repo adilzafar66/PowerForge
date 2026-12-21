@@ -65,34 +65,46 @@ def evidence_metrics(reference, handoffs, matches):
     return result
 
 
+TAG_OUTCOMES = (
+    "tag_correct",
+    "tag_incorrect",
+    "missing_tag",
+    "spurious_tag",
+    "correct_null",
+    "competing_tags",
+)
+
+
+def tag_outcome(expected, claims):
+    """Vote once per matched physical identity. Two printed claims are a conflict."""
+    printed = claims - {None}
+    if len(printed) > 1:
+        return "competing_tags"
+    if expected is None:
+        return "spurious_tag" if printed else "correct_null"
+    if not printed:
+        return "missing_tag"
+    return "tag_correct" if printed == {expected} else "tag_incorrect"
+
+
 def tag_metrics(source_tags, baseline, targeted):
-    """Evaluate tags on known matched identities, independent of recognition counts."""
+    """Keep tag accuracy and exposure to genuine missing-tag recovery separate."""
     counts = Counter(exposed_missing_tag=0, recovered_missing_tag=0)
-    for key, actual in baseline.items():
-        if key not in source_tags:
-            continue
-        expected = source_tags[key]
-        if expected is None:
-            counts["baseline_untagged"] += 1
-            counts["baseline_correct_null"] += actual is None
-        else:
-            counts["baseline_printed_tag"] += 1
-            counts["baseline_tag_correct"] += actual == expected
-            counts["baseline_missing_tag"] += actual is None
-            if actual is None and key in targeted:
+    for arm, observed in (("baseline", baseline), ("targeted", targeted)):
+        for state in (*TAG_OUTCOMES, "printed_tag", "untagged"):
+            counts[f"{arm}_{state}"] = 0
+        for key, claims in observed.items():
+            if key not in source_tags:
+                continue
+            expected = source_tags[key]
+            outcome = tag_outcome(expected, claims)
+            counts[f"{arm}_{'printed_tag' if expected is not None else 'untagged'}"] += 1
+            counts[f"{arm}_{outcome}"] += 1
+            if arm == "baseline" and outcome == "missing_tag" and key in targeted:
                 counts["exposed_missing_tag"] += 1
-                counts["recovered_missing_tag"] += targeted[key] == {expected}
-    for key, actual in targeted.items():
-        if key not in source_tags:
-            continue
-        expected = source_tags[key]
-        if expected is None:
-            counts["targeted_untagged"] += 1
-            counts["targeted_correct_null"] += actual == {None}
-        else:
-            counts["targeted_printed_tag"] += 1
-            counts["targeted_tag_correct"] += actual == {expected}
-            counts["targeted_competing_tags"] += len(actual - {None}) > 1
+                counts["recovered_missing_tag"] += (
+                    tag_outcome(expected, targeted[key]) == "tag_correct"
+                )
     return counts
 
 
@@ -191,18 +203,18 @@ def run(source, archive, preview, output):
             ].items()
             if "source_tag" in row and key in individual
         }
-        baseline_tags = {
-            matches[node["id"]]: next(
-                (
-                    identity["value"]
-                    for identity in node["observations"][0]["identity"]
-                    if identity["role"] == "tag"
-                ),
-                None,
-            )
-            for node in handoffs
-            if node["id"] in matches and matches[node["id"]] in individual
-        }
+        baseline_tags = {}
+        for handoff in handoffs:
+            occurrence = matches.get(handoff["id"])
+            if occurrence not in individual:
+                continue
+            claims = {
+                identity["value"]
+                for node in handoff["observations"]
+                for identity in node["identity"]
+                if identity["role"] == "tag"
+            }
+            baseline_tags.setdefault(occurrence, set()).update(claims or {None})
         tag_counts = tag_metrics(tags, baseline_tags, attempted_tags)
         tags_total.update(tag_counts)
         page_metrics = evidence_metrics(reference, handoffs, matches)

@@ -386,7 +386,7 @@ def test_graphical_variant_keeps_production_control_and_wire_contract():
     }
     control = json.dumps(original).encode()
     variant = json.loads(
-        graphical_body(control, {"page": 2, "reasons": ["adjacent_inventory_continuation"]})
+        graphical_body(control, {"page": 2, "reasons": ["adjacent_inventory_continuation"]}, EMPTY)
     )
     assert json.loads(control) == original
     assert variant["text"] == original["text"]
@@ -445,9 +445,290 @@ def test_tag_and_missing_tag_metrics_do_not_count_unrecognized_equipment():
 
     expected = {"a": "A1", "b": None, "c": "C3", "d": "D4"}
     score = tag_metrics(
-        expected, {"a": None, "b": None, "c": None}, {"a": {"A1"}, "b": {None}, "c": {"C3", "foo"}}
+        expected,
+        {"a": {None}, "b": {None}, "c": {None}},
+        {"a": {"A1"}, "b": {None}, "c": {"C3", "foo"}},
     )
     assert score["baseline_printed_tag"] == score["exposed_missing_tag"] == 2
     assert score["recovered_missing_tag"] == score["targeted_tag_correct"] == 1
     assert score["targeted_competing_tags"] == 1
     assert score["baseline_correct_null"] == score["targeted_correct_null"] == 1
+
+
+def test_consolidation_keeps_verified_relationships_when_no_sighting_changes():
+    from evals.phase65r.h9_promotion import resolve_sightings
+
+    matched = edge("same", "A", "B")
+    parent = edge("parent", "B", "P", "physical_parent")
+    packet = sample([node("A"), node("B"), node("P", kind="assembly")], [matched, parent])
+    native = {1: "Independent source cross-reference"}
+    reviews = {link.id: decision(packet, link) for link in (matched, parent)}
+    result = resolve_sightings("doc", packet, set(), native, relationship_reviews=reviews)
+    assert result["handoff"] == consolidate("doc", packet, native, reviews=reviews)
+    rows = {item["id"]: item for item in result["handoff"]["handoffs"]}
+    assert rows.keys() == {"A", "P"}
+    assert rows["A"]["physical_parent"] == "P"
+
+
+def promotion_review(packet, subject, *, disposition="new", duplicate=None, parent=None, link=None):
+    from evals.phase65r.h9_promotion import SightingReview
+
+    loc = next(item for item in packet.evidence if item.id == subject.evidence[0])
+    return SightingReview(
+        source_sha256="doc",
+        packet_sha256=identity_hash(packet.model_dump(mode="json")),
+        node_sha256=identity_hash(subject.model_dump(mode="json")),
+        evidence_sha256=(identity_hash(loc.model_dump(mode="json")),),
+        disposition=disposition,
+        supply=loc.id,
+        physical=loc.id,
+        position="bay A",
+        duplicate=duplicate,
+        distinct_from=(),
+        parent_state="member" if parent else "standalone",
+        parent=parent,
+        parent_link=link,
+        primary=(loc.id,),
+        selection=(),
+        rationale="Source roles reviewed.",
+        eligibility=(loc.id,),
+    )
+
+
+def test_new_sighting_rebinds_original_parent_without_reviving_stale_review():
+    from dataclasses import replace
+
+    from evals.phase65r.h9_promotion import resolve_sightings
+
+    sighting = node("N").model_copy(update={"scope": "unresolved"})
+    first, second = node("P", kind="assembly"), node("Q", kind="assembly")
+    good = edge("parent", "N", "Q", "physical_parent")
+    parent_alias = edge("same_parent", "P", "Q")
+    stale = edge("stale", "N", "P", "physical_parent")
+    packet = sample([sighting, first, second], [good, parent_alias, stale])
+    native = {1: "Independent source cross-reference"}
+    reviews = {link.id: decision(packet, link) for link in (good, parent_alias)}
+    reviews[stale.id] = replace(decision(packet, stale), packet_sha256="prior packet")
+    result = resolve_sightings(
+        "doc",
+        packet,
+        {"N"},
+        native,
+        relationship_reviews=reviews,
+        decisions={"N": promotion_review(packet, sighting, parent="Q", link=good.id)},
+    )
+    handoff = next(item for item in result["handoff"]["handoffs"] if item["id"] == "N")
+    assert handoff["route"] == "extraction_candidate"
+    assert handoff["physical_parent"] == "P"
+    assert result["decisions"]["N"]["physical_parent"] == "P"
+    assert result["handoff"]["relationships"] == {
+        "parent": "verified_review",
+        "same_parent": "verified_review",
+        "stale": "focus",
+    }
+
+
+def test_repeated_sighting_keeps_existing_occurrence_and_verified_parent():
+    from evals.phase65r.h9_promotion import resolve_sightings
+
+    sighting = node("A").model_copy(update={"scope": "unresolved"})
+    existing = node("B")
+    parent = node("P", kind="assembly")
+    repeated = edge("same", "A", "B")
+    containment = edge("parent", "B", "P", "physical_parent")
+    packet = sample([sighting, existing, parent], [repeated, containment])
+    native = {1: "Independent source cross-reference"}
+    reviews = {link.id: decision(packet, link) for link in (repeated, containment)}
+    proof = promotion_review(
+        packet,
+        sighting,
+        disposition="same",
+        duplicate="B",
+        parent="P",
+        link="parent",
+    )
+    result = resolve_sightings(
+        "doc",
+        packet,
+        {"A"},
+        native,
+        relationship_reviews=reviews,
+        decisions={"A": proof},
+    )
+    rows = {item["id"]: item for item in result["handoff"]["handoffs"]}
+    assert set(rows) == {"B", "P"}
+    assert [item["id"] for item in rows["B"]["observations"]] == ["A", "B"]
+    assert rows["B"]["physical_parent"] == "P"
+    assert result["decisions"]["A"]["existing_occurrence"] == "B"
+    assert result["decisions"]["A"]["state"] == "repeated_sighting"
+    assert rows["B"]["route"] != "extraction_candidate"
+
+
+def test_repeat_cannot_carry_authority_across_conflicting_verified_parents():
+    from evals.phase65r.h9_promotion import resolve_sightings
+
+    sighting = node("A").model_copy(update={"scope": "unresolved"})
+    matched = edge("same", "A", "B")
+    original_parent = edge("old", "B", "P", "physical_parent")
+    different_parent = edge("competing", "A", "Q", "physical_parent")
+    packet = sample(
+        [sighting, node("B"), node("P", kind="assembly"), node("Q", kind="assembly")],
+        [matched, original_parent, different_parent],
+    )
+    result = resolve_sightings(
+        "doc",
+        packet,
+        {"A"},
+        {1: "Independent source cross-reference"},
+        relationship_reviews={link.id: decision(packet, link) for link in packet.relationships},
+        decisions={
+            "A": promotion_review(
+                packet,
+                sighting,
+                disposition="same",
+                duplicate="B",
+                parent="Q",
+                link="competing",
+            )
+        },
+    )
+    assert result["decisions"]["A"]["state"] == "held"
+    assert result["handoff"]["relationships"]["same"] == "conflict"
+    rows = {item["id"]: item for item in result["handoff"]["handoffs"]}
+    assert rows["B"]["physical_parent"] == "P"
+    assert rows["A"]["route"] == "held"
+
+
+def test_graphical_context_includes_source_bound_claims_and_leaves_continuation_neutral():
+    from evals.phase65r.h9_archive import graphical_context
+    from evals.phase65r.h9_contract import Identity
+
+    packet = sample(
+        [
+            node("A").model_copy(
+                update={
+                    "identity": [
+                        Identity(role="tag", value="R1", evidence="loc"),
+                        Identity(role="model", value="Only-Elsewhere", evidence="elsewhere"),
+                    ]
+                }
+            ),
+            node("group", kind="group", qty=42),
+        ]
+    ).model_copy(
+        update={
+            "evidence": [
+                locator("loc", "Bay A equipment tag R1"),
+                locator("elsewhere", "Only-Elsewhere", 3),
+            ]
+        }
+    )
+    question = graphical_context(
+        {"page": 1, "reasons": ["adjacent_inventory_continuation"]}, packet
+    )
+    assert "adjacent_inventory_continuation" not in str(question)
+    assert "occupied equipment positions" in question["recognition_questions"][0]
+    prior = question["stage1_proposals_to_check"]
+    assert [item["occurrence_id"] for item in prior] == ["A"]
+    assert prior[0]["physical_discriminator"] == "bay A"
+    assert prior[0]["identity_observations"] == [{"role": "tag", "value": "R1", "evidence": "loc"}]
+    assert prior[0]["same_page_locators"][0]["literal"] == "Bay A equipment tag R1"
+    assert "42" not in str(question) and "Only-Elsewhere" not in str(question)
+    assert (
+        graphical_context({"page": 2, "reasons": ["adjacent_inventory_continuation"]}, packet)[
+            "stage1_proposals_to_check"
+        ]
+        == []
+    )
+
+
+def test_focused_pins_include_nested_identity_locators_only_on_supplied_pages():
+    import json
+
+    import pytest
+    from evals.phase65r.h9_archive import admit_focused_fixture, focus_body
+    from evals.phase65r.h9_contract import Identity
+    from evals.phase65r.requests import sha
+
+    child = node("A").model_copy(
+        update={
+            "identity": [
+                Identity(role="tag", value="R1", evidence="tag_loc"),
+                Identity(role="position", value="outside", evidence="elsewhere"),
+            ]
+        }
+    )
+    link = edge("parent", "A", "P", "physical_parent")
+    packet = sample([child, node("P", kind="assembly")], [link]).model_copy(
+        update={
+            "evidence": [
+                locator("loc", "Primary relationship"),
+                locator("tag_loc", "Bay A equipment tag R1"),
+                locator("elsewhere", "Other page", 2),
+            ]
+        }
+    )
+    content = [
+        item
+        for n in (1, 2)
+        for item in (
+            {"type": "input_text", "text": f"Original PDF page {n} of 2."},
+            {"type": "input_image", "image_url": f"image-{n}"},
+        )
+    ]
+    original = json.dumps({"input": [{"content": content}]}).encode()
+    wire, pages = focus_body(original, packet, link)
+    body = json.loads(wire)
+    items = body["input"][0]["content"]
+    context = json.loads(items[0]["text"])
+    assert pages == [1] and items[1:] == content[:2]
+    assert {item["id"] for item in context["source_locators"]} == {"loc", "tag_loc"}
+    assert context["endpoints"][0]["identity"] == [
+        {"role": "tag", "value": "R1", "evidence": "tag_loc"}
+    ]
+    assert context["endpoints"][0]["position"] is None
+
+    # Even a matching digest does not admit evidence outside the pinned relationship context.
+    context["endpoints"][0]["identity"].append(
+        {"role": "tag", "value": "X", "evidence": "elsewhere"}
+    )
+    items[0]["text"] = json.dumps(context)
+    bad_wire = json.dumps(body).encode()
+    pdf, response = b"fixture", b"response"
+    pin = {
+        "source_sha256": sha(pdf),
+        "request_sha256": sha(bad_wire),
+        "response_sha256": sha(response),
+    }
+    with pytest.raises(ValueError, match="inconsistent references"):
+        admit_focused_fixture(pdf, bad_wire, pin, response, packet)
+
+
+def test_tag_outcomes_separate_recognition_from_all_six_tag_dispositions():
+    from evals.phase65r.h9_scoring import tag_metrics
+
+    tags = {
+        "right": "T1",
+        "wrong": "T2",
+        "missing": "T3",
+        "spurious": None,
+        "null": None,
+        "conflict": "T4",
+        "untagged_conflict": None,
+        "unrecognized": "Z",
+    }
+    baseline = {
+        "right": {"T1"},
+        "wrong": {"t2"},
+        "missing": {None},
+        "spurious": {"invented"},
+        "null": {None},
+        "conflict": {"T4", "Q"},
+        "untagged_conflict": {"A", "B"},
+    }
+    result = tag_metrics(tags, baseline, {"missing": {"T3"}, "wrong": {"T2"}})
+    assert result["baseline_tag_correct"] == result["baseline_tag_incorrect"] == 1
+    assert result["baseline_missing_tag"] == result["baseline_spurious_tag"] == 1
+    assert result["baseline_correct_null"] == 1 and result["baseline_competing_tags"] == 2
+    assert result["baseline_printed_tag"] == 4 and result["baseline_untagged"] == 3
+    assert result["exposed_missing_tag"] == result["recovered_missing_tag"] == 1
