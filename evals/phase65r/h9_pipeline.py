@@ -100,10 +100,10 @@ def source_signals(document):
     return result
 
 
-def admit_review(raw, page_count):
+def admit_review(raw, page_count, *, model=MODEL):
     """Salvage valid observations in a completed, attributable envelope."""
     payload = (
-        completed_payload(raw) if isinstance(raw, dict) and raw.get("model") == MODEL else None
+        completed_payload(raw) if isinstance(raw, dict) and raw.get("model") == model else None
     )
     if (
         not isinstance(payload, dict)
