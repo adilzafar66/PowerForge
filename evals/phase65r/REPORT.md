@@ -1361,7 +1361,7 @@ The three previews preserve every H.3E input item and setting other than the ins
 | Main breaker | 852,371 | 35,194–45,130 | US$0.0199034–0.0208970 |
 | Load-bank breaker | 794,424 | 32,520–41,448 | US$0.0196360–0.0205288 |
 
-The batch SHA-256 is `961141ed8a78139f4213e658c6ec47975bacc8d3a71246da87fbc8e66293f361`. The body SHA-256 fingerprints are `74d5483394b283dbe59af73921a0ee419575a32f8d60c8845e221254033219f9`, `a3b9e75f85cee7fd9aa4fde32900258d33b0093157a301c4ba81d7f3b422d5a2` and `e0aada5576e442a6491918b5c1408d48a8e15000f8180a09d86c1e8e15211aed`, in occurrence order. Under the approved 48,000 exact-input gate and full 32,768 output cap, the Standard reservation is US$0.063552 under the US$0.064 ceiling. The offline grid estimates remain provisional until verified by counts. [GPT-6 Luna pricing](https://developers.openai.com/api/docs/models/gpt-6-luna)
+The batch SHA-256 is `961141ed8a78139f4213e658c6ec47975bacc8d3a71246da87fbc8e66293f361`. The body SHA-256 fingerprints are `74d5483394b283dbe59af73921a0ee419575a32f8d60c8845e221254033219f9`, `a3b9e75f85cee7fd9aa4fde32900258d33b0093157a301c4ba81d7f3b422d5a2` and `e0aada5576e442a6491918b5c1408d48a8e50a00f8180a09d86c1e8e15211aed`, in occurrence order. Under the approved 48,000 exact-input gate and full 32,768 output cap, the Standard reservation is US$0.063552 under the US$0.064 ceiling. The offline grid estimates remain provisional until verified by counts. [GPT-6 Luna pricing](https://developers.openai.com/api/docs/models/gpt-6-luna)
 
 ```sh
 .venv/bin/python -m evals.phase65r.stage4_compact_preview \
