@@ -5,13 +5,17 @@ from collections import Counter, defaultdict
 from dataclasses import asdict
 from decimal import Decimal
 
+import pymupdf
+
 from powerforge_extraction.attribute_admission import admit_page_attributes
 from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.stage_contracts import PageAttributeRequest
 
 from .h7_evaluation import evaluate_assertions
+from .h7_replay import reviewed_chains
+from .h7d_evidence import ReviewedPath, supported_shared_path
 from .h8_text_contract import admit_response
-from .multidocument_scoring import AssertionReview, normalize
+from .multidocument_scoring import AssertionReview, assertion_scores, normalize
 from .requests import sha
 
 
@@ -50,14 +54,12 @@ def production_projection(row, *, page=None):
     assertion = row["assertion"]
     proposal = assertion["proposal"]
     citations = []
+    inputs = [dict(item, evidence=[]) for item in assertion["inputs"]]
     for locator in row.get("locators", []):
         if locator["status"] == "text_pending":
-            citations.append(
-                {
-                    "page": locator["page"],
-                    "anchor": locator["reported"]["anchor"],
-                }
-            )
+            place = locator["path"]
+            group = citations if place[0] == "evidence" else inputs[place[1]]["evidence"]
+            group.append({"page": locator["page"], "anchor": locator["reported"]["anchor"]})
     if page is not None:
         # Use original production locator positions, not guessed textual anchors.
         for group, locators in [
@@ -69,7 +71,12 @@ def production_projection(row, *, page=None):
         ]:
             for loc in locators:
                 if loc["locator"] is not None:
-                    citations.append({"page": page, "anchor": f"{group}.{loc['ordinal']}"})
+                    target = (
+                        citations
+                        if group == "evidence"
+                        else inputs[int(group.split(".")[1])]["evidence"]
+                    )
+                    target.append({"page": page, "anchor": f"{group}.{loc['ordinal']}"})
     return {
         "attribute": assertion["attribute_key"],
         "value": proposal["value"] if proposal else None,
@@ -77,15 +84,59 @@ def production_projection(row, *, page=None):
         "origin": assertion["origin"],
         "conditions": assertion["condition"],
         "evidence": citations,
+        "inputs": inputs,
+        "original_assertion_sha256": identity_hash(assertion),
     }
 
 
-def adjudicate(occurrence, admissions, reviews, pages, *, rejected_fields=()):
+def adjudicate(
+    occurrence,
+    admissions,
+    reviews,
+    pages,
+    *,
+    rejected_fields=(),
+    shared=None,
+    witness_bindings=None,
+):
     """Apply one rubric with native admissions preserved and receipt-separated outcomes."""
     if set(admissions) != set(reviews):
         raise ValueError("Review must cover every planned outcome, including unavailable pages")
     rows, decisions, provenance = {}, [], []
     diagnostics = Counter()
+    path_support = set()
+    verified_chains = {}
+    if shared is not None:
+        if witness_bindings is None or not shared["requests"].keys() <= admissions.keys():
+            raise ValueError("Shared findings must bind an archived case and its requests")
+        pdf = shared["source"].read_bytes()
+        if sha(pdf) != shared["source_sha256"]:
+            raise ValueError("Shared source PDF differs from the frozen case")
+        with pymupdf.open(stream=pdf, filetype="pdf") as document:
+            page_text = {page: document[page - 1].get_text() for page in pages}
+        for label, packet in shared["requests"].items():
+            bind = witness_bindings[label]
+            approved = admissions[label]
+            source_assertions = {
+                row["index"]: production_projection(row, page=approved.get("page"))
+                if "proposal" in row["assertion"]
+                else row["assertion"]
+                for row in approved["accepted"]
+            }
+            verified_chains[label] = reviewed_chains(
+                packet["evidence"],
+                dict(
+                    source_sha256=shared["source_sha256"],
+                    review_response_sha256=shared["review_response_sha256"],
+                    request_sha256=bind["request_sha256"],
+                    response_sha256=bind["response_sha256"],
+                    subject=shared["subject"],
+                    pages=pages,
+                ),
+                source_assertions,
+                page_text,
+                corrected=True,
+            )
     normalization_unresolved = 0
     rejected = 0
     for label, admission in admissions.items():
@@ -115,7 +166,10 @@ def adjudicate(occurrence, admissions, reviews, pages, *, rejected_fields=()):
             projected = (
                 production_projection(original, page=admission.get("page")) if production else raw
             )
-            if not {loc["page"] for loc in projected["evidence"]} <= pages:
+            cited = projected["evidence"] + [
+                loc for term in projected.get("inputs", []) for loc in term["evidence"]
+            ]
+            if not {loc["page"] for loc in cited} <= pages:
                 raise ValueError("Assertion evidence is outside the paired source bundle")
             idx = judgment.field_index
             if idx is not None and (
@@ -137,7 +191,14 @@ def adjudicate(occurrence, admissions, reviews, pages, *, rejected_fields=()):
             if production:
                 diagnostics["owner_not_individual"] += int(raw["owner_mode"] != "INDIVIDUAL")
                 diagnostics["disposition_not_specified"] += int(raw["disposition"] != "SPECIFIED")
-                usable = raw["owner_mode"] == "INDIVIDUAL" and raw["disposition"] == "SPECIFIED"
+                usable = raw["owner_mode"] == "INDIVIDUAL" and (
+                    raw["disposition"] == "SPECIFIED"
+                    or (
+                        raw["disposition"] in {"REQUESTED_MODIFICATION", "REVIEW_COMMENT"}
+                        and idx is None
+                        and judgment.additional_valid
+                    )
+                )
                 if not usable:
                     judgment = judgment.model_copy(
                         update={
@@ -166,9 +227,36 @@ def adjudicate(occurrence, admissions, reviews, pages, *, rejected_fields=()):
             offset = len(rows)
             rows[offset] = projected
             decisions.append(judgment.model_copy(update={"index": offset}))
+            if (
+                shared is not None
+                and idx is not None
+                and (chain := verified_chains.get(label, {}).get(index)) is not None
+            ):
+                path = shared["requests"][label]["paths"].get(str(index))
+                if path is not None and supported_shared_path(
+                    occurrence.fields[idx], chain, ReviewedPath.model_validate(path)
+                ):
+                    path_support.add(offset)
     counts, fields, decision_rows = evaluate_assertions(
-        occurrence, rows, decisions, pages, rejected_fields
+        occurrence,
+        rows,
+        decisions,
+        pages,
+        rejected_fields,
+        reviewed_path_support=path_support,
     )
+    field_hits = defaultdict(set)
+    for judgment in decisions:
+        if judgment.field_index is not None:
+            local = assertion_scores(occurrence, rows, [judgment], pages)
+            for metric in (
+                "raw_correct",
+                "normalized_correct",
+                "origin_correct",
+                "conditions_correct",
+            ):
+                if local[metric]:
+                    field_hits[metric].add(judgment.field_index)
     conflicts = defaultdict(set)
     for assertion in rows.values():
         if assertion["value"] is None:
@@ -181,7 +269,14 @@ def adjudicate(occurrence, admissions, reviews, pages, *, rejected_fields=()):
     return {
         "counts": dict(counts),
         "fields": fields,
+        "field_hits": {key: sorted(indices) for key, indices in field_hits.items()},
         "assertions": decision_rows,
+        "shared_support": {
+            "enabled": shared is not None,
+            "verified_review_path_indices": sorted(path_support),
+            "independently_reviewed_recovery_assertions": counts["shared_recovered_assertions"],
+            "automatic_shared_support_assertions": 0,
+        },
         "normalization_unresolved_non_null": normalization_unresolved,
         "locally_rejected": rejected,
         "evidence_diagnostics": dict(diagnostics),
@@ -254,7 +349,7 @@ def admit_archived(preflight, entry, occurrence, response_bytes, receipt):
     return submit(raw, entry["model"], occurrence, set(entry["pages"]))
 
 
-def replay_arm(preflight, arm, cases, receipts, engineering_reviews):
+def replay_arm(preflight, arm, cases, receipts, engineering_reviews, *, shared_reviews=None):
     """Evaluate exact archived bytes for a complete arm, retaining missing outcomes.
 
     The caller supplies frozen occurrences and request-bound engineering judgments
@@ -274,6 +369,7 @@ def replay_arm(preflight, arm, cases, receipts, engineering_reviews):
     for case, (subject, reference) in cases.items():
         admitted = {}
         operations = []
+        witness_bindings = {}
         bundle = set()
         rejected_fields = set()
         indices = defaultdict(list)
@@ -309,8 +405,18 @@ def replay_arm(preflight, arm, cases, receipts, engineering_reviews):
                         ) and len(indices.get(attr, [])) == 1:
                             rejected_fields.add(indices[attr][0])
             admitted[label] = admission
+            witness_bindings[label] = receipt
             operations.append(receipt)
+        shared = None if shared_reviews is None else shared_reviews[case]
+        if shared is not None and shared["subject"] != subject:
+            raise ValueError("Shared findings refer to another case subject")
         scored[case] = adjudicate(
-            reference, admitted, engineering_reviews[case], bundle, rejected_fields=rejected_fields
+            reference,
+            admitted,
+            engineering_reviews[case],
+            bundle,
+            rejected_fields=rejected_fields,
+            shared=shared,
+            witness_bindings=witness_bindings,
         ) | {"operations": combine_operations(operations)}
     return scored

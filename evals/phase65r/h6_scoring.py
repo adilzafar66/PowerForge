@@ -20,7 +20,9 @@ from .multidocument_scoring import (
 from .requests import sha
 
 
-def verify_receipts(requests, live):
+def verify_receipts(
+    requests, live, *, input_limit=INPUT_LIMIT, ceiling=CEILING, settle=settle_generation
+):
     started = read_json(live / "started.json")
     originals = started["requests"]
     reservations = read_json(live / "reservations.json")
@@ -49,7 +51,7 @@ def verify_receipts(requests, live):
             or (directory / "count-request.json").read_bytes() != item.count_wire
             or type(tokens) is not int
             or tokens < 1
-            or count["status"] != ("counted" if tokens <= INPUT_LIMIT else "input_capacity")
+            or count["status"] != ("counted" if tokens <= input_limit else "input_capacity")
             or any(count.get(key) != value for key, value in expected.items())
             or count["count_response_sha256"] != sha(counted)
             or count["input_tokens_exact"] != tokens
@@ -61,7 +63,7 @@ def verify_receipts(requests, live):
                 raise ValueError("Over-capacity request was dispatched")
             continue
         wire = (directory / "provider-response.bin").read_bytes()
-        usage, cost, admission = settle_generation(item, wire, tokens)
+        usage, cost, admission = settle(item, wire, tokens)
         reserve = item.reserve(tokens)
         total += reserve
         if (
@@ -75,7 +77,7 @@ def verify_receipts(requests, live):
         ):
             raise ValueError("Generation receipt or admission differs from offline replay")
         admitted[item.key] = admission
-    if total != Decimal(reservations["total_usd"]) or total > CEILING:
+    if total != Decimal(reservations["total_usd"]) or total > ceiling:
         raise ValueError("Invalid batch reservation")
     return results, admitted
 

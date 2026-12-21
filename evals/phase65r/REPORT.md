@@ -1942,3 +1942,68 @@ git diff --check
 ```
 
 The corrected eight-document replay also reproduced byte for byte in a fresh directory. The complete offline suite passed 317 tests, Ruff lint and formatting, and whitespace checks.
+
+## R1.3H.8B — Frozen four-arm comparison
+
+The common scorer now accepts a second scoring view for each exact archived admission. The reviewer supplies assertion-specific H.7D evidence, a mapping to each frozen fact and prerequisite, and the original source PDF. The scorer verifies source bytes, native expressions, the selected component, and the request, response, and assertion identities before granting reviewed shared support. Engineering reviews remain bound to the original admission. The same treatment applies to Standard page locators, H.3B textual anchors, and the C/D text contract. The comparison replays original production admissions and preserves rejected locator positions. Enabling shared support does not change an admitted proposal, its normalization, or its origin. Automatic check completion and independently reviewed support are reported separately. The experiment does not grant autonomous shared engineering credit.
+
+Before provider execution, the common scorer replayed the three archived Arm B responses at 10/42 supported without shared evidence and 39/42 with shared evidence. Both scoring views gave 39/42 normalized-correct fields and reproduced their original admissions. Synthetic A/B/C/D tests on identical admissions check the paired score and reject a mismatched response binding.
+
+All 20 frozen bodies matched the H.8A manifest and its separate reproduction. All 20 free exact counts passed before any generation. The largest input was 15,444 tokens, and the full exact-input reservation was US$0.27043165 against the US$0.42 ceiling. The applicable short-context pricing and cache billing assumptions were confirmed before dispatch. [Luna model and pricing](https://developers.openai.com/api/docs/models/gpt-6-luna) · [Cache billing](https://developers.openai.com/api/docs/guides/prompt-caching) · [Exact input counts](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
+
+### Frozen-reference results
+
+All 20 generations completed sequentially with zero retries. B in the following tables is the new pinned generation. The archived B qualification above uses its original responses. The 42 frozen rows are unchanged. Raw and normalized values, origins and conditions are distinct field hits with the 42-field denominator. Supported precision uses supported assertions over comparable non-null assertions. Engineering precision also credits separately reviewed valid assertions outside the reference, collapses duplicate valid claims and includes unresolved normalization in its denominator. All off/on pairs use identical response bytes.
+
+| Arm | Raw correct | Normalized correct | Origin aligned | Conditions aligned | Supported recall off → on | Supported precision off → on | Engineering precision off → on |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A — Standard Stage 2 | 33/42 | 34/42 | 33/42 | 19/42 | 11 → 17 / 42 | 11 → 17 / 101 | 13/109 → 19/107 |
+| B — H.3B | 40/42 | 40/42 | 22/42 | 24/42 | 11 → 24 / 42 | 11 → 24 / 50 | 18/50 → 31/50 |
+| C — Production-derived text | 39/42 | 39/42 | 39/42 | 35/42 | 10 → 35 / 42 | 10 → 35 / 54 | 16/55 → 41/55 |
+| D — C plus upstream proposals | 40/42 | 40/42 | 25/42 | 21/42 | 10 → 21 / 42 | 10 → 21 / 53 | 13/53 → 24/53 |
+
+| Case | Frozen fields | A normalized, support off → on | B normalized, support off → on | C normalized, support off → on | D normalized, support off → on |
+|---|---:|---:|---:|---:|---:|
+| Schneider Gen MDB circuit 1 | 4 | 4, 4 → 4 | 4, 4 → 4 | 4, 4 → 4 | 4, 4 → 4 |
+| Teksan generator | 32 | 25, 4 → 10 | 30, 1 → 14 | 30, 2 → 27 | 30, 1 → 12 |
+| UPS bypass breaker CB34 | 6 | 5, 3 → 3 | 6, 6 → 6 | 5, 4 → 4 | 6, 5 → 5 |
+
+Schneider held at 4/4 support. The production crop agreed with the circuit schedule, and the textual anchors identified the same circuit and ratings. For the UPS, A's normally closed value agreed with the drawing but its boxes pointed to nearby equipment. C miscopied a catalogue identifier and linked the modified code to a plausible interrupting rating. D preserved the exact identifier and isolated a conditional catalogue rating from project duty. Its pole-count citation still lacked the project selection link. B supplied verified evidence for all six frozen UPS fields. The shared paths added no Schneider or UPS fields.
+
+Seven Teksan fields were omitted by A. The other arms submitted a value for every frozen field, including incorrect principal-equipment identities. B, C and D used the selected alternator's manufacturer and model for the generator set. A found the generator-set identity in its own source pages but also returned seven cross-equipment citations. One A assertion lacked individual ownership. A had eight unresolved non-null normalizations and C had one. Independent claim-level source review recorded 70, 49, 46 and 43 valid evidence decisions for A through D, alongside 7, 2, 2 and 2 cross-equipment decisions and 4, 0, 2 and 0 misleading decisions. A single claim can have a valid local expression and still lack an engineering qualifier, selection or ownership link. At field level, the final insufficient-evidence counts with shared evidence enabled were 17, 16, 4 and 19. Incorrect-value counts were 1, 2, 3 and 2. B recorded two appropriate abstentions and D recorded one.
+
+### Upstream context and shared applicability
+
+With shared support disabled, C and D tied at 10/42. D gained the exact UPS model and lost C's independently supported Teksan phase count. Their normalized value counts were 39 and 40. C preserved the saturation, 1000 kVA and 600 V basis for the 14 frozen Teksan reactance rows. D generally omitted the 600 V qualifier on these rows even though it supplied a separate base-voltage assertion. The shared link cannot supply a missing asserted qualifier or repair a wrong equipment identity. Both arms left resistance calculations short of full source and basis support. This paired comparison observed no net support gain from supplying the upstream proposals, under one generation per arm and case.
+
+Shared applicability on those same bytes recovered 6 Teksan fields for A, 13 for B, 25 for C and 11 for D. The work reused the independently verified project selection and selected alternator link. Each recovered field still required its own compatible source expression, scope and conditions. No shared engineering support was awarded automatically. Archived B recovered 29 rather than the fresh run's 13 because its assertions more often carried the qualification and source details needed by the same rules.
+
+### Provider and review effort
+
+| Arm | Generations | Input tokens | Output tokens | Generation seconds | Actual cost | Admitted proposals reviewed |
+|---|---:|---:|---:|---:|---:|---:|
+| A | 11 | 92,437 | 37,953 | 200.4 | US$0.02617065 | 109 |
+| B | 3 | 26,298 | 21,237 | 112.3 | US$0.01324830 | 52 |
+| C | 3 | 33,923 | 27,941 | 160.4 | US$0.01736280 | 55 |
+| D | 3 | 37,323 | 29,694 | 176.2 | US$0.01857930 | 54 |
+| **Total** | **20** | **189,981** | **116,825** | **649.4** | **US$0.07536105** | **270** |
+
+Exact counts took another 15.1 summed seconds and were free. Generation costs use settled token usage and cache charges. The independent review inspected the original pages and Standard image overlays and recorded the assertion-level decisions. Active review minutes were not timed. Request and proposal counts are the measured review workload, and the private comparison includes per-case latency, cost, field scores, citations, and individual decisions. A's production profile and representation remain a separate comparison variable alongside its single-page scope.
+
+### Recommendation and offline reproduction
+
+Advance C as the production-derived candidate for a subsequent controlled qualification with independently verified shared applicability. It had the highest reviewed supported recall, stronger retention of engineering qualifiers, and lower latency and cost than D for these cases. Keep H.3B as the multi-page control. Prioritize separating set ownership from selected component identity and tighten exact source-code and condition checks before broader validation. Treat the three deliberately difficult cases and single samples as a decision about the next trial configuration. Further validation requires separate review.
+
+The local private directory `evals/phase65r/private/r13h8b/` retains the raw generation and token-count receipts, admissions, frozen-reference bindings, engineering decisions, original-page locators and private field comparison under `comparison/README.md`. With those archives available, the following commands reproduce the qualification and the paired adjudications offline.
+
+```sh
+export PYTHONPATH="$PWD"
+python evals/phase65r/private/r13h8b/start.py
+python evals/phase65r/private/r13h8b/render_h8.py
+pytest -q evals/phase65r
+ruff check evals/phase65r
+ruff format --check evals/phase65r
+git diff --check
+```
+
+Offline re-execution reproduced the qualification, both score views, bound reviews and human-readable comparison files byte for byte. The live receipt index retained its digest. All 322 Phase 6.5R tests passed, along with Ruff lint, Ruff formatting and whitespace checks.

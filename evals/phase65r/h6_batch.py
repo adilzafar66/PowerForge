@@ -211,7 +211,9 @@ def pixels(image):
     return pixmap.width, pixmap.height, pixmap.n, sha(pixmap.samples)
 
 
-def settle_generation(item, data, exact_input):
+def settle_generation(
+    item, data, exact_input, *, limits=LIMITS, nonwriting_arms=("extraction",), admit_bytes=None
+):
     reserved = item.reserve(exact_input)
     raw = json.loads(data, object_pairs_hook=unique_keys)
     usage = raw["usage"]
@@ -220,7 +222,7 @@ def settle_generation(item, data, exact_input):
         type(inp) is not int
         or type(out) is not int
         or not 0 <= inp <= exact_input
-        or not 0 <= out <= LIMITS[item.arm][1]
+        or not 0 <= out <= limits[item.arm][1]
     ):
         raise ValueError("Unverified usage or pricing deviation")
     details = usage.get("input_tokens_details") or {}
@@ -228,7 +230,7 @@ def settle_generation(item, data, exact_input):
     breakdown = details.get("cache_write_tokens_details") or {}
     long_writes = breakdown.get("ttl_12h_tokens", 0)
     short_writes = breakdown.get("ttl_30m_tokens", writes - long_writes)
-    if writes != short_writes + long_writes or (item.arm == "extraction" and writes):
+    if writes != short_writes + long_writes or (item.arm in nonwriting_arms and writes):
         raise ValueError("Unexpected cache-write usage for the pinned profile")
     cost = Decimal(
         str(
@@ -247,25 +249,37 @@ def settle_generation(item, data, exact_input):
         admission = {"status": "provider_" + str(raw.get("status")), "result": None}
     else:
         try:
-            admission = item.admit(raw)
+            admission = item.admit(raw) if admit_bytes is None else admit_bytes(data)
         except ValueError as exc:
             admission = {"status": "invalid", "problem": str(exc)}
     return usage, cost, admission
 
 
-def run_batch(requests, target, count, generate):
+def run_batch(
+    requests,
+    target,
+    count,
+    generate,
+    *,
+    limits=LIMITS,
+    count_limit=COUNT_LIMIT,
+    input_limit=INPUT_LIMIT,
+    ceiling=CEILING,
+    all_within_capacity=False,
+    settle=settle_generation,
+):
     """Count all inputs before committing any generation. A pending attempt is never retried."""
     target = private_destination(target)
     with locked_run(target):
         if (target / "started.json").exists():
             raise ValueError("R1.3H.6 execution directory already used")
         if (
-            len(requests) > COUNT_LIMIT
+            len(requests) > count_limit
             or len({item.key for item in requests}) != len(requests)
-            or sum(item.reserve(0) for item in requests) > CEILING
+            or sum(item.reserve(0) for item in requests) > ceiling
             or any(
                 sum(item.arm == arm for item in requests) > bound[0]
-                for arm, bound in LIMITS.items()
+                for arm, bound in limits.items()
             )
         ):
             raise ValueError("R1.3H.6 worst-case reservation exceeds authorization")
@@ -301,7 +315,7 @@ def run_batch(requests, target, count, generate):
                 )
                 raise ValueError("Exact-input count failed before generation") from None
             state = row | {
-                "status": "counted" if tokens <= INPUT_LIMIT else "input_capacity",
+                "status": "counted" if tokens <= input_limit else "input_capacity",
                 "input_tokens_exact": tokens,
                 "count_response_sha256": sha(data),
                 "count_latency_seconds": monotonic() - started,
@@ -313,9 +327,11 @@ def run_batch(requests, target, count, generate):
             for item, state in zip(requests, states, strict=True)
             if state["status"] == "counted"
         )
-        if reservations > CEILING:
+        if reservations > ceiling:
             raise ValueError("Exact full-output reservation exceeds authorization")
         publish(target / "reservations.json", {"total_usd": str(reservations), "attempts": states})
+        if all_within_capacity and any(state["status"] != "counted" for state in states):
+            raise ValueError("At least one frozen input exceeds the exact-input gate")
         for item, state in zip(requests, states, strict=True):
             if state["status"] != "counted":
                 continue
@@ -327,7 +343,7 @@ def run_batch(requests, target, count, generate):
             try:
                 data = generate(item.wire)
                 (folder / "provider-response.bin").write_bytes(data)
-                usage, cost, admission = settle_generation(item, data, state["input_tokens_exact"])
+                usage, cost, admission = settle(item, data, state["input_tokens_exact"])
             except Exception as exc:
                 publish(
                     folder / "attempt.json",
