@@ -2172,3 +2172,80 @@ If a later test covers the 63 historically matched individuals and both separate
 For the next implementation review, prioritize source-role identity and physical discrimination, then separately typed containment and evidence links, with an optional targeted recognition gate. Test conservative, source-verifiable applicability first. Retain independently reviewed support as a separate evaluation ceiling. Only add a reasoning call for a measurable class of source-resolvable failures that the existing review plus deterministic checks cannot resolve.
 
 The complete eight-document H.7D replay reproduced its aggregate and per-document files byte for byte. The original and corrected H.8C runs each reproduced in a separate output directory. The H.8B and original H.8C artifact digests were unchanged. All 324 Phase 6.5R tests passed, along with Ruff lint, formatting and whitespace checks. H.9A provides the investigation and design only. No provider calls, production changes or held-out validation occurred.
+
+## R1.3H.9B — Offline Stages 1–3 prototype
+
+The experimental [wire contract](h9_contract.py), [admission and consolidation](h9_pipeline.py), [archive replay and preview builder](h9_archive.py), and [independent scorer](h9_scoring.py) run under Phase 6.5R. The exact proposed prompts are in [whole-document review](prompts/h9_review.txt) and [focused relationship review](prompts/h9_focus.txt). Stage 2 continues to use the qualified production recognition request and admission in the evaluation harness. H.3B remains the unchanged Stage 4 control. The production-derived configuration remains an engineering reference. The Stage 5 interface is a versioned handoff only.
+
+### Execution and admission
+
+- **Stage 1** sends every original page in order using the archived H.1 1,152 px lossless WebP images, original detail, and native text. The new contract uses evidence IDs to deduplicate source quotations and visual locators. It separates principal, component, assembly, system, configuration and group nodes, with role-bearing identities, scope, optional physical position and quantity. It preserves typed relationships, separate page associations and one completeness record per original page. A missing page disposition is visible. Identity, evidence, links and role claims remain separate.
+- **Stage 2** reads Stage 1's explicit gaps and local coverage signals. It adds source-bound sightings, with tag and region provenance and proposed immediate parents, without promoting them to verified physical individuals. A quantity-only observation without inventory evidence does not itself cause a request. Multiple proposals on a page share a bounded target. Each recognition response is re-admitted against its exact pinned page context and request. Unavailable and over-budget page targets remain in the queue.
+- **Stage 3** composes canonical occurrences and role-specific evidence without a mandatory call. Source-modality and page checks remain separate from semantic verification. A wrong-page literal stays in the evidence inventory and supplies no route authority. A merge requires an independently source-verified same-occurrence relationship plus compatible scope, kind, physical discriminator and an internally consistent cluster. A competing distinction blocks an otherwise transitive merge. Shared tags and models cannot merge observations. Missing or competing immediate parents remain distinct from system membership. Original occurrences, missing associations, alternatives and unresolved observations remain traceable through the revisioned handoff. The optional focused response is restricted to the proposed relationship, its source references and endpoint pair. An AI answer can add a proposal or leave an observation unresolved. It cannot approve a relationship.
+
+A completed response with malformed individual records keeps valid siblings. Duplicate IDs are quarantined, as are links to removed nodes or wrong-page/out-of-range references where applicable. Invalid envelopes, duplicate JSON keys and capped or incomplete responses confer no authority. The local prototype does not salvage truncated JSON or manufacture coverage for missing pages.
+
+Original H.1 had three completed and five recovered partial admissions on this corpus. The archived compatibility projection reproduced 45 identified individuals on the 71-occurrence corrected reference. It does not infer roles from the old blended model field or silently validate descriptive page anchors. The projected Schneider and UPS packets held 27 and 31 nodes, including reference or contextual nodes. Archive recovery recorded three and twelve quarantine diagnostics respectively. The proposed output schema has not been sampled from Luna.
+
+A synthetic dense one-page output with one distinct position, evidence record and primary association each produced 15,941 bytes for 35 devices, 54,542 for 120, 82,202 for 180 and 137,522 for 300. The local text/JSON heuristic estimates about 8.2k, 27.5k, 41.4k and 69.0k output tokens respectively. This is a sensitivity test, not a tokenizer or model measurement. The 32,768 cap includes reasoning, so enumerating dense schedules in the whole-document response cannot be assumed. Compact group and coverage records plus targeted follow-up are the intended response to density. Regression tests also inject duplicate IDs, malformed siblings and out-of-range evidence into a 180-row response and require the good rows to survive.
+
+### Silent omissions and role precision
+
+The first archive replay tried heading-based inventory checks ahead of existing targets. It gave two UPS pages additional recognition priority. Source inspection found a submittal/transmittal index and a section divider with “BILL OF MATERIALS” rather than distinct new occurrences. It surfaced none of the three missing individuals whose identification pages were outside the original declared-target pool and who were not covered by a reviewed group assignment. It retained archived response coverage for only 16 historical new matches. These findings motivated limiting exploration and requiring a concrete continuity signal where possible.
+
+The final policy preserves seven explicit target slots and reserves one exploration slot. It prioritizes a candidate adjacent to an unresolved enumeration when native text contains an equipment row, then falls back to a heading-driven gap. It nominated Triton page 2, which is the source identification page for all three silent bayonet-fuse omissions. It did not establish three individuals. No archived page-2 recognition response exists. All three retain unknown recognition outcomes in H.9B. The eight final preview pages cover source identification pages for 25 of 26 individuals missed by archived Stage 1. The declared historical target pool reached 20/26. Of the seven final preview pages with matching archived recognition responses, independent judgments found 17 valid new matches, seven repeats, eight unresolved proposals and four exclusions. The complete historical eight-target run produced 18 new matches. The exploration slot replaces Schneider page 9, which supplied one of those matches. These are coverage and trade-off measurements, not scores for any new generations. Text-poor drawing density is exposed as a separate weak signal and is not used to dispatch blanket recognition.
+
+| Exact association metric | Primary | Selection source |
+|---|---:|---:|
+| Matches against frozen expected assignments | 67 | 11 |
+| Recall | 67/94 (71.3%) | 11/13 (84.6%) |
+| Precision across all proposed subject/page associations | 67/126 (53.2%) | 11/112 (9.8%) |
+| Proposed page matched the other reference role | 0 | 44 |
+| Proposed page matched identification only | 4 | 4 |
+| Off-reference for a matched subject, pending review | 24 | 16 |
+| Assigned to an unmatched candidate or group | 31 | 37 |
+
+The precision denominator includes unmatched candidates and groups. H.6's historical route scores used a narrower matched/eligible population and are preserved. The 44 other-role results are evidence with a role error, not 44 irrelevant pages. The weak UPS heading targets are examples of unnecessary recognition work. Generic catalogue sheets, transmittals, drawing indexes and transposed equipment citations remain distinct diagnostic categories. Pages outside the exact role reference may offer equivalent or supplementary evidence. The scorer withholds equivalent credit without a source-specific adjudication. H.9C should judge each extra association as equivalent, useful in a different role, unnecessary, irrelevant, wrong equipment, or unresolved, with the exact scope documented.
+
+### Verification authority and handoff
+
+Deterministic checks include original source and request binding, page and endpoint existence, original-page literal anchoring, cluster consistency, status and scope, basis agreement and exact arithmetic. Literal location alone gives no merge, technical scope or attribute-transfer authority. A focused AI query can compare concrete available evidence and suggest a relationship or alternative. Visual selection semantics, uncertain physical ownership, competing catalogue rows and table axes require independent review when deterministic checks lack an exact source-backed decision. The archive-only replay granted **zero autonomous engineering relationship verifications**.
+
+Independent verification is separately bound to the original source, admitted packet, exact relationship and evidence digests. For reusable basis credit, it requires both principal-to-selected-component and component-to-technical-scope links. The basis facts must each match a source-local quantity and form a consistent applicable tuple for one scope. The resulting handoff carries original and canonical nodes, available candidate pages, typed edge decisions, authority and operating-basis context. Conditions and applicable field families bound the scope. Shared applicability cannot furnish a missing assertion-local value, cross an owner or configuration boundary, or transfer a component brand/model into principal identity. Stage 4 requests were not generated from provisional handoffs, and no Stage 5 reconciliation was implemented.
+
+A private reviewed Teksan control bound the source-backed BOM and plate, 1000 kVA, 600 V and 0.36 Ω using the existing H.7D/H.8C independent review and original PDF. It admitted one scoped basis after independent review and zero when only the proposal was supplied. Replacing the stated impedance with an inconsistent value blocked the basis. This control used source evidence only and did not consult the frozen attribute answers. It establishes reuse after review, not autonomous discovery.
+
+### H.9C preview inventory and limits
+
+The private inventory includes eight pinned Stage 1 generation bodies, eight conditional Stage 2 generation bodies, four optional focused relationship bodies and their matching exact-input count previews. Each entry records original page ordinals, source and body digests, bytes, schema and prompt through the request body, gate, cap and reservation. The conditional previews were derived from the archived inputs. New Stage 1 results can propose different targets. H.9C would need to bind those derived bodies before dispatch and stay within the same ceilings. The focused previews are representative bounded questions with original evidence. They are not automatic escalations.
+
+| Request family | Attempts at most | Exact input gate | Output cap | Reservation at caps |
+|---|---:|---:|---:|---:|
+| Whole-document review | 8 | 200,000 | 32,768 | US$0.291072 |
+| Targeted recognition | 8 | 48,000 | 16,384 | US$0.161536 |
+| Focused relationship | 4 | 12,000 | 8,192 | US$0.021184 |
+| Combined | **20** | | | **US$0.473792** |
+
+The proposal uses one generation in flight, zero retries, at most 20 separately authorized exact-input counts, and a **US$0.474** hard ceiling, excluding Stage 4. The reservation uses the prior verified Standard short-context price assumptions and a conservative 12-hour write allowance for implicit caching on targeted recognition. Verify the actual provider pricing and compatibility before seeking approval. Counts are required before generation, and must fit the same ceiling if current pricing changes. No exact counts were requested in H.9B.
+
+Stage 1 bodies are 342,125 to 15,740,391 bytes. Local image-grid sensitivity estimates span about 14k–285k input tokens. The UPS upper estimate crosses the 200,000 gate. One two-page focused preview also crosses its gate under the upper image estimate. Treat both as exact-count-dependent, and record capacity holds above their gates without dropping source material or replacing a request. The other three focused estimates are below 12,000 on both sensitivity scenarios. Historical time for eight original review and eight targeted calls was about 11.3 summed generation minutes. An optional four calls at an illustrative 20–60 seconds adds about 1.3–4 minutes. H.9C latency and output fit remain unverified.
+
+H.9C should score new Stage 1 output first, then compare the same response after Stage 2 and after the optional Stage 3 proposals. Measure individual one-to-one recognition, omissions and group allocations, false merges and false splits, physical parent and system validity, exact and equivalent role-specific associations, wrong-page evidence and unsupported transfer. Compare deterministic, AI-proposed and independently reviewed applicability outcomes on the same admissions. Include capacity, partial-admission frequency, reviewer time, call count, latency and usage. Do not count source-page reach as recognition. Keep frozen reference records out of all request builders. Keep subsequent H.3B extraction comparisons as a separate experiment.
+
+### Reproduction
+
+```sh
+private=evals/phase65r/private
+source="$HOME/Downloads/powerforge_test_data"
+python -m evals.phase65r.h9_archive "$source" "$private" "$private/r13h9b/reproduced"
+python -m evals.phase65r.h9_scoring "$source" "$private" \
+  "$private/r13h9b/reproduced" "$private/r13h9b/reproduced-scores.json"
+pytest -q evals/phase65r
+ruff check evals/phase65r
+ruff format --check evals/phase65r
+git diff --check
+```
+
+For a concrete role audit, the archived UPS CB34 used both the BOM designation and a selected order-table page as selection candidates. The BOM can identify the installed breaker. The marked order-table row is distinct evidence for the supplied catalogue variant, and a generic family or voltage-class heading would be inadequate. The generator review proposed a PMG excitation note alongside its BOM and selected alternator row. That note can support excitation without independently selecting a whole generator or rating basis. These examples motivate per-association scope and role rather than page-level rejection of every extra assignment.
+
+All 335 Phase 6.5R tests passed, including eleven H.9B regressions. Lint, formatting and whitespace checks passed. A fresh offline build reproduced all generation and count previews, the response-context files, stage replay and separate scores byte for byte. The final preview manifest binding is `a6faa885dc616df43f5576f50323e2e9c27ca35446d682436e4ec77a8caf687b`. Historical provider bodies, references and experimental results were retained. No provider requests, uploads or held-out validation occurred.
