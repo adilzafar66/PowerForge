@@ -259,11 +259,11 @@ def admit_preview_response(previews, number, receipt, directory):
     return result
 
 
-def admit_provider_response(response, model, subject, pages):
+def admit_provider_response(response, model, subject, pages, *, allowed_models=(LUNA,)):
     unavailable = {"status": "unavailable", "accepted": [], "rejected": []}
     if not isinstance(response, dict):
         return unavailable | {"fatal": "invalid_provider_response"}
-    if response.get("model") != model or model != LUNA:
+    if response.get("model") != model or model not in allowed_models:
         return unavailable | {"fatal": "unexpected_model"}
     if response.get("status") != "completed":
         return unavailable | {"fatal": "provider_response_not_completed"}
