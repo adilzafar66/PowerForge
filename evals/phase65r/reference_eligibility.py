@@ -167,6 +167,7 @@ def correction_run(source, previews, archive, references, judgments, output, evi
             archive,
             references,
             judgments,
+            detailed=True,
             scoring_projection=lambda name, _, reviewed: (
                 corrected[name],
                 rescore_judgments(corrected[name], reviewed),

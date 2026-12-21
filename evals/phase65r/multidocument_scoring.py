@@ -512,7 +512,9 @@ def summarize(documents):
     }
 
 
-def replay_corpus(source, previews, archive, references, judgments, *, scoring_projection=None):
+def replay_corpus(
+    source, previews, archive, references, judgments, *, scoring_projection=None, detailed=False
+):
     """Recompute route and admissions from original requests and provider response bytes."""
 
     from .attribute_trial_admission import admit_provider_response
@@ -672,7 +674,10 @@ def replay_corpus(source, previews, archive, references, judgments, *, scoring_p
             "human_verification_minutes": adjudication["verification_minutes"],
             "document_failure_attribution": adjudication["document_failure_attribution"],
         }
-    return summarize(scored) | {"operations": operations}
+    result = summarize(scored) | {"operations": operations}
+    if detailed:
+        result["document_equipment_counts"] = scored
+    return result
 
 
 def verified_attempt(directory, request, record):

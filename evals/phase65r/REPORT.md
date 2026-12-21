@@ -1589,3 +1589,27 @@ The [eligibility replay](reference_eligibility.py) checks the registry wording, 
 | **Total** | **231 / 930** | **70 / 445** | **15 / 115** |
 
 With original admission, corrected individual recall is 15/70 (21.4%), up from 16/231 (6.9%) under the historical denominator. Supported recall is 115/445 (25.8%), conditional supported recall is 115/155 (74.2%), and supported precision over admitted non-null assertions is 115/153 (75.2%). The denominator change and deferred Eaton subject explain the score changes.
+
+## R1.3H.5B — Recoverable whole-document admission
+
+[Partial admission](review_recovery.py) first runs original H.1 admission. A valid response passes through exactly. Recovery only considers a completed, attributable, unambiguous response with a valid document-level header. Refusals, invalid envelopes and malformed JSON remain whole-response failures. Duplicate subject IDs carry no individual authority. Each surviving subject retains its source page indices, original anchors and reasons, with a separate diagnostic for every quarantine. Multiple valid anchors on one route page consolidate to one page assignment. Invalid links are isolated, and an unresolved selection dependency or conflict inside the actual extraction bundle blocks that route. Conflicting material on an unused page remains visible without blocking an otherwise independent bundle. Reference-scoped primary claims stay quarantined, and recovery never promotes those subjects to supplied scope.
+
+New extraction previews require a registered, supplied individual, source-bound primary evidence and a usable occurrence discriminator. The recovery arm requires a three-pole basis in the proposed evidence before creating a new LV_BREAKER request. Missing pole evidence, conflicts about ownership, or a child tag copied from its parent are retained as review dispositions. A ready route is a structurally admitted proposal and still requires actual extraction and source-based validation. The H.1 and H.3B prompts and provider contracts remained fixed. Replay reproduced all 18 previously executed H.3B request bodies byte-for-byte.
+
+| Source | Whole-document admission | Individual matches on corrected reference | Ready individual matches | New extraction previews | Groups retained / applicability holds |
+|---|---|---:|---:|---:|---:|
+| Delta | Original | 1/1 | 1 | 0 | 0 / 0 |
+| Triton | Partial | 1/8 | 1 | 1 | 2 / 2 |
+| Bussmann | Original | 2/2 configurations | 2 configurations | 0 | 0 / 0 |
+| ATS | Partial | 0/1 | 0 | 0 | 1 / 0 |
+| Schneider | Partial | 12/30 | 11 | 11 | 4 / 1 |
+| Eaton | Original | 14/14 | 14 | 0 | 1 / 0 |
+| Teksan | Partial | 6/6 | 4 | 4 | 0 / 2 |
+| UPS | Partial | 10/10 | 3 | 3 | 4 / 7 |
+| **Total** | **3 original and 5 partial** | **44/70** | **34 individuals and 2 configurations** | **19** | **12 / 12** |
+
+Recovered individual recognition rose from 15/70 to 44/70 (62.9%). The 44 independently matched individuals include ten with recovered identity and an extraction hold. The recognizer reported 52 individuals in scope across old and recovered admissions. The remaining reported identities include scope-unverified, unclassified and unmatched subjects. Twenty reference individuals could be associated with groups, including 17 Schneider branches and three Triton current-limiting fuses. Groups grant no individual credit. The entire proposed association contained 69 of 95 exact reference equipment-page assignments. Ready or historically executed bundles contained 45. Proposed associations are measured against the corrected reference and include held candidates. Supported attribute recall remains **115/445** from the original executed calls. The extra previews do not earn extraction credit. The measured conditional score for executed matched subjects remains 115/155.
+
+Triton's transformer survives while the fuse multiplicity and switch classification remain unresolved. ATS scope remains unresolved for dispatch because the original model called it a reference. Schneider's unique Panel A breaker is independently identifiable on the original schedule, but the model copied the panel name as its breaker tag, so the route is held. Teksan's two fire-pump identities survive without a source anchor explicitly identifying the selected pole count in the admitted routes. The UPS retains all ten identities. Two transformer rating conflicts and five breaker evidence gaps remain held. The UPS review's conflicting schematic is outside the selected bundle, allowing its independent equipment route to be previewed.
+
+The [recovery scorer](recovery_scoring.py) binds its separate occurrence and group judgments to the exact H.5A and H.5B artifacts. Detection and page routing are measured on archived proposals. Attribute results use only the original executed H.3B arm.

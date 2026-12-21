@@ -66,7 +66,7 @@ def review_input_gate(name):
 
 def extraction_requests(review_request, manifest, admitted):
     """Use admitted occurrence routes only. Every subject has an observable disposition."""
-    if admitted["status"] != "completed":
+    if admitted["status"] not in {"completed", "partial"}:
         return []
     original = json.loads(review_request.wire, object_pairs_hook=unique_keys)
     rows = []
@@ -86,6 +86,8 @@ def extraction_requests(review_request, manifest, admitted):
             state = "unsupported_registry_type"
         elif not primary:
             state = "no_applicable_primary_pages"
+        elif subject["subject_id"] in admitted.get("extraction_holds", {}):
+            state = "quarantined_applicability"
         else:
             try:
                 body, _ = build_preview(original, manifest, subject, pages)
