@@ -1747,3 +1747,11 @@ ruff check evals/phase65r
 ruff format --check evals/phase65r
 git diff --check
 ```
+
+## R1.3H.7A — Evaluation corrections
+
+Before applying new scoring, the original H.6 replay reproduced its archived aggregate byte for byte. The H.7 rules supplement the frozen metrics. They assign separate outcomes to matched occurrence identity, exact source tags, and correct null tags. A circuit position can identify an occurrence even when the source supplies no tag. A catalogue model or drawing number in the tag field is a spurious tag unless the source uses it as an equipment designation.
+
+Immediate physical containment is scored separately from system membership. An identifiable intermediate cabinet, rack, or cell can be the correct physical parent even when it is outside the attribute-extraction registry. A higher-level system claim cannot satisfy an immediate-parent requirement. Source evidence, missing parent links, and incorrect links remain visible in the private review.
+
+Engineering assertion precision credits supported frozen assertions and independently verified additional engineering assertions. A repeated valid claim receives one vote. For reference-bound assertions the identity is the frozen field and its conditions. Additional claims are deduplicated by registry attribute, canonical value, and normalized whitespace in the condition text. Unverified, incorrect, and evidence-deficient non-null assertions remain in the denominator. Abstentions, local rejections, and omissions are recorded separately. The historical frozen precision, submission precision, and recall are retained without recalculation under these new definitions.
