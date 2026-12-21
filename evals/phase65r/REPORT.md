@@ -2855,3 +2855,22 @@ Both models reported Leroy Somer and LSA49.3L9 as the set's manufacturer and mod
 UPS page 5 was absent from both requests, so the separate bypass field received no credit under the frozen page path. Both models correctly cited the page 4 BOM and the distinct bypass path on page 8. Independent equivalent-evidence review verifies the field on the supplied pages, yielding 11/11 UPS fields and 43/47 Luna versus 44/47 Terra with shared support, reported separately. The upstream 600 V feeder and downstream UPS input were correctly distinguished. Both calculated nominal 138.8 A at the 50 kVA and 208 V three-phase rating.
 
 Terra Low gained one supported field and was faster, while Luna cost about one-fifth as much and avoided the unsupported extra breaker claims. The shared failure on principal identity persists in both arms. The private H.10B archive preserves original responses, receipts, assertion reviews and byte-reproduced scores. Seventy-seven targeted tests passed, along with lint, formatting and whitespace checks.
+
+## R1.3H.10C — Expanded offline preflight
+
+The eight H.9F documents yielded 47 eligible configuration representatives, including three exact H.10B Luna reuses. Within each document, repeated occurrences with the same documented model, frozen field values, conditions, origins and unresolved field keys were represented once. Seventeen occurrences were left unrun under this rule. Scores are occurrence-specific and are never transferred to the other members. UPS input and bypass transformers were kept separate because there is no verified identical model. The requests use only the original H.9F handoff and independently reviewed applicable page bytes with H.3B Luna High.
+
+| Document | Selected equipment | New / reused requests | Selected frozen fields |
+|---|---|---:|---:|
+| Delta | Transformer | 1 / 0 | 13 |
+| Triton | Transformer, load-break switch | 2 / 0 | 14 |
+| Bussmann | None. Two catalogue configurations with unresolved supply | 0 / 0 | 0 |
+| ATS drawing | None. Package and internal-switch supply scope unresolved | 0 / 0 | 0 |
+| Schneider | Eight buses, twelve breaker configurations | 19 / 1 | 95 |
+| Eaton | Transformer, three buses, eight breaker configurations | 12 / 0 | 100 |
+| Teksan | Generator, fire-pump breaker configuration, three ATS configurations | 4 / 1 | 62 |
+| UPS | UPS, two transformers, four breaker configurations | 6 / 1 | 45 |
+
+The selected cohort covers 329 of the 453 frozen rows, including 328 with a complete frozen evidence path. The UPS bypass path still lacks page 5. The remaining rows are 89 deliberately unsampled repeat-occurrence rows and 35 rows without an eligible individual handoff, including seven ATS, 22 catalogue-only Bussmann and six Triton fuse rows. The Triton quantity groups remain intact. No model count, tag, identity or page association was repaired.
+
+The 44 generation and 44 free exact-count previews reproduced byte for byte. Proposed controls are one request in flight, zero retries, 60,000 exact input and 32,768 output tokens per request, and a US$0.99 hard aggregate ceiling. Estimated spend at full output caps is US$0.765–0.775, with a US$0.984896 worst-case reservation at the gates. Hold over-limit requests without changes and stop for uncertain settlement. The private manifest binding is `d2ef6c1e849b17b93e4c339b0c9f91fd9c0c69748287a9733d6d75580851f476`. Fifty-seven targeted tests, lint, formatting and whitespace checks passed. No provider requests were sent.
