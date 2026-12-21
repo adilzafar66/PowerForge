@@ -1563,3 +1563,29 @@ The five document failures reflect model proposals that violated the pinned H.1 
 The original provider responses, attempted request bodies, exact counts, admissions, frozen reference index and field-by-field judgments remain in the private evaluation directory. The aggregate was reproduced byte-for-byte from a separately built preflight in a separate output directory. The user-facing reference and comparison tables carry original source positions without exposing private values or anchors in Git. No Cummins generation, retries, production changes, deployment or database changes occurred.
 
 Final verification passed all **261 Phase 6.5R offline tests**, Ruff lint, formatting and whitespace checks. The report fingerprint correction was verified independently against the H.3H archive and left all earlier scores intact.
+
+## R1.3H.5A — Engineering reference eligibility
+
+The current registry describes LV_BREAKER as an explicitly identified three-pole low-voltage breaker. The production recognition instructions count one installed multipole device across its linked positions, distinguish supplied items from empty provisions, and preserve schedule positions as source locators. Pole count in another equipment class does not invoke the breaker rule.
+
+Independent visual review of the Schneider original counted eligible three-pole devices by source page. Pages 7, 8, 9, 10, 13, 14 and 15 show 1, 8, 2, 1, 5, 2 and 2, respectively. The linked solid breaker symbols establish individual occurrences. Dashed prepared positions and blank sections are excluded. Pages 12 and 16 contain no eligible breaker blocks. The resulting 21 breakers and nine named bus assemblies give 30 eligible occurrences and 129 supported attributes, down from 189 and 606. The separate change ledger identifies 140 one-pole and 19 two-pole exclusions with original source positions and the 477 associated field rows.
+
+The selected ABB main breaker in Teksan is explicitly four-pole on PDF page 25 and falls outside the LV_BREAKER description. The two three-pole fire-pump breakers remain eligible as distinct devices. The UPS project callouts and highlighted part-number tables on pages 39 and 41 establish three-pole hardware for all seven named AC and DC breakers. The DC battery drawings show two switched conductors. The annotated manufacturer order table identifies the supplied three-pole construction separately, so the corrected reference adds seven sourced pole fields. Eaton's sub-main has an identified frame and release, but the reviewed schedule and one-line do not establish its installed pole count. It remains outside the strict denominator pending source adjudication. Confirming its eligibility would give 71 individual occurrences and 452 fields under the original field-selection policy plus the seven UPS pole fields.
+
+Delta and Triton retain their transformer, device and selection findings. Triton's divergent bayonet code still requires source clarification. The two Bussmann marked fuse configurations have unresolved installed quantity and remain configuration cases. The ATS uses its own equipment type. Its marked selection and unresolved withstand applicability remain unchanged. This audit found no equivalent deterministic pole exclusions in those four documents.
+
+The [eligibility replay](reference_eligibility.py) checks the registry wording, separates missing and conflicting pole evidence from confirmed exclusions, and binds the correction and its change ledger to each original reference digest. The historical scorer verifies existing response bytes, admission artifacts and original judgments before projecting onto the corrected reference. Scope-unverified historical predictions remain visible in the submitted denominator. Model output and historical request identities are preserved.
+
+| Source | H.4 individuals / fields | Corrected individuals / fields | Historical admission matches / supported fields on corrected reference |
+|---|---:|---:|---:|
+| Delta | 1 / 13 | 1 / 13 | 1 / 9 |
+| Triton | 8 / 20 | 8 / 20 | 0 / 0 |
+| Bussmann | 0 / 22 | 0 / 22 | 2 configurations / 22 |
+| ATS | 1 / 7 | 1 / 7 | 0 / 0 |
+| Schneider | 189 / 606 | 30 / 129 | 0 / 0 |
+| Eaton | 15 / 127 | 14 / 120 | 14 / 84 |
+| Teksan | 7 / 79 | 6 / 71 | 0 / 0 |
+| UPS | 10 / 56 | 10 / 63 | 0 / 0 |
+| **Total** | **231 / 930** | **70 / 445** | **15 / 115** |
+
+With original admission, corrected individual recall is 15/70 (21.4%), up from 16/231 (6.9%) under the historical denominator. Supported recall is 115/445 (25.8%), conditional supported recall is 115/155 (74.2%), and supported precision over admitted non-null assertions is 115/153 (75.2%). The denominator change and deferred Eaton subject explain the score changes.

@@ -512,7 +512,7 @@ def summarize(documents):
     }
 
 
-def replay_corpus(source, previews, archive, references, judgments):
+def replay_corpus(source, previews, archive, references, judgments, *, scoring_projection=None):
     """Recompute route and admissions from original requests and provider response bytes."""
 
     from .attribute_trial_admission import admit_provider_response
@@ -623,6 +623,9 @@ def replay_corpus(source, previews, archive, references, judgments):
         ):
             raise ValueError("Human verification time must be nonnegative")
         reviewed = [OccurrenceReview.model_validate(item) for item in adjudication["occurrences"]]
+        if scoring_projection:
+            checked_reviews(reference, row["extractions"], admitted, reviewed)
+            reference, reviewed = scoring_projection(name, reference, reviewed)
         scored[name] = score_document(reference, row["extractions"], admitted, reviewed)
         attempts = [review_attempt, *row["extractions"]]
         proposed_pages = {page for trial in row["extractions"] for page in trial["pages"]}
