@@ -3,7 +3,7 @@
 import re
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from powerforge_extraction.identities import identity_hash
 
@@ -63,6 +63,13 @@ def context_packet(subject, supplied_pages, parent=None):
 class SourceExpression(Locator):
     text: str = Field(min_length=1)
 
+    @field_validator("text")
+    @classmethod
+    def nonblank_expression(cls, value):
+        if not value.strip():
+            raise ValueError("Source expression must be nonblank")
+        return value
+
 
 class OperatingPoint(Record):
     voltage_v: int = Field(gt=0)
@@ -113,11 +120,31 @@ def _text(value):
     return " ".join(value.split())
 
 
+def native_contains(source, quote):
+    """Match literal engineering expressions without accepting embedded token fragments."""
+    source, quote = (_text(value).replace("−", "-").replace("µ", "μ") for value in (source, quote))
+    if not quote:
+        return False
+    for match in re.finditer(re.escape(quote), source):
+        start, end = match.span()
+        before, after = source[:start], source[end:]
+        if re.search(r"[\w]$|[\w][.,/+:\-]$|[<>≤≥±+\-]\s*$", before):
+            continue
+        if re.match(r"[\w%‰°×^⁰¹²³⁴⁵⁶⁷⁸⁹]|[.,/+:\-][\w]|\s*[%‰^]", after):
+            continue
+        if re.match(r"\d{3}(?!\d)", quote) and re.search(r"(?<![\w.,])\d{1,3} $", before):
+            continue
+        return True
+    return False
+
+
 def _native_expression(expression, page_text):
-    return _text(expression.text) in _text(page_text.get(expression.page, ""))
+    return native_contains(page_text.get(expression.page, ""), expression.text)
 
 
 def _model_in(expression, model):
+    if not model.strip():
+        return False
     token = r"\s*".join(re.escape(piece) for piece in model.split())
     return bool(re.search(r"(?<![\w.-])" + token + r"(?![\w.-])", expression))
 

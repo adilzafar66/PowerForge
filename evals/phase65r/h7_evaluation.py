@@ -65,7 +65,16 @@ FIELD_OUTCOMES = (
 )
 
 
-def evaluate_assertions(occurrence, accepted, judgments, pages, rejected_fields=(), shared=None):
+def evaluate_assertions(
+    occurrence,
+    accepted,
+    judgments,
+    pages,
+    rejected_fields=(),
+    shared=None,
+    *,
+    reviewed_path_support=(),
+):
     """Account for assertion submissions and expected rows independently.
 
     The optional shared set contains indices independently cleared by the evidence
@@ -90,14 +99,17 @@ def evaluate_assertions(occurrence, accepted, judgments, pages, rejected_fields=
         else:
             counts["accepted_non_null"] += 1
             supported = bool(row["supported"]) or (
-                index in shared
+                (index in shared or index in reviewed_path_support)
                 and field is not None
                 and row["normalized_correct"]
                 and judgment.evidence == "valid"
                 and judgment.conditions_correct
-                and any(
-                    path.pages <= shared[index] and path.pages <= pages
-                    for path in occurrence.fields[field].paths
+                and (
+                    index in reviewed_path_support
+                    or any(
+                        path.pages <= shared[index] and path.pages <= pages
+                        for path in occurrence.fields[field].paths
+                    )
                 )
             )
             role = (

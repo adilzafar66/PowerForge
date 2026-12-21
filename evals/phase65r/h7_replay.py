@@ -11,6 +11,13 @@ from .direct_review import private_destination
 from .h6_batch import verify_bundle
 from .h6_scoring import score_archive
 from .h7_evaluation import ParentFinding, SourceIdentity, evaluate_assertions
+from .h7d_evidence import (
+    Prerequisite,
+    ReviewedPath,
+    proposed_ancestors,
+    supported_shared_path,
+    verify_chain,
+)
 from .ledger import locked_run, publish, read_json
 from .multidocument_scoring import reopen_reference, replay_corpus
 from .reference_eligibility import rescore_judgments
@@ -41,7 +48,7 @@ def rejected_indices(occurrence, admission, raw):
     ]
 
 
-def reviewed_chains(packet, binding, assertions, page_text):
+def reviewed_chains(packet, binding, assertions, page_text, *, corrected=False):
     if not packet["links"] or {item["subject_id"] for item in packet["links"]} != {
         binding["subject"]["subject_id"]
     }:
@@ -53,17 +60,26 @@ def reviewed_chains(packet, binding, assertions, page_text):
     chains = {}
     for index, fact in facts.items():
         selected = unique_applicability(links, fact.subject_id, packet["component_kind"])
-        chain = (
-            shared_chain(selected, fact, assertions[index], page_text=page_text, **binding)
-            if selected is not None
-            else None
-        )
+        if selected is None:
+            continue
+        if corrected:
+            prerequisites = [
+                Prerequisite.model_validate(item)
+                for item in packet.get("prerequisites", {}).get(str(index), [])
+            ]
+            chain = verify_chain(
+                selected, fact, assertions[index], prerequisites, page_text=page_text, **binding
+            )
+        else:
+            chain = shared_chain(selected, fact, assertions[index], page_text=page_text, **binding)
         if chain is not None:
             chains[index] = chain
     return chains
 
 
-def observe_document(name, reference, trials, admissions, reviews, raw, targets, source, notes):
+def observe_document(
+    name, reference, trials, admissions, reviews, raw, targets, source, notes, *, paths=None
+):
     expected = {row.id: row for row in reference.occurrences}
     by_id = {row.subject_id: row for row in reviews}
     subjects = {row["subject"]["subject_id"]: row["subject"] for row in trials}
@@ -72,6 +88,7 @@ def observe_document(name, reference, trials, admissions, reviews, raw, targets,
         for row in reviews
         if row.occurrence_id is not None
     }
+    target_parent_proposals = {}
     for _, _, admission, review in targets:
         raw_rows = {
             row["local_ref"]: row for row in (admission.get("result") or {}).get("equipment", [])
@@ -81,6 +98,9 @@ def observe_document(name, reference, trials, admissions, reviews, raw, targets,
                 row = raw_rows[local_ref]
                 parent = review["rows"].get(row["parent_ref"], {}).get("occurrence_id")
                 matches[judgment["occurrence_id"]] = (row["tag"], None, parent)
+                target_parent_proposals[judgment["occurrence_id"]] = (
+                    row["parent_ref"] or row["parent_tag"]
+                )
     if set(notes["identity"]) != expected.keys():
         raise ValueError(f"Identity review must cover the complete reference for {name}")
     if not notes["parents"].keys() <= expected.keys():
@@ -88,6 +108,9 @@ def observe_document(name, reference, trials, admissions, reviews, raw, targets,
     parent_endpoints = notes.get("parent_endpoints", {})
     if not parent_endpoints.keys() <= subjects.keys():
         raise ValueError("Identity judgments refer to a missing upstream assembly")
+    resolved_ids = {
+        row.subject_id: row.occurrence_id for row in reviews if row.occurrence_id is not None
+    } | parent_endpoints
     counts = defaultdict(Counter)
     occurrence_rows = {}
     for key, item in expected.items():
@@ -105,6 +128,12 @@ def observe_document(name, reference, trials, admissions, reviews, raw, targets,
             "fields": ["awaiting_extraction" if key in matches else "unrecognized"]
             * len(item.fields),
         }
+        if paths is not None and key in notes["parents"]:
+            finding = ParentFinding.model_validate(notes["parents"][key])
+            if finding.physical_parent is not None:
+                counter["source_review_physical_established"] += 1
+            if finding.system is not None:
+                counter["source_review_system_established"] += 1
         if key not in matches:
             continue
         tag, sid, targeted_parent = matches[key]
@@ -142,6 +171,24 @@ def observe_document(name, reference, trials, admissions, reviews, raw, targets,
                 "physical_result": physical,
                 "system_result": membership,
             }
+            if paths is not None:
+                explicit = parent_sid if sid else target_parent_proposals.get(key)
+                ancestors = proposed_ancestors(subjects, sid) if sid else ()
+                recovered_system = finding.system is not None and finding.system in {
+                    resolved_ids.get(ancestor) for ancestor in ancestors
+                }
+                corrected_relationship = {
+                    "explicit_parent_proposal": explicit,
+                    "explicit_physical_correct": physical == "correct" and explicit is not None,
+                    "explicit_system_proposal": None,
+                    "proposal_ancestor_chain": list(ancestors),
+                    "deterministic_system_correct": recovered_system,
+                    "source_only_system": membership == "correct" and not recovered_system,
+                }
+                record["relationship"].update(corrected_relationship)
+                for metric, outcome in corrected_relationship.items():
+                    if outcome and metric != "proposal_ancestor_chain":
+                        counter[metric] += 1
     contexts = {}
     evidence_recoveries = {}
     for trial in trials:
@@ -173,7 +220,21 @@ def observe_document(name, reference, trials, admissions, reviews, raw, targets,
                 ),
                 assertions,
                 texts,
+                corrected=paths is not None,
             )
+        verified_paths = set()
+        if paths is not None:
+            mapped = paths.get(sid, {})
+            for judgment in reviewed.assertions:
+                index = judgment.index
+                if item is None or judgment.field_index is None or index not in chains:
+                    continue
+                if str(index) in mapped and supported_shared_path(
+                    item.fields[judgment.field_index],
+                    chains[index],
+                    ReviewedPath.model_validate(mapped[str(index)]),
+                ):
+                    verified_paths.add(index)
         local_rejections = rejected_indices(item, admission, raw[sid])
         before, old_fields, _ = evaluate_assertions(
             item, assertions, reviewed.assertions, pages, local_rejections
@@ -184,7 +245,10 @@ def observe_document(name, reference, trials, admissions, reviews, raw, targets,
             reviewed.assertions,
             pages,
             local_rejections,
-            {idx: set(chain["source_pages"]) for idx, chain in chains.items()},
+            {idx: set(chain["source_pages"]) for idx, chain in chains.items()}
+            if paths is None
+            else {},
+            reviewed_path_support=verified_paths,
         )
         counter = counts[subject["equipment_type"]]
         counter.update(after)
@@ -245,13 +309,24 @@ def audit_context(requests, documents):
     return counts
 
 
-def run(source, private, findings, output):
+def run(source, private, findings, output, *, reviewed_paths=None, historical_page_credit=False):
     h4, h6 = private / "r13h4", private / "r13h6"
     live = h6 / "live"
     auth = read_json(live / "authorization.json")
     notes = read_json(findings)
     if notes["reference_binding"] != auth["reference_binding"]:
         raise ValueError("H.7 review must use the original H.6 reference binding")
+    if historical_page_credit and reviewed_paths is not None:
+        raise ValueError("Historical reproduction and reviewed path scoring are separate")
+    paths = (
+        read_json(reviewed_paths)
+        if reviewed_paths is not None
+        else {"reference_binding": auth["reference_binding"], "documents": {}}
+    )
+    if historical_page_credit:
+        paths = None
+    if paths is not None and paths["reference_binding"] != auth["reference_binding"]:
+        raise ValueError("Reviewed paths require the corrected frozen reference binding")
     requests, omitted, additional = verify_bundle(
         source,
         h4 / "previews",
@@ -286,6 +361,7 @@ def run(source, private, findings, output):
                 [],
                 source,
                 notes["documents"][name],
+                paths=None if paths is None else paths["documents"].get(name, {}),
             )
 
     def recovered_observer(name, reference, trials, admitted, reviews, raw, targets, response_sha):
@@ -293,7 +369,16 @@ def run(source, private, findings, output):
         if review.get("review_response_sha256") != response_sha:
             raise ValueError("H.7 review notes bind a different upstream review")
         documents[name] = observe_document(
-            name, reference, trials, admitted, reviews, raw, targets, source, review
+            name,
+            reference,
+            trials,
+            admitted,
+            reviews,
+            raw,
+            targets,
+            source,
+            review,
+            paths=None if paths is None else paths["documents"].get(name, {}),
         )
 
     def project(name, _reference, reviewed):
@@ -362,5 +447,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("source", "private", "findings", "output"):
         parser.add_argument(argument, type=Path)
+    parser.add_argument("--reviewed-paths", type=Path)
+    parser.add_argument("--historical-page-credit", action="store_true")
     args = parser.parse_args()
-    run(args.source, args.private, args.findings, args.output)
+    run(
+        args.source,
+        args.private,
+        args.findings,
+        args.output,
+        reviewed_paths=args.reviewed_paths,
+        historical_page_credit=args.historical_page_credit,
+    )
