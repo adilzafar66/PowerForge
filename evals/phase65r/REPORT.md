@@ -1882,3 +1882,63 @@ Shared recovery checks the actual text, project identity, selected component and
 Across all eight archived documents the 29 reviewed Teksan recoveries survive, including voltage and phase count, because the original project BOM supplies both. Supported recall remains 257/453, engineering assertion precision remains 334/375, and normalized value correctness remains 264/453. Historical scores are preserved. The historical replay can be reproduced with the explicit historical-page-credit option. This option is for reproducing the old result.
 
 The relationship split shows 31 explicit AI parent proposals among reviewed matched individuals, with 29 verified physical-parent matches. The two other proposals are Teksan package relationships for which the source did not establish an immediate enclosure. Thirteen Eaton physical-parent links were missing. Independent review established 50 physical parents across the full reference, including eight currently unrecognized individuals. The AI contract has no separate system-membership field. Four system memberships can be recovered from submitted parent links, two via the UPS racks and two via the Teksan package. Seven more UPS memberships require independent source review because the bypass cabinet has no AI-proposed system edge. Source review established 24 system memberships overall, including the 13 Eaton memberships absent from the AI proposals. The earlier source-confirmed 11/24 remains intact, with 4/24 attributable to the proposal graph alone.
+
+## R1.3H.8A — Four-arm controlled preflight
+
+The 20-request plan uses three archived H.6 cases. Teksan GEN-01 uses original pages 3, 5, 7, 16 and 18. The Schneider Gen MDB circuit 1 breaker uses pages 2 and 9. The Mitsubishi UPS bypass breaker CB34 uses pages 5, 8, 38 and 39. All arms use the same case pairing and page coverage. The H.7D ablation against the actual archived Teksan response removed the project voltage and phase text from the selection witness. This reduced the 29 shared recoveries to 27, losing exactly rated voltage and phase count while preserving the other paths.
+
+| Arm | Requests | Model and reasoning | Evidence and comparison |
+|---|---:|---|---|
+| A — production Standard Stage 2 | 11 | GPT-6 Luna, medium, 16,384 maximum output | The production raster and PNG rendition selector, request builder, profile, prompt, registry guidance, and response admission. One production high-detail PNG per request. The provider input carries recognition and registry context, with no native PDF text. |
+| B — existing H.3B | 3 | GPT-6 Luna, high, 32,768 maximum output | The exact archived provider bodies and page-aware textual evidence. The original resolution, image format, native text, schema, reasoning and output cap are reproduced. |
+| C — production-derived multi-page | 3 | GPT-6 Luna, high, 32,768 maximum output | H.3C engineering paragraphs and registry context, with one substituted evidence paragraph. The response preserves production proposal types, ownership, source wording, origin, dispositions, conditions, inference and calculation semantics. Each evidence item carries original page, a precise anchor, a nullable exact source expression and nullable distinguishing context. |
+| D — C with upstream context | 3 | GPT-6 Luna, high, 32,768 maximum output | Identical prompt, schema, source page items, model and settings to C. Only the first context item adds structured document-review proposals. |
+
+For A the harness projects the existing admitted H.1 case into a single page-bound Standard recognition prerequisite with unresolved locators. It supplies the unedited AI tag and type. It fabricates neither bounding boxes nor additional recognized siblings. On selection-only pages, the inherited occurrence remains a comparison input rather than a new page detection. The preflight binds the real production raster to an empty layout fixture and invokes the production request builder and production response admission. It exercises page-level extraction conditional on the same upstream identity. It leaves live page recognition, database publication, and positioned-layout support beyond the scope of this comparison. The offline review must independently verify evidence regions in the exact page rendition. Available Standard production settings place the baseline at medium reasoning and 16,384 output, while the three experimental arms preserve high reasoning and 32,768 output. Sequential scheduling and zero retries are comparison-runner limits, separate from Standard profile defaults.
+
+D supplies the original description, unparsed identity, component and selection notes, original source roles, directed dependencies, unresolved material, and evidence availability. It carries proposed assembly ancestors and document system context only as far as supported by H.1. A blended generator and alternator model string remains a proposal. No manually corrected component, system edge or frozen value is supplied. C and D use the same instruction to verify applicability from the supplied source. Their text locators do not require geometry, mandatory heading roles or table identifiers. Local admission quarantines out-of-bundle evidence and leaves admissible textual locators subject to source verification.
+
+### Offline comparison and decision criteria
+
+The original H.6 receipts supply the only observed provider outcomes for these cases. All three Arm B request bytes match their historical fingerprints. The common comparison code replays their admissions and compares raw and normalized values with the same independent engineering judgments. It retains each original admission and rejection, and represents unresolved production normalization and ownership separately from usable assertions. For A, every page retains its own admission status and source evidence. At occurrence level, the evaluator collapses duplicate valid claims, keeps competing values under the same applicability conditions, and retains omissions and unresolved assertions across the full bundle. The three cases contain 42 frozen fields.
+
+| Archived B score for the three cases | Shared credit disabled | Shared credit enabled |
+|---|---:|---:|
+| Raw and normalized correct values | 39/42 | 39/42 |
+| Fully supported recall | 10/42 (23.8%) | 39/42 (92.9%) |
+| Supported precision | 10/49 (20.4%) | 39/49 (79.6%) |
+| Engineering assertion precision | 17/49 (34.7%) | 46/49 (93.9%) |
+
+The 29 extra supported values come from the independently reviewed Teksan applicability link on the same archived assertions. The verified link adds provenance to previously correct values. The two generator ownership substitutions remain incorrect. One breaker voltage assertion remains locally rejected. Across the three archived B requests, usage was 26,298 input tokens and 27,716 output tokens, summed generation time was 147.9 seconds, and usage-derived cost was US$0.0164878. Offline qualification produced no observed extraction result for A, C or D. For review planning, 51 comparable assertions at 30–60 seconds each plus 1–2 minutes per response gives roughly 37–73 minutes for A and 29–57 minutes for each multi-page arm. This is an illustrative workload budget based on the archived B assertion count. Actual proposal counts, citation complexity and measured time will replace it.
+
+Freeze the same engineering judgments and expected values before the eventual live comparison. Review each submitted value and condition, native expression, owner and disposition in the arm's original evidence representation. Record exact values, normalized values, qualified conflicts, appropriate abstentions, unsupported and misleading citations, and eligible omissions. Measure reviewer time on the same three cases and separate automatic verification from independently reviewed support. For shared applicability, run credit disabled and enabled on the same output bytes. Separate the effect of upstream context using C versus D with shared credit disabled. Separately report C and D engineering recall, supported precision, origin and condition accuracy, individual case regressions, request costs and capacity. Use A to anchor production behavior under its existing profile, while disclosing its image and reasoning differences from B–D. Prefer an architecture only if it preserves high-consequence value ownership and operating conditions, recovers applicable evidence across pages, and keeps the review and provider workload justified. Use the three difficult cases as a paired comparison before held-out validation. Preflight establishes feasibility only.
+
+### Proposed H.8B authorization
+
+| Arm | Exact request count | Illustrative input tokens per request | Largest request | Maximum reservation |
+|---|---:|---:|---:|---:|
+| A | 11 | 21,408–34,213 | 3,602,028 bytes | US$0.222112 |
+| B | 3 | 9,033–21,211 | 700,619 bytes | US$0.063552 |
+| C | 3 | 15,137–28,292 | 713,026 bytes | US$0.063552 |
+| D | 3 | 16,926–31,191 | 718,818 bytes | US$0.063552 |
+| **Total** | **20** | | | **US$0.412768** |
+
+Illustrative input ranges use two image sensitivities, plus text and schema estimates. They do not claim exact image billing. Historical exact B inputs ranged from 5,136 to 11,245 tokens on these cases. The proposal allows at most 20 separately authorized free exact-input counts before any generation, and at most 20 pinned generations, one in flight, with zero retries. Each request must be at or below **48,000 exact input tokens**. Full short-context reservation includes the issued per-arm output caps and the higher documented 12-hour cache-write allowance for all possible A input tokens. B–D retain explicit caching with no breakpoints. The proposed combined ceiling is **US$0.42**, for Standard processing without a regional premium. The gate stops before generation on any body, capacity or price discrepancy, ambiguous count, or reservation above the ceiling. During a later run it stops on unknown settlement or spending outside the reservation. No replacement requests, page substitutions or retries are included. [Luna model limits and Standard pricing](https://developers.openai.com/api/docs/models/gpt-6-luna) · [Cache pricing and modes](https://developers.openai.com/api/docs/guides/prompt-caching) · [Exact input count pricing](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
+
+### Offline reproducibility
+
+The manifest binding is `827f4ed1fbee77dcee53f94325d6e05e24957f808c90ab57fec53d033b33f297`. All 20 body files and all production prerequisite bindings reproduced byte for byte in a second directory. The private review includes the exact prompts and schemas, readable diffs for each paired change, the complete request inventory, historical B scoring and the actual H.7D project-evidence ablation. The archive comparison can independently reconstruct page-level or multi-page admission from response bytes and bound review records. No live execution is involved in the preflight.
+
+```sh
+private=evals/phase65r/private
+python -m evals.phase65r.h7_replay "$SOURCE_ROOT" "$private" \
+  "$private/r13h7d/source-findings.json" "$private/r13h7d/reproduced" \
+  --reviewed-paths "$private/r13h7d/reviewed-paths.json"
+python -m evals.phase65r.h8_preflight "$SOURCE_ROOT" "$private" "$private/r13h8a-reproduced"
+pytest -q evals/phase65r
+ruff check evals/phase65r
+ruff format --check evals/phase65r
+git diff --check
+```
+
+The corrected eight-document replay also reproduced byte for byte in a fresh directory. The complete offline suite passed 317 tests, Ruff lint and formatting, and whitespace checks.
