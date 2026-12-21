@@ -1661,3 +1661,89 @@ Unresolved registered groups in completed and partial reviews now appear in cand
 The live gate reserves full output and exact counted input before any generation. The production-shaped recognition arm implicitly caches. The unrestricted 48,000-token per-request worst case with the highest documented cache-write tier would be US$0.564032, above the authorization. Up to 27 separately authorized free counts establish the actual input bound. Generation proceeds only if that full-output reservation, including recognition cache-write allowance, stays within US$0.51. [Luna model and pricing](https://developers.openai.com/api/docs/models/gpt-6-luna) · [Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching) · [Exact input counts](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
 
 The corrective pass passed **280 offline tests**, Ruff lint, formatting, and whitespace checks.
+
+## R1.3H.6 — Recovered extraction and targeted recognition
+
+The approved batch ran once against the corrected 71-occurrence, 453-field reference. All 27 pinned inputs passed the free exact-input gate before generation. Counts ranged from 4,354 to 13,732 tokens, with 164,929 tokens in total. The full input, output, and cache-write reservation was **US$0.3985623** under the **US$0.51** ceiling. All 19 H.3B requests and all eight production-shaped page recognition requests used their original archived bytes, sequentially and with zero retries. Each provider generation completed. Local admission retained 18 complete extractions, one partial extraction, and eight recognition results. No newly eligible target received a request. The live count, response, admission, and usage receipts were reverified offline from the canonical archive.
+
+### Consolidated comparison
+
+| Evaluation stage | Individual recall | Individual precision | Exact page-assignment recall | Supported end-to-end recall | Supported precision |
+|---|---:|---:|---:|---:|---:|
+| Original H.4 | 16/231 (6.9%) | 16/16 (100.0%) | 19/251 (7.6%) | 117/930 (12.6%) | 117/153 (76.5%) |
+| Corrected reference, original admission | 16/71 (22.5%) | 16/16 (100.0%) | 19/96 (19.8%) | 117/453 (25.8%) | 117/153 (76.5%) |
+| Corrected reference, partial admission | 45/71 (63.4%) | 45/52 (86.5%) | 70/96 (72.9%) | 117/453 (25.8%) | 117/153 (76.5%) |
+| H.6 extraction and reviewed targeted recognition | **63/71 (88.7%)** | **63/82 (76.8%)** | **70/96 (72.9%)** | **228/453 (50.3%)** | **228/375 (60.8%)** |
+
+The first comparison uses the historical eligibility definition. The second isolates the reference correction. The third measures whole-document partial admission, including held and preview-only subjects for recognition and routing. The fourth adds 111 supported fields from 222 accepted non-null assertions across 19 actual extractions. The targeted arm adds 18 independently verified occurrences and contributes zero attribute credit. Recognized configurations with unknown multiplicity remain separate. Both Bussmann configurations are covered.
+
+Among matched occurrences or configurations with executed extraction, supported recall is **228/322 (70.8%)**, with a 72.7% per-document mean across seven documents. The full end-to-end mean is 47.5% across eight documents. Recognition recall averages 88.3% across seven documents with individual references. Recognition precision averages 70.4% across seven documents with individual proposals. Admitted supported precision averages 67.6% across seven documents with non-null assertions. Submission precision including local rejections is 228/377 (60.5%). Exact and engineering-reviewed page precision are 70/117 (59.8%) and 73/117 (62.4%). Their per-document means are 64.4% and 66.8% across seven documents.
+
+| Original PDF | Matched / expected individuals | Matched / reported individuals | Raw / normalized correct fields | Supported / expected fields | Supported / accepted non-null |
+|---|---:|---:|---:|---:|---:|
+| Triton transformer | 2/8 | 2/10 | 5 / 7 | 7/20 | 7/8 |
+| Delta transformer | 1/1 | 1/1 | 9 / 9 | 9/13 | 9/13 |
+| Bussmann fuse | — | — | 19 / 22 | 22/22 | 22/22 |
+| ATS order drawing | 1/1 | 1/3 | 0 / 0 | 0/7 | — |
+| Schneider distribution | 28/30 | 28/32 | 64 / 66 | 66/129 | 66/126 |
+| Eaton mixed drawing | 15/15 | 15/15 | 85 / 90 | 86/128 | 86/118 |
+| Teksan generator and ATS | 6/6 | 6/8 | 48 / 49 | 18/71 | 18/53 |
+| UPS mixed drawing | 10/10 | 10/13 | 19 / 21 | 20/63 | 20/35 |
+
+| Registry type | Matched / expected individuals | Supported / expected fields | Supported / accepted non-null |
+|---|---:|---:|---:|
+| Bus | 12/12 | 79/83 | 79/137 |
+| Double-throw switch | 4/4 | 17/28 | 17/21 |
+| Fuse, including two configuration-only references | 0/6 | 22/28 | 22/22 |
+| LV breaker | 39/41 | 77/225 | 77/122 |
+| Single-throw switch | 1/1 | 0/2 | — |
+| Synchronous generator | 1/1 | 1/32 | 1/32 |
+| Two-winding transformer | 5/5 | 22/44 | 22/28 |
+| UPS | 1/1 | 10/11 | 10/13 |
+
+### Recognition, routing, and engineering findings
+
+The eight targeted pages produced 39 admitted rows. Review confirmed 18 new individual matches and nine repeats of known individuals. Eight rows lacked distinct occurrence evidence and four represented excluded equipment. Incremental precision after collapsing the nine known repeats is 18/30 (60.0%). The eight unresolved rows remain in this denominator. Production admission separately found five exact repeated rows among the unresolved observations. Schneider contributed 16 new three-pole breaker positions. The two Panel D breakers remained unresolved because both rows pointed to the same branch summary. Two dashed 800 A MDB provisions were incorrectly proposed. The ATS ordering page established one selected transfer switch. Its two proposed internal switches were out of scope. Triton's localized loadbreak switch matched one previously missed assembly member. The two fuse BOM rows each state quantity three, but the repeated boxes provide no individual phase assignment. All six fuse occurrences remain missed. The source review verified the positions and the parent claims for the 17 recovered assembly members. Targeted recognition supplied no tag for the 16 new breaker positions and the contract has no separate catalogue-identity output. Across both recognition paths, exact tag agreement was 30/55 and measured catalogue identity agreement was 12/42 on the whole-document subjects with a frozen comparable identity. Assembly agreement was 22/44. The assisted recognition figures use source review of localized positions and retain the provider's original labels.
+
+| Routed role | Corrected original recall | Corrected original precision | Partial admission and H.6 recall | Partial admission and H.6 precision |
+|---|---:|---:|---:|---:|
+| Primary evidence | 19/94 (20.2%) | 19/22 (86.4%) | 67/94 (71.3%) | 67/99 (67.7%) |
+| Selection-source evidence | 4/13 (30.8%) | 4/22 (18.2%) | 11/13 (84.6%) | 11/79 (13.9%) |
+
+Role metrics count exact assignments separately. The union metric deduplicates pages proposed for both roles and counts 47 assignments outside the exact reference, three of which were previously verified as equivalent engineering evidence. Remaining outside assignments include transmittals, general supporting pages, and unresolved or incorrectly associated material. Targeted page recognition establishes local identity where evidence permits. It provides no new extraction bundle, and these routing scores use the original primary and selection outputs. Twelve applicability holds remain in the partial review. Other holds include unsupported extraction types, a missing applicable primary page, and unresolved equipment groups.
+
+- **Value and provenance.** 249/453 values agreed in submitted units, and 264/453 agreed after canonical comparison. Origin aligned for 225/264 normalized-correct values and conditions aligned for 260/264. Review also found 77 valid non-null assertions beyond the frozen supported-field rows, 70 unsupported accepted assertions, and 21 appropriate abstentions among 33 nulls. Non-null citation review recorded 344 valid citations at assertion level, 18 misleading, nine insufficient, and four cross-equipment. A valid source anchor alone can still leave an incomplete applicability chain. Three assertions were rejected locally across the combined H.4 and H.6 runs, including the CB34 compound voltage string in H.6. The original compound value and both page citations remain in the private response.
+- **Project selection and ownership.** The Teksan generator returned 30/32 normalized-correct values and 1/32 fully supported. It attributed alternator manufacturer and model to the genset. Most technical assertions correctly cited the alternator data sheet but omitted the supplied BOM link that ties the sheet to the project genset. Table values and saturation qualifiers were generally preserved. For two ASCO switches the model proposed a more specific family drawing identity than the tagged order established. Two withstand assertions omitted their project voltage condition.
+- **Rating interpretation.** Schneider panel assertions repeatedly exposed the difference between the physical bus rating and assembly ampacity. Two responses gave only the physical bus rating where the reference calls for assembly ampacity. On UPS CB34, the selected N-class catalogue row supports 18 kA at 600Y/347 V as qualified catalogue information. It does not establish unconditional installed interrupting duty. CB11 retained that applicability uncertainty. Triton listed both documented primary positions but abstained on the installed setting. The nominal design-impedance evidence and labelled cooling class remain separately assessable. The nameplate's unqualified 65 °C entry warrants independent review of the historical temperature-rise interpretation, with the frozen denominator preserved.
+- **Primary failure attribution.** H.4 whole-document rejection was a deterministic admission failure for otherwise recoverable evidence. Partial admission restored the usable subjects. Residual omissions cluster in equipment grouping and location evidence. Projection from a generic catalogue row to installed duty is an engineering interpretation error. Missing cross-page citation chains and alternator versus genset ownership are evidence attribution and extraction failures. Compound registry values demonstrate an output-validation mismatch. No R1.3H.6 failure was attributed to request capacity, output cap, or provider transport.
+
+### Operations and remaining workload
+
+| R1.3H.6 arm | Free counts | Generations | Input tokens | Output tokens | Generation time | Usage-derived cost |
+|---|---:|---:|---:|---:|---:|---:|
+| Recovered H.3B extraction | 19 | 19 | 130,013 | 101,586 | 552.1 s | US$0.0637943 |
+| Targeted page recognition | 8 | 8 | 34,916 | 15,361 | 94.8 s | US$0.01087232 |
+| Total | 27 | 27 | 164,929 | 116,947 | 646.9 s | **US$0.07466662** |
+
+Sequential count time added 16.6 seconds. Actual input usage included 10,192 cached tokens and 24,700 cache-write tokens. Generation time and cost for the five documents with new calls were Schneider 344.6 s and US$0.03906041, UPS 131.9 s and US$0.01517110, Teksan 111.0 s and US$0.01393360, Triton 47.8 s and US$0.005189775, and ATS 11.5 s and US$0.001311735. Cost averaged US$0.01493 per document with new work, US$0.00124 per page transmission across 60 assignments in both arms, and US$0.00336 per recovered extraction occurrence. These are incremental usage-derived figures. The H.4 run already paid for the eight whole-document reviews and its eligible extractions. Independent review covered 19 new attribute responses, including 238 accepted assertions and one rejection, plus 39 recognition rows. Active manual review time was not separately instrumented.
+
+Of 71 expected individuals, 35 have measured extraction responses. Another 28 are recognized without extraction, including the 18 targeted additions. Eight still require identity recovery. If all 28 recognized cases eventually pass routing and applicability checks, the same one-occurrence shape implies up to 28 extraction calls. At the observed recovered-extraction mean this would be approximately US$0.094 and 13.6 minutes of sequential generation, before counts and review. At 48,000 input and 32,768 output tokens each, an uncached short-context full reservation would be US$0.593152. These are workload illustrations and assume no oversize bundles. The three additionally eligible page targets were kept separate. No requests for newly recognized subjects were constructed for dispatch.
+
+Proceed with targeted corrections before using the architecture for unattended extraction. Keep whole-document review as the main source of document context and partial admission as the route recovery mechanism. Use targeted recognition conditionally when an eligible group lacks individual locations, with exact source positions, positive supply applicability, and assembly-aware reconciliation before any extraction. The 18 reviewed additions for eight calls justify further validation. The repeated summary rows, provision false positives, and absent tags limit automatic promotion. Prioritize distinct occurrence evidence and explicit project-selection citations, followed by equipment-role boundaries and typed voltage and rating conditions. Benchmark the resulting workflow on held-out documents before production decisions.
+
+### Reproduction
+
+The private comparison contains per-document judgments, source anchors, receipt digests, rejected entries, and exact versus equivalent support. The offline evaluator validates the original manifest and regenerated requests before reconstructing provider admissions and settling token usage from the archived bodies. Assertion and recognition judgments bind the original request, response, and admitted output. Replaying into a separate directory reproduced the aggregate bytes. The full suite passed 284 tests, Ruff lint and formatting, and whitespace checks.
+
+```sh
+private=evals/phase65r/private
+h6="$private/r13h6"
+python -m evals.phase65r.h6_scoring "$SOURCE_ROOT" "$private/r13h4/previews" \
+  "$private/r13h5c-final" "$private/r13h5b-reviewed" "$h6/recovery" \
+  "$h6/corrected" "$h6/recovery-judgments.json" "$h6/live" \
+  "$h6/live-judgments.json" "$h6/offline-reproduction"
+pytest -q evals/phase65r
+ruff check evals/phase65r
+ruff format --check evals/phase65r
+git diff --check
+```

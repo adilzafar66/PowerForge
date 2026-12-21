@@ -211,6 +211,48 @@ def pixels(image):
     return pixmap.width, pixmap.height, pixmap.n, sha(pixmap.samples)
 
 
+def settle_generation(item, data, exact_input):
+    reserved = item.reserve(exact_input)
+    raw = json.loads(data, object_pairs_hook=unique_keys)
+    usage = raw["usage"]
+    inp, out = (usage[key] for key in ("input_tokens", "output_tokens"))
+    if (
+        type(inp) is not int
+        or type(out) is not int
+        or not 0 <= inp <= exact_input
+        or not 0 <= out <= LIMITS[item.arm][1]
+    ):
+        raise ValueError("Unverified usage or pricing deviation")
+    details = usage.get("input_tokens_details") or {}
+    writes = details.get("cache_write_tokens", 0)
+    breakdown = details.get("cache_write_tokens_details") or {}
+    long_writes = breakdown.get("ttl_12h_tokens", 0)
+    short_writes = breakdown.get("ttl_30m_tokens", writes - long_writes)
+    if writes != short_writes + long_writes or (item.arm == "extraction" and writes):
+        raise ValueError("Unexpected cache-write usage for the pinned profile")
+    cost = Decimal(
+        str(
+            REVIEW_PROFILE.cost(
+                inp,
+                out,
+                cached_input=details.get("cached_tokens", 0),
+                cache_write_30m=short_writes,
+                cache_write_12h=long_writes,
+            )
+        )
+    )
+    if cost > reserved:
+        raise ValueError("Billing exceeds the exact input and output reservation")
+    if raw.get("status") != "completed":
+        admission = {"status": "provider_" + str(raw.get("status")), "result": None}
+    else:
+        try:
+            admission = item.admit(raw)
+        except ValueError as exc:
+            admission = {"status": "invalid", "problem": str(exc)}
+    return usage, cost, admission
+
+
 def run_batch(requests, target, count, generate):
     """Count all inputs before committing any generation. A pending attempt is never retried."""
     target = private_destination(target)
@@ -285,43 +327,7 @@ def run_batch(requests, target, count, generate):
             try:
                 data = generate(item.wire)
                 (folder / "provider-response.bin").write_bytes(data)
-                raw = json.loads(data, object_pairs_hook=unique_keys)
-                usage = raw["usage"]
-                inp, out = (usage[key] for key in ("input_tokens", "output_tokens"))
-                if (
-                    type(inp) is not int
-                    or type(out) is not int
-                    or not 0 <= inp <= state["input_tokens_exact"]
-                    or not 0 <= out <= LIMITS[item.arm][1]
-                ):
-                    raise ValueError("Unverified usage or pricing deviation")
-                details = usage.get("input_tokens_details") or {}
-                writes = details.get("cache_write_tokens", 0)
-                breakdown = details.get("cache_write_tokens_details") or {}
-                long_writes = breakdown.get("ttl_12h_tokens", 0)
-                short_writes = breakdown.get("ttl_30m_tokens", writes - long_writes)
-                if writes != short_writes + long_writes or (item.arm == "extraction" and writes):
-                    raise ValueError("Unexpected cache-write usage for the pinned profile")
-                cost = Decimal(
-                    str(
-                        REVIEW_PROFILE.cost(
-                            inp,
-                            out,
-                            cached_input=details.get("cached_tokens", 0),
-                            cache_write_30m=short_writes,
-                            cache_write_12h=long_writes,
-                        )
-                    )
-                )
-                if cost > reserved:
-                    raise ValueError("Billing exceeds the exact input and output reservation")
-                if raw.get("status") != "completed":
-                    admission = {"status": "provider_" + str(raw.get("status")), "result": None}
-                else:
-                    try:
-                        admission = item.admit(raw)
-                    except ValueError as exc:
-                        admission = {"status": "invalid", "problem": str(exc)}
+                usage, cost, admission = settle_generation(item, data, state["input_tokens_exact"])
             except Exception as exc:
                 publish(
                     folder / "attempt.json",
