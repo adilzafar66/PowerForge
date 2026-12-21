@@ -18,8 +18,17 @@ from powerforge_extraction.stage_contracts import ImageRecognitionRequest
 
 from .attribute_supplement_preview import COUNT_FIELDS
 from .direct_review import private_destination
-from .h9_contract import EngineeringReview, FocusedReview
-from .h9_pipeline import admit_review, consolidate, source_signals, targeting
+from .h9_contract import Coverage, EngineeringReview, FocusedReview
+from .h9_pipeline import (
+    FocusScope,
+    admit_review,
+    apply_focus_reply,
+    consolidate,
+    rank_targets,
+    source_signals,
+    targeting,
+)
+from .h9_promotion import resolve_sightings
 from .ledger import locked_run, publish, read_json, unique_keys
 from .requests import estimate_text, sha
 from .review_recovery import recover_review
@@ -40,6 +49,8 @@ FOCUS_OUTPUT = 8192
 REVIEW_MAX = 8
 TARGET_MAX = 8
 FOCUS_MAX = 4
+CONTROL_MAX = 2
+CEILING = Decimal("0.515")
 BODY_MAX = 20 * 1024 * 1024
 
 
@@ -282,6 +293,21 @@ def append_targeted(review, page, observations, page_count):
     return admit_review(candidate_envelope(payload), page_count)
 
 
+def adapt_target_coverage(packet, original_targets):
+    """Translate admitted legacy targeting observations into ordinary coverage rows."""
+    coverage = [
+        Coverage(
+            page=page,
+            role="selection" if "scope_selection_conflict" in reasons else "inventory",
+            completeness="uncertain",
+            depicted_count=None,
+            evidence=[item.id for item in packet.evidence if item.page == page],
+        )
+        for page, reasons in sorted(original_targets.items())
+    ]
+    return packet.model_copy(update={"coverage": coverage})
+
+
 def archive_reviews(source_root, archive):
     h4 = archive / "r13h4"
     output = {}
@@ -311,17 +337,10 @@ def archive_reviews(source_root, archive):
             signals = source_signals(doc)
             pages = {page.number + 1: page.get_text() for page in doc}
         original_targets = select_targets({"status": admitted["status"]}, admitted)
-        merged = {
-            row["page"]: set(row["reasons"]) for row in targeting(packet, signals, limit=len(pages))
-        }
-        for page, reasons in original_targets.items():
-            merged.setdefault(page, set()).update(reasons)
-        for signal in signals:
-            if signal.device_rows and signal.page not in original_targets:
-                for adjacent in (signal.page - 1, signal.page + 1):
-                    if "unresolved_enumeration" in original_targets.get(adjacent, []):
-                        merged.setdefault(signal.page, set()).add("adjacent_inventory_continuation")
-                        merged[adjacent].add("corroborated_inventory_neighbor")
+        # Translate the old coverage vocabulary, then run the same planner as a new response.
+        # References are only original admitted source evidence on the legacy target page.
+        packet = adapt_target_coverage(packet, original_targets)
+        targets = targeting(packet, signals, limit=len(pages))
         output[name] = {
             "path": path,
             "receipt": receipt,
@@ -331,9 +350,7 @@ def archive_reviews(source_root, archive):
             "diagnostics": diagnostics,
             "admission": admitted,
             "pages": pages,
-            "targets": [
-                {"page": i, "reasons": sorted(reasons)} for i, reasons in sorted(merged.items())
-            ],
+            "targets": targets,
             "original_targets": sorted(original_targets),
             "signals": [asdict(item) for item in signals],
         }
@@ -393,6 +410,15 @@ def stage1_body(original):
     ).encode()
 
 
+def graphical_body(control, target):
+    """Reuse the production image and response schema with a question-specific prompt."""
+    body = json.loads(control, object_pairs_hook=unique_keys)
+    body["instructions"] = (PROMPTS / "h9_graphical_recognition.txt").read_text().strip()
+    question = {"original_pdf_page": target["page"], "resolution_questions": target["reasons"]}
+    body["input"][0]["content"].append({"type": "input_text", "text": canonical_json(question)})
+    return canonical_json(body).encode()
+
+
 def focus_body(original, packet, edge):
     evidence = {loc.id: loc for loc in packet.evidence}
     pages = {evidence[ref].page for ref in edge.evidence}
@@ -411,20 +437,65 @@ def focus_body(original, packet, edge):
                     selected.extend((item, source_parts[index + 1]))
     if len(selected) != 2 * len(pages):
         raise ValueError("Focus request did not reproduce original page pairs")
+    endpoints = [node for node in packet.nodes if node.id in {edge.source, edge.target}]
+    nearby = [
+        node
+        for node in packet.nodes
+        if node.id not in {edge.source, edge.target}
+        and node.kind in {"assembly", "system", "component", "configuration"}
+        and any(evidence[key].page in pages for key in node.evidence)
+    ]
+    endpoints.extend(nearby[:4])
+    refs = sorted(
+        {
+            *edge.evidence,
+            *(ref for node in endpoints for ref in node.evidence if evidence[ref].page in pages),
+        }
+    )
+    kinds = (
+        ["physical_parent", "system_member"]
+        if edge.kind == "physical_parent"
+        else ["selected_component", "technical_reference"]
+    )
     context = {
         "question": edge.model_dump(mode="json"),
-        "source_locators": [evidence[ref].model_dump(mode="json") for ref in edge.evidence],
-        "endpoints": [
-            node.model_dump(mode="json")
-            for node in packet.nodes
-            if node.id in {edge.source, edge.target}
-        ],
+        "allowed_pages": sorted(pages),
+        "allowed_relationship_kinds": kinds,
+        "source_locators": [evidence[ref].model_dump(mode="json") for ref in refs],
+        "endpoints": [node.model_dump(mode="json") for node in endpoints],
     }
     body["input"][0]["content"] = [
         {"type": "input_text", "text": canonical_json(context)},
         *selected,
     ]
     return canonical_json(body).encode(), sorted(pages)
+
+
+def admit_focused_fixture(pdf, wire, pin, response, packet):
+    """Reopen a focused fixture using the pages and candidate IDs pinned in the request."""
+    if (
+        sha(pdf) != pin["source_sha256"]
+        or sha(wire) != pin["request_sha256"]
+        or sha(response) != pin["response_sha256"]
+    ):
+        raise ValueError("Focused response does not bind input, source and output")
+    body = json.loads(wire, object_pairs_hook=unique_keys)
+    if body["text"]["format"]["schema"] != FocusedReview.model_json_schema():
+        raise ValueError("Unexpected focused response contract")
+    context = json.loads(body["input"][0]["content"][0]["text"], object_pairs_hook=unique_keys)
+    scope = FocusScope(
+        frozenset(row["id"] for row in context["endpoints"]),
+        frozenset(context["allowed_pages"]),
+        frozenset(row["id"] for row in context["source_locators"]),
+        frozenset(context["allowed_relationship_kinds"]),
+    )
+    with pymupdf.open(stream=pdf, filetype="pdf") as doc:
+        if not scope.pages or not all(1 <= page <= len(doc) for page in scope.pages):
+            raise ValueError("Focused source page is unavailable")
+        native = {page: doc[page - 1].get_text() for page in scope.pages}
+    return apply_focus_reply(
+        packet, json.loads(response, object_pairs_hook=unique_keys), scope, native
+    )
 
 
 def write_preview(
@@ -470,36 +541,13 @@ def write_preview(
 
 
 def select_review_targets(archived, include_coverage=True):
-    explicit, exploration, weak = [], [], []
-    for name, doc in archived.items():
-        for target in doc["targets"]:
-            row = target | {"document": name}
-            reasons = set(target["reasons"])
-            if target["page"] in doc["original_targets"]:
-                explicit.append(row)
-            elif "adjacent_inventory_continuation" in reasons:
-                exploration.append(row)
-            elif "independent_inventory_gap" in reasons:
-                weak.append(row)
-
-    def priority(row):
-        reasons = set(row["reasons"])
-        return (
-            "scope_selection_conflict" not in reasons,
-            "corroborated_inventory_neighbor" not in reasons,
-            -len(reasons),
-            row["document"],
-            row["page"],
-        )
-
-    explicit.sort(key=priority)
-    if not include_coverage:
-        return explicit
-    # Preserve most high-signal recognition work, with one bounded exploration slot.
-    explore = sorted(exploration, key=priority) + sorted(weak, key=priority)
-    if not explore:
-        return explicit
-    return explicit[: TARGET_MAX - 1] + explore[:1] + explicit[TARGET_MAX - 1 :] + explore[1:]
+    rows = [
+        target | {"document": name}
+        for name, doc in archived.items()
+        for target in doc["targets"]
+        if include_coverage or target["page"] in doc["original_targets"]
+    ]
+    return rank_targets(rows, TARGET_MAX)
 
 
 def run(source, archive, output):
@@ -510,6 +558,15 @@ def run(source, archive, output):
             raise ValueError("H.9B requires the original eight-document corpus")
         entries = []
         queue = select_review_targets(archived)
+        eligible = queue[:TARGET_MAX]
+        exploration = [
+            row for row in eligible if "adjacent_inventory_continuation" in row["reasons"]
+        ]
+        controls = set()
+        for row in exploration + eligible:
+            if len(controls) == CONTROL_MAX:
+                break
+            controls.add((row["document"], row["page"]))
         replay = {}
         optional_foci = []
         for name, doc in archived.items():
@@ -531,38 +588,59 @@ def run(source, archive, output):
             handoff = consolidate(src, packet, pages)
             before = handoff
             projections = []
-            for target in queue[:TARGET_MAX]:
+            sightings = set()
+            for target in eligible:
                 if target["document"] != name:
                     continue
                 n = target["page"]
                 image, width, height = rasterize_pdf(doc["path"].read_bytes(), n)
                 context = source_context(src, n, image, width, height)
+                control = recognition_body(image, context)
+                projected_context = context.model_dump(mode="json")
                 entries.append(
                     write_preview(
                         output,
                         f"target-{name}-{n:03d}",
-                        recognition_body(image, context),
+                        graphical_body(control, target),
                         name,
-                        "stage2",
+                        "stage2_graphical",
                         [n],
                         TARGET_GATE,
                         TARGET_OUTPUT,
                         caching=True,
-                        context=context.model_dump(mode="json"),
+                        context=projected_context,
                     )
                 )
+                if (name, n) in controls:
+                    entries.append(
+                        write_preview(
+                            output,
+                            f"control-{name}-{n:03d}",
+                            control,
+                            name,
+                            "stage2_control",
+                            [n],
+                            TARGET_GATE,
+                            TARGET_OUTPUT,
+                            caching=True,
+                            context=projected_context,
+                        )
+                    )
                 folder = archive / "r13h6" / "live" / f"targeted-{name}-{n:03d}"
                 if folder.exists():
                     receipt, observations = bind_targeted(folder)
-                    if receipt["request_sha256"] != entries[-1]["body_sha256"]:
+                    if receipt["request_sha256"] != sha(control):
                         raise ValueError(
                             "Archived targeted response is for a different H.9B preview"
                         )
+                    initial_ids = {node.id for node in packet.nodes}
                     packet, diagnostics = append_targeted(packet, n, observations, len(pages))
+                    sightings.update(node.id for node in packet.nodes if node.id not in initial_ids)
                     projections.append(
                         {"page": n, "rows": len(observations), "diagnostics": diagnostics}
                     )
-            handoff = consolidate(src, packet, pages)
+            promotion = resolve_sightings(src, packet, sightings, pages)
+            handoff = promotion["handoff"]
             for edge in packet.relationships:
                 if (
                     edge.kind in {"technical_reference", "physical_parent"}
@@ -581,6 +659,8 @@ def run(source, archive, output):
                 "historical_targeted_reuse": projections,
                 "stage1_handoff": before,
                 "final_handoff": handoff,
+                "promotion_decisions": promotion["decisions"],
+                "admitted_packet": packet.model_dump(mode="json"),
             }
         for name, doc, packet, edge in optional_foci[:FOCUS_MAX]:
             wire, pages = focus_body(doc["original"], packet, edge)
@@ -599,7 +679,7 @@ def run(source, archive, output):
         for entry in entries:
             entry["source_sha256"] = archived[entry["document"]]["manifest"]["source_sha256"]
         full_reservation = sum(Decimal(item["reservation_usd"]) for item in entries)
-        if full_reservation > Decimal("0.474"):
+        if full_reservation > CEILING:
             raise ValueError("H.9C full reservation exceeds the planning ceiling")
         publish(output / "replay.json", replay)
         publish(
@@ -610,11 +690,12 @@ def run(source, archive, output):
                 "replay_binding": identity_hash(replay),
                 "limits": {
                     "stage1": REVIEW_MAX,
-                    "stage2": TARGET_MAX,
+                    "stage2_graphical": TARGET_MAX,
+                    "stage2_control": CONTROL_MAX,
                     "stage3_focus": FOCUS_MAX,
                     "max_parallel": 1,
                     "retries": 0,
-                    "estimated_hard_ceiling_usd": "0.474",
+                    "estimated_hard_ceiling_usd": str(CEILING),
                 },
                 "target_queue": [
                     row | {"state": "preview" if i < TARGET_MAX else "held_budget"}

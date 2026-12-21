@@ -6,6 +6,7 @@ from evals.phase65r.h9_contract import Association, Evidence, Node, Relationship
 from evals.phase65r.h9_pipeline import (
     EMPTY,
     BasisPacket,
+    FocusScope,
     PageSignal,
     VerifiedDecision,
     admit_review,
@@ -156,22 +157,40 @@ def test_silent_omission_nominates_a_page_without_minting_an_occurrence():
     assert [entry["page"] for entry in select_review_targets(archived)] == [1, 2, 3]
 
 
-def test_focused_ai_reply_never_verifies_and_cannot_change_endpoints():
+def test_focused_ai_reply_discovers_relationships_and_locators_without_verifying():
     link = edge("ask", "A", "B")
     packet = sample([node("A"), node("B"), node("C")], [link])
     response = candidate_envelope(
         {
-            "relationships": [
-                link.model_dump(mode="json"),
-                link.model_copy(update={"id": "other", "target": "C"}).model_dump(mode="json"),
+            "evidence": [
+                locator("new", "New relationship evidence", 2).model_dump(mode="json"),
+                locator("wrong", "New relationship evidence", 1).model_dump(mode="json"),
             ],
-            "unresolved": [],
+            "relationships": [
+                edge("new-link", "A", "B", "physical_parent", ["new"]).model_dump(mode="json")
+                | {"counterevidence": ["loc"]},
+                edge("other", "B", "C", "same", ["new"]).model_dump(mode="json")
+                | {"counterevidence": []},
+            ],
+            "unresolved": [
+                {"endpoints": ["A", "B"], "evidence": ["loc"], "reason": "Boundary is unclear."}
+            ],
         }
     )
-    updated, errors = apply_focus_reply(packet, response, {"ask"})
-    assert len(errors) == 1
-    assert len(updated.relationships) == 2
-    states = consolidate("doc", updated, {1: "Independent source cross-reference"})["relationships"]
+    native = {1: "Independent source cross-reference", 2: "New relationship evidence"}
+    scope = FocusScope(
+        frozenset({"A", "B"}),
+        frozenset({1, 2}),
+        frozenset({"loc"}),
+        frozenset({"physical_parent", "same"}),
+    )
+    result = apply_focus_reply(packet, response, scope, native)
+    assert len(result.diagnostics) == 2
+    assert len(result.packet.relationships) == 2
+    assert len(result.packet.evidence) == 2
+    assert result.findings[0]["counterevidence"] == ["loc"]
+    assert result.findings[1]["authority"] == "unresolved"
+    states = consolidate("doc", result.packet, native)["relationships"]
     assert set(states.values()) == {"focus"}
 
 
@@ -298,3 +317,137 @@ def test_stage1_fixture_pins_input_before_output_admission():
 def test_quantity_only_observation_does_not_trigger_an_automatic_page_request():
     packet = sample([node("group", kind="group", qty=3)])
     assert targeting(packet, [PageSignal(1, False, 0, False)]) == []
+
+
+def test_legacy_and_stage1_coverage_have_equivalent_continuation_targets():
+    from evals.phase65r.h9_archive import adapt_target_coverage
+    from evals.phase65r.h9_contract import Coverage
+
+    first = sample([node("group", kind="group")])
+    archived = adapt_target_coverage(first, {1: ["unresolved_enumeration"]})
+    current, _ = admit_review(
+        candidate_envelope(
+            first.model_copy(
+                update={
+                    "coverage": [
+                        Coverage(
+                            page=1,
+                            role="inventory",
+                            completeness="uncertain",
+                            depicted_count=None,
+                            evidence=["loc"],
+                        )
+                    ]
+                }
+            ).model_dump(mode="json"),
+        ),
+        2,
+    )
+    signals = [PageSignal(1, False, 0, False), PageSignal(2, False, 1, False)]
+    assert targeting(archived, signals) == targeting(current, signals)
+    assert (targeting(current, signals)[1]["page"], targeting(current, signals)[1]["reasons"]) == (
+        2,
+        ["adjacent_inventory_continuation"],
+    )
+
+
+def test_missing_ambiguous_tags_and_unresolved_identity_require_specific_source():
+    from evals.phase65r.h9_contract import Identity
+
+    original = node("same", position="Bay A")
+    other = node("untagged", position="Bay B")
+    packet = sample([original, other])
+    blank = PageSignal(1, False, 0, False, ("Bay C Equipment Tag: X1",))
+    assert targeting(packet, [blank]) == []
+    explicit = PageSignal(1, False, 0, False, ("Bay A Equipment Tag: X1",))
+    assert targeting(packet, [explicit])[0]["reasons"] == ["missing_tag_with_source"]
+    contentious = original.model_copy(
+        update={
+            "scope": "unresolved",
+            "identity": [Identity(role="tag", value="X2", evidence="loc")],
+        }
+    )
+    packet = sample([contentious, other])
+    assert targeting(packet, [explicit])[0]["reasons"] == [
+        "ambiguous_tag_with_source",
+        "unresolved_identity_with_source",
+    ]
+
+
+def test_graphical_variant_keeps_production_control_and_wire_contract():
+    import json
+
+    from evals.phase65r.h9_archive import graphical_body
+
+    original = {
+        "instructions": "Separate production control",
+        "input": [{"content": [{"type": "input_image", "image_url": "test"}]}],
+        "text": {"format": {"name": "existing_qualified_contract"}},
+    }
+    control = json.dumps(original).encode()
+    variant = json.loads(
+        graphical_body(control, {"page": 2, "reasons": ["adjacent_inventory_continuation"]})
+    )
+    assert json.loads(control) == original
+    assert variant["text"] == original["text"]
+    assert variant["input"][0]["content"][0] == original["input"][0]["content"][0]
+    assert "graphical evidence" in variant["instructions"]
+    assert "stated quantity" in variant["instructions"]
+
+
+def test_independent_sighting_review_can_grant_extraction_candidate_with_eligibility():
+    from dataclasses import replace
+
+    from evals.phase65r.h9_promotion import SightingReview, resolve_sightings
+
+    row = node("sighting", position=None).model_copy(update={"scope": "unresolved"})
+    packet = sample([row])
+    native = {1: "Independent source cross-reference"}
+    witness = identity_hash(packet.evidence[0].model_dump(mode="json"))
+    proof = SightingReview(
+        "doc",
+        identity_hash(packet.model_dump(mode="json")),
+        identity_hash(row.model_dump(mode="json")),
+        (witness,),
+        "new",
+        "loc",
+        "loc",
+        "occupied slot A",
+        None,
+        (),
+        "standalone",
+        None,
+        None,
+        ("loc",),
+        ("loc",),
+        "Project selection and specific slot checked.",
+        ("loc",),
+    )
+
+    def run(decisions):
+        return resolve_sightings("doc", packet, {"sighting"}, native, decisions=decisions)[
+            "decisions"
+        ]["sighting"]
+
+    assert run({})["authority"] == "ai_proposed"
+    assert run({"sighting": proof})["state"] == "extraction_candidate"
+    assert run({"sighting": replace(proof, eligibility=())})["state"] == "canonical_identity_only"
+    assert (
+        run({"sighting": replace(proof, evidence_sha256=("changed",))})["authority"]
+        == "deterministic_rejection"
+    )
+    assert run({"sighting": replace(proof, parent_state="member")})["state"] == "held"
+    assert run({"sighting": replace(proof, position=None)})["state"] == "held"
+
+
+def test_tag_and_missing_tag_metrics_do_not_count_unrecognized_equipment():
+    from evals.phase65r.h9_scoring import tag_metrics
+
+    expected = {"a": "A1", "b": None, "c": "C3", "d": "D4"}
+    score = tag_metrics(
+        expected, {"a": None, "b": None, "c": None}, {"a": {"A1"}, "b": {None}, "c": {"C3", "foo"}}
+    )
+    assert score["baseline_printed_tag"] == score["exposed_missing_tag"] == 2
+    assert score["recovered_missing_tag"] == score["targeted_tag_correct"] == 1
+    assert score["targeted_competing_tags"] == 1
+    assert score["baseline_correct_null"] == score["targeted_correct_null"] == 1

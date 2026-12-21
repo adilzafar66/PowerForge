@@ -10,7 +10,16 @@ from pydantic import ValidationError
 from powerforge_extraction.identities import identity_hash
 
 from .h8_basis import BasisFact, BasisScope, resolve_basis
-from .h9_contract import Association, Coverage, EngineeringReview, Evidence, Node, Relationship
+from .h9_contract import (
+    Association,
+    Coverage,
+    EngineeringReview,
+    Evidence,
+    FocusedRelationship,
+    FocusedUnresolved,
+    Node,
+    Relationship,
+)
 from .review_recovery import completed_payload
 from .shared_applicability import native_contains
 
@@ -46,6 +55,19 @@ class PageSignal:
     inventory_heading: bool
     device_rows: int
     drawing_dense: bool
+    tagged_rows: tuple[str, ...] = ()
+    identity_rows: tuple[str, ...] = ()
+
+
+# Positive labels only. Blank, unknown and catalogue identifiers never imply a tag.
+TAG_MARK = re.compile(
+    r"\b(?:equipment\s+|asset\s+|device\s+)?tag(?:\s+(?:no\.?|number))?\s*[:=]\s*([A-Za-z0-9][A-Za-z0-9./_-]*)",
+    re.I,
+)
+IDENTITY_MARK = re.compile(
+    r"\b(?:model|order code|catalogue number|circuit|position)\s*[:=]\s*[A-Za-z0-9]", re.I
+)
+UNTAGGED = {"none", "null", "na", "n/a", "unknown", "tbd", "unassigned"}
 
 
 def source_signals(document):
@@ -58,13 +80,31 @@ def source_signals(document):
         )
         # Positioned vector items are only a proxy for dense text-poor drawings.
         dense = len(native.split()) < 35 and len(page.get_drawings()) >= 100
-        result.append(PageSignal(page.number + 1, bool(INVENTORY.search(native)), rows, dense))
+        lines = tuple(line.strip() for line in native.splitlines() if not PLACEHOLDER.search(line))
+        tag_rows = tuple(
+            line
+            for line in lines
+            if any(match.casefold() not in UNTAGGED for match in TAG_MARK.findall(line))
+        )
+        identity_rows = tuple(line for line in lines if IDENTITY_MARK.search(line))
+        result.append(
+            PageSignal(
+                page.number + 1,
+                bool(INVENTORY.search(native)),
+                rows,
+                dense,
+                tag_rows,
+                identity_rows,
+            )
+        )
     return result
 
 
 def admit_review(raw, page_count):
     """Salvage valid observations in a completed, attributable envelope."""
-    payload = completed_payload(raw) if raw.get("model") == MODEL else None
+    payload = (
+        completed_payload(raw) if isinstance(raw, dict) and raw.get("model") == MODEL else None
+    )
     if (
         not isinstance(payload, dict)
         or not isinstance(payload.get("document_kind"), str)
@@ -179,16 +219,91 @@ def relationship_type_matches(edge, nodes):
     return True
 
 
+def identity_recovery(node, evidence, page_signals):
+    """Ask only when the source contains a locator-bound positive identifier cue."""
+    role_values = defaultdict(set)
+    for identity in node.identity:
+        role_values[identity.role].add(identity.value)
+    for ref in set(node.evidence) | {claim.evidence for claim in node.identity}:
+        loc = evidence[ref]
+        signal = page_signals.get(loc.page)
+        if (
+            signal is None
+            or node.kind not in {"principal", "assembly", "component"}
+            or (node.registry_type == "OTHER" or node.scope not in {"supplied", "unresolved"})
+        ):
+            continue
+        # A tag elsewhere on the same page cannot trigger recovery for this occurrence.
+        anchors = ([loc.text] if loc.modality == "literal" else []) + (
+            [node.position] if node.position else []
+        )
+        tag_rows = tuple(
+            row for row in signal.tagged_rows if any(native_contains(row, x) for x in anchors)
+        )
+        tag_values = {
+            value
+            for row in tag_rows
+            for value in TAG_MARK.findall(row)
+            if value.casefold() not in UNTAGGED
+        }
+        known_tags = role_values["tag"]
+        if tag_values and not known_tags:
+            yield loc.page, "missing_tag_with_source"
+        elif tag_values and (len(known_tags | tag_values) > 1):
+            yield loc.page, "ambiguous_tag_with_source"
+        identity_rows = any(
+            native_contains(row, x) for row in signal.identity_rows for x in anchors
+        )
+        if (identity_rows or tag_values) and (
+            node.scope == "unresolved"
+            or any(len(role_values[role]) > 1 for role in ("model", "catalogue", "position"))
+        ):
+            yield loc.page, "unresolved_identity_with_source"
+
+
+EXPLORATORY = {
+    "independent_inventory_gap",
+    "adjacent_inventory_continuation",
+    "text_poor_drawing_check",
+}
+
+
+def rank_targets(rows, limit):
+    """Use one exploratory slot alongside explicit coverage or identity recovery."""
+
+    def priority(row):
+        reasons = set(row["reasons"])
+        return (
+            "scope_selection_conflict" not in reasons,
+            "corroborated_inventory_neighbor" not in reasons,
+            "adjacent_inventory_continuation" not in reasons,
+            -len(reasons),
+            row.get("document", ""),
+            row["page"],
+        )
+
+    explicit = sorted((row for row in rows if set(row["reasons"]) - EXPLORATORY), key=priority)
+    explore = sorted((row for row in rows if set(row["reasons"]) <= EXPLORATORY), key=priority)
+    order = explicit + explore
+    if explore and limit and len(explicit) >= limit:
+        order = explicit[: limit - 1] + explore[:1] + explicit[limit - 1 :] + explore[1:]
+    return [
+        row | {"state": "target" if i < limit else "held_budget"} for i, row in enumerate(order)
+    ]
+
+
 def targeting(review, signals, *, limit=8, blind_spot_check=False):
     evidence = {item.id: item for item in review.evidence}
     coverage = {item.page: item for item in review.coverage}
+    page_signals = {signal.page: signal for signal in signals}
     located = defaultdict(set)
-    for node in review.nodes:
-        if node.kind != "group" and node.scope == "supplied":
-            for ref in node.evidence:
-                located[evidence[ref].page].add(node.id)
     reasons = defaultdict(set)
     for node in review.nodes:
+        if node.scope == "supplied" and node.kind in {"principal", "component", "assembly"}:
+            for ref in node.evidence:
+                located[evidence[ref].page].add(node.id)
+        for page, reason in identity_recovery(node, evidence, page_signals):
+            reasons[page].add(reason)
         if node.kind == "group" and node.scope in {"supplied", "unresolved"}:
             for ref in node.evidence:
                 page = evidence[ref].page
@@ -204,6 +319,8 @@ def targeting(review, signals, *, limit=8, blind_spot_check=False):
             or (row.depicted_count is not None and row.depicted_count > len(located[page]))
         ):
             reasons[page].add("review_coverage_gap")
+        if row.role == "selection" and row.completeness == "uncertain" and row.evidence:
+            reasons[page].add("scope_selection_conflict")
     for signal in signals:
         page = signal.page
         if signal.inventory_heading and (
@@ -212,21 +329,36 @@ def targeting(review, signals, *, limit=8, blind_spot_check=False):
             reasons[page].add("independent_inventory_gap")
         if blind_spot_check and signal.drawing_dense and not located[page] and page not in coverage:
             reasons[page].add("text_poor_drawing_check")
-    priority = {
-        "review_coverage_gap": 0,
-        "independent_inventory_gap": 1,
-        "declared_group": 2,
-        "text_poor_drawing_check": 3,
+    inventory = {
+        page
+        for page, cues in reasons.items()
+        if "review_coverage_gap" in cues
+        or (
+            "declared_group" in cues
+            and page in page_signals
+            and page_signals[page].inventory_heading
+        )
     }
-    ordered = sorted(reasons, key=lambda page: (min(priority[x] for x in reasons[page]), page))
-    return [
-        {
-            "page": n,
-            "reasons": sorted(reasons[n]),
-            "state": "target" if i < limit else "held_budget",
-        }
-        for i, n in enumerate(ordered)
-    ]
+    for signal in signals:
+        page = signal.page
+        if (
+            not signal.device_rows
+            or ("review_coverage_gap" in reasons.get(page, ()))
+            or (
+                page in coverage
+                and coverage[page].completeness == "enumerated"
+                and signal.device_rows <= len(located[page])
+            )
+        ):
+            continue
+        for adjacent in {page - 1, page + 1} & inventory:
+            # A group covering both pages does not enumerate the continuation.
+            reasons[page].discard("declared_group")
+            reasons[page].add("adjacent_inventory_continuation")
+            reasons[adjacent].add("corroborated_inventory_neighbor")
+    return rank_targets(
+        [{"page": n, "reasons": sorted(cues)} for n, cues in reasons.items() if cues], limit
+    )
 
 
 def localize(evidence, native_pages):
@@ -519,39 +651,118 @@ def basis_quantity_present(fact, text):
     return matches == {fact.quantity}
 
 
-def apply_focus_reply(review, raw, allowed_relations):
-    """Accept only named questions, within their original source/endpoint boundaries."""
-    payload = completed_payload(raw) if raw.get("model") == MODEL else None
-    if not isinstance(payload, dict):
-        return review, ["unavailable_focus"]
-    if not isinstance(payload.get("relationships"), list):
-        return review, ["invalid_focus"]
-    edges = {edge.id: edge for edge in review.relationships}
-    seen = Counter(
-        row.get("id")
-        for row in payload["relationships"]
-        if isinstance(row, dict) and isinstance(row.get("id"), str)
+@dataclass(frozen=True)
+class FocusScope:
+    endpoints: frozenset[str]
+    pages: frozenset[int]
+    existing_evidence: frozenset[str]
+    kinds: frozenset[str]
+
+
+@dataclass(frozen=True)
+class FocusAdmission:
+    packet: EngineeringReview
+    findings: tuple[dict, ...]
+    diagnostics: tuple[str, ...]
+
+
+def apply_focus_reply(review, raw, scope, native_pages):
+    """Allow new claims inside a pinned question, with no verification authority."""
+    payload = (
+        completed_payload(raw) if isinstance(raw, dict) and raw.get("model") == MODEL else None
     )
-    diagnostics = []
-    proposals = []
-    for item in payload["relationships"]:
+    if not isinstance(payload, dict) or not scope.pages or not scope.endpoints:
+        return FocusAdmission(review, (), ("unavailable_focus",))
+    # Bound each collection independently. Keep valid siblings from partial responses.
+    if any(
+        not isinstance(payload.get(key), list) or len(payload[key]) > limit
+        for key, limit in (("evidence", 12), ("relationships", 6), ("unresolved", 6))
+    ):
+        return FocusAdmission(review, (), ("invalid_focus_collection",))
+    evidence = {row.id: row for row in review.evidence}
+    nodes = {node.id: node for node in review.nodes if node.id in scope.endpoints}
+    admitted = {
+        key: evidence[key]
+        for key in scope.existing_evidence
+        if key in evidence and evidence[key].page in scope.pages
+    }
+    new_ids = Counter(
+        item.get("id")
+        for item in payload["evidence"]
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    )
+    namespace = identity_hash(payload)[:16]
+    aliases, diagnostics, findings = {}, [], []
+    for item in payload["evidence"]:
         try:
-            reply = Relationship.model_validate(item)
-            original = edges[reply.id]
+            loc = Evidence.model_validate(item)
             if (
-                seen[reply.id] != 1
-                or reply.id not in allowed_relations
-                or (original.kind, original.source, original.target)
-                != (reply.kind, reply.source, reply.target)
-                or not reply.evidence
-                or not set(reply.evidence) <= set(original.evidence)
+                loc.id in evidence
+                or new_ids[loc.id] != 1
+                or loc.page not in scope.pages
+                or not row_in_scope(loc, {}, {}, max(scope.pages))
+                or (loc.modality == "visual" and loc.region is None)
+                or localize(loc, native_pages) == "literal_unverified"
             ):
-                raise ValueError("focus reply exceeds scope")
-            new_id = f"f-{identity_hash(reply.model_dump(mode='json'))[:20]}"
-            if new_id not in edges:
-                proposals.append(reply.model_copy(update={"id": new_id}))
-        except (KeyError, ValueError, ValidationError):
+                raise ValueError("unbound focus locator")
+            key = f"f-{namespace}-{len(aliases)}"
+            if key in evidence:
+                raise ValueError("duplicate focus locator")
+            aliases[loc.id] = key
+            admitted[key] = loc.model_copy(update={"id": key})
+        except (ValidationError, ValueError):
+            diagnostics.append("quarantined_focus_locator")
+
+    proposals = []
+    for i, item in enumerate(payload["relationships"]):
+        try:
+            row = FocusedRelationship.model_validate(item)
+            edge = Relationship.model_validate(
+                row.model_dump(exclude={"counterevidence"})
+                | {
+                    "id": f"q-{namespace}-{i}",
+                    "evidence": [aliases.get(key, key) for key in row.evidence],
+                }
+            )
+            counter = [aliases.get(key, key) for key in row.counterevidence]
+            if (
+                edge.id in {original.id for original in review.relationships}
+                or edge.kind not in scope.kinds
+                or not row_in_scope(edge, admitted, nodes, max(scope.pages))
+                or not set(counter) <= admitted.keys()
+            ):
+                raise ValueError("focus relationship exceeds scope")
+            proposals.append(edge)
+            findings.append(
+                {
+                    "edge": edge.id,
+                    "counterevidence": counter,
+                    "authority": "ai_proposed",
+                    "submitted_id": row.id,
+                }
+            )
+        except (ValidationError, ValueError):
             diagnostics.append("quarantined_focus_relationship")
-    return review.model_copy(
-        update={"relationships": review.relationships + proposals}
-    ), diagnostics
+    for item in payload["unresolved"]:
+        try:
+            row = FocusedUnresolved.model_validate(item)
+            refs = [aliases.get(key, key) for key in row.evidence]
+            if (
+                not row.reason.strip()
+                or not set(row.endpoints) <= nodes.keys()
+                or not set(refs) <= admitted.keys()
+            ):
+                raise ValueError("focus unresolved exceeds scope")
+            findings.append(
+                row.model_dump(mode="json") | {"evidence": refs, "authority": "unresolved"}
+            )
+        except (ValidationError, ValueError):
+            diagnostics.append("quarantined_focus_unresolved")
+
+    packet = review.model_copy(
+        update={
+            "evidence": review.evidence + [admitted[key] for key in aliases.values()],
+            "relationships": review.relationships + proposals,
+        }
+    )
+    return FocusAdmission(packet, tuple(findings), tuple(diagnostics))

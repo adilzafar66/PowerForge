@@ -79,6 +79,17 @@ class EngineeringReview(WireModel):
     unresolved: list[Hint]
 
 
+class FocusedRelationship(Relationship):
+    counterevidence: list[Hint]
+
+
+class FocusedUnresolved(WireModel):
+    endpoints: list[Hint]
+    evidence: list[Hint]
+    reason: str
+
+
 class FocusedReview(WireModel):
-    relationships: list[Relationship]
-    unresolved: list[Hint]
+    evidence: list[Evidence]
+    relationships: list[FocusedRelationship]
+    unresolved: list[FocusedUnresolved]

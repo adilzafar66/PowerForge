@@ -65,6 +65,37 @@ def evidence_metrics(reference, handoffs, matches):
     return result
 
 
+def tag_metrics(source_tags, baseline, targeted):
+    """Evaluate tags on known matched identities, independent of recognition counts."""
+    counts = Counter(exposed_missing_tag=0, recovered_missing_tag=0)
+    for key, actual in baseline.items():
+        if key not in source_tags:
+            continue
+        expected = source_tags[key]
+        if expected is None:
+            counts["baseline_untagged"] += 1
+            counts["baseline_correct_null"] += actual is None
+        else:
+            counts["baseline_printed_tag"] += 1
+            counts["baseline_tag_correct"] += actual == expected
+            counts["baseline_missing_tag"] += actual is None
+            if actual is None and key in targeted:
+                counts["exposed_missing_tag"] += 1
+                counts["recovered_missing_tag"] += targeted[key] == {expected}
+    for key, actual in targeted.items():
+        if key not in source_tags:
+            continue
+        expected = source_tags[key]
+        if expected is None:
+            counts["targeted_untagged"] += 1
+            counts["targeted_correct_null"] += actual == {None}
+        else:
+            counts["targeted_printed_tag"] += 1
+            counts["targeted_tag_correct"] += actual == {expected}
+            counts["targeted_competing_tags"] += len(actual - {None}) > 1
+    return counts
+
+
 def run(source, archive, preview, output):
     output = private_destination(output)
     plan = read_json(preview / "manifest.json")
@@ -83,6 +114,7 @@ def run(source, archive, preview, output):
     reviews = read_json(h6 / "recovery-judgments.json")["documents"]
     targeted = read_json(h6 / "live-judgments.json")["targeted"]
     total = Counter()
+    tags_total = Counter()
     by_doc = {}
     for name, doc in replay.items():
         reference = reopen_reference(h6 / "corrected" / f"{name}.json", source / f"{name}.pdf")
@@ -131,6 +163,7 @@ def run(source, archive, preview, output):
         silent_surfaced = {key for key in silent if pages_for[key] & all_coverage}
         silent_queued = {key for key in silent_surfaced if pages_for[key] & queue}
         target_matches = set()
+        attempted_tags = {}
         target_dispositions = Counter()
         for item in doc["historical_targeted_reuse"]:
             key = f"targeted-{name}-{item['page']:03d}"
@@ -147,6 +180,31 @@ def run(source, archive, preview, output):
                 target_dispositions[reviewed["disposition"]] += 1
                 if reviewed["disposition"] == "match":
                     target_matches.add(reviewed["occurrence_id"])
+                if reviewed["disposition"] in {"match", "duplicate"}:
+                    attempted_tags.setdefault(reviewed["occurrence_id"], set()).add(
+                        observation["tag"]
+                    )
+        tags = {
+            key: row["source_tag"]
+            for key, row in read_json(archive / "r13h7d" / "corrected" / f"{name}.json")[
+                "occurrences"
+            ].items()
+            if "source_tag" in row and key in individual
+        }
+        baseline_tags = {
+            matches[node["id"]]: next(
+                (
+                    identity["value"]
+                    for identity in node["observations"][0]["identity"]
+                    if identity["role"] == "tag"
+                ),
+                None,
+            )
+            for node in handoffs
+            if node["id"] in matches and matches[node["id"]] in individual
+        }
+        tag_counts = tag_metrics(tags, baseline_tags, attempted_tags)
+        tags_total.update(tag_counts)
         page_metrics = evidence_metrics(reference, handoffs, matches)
         counts = {
             "expected_individual": len(individual),
@@ -169,12 +227,19 @@ def run(source, archive, preview, output):
             **counts,
             "targeted_archived_dispositions": dict(target_dispositions),
             "page_association": page_metrics,
+            "tags": dict(tag_counts),
             "silent_review_ids": sorted(silent),
             "silent_surfaced_review_ids": sorted(silent_surfaced),
             "silent_queued_review_ids": sorted(silent_queued),
         }
     publish(
-        output, {"preview_binding": plan["binding"], "aggregate": dict(total), "documents": by_doc}
+        output,
+        {
+            "preview_binding": plan["binding"],
+            "aggregate": dict(total),
+            "tag_metrics": dict(tags_total),
+            "documents": by_doc,
+        },
     )
 
 
