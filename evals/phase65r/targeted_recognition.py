@@ -44,7 +44,7 @@ SCHEDULE = re.compile(r"(?i)\b(?:schedule|panel layout|branch device|populated)\
 
 def select_targets(entry, admission):
     """Route on unresolved source proposals, using no expected occurrence or label."""
-    if entry["status"] != "partial":
+    if entry["status"] not in {"completed", "partial"}:
         return {}
     targets = defaultdict(set)
     subjects = {row["subject_id"]: row for row in admission["proposal"]["subjects"]}
@@ -58,12 +58,13 @@ def select_targets(entry, admission):
         sid = subject["subject_id"]
         primary = subject["primary_pages"]
         if (
-            subject["scope"] in IN_SCOPE
+            subject["scope"] in IN_SCOPE | {"unresolved"}
             and subject["granularity"] == "group"
-            and kind in {"LV_BREAKER", "HV_BREAKER", "FUSE", "BUS"}
+            and kind != "OTHER"
         ):
-            textual = [item for item in primary if TABLE_SOURCE.search(item["anchor"])]
-            add((item["page"] for item in textual or primary), "unresolved_enumeration")
+            evidence = primary or subject["selection_sources"] or subject["supporting_pages"]
+            textual = [item for item in evidence if TABLE_SOURCE.search(item["anchor"])]
+            add((item["page"] for item in textual or evidence), "unresolved_enumeration")
         if "child_tag_matches_parent" in admission.get("extraction_holds", {}).get(sid, []):
             add(
                 (item["page"] for item in primary if SCHEDULE.search(item["anchor"])),
@@ -89,7 +90,8 @@ def select_targets(entry, admission):
                 "assembly_schedule_completeness",
             )
 
-    for finding in admission["recovery_diagnostics"]:
+    findings = admission.get("recovery_diagnostics", []) if entry["status"] == "partial" else []
+    for finding in findings:
         if finding["reason"] != "scope_conflict":
             continue
         subject = subjects.get(finding["subject_id"])

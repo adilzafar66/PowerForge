@@ -5,11 +5,13 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
+from typing import Literal
 
-from pydantic import ValidationError
+from pydantic import Field, ValidationError
 
 from powerforge_extraction.identities import identity_hash
 
+from .attribute_coverage import Record
 from .attribute_trial_admission import Citation
 from .direct_review import private_destination, verify_preflight
 from .direct_review_contract import (
@@ -32,7 +34,6 @@ from .multidocument import (
 )
 from .multidocument_scoring import verified_attempt, verify_admission
 
-POLE = re.compile(r"(?i)(?<![\w-])([1-9])(?:\s*[- ]?\s*poles?\b|P\b)|\b\d+AT/([1-9])\b")
 CARDINALITY = re.compile(r"(?i)\b(?:qty\.?\s*[:=]?\s*|quantity\s*[:=]?\s*)([2-9]|\d{2,})\b")
 
 
@@ -197,9 +198,7 @@ def clean_subject(raw, index, page_count, diagnostics, holds):
         if any(CARDINALITY.search(anchor) for anchor in source_evidence) and not subject.tag:
             issues.append("unresolved_quantity")
         if subject.equipment_type == "LV_BREAKER":
-            labels = {a or b for anchor in source_evidence for a, b in POLE.findall(anchor)}
-            if labels != {"3"}:
-                issues.append("three_pole_applicability_unverified")
+            issues.append("three_pole_applicability_unverified")
         if issues:
             holds[sid] = issues
     return subject, all_anchors
@@ -325,7 +324,66 @@ def recover_review(manifest, raw, latency_ms):
     }
 
 
-def replay_reviews(previews, archive, output):
+class BreakerApplicability(Record):
+    subject_id: str
+    subject_sha256: str
+    disposition: Literal["supplied", "alternative", "spare", "ambiguous", "conflicting"]
+    pole_count: int | None
+    evidence: list[Citation] = Field(min_length=1)
+    rationale: str = Field(min_length=1)
+
+
+def apply_breaker_review(admission, verified, manifest, response_sha256):
+    """Grant authority only from independent, source-bound, positive scope evidence."""
+    if verified is None:
+        return admission
+    if (
+        admission["status"] != "partial"
+        or verified["source_sha256"] != manifest["source_sha256"]
+        or verified["response_sha256"] != response_sha256
+    ):
+        raise ValueError("Breaker applicability must bind the original PDF and response")
+    subjects = {item["subject_id"]: item for item in admission["proposal"]["subjects"]}
+    reviews = [BreakerApplicability.model_validate(item) for item in verified["judgments"]]
+    if len({review.subject_id for review in reviews}) != len(reviews):
+        raise ValueError("Duplicate breaker applicability review")
+    holds = {key: list(value) for key, value in admission["extraction_holds"].items()}
+    for review in reviews:
+        subject = subjects.get(review.subject_id)
+        if (
+            subject is None
+            or subject["equipment_type"] != "LV_BREAKER"
+            or subject["scope"] not in IN_SCOPE
+            or subject["granularity"] != "occurrence"
+            or review.subject_sha256 != identity_hash(subject)
+        ):
+            raise ValueError("Breaker review is not bound to the admitted occurrence")
+        pages = {
+            item["page"]
+            for role in ("primary_pages", "selection_sources")
+            for item in subject[role]
+        }
+        primary = {item["page"] for item in subject["primary_pages"]}
+        cited = {item.page for item in review.evidence}
+        if not cited <= pages or not primary & cited or not review.rationale.strip():
+            raise ValueError("Breaker review lacks applicable primary or selection evidence")
+        if review.disposition == "supplied" and review.pole_count == 3:
+            remaining = [
+                issue
+                for issue in holds.get(review.subject_id, [])
+                if issue != "three_pole_applicability_unverified"
+            ]
+            if remaining:
+                holds[review.subject_id] = remaining
+            else:
+                holds.pop(review.subject_id, None)
+    return admission | {
+        "extraction_holds": holds,
+        "breaker_applicability_review": [review.model_dump(mode="json") for review in reviews],
+    }
+
+
+def replay_reviews(previews, archive, output, *, breaker_reviews=None):
     output = private_destination(output)
     with locked_run(output):
         if (output / "replay.json").exists():
@@ -334,6 +392,9 @@ def replay_reviews(previews, archive, output):
         if [item["document"] for item in archived] != list(DOCUMENTS):
             raise ValueError("Expected the complete eight-document archive")
         rows = []
+        reviews = breaker_reviews or {}
+        if not reviews.keys() <= set(DOCUMENTS):
+            raise ValueError("Breaker applicability refers to an unknown document")
         for row in archived:
             name = row["document"]
             review_record = row["review"]
@@ -346,6 +407,9 @@ def replay_reviews(previews, archive, output):
             strict = admit_review(parent, raw, review_record["latency_ms"])
             verify_admission(history, strict, review_record)
             recovered = recover_review(parent, raw, review_record["latency_ms"])
+            recovered = apply_breaker_review(
+                recovered, reviews.get(name), parent, review_record["response_sha256"]
+            )
             routes = extraction_requests(original, parent, recovered)
             target = output / name
             target.mkdir(mode=0o700)
@@ -396,5 +460,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("previews", "archive", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--breaker-reviews", type=Path)
     args = parser.parse_args()
-    replay_reviews(args.previews, args.archive, args.output)
+    replay_reviews(
+        args.previews,
+        args.archive,
+        args.output,
+        breaker_reviews=(read_json(args.breaker_reviews) if args.breaker_reviews else None),
+    )

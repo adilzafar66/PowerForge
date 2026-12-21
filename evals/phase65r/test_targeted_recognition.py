@@ -140,7 +140,9 @@ def test_trigger_is_limited_to_remaining_groups_and_marked_scope_conflict():
             }
         ],
     }
-    assert select_targets({"status": "completed"}, admission) == {}
+    assert select_targets({"status": "completed"}, admission) == {
+        1: ["unresolved_enumeration"],
+    }
     assert select_targets({"status": "partial"}, admission) == {
         1: ["unresolved_enumeration"],
         2: ["scope_selection_conflict"],

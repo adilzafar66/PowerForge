@@ -111,3 +111,60 @@ def test_unrouted_conflict_isolated_but_selected_conflict_and_prerequisite_hold(
         item["reason"] == "conflict_outside_extraction_bundle"
         for item in result["recovery_diagnostics"]
     )
+
+
+def test_breaker_mentions_require_independent_positive_selection():
+    from evals.phase65r.review_recovery import apply_breaker_review
+
+    from powerforge_extraction.identities import identity_hash
+
+    anchors = [
+        "3P not selected",
+        "3P spare only",
+        "3P frame available, 4 P supplied",
+        "No final choice shown for the optional 3-pole frame",
+        "Q1 installed 3P breaker",
+    ]
+    rows = [
+        subject(f"Q{i}", equipment_type="LV_BREAKER", primary_pages=[locator(anchor=anchor)])
+        for i, anchor in enumerate(anchors)
+    ]
+    raw = response(*rows, subject("x", primary_pages=[locator(), locator()]))
+    manifest = MANIFEST | {"source_sha256": "original"}
+    recovered = recover_review(manifest, raw, 1)
+    assert set(recovered["extraction_holds"]) == {f"Q{i}" for i in range(5)}
+    reviews = {
+        "source_sha256": "original",
+        "response_sha256": "receipt",
+        "judgments": [
+            {
+                "subject_id": item["subject_id"],
+                "subject_sha256": identity_hash(item),
+                "rationale": "Independently adjudicated exact device row and selection.",
+                "disposition": disposition,
+                "pole_count": poles,
+                "evidence": [{"page": 1, "anchor": anchor}],
+            }
+            for item, anchor, (disposition, poles) in zip(
+                recovered["proposal"]["subjects"][:5],
+                anchors,
+                [
+                    ("alternative", 3),
+                    ("spare", 3),
+                    ("supplied", 4),
+                    ("ambiguous", None),
+                    ("supplied", 3),
+                ],
+                strict=True,
+            )
+        ],
+    }
+    strict = apply_breaker_review(recovered, reviews, manifest, "receipt")
+    assert set(strict["extraction_holds"]) == {"Q0", "Q1", "Q2", "Q3"}
+    import pytest
+
+    with pytest.raises(ValueError, match="original PDF and response"):
+        apply_breaker_review(recovered, reviews, manifest, "different")
+    reviews["judgments"][-1]["evidence"][0]["page"] = 2
+    with pytest.raises(ValueError, match="lacks applicable"):
+        apply_breaker_review(recovered, reviews, manifest, "receipt")
