@@ -2830,3 +2830,28 @@ The six previews and six count bodies reproduced byte for byte. The private qual
 Propose six free exact-input counts and at most six sequential generations, one in flight and zero retries. At the estimated inputs and full output caps, reserve US$0.613–0.637. The maximum reservation at the gates is US$0.738672 under a US$0.74 hard ceiling. Hold an over-limit pair without substituting or clipping either request. Stop for uncertain settlement, unexpected billing or a budget breach. [Exact-input counts](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens).
 
 Preparation sent no provider requests. The private qualification manifest, request bodies and evaluation plan are under `private/r13h10a/`. Sixty-one targeted tests passed, with lint, formatting and whitespace checks.
+
+## R1.3H.10B — Integrated extraction results
+
+Six approved counts returned 3,356, 30,732 and 13,659 tokens respectively for Schneider, Teksan and UPS on each model. The exact-count reservation was US$0.5931937. All six pinned requests settled sequentially with zero retries for US$0.0901852. The H.10A input binding and the original H.8C scores were preserved.
+
+| Outcome | Luna High | Terra Low |
+|---|---:|---:|
+| Automatically admitted assertions / rejected assertions | 49 / 0 | 50 / 0 |
+| Normalized correct fields, all 47 | 44/47 | 45/47 |
+| Reviewed support with shared applicability off/on, 36 common fields | 4/36 → 32/36 | 6/36 → 33/36 |
+| Reviewed support with shared applicability off/on, 11 frozen UPS fields | 10/11 → 10/11 | 10/11 → 10/11 |
+| Reviewed support with shared applicability off/on, all 47 | 14/47 → 42/47 | 16/47 → 43/47 |
+| Supported precision with shared applicability enabled | 42/46 | 43/49 |
+| Valid citations / non-null assertions | 44/46 | 45/49 |
+| Additional verified registry attributes / appropriate abstentions | 0 / 3 | 0 / 1 |
+| Input / reasoning / total output tokens | 47,747 / 10,815 / 20,637 | 47,747 / 221 / 5,469 |
+| Generation latency / cost | 111.6 s / US$0.0150932 | 66.4 s / US$0.075092 |
+
+Automatic admission checked structure, registry, units and citation page scope. Engineering support required source review. The shared paths recovered 28 Luna and 27 Terra assertions after independent review, with zero autonomous shared verifications. The historical H.8C Luna H.3B arm supported 5/36 without shared applicability and 34/36 with it on the two comparable cases under its earlier identities and page bundles.
+
+Both models reported Leroy Somer and LSA49.3L9 as the set's manufacturer and model despite the distinct Teksan TJUD800H principal identity in the supplied context. Both also returned 1,000 kVA at the selected standby rating, with valid arithmetic but without a supported separate assertion of matched base duty. All 20 reported calculations per arm were numerically correct. Fifteen were exact percentage-to-per-unit conversions, which are EXTRACTED under the production origin convention. Terra's INFERRED 600 V reactance basis matched the source interpretation, and Luna used EXTRACTED. Shared review verified the saturation columns, the common 1,000 kVA and 600 V basis and the plate's resistance measurement qualification. Luna omitted the Schneider MG model and abstained on installed trip type and long-time pickup. Terra recovered MG and made two unsupported additional claims about breaker manufacturer and installed electronic trip, citing the assembly title block and a review request.
+
+UPS page 5 was absent from both requests, so the separate bypass field received no credit under the frozen page path. Both models correctly cited the page 4 BOM and the distinct bypass path on page 8. Independent equivalent-evidence review verifies the field on the supplied pages, yielding 11/11 UPS fields and 43/47 Luna versus 44/47 Terra with shared support, reported separately. The upstream 600 V feeder and downstream UPS input were correctly distinguished. Both calculated nominal 138.8 A at the 50 kVA and 208 V three-phase rating.
+
+Terra Low gained one supported field and was faster, while Luna cost about one-fifth as much and avoided the unsupported extra breaker claims. The shared failure on principal identity persists in both arms. The private H.10B archive preserves original responses, receipts, assertion reviews and byte-reproduced scores. Seventy-seven targeted tests passed, along with lint, formatting and whitespace checks.
