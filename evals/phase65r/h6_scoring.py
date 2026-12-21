@@ -143,7 +143,9 @@ def recognition_metrics(reference, known, entries):
     return counts
 
 
-def score_archive(source, corrected, recovery, route_reviews, requests, live, review):
+def score_archive(
+    source, corrected, recovery, route_reviews, requests, live, review, *, observe=None
+):
     receipts, admissions = verify_receipts(requests, live)
     index = read_json(corrected / "index.json")
     auth = read_json(live / "authorization.json")
@@ -181,6 +183,7 @@ def score_archive(source, corrected, recovery, route_reviews, requests, live, re
         doc_receipts = []
         doc_targeted = []
         accepted = {}
+        raw_extractions = {}
         executed_fields = Counter()
         expected = {item.id: item for item in reference.occurrences}
         for request, row in zip(requests, receipts, strict=True):
@@ -205,6 +208,11 @@ def score_archive(source, corrected, recovery, route_reviews, requests, live, re
             trial["response_sha256"] = row.get("response_sha256")
             merged[subject_id] = decision
             accepted[subject_id] = admission
+            if observe is not None and request.key in admissions:
+                raw_extractions[subject_id] = json.loads(
+                    (live / request.key / "provider-response.bin").read_bytes(),
+                    object_pairs_hook=unique_keys,
+                )
             if request.key in admissions and (
                 occurrence := expected.get(decision["occurrence_id"])
             ):
@@ -224,6 +232,17 @@ def score_archive(source, corrected, recovery, route_reviews, requests, live, re
                 {item.occurrence_id for item in adjudicated if item.occurrence_id},
                 doc_targeted,
             )
+            if observe is not None:
+                observe(
+                    name,
+                    reference,
+                    trials,
+                    accepted,
+                    adjudicated,
+                    raw_extractions,
+                    doc_targeted,
+                    replayed["response_sha256"],
+                )
             documents[name] = {kind: dict(counts) for kind, counts in partial.items()}
             for kind, counts in targeted[name].items():
                 combined = Counter(documents[name].get(kind, {}))

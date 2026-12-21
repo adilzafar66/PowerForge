@@ -513,7 +513,15 @@ def summarize(documents):
 
 
 def replay_corpus(
-    source, previews, archive, references, judgments, *, scoring_projection=None, detailed=False
+    source,
+    previews,
+    archive,
+    references,
+    judgments,
+    *,
+    scoring_projection=None,
+    detailed=False,
+    observe=None,
 ):
     """Recompute route and admissions from original requests and provider response bytes."""
 
@@ -567,6 +575,7 @@ def replay_corpus(
         candidate_routes = []
         review_seconds = 0
         admitted = {}
+        raw_extractions = {}
         if "body_sha256" in review_attempt:
             manifest = verify_preflight(previews / name)
             request = Request(
@@ -615,6 +624,8 @@ def replay_corpus(
                         )
                     }
                 admitted[subject["subject_id"]] = admission
+                if observe is not None:
+                    raw_extractions[subject["subject_id"]] = raw
         adjudication = read_json(judgments / f"{name}.json")
         if adjudication["reference_sha256"] != read_json(frozen)["sha256"] or adjudication[
             "archive_row_sha256"
@@ -629,6 +640,8 @@ def replay_corpus(
             checked_reviews(reference, row["extractions"], admitted, reviewed)
             reference, reviewed = scoring_projection(name, reference, reviewed)
         scored[name] = score_document(reference, row["extractions"], admitted, reviewed)
+        if observe is not None:
+            observe(name, reference, row["extractions"], admitted, reviewed, raw_extractions)
         attempts = [review_attempt, *row["extractions"]]
         proposed_pages = {page for trial in row["extractions"] for page in trial["pages"]}
         generated = [trial for trial in row["extractions"] if "reservation_usd" in trial]

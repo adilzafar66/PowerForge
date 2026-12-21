@@ -1763,3 +1763,112 @@ The archived H.6 generator request carries the occurrence fields and page conten
 The source evidence establishes three distinct things. The project BOM on page 3 names the TJUD800H set and selects a Leroy Somer LSA49.3L9 four-pole alternator. The highlighted 600/347 V standby row on page 5 corroborates the selected model and differs from the adjacent unselected catalogue column. The exact variant on page 16 carries its own 600 V, 60 Hz, 1000 kVA base rating and star-serial connection. The page 18 curve reference can be carried forward as a hypothesis, with its own local verification required. The set manufacturer and model remain distinct from their component values. The standby table and the alternator base rating remain distinct operating evidence.
 
 The prototype uses a reusable selection-to-component finding and separate attribute-source findings. They bind the original document, admitted review, subject, exact extraction request, response, and assertion. The reusable link records principal identity, selected component, exact source expressions, duty, voltage, frequency, power base, and configuration. Each attribute still requires a verified local textual anchor and relevant table row, column, units, and conditions. Calculated values must bind all of their admitted input citations. The replay recomputes source-expression membership and composes the verified chain. A competing, conflicting, or unverified link receives no shared support. A component link cannot establish the principal manufacturer's identity or order code. Human review establishes the selected configuration and table meaning in this experiment. Combining already established findings is automatic and does not consult the frozen reference.
+
+## R1.3H.7C — Eight-document replay and remaining work
+
+The verified H.4 and H.6 archives reproduce the corrected original-admission scores and the final H.6 aggregate. The H.7 replay scores the same admissions and frozen references in a separate output directory. Recognition, routing, value coverage and original citation judgments are preserved. The H.7 engineering precision column credits additional valid assertions. The shared-link column separately credits the new, source-reviewed Teksan evidence paths.
+
+| Metric | Frozen H.6 | H.7A independent scoring | H.7C with shared applicability |
+|---|---:|---:|---:|
+| Occurrence recognition recall | 63/71 (88.7%) | 63/71 (88.7%) | 63/71 (88.7%) |
+| Occurrence recognition precision | 63/82 (76.8%) | 63/82 (76.8%) | 63/82 (76.8%) |
+| Historical exact tag agreement | 30/55 | Preserved | Preserved |
+| Exact genuine source tags among matched individuals | — | 30/35 (85.7%) | 30/35 (85.7%) |
+| Correct null tags among matched untagged individuals | — | 19/28 (67.9%) | 19/28 (67.9%) |
+| Exact comparable catalogue identity in whole-document output | 12/42 | 12/42 | 12/42 |
+| Historical assembly agreement | 22/44 | Preserved | Preserved |
+| Immediate physical parent among source-resolved relationships | — | 29/42 (69.0%) | 29/42 (69.0%) |
+| System membership among reviewed system relationships | — | 11/24 (45.8%) | 11/24 (45.8%) |
+| Correct values in submitted units | 249/453 | 249/453 | 249/453 |
+| Correct normalized values | 264/453 (58.3%) | 264/453 (58.3%) | 264/453 (58.3%) |
+| Supported recall over full frozen reference | 228/453 (50.3%) | 228/453 (50.3%) | 257/453 (56.7%) |
+| Supported recall among matched and executed subjects | 228/322 (70.8%) | 228/322 (70.8%) | 257/322 (79.8%) |
+| Supported precision over admitted non-null assertions | 228/375 (60.8%) | 228/375 (60.8%) | 257/375 (68.5%) |
+| Engineering assertion precision | — | 305/375 (81.3%) | 334/375 (89.1%) |
+| Origin aligned among normalized-correct values | 225/264 | 225/264 | 225/264 |
+| Conditions aligned among normalized-correct values | 260/264 | 260/264 | 260/264 |
+
+The nine spurious tags include schedule labels and a generator catalogue model. The 16 new Schneider branch-breaker positions are distinct individuals with correct null tags. Exact source tag spelling stays literal, including case, while verified position-level matching stays separate. The two Bussmann configurations are evaluated outside the individual tag denominator.
+
+All nine UPS relationship failures in the earlier assembly metric were caused by using the UPS chassis as the physical parent in the reference comparison. The archived response identified the external bypass cabinet for TX-I, TX-B, CB11, CB34, CB31, CB42 and CB41. The p8 cabinet boundary supports all seven claims. It also supports the two separate battery rack parents for B-1-CB2A and B-2-CB2A. These nine items belong to the GNUPS-1 system. Eaton's 13 missing relationships are genuine. The two distribution sections lack their lineup link. F1–F4 lack the Cell 3 section link, F5–F9 lack the Cell 1 section link, and 52-M1 and 52-SM omit their distinct 4A and 2A locations and the containing lineup. The two Teksan fire-pump breakers have a verified package relationship and an unverified immediate installed enclosure. They contribute only to system membership. The private comparison records each source location and its original claim.
+
+The 375 accepted non-null assertions contain 77 independently verified additional assertions after frozen-field comparison. There were zero repeat valid claims under the new deduplication rule. After shared reuse, 20 assertions select an incorrect normalized reference value, seven select a correct value with inadequate conditions or applicability evidence, and 14 additional claims lack engineering support. Three assertions were rejected locally, including two attributable to distinct expected rows. Of 33 null assertions, 21 are appropriate abstentions under the existing review policy. Assertion submission counts and expected-field counts differ because more than one assertion may address a field, and appropriate abstentions can address legitimately unresolved questions outside the 453-field reference.
+
+| Exclusive disposition of expected rows | H.6 replay | H.7C replay |
+|---|---:|---:|
+| Supported | 228 | 257 |
+| Equipment unrecognized | 12 | 12 |
+| Equipment recognized, awaiting extraction | 119 | 119 |
+| Omitted from an executed response | 27 | 27 |
+| Abstained on expected field | 11 | 11 |
+| Incorrect value | 18 | 18 |
+| Local rejection mapped to expected field | 2 | 2 |
+| Correct value with evidence or applicability gap | 36 | 7 |
+| **Total** | **453** | **453** |
+
+For a field with multiple submitted outcomes, the ledger prioritizes supported evidence, a correct value lacking sufficient evidence, incorrect value, local rejection, abstention, and omission, in that order. Missing and awaiting-extraction rows are assigned before assertion scoring. The 119 awaiting rows include 52 Schneider, 40 UPS, 18 Teksan, seven ATS-order, and two Triton rows. The 12 unrecognized rows belong to six Triton fuses and two Schneider Panel D breakers. A rejected compound value maps to a field only if the original attribute unambiguously identifies one expected row.
+
+| Document | Individual matches | True tags | Correct nulls | Physical parents | Correct normalized | Supported H.6 → H.7 | Engineering precision H.7A → H.7C |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ATS order | 1/1 | — | 1/1 | — | 0 | 0 → 0/7 | — |
+| Schneider distribution | 28/30 | 8/10 | 16/18 | 19/19 | 66 | 66 → 66/129 | 118 → 118/126 |
+| Bussmann fuses | — | — | — | — | 22 | 22 → 22/22 | 22 → 22/22 |
+| Teksan generator and ATSs | 6/6 | 3/3 | 0/3 | — | 49 | 18 → 47/71 | 18 → 47/53 |
+| Eaton mixed drawing | 15/15 | 11/12 | 0/3 | 0/13 | 90 | 86 → 86/128 | 98 → 98/118 |
+| Delta transformer | 1/1 | — | 0/1 | — | 9 | 9 → 9/13 | 11 → 11/13 |
+| Triton transformer | 2/8 | — | 2/2 | 1/1 | 7 | 7 → 7/20 | 7 → 7/8 |
+| UPS mixed drawing | 10/10 | 8/10 | — | 9/9 | 21 | 20 → 20/63 | 31 → 31/35 |
+
+| Equipment type | Individual matches | Correct normalized | Supported H.6 → H.7 | Engineering precision H.7A → H.7C |
+|---|---:|---:|---:|---:|
+| Bus | 12/12 | 79 | 79 → 79/83 | 130 → 130/137 |
+| Double-throw switch | 4/4 | 19 | 17 → 17/28 | 17 → 17/21 |
+| Fuse, including configuration references for extraction | 0/6 | 22 | 22 → 22/28 | 22 → 22/22 |
+| LV breaker | 39/41 | 81 | 77 → 77/225 | 98 → 98/122 |
+| Single-throw switch | 1/1 | 0 | 0 → 0/2 | — |
+| Synchronous generator | 1/1 | 30 | 1 → 30/32 | 1 → 30/32 |
+| Two-winding transformer | 5/5 | 22 | 22 → 22/44 | 25 → 25/28 |
+| UPS | 1/1 | 11 | 10 → 10/11 | 12 → 12/13 |
+
+### Context loss and remaining failures
+
+The request audit checked all 19 recovered H.3B bodies against the admitted H.1 records. The identity header preserved the subject ID, registry type, proposed tag, proposed model and free-text distinguishing identity. It omitted 19 descriptions, four parent summaries, and 88 original role-specific anchors and reasons, comprising 39 primary, 36 selection-source, and 13 supporting entries. It also omitted 31 directed dependencies. Eight dependencies lack an endpoint in the dispatched page bundles. Twelve supporting entries refer to pages outside those bundles. The offline context packets preserve those distinctions. A missing page remains unavailable for evidence. The packet exposes that H.1's generator identity line combined the genset and alternator, allowing a future prompt to ask which name applies to which physical object rather than repeat the combined line as authoritative identity.
+
+The generator recovers 29 support decisions with no changes to submitted values, conditions, or anchors. Each uses the same independently reviewed project link and an assertion-specific local source review. Automated replay checks native source expressions, exact archived inputs, and link compatibility. Human review was necessary to establish the selected 600 V configuration, rule out the adjacent alternative, interpret the columns and calculation inputs, and verify ownership. An unaided automatic equipment-to-datasheet match has yet to be demonstrated. The other seven documents still contribute their historical support, with no extrapolated map from the single generator experiment. The two remaining generator fields are the incorrect principal manufacturer and model. The page 16 alternator identity is valid component information and cannot substitute for the Teksan set identity.
+
+| Remaining failure | Change to evaluate |
+|---|---|
+| Principal equipment confused with the selected component, or a conditional value reported generically | Prompt and context contract. Label the two identities explicitly. Require source-local operating conditions for each assertion. |
+| Cabinet, rack, distribution section or circuit position lost between stages | Architecture. Carry immediate parent, system membership, source locations and verified relationship references separately. Retain unsupported-registry parents as context. |
+| Missing and competing configurations, incorrect inference, incorrect units or non-scalar registry fields | Deterministic admission and evaluation. Keep conflicts available for review, preserve valid siblings, and reject mismatched ownership, invalid types or cross-variant conditions. |
+| Six Triton fuses and two Schneider positions are unresolved | Recognition and page attribution. Verify distinctive individual locations before authorizing extraction. |
+| 119 fields on recognized equipment remain unmeasured | Additional extraction after eligibility and evidence coverage review. The recorded responses provide no extraction performance for these fields. |
+| 27 omissions, 11 abstentions and seven remaining evidence gaps after shared reuse | Prompt, routing, or engineering adjudication depending on field. The private comparison retains the eight-document row ledger and source paths for diagnosis. |
+
+### Proposed R1.3H.8 controlled comparison
+
+Use the archived generator bundle first, with one Schneider breaker and one UPS breaker as controls for panel hierarchy and exact conditional catalogue ratings. Keep the source, recognized occurrences, page sets, and frozen field adjudication paired across arms. These three archived bundles contain five, two and four source pages respectively. The proposed maximum is 17 generation requests for a synchronized comparison, following independent review of the previews. H.7 authorizes no execution.
+
+| Arm | Request shape | Evidence and scoring |
+|---|---|---|
+| Existing production Standard Stage 2 | Run the unchanged page-level baseline on each supplied page through its normal experimental harness, up to 11 page requests on these bundles. Record actual production profile settings and preserve each page response. | Use production assertion and evidence semantics. Report original page outcomes and a deterministic union keyed by occurrence, normalized field and conditions. Keep conflicts and abstentions explicit. |
+| H.3B multi-page | Three existing one-occurrence requests using the exact H.3B prompt, page/image/text sequence, and text-anchor contract. | Score H.6-style assertion-local evidence. Preserve the archived outcomes separately if a synchronized run is later authorized. |
+| Production-derived multi-page with shared textual applicability | Three requests. Start with H.3C production engineering rules and registry context. Replace mandatory spatial citations with H.3B-style original-page anchors, exact short source expressions and optional distinguishing table context. | Include principal identity, component candidates, parent and system context, original page roles, anchors and reasons, directed dependencies, availability, conflicts and verified link IDs. Assertions cite local expression and conditions and may reference an applicable link. Inferences and calculations retain rationale and input citations. |
+
+Keep upstream proposals visibly distinct from independently established links. If the variant proposes a new link, review it under the same source criteria before scoring it as verified. Evaluate the same variant response with shared credit off and on to measure provenance reuse separately from changed extraction behavior. Report actual profile differences in the production arm, evidence recall and precision, engineering assertion precision, ownership and condition errors, value/origin accuracy, ambiguous claims, reviewer effort, request count, latency and usage-derived cost. Verify exact request fingerprints and capacity before any later authorization. Extend to held-out documents only after the three arms demonstrate interpretable results.
+
+### Reproduction
+
+The private findings are separate from references and archived models' inputs. The replay regenerates the H.4 and H.6 baselines, then independently composes the source-bound shared evidence. Its private outputs include context packets, individual evidence chains and an exhaustive expected-field ledger.
+
+```sh
+private=evals/phase65r/private
+python -m evals.phase65r.h7_replay "$SOURCE_ROOT" "$private" \
+  "$private/r13h7/findings.json" "$private/r13h7/reproduced"
+pytest -q evals/phase65r
+ruff check evals/phase65r
+ruff format --check evals/phase65r
+git diff --check
+```
+
+The H.7 replay reproduced its per-document and aggregate outputs byte for byte in a fresh directory. All 297 Phase 6.5R offline tests, Ruff lint and formatting, and whitespace checks passed.

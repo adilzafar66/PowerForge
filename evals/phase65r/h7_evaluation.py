@@ -27,12 +27,15 @@ class SourceIdentity(Record):
 class ParentFinding(Record):
     physical_parent: str | None
     system: str | None
+    physical_basis: Literal["located", "unverified"] = "located"
     evidence: Locator
     rationale: str = Field(min_length=1)
 
     def evaluate(self, proposed_parent, verified_system):
         physical = None
-        if self.physical_parent is not None:
+        if self.physical_basis == "unverified":
+            physical = "unverified"
+        elif self.physical_parent is not None:
             if proposed_parent == self.physical_parent:
                 physical = "correct"
             elif proposed_parent is None:
