@@ -2544,3 +2544,69 @@ diff -qr "$study/h9d-previews" "$output"
 No provider calls or uploads were made. Production extraction, H.3B, H.9C historical scores and the frozen references were preserved. There is no Stage 4, Stage 5 or held-out execution in this comparison.
 
 The revised preview package reproduced byte for byte in an independent private directory. The complete Phase 6.5R suite passed **355 tests**. Ruff lint, formatting and Git whitespace checks passed.
+
+### H.9D authorized execution and adjudication
+
+The approved manifest `87e6d4d370611837c4d86f1ef06769c53b89c327841068624a16af45c28a5a09` was matched against an independently reproduced package. All six exact-input count requests completed before any generation. Both models counted 6,467 tokens on Triton, 23,848 on Schneider, and 160,375 on UPS. The full-output reservation was **US$0.750431**. The six attempts ran sequentially with zero retries and the 200,000-token gate. Pricing stayed within each model's Standard short-context tier. [Luna pricing](https://developers.openai.com/api/docs/models/gpt-6-luna) · [Terra pricing](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [Exact-input counting](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
+
+Engineering review reopened the original PDFs and corrected frozen records. Raw credit requires a uniquely attributable eligible occurrence. A one-off trip/model combination in the same panel can identify one occupied row when it is unique on the source drawing, while a repeated rating or a count does not identify which breakers were meant. Printed tags, explicit physical positions, parentage and extraction readiness remain separate. The private worksheet preserves original row/source assertions alongside the evaluator's judgments. For UPS parents the previously reviewed immediate cabinet and rack relationships take precedence over historical system membership. Exact role scoring remains frozen, and source-verified additional page assignments are reported separately. Reused H.4 partial recovery exercises its original response contract with the already established reference-free salvage path. Reused H.9C uses its original graph admission.
+
+**Schneider.** H.4 identified nine buses and three breakers. It grouped 17 more qualifying positions. Luna inventory identified the nine buses and eight breakers. It reported one unresolved 150 A QD occurrence where three populated branches share that type/rating, and grouped the two dashed 200 A provisions as though populated. Terra inventory identified all nine buses and 21 occupied three-pole devices, with source-specific circuit positions and parent panels. It excluded prepared spaces and lower pole counts from the eligible individual list. The accepted source shows each of these positions was separately identifiable. Terra cited almost all technical schedule evidence only as identification. Only the p11 Panel A branch summary was both given a technical role and independently applicable to its specific identified breaker. The p7 heading offered as the 800a Main technical locator does not establish technical bus data. This produced one strictly usable inventory row despite complete recognition. Independent source review can see the missing role on the same supplied sheets. No page retrieval was necessary to expose that distinction.
+
+**Triton.** A and B matched only the transformer. C also distinguished the one load-break switch from the dual-voltage selector. It reported the three ELSP fuses as a family group and gave an incorrect single bayonet count. D matched the transformer, one load-break switch and all three current-limiting fuses by H1/H2/H3. The original one-line shows the upper series fuse repeated independently on each phase and a separate bayonet element beneath it. D also distinguished three physical bayonet holders, F1/F2/F3, at the front elevation. It preserved the unresolved F-to-H mapping and the code suffix discrepancy. The strict frozen phase-specific score withholds those three identifications. The three holder labels and SWT are locators or function labels, and do not earn printed tag credit. The selector rows are outside the frozen separately eligible switch class.
+
+**UPS.** H.4 and both inventory arms matched all ten occurrences. H.9C recognized the eight AC-side subjects but classified both source-identifiable battery disconnects as OTHER. C and D preserved the ten exact tags and all nine correct immediate parent associations. Both identified the applicable marked catalogue rows for all seven breakers on p39 and p41. They assigned those rows the selection role. The original exact selection benchmark expects only the UPS BOM on p4, so C and D each score 0/1 on the frozen selection metric and seven additional valid selection assignments after source review. Neither verified the Rex p35 technical data for individual TX-I or TX-B. D also cited p40 for the two battery disconnects, with the three-poles-in-series condition preserved. This supports use of the conditional reference without asserting installed wiring. D separately held three CTs and two fuse groups from the differently identified internal schematic. They did not add eligible occurrences or resolve the source applicability conflict.
+
+| Whole-document arm | Schneider admitted | Triton admitted | UPS admitted | Raw recall | Admitted recall | Admitted precision | Strict usable inventory |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A — H.9C Luna | 0/30 | 1/8 | 8/10 | 9/48 (18.8%) | 9/48 (18.8%) | 9/13 (69.2%) | 0/48 |
+| B — H.4 Luna, recovered | 12/30 | 1/8 | 10/10 | 23/48 (47.9%) | 23/48 (47.9%) | 23/25 (92.0%) | 23/48 |
+| C — inventory Luna | 17/30 | 2/8 | 10/10 | 29/48 (60.4%) | 29/48 (60.4%) | 29/32 (90.6%) | 11/48 |
+| D — inventory Terra | 30/30 | 5/8 | 10/10 | 45/48 (93.8%) | 45/48 (93.8%) | 45/49 (91.8%) | 9/48 |
+
+Precision uses the admitted claimed individual candidates, retaining unresolved supplied positions and eligible physical identities proposed under a wrong class. The raw A denominator was 14. Its local quarantine removed two nodes, including one unresolved fuse claim. No confirmed match was lost at admission in any arm. B strict admission was invalid on all three documents and its original partial recovery retained all 48 submitted subjects. A passed structural schema validation on all three and partly admitted all three at local graph validation. C and D passed both schema and local admission on all six, keeping every submitted row. Across arms the review covered **188 submitted rows and 186 admitted rows**. There were no credited duplicate physical occurrences. Group and context rows stayed separate from precision and individual recall. The adjudicator reviewed source material and knew the response formats; this was a source adjudication, not a blinded independent replication.
+
+| Admitted metric | A | B | C | D |
+| --- | ---: | ---: | ---: | ---: |
+| Exact printed tags | 8 | 16 | 20 | 19 |
+| Incorrect / missing / spurious / correct null / competing tags | 0 / 0 / 0 / 1 / 0 | 4 / 0 / 2 / 1 / 0 | 0 / 0 / 0 / 9 / 0 | 0 / 1 / 1 / 24 / 0 |
+| Correct physical position or distinguishing source discriminator | 8 | 22 | 23 | 44 |
+| Correct immediate physical parent, out of 37 | 0 | 12 | 18 | 34 |
+| Exact normalized model on matched comparable occurrences | 4/7 | 17/21 | 12/26 | 38/42 |
+| Manufacturer on matched frozen-comparable occurrences | 6/7 | 7/9 | 8/9 | 8/9 |
+| Exact technical assignments, out of 62 | 0 | 39 | 11 | 5 |
+| Exact technical precision among proposed assignments | — | 39/89 | 11/18 | 5/25 |
+| Source-verified technical assignments, exact and additional | 0 | 40 | 11 | 9 |
+| Exact selection assignments, out of one | 0 | 1 | 0 | 0 |
+| Source-verified selection assignments, exact and additional | 0 | 10 | 7 | 7 |
+
+Tag counts are for matched physical identities. D's missing printed tag was M1, present only in its position/evidence. Its spurious tag was SWT. The three unmatched bayonet F labels were not counted in the tag denominator. Model comparison preserves meaningful punctuation and its denominators differ because matched identities differ. B receives semantic manufacturer and model credit when its one model field literally contains the complete verified combination. Each usable row has a reviewed applicable technical-role source. Evidence labelled identification, parent or selection retains its own meaning even when it could also support attributes. This gives a conservative, reproducible readiness measure. In particular, the primary Schneider technical content often appears on the same pages D cited as identification. The UPS catalogue selections contain conditional technical evidence for the marked breakers. These are evidence-role and handoff problems, separate from missing documents or missing physical occurrences.
+
+| Arm | Input tokens | Output tokens | Reasoning included | Sum generation latency | Settled generation US$ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A, historical | 196,246 | 39,688 | 24,234 | 272.2 s | 0.0394686 |
+| B, historical | 195,790 | 47,792 | 26,388 | 289.0 s | 0.0434750 |
+| C, new | 190,690 | 34,528 | 21,682 | 248.7 s | 0.0363330 |
+| D, new | 190,690 | 20,897 | 7,613 | 417.3 s | 0.2951750 |
+
+New spend was **US$0.331508**. The six free counts took 12.5 provider seconds. The six new generations took 666.0 summed provider seconds. No attempts retried, hit the output cap or exceeded the input gate. Review-time labour was not instrumented. Request bodies, actual responses, per-attempt usage, admission and timings are retained privately. Reused A/B costs are shown for context and were not charged again.
+
+**Decision.** C gained six eligible identities over historical B at slightly lower measured cost and latency, with an easier-to-admit contract. D added 16 compared with C at roughly 8.1 times its cost and 1.7 times its elapsed generation time across the three documents. The 13 additional Schneider matches and three additional Triton matches account for the entire D–C gain. UPS had no recall gain. D therefore has the strongest case as the recognizer for dense diagrams or schedules. C is the lower-cost simplified candidate, and B remains the strongest observed extraction-ready handoff. Select the flat inventory as the recognition candidate and retain H.4 as the page-association control. Keep strict extraction routing gated on applicable technical sources. The results justify a narrow evaluation of whether one citation can serve both identification and technical roles with independent checks, particularly when a populated schedule row or an exact marked catalogue row supports both. They do not establish a benefit from adding global graph reconstruction or more recognition passes.
+
+The private `h9d-engineering-comparison.md` contains per-occurrence outcomes and the submitted claims for all 12 cases. To reproduce admissions and aggregate scores without provider activity, reopen the stored responses, frozen evaluation references and bound source judgments.
+
+```sh
+source="$HOME/Downloads/powerforge_test_data"
+archive=evals/phase65r/private
+study="$archive/recognition-comparison"
+output=$(mktemp -d "$study/h9d-scores-reproduced.XXXXXX")
+.venv/bin/python -m evals.phase65r.inventory_replay "$source" "$archive" "$output/worksheet.json"
+.venv/bin/python -m evals.phase65r.inventory_score \
+  "$source" "$archive" "$output/worksheet.json" "$study/h9d-judgments.json" "$output/scores.json"
+cmp "$study/h9d-worksheet.json" "$output/worksheet.json"
+cmp "$study/h9d-scores.json" "$output/scores.json"
+```
+
+The worksheet binding is `878d2613182f115da1295636aec76b7f04259701b4a5c152a243720623e3aa6b`. No targeted recognition, attribute generation, Stage 5 work, held-out validation or production changes occurred in H.9D.
+
+The offline worksheet and scores reproduced byte for byte. The full Phase 6.5R offline suite passed **358 tests**. Ruff lint, formatting and Git whitespace checks passed.
