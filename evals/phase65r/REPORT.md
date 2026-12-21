@@ -2007,3 +2007,68 @@ git diff --check
 ```
 
 Offline re-execution reproduced the qualification, both score views, bound reviews and human-readable comparison files byte for byte. The live receipt index retained its digest. All 322 Phase 6.5R tests passed, along with Ruff lint, Ruff formatting and whitespace checks.
+
+## R1.3H.8C — Offline engineering adjudication
+
+H.8C separately replays the 20 H.8B responses against the same 42 frozen fields. It revalidates the exact request and response receipts and reproduces every H.8B case score before applying the revised judgments. The original provider bytes, admissions, values, reference and H.8B reports are retained. The paired views use identical admissions. Shared off leaves the original requirements for assertion-specific project citation in place. Shared on allows reviewed applicability paths. Neither view alters what the model submitted.
+
+### Common basis, winding and measurement conditions
+
+The selected generator's component plate has a 1000 kVA reactance heading and a 0.36 Ω one-per-unit impedance. The same plate states 600 V, 60 Hz, three phases, star-serial connection and base-rated duty. The three-phase line-to-line calculation gives (Z_mathrm{base} = 600^2 / 1{,}000{,}000 = 0.36 Omega). This confirms the electrical relationship after independent review binds the plate to the selected component and operating point. Coincidental numerical agreement across catalogue rows would be inadequate. The adjacent standby tables and other voltages are separate alternatives. The experimental verifier requires independently reviewed source, occurrence, component, operating point and table scope. It rejects incomplete, inconsistent or competing bases and any incompatible qualification explicitly supplied for the assertion.
+
+B and D each recover 14 saturated and unsaturated direct-axis, quadrature-axis and negative-sequence reactance fields. Each value retains its own source row, the axis or sequence and applicable saturation, while referencing the separately established common base. C already identified that basis on those rows. A's separate base-voltage derivation lacks an admitted impedance input locator, so the exact source document alone cannot recover its affected claims.
+
+X0 is a single 0.4% row, equivalent to 0.004 p.u. The plate does not provide saturated and unsaturated variants for that row. H.8B accepted B's 1000 kVA plus star-serial description while requiring D to repeat 600 V. Both point to the same X0 row and separately establish the same operating basis. H.8C applies that requirement to both through the reviewed basis link and grants D the same support. C remains supported. A's cited box misses the X0 cell.
+
+The resistance table reports Ra 2.2%, R2 2.5% and R0 0.1%. Applying the independently cited 0.36 Ω base yields 0.00792 Ω, 0.009 Ω and 0.00036 Ω. The selected winding and basis carry across the applicable table. Result and input citations remain necessary, and the adjudication retains the plate's IEC 60034-1 specified-temperature-rise measurement qualification without assigning a numerical temperature. H.8C recovers two resistances in B and three each in C and D. B's Ra already qualified. A's resistance assertions lack admitted impedance input evidence and remain unsupported. Every added credit requires the original claim and all reviewed input evidence. The private comparison records 37 condition recoveries, three rationale alignments with unchanged support, and the A judgments that remain blocked.
+
+### Origin and contract review
+
+Production Standard's engineering prompt uses EXTRACTED for source-established facts and meaningful decomposition. It requires the supported source unit in the proposal and leaves canonical conversion to PowerForge. Examples include V to kV, A to kA, and mΩ to Ω. A supported scalar conversion preserves the underlying observation's origin. The production source expression and unit checks remain relevant even when a normalized value happens to be correct. The generator reactance registry currently accepts p.u. only and the generic converter treats percent and p.u. as distinct dimensions. Thus the existing production contract has a gap when a reactance is printed only as percent. The engineering interpretation here retains EXTRACTED for same-base percent-to-p.u. scale changes. B and D's CALCULATED origins remain mismatches on those 15 rows. A or C labeling them EXTRACTED aligns semantically. It gives no assurance that their representations satisfy every production lexical check. A general future change would preserve the source percent and its exact scope and explicitly register the contextual normalization for those attributes. A p.u. rebase or an ohmic result derived using an independent impedance base remains CALCULATED.
+
+The 600 V terminal value is explicit. Its role as the reactance voltage base is inferred by tying it to the power and impedance references for the same three-phase configuration. A would need valid input citations for a separate derivation of voltage. H.8C therefore reports a separate origin view using INFERRED for this base-voltage relationship. B gains one alignment in that view and C and D each lose one. Frozen-origin scores and the original model origin are preserved.
+
+### Revised comparison
+
+Recall uses the same 42 reference fields. Supported precision uses comparable non-null assertions. Engineering precision also credits reviewed valid assertions outside the reference and keeps unresolved normalization in its denominator. Raw and normalized correctness, admission, costs, ownership outcomes and other evidence decisions are unchanged.
+
+| Arm | Normalized correct | H.8B support off/on | H.8C support off/on | H.8C supported precision off/on | H.8C engineering precision off/on | H.8C conditions aligned | Frozen → interpreted origin aligned |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A | 34/42 | 11/17 | 11/17 | 11/101 → 17/101 | 13/109 → 19/107 | 19/42 | 33 → 33 / 42 |
+| B | 40/42 | 11/24 | 11/40 | 11/50 → 40/50 | 18/50 → 47/50 | 40/42 | 22 → 23 / 42 |
+| C | 39/42 | 10/35 | 10/38 | 10/54 → 38/54 | 16/55 → 44/55 | 38/42 | 39 → 38 / 42 |
+| D | 40/42 | 10/21 | 10/39 | 10/53 → 39/53 | 13/53 → 42/53 | 39/42 | 25 → 24 / 42 |
+
+| Case | Frozen fields | A off → on | B off → on | C off → on | D off → on |
+|---|---:|---:|---:|---:|---:|
+| Schneider Gen MDB circuit 1 | 4 | 4 → 4 | 4 → 4 | 4 → 4 | 4 → 4 |
+| Teksan generator set | 32 | 4 → 10 | 1 → 30 | 2 → 30 | 1 → 30 |
+| UPS bypass breaker CB34 | 6 | 3 → 3 | 6 → 6 | 4 → 4 | 5 → 5 |
+
+A's seven omissions remain. With shared support enabled, the remaining frozen-field failures are 17 evidence failures and one incorrect value in A, two incorrect values in B, one evidence failure and three incorrect values in C, and one evidence failure and two incorrect values in D. All three multi-page arms support the same 30 generator fields under the reviewed interpretation. B's aggregate lead over C and D comes from the UPS case. C and D still tie with shared disabled. D's one additional supported field with shared enabled is the UPS model, since C's extra direct generator phase citation no longer separates their final generator coverage. B, C and D used 112, 160 and 176 summed generation seconds and US$0.01325, US$0.01736 and US$0.01858 respectively during H.8B. H.8C sent no provider requests.
+
+### Identity and applicability responsibilities
+
+Whole-document review identified one supplied generator set and described its selected alternator separately. Its scalar model nevertheless merged the alternator model and genset model. It also reported the genset model as a tag, while page 3 labels it as a model. The selected alternator has no separate child subject in the archived handoff. The original page bundle contains the page 3 project BOM, the exact set model and Teksan brand on page 5, and the Leroy Somer alternator technical identifier on page 16. Prima Power is named in the supply description and the component plate identifies the alternator. Those source roles do not establish the set manufacturer. D's structured context faithfully carried the blended model field and component selection notes. B and C reached the same identity substitution without that extra context. A extracted the correct model and manufacturer on separate pages, while also emitting component identities under the set. Its manufacturer citation still lacks project applicability under the original direct citation rules. Recognition supplied a useful occurrence and evidence bundle, and the blend and extraction ownership errors survived independently.
+
+For a subsequent controlled design, give the supplied occurrence source-bound principal manufacturer, model and tag roles and give the selected component its own identity and typed relationship. Allow a selected component to contribute an eligible engineering attribute through an explicit applicability link. Reserve principal identity fields for principal evidence, and keep supplier, assembler, component manufacturer, catalogue alternative and equipment tag distinct. When upstream identity is blended or ambiguous, carry the source observations with uncertainty and establish their roles from evidence. Reconciliation should preserve competing identities and avoid inferring a tag from an order code. These are general contract and validation recommendations. H.8C does not reinterpret the wrong identity values as correct.
+
+Exact unit scaling, identifier equality for already role-labeled identities, source and assertion binding, basis equality and consistency, arithmetic and compatible propagation across an explicitly verified table scope can be checked deterministically. The qualifier and input checks apply per assertion. Discovering that a BOM item selects a specific component, deciding whether a mark chooses its exact voltage or configuration, resolving the scope of a heading or footnote across visually ambiguous tables, and deciding which component properties may populate a principal registry field still need qualified reasoning. A model may propose those relationships, with independent engineering adjudication for this benchmark or for unresolved and high-consequence cases. All added H.8C support depends on independently reviewed source roles. The deterministic composition demonstrates reuse after review. This replay establishes zero autonomous engineering recoveries.
+
+### Recommendation and reproduction
+
+Retain H.3B as the comparison baseline and defer selection of a production-derived variant. The H.8B lead for C was sensitive to condition scoring. H.8C puts B at 40/42 and C and D at 38/42 and 39/42 with the same reviewed evidence, while C has stronger reported origin alignment. Carrying the uncorrected upstream context in D produced no net gain before shared review. The cases support a focused follow-up on explicit principal/component ownership and typed, reusable basis evidence with H.3B and the production-derived text contract as controls. The three-case comparison does not establish performance on held-out documents.
+
+The local private `evals/phase65r/private/r13h8c/` directory contains the source-specific reviewer packet and replay. With the H.8B archives present, reproduce the case tables and every revised judgment in a fresh directory. The commands run offline.
+
+```sh
+private=evals/phase65r/private
+export PYTHONPATH="$PWD:$PWD/$private/r13h8b"
+python "$private/r13h8c/replay.py" "$private/r13h8c/reproduced"
+pytest -q evals/phase65r
+ruff check evals/phase65r
+ruff format --check evals/phase65r
+git diff --check
+```
+
+The separate offline replay reproduced the H.8C case scores, review packets and Markdown comparison byte for byte. Historical H.8B score, review and receipt-index digests matched before and after. All 324 Phase 6.5R tests passed, along with Ruff lint, formatting and whitespace checks.
