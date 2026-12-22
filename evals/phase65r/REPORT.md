@@ -2946,3 +2946,23 @@ The Terra manifest `7b35fe31bc34844085fb29305da7c96234c7a015e2195c968272d0ac372a
 Eleven fields gained matches and three lost them from B to C. Schneider gained the M1 model and Panel C circuit 13 pole count. Eaton gained F3 trip-unit model, F6 and F7 catalogue numbers and voltage-qualified interrupting ratings, and F9 manufacturer and voltage-qualified interrupting rating. F3 lost its catalogue-voltage match. Delta gained model and cooling designation and lost manufacturer. Teksan kept the principal generator identity and lost the frozen lagging power-factor match. Both transformers' dual-voltage alternatives, generator saturation and basis conditions, TX-I's disputed rating and UPS breaker voltage assertions are retained with the submitted qualifications for review.
 
 The page metric checks citations by page number. Fresh engineering support remains unreviewed. The archived A support is preserved, including the separately verified UPS bypass alternative. The private comparison retains every field gain and regression, original assertions, unmatched variants, source citations and rejection reasons. Offline scores reproduced byte for byte. Fifty-eight targeted tests, lint, formatting and whitespace checks passed.
+
+## R1.3H.11A — Offline qualification on fresh documents
+
+All four specified PDFs matched their expected hashes and page counts. The local exposure audit covered prior evaluation sources, including renamed pre-6.5R extracts, request and reference metadata and available provider archives. It found no same-project or materially duplicate equipment case. Two partial overlaps remain in the complete PDFs. The Eaton comparison shares a drawing layout with a different project and a generic catalogue page with an earlier archive. The Blue Star comparisons share an ASCO template with a different rating and frame family and warranty text with a different reserved project. Generic overlap is not equipment-level duplication. The audit cannot rule out unavailable historical payloads or renamed pages without comparable source material.
+
+| Packet | Pages | Confirmed individuals | Quantity groups | Frozen attribute fields |
+|---|---:|---:|---:|---:|
+| HDR elevator | 6 | 1 | 0 | 1 |
+| Eaton distribution | 29 | 7 | 0 | 44 |
+| Blue Star generator | 60 | 2 | 0 | 10 |
+| Schneider distribution | 65 | 43 | 2 | 163 |
+| Total | 160 | 53 | 2 | 218 |
+
+The frozen sample uses source-supported identity and core electrical fields. Five named meter assemblies are recognition-only. The two groups represent 72 documented units without individual assignments. Separate holds include elevator feeder/fuse scope and motor/transformer class, Blue Star transfer-switch selection and load-bank breaker pole eligibility, and Schneider meter-centre feeder pole eligibility. Prepared spaces, explicitly out-of-package equipment, and one- or two-pole breakers are excluded. The private review table identifies tags, positions, parents, pages, source values and qualifiers. A separate sample-boundary file prevents omitted field sampling from counting as a correct model abstention.
+
+One H.9F recognition and one H.10E extraction control reproduced their frozen generation and exact-count bytes. The four complete H.9F Terra Low recognition previews reproduced offline with 1,152 px lossless images and native text. Stage 2 stays H.10E Terra Low with reviewed occurrence and page handoff. Stage 3 uses existing admission and normalization. Independent review remains necessary for ownership, applicability, citation accuracy and calculations.
+
+Propose four free exact counts and up to four sequential Stage 1 generations, one in flight and zero retries. The recognition input gate is 200,000 and the extraction input gate is 60,000, with 32,768 output tokens at both stages. An offline input sensitivity plus the archived median recognition output gives **US$0.34–0.50 expected Stage 1 spend**, versus **US$1.45536 maximum reservation** and a proposed **US$1.46 Stage 1 ceiling**. If 53 individual routes survive Stage 1 review, the prior extraction medians imply about **US$0.68** spend and **US$11.86352** maximum reservation at the extraction gates. Actual Stage 2 requests, numbers and budget depend on the reviewed handoff and require separate approval. [Terra pricing](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [Exact-input counts](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
+
+Seventeen targeted tests passed, along with lint, formatting and whitespace checks. No provider requests, uploads or database writes occurred.
