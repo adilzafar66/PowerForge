@@ -2966,3 +2966,23 @@ One H.9F recognition and one H.10E extraction control reproduced their frozen ge
 Propose four free exact counts and up to four sequential Stage 1 generations, one in flight and zero retries. The recognition input gate is 200,000 and the extraction input gate is 60,000, with 32,768 output tokens at both stages. An offline input sensitivity plus the archived median recognition output gives **US$0.34–0.50 expected Stage 1 spend**, versus **US$1.45536 maximum reservation** and a proposed **US$1.46 Stage 1 ceiling**. If 53 individual routes survive Stage 1 review, the prior extraction medians imply about **US$0.68** spend and **US$11.86352** maximum reservation at the extraction gates. Actual Stage 2 requests, numbers and budget depend on the reviewed handoff and require separate approval. [Terra pricing](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [Exact-input counts](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
 
 Seventeen targeted tests passed, along with lint, formatting and whitespace checks. No provider requests, uploads or database writes occurred.
+
+### H.11A independent corrections and H.11B recognition
+
+The private addendum binds the original qualification and preserves all four request pairs, 53 individuals, two groups of 70 and two units, and 218 core fields. It adds 16 separately scored targets. The source rulings distinguish series-rated versus fully rated SCCR, written main-breaker pole evidence, physical bus versus assembly ampacity, and estimated Eaton conventional impedance as EXTRACTED. Eaton schedule identifiers retain their printed forms, and supported TMTU expansion is EXTRACTED. The addendum separately retains disputed device eligibility, settings and rating applicability without granting individual or engineering credit.
+
+All four original Terra Low generations completed sequentially with zero retries or holds. The input-count reservation was US$0.922716. Actual Stage 1 spend was US$0.308541, with 267,356 input and 8,237 output tokens including 285 reasoning tokens, and 112.2 seconds summed generation time. All 69 raw rows passed structural admission.
+
+| Packet | Raw supplied individuals matched / expected | Reviewed routes | Raw → reviewed exact page coverage | Core fields with a routed path |
+|---|---:|---:|---:|---:|
+| HDR elevator | 1/1 | 1 | 2 → 2 / 3 | 1/1 |
+| Blue Star generator | 2/2 | 2 | 8 → 6 / 8 | 10/10 |
+| Eaton distribution | 7/7 | 7 | 17 → 17 / 17 | 44/44 |
+| Schneider distribution | 43/43 | 43 | 79 → 79 / 79 | 163/163 |
+| Total | 53/53 | 53 | 106 → 104 / 107 | 218/218 |
+
+There were zero missed, extra or duplicate supplied individuals under the frozen cohort. Both reference groups and quantities matched. Review separately held a reported breaker group of four because written pole eligibility was unavailable. Tag outcomes were 22 correct printed tags and 31 correct nulls, with no errors. Positions were correct on 48 of 50 scored cases and immediate parents on 26 of 26, with one position and four parent judgments held uncertain. The reviewed packet omitted 41 of 159 proposed pages on matched individuals, made no additions, and retained at least one available reference path for all 218 core and 16 supplemental rows. This establishes coverage of the selected inputs. Extraction and citation accuracy are pending.
+
+Handoff review used the originals and raw outputs with unblinded assistance, disclosed because the same reviewer had seen the answer key. Decisions were frozen before the scoring join. The reference is outside the request builder. All 53 Stage 2 previews reproduced byte for byte. Proposal only: 53 free counts and up to 53 sequential Terra Low generations, one in flight and zero retries, with 60,000 input and 32,768 output tokens per request. The 48 scored routes estimate US$0.6130 and reserve at most US$10.74432; five recognition-only routes estimate US$0.0639 and reserve at most US$1.11920. Estimated spend using prior medians is US$0.6769, versus US$11.86352 maximum reservation and a proposed US$11.87 hard ceiling. No Stage 2 provider requests were sent.
+
+Offline replay reproduced the projection, scores and extraction previews. Sixty-three targeted tests, lint, formatting and whitespace checks passed. Raw results, the corrected reference, route judgments and manifests remain private.
