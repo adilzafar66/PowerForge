@@ -2927,3 +2927,22 @@ The approved execution reused all 16 A controls and selected the 15 original C p
 The paired comparison applies the same mechanical row mapping to both arms. It leaves potentially equivalent condition language for review and preserves A's archived mixed-method results of 115/154 normalized and 117/154 with supplemental equivalence. The fresh results gained ten field matches and lost three. The new matches include the Teksan set manufacturer and model, Triton cooling class and temperature rise, Delta and Rex manufacturer names, and Eaton F3 trip-unit type, F6 manufacturer and F9 trip and frame ratings. Lost matches were the TS-EM model, F3 catalogue number and F9 rated voltage. Eight equipment cases had no change to their matched fields.
 
 Page-number coverage is an automated screening metric. Only the previously reviewed generator and UPS controls have available engineering support here, with 11/43 supported before shared applicability, 39/43 after it and 40/43 with the separate UPS equivalent path. Fresh assertions and supplemental candidates remain for independent engineering review. The private archive retains the requests, raw responses, receipts, admissions and field-level comparison. Replay reproduced scores byte for byte. Fifty-eight targeted tests, lint, formatting and whitespace checks passed.
+
+## R1.3H.10E — Terra Low comparison
+
+The Terra manifest `7b35fe31bc34844085fb29305da7c96234c7a015e2195c968272d0ac372a3fcf` derives from the 16 settled H.10D B requests by changing only model and reasoning effort. All 16 exact counts matched B case by case. The exact-count reservation was US$2.774993 against US$3.59. All 16 sequential Terra requests settled, with 13 complete and three partial admissions, zero failures, holds or retries. A and B were reused.
+
+| Measure | A — Original Luna High | B — Refined Luna High | C — Refined Terra Low |
+|---|---:|---:|---:|
+| Normalized matches | 100/154 | 107/154 | 115/154 |
+| With supplemental equivalents | 102/154 | 107/154 | 115/154 |
+| Frozen fields with an assigned non-null assertion | 116/154 | 119/154 | 121/154 |
+| Admitted / rejected assertions | 177 / 0 | 205 / 3 | 194 / 3 |
+| Unresolved / additional non-null assertions | 19 / 25 | 26 / 35 | 14 / 35 |
+| Matched fields citing every page of a frozen path | 73 | 89 | 91 |
+| Input / reasoning / output tokens | 145,481 / 71,207 / 95,365 | 153,553 / 87,907 / 115,630 | 153,553 / 2,363 / 19,801 |
+| Generation latency / cost | 537.2 s / US$0.0622306 archived | 720.2 s / US$0.0731703 archived | 240.4 s / US$0.252558 |
+
+Eleven fields gained matches and three lost them from B to C. Schneider gained the M1 model and Panel C circuit 13 pole count. Eaton gained F3 trip-unit model, F6 and F7 catalogue numbers and voltage-qualified interrupting ratings, and F9 manufacturer and voltage-qualified interrupting rating. F3 lost its catalogue-voltage match. Delta gained model and cooling designation and lost manufacturer. Teksan kept the principal generator identity and lost the frozen lagging power-factor match. Both transformers' dual-voltage alternatives, generator saturation and basis conditions, TX-I's disputed rating and UPS breaker voltage assertions are retained with the submitted qualifications for review.
+
+The page metric checks citations by page number. Fresh engineering support remains unreviewed. The archived A support is preserved, including the separately verified UPS bypass alternative. The private comparison retains every field gain and regression, original assertions, unmatched variants, source citations and rejection reasons. Offline scores reproduced byte for byte. Fifty-eight targeted tests, lint, formatting and whitespace checks passed.
