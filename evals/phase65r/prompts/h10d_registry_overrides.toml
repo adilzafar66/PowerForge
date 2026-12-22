@@ -1,0 +1,111 @@
+[SYNCHRONOUS_GENERATOR]
+replace_guidance = '''
+Distinguish the generator set from its alternator, engine and
+accessories. Use applicable alternator data to establish generator
+electrical characteristics. Associate ratings, reactance and
+resistance reference bases, winding configurations and test
+conditions with their respective operating points. When rated
+speed is not stated, it may be calculated using n = 120f/P when
+rated electrical frequency and magnetic pole count are established.'''
+
+[SYNCHRONOUS_GENERATOR.notes]
+manufacturer = '''
+Manufacturer of the complete generator set, distinct from the
+alternator manufacturer, engine manufacturer and supplier.'''
+model = '''
+Complete generator-set model or series identifier, distinct from
+the alternator and engine model identifiers.'''
+rated_apparent_power = '''
+Rated electrical apparent power of the generator at the stated
+operating duty. Preserve distinct duty ratings and distinguish
+them from the alternator reactance reference base.'''
+
+[TWO_WINDING_TRANSFORMER]
+append_guidance = '''
+Preserve each documented winding configuration and its associated
+ratings, even when the selected configuration is unknown.
+Distinguish nominal winding voltages from tap voltages and
+associate each power rating with its applicable cooling stage
+and temperature rise.'''
+
+[TWO_WINDING_TRANSFORMER.notes]
+primary_voltage = '''
+Nominal primary winding voltage, line-to-line for three-phase
+transformers. Extract each documented nominal voltage configuration
+separately, distinguishing it from tap voltages.'''
+secondary_voltage = '''
+Nominal secondary winding voltage, line-to-line for three-phase
+transformers. Extract each documented nominal voltage configuration
+separately, distinguishing it from tap voltages.'''
+rated_apparent_power = '''
+Base rated apparent power of the transformer. Preserve applicable
+cooling class and temperature-rise conditions and distinguish
+forced-air capacity.'''
+positive_sequence_impedance = '''
+Positive-sequence or conventional short-circuit impedance.
+Preserve the applicable power base, reference temperature,
+tolerance and design or measured status where established.'''
+cooling_class = '''
+Transformer cooling designation for each specified cooling stage.
+Distinguish the cooling designation from the insulating fluid type.'''
+
+[LV_BREAKER]
+replace_guidance = '''
+Interpret breaker schedules, bills of materials, model-specific
+rating tables and trip-unit information together. Match each
+breaker to its designated circuit, position and associated
+component entries. Distinguish device-specific ratings from
+shared component ratings. Interpret AMP/P, AF, AT and AS
+according to the source context. Preserve the relationship
+between linked poles and their common breaker designation.
+Available catalogue configurations do not independently
+establish the supplied configuration.'''
+
+[LV_BREAKER.notes]
+manufacturer = '''
+Manufacturer of the breaker. Establish applicability independently
+of the enclosing assembly's manufacturer or drawing supplier.'''
+model = '''
+Breaker model or series identifier, preserving meaningful variant
+designations. Distinguish from the trip-unit model.'''
+catalog_number = '''
+Complete breaker catalogue or ordering identifier, preserving
+exact character order and meaningful suffixes. Identify whether
+the code represents the complete breaker or a separately
+specified frame.'''
+trip_rating = '''
+Rated trip current of the breaker (AT). Interpret scheduled
+breaker ampere ratings where the context establishes the trip
+rating. Distinguish from frame rating, sensor rating and
+adjustable long-time pickup.'''
+pole_count = '''
+Number of poles of the individual breaker. Interpret the pole
+designation and linked circuit positions together.'''
+trip_unit_model = '''
+Complete trip-unit model or series identifier, including applicable
+protection-function designations and meaningful suffixes.
+Distinguish from the breaker frame and separate accessory codes.'''
+trip_unit_type = '''
+Protection technology of the installed trip unit. Use applicable
+model designations, protection functions and release information
+where they establish the technology. Select NONE only when the
+absence of a trip unit is established.'''
+
+[BUS.notes]
+bus_type = '''
+Type of the recognized electrical assembly or section, based on
+its specific designation, construction and function. Distinguish
+individual distribution sections from their enclosing lineup.'''
+continuous_current_rating = '''
+Rated continuous current of the bus or assembly. Preserve
+separately stated physical bus ratings and assembly system
+ampacities with their respective conditions. Distinguish both
+from main-device frame and trip ratings.'''
+
+[DOUBLE_THROW_SWITCH]
+replace_guidance = '''
+Associate switch ratings and operating characteristics with the
+selected configuration. Distinguish transfer, bypass and isolation
+functions, switched and solid neutrals, and standard versus
+optional accessories. Preserve applicable conditions governing
+withstand-and-closing ratings.'''
