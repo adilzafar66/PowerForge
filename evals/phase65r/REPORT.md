@@ -2908,3 +2908,22 @@ The archived A baseline has 115 strict normalized value matches. The supplementa
 The exact 1,152 px images show Schneider linked poles and the 225 A bus versus 200 A system ampacity legibly. Eaton catalogue suffixes are small, and the native text for the sampled schedule is sparse. Delta page 3 is a rotated, image-only nameplate, while the archived page 1 native text contains embedded control characters. A later controlled crop or rotation trial could target Eaton and Delta while retaining page context. Scaling a whole sampled page to 1,500 px would add about 593 Eaton or 731 portrait image patches. Patch counts are a sizing proxy, and model-specific exact counts remain necessary. No representation changes were made for H.10D.
 
 The private generation and exact-count previews reproduced byte for byte with manifest binding `3ca6837fd55e8c7319db87540cb806cadb1a4024108d63087fc4b74440ef4603`. Propose 31 free counts and at most 31 sequential Luna High generations, one in flight, zero retries, 60,000 exact input and 32,768 output tokens per request. At the estimated 8.0–56.8k input range and full output caps, the aggregate estimate is US$0.552–0.563. Maximum reservation is US$0.693904 under a US$0.70 ceiling. Hold over-limit requests without substitution. Fifty-eight targeted tests, lint, formatting and whitespace checks passed. No provider calls were made. [Luna pricing](https://developers.openai.com/api/docs/models/gpt-6-luna) · [Exact-input counts](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
+
+### H.10D reduced live comparison
+
+The approved execution reused all 16 A controls and selected the 15 original C previews plus the UPS-unit B preview as combined arm B. The original preparation is preserved. All paired inputs and model settings matched outside instructions. The reduced binding is `0c69e605a90fbceae66ef436df59348ab5eb9878896c005bd1bd5c7b88afb0b0`. Sixteen free counts passed and reserved US$0.2774993. All 16 sequential Luna High attempts settled, with 14 complete and two partial admissions, zero holds, failures or retries. No remaining prompt-only variants ran.
+
+| Measure | A archived | B combined refinement |
+|---|---:|---:|
+| Comparable normalized field matches | 100/154 | 107/154 |
+| With conservative supplemental equivalence | 102/154 | 107/154 |
+| Frozen fields with an assigned non-null assertion | 116/154 | 119/154 |
+| Admitted / rejected assertions | 177 / 0 | 205 / 3 |
+| Unresolved / additional non-null assertions | 19 / 25 | 26 / 35 |
+| Value matches citing every page of a frozen evidence path | 73 | 89 |
+| Input / reasoning / total output tokens | 145,481 / 71,207 / 95,365 | 153,553 / 87,907 / 115,630 |
+| Generation latency / cost | 537.2 s / US$0.0622306 | 720.2 s / US$0.0731703 |
+
+The paired comparison applies the same mechanical row mapping to both arms. It leaves potentially equivalent condition language for review and preserves A's archived mixed-method results of 115/154 normalized and 117/154 with supplemental equivalence. The fresh results gained ten field matches and lost three. The new matches include the Teksan set manufacturer and model, Triton cooling class and temperature rise, Delta and Rex manufacturer names, and Eaton F3 trip-unit type, F6 manufacturer and F9 trip and frame ratings. Lost matches were the TS-EM model, F3 catalogue number and F9 rated voltage. Eight equipment cases had no change to their matched fields.
+
+Page-number coverage is an automated screening metric. Only the previously reviewed generator and UPS controls have available engineering support here, with 11/43 supported before shared applicability, 39/43 after it and 40/43 with the separate UPS equivalent path. Fresh assertions and supplemental candidates remain for independent engineering review. The private archive retains the requests, raw responses, receipts, admissions and field-level comparison. Replay reproduced scores byte for byte. Fifty-eight targeted tests, lint, formatting and whitespace checks passed.
