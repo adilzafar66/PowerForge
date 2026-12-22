@@ -3032,3 +3032,20 @@ The three generation and exact-input preview pairs reproduced byte for byte unde
 The targeted control is 6/15 supported core fields. The nine recovery targets are the seven panel fields and both printed breaker identifiers. The six supported breaker fields are protected comparisons. Review voltage-qualified ratings independently within their conventions and compare project schedule ratings and catalogue ratings as separate claims, including the 35 A breaker’s scheduled and catalogue figures. Preserve original citations and conditions and record any unsupported new assertion, regression, usage, latency or cost. Report this comparison separately from the benchmarks of 218 core and 16 supplemental fields. No live improvement has been measured.
 
 Seventy-four targeted tests passed. Offline replay verified the original recognition projection, repeated the three request pairs and confirmed the single source-adjudication change. Relevant lint, formatting and whitespace checks passed. No provider requests were made.
+
+#### H.11D live result
+
+The three frozen request pairs passed exact counts at 6,427, 8,959 and 8,945 input tokens. Current Standard Terra pricing was US$1 per million input tokens and US$5 per million output tokens, with US$0.05 per million cached input tokens. The requests were below the long-context threshold, the counts were free, and the exact-input full-output reservation was US$0.515851. All three generations settled sequentially within the US$0.672 ceiling, with no retries, holds or local rejections. [Terra model and pricing](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [Exact-input counts](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
+
+| Case | H.11C → H.11D supported core fields | Input tokens | Output tokens (reasoning) | Generation seconds | Generation cost |
+|---|---:|---:|---:|---:|---:|
+| Panel 2A | 0/7 → 7/7 | 6,427 | 1,055 (59) | 12.93 | US$0.011702 |
+| MB6 125 A breaker | 3/4 → 4/4 | 8,959 | 1,964 (91) | 22.61 | US$0.018779 |
+| MB6 35 A breaker | 3/4 → 4/4 | 8,945 | 2,297 (164) | 27.49 | US$0.020430 |
+| **Targeted total** | **6/15 → 15/15** | **24,331** | **5,316 (314)** | **63.02** | **US$0.050911** |
+
+All nine targets were recovered and all six previously supported core fields were preserved. Both MB6 responses returned the exact printed identifiers and explained why the ordering suffixes were incomplete. All 15 normalized values matched and satisfied the frozen citation paths. Origin aligned on 14/15. The panelboard classification was INFERRED from the panel and branch schedule, while the frozen origin is EXTRACTED.
+
+Source review covered all 51 non-null assertions. It supported 34 claims outside the 15 targeted fields and withheld support on two composed breaker model strings. The cited code elements and family are established, but the composed strings are not established as model designations. The 125 A response omitted its former standalone IEC standards assertion while preserving the IEC-qualified ratings. One null assertion appropriately held the 35 A breaker's installed interrupting rating. Its reason and citations distinguished the 25 kAIC project schedule from the 35 kA catalogue rating at 600 Vac for the P thermal-magnetic variant. This preserves the conflict for review but loses the two separately scoped structured values that H.11C returned. The 125 A schedule and M-variant catalogue agree at 25 kA at 600 V and are both cited. The other emitted catalogue ratings retained their voltage, standard and applicable trip or series-pole qualifications.
+
+The free counts took 3.75 summed seconds. Billing, admissions and the targeted engineering scores reproduced offline. The private comparison preserves all 52 admitted assertions with source judgments, the control and corrected core outcomes, and the original provider bytes and receipts. The 218-field and 16-field historical results are unchanged. Seventy-four targeted tests and the relevant lint, formatting and whitespace checks passed.
