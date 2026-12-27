@@ -30,6 +30,7 @@ from powerforge_extraction.unified.requests import (
     build_attribute_request,
     build_recognition_request,
 )
+from powerforge_extraction.unified.routing import VerifiedConfiguration, plan_extraction
 from powerforge_extraction.unified.source import SourceBinding, digest, prepare_source
 
 
@@ -470,3 +471,155 @@ def test_attribute_calculation_and_strict_envelope(source):
     assert admit_attributes(request, _provider({"assertions": []}, status="incomplete")).status == (
         "invalid"
     )
+
+
+def test_planner_keeps_individuals_distinct_and_groups_once(source):
+    repeated = {"page": 3, "description": "Additional selection notes on the drawing"}
+    recognition = _inventory(
+        source,
+        [
+            _row(
+                equipment_type="LV_BREAKER",
+                pages=(),
+                sources=[
+                    {"page": 3, "description": "Populated breaker positions"},
+                    {"page": 1, "description": "Associated project schedule"},
+                    repeated,
+                ],
+                uncertainties=["Parent uncertain; a different type appears on the same page."],
+                parent_assembly="Panel or enclosure",
+            ),
+            _row(equipment_type="LV_BREAKER", position=None, tag=None),
+            _row(equipment_type="LV_BREAKER", kind="group", quantity=15, pages=(3,)),
+            _row(equipment_type="LV_BREAKER", kind="group", quantity=3, pages=(3,)),
+        ],
+    )
+    plan = plan_extraction(source, recognition)
+    assert plan.status == "ready"
+    assert plan.identity == plan_extraction(source, recognition).identity
+    assert plan.requests == plan_extraction(source, recognition).requests
+    assert [request.unit.kind for request in plan.requests] == [
+        "individual",
+        "individual",
+        "group",
+        "group",
+    ]
+    assert [request.unit.quantity for request in plan.requests] == [1, 1, 15, 3]
+    assert len({request.unit.unit_id for request in plan.requests}) == 4
+    assert len({request.body_sha256 for request in plan.requests}) == 4
+    assert plan.requests[0].pages == (1, 3)
+    assert len(_content(plan.requests[0])) == 5
+    assert [loc.page for loc in plan.decisions[0].occurrence.sources] == [3, 1, 3]
+    group = plan.requests[2]
+    assert group.unit.member_ids == (recognition.occurrences[2].occurrence_id,)
+    _, context = _content(group)[0]["text"].split(CONTEXT_HEADER)
+    assert "members" not in json.loads(context)
+    assert any(
+        item.other_occurrence_id == recognition.occurrences[0].occurrence_id
+        for item in plan.shared_group_sources
+    )
+    assert "data:image" not in canonical_json(plan.manifest())
+
+
+def test_planner_surfaces_holds_exclusions_and_admission_rejections(source):
+    recognition = _inventory(
+        source,
+        [
+            _row(quantity=2),
+            _row(scope="reference"),
+            _row(scope="auxiliary"),
+            _row(scope="unresolved"),
+            _row(equipment_type="OTHER"),
+            _row(kind="context"),
+            _row(kind="group", quantity=None),
+            _row(pages=(2,)),
+            _row(pages=(2, 3)),
+        ],
+        selection=(1, 3),
+    )
+    plan = plan_extraction(source, recognition)
+    assert plan.status == "partial"
+    assert [(row.ordinal, row.disposition, row.reason) for row in plan.decisions] == [
+        (1, "rejected", "invalid_individual_quantity"),
+        (2, "excluded", "reference_scope"),
+        (3, "excluded", "auxiliary_scope"),
+        (4, "held", "unresolved_supply"),
+        (5, "held", "unresolved_equipment_type"),
+        (6, "excluded", "context_only"),
+        (7, "held", "missing_group_quantity"),
+        (8, "held", "no_usable_sources"),
+        (9, "routed", "individual"),
+    ]
+    assert plan.requests[0].pages == (3,)
+    assert [diag.ordinal for diag in plan.diagnostics if diag.code == "source_outside_request"] == [
+        8,
+        9,
+    ]
+    assert all(
+        route.unit_id == plan.requests[0].unit.unit_id
+        for route in plan.decisions
+        if route.disposition == "routed"
+    )
+
+
+def test_planner_isolates_capacity_and_missing_source_holds(source):
+    recognition = _inventory(source, [_row(pages=(1, 3)), _row(pages=(1,))])
+    limits = TransportLimits(max_images=1)
+    plan = plan_extraction(source, recognition, limits=limits)
+    assert plan.status == "partial"
+    assert plan.decisions[0].reason == "image_count_capacity"
+    assert plan.decisions[0].pages == (1, 3)
+    assert plan.requests[0].pages == (1,)
+    reduced = replace(source, pages=(source.pages[0],))
+    missing = plan_extraction(reduced, recognition)
+    assert missing.decisions[0].reason == "source_blocks_unavailable"
+    assert missing.requests == plan.requests
+    unrestricted = plan_extraction(source, recognition)
+    assert unrestricted.identity != plan.identity
+    assert unrestricted.requests[1] == plan.requests[0]
+    different = replace(source, binding=replace(source.binding, revision_id="other"))
+    with pytest.raises(ValueError, match="same prepared source"):
+        plan_extraction(different, recognition)
+
+
+def test_planner_requires_explicit_common_configuration_for_reuse(source):
+    recognition = _inventory(source, [_row(tag="B", pages=(1,)), _row(tag="B", pages=(3,))])
+    first, second = (row.occurrence_id for row in recognition.occurrences)
+    assert len(plan_extraction(source, recognition).requests) == 2
+    proof = VerifiedConfiguration(
+        recognition.result_identity,
+        (second, first),
+        (SourceDescription(1, "One explicit selection lists both circuits"),),
+    )
+    plans = plan_extraction(source, recognition, verified_configurations=(proof,))
+    assert len(plans.requests) == 1
+    shared = plans.requests[0]
+    assert shared.unit.member_ids == (first, second) and shared.pages == (1, 3)
+    assert {route.unit_id for route in plans.decisions} == {shared.unit.unit_id}
+    assert [row.pages for row in plans.decisions] == [(1,), (3,)]
+    with pytest.raises(ValueError, match="distinct eligible"):
+        plan_extraction(source, recognition, verified_configurations=(proof, proof))
+    with pytest.raises(ValueError, match="distinct eligible"):
+        plan_extraction(
+            source,
+            recognition,
+            verified_configurations=(replace(proof, recognition_result_identity="stale"),),
+        )
+    invalid = replace(proof, evidence=(SourceDescription(2, "Unassociated example"),))
+    with pytest.raises(ValueError, match="in-scope common selection"):
+        plan_extraction(source, recognition, verified_configurations=(invalid,))
+    held = plan_extraction(
+        source, recognition, verified_configurations=(proof,), limits=TransportLimits(max_images=1)
+    )
+    assert held.status == "blocked" and not held.requests
+    assert {row.reason for row in held.decisions} == {"image_count_capacity"}
+
+
+def test_planner_distinguishes_empty_inventory_from_unavailable_recognition(source):
+    empty = plan_extraction(source, _inventory(source, []))
+    assert empty.status == "empty" and not empty.requests
+    excluded = plan_extraction(source, _inventory(source, [_row(scope="reference")]))
+    assert excluded.status == "empty" and excluded.decisions[0].disposition == "excluded"
+    invalid = admit_recognition(build_recognition_request(source), b"invalid JSON", result_id="1")
+    blocked = plan_extraction(source, invalid)
+    assert blocked.status == "blocked" and blocked.diagnostics and not blocked.requests

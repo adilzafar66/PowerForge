@@ -37,6 +37,14 @@ class TransportLimits:
 NO_TRANSPORT_LIMITS = TransportLimits()
 
 
+class RequestCapacityError(ValueError):
+    """A complete request exceeds a transport limit without changing its scope."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
 @dataclass(frozen=True, slots=True)
 class ExtractionUnit:
     unit_id: str
@@ -111,11 +119,13 @@ def _build(source, pages, stage, instructions, intro, limits, unit=None):
         raise ValueError("Prepared source uses a different rendering profile")
     selected = source.select(pages)
     if limits.max_images is not None and len(selected) > limits.max_images:
-        raise ValueError("Complete request exceeds image-count capacity")
+        raise RequestCapacityError(
+            "image_count_capacity", "Complete request exceeds image-count capacity"
+        )
     if limits.max_image_pixels is not None and any(
         block.width * block.height > limits.max_image_pixels for block in selected
     ):
-        raise ValueError("A source image exceeds pixel capacity")
+        raise RequestCapacityError("image_pixel_capacity", "A source image exceeds pixel capacity")
     content = [{"type": "input_text", "text": intro}]
     page_digests = []
     for block in selected:
@@ -139,7 +149,9 @@ def _build(source, pages, stage, instructions, intro, limits, unit=None):
     }
     wire = canonical_json(body).encode("utf-8")
     if limits.max_body_bytes is not None and len(wire) > limits.max_body_bytes:
-        raise ValueError("Complete request exceeds encoded body capacity")
+        raise RequestCapacityError(
+            "encoded_body_capacity", "Complete request exceeds encoded body capacity"
+        )
     count = canonical_json({key: body[key] for key in _COUNT_KEYS}).encode("utf-8")
     return UnifiedRequest(
         stage,

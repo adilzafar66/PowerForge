@@ -3049,3 +3049,16 @@ All nine targets were recovered and all six previously supported core fields wer
 Source review covered all 51 non-null assertions. It supported 34 claims outside the 15 targeted fields and withheld support on two composed breaker model strings. The cited code elements and family are established, but the composed strings are not established as model designations. The 125 A response omitted its former standalone IEC standards assertion while preserving the IEC-qualified ratings. One null assertion appropriately held the 35 A breaker's installed interrupting rating. Its reason and citations distinguished the 25 kAIC project schedule from the 35 kA catalogue rating at 600 Vac for the P thermal-magnetic variant. This preserves the conflict for review but loses the two separately scoped structured values that H.11C returned. The 125 A schedule and M-variant catalogue agree at 25 kA at 600 V and are both cited. The other emitted catalogue ratings retained their voltage, standard and applicable trip or series-pole qualifications.
 
 The free counts took 3.75 summed seconds. Billing, admissions and the targeted engineering scores reproduced offline. The private comparison preserves all 52 admitted assertions with source judgments, the control and corrected core outcomes, and the original provider bytes and receipts. The 218-field and 16-field historical results are unchanged. Seventy-four targeted tests and the relevant lint, formatting and whitespace checks passed.
+
+### Production I.2 — Offline automatic routing replay
+
+The production planner reproduced its manifests and exact Stage 2 request pairs from the archived H.9F and H.11B recognition bytes. Historical reviewer decisions were joined after planning. Counts below are unit-to-page associations, so the same page can count for multiple units.
+
+| Recognition cohort | Individual units | Group units | Held rows | Excluded rows | All unit-page associations | Individual associations, historical review → automatic |
+|---|---:|---:|---:|---:|---:|---:|
+| H.9F, eight documents | 64 | 4 | 11 | 3 | 213 | 160 → 205 |
+| H.11B, four documents | 53 | 3 | 7 | 6 | 167 | 118 → 159 |
+
+The planner retained every historically reviewed individual and applicable page. H.9F builds 64 separate individual requests compared with the 47 representatives selected for H.10C. It also routes both Triton fuse groups and both UPS CT groups once each. The UPS CT groups have unresolved multiplicity or allocation in the historical review. H.11B adds the three reported Schneider groups, including the four breakers previously held by reviewers for unverified pole eligibility. Routing preserves these Stage 1 proposals and grants no engineering verification. Shared-page references do not merge owners or add group quantities to individual totals. No archived cohort supplied explicit verified configuration reuse evidence.
+
+Hold reasons were unresolved supply, unclassified equipment, and one missing UPS fuse quantity. Exclusions were reference or auxiliary rows. Synthetic tests also exercised partial admissions, missing source blocks and independent capacity holds. Transport and model limits still need to be supplied and checked by execution. No provider requests were made.
