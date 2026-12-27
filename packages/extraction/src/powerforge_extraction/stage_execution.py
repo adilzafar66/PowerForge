@@ -102,7 +102,7 @@ def recognition_result(row):
     return result
 
 
-EXTRACTION_DATABASE_HEAD = "65_0022_document_extraction"
+EXTRACTION_DATABASE_HEAD = "65_0023_unified_execution"
 
 
 def require_extraction_schema(session):

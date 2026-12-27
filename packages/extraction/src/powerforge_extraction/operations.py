@@ -535,7 +535,12 @@ def reconcile_operations(factory, settings, storage, limit=20):
                 ExtractionOperation.project_id,
                 ExtractionOperation.revision_id,
             )
-            .where(ExtractionOperation.next_check_at <= now(session))
+            .where(
+                ExtractionOperation.next_check_at <= now(session),
+                ExtractionOperation.policy["workflow"].astext.is_distinct_from(
+                    "unified-document-v1"
+                ),
+            )
             .order_by(ExtractionOperation.next_check_at, ExtractionOperation.id)
             .limit(limit)
         ).all()

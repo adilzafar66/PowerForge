@@ -11,6 +11,8 @@ from powerforge_document_processing.storage.factory import build_s3_storage
 from powerforge_extraction.enqueue import CONTROL_QUEUE, RECOVER_TASK, CeleryExtractionEnqueue
 from powerforge_extraction.operations import reconcile_operations
 from powerforge_extraction.orchestration import ExtractionCoordinator
+from powerforge_extraction.response_audit import response_audit_writer
+from powerforge_extraction.unified import execution as document_execution
 from powerforge_shared.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -26,7 +28,14 @@ def reconcile(app, *, queue_wait_ms=None):
         recovered = ExtractionCoordinator(session, settings).reconcile()
     swept = monotonic()
     if not settings.enrichment_worker_only:
-        reconcile_operations(factory, settings, build_s3_storage(settings))
+        storage = build_s3_storage(settings)
+        reconcile_operations(factory, settings, storage)
+        document_execution.reconcile(
+            factory,
+            storage,
+            settings,
+            lambda stage, days: response_audit_writer(settings, days, stage),
+        )
     advanced = monotonic()
     with factory.begin() as session:
         sent = ExtractionCoordinator(session, settings).dispatch(

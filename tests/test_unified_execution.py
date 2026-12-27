@@ -1,0 +1,567 @@
+"""Offline document execution against the real PostgreSQL coordinator and I.1–I.3."""
+
+import json
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from io import BytesIO
+from uuid import UUID, uuid4
+
+import pytest
+from sqlalchemy import select
+
+from engineering_support import seed_revision
+from powerforge_document_processing.models import (
+    Document,
+    DocumentPage,
+    DocumentProcessingRun,
+    RevisionDocument,
+)
+from powerforge_document_processing.storage import InMemoryObjectStorage
+from powerforge_extraction.errors import ExtractionConflict, ExtractionDisabled
+from powerforge_extraction.models import ExtractionWorkUnit
+from powerforge_extraction.operation_models import ExtractionOperation, OperationItem
+from powerforge_extraction.operation_plan import DEFAULT_PROFILE
+from powerforge_extraction.orchestration import ExtractionCoordinator
+from powerforge_extraction.response_audit import ResponseAudit
+from powerforge_extraction.unified import execution as execute
+from powerforge_extraction.unified import launch
+from powerforge_extraction.unified.persistence import read_claims
+from powerforge_extraction.unified.source import digest
+from powerforge_shared.config import Settings
+from test_migration_0006 import scratch_url as scratch_url
+from test_unified_extraction import _assertion, _pdf, _provider, _row
+from test_unified_extraction_persistence import database as database
+
+pytestmark = pytest.mark.integration
+
+
+class Provider:
+    def __init__(self, *, rows=None, exact=500):
+        self.rows = rows if rows is not None else [_row(), _row(position="second")]
+        self.exact = exact
+        self.counted = []
+        self.generated = []
+        self.failure = False
+        self.entered = None
+        self.release = None
+
+    def count(self, wire):
+        self.counted.append(wire)
+        return self.exact
+
+    def generate(self, wire):
+        self.generated.append(wire)
+        if self.entered is not None:
+            self.entered.set()
+            assert self.release.wait(timeout=20)
+        if self.failure:
+            raise TimeoutError
+        request = json.loads(wire)
+        count_body = {
+            key: request[key]
+            for key in ("model", "input", "instructions", "reasoning", "text", "truncation")
+        }
+        assert count_body in [json.loads(item) for item in self.counted]
+        if request["text"]["format"]["name"] == "refined_engineering_inventory":
+            payload = {"equipment": self.rows, "unresolved": []}
+        else:
+            payload = {"assertions": [_assertion("nominal_voltage", 208, "V")]}
+        raw = json.loads(_provider(payload))
+        raw["usage"] = {
+            "input_tokens": 100,
+            "output_tokens": 50,
+            "input_tokens_details": {"cached_tokens": 20},
+        }
+        return json.dumps(raw).encode()
+
+
+@pytest.fixture
+def runtime(database):
+    storage = InMemoryObjectStorage()
+    audit = InMemoryObjectStorage("audit")
+    settings = Settings(
+        _env_file=None, extraction_unified_enabled=True, extraction_use_fake_provider=True
+    )
+    return database, storage, audit, settings
+
+
+def sources(runtime, count):
+    factory, storage, _, _ = runtime
+    with factory() as session:
+        project, revision = seed_revision(session)
+        ids = []
+        for index in range(count):
+            raw = _pdf(3)
+            key = f"original/{uuid4()}"
+            storage.put(key, BytesIO(raw), len(raw), "application/pdf")
+            document = Document(
+                project_id=project,
+                original_filename=f"fixture{index}.pdf",
+                storage_key=key,
+                mime_type="application/pdf",
+                file_extension="pdf",
+                size_bytes=len(raw),
+                sha256=digest(raw),
+            )
+            session.add(document)
+            session.flush()
+            stamp = datetime.now(UTC)
+            session.add(
+                DocumentProcessingRun(
+                    document_id=document.id,
+                    processor_version=DEFAULT_PROFILE.processor_version,
+                    profile_hash=DEFAULT_PROFILE.profile_hash,
+                    profile_version=DEFAULT_PROFILE.profile_version,
+                    status="COMPLETED",
+                    pages_total=3,
+                    pages_processed=3,
+                    started_at=stamp,
+                    completed_at=stamp,
+                )
+            )
+            link = RevisionDocument(
+                project_id=project, revision_id=revision, document_id=document.id, origin="UPLOADED"
+            )
+            session.add(link)
+            session.add_all(
+                [
+                    DocumentPage(
+                        document_id=document.id,
+                        page_number=p,
+                        source_width=200,
+                        source_height=300,
+                        source_unit="POINTS",
+                        rotation_degrees=0,
+                    )
+                    for p in range(1, 4)
+                ]
+            )
+            session.flush()
+            ids.append(link.id)
+        session.commit()
+        return project, revision, ids
+
+
+def start(runtime, *, count=1, ceiling="1.00", pages=(1, 3)):
+    factory, storage, _, settings = runtime
+    project, revision, ids = sources(runtime, count)
+    selection = launch.UnifiedSelection(
+        documents=[launch.Selection(revision_document_id=i, pages=pages) for i in ids],
+        ceiling_usd=Decimal(ceiling),
+    )
+    with factory.begin() as session:
+        review = launch.preview_operation(session, settings, storage, project, revision, selection)
+        assert review["stage_2_volume_known"] is False
+        assert all(d["partial_coverage"] == (pages is not None) for d in review["documents"])
+    with factory.begin() as session:
+        key = uuid4()
+        operation = launch.launch(
+            session,
+            settings,
+            storage,
+            project,
+            revision,
+            key,
+            review["review_hash"],
+            selection,
+        )
+        assert (
+            launch.launch(
+                session,
+                settings,
+                storage,
+                project,
+                revision,
+                key,
+                review["review_hash"],
+                selection,
+            ).id
+            == operation.id
+        )
+        with pytest.raises(ExtractionConflict):
+            launch.launch(
+                session,
+                settings,
+                storage,
+                project,
+                revision,
+                key,
+                review["review_hash"],
+                selection.model_copy(update={"ceiling_usd": Decimal("3")}),
+            )
+        return operation.id
+
+
+def jobs(runtime, operation_id, stage=None):
+    factory, *_ = runtime
+    with factory() as session:
+        query = (
+            select(ExtractionWorkUnit)
+            .join(
+                OperationItem,
+                OperationItem.extraction_run_id == ExtractionWorkUnit.run_id,
+            )
+            .where(OperationItem.operation_id == operation_id)
+        )
+        if stage:
+            query = query.where(ExtractionWorkUnit.stage == stage)
+        return session.scalars(
+            query.order_by(ExtractionWorkUnit.run_id, ExtractionWorkUnit.id)
+        ).all()
+
+
+def worker(runtime, item, provider):
+    factory, storage, audit, settings = runtime
+    execute.execute_unit(item.id, factory, storage, settings, lambda: provider, lambda *_: audit)
+
+
+def control(runtime, operation_id):
+    factory, storage, audit, settings = runtime
+    with factory.begin() as session:
+        session.get(ExtractionOperation, operation_id).next_check_at = datetime.now(UTC)
+    execute.reconcile(factory, storage, settings, lambda *_: audit)
+
+
+def status(runtime, operation_id):
+    factory, *_ = runtime
+    with factory() as session:
+        return execute.detail(session, session.get(ExtractionOperation, operation_id))
+
+
+def test_unified_recognizes_routes_extracts_and_persists(runtime):
+    op = start(runtime, count=2)
+    provider = Provider()
+    recognition = jobs(runtime, op)
+    assert len(recognition) == 2
+    assert {item.stage for item in recognition} == {"EQUIPMENT_RECOGNITION"}
+    worker(runtime, recognition[0], provider)
+    worker(runtime, recognition[0], provider)
+    assert len(provider.generated) == 1
+    assert not jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
+    control(runtime, op)
+    attrs = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
+    assert len(attrs) == 2 and {i.run_id for i in attrs} == {recognition[0].run_id}
+    assert status(runtime, op)["phase"] == "active"
+    worker(runtime, recognition[1], provider)
+    control(runtime, op)
+    attrs = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
+    assert len(attrs) == 4
+    for job in attrs:
+        worker(runtime, job, provider)
+    control(runtime, op)
+    result = status(runtime, op)
+    assert result["phase"] == "settled"
+    assert {doc["phase"] for doc in result["items"]} == {"completed"}
+    assert all(doc["eligible_units"] == 2 and doc["settled"] == 3 for doc in result["items"])
+    assert Decimal(result["settled_usd"]) == Decimal("0.000331") * 6
+    assert Decimal(result["reserved_usd"]) == 0
+    assert len(provider.counted) == len(provider.generated) == 6
+    assert [
+        item["text"].splitlines()[0]
+        for item in json.loads(provider.generated[0])["input"][0]["content"][1::2]
+    ] == ["Original PDF page 1 of 3.", "Original PDF page 3 of 3."]
+    with runtime[0]() as session:
+        assert len(read_claims(session, recognition[0].run_id)) == 2
+        assert session.get(ResponseAudit, recognition[0].id).document_page_id is None
+
+
+def test_parallel_generations_obey_document_and_global_caps(runtime):
+    op = start(runtime, count=3)
+    provider = Provider(rows=[_row(position=f"Circuit {n}") for n in range(3)])
+    for job in jobs(runtime, op):
+        worker(runtime, job, provider)
+    control(runtime, op)
+    units = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
+    release = threading.Event()
+    active = [Provider() for _ in range(4)]
+    for item in active:
+        item.entered, item.release = threading.Event(), release
+    # Two workers for each document, plus a denied fifth worker for each run.
+    selected = [units[0], units[1], units[3], units[4]]
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futures = [
+            pool.submit(worker, runtime, unit, provider)
+            for unit, provider in zip(selected, active, strict=True)
+        ]
+        try:
+            assert all(item.entered.wait(8) for item in active)
+            blocked = Provider()
+            worker(runtime, units[2], blocked)
+            worker(runtime, units[6], blocked)
+            assert (
+                len(blocked.counted) == 2
+            )  # Both inputs can be counted without reserving generation.
+            assert not blocked.generated
+            assert Decimal(status(runtime, op)["reserved_usd"]) == Decimal("0.16434") * 4
+        finally:
+            release.set()
+        for future in futures:
+            future.result(timeout=10)
+    for index in (2, 5, 6, 7, 8):
+        worker(runtime, units[index], blocked)
+    control(runtime, op)
+    assert status(runtime, op)["phase"] == "settled"
+
+
+def test_budget_waits_for_settlement_then_preserves_partial_results(runtime):
+    op = start(runtime, ceiling="0.16468")
+    provider = Provider()
+    worker(runtime, jobs(runtime, op)[0], provider)
+    control(runtime, op)
+    first, second = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
+    inflight = Provider()
+    inflight.entered, inflight.release = threading.Event(), threading.Event()
+    waiting = Provider()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(worker, runtime, first, inflight)
+        try:
+            assert inflight.entered.wait(8)
+            worker(runtime, second, waiting)
+            assert len(waiting.counted) == 1 and not waiting.generated
+        finally:
+            inflight.release.set()
+        future.result(timeout=10)
+    worker(runtime, second, waiting)
+    control(runtime, op)
+    result = status(runtime, op)
+    assert result["items"][0]["phase"] == "partially_completed"
+    assert result["items"][0]["errors"] == ["BUDGET_EXHAUSTED"]
+    assert Decimal(result["settled_usd"]) == Decimal("0.000662")
+    assert len(waiting.counted) == 1 and not waiting.generated
+
+
+def test_unknown_outcome_keeps_exposure_and_duplicate_delivery_is_inert(runtime):
+    op = start(runtime)
+    job = jobs(runtime, op)[0]
+    provider = Provider()
+    provider.failure = True
+    worker(runtime, job, provider)
+    worker(runtime, job, provider)
+    control(runtime, op)
+    assert len(provider.generated) == len(provider.counted) == 1
+    result = status(runtime, op)
+    assert result["phase"] == "awaiting_reconciliation"
+    assert Decimal(result["reserved_usd"]) == Decimal("0.16434")
+    with runtime[0].begin() as session:
+        execute.reconcile_charge(
+            session, op, job.id, verified_cost=Decimal("0.001"), reference="Test billing receipt"
+        )
+    control(runtime, op)
+    assert status(runtime, op)["phase"] == "settled"
+    assert Decimal(status(runtime, op)["settled_usd"]) == Decimal("0.001")
+
+
+def test_receipt_recovers_after_interrupted_publication(runtime, monkeypatch):
+    op = start(runtime)
+    job = jobs(runtime, op)[0]
+    provider = Provider()
+    with monkeypatch.context() as patch:
+
+        def interrupted(*args):
+            raise RuntimeError("Simulated process interruption")
+
+        patch.setattr(execute, "_settle", interrupted)
+        with pytest.raises(RuntimeError, match="interruption"):
+            worker(runtime, job, provider)
+    assert jobs(runtime, op)[0].status == "RUNNING"
+    assert status(runtime, op)["items"][0]["inventory_count"] is None
+    worker(runtime, job, provider)
+    control(runtime, op)
+    assert len(provider.generated) == 1
+    assert len(jobs(runtime, op, "ATTRIBUTE_EXTRACTION")) == 2
+
+
+def test_capacity_empty_and_revoked_documents_do_not_dispatch_stage_two(runtime):
+    for rows, exact, expected, error in [
+        ([], 500, "empty", None),
+        ([], 200_001, "blocked", "INPUT_CAPACITY"),
+    ]:
+        op = start(runtime, pages=None)
+        provider = Provider(rows=rows, exact=exact)
+        worker(runtime, jobs(runtime, op)[0], provider)
+        control(runtime, op)
+        result = status(runtime, op)
+        assert result["items"][0]["phase"] == expected
+        assert result["items"][0]["errors"] == ([error] if error else [])
+        assert len(provider.generated) == (0 if error else 1)
+        assert not jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
+    op = start(runtime)
+    result = status(runtime, op)
+    with runtime[0].begin() as session:
+        item = result["items"][0]
+        source = session.get(RevisionDocument, UUID(str(item["revision_document_id"])))
+        source.status, source.removed_at = "REMOVED", datetime.now(UTC)
+    provider = Provider()
+    worker(runtime, jobs(runtime, op)[0], provider)
+    control(runtime, op)
+    assert not provider.counted
+    assert status(runtime, op)["items"][0]["phase"] == "cancelled"
+
+
+def test_preflight_holds_an_oversized_document_without_blocking_other_documents(runtime):
+    factory, storage, audit, settings = runtime
+    settings = settings.model_copy(update={"extraction_unified_max_images": 1})
+    runtime = factory, storage, audit, settings
+    project, revision, ids = sources(runtime, 2)
+    selection = launch.UnifiedSelection(
+        documents=[
+            launch.Selection(revision_document_id=ids[0]),
+            launch.Selection(revision_document_id=ids[1], pages=(1,)),
+        ],
+        ceiling_usd=Decimal("1"),
+    )
+    with factory.begin() as session:
+        review = launch.preview_operation(session, settings, storage, project, revision, selection)
+        assert [row["hold_reason"] for row in review["documents"] if "hold_reason" in row] == [
+            "image_count_capacity"
+        ]
+    with factory.begin() as session:
+        op = launch.launch(
+            session, settings, storage, project, revision, uuid4(), review["review_hash"], selection
+        ).id
+    (job,) = jobs(runtime, op)
+    assert job.page_numbers == [1]
+    provider = Provider(rows=[])
+    worker(runtime, job, provider)
+    control(runtime, op)
+    assert len(provider.counted) == len(provider.generated) == 1
+    result = status(runtime, op)
+    items = {row["revision_document_id"]: row for row in result["items"]}
+    assert items[ids[0]]["phase"] == "blocked"
+    assert items[ids[0]]["selected_pages"] == [1, 2, 3]
+    assert items[ids[1]]["phase"] == "empty"
+    assert result["phase"] == "settled"
+
+
+def test_flag_blocks_preview_and_legacy_reconciler_skips_document_runs(runtime):
+    factory, storage, _, settings = runtime
+    project, revision, ids = sources(runtime, 1)
+    with factory.begin() as session, pytest.raises(ExtractionDisabled):
+        launch.preview_operation(
+            session,
+            settings.model_copy(update={"extraction_unified_enabled": False}),
+            storage,
+            project,
+            revision,
+            launch.UnifiedSelection(
+                documents=[launch.Selection(revision_document_id=ids[0])], ceiling_usd=1
+            ),
+        )
+    op = start(runtime)
+    work = jobs(runtime, op)[0]
+    with factory.begin() as session:
+        assert ExtractionCoordinator(session, settings).claim(work.id) is None
+
+
+def test_expired_lease_retains_response_and_settles_without_late_publication(runtime, monkeypatch):
+    op = start(runtime)
+    job = jobs(runtime, op)[0]
+    provider = Provider()
+    with monkeypatch.context() as patch:
+
+        def interrupted(*args):
+            raise RuntimeError("Simulated process interruption")
+
+        patch.setattr(execute, "_settle", interrupted)
+        with pytest.raises(RuntimeError, match="interruption"):
+            worker(runtime, job, provider)
+    with runtime[0].begin() as session:
+        work = session.get(ExtractionWorkUnit, job.id)
+        work.lease_expires_at = datetime.now(UTC) - timedelta(seconds=1)
+    control(runtime, op)
+    result = status(runtime, op)
+    assert result["phase"] == "settled"
+    assert result["items"][0]["inventory_count"] is None
+    assert result["items"][0]["errors"] == ["RETAINED_RESPONSE_NOT_PUBLISHED"]
+    assert Decimal(result["settled_usd"]) == Decimal("0.000331")
+    assert not jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
+    assert len(runtime[2].calls_for("put")) == 1
+    assert len(provider.generated) == 1
+
+
+def test_cancel_preserves_completed_units_and_accounts_in_flight_response(runtime):
+    op = start(runtime)
+    provider = Provider(rows=[_row(position=f"Circuit {n}") for n in range(3)])
+    worker(runtime, jobs(runtime, op)[0], provider)
+    control(runtime, op)
+    prior, inflight, unused = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
+    worker(runtime, prior, provider)
+    blocked = Provider()
+    blocked.entered, blocked.release = threading.Event(), threading.Event()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(worker, runtime, inflight, blocked)
+        try:
+            assert blocked.entered.wait(8)
+            with runtime[0].begin() as session:
+                operation = session.get(ExtractionOperation, op)
+                operation.cancel_requested_at = datetime.now(UTC)
+            worker(runtime, unused, provider)
+        finally:
+            blocked.release.set()
+        future.result(timeout=10)
+    control(runtime, op)
+    result = status(runtime, op)
+    assert result["items"][0]["phase"] == "cancelled"
+    assert Decimal(result["settled_usd"]) == Decimal("0.000331") * 3
+    assert len(provider.generated) == 2
+    with runtime[0]() as session:
+        assert len(read_claims(session, prior.run_id)) == 1
+        assert session.get(ResponseAudit, inflight.id) is None
+
+
+def test_preview_launch_status_and_results_use_the_backend_routes(runtime, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from powerforge_api.db import get_session
+    from powerforge_api.main import app
+    from powerforge_document_processing.storage.factory import get_object_storage
+    from powerforge_shared.config import get_settings
+
+    factory, storage, _, settings = runtime
+    project, revision, ids = sources(runtime, 1)
+
+    def sessions():
+        with factory() as session:
+            yield session
+
+    monkeypatch.setitem(app.dependency_overrides, get_session, sessions)
+    monkeypatch.setitem(app.dependency_overrides, get_object_storage, lambda: storage)
+    monkeypatch.setitem(app.dependency_overrides, get_settings, lambda: settings)
+    client = TestClient(app)
+    path = f"/api/projects/{project}/revisions/{revision}/extraction/operations"
+    doc = str(ids[0])
+    options = client.post(f"{path}/sources", json={"revision_document_ids": [doc]})
+    assert options.status_code == 200
+    assert options.json()["items"][0]["available_pages"] == [1, 2, 3]
+    selection = {
+        "documents": [{"revision_document_id": doc, "pages": [1, 3]}],
+        "ceiling_usd": "0.65",
+    }
+    preview = client.post(f"{path}/preview", json=selection)
+    assert preview.status_code == 200, preview.text
+    launch_body = {
+        "selection": selection,
+        "review_hash": preview.json()["review_hash"],
+        "request_key": str(uuid4()),
+        "external_processing_consent": True,
+    }
+    denied = client.post(path, json=launch_body | {"external_processing_consent": False})
+    assert denied.status_code == 422
+    launched = client.post(path, json=launch_body)
+    assert launched.status_code == 202, launched.text
+    op = UUID(launched.json()["id"])
+    assert client.post(path, json=launch_body).json()["id"] == str(op)
+    initial = client.get(f"{path}/{op}")
+    assert initial.json()["items"][0]["phase"] == "recognizing"
+    provider = Provider(rows=[_row()])
+    worker(runtime, jobs(runtime, op)[0], provider)
+    control(runtime, op)
+    worker(runtime, jobs(runtime, op, "ATTRIBUTE_EXTRACTION")[0], provider)
+    control(runtime, op)
+    result = client.get(f"{path}/{op}/items/{doc}/results")
+    assert result.status_code == 200, result.text
+    assert result.json()["claims"][0]["proposal"]["value"] == 208
+    assert len(result.json()["admissions"]) == 2
+    assert result.json()["claims"][0]["members"][0]["disposition"] == "proposed"

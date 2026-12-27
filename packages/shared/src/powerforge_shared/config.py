@@ -64,6 +64,11 @@ class Settings(BaseSettings):
     enrichment_tessdata_directory: str = "/usr/share/tesseract-ocr/5/tessdata"
     enrichment_worker_only: bool = False
 
+    extraction_unified_enabled: bool = False
+    extraction_unified_max_images: int = Field(default=500, gt=0)
+    extraction_unified_requests_per_minute: int = Field(default=5_000, gt=0)
+    extraction_unified_tokens_per_minute: int = Field(default=1_000_000, gt=0)
+
     extraction_enabled: bool = True
     extraction_use_fake_provider: bool = False
     extraction_external_enabled: bool = False

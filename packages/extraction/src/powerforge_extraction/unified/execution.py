@@ -1,0 +1,841 @@
+"""Document execution using the existing work-unit outbox, leases and usage records."""
+
+from contextlib import closing
+from datetime import timedelta
+from decimal import Decimal
+from io import BytesIO
+from uuid import uuid4
+
+from sqlalchemy import Numeric, cast, column, func, insert, select, table, text, update
+from sqlalchemy.exc import SQLAlchemyError
+
+from powerforge_document_processing.storage.base import ObjectAlreadyExists, StorageError
+from powerforge_extraction.controls import RunExecution, UnitExecution
+from powerforge_extraction.enums import AICallOutcome
+from powerforge_extraction.enums import ExtractionRunStatus as RS
+from powerforge_extraction.enums import WorkUnitStatus as US
+from powerforge_extraction.models import ExtractionAICall, ExtractionRun, ExtractionWorkUnit
+from powerforge_extraction.operation_models import (
+    UNKNOWN_PROVIDER_OUTCOME,
+    ExtractionOperation,
+    OperationItem,
+)
+from powerforge_extraction.operations import now
+from powerforge_extraction.response_audit import RetainedOutput, audit_prefix
+from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES
+
+from .admission import SourceDescription
+from .launch import MODE, enqueue_attempt, load_source, still_in_scope, transport_policy
+from .persistence import (
+    UNITS,
+    publish_result,
+    read_plan,
+    read_recognition,
+    seal_plan,
+)
+from .profile import PROFILE
+from .provider import PRICING_BASIS, generation_usage, reserve_cost
+from .requests import TransportLimits, build_attribute_request, build_recognition_request
+from .source import digest
+
+DISPATCH = table(
+    "extraction_document_dispatch",
+    *(
+        column(name)
+        for name in (
+            "work_unit_id",
+            "operation_id",
+            "count_hash",
+            "count_started_at",
+            "count_deadline",
+            "input_tokens",
+            "reserved_usd",
+            "settled_usd",
+            "reconciliation",
+            "response_sha256",
+        )
+    ),
+)
+ACTIVE = (RS.PENDING, RS.RUNNING)
+UNIT_ACTIVE = (US.PENDING, US.RUNNING)
+UNKNOWN = UNKNOWN_PROVIDER_OUTCOME
+HOLD_CODES = {"INPUT_CAPACITY", "BUDGET_EXHAUSTED", "PROVIDER_RATE_CAPACITY", "CALL_LIMIT"}
+
+
+def _admission_lock(session):
+    # Same lock as the page coordinator. A reservation and its lease commit together.
+    session.execute(text("SELECT pg_advisory_xact_lock(6006001)"))
+
+
+def _binding(session, unit_id, *, lock=False):
+    stmt = (
+        select(ExtractionWorkUnit, ExtractionRun, OperationItem, ExtractionOperation, UnitExecution)
+        .join(ExtractionRun, ExtractionRun.id == ExtractionWorkUnit.run_id)
+        .join(
+            OperationItem,
+            (OperationItem.extraction_run_id == ExtractionRun.id) & OperationItem.owns_extraction,
+        )
+        .join(ExtractionOperation, ExtractionOperation.id == OperationItem.operation_id)
+        .join(UnitExecution, UnitExecution.work_unit_id == ExtractionWorkUnit.id)
+        .where(
+            ExtractionWorkUnit.id == unit_id, ExtractionOperation.policy["workflow"].astext == MODE
+        )
+    )
+    if lock:
+        stmt = stmt.with_for_update(of=(ExtractionOperation, ExtractionRun))
+    return session.execute(stmt).one_or_none()
+
+
+def _ledger(session, unit_id):
+    return (
+        session.execute(
+            select(DISPATCH).where(
+                DISPATCH.c.work_unit_id == unit_id,
+            )
+        )
+        .mappings()
+        .one_or_none()
+    )
+
+
+def _update_ledger(session, unit_id, **values):
+    session.execute(update(DISPATCH).where(DISPATCH.c.work_unit_id == unit_id).values(**values))
+
+
+def _fail(work, timestamp, reason, *, cancel=False):
+    work.status = US.CANCELLED if cancel else US.FAILED
+    work.finished_at, work.error_code = timestamp, reason
+
+
+def _allowed(session, settings, binding):
+    work, run, item, operation, _ = binding
+    return (
+        settings.extraction_unified_enabled
+        and settings.extraction_enabled
+        and not settings.enrichment_worker_only
+        and run.status in ACTIVE
+        and not operation.cancel_requested_at
+        and not item.cancel_requested_at
+        and (run.provider == ("fake" if settings.extraction_use_fake_provider else "openai"))
+        and (
+            run.provider == "fake"
+            or (settings.extraction_external_enabled and bool(settings.openai_api_key))
+        )
+        and operation.policy["profile_fingerprint"] == PROFILE.fingerprint
+        and operation.policy["pricing"]["basis"] == PRICING_BASIS
+        and operation.policy["transport"] == transport_policy(settings)
+        and work.status in UNIT_ACTIVE
+        and still_in_scope(session, operation, item)
+    )
+
+
+def _request(session, storage, binding):
+    work, run, _, operation, _ = binding
+    source = load_source(session, storage, run.id)
+    limits = TransportLimits(**operation.policy["transport"]["limits"])
+    if work.stage == "EQUIPMENT_RECOGNITION":
+        return build_recognition_request(source, selection=tuple(work.page_numbers), limits=limits)
+    selection = session.execute(
+        select(UNITS.c.member_ids).where(
+            UNITS.c.run_id == run.id, UNITS.c.unit_key == work.unit_key
+        )
+    ).scalar_one()
+    # The automatic planner only creates individual units or source-bound quantity groups.
+    recognition = read_recognition(session, run.id)
+    members = [row for row in recognition.occurrences if row.occurrence_id in selection]
+    proof = next(
+        (
+            proof
+            for proof in read_plan(session, run.id)["manifest"]["verified_configurations"]
+            if proof["member_ids"] == selection
+        ),
+        None,
+    )
+    evidence = (
+        tuple(SourceDescription(**loc) for loc in proof["evidence"])
+        if proof
+        else members[0].sources
+        if members[0].kind == "group"
+        else ()
+    )
+    return build_attribute_request(
+        source,
+        recognition,
+        occurrence_ids=tuple(selection),
+        common_selection=evidence,
+        limits=limits,
+    )
+
+
+def exposure(session, operation_id):
+    rows = session.execute(
+        select(DISPATCH.c.reserved_usd, DISPATCH.c.settled_usd).where(
+            DISPATCH.c.operation_id == operation_id,
+        )
+    )
+    spent, outstanding = Decimal(0), Decimal(0)
+    for reserved, settled in rows:
+        if settled is not None:
+            spent += settled
+        elif reserved is not None:
+            outstanding += reserved
+    return spent, outstanding
+
+
+def _count_start(session, settings, unit_id, request):
+    _admission_lock(session)
+    binding = _binding(session, unit_id, lock=True)
+    if not binding or binding[0].status != US.PENDING:
+        return False
+    work, _, _, operation, _ = binding
+    if not _allowed(session, settings, binding):
+        _fail(work, now(session), "AUTHORIZATION_UNAVAILABLE", cancel=True)
+        return False
+    if _ledger(session, unit_id) is not None:
+        return False
+    timestamp = now(session)
+    count_in_flight = session.scalar(
+        select(func.count())
+        .select_from(DISPATCH)
+        .join(
+            ExtractionWorkUnit,
+            ExtractionWorkUnit.id == DISPATCH.c.work_unit_id,
+        )
+        .where(
+            DISPATCH.c.input_tokens.is_(None),
+            DISPATCH.c.count_deadline > timestamp,
+            ExtractionWorkUnit.status == US.PENDING,
+        )
+    )
+    if count_in_flight >= settings.extraction_max_concurrent_global:
+        return False
+    counts_this_minute = session.scalar(
+        select(func.count())
+        .select_from(DISPATCH)
+        .where(DISPATCH.c.count_started_at > timestamp - timedelta(minutes=1))
+    )
+    if counts_this_minute >= settings.extraction_unified_requests_per_minute:
+        return False
+    session.execute(
+        insert(DISPATCH).values(
+            work_unit_id=unit_id,
+            operation_id=operation.id,
+            count_hash=request.count_sha256,
+            count_started_at=timestamp,
+            count_deadline=timestamp + timedelta(seconds=settings.extraction_timeout_seconds + 10),
+        )
+    )
+    return True
+
+
+def _count_finish(session, settings, unit_id, request, tokens):
+    binding = _binding(session, unit_id, lock=True)
+    if not binding or binding[0].status != US.PENDING:
+        return
+    work, _, _, operation, _ = binding
+    record = _ledger(session, unit_id)
+    timestamp = now(session)
+    if not _allowed(session, settings, binding):
+        _fail(work, timestamp, "AUTHORIZATION_UNAVAILABLE", cancel=True)
+    elif not record or record["count_deadline"] <= timestamp or tokens is None:
+        _fail(work, timestamp, "INPUT_COUNT_UNAVAILABLE")
+    else:
+        limits = TransportLimits(**operation.policy["transport"]["limits"])
+        if type(tokens) is int and 0 < tokens <= 2**31 - 1:
+            _update_ledger(session, unit_id, input_tokens=tokens)
+        try:
+            request.check_exact_input(tokens, limits)
+        except ValueError:
+            _fail(work, timestamp, "INPUT_CAPACITY")
+
+
+def _reserve(session, settings, unit_id, request):
+    _admission_lock(session)
+    binding = _binding(session, unit_id, lock=True)
+    if not binding or binding[0].status != US.PENDING:
+        return None
+    work, run, _, operation, delivery = binding
+    timestamp = now(session)
+    if not _allowed(session, settings, binding):
+        _fail(work, timestamp, "AUTHORIZATION_UNAVAILABLE", cancel=True)
+        return None
+    record = _ledger(session, unit_id)
+    if not record or not record["input_tokens"] or record["reserved_usd"] is not None:
+        return None
+    if (
+        record["count_hash"] != request.count_sha256
+        or work.execution_metadata["document_request_identity"] != request.identity
+    ):
+        _fail(work, timestamp, "REQUEST_BINDING_CHANGED")
+        return None
+    tokens = record["input_tokens"]
+    try:
+        request.check_exact_input(
+            tokens, TransportLimits(**operation.policy["transport"]["limits"])
+        )
+    except ValueError:
+        _fail(work, timestamp, "INPUT_CAPACITY")
+        return None
+    amount = reserve_cost(tokens)
+    spent, outstanding = exposure(session, operation.id)
+    ceiling = Decimal(operation.policy["ceiling_usd"])
+    if spent + amount > ceiling:
+        _fail(work, timestamp, "BUDGET_EXHAUSTED")
+        return None
+    if spent + outstanding + amount > ceiling:
+        return None
+    if tokens + PROFILE.max_output_tokens > settings.extraction_unified_tokens_per_minute:
+        _fail(work, timestamp, "PROVIDER_RATE_CAPACITY")
+        return None
+    running = list(
+        session.execute(
+            select(ExtractionWorkUnit.document_id)
+            .join(ExtractionRun, ExtractionRun.id == ExtractionWorkUnit.run_id)
+            .where(
+                ExtractionRun.execution_purpose == "EXTRACTION",
+                ExtractionWorkUnit.status == US.RUNNING,
+            )
+        ).scalars()
+    )
+    if (
+        len(running) >= settings.extraction_max_concurrent_global
+        or running.count(run.document_id) >= settings.extraction_max_concurrent_per_run
+    ):
+        return None
+    rpm, tpm = session.execute(
+        select(
+            func.count(),
+            func.coalesce(func.sum(cast(DISPATCH.c.input_tokens, Numeric)), 0),
+        )
+        .select_from(DISPATCH)
+        .join(UnitExecution, UnitExecution.work_unit_id == DISPATCH.c.work_unit_id)
+        .where(UnitExecution.provider_started_at > timestamp - timedelta(minutes=1))
+    ).one()
+    if (
+        rpm >= settings.extraction_unified_requests_per_minute
+        or tpm + tokens + (rpm + 1) * PROFILE.max_output_tokens
+        > settings.extraction_unified_tokens_per_minute
+    ):
+        return None
+    control = session.get(RunExecution, run.id)
+    if control.calls_admitted >= control.configuration["max_calls"]:
+        _fail(work, timestamp, "CALL_LIMIT")
+        return None
+    control.calls_admitted += 1
+    _update_ledger(session, unit_id, reserved_usd=amount)
+    if run.status == RS.PENDING:
+        run.status, run.started_at = RS.RUNNING, timestamp
+    token = uuid4()
+    deadline = timestamp + timedelta(seconds=settings.extraction_timeout_seconds + 15)
+    work.status, work.started_at, work.heartbeat_at = US.RUNNING, timestamp, timestamp
+    work.lease_expires_at = deadline
+    delivery.token, delivery.hard_deadline_at = token, deadline
+    delivery.provider_started_at, delivery.provider_request_hash = timestamp, request.body_sha256
+    return token
+
+
+def _receipt_key(work, operation):
+    days = operation.policy["transport"]["retention_days"]
+    return f"{audit_prefix(days, work.stage)}{work.id}/response.json"
+
+
+def _save_response(storage, key, raw):
+    if len(raw) > MAX_RESPONSE_BYTES:
+        raise ValueError("Response exceeds the restricted audit cap")
+    try:
+        storage.put(key, BytesIO(raw), len(raw), "application/json")
+    except ObjectAlreadyExists:
+        if _load_response(storage, key) != raw:
+            raise ValueError("A different response is already retained for this attempt") from None
+
+
+def _load_response(storage, key):
+    with closing(storage.get(key)) as stream:
+        raw = stream.read(MAX_RESPONSE_BYTES + 1)
+    if len(raw) > MAX_RESPONSE_BYTES:
+        raise ValueError("Response exceeds the restricted audit cap")
+    return raw
+
+
+def _settle(session, settings, unit_id, request, raw, token):
+    _admission_lock(session)
+    binding = _binding(session, unit_id, lock=True)
+    work, run, _, operation, delivery = binding
+    record = _ledger(session, unit_id)
+    if record["settled_usd"] is not None or delivery.token != token:
+        return
+    if delivery.provider_request_hash != request.body_sha256:
+        raise ValueError("Response cannot bind to the dispatched request")
+    usage = generation_usage(raw, record["input_tokens"])
+    timestamp = now(session)
+    if usage.cost > record["reserved_usd"]:
+        raise ValueError("Response exceeds the pinned financial reservation")
+    usable = (
+        work.status == US.RUNNING
+        and work.lease_expires_at > timestamp
+        and _allowed(session, settings, binding)
+    )
+    if usable:
+        session.execute(
+            text("SELECT set_config('powerforge.extraction_lease_token',:token,true)"),
+            {"token": str(token)},
+        )
+        audit = RetainedOutput(
+            _receipt_key(work, operation),
+            digest(raw),
+            len(raw),
+            delivery.provider_started_at
+            + timedelta(days=operation.policy["transport"]["retention_days"]),
+        )
+        publish_result(
+            session,
+            work,
+            request,
+            raw,
+            audit,
+            finished_at=timestamp,
+            telemetry=ExtractionAICall(
+                run_id=run.id,
+                document_id=run.document_id,
+                processing_run_id=run.processing_run_id,
+                work_unit_id=work.id,
+                provider=run.provider,
+                model=PROFILE.model,
+                prompt_version=(
+                    PROFILE.recognition_prompt_version
+                    if request.stage == "recognition"
+                    else PROFILE.attribute_prompt_version
+                ),
+                prompt_hash=request.body_sha256,
+                schema_version=PROFILE.key,
+                outcome=AICallOutcome.SUCCEEDED,
+                started_at=work.started_at,
+                finished_at=timestamp,
+                duration_ms=int((timestamp - work.started_at).total_seconds() * 1000),
+                input_tokens=usage.input_tokens,
+                cached_input_tokens=usage.cached_tokens,
+                output_tokens=usage.output_tokens,
+                estimated_cost_usd=usage.cost,
+                pricing_basis=PRICING_BASIS,
+            ),
+        )
+    elif work.status == US.RUNNING:
+        _fail(work, timestamp, "RETAINED_RESPONSE_NOT_PUBLISHED")
+    _update_ledger(
+        session,
+        unit_id,
+        settled_usd=usage.cost,
+        response_sha256=digest(raw),
+        reconciliation=None if usable else "Retained response settled without publication",
+    )
+
+
+def _record_transport_failure(factory, unit_id, token, raw=None):
+    with factory.begin() as session:
+        _admission_lock(session)
+        binding = _binding(session, unit_id, lock=True)
+        if not binding:
+            return
+        work, _, _, _, delivery = binding
+        record = _ledger(session, unit_id)
+        if delivery.token != token or record["settled_usd"] is not None:
+            return
+        reason = UNKNOWN
+        if raw is not None:
+            try:
+                usage = generation_usage(raw, record["input_tokens"])
+            except (ValueError, RecursionError):
+                pass
+            else:
+                _update_ledger(
+                    session,
+                    unit_id,
+                    settled_usd=usage.cost,
+                    reconciliation="Usage known, response audit unavailable",
+                )
+                reason = "RESPONSE_AUDIT_UNAVAILABLE"
+        if work.status == US.RUNNING:
+            _fail(work, now(session), reason)
+
+
+def execute_unit(unit_id, factory, storage, settings, provider_factory, audit_factory):
+    """One queue notification. Only a first committed count or reservation can dispatch."""
+    with factory() as session:
+        binding = _binding(session, unit_id)
+        if not binding or binding[0].status != US.PENDING:
+            return
+        permitted = _allowed(session, settings, binding)
+        if permitted:
+            key = _receipt_key(binding[0], binding[3])
+            stage = binding[0].stage
+            try:
+                request = _request(session, storage, binding)
+            except (ValueError, StorageError, OSError, RuntimeError):
+                request = None
+        else:
+            request = None
+    if request is None:
+        with factory.begin() as session:
+            binding = _binding(session, unit_id, lock=True)
+            if binding and binding[0].status == US.PENDING:
+                _fail(
+                    binding[0],
+                    now(session),
+                    "SOURCE_UNAVAILABLE" if permitted else "AUTHORIZATION_UNAVAILABLE",
+                    cancel=not permitted,
+                )
+        return
+
+    # Verify audit storage and construct the transport before authorizing a generation.
+    try:
+        audit = audit_factory(stage, settings.extraction_response_audit_retention_days)
+        provider = provider_factory()
+    except Exception:
+        with factory.begin() as session:
+            binding = _binding(session, unit_id, lock=True)
+            if binding and binding[0].status == US.PENDING:
+                _fail(binding[0], now(session), "PROVIDER_OR_AUDIT_UNAVAILABLE")
+        return
+    with factory.begin() as session:
+        count = _count_start(session, settings, unit_id, request)
+    if count:
+        try:
+            exact = provider.count(request.count_wire)
+        except Exception:
+            exact = None
+        with factory.begin() as session:
+            _count_finish(session, settings, unit_id, request, exact)
+    with factory.begin() as session:
+        token = _reserve(session, settings, unit_id, request)
+    if token is None:
+        return
+    try:
+        raw = provider.generate(request.wire)
+    except Exception:
+        _record_transport_failure(factory, unit_id, token)
+        return
+    try:
+        _save_response(audit, key, raw)
+    except (StorageError, ValueError):
+        _record_transport_failure(factory, unit_id, token, raw)
+        return
+    try:
+        with factory.begin() as session:
+            _settle(session, settings, unit_id, request, raw, token)
+    except (ValueError, RecursionError):
+        _record_transport_failure(factory, unit_id, token)
+    # A failed transaction leaves the fixed receipt for the reconciler. No generation is repeated.
+
+
+def _recover_unit(factory, storage, settings, audit_factory, unit_id):
+    with factory() as session:
+        binding = _binding(session, unit_id)
+        work, _, _, operation, delivery = binding
+        record = _ledger(session, unit_id)
+        if work.status == US.PENDING:
+            expired_count = (
+                record
+                and record["input_tokens"] is None
+                and record["count_deadline"] <= now(session)
+            )
+            if not expired_count:
+                return
+        elif (
+            not record
+            or record["reserved_usd"] is None
+            or record["settled_usd"] is not None
+            or (work.status not in (US.RUNNING, US.FAILED, US.CANCELLED))
+        ):
+            return
+        else:
+            expired_count = False
+            stage, token, key = work.stage, delivery.token, _receipt_key(work, operation)
+            days = operation.policy["transport"]["retention_days"]
+            try:
+                # Billing recovery requires no original source or rerendering.
+                raw = _load_response(audit_factory(stage, days), key)
+            except (StorageError, ValueError, OSError, RuntimeError):
+                raw = None
+            request = None
+            if (
+                raw is not None
+                and work.status == US.RUNNING
+                and work.lease_expires_at > now(session)
+                and _allowed(session, settings, binding)
+            ):
+                try:
+                    request = _request(session, storage, binding)
+                except (StorageError, ValueError, OSError, RuntimeError):
+                    pass
+    with factory.begin() as session:
+        _admission_lock(session)
+        binding = _binding(session, unit_id, lock=True)
+        work, _, _, _, delivery = binding
+        record = _ledger(session, unit_id)
+        timestamp = now(session)
+        if expired_count:
+            if work.status == US.PENDING and record["input_tokens"] is None:
+                _fail(work, timestamp, "INPUT_COUNT_INTERRUPTED")
+            return
+        if not record or record["settled_usd"] is not None or not record["reserved_usd"]:
+            return
+        if raw is not None:
+            try:
+                usage = generation_usage(raw, record["input_tokens"])
+            except (ValueError, RecursionError):
+                if work.status == US.RUNNING:
+                    _fail(work, timestamp, UNKNOWN)
+                return
+            if request is not None:
+                _settle(session, settings, unit_id, request, raw, token)
+            else:
+                _update_ledger(
+                    session,
+                    unit_id,
+                    settled_usd=usage.cost,
+                    response_sha256=digest(raw),
+                    reconciliation="Late retained response settled without publication",
+                )
+                if work.status == US.RUNNING:
+                    _fail(work, timestamp, "RETAINED_RESPONSE_NOT_PUBLISHED")
+        elif work.status == US.RUNNING and work.lease_expires_at <= timestamp:
+            _fail(work, timestamp, UNKNOWN)
+
+
+def reconcile_charge(
+    session, operation_id, work_unit_id, *, verified_cost: Decimal, reference: str
+):
+    """Trusted internal reconciliation of a terminal attempt using a billing receipt."""
+    _admission_lock(session)
+    binding = _binding(session, work_unit_id, lock=True)
+    if binding is None or binding[3].id != operation_id or binding[0].status != US.FAILED:
+        raise ValueError("Reconciliation requires the operation's terminal attempt")
+    entry = _ledger(session, work_unit_id)
+    if (
+        entry is None
+        or entry["reserved_usd"] is None
+        or not verified_cost.is_finite()
+        or not 0 <= verified_cost <= entry["reserved_usd"]
+        or not reference.strip()
+    ):
+        raise ValueError("Billing receipt does not fit the pinned exposure")
+    if entry["settled_usd"] is not None:
+        if entry["settled_usd"] != verified_cost or entry["reconciliation"] != reference:
+            raise ValueError("Conflicting billing reconciliation")
+        return
+    _update_ledger(session, work_unit_id, settled_usd=verified_cost, reconciliation=reference)
+    binding[3].next_check_at = now(session)
+
+
+def _items(session, operation_id):
+    return list(
+        session.scalars(
+            select(OperationItem)
+            .where(OperationItem.operation_id == operation_id)
+            .order_by(OperationItem.revision_document_id)
+        )
+    )
+
+
+def _units(session, run_id):
+    return list(
+        session.scalars(
+            select(ExtractionWorkUnit)
+            .where(ExtractionWorkUnit.run_id == run_id)
+            .order_by(ExtractionWorkUnit.id)
+        )
+    )
+
+
+def _progress(session, storage, settings, operation, item):
+    if item.extraction_run_id is None:
+        return
+    run = session.get(ExtractionRun, item.extraction_run_id, with_for_update=True)
+    if run.status not in ACTIVE:
+        return
+    units = _units(session, run.id)
+    if (
+        not settings.extraction_unified_enabled
+        or operation.policy["profile_fingerprint"] != PROFILE.fingerprint
+        or not still_in_scope(session, operation, item)
+    ):
+        item.cancel_requested_at = item.cancel_requested_at or now(session)
+    cancelled = operation.cancel_requested_at or item.cancel_requested_at
+    if cancelled:
+        control = session.get(RunExecution, run.id)
+        control.cancel_requested_at = control.cancel_requested_at or now(session)
+        for work in units:
+            if work.status == US.PENDING:
+                _fail(work, now(session), "EXTRACTION_CANCELLED", cancel=True)
+    elif read_plan(session, run.id) is None and read_recognition(session, run.id) is not None:
+        source = load_source(session, storage, run.id, allow_missing=True)
+        plan = seal_plan(
+            session,
+            run.id,
+            source,
+            limits=TransportLimits(**operation.policy["transport"]["limits"]),
+        )
+        units.extend(
+            enqueue_attempt(session, run, request.unit.unit_id) for request in plan.requests
+        )
+        run.units_total = len(units)
+    manifest = read_plan(session, run.id)
+    completed = [work for work in units if work.status == US.COMPLETED]
+    run.units_completed = len(completed)
+    run.pages_processed = len({page for work in completed for page in work.page_numbers})
+    if any(work.status in UNIT_ACTIVE for work in units):
+        return
+    if cancelled:
+        run.status, run.error_code = RS.CANCELLED, "EXTRACTION_CANCELLED"
+    elif completed and len(completed) == len(units):
+        run.status = RS.COMPLETED
+        # A completed request stream may still contain held routes or partial admission.
+        if manifest and manifest["manifest"]["status"] in {"partial", "blocked"}:
+            run.error_code = "ROUTING_ISSUES"
+    elif completed:
+        run.status, run.error_code = RS.PARTIALLY_COMPLETED, "UNSUCCESSFUL_WORK_UNITS"
+    else:
+        run.status, run.error_code = RS.FAILED, "RECOGNITION_DID_NOT_COMPLETE"
+    run.finished_at = now(session)
+
+
+def reconcile(factory, storage, settings, audit_factory, limit=20):
+    """Recover receipts, resume local routing, then close settled operations."""
+    with factory() as session:
+        due = list(
+            session.scalars(
+                select(ExtractionOperation.id)
+                .where(
+                    ExtractionOperation.policy["workflow"].astext == MODE,
+                    ExtractionOperation.next_check_at <= now(session),
+                )
+                .order_by(ExtractionOperation.next_check_at, ExtractionOperation.id)
+                .limit(limit)
+            )
+        )
+    for operation_id in due:
+        with factory() as session:
+            unit_ids = list(
+                session.scalars(
+                    select(ExtractionWorkUnit.id)
+                    .join(
+                        OperationItem,
+                        OperationItem.extraction_run_id == ExtractionWorkUnit.run_id,
+                    )
+                    .where(OperationItem.operation_id == operation_id)
+                )
+            )
+        for unit_id in unit_ids:
+            try:
+                _recover_unit(factory, storage, settings, audit_factory, unit_id)
+            except SQLAlchemyError:
+                continue
+        with factory.begin() as session:
+            operation = session.get(ExtractionOperation, operation_id, with_for_update=True)
+            items = _items(session, operation_id)
+            for item in items:
+                try:
+                    with session.begin_nested():
+                        _progress(session, storage, settings, operation, item)
+                except StorageError:
+                    # A missing source is held visibly, with the admitted inventory retained.
+                    item.blocked_reason = "ROUTING_SOURCE_UNAVAILABLE"
+            pending = any(
+                session.get(ExtractionRun, item.extraction_run_id).status in ACTIVE
+                for item in items
+                if item.extraction_run_id is not None
+            )
+            _, outstanding = exposure(session, operation_id)
+            operation.next_check_at = (
+                now(session) + timedelta(seconds=settings.extraction_recovery_interval_seconds)
+                if pending or outstanding
+                else None
+            )
+
+
+def detail(session, operation):
+    spent, outstanding = exposure(session, operation.id)
+    items = []
+    for item in _items(session, operation.id):
+        if item.extraction_run_id is None:
+            items.append(
+                {
+                    "revision_document_id": item.revision_document_id,
+                    "run_id": None,
+                    "phase": "blocked",
+                    "blocked_reason": item.blocked_reason,
+                    "selected_pages": item.selection["pages"],
+                    "eligible_units": 0,
+                    "settled": 0,
+                }
+            )
+            continue
+        run = session.get(ExtractionRun, item.extraction_run_id)
+        plan = read_plan(session, run.id)
+        inventory = read_recognition(session, run.id)
+        occurrences = inventory.occurrences if inventory else ()
+        units = _units(session, run.id)
+        held = [work.error_code for work in units if work.error_code in HOLD_CODES]
+        partial_admission = any(
+            work.status == US.COMPLETED and work.output_counts.get("diagnostics", 0)
+            for work in units
+        )
+        phase = run.status.value.lower()
+        if run.status in ACTIVE:
+            phase = "extracting" if plan else "routing" if inventory else "recognizing"
+        elif run.status == RS.FAILED and held:
+            phase = "blocked"
+        elif run.status == RS.COMPLETED and plan:
+            route_status = plan["manifest"]["status"]
+            if route_status in {"blocked", "empty"}:
+                phase = route_status
+            elif route_status == "partial" or partial_admission:
+                phase = "partial"
+        items.append(
+            {
+                "revision_document_id": item.revision_document_id,
+                "run_id": run.id,
+                "phase": phase,
+                "inventory_count": len(occurrences) if inventory else None,
+                "individual_count": sum(row.kind == "individual" for row in occurrences)
+                if inventory
+                else None,
+                "group_quantities": [row.quantity for row in occurrences if row.kind == "group"],
+                "eligible_units": len(plan["manifest"]["units"]) if plan else None,
+                "shared_units": sum(
+                    row["unit"]["kind"] == "common_configuration"
+                    for row in plan["manifest"]["units"]
+                )
+                if plan
+                else None,
+                "dispatch_holds": held,
+                "routing_holds": sum(
+                    d["disposition"] == "held" for d in plan["manifest"]["decisions"]
+                )
+                if plan
+                else None,
+                "settled": sum(work.status not in UNIT_ACTIVE for work in units),
+                "failed_jobs": sum(
+                    work.status == US.FAILED and work.error_code not in HOLD_CODES for work in units
+                ),
+                "errors": [work.error_code for work in units if work.error_code],
+                "blocked_reason": item.blocked_reason,
+                "selected_pages": item.selection["pages"],
+            }
+        )
+    return {
+        "id": operation.id,
+        "workflow": MODE,
+        "items": items,
+        "phase": "awaiting_reconciliation"
+        if outstanding
+        and all(item["phase"] not in {"extracting", "routing", "recognizing"} for item in items)
+        else "active"
+        if operation.next_check_at
+        else "settled",
+        "ceiling_usd": operation.policy["ceiling_usd"],
+        "settled_usd": str(spent),
+        "reserved_usd": str(outstanding),
+        "remaining_usd": str(Decimal(operation.policy["ceiling_usd"]) - spent - outstanding),
+        "cancel_requested": bool(operation.cancel_requested_at),
+    }

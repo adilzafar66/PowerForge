@@ -1,9 +1,10 @@
 """Phase 6F review, consent and recovery at the revision boundary."""
 
-from typing import Literal
+from dataclasses import asdict
+from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import Field, StrictBool, StrictInt, field_validator, model_validator
 from sqlalchemy import select
 
@@ -19,6 +20,9 @@ from powerforge_api.services.extraction_operations import operation_detail
 from powerforge_api.services.extraction_register import revision_read_only
 from powerforge_api.services.revision_writes import lock_writable_revision
 from powerforge_document_processing.models import RevisionDocument
+from powerforge_document_processing.storage.base import ObjectStorage
+from powerforge_document_processing.storage.factory import get_object_storage
+from powerforge_extraction.errors import ExtractionConflict, ExtractionNotFound
 from powerforge_extraction.operation_models import ExtractionOperation, OperationItem
 from powerforge_extraction.operation_plan import (
     MAX_DOCUMENTS,
@@ -35,6 +39,16 @@ from powerforge_extraction.operations import (
     issue_preview,
     retry_operation_item,
 )
+from powerforge_extraction.unified import execution as unified_execution
+from powerforge_extraction.unified import launch as unified_launch
+from powerforge_extraction.unified.persistence import (
+    read_claims,
+    read_plan,
+    read_recognition,
+    read_result_history,
+)
+
+StorageDep = Annotated[ObjectStorage, Depends(get_object_storage)]
 
 router = APIRouter(
     prefix="/api/projects/{project_id}/revisions/{revision_id}/extraction/operations",
@@ -67,6 +81,10 @@ class StartRequest(Contract):
         return value
 
 
+class UnifiedStartRequest(StartRequest):
+    selection: unified_launch.UnifiedSelection
+
+
 class RetryRequest(Contract):
     revision_document_id: UUID
     step: Literal["layout", "resume", "auto"] | None = None
@@ -96,10 +114,11 @@ def sources(
 ):
     with model_api_errors():
         readonly = revision_read_only(session, project_id, revision_id)
+        options = (
+            unified_launch.source_options if settings.extraction_unified_enabled else source_options
+        )
         return {
-            **source_options(
-                session, settings, project_id, revision_id, body.revision_document_ids
-            ),
+            **options(session, settings, project_id, revision_id, body.revision_document_ids),
             "read_only": readonly,
         }
 
@@ -108,11 +127,22 @@ def sources(
 def preview(
     project_id: UUID,
     revision_id: UUID,
-    body: OperationSelection,
+    body: OperationSelection | unified_launch.UnifiedSelection,
     session: SessionDep,
     settings: SettingsDep,
+    storage: StorageDep,
 ):
     with action_errors(session):
+        if settings.extraction_unified_enabled:
+            if not isinstance(body, unified_launch.UnifiedSelection):
+                raise ExtractionConflict("Submit a document-scoped extraction preview.")
+            response = unified_launch.preview_operation(
+                session, settings, storage, project_id, revision_id, body
+            )
+            session.commit()
+            return response
+        if not isinstance(body, OperationSelection):
+            raise ExtractionConflict("Unified extraction is disabled.")
         readonly = revision_read_only(session, project_id, revision_id)
         result = preview_operation(session, settings, project_id, revision_id, body)
         if readonly:
@@ -126,12 +156,31 @@ def preview(
 def start(
     project_id: UUID,
     revision_id: UUID,
-    body: StartRequest,
+    body: StartRequest | UnifiedStartRequest,
     session: SessionDep,
     settings: SettingsDep,
+    storage: StorageDep,
 ):
     with action_errors(session):
         lock_writable_revision(session, project_id, revision_id)
+        if settings.extraction_unified_enabled:
+            if not isinstance(body, UnifiedStartRequest):
+                raise ExtractionConflict("Authorize a document-scoped extraction preview.")
+            operation = unified_launch.launch(
+                session,
+                settings,
+                storage,
+                project_id,
+                revision_id,
+                body.request_key,
+                body.review_hash,
+                body.selection,
+            )
+            operation_id = operation.id
+            session.commit()
+            return {"id": operation_id}
+        if not isinstance(body.selection, OperationSelection):
+            raise ExtractionConflict("Unified extraction is disabled.")
         operation = admit_operation(
             session,
             settings,
@@ -193,6 +242,8 @@ def detail(
     with action_errors(session):
         operation = get_operation(session, project_id, revision_id, operation_id)
         readonly = revision_read_only(session, project_id, revision_id)
+        if operation.policy.get("workflow") == unified_launch.MODE:
+            return unified_execution.detail(session, operation)
         return operation_detail(session, settings, operation, can_write=not readonly)
 
 
@@ -207,6 +258,14 @@ def cancel(
     with action_errors(session):
         lock_writable_revision(session, project_id, revision_id)
         operation = get_operation(session, project_id, revision_id, operation_id, lock=True)
+        if operation.policy.get("workflow") == unified_launch.MODE:
+            if operation.next_check_at:
+                from powerforge_extraction.operations import now
+
+                operation.cancel_requested_at = operation.cancel_requested_at or now(session)
+                operation.next_check_at = now(session)
+                session.commit()
+            return unified_execution.detail(session, operation)
         if operation_detail(session, settings, operation, can_write=True)["can_cancel"]:
             cancel_operation(session, settings, operation)
         session.commit()
@@ -225,6 +284,17 @@ def cancel_document(
     with action_errors(session):
         lock_writable_revision(session, project_id, revision_id)
         operation = get_operation(session, project_id, revision_id, operation_id, lock=True)
+        if operation.policy.get("workflow") == unified_launch.MODE:
+            from powerforge_extraction.operations import now
+
+            item = session.get(OperationItem, (operation_id, revision_document_id))
+            if item is None:
+                raise ExtractionNotFound("Extraction document not found.")
+            if operation.next_check_at:
+                item.cancel_requested_at = item.cancel_requested_at or now(session)
+                operation.next_check_at = now(session)
+                session.commit()
+            return unified_execution.detail(session, operation)
         cancel_operation_item(session, settings, operation, revision_document_id)
         session.commit()
         return operation_detail(session, settings, operation, can_write=True)
@@ -243,6 +313,8 @@ def retry(
     with action_errors(session):
         lock_writable_revision(session, project_id, revision_id)
         operation = get_operation(session, project_id, revision_id, operation_id, lock=True)
+        if operation.policy.get("workflow") == unified_launch.MODE:
+            raise ExtractionConflict("Document extraction does not retry a dispatched attempt.")
         retry_operation_item(
             session,
             settings,
@@ -258,3 +330,38 @@ def retry(
         session.commit()
         dispatch_committed(session, settings, enqueue)
         return operation_detail(session, settings, operation, can_write=True)
+
+
+@router.get("/{operation_id}/items/{revision_document_id}/results")
+def document_results(
+    project_id: UUID,
+    revision_id: UUID,
+    operation_id: UUID,
+    revision_document_id: UUID,
+    session: SessionDep,
+):
+    with action_errors(session):
+        revision_read_only(session, project_id, revision_id)
+        operation = get_operation(session, project_id, revision_id, operation_id)
+        item = session.get(OperationItem, (operation_id, revision_document_id))
+        source = session.get(RevisionDocument, revision_document_id)
+        if (
+            operation.policy.get("workflow") != unified_launch.MODE
+            or item is None
+            or source is None
+            or source.status != "INCLUDED"
+            or source.revision_id != revision_id
+            or source.project_id != project_id
+            or source.document_id != item.document_id
+        ):
+            raise ExtractionNotFound("Document extraction result not found.")
+        if item.extraction_run_id is None:
+            return {"inventory": [], "unresolved": [], "plan": None, "claims": [], "admissions": []}
+        inventory = read_recognition(session, item.extraction_run_id)
+        return {
+            "inventory": [asdict(row) for row in inventory.occurrences] if inventory else [],
+            "unresolved": inventory.unresolved if inventory else [],
+            "plan": read_plan(session, item.extraction_run_id),
+            "claims": read_claims(session, item.extraction_run_id),
+            "admissions": read_result_history(session, item.extraction_run_id),
+        }

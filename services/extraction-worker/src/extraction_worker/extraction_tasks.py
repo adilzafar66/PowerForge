@@ -10,7 +10,11 @@ from powerforge_document_processing.storage.factory import build_s3_storage
 from powerforge_extraction.enqueue import UNIT_TASK, CeleryExtractionEnqueue
 from powerforge_extraction.execution import execute_unit
 from powerforge_extraction.extraction_profile import provider_available
+from powerforge_extraction.models import ExtractionRun, ExtractionWorkUnit
 from powerforge_extraction.orchestration import Claim, ExtractionCoordinator
+from powerforge_extraction.response_audit import response_audit_writer
+from powerforge_extraction.unified import execution as document_execution
+from powerforge_extraction.unified.profile import PROFILE as DOCUMENT_PROFILE
 from powerforge_shared.config import get_settings
 
 
@@ -39,7 +43,32 @@ def provider_for(claim: Claim) -> ExtractionProvider:
 def execute_work_unit(unit_id: str) -> None:
     settings = get_settings()
     factory = sessionmaker(bind=_engine(), autoflush=False, expire_on_commit=False)
-    execute_unit(UUID(unit_id), factory, build_s3_storage(settings), settings, provider_for)
+    key = UUID(unit_id)
+    with factory() as session:
+        work = session.get(ExtractionWorkUnit, key)
+        run = session.get(ExtractionRun, work.run_id) if work else None
+        document_profile = run is not None and run.profile_version == DOCUMENT_PROFILE.key
+    storage = build_s3_storage(settings)
+    if document_profile:
+        from extraction_worker.openai_document_extraction import (
+            FakeDocumentExtraction,
+            OpenAIDocumentExtraction,
+        )
+
+        document_execution.execute_unit(
+            key,
+            factory,
+            storage,
+            settings,
+            lambda: (
+                FakeDocumentExtraction()
+                if settings.extraction_use_fake_provider
+                else OpenAIDocumentExtraction(settings)
+            ),
+            lambda stage, days: response_audit_writer(settings, days, stage),
+        )
+    else:
+        execute_unit(key, factory, storage, settings, provider_for)
     with factory.begin() as session:
         ExtractionCoordinator(session, settings).dispatch(
             CeleryExtractionEnqueue(celery_app), purpose=None

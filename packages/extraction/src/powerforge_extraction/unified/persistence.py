@@ -99,6 +99,7 @@ def create_workflow(
     *,
     provider: str = "openai",
     requested_by: UUID | None = None,
+    launch_identity: str | None = None,
 ) -> ExtractionRun:
     """Register an immutable launch input and coalesce the same active workflow."""
     require_extraction_schema(session)
@@ -128,6 +129,7 @@ def create_workflow(
         "format": source.format,
         "representation": PROFILE.source_representation,
         "renderer": dict(source.versions),
+        "launch_identity": launch_identity,
         "blocks": [
             {
                 "page": page.number,

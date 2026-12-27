@@ -236,7 +236,7 @@ class ExtractionCoordinator:
         if unit is None:
             return None
         run = self._run(unit.run_id)
-        if run.execution_purpose != purpose:
+        if run.execution_purpose != purpose or run.profile_version == "unified-terra-low-v1":
             return None
         control = self._execution(run.id)
         unit = self.session.get(ExtractionWorkUnit, unit_id, populate_existing=True)
@@ -761,6 +761,8 @@ class ExtractionCoordinator:
         from powerforge_extraction.operations import check_retry_slots, lock_retry_operations
 
         run = self._run(run_id)
+        if run.profile_version == "unified-terra-low-v1":
+            raise ExtractionConflict("Use the document extraction operation for this run")
         operations = lock_retry_operations(self.session, run_id)
         if run.execution_purpose != purpose:
             raise ExtractionNotFound("Run not found")
@@ -846,6 +848,8 @@ class ExtractionCoordinator:
 
     def cancel(self, run_id: UUID, *, purpose: str = "EXTRACTION") -> ExtractionRun:
         run = self._run(run_id)
+        if run.profile_version == "unified-terra-low-v1":
+            raise ExtractionConflict("Use the document extraction operation for this run")
         if run.execution_purpose != purpose:
             raise ExtractionNotFound("Run not found")
         if run.status == RS.CANCELLED:
@@ -911,6 +915,7 @@ class ExtractionCoordinator:
                 .join(RunExecution, RunExecution.run_id == ExtractionRun.id)
                 .where(
                     ExtractionRun.status.in_(ACTIVE),
+                    ExtractionRun.profile_version != "unified-terra-low-v1",
                     or_(expired_at.is_not(None), ~has_active_units, has_blocked_units),
                 )
                 .order_by(expired_at.asc().nulls_last(), ExtractionRun.id)
