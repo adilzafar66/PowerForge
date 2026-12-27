@@ -55,7 +55,7 @@ class ResponseAudit(Base):
 
     work_unit_id: Mapped[UUID] = mapped_column(primary_key=True)
     run_id: Mapped[UUID]
-    document_page_id: Mapped[UUID]
+    document_page_id: Mapped[UUID | None]
     stage: Mapped[str] = mapped_column(server_default="ATTRIBUTE_EXTRACTION")
     request_hash: Mapped[str]
     attribute_reasoning_effort: Mapped[str | None]

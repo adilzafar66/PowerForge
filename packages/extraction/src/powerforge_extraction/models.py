@@ -113,7 +113,8 @@ class ExtractionRun(Record, Base):
             "jsonb_typeof(selected_pages) = 'array' AND jsonb_array_length(selected_pages) > 0 "
             "AND jsonb_typeof(stages) = 'array' AND jsonb_array_length(stages) > 0 AND "
             "jsonb_typeof(input_artifact_ids) = 'array' AND "
-            "jsonb_array_length(input_artifact_ids) > 0",
+            "(profile_version = 'unified-terra-low-v1' "
+            "OR jsonb_array_length(input_artifact_ids) > 0)",
             name="ck_extraction_runs_inputs",
         ),
         CheckConstraint(
