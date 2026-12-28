@@ -7,7 +7,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Focus, Info, Network, Scan } from
 import { formatDateShort } from "@/lib/projects";
 import { ClaimEngineeringReview } from "@/components/claim-engineering-review";
 import { useExtractionStatuses } from "@/components/document-extraction-panel";
-import { attributeSummaryValue, EvidencePagination, extractionWarning, PanelMessage, readableKey } from "@/components/extraction-evidence-ui";
+import { attributeBrowserName, attributeSummaryValue, EvidencePagination, extractionWarning, PanelMessage, readableKey } from "@/components/extraction-evidence-ui";
 import { clearEvidenceContext, ExtractionRunHistory } from "@/components/extraction-run-history";
 import { docButtonClass, StatusChip } from "@/components/documents-ui";
 import { Disclosure } from "@/components/ui/disclosure";
@@ -224,6 +224,7 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
   const documentMember = groupId ? documentRows?.get(groupId) : undefined;
   const matchedDocumentMember = groupId ? matchedDocumentRows?.get(groupId) : undefined;
   const memberGroup = documentMember?.group ?? members?.group;
+  const memberDefinition = registry.data?.equipment_types.find((item) => item.key === memberGroup?.registry_type);
   const selected = browser.candidate;
   const items = members?.items ?? [];
   const candidates = selected && !items.some((item) => item.id === selected.id) ? [selected, ...items] : items;
@@ -526,28 +527,33 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
           </section>}
         {opened && attributes.size > 0 && (
           <section aria-label="Equipment attributes" className="divide-y divide-border overflow-hidden rounded-[9px] border border-border bg-panel">
-            {[...attributes.entries()].map(([attributeKey, assertions]) => <div key={attributeKey} className="divide-y divide-border">
-              {assertions.length > 1 && <p className="m-0 bg-[var(--pf-surface-subtle)] px-[11px] py-2 text-workspace-caption font-bold text-ink">
-                {assertions[0].attribute_display_name} <span className="ml-1 font-medium text-muted">· {assertions.length} values</span>
-              </p>}
-              {assertions.map((candidate) => <AttributeRow key={candidate.id} grouped={assertions.length > 1} candidate={candidate} expanded={candidate.id === browser.candidateId}
-                browser={browser} highlighted={highlighted} onSelect={() => pick(candidate)}
-                onOwner={(id) => update({
-                  equipmentGroup: id, memberCursor: null, fragment: null,
-                  candidate: candidate.owner_mode === "UNCERTAIN" ? null : candidate.id,
-                })}
-                onLocate={(id) => candidate.document
-                  ? locateDocument(candidate.document.locations.find((location) => location.id === id)!)
-                  : locateFragment(id)}>
-                {candidate.document && documentMember && runId && <ClaimEngineeringReview scope={scope} run={runId} queryKey={browser.unifiedKey}
-                  claim={candidate.document.claim} member={candidate.document.member}
-                  memberNames={candidate.document.claim.members.map((member) => documentRows?.get(member.occurrence_id)?.group.label ?? "Equipment member")}
-                  peerClaims={documentMember.observations.flatMap((observation) => observation.document ? [observation.document.claim] : [])}
-                  locator={browser.selectedFragment} currentPage={page}
-                  locate={(pageNumber, id) => update({ fragment: id, page: pageNumber, evidencePage: currentOnly ? scopePage : null })}
-                  canReview={canMutate && !!document?.can_review} pages={documentMember.unitPages} />}
-              </AttributeRow>)}
-            </div>)}
+            {[...attributes.entries()].map(([attributeKey, assertions]) => {
+              const grouped = assertions.length > 1;
+              const definition = memberDefinition?.attributes.find((item) => item.key === attributeKey);
+              const name = attributeBrowserName(assertions[0].attribute_display_name, assertions, definition);
+              return <div key={attributeKey} className="divide-y divide-border">
+                {grouped && <p className="m-0 bg-[var(--pf-surface-subtle)] px-[11px] py-2 text-workspace-caption font-bold text-ink [overflow-wrap:anywhere]">
+                  {name} <span className="ml-1 font-medium text-muted">· {assertions.length} values</span>
+                </p>}
+                {assertions.map((candidate) => <AttributeRow key={candidate.id} grouped={grouped} name={name} candidate={candidate} expanded={candidate.id === browser.candidateId}
+                  browser={browser} highlighted={highlighted} onSelect={() => pick(candidate)}
+                  onOwner={(id) => update({
+                    equipmentGroup: id, memberCursor: null, fragment: null,
+                    candidate: candidate.owner_mode === "UNCERTAIN" ? null : candidate.id,
+                  })}
+                  onLocate={(id) => candidate.document
+                    ? locateDocument(candidate.document.locations.find((location) => location.id === id)!)
+                    : locateFragment(id)}>
+                  {candidate.document && documentMember && runId && <ClaimEngineeringReview scope={scope} run={runId} queryKey={browser.unifiedKey}
+                    claim={candidate.document.claim} member={candidate.document.member}
+                    memberNames={candidate.document.claim.members.map((member) => documentRows?.get(member.occurrence_id)?.group.label ?? "Equipment member")}
+                    peerClaims={documentMember.observations.flatMap((observation) => observation.document ? [observation.document.claim] : [])}
+                    locator={browser.selectedFragment} currentPage={page}
+                    locate={(pageNumber, id) => update({ fragment: id, page: pageNumber, evidencePage: currentOnly ? scopePage : null })}
+                    canReview={canMutate && !!document?.can_review} pages={documentMember.unitPages} />}
+                </AttributeRow>)}
+              </div>;
+            })}
           </section>
         )}
         {opened && documentMember && attributes.size > 0 && canMutate && document && !document.can_review &&
@@ -603,8 +609,8 @@ const engineeringWarnings: Readonly<Record<string, string>> = {
   UNRESOLVED_DEFINITION: "Registry applicability could not be established.",
 };
 
-function AttributeRow({ candidate, grouped, expanded, browser, highlighted, onSelect, onLocate, onOwner, children }: {
-  candidate: BrowserAttribute; grouped: boolean; expanded: boolean; browser: Browser; highlighted: boolean;
+function AttributeRow({ candidate, name, grouped, expanded, browser, highlighted, onSelect, onLocate, onOwner, children }: {
+  candidate: BrowserAttribute; name: string; grouped: boolean; expanded: boolean; browser: Browser; highlighted: boolean;
   onSelect: () => void; onLocate: (id: string) => void; onOwner: (id: string) => void; children?: ReactNode;
 }) {
   const a = candidate;
@@ -620,12 +626,13 @@ function AttributeRow({ candidate, grouped, expanded, browser, highlighted, onSe
     ["Ownership", ownership],
     ...(a.disposition ? [["Disposition", readableKey(a.disposition)] as [string, string]] : []),
     ...(reviewed ? [["Engineering review", readableKey(reviewed)] as [string, string]] : []),
-    ...(a.condition ? [["Condition", a.condition] as [string, string]] : []),
+    ...(a.condition?.trim() ? [["Condition", <span key="condition" className="whitespace-pre-wrap">{a.condition}</span>] as [string, ReactNode]] : []),
   ];
   const qualifiers = [
     a.origin !== "EXTRACTED" && a.origin !== "UNRESOLVED" ? readableKey(a.origin) : null,
     a.owner_mode !== "INDIVIDUAL" ? ownershipUncertain ? `${ownership} owner` : ownership : null,
     a.disposition && a.disposition !== "SPECIFIED" ? readableKey(a.disposition) : null,
+    !grouped && a.condition?.trim() ? "Conditional" : null,
     reviewed ? readableKey(reviewed) : null,
   ].filter(Boolean).join(" · ");
   const value = <>
@@ -635,13 +642,13 @@ function AttributeRow({ candidate, grouped, expanded, browser, highlighted, onSe
   const warnings = (a.review_reasons ?? []).flatMap((reason) => engineeringWarnings[reason] ? [engineeringWarnings[reason]] : []);
   return <article>
     <button type="button" aria-expanded={expanded} onClick={onSelect}
-      aria-label={grouped ? `${attributeSummaryValue(a) ?? "Value unavailable"}${a.condition ? `, ${a.condition}` : ""}, ${a.attribute_display_name}` : undefined}
+      aria-label={grouped ? `${attributeSummaryValue(a) ?? "Value unavailable"}${a.condition ? `, ${a.condition}` : ""}, ${name}${unresolved ? ", Unresolved" : ""}` : undefined}
       className={cn("flex w-full items-start justify-between gap-3 px-3 py-[11px] text-left text-workspace-label text-ink hover:bg-[var(--pf-surface-subtle)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
         grouped && "pl-6",
         expanded && "bg-[var(--pf-selection-subtle)] shadow-[inset_3px_0_var(--pf-action)]")}>
       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-        {!grouped && <strong className="block">{a.attribute_display_name}</strong>}
-        {(grouped || a.document) && a.condition && <span className="mt-0.5 block text-workspace-caption text-muted">{a.condition}</span>}
+        {!grouped && <strong className="block">{name}</strong>}
+        {grouped && a.condition?.trim() && <span className="mt-0.5 block whitespace-pre-wrap text-workspace-caption text-muted">{a.condition}</span>}
         {qualifiers && <span className="mt-1 block text-workspace-caption font-semibold text-muted">{qualifiers}</span>}
       </span>
       <span className="min-w-0 max-w-[52%] text-right font-bold [overflow-wrap:anywhere]">{value}</span>

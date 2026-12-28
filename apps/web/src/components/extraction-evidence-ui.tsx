@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { docButtonClass } from "@/components/documents-ui";
 import type { ChipTone } from "@/components/documents-ui";
+import type { AttributeDefinition } from "@/lib/engineering-model";
 import type { BrowserAttribute } from "@/lib/extraction-browser";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,23 @@ type AttributeDisplay = Pick<BrowserAttribute, "canonical_value" | "proposal" | 
 export function attributeSummaryValue({ canonical_value, proposal, source }: AttributeDisplay) {
   const value = canonical_value ?? proposal;
   return value ? formatValue(value) : source?.expression ?? null;
+}
+
+export function attributeBrowserName(
+  name: string,
+  values: readonly Pick<BrowserAttribute, "canonical_value" | "proposal" | "normalization">[],
+  definition?: Pick<AttributeDefinition, "canonical_unit" | "supported_input_units">,
+) {
+  const suffix = name.match(/\s+\(([^()]+)\)$/);
+  if (!suffix || !definition?.canonical_unit || !values.length) return name;
+
+  const units = new Set([definition.canonical_unit, ...definition.supported_input_units]);
+  if (!units.has(suffix[1])) return name;
+  const allHaveCompatibleUnits = values.every(({ canonical_value, proposal, normalization }) => {
+    const unit = (canonical_value ?? proposal)?.unit;
+    return normalization === "NORMALIZED" && !!unit && units.has(unit);
+  });
+  return allHaveCompatibleUnits ? name.slice(0, suffix.index).trimEnd() : name;
 }
 
 function formatValue(value: NonNullable<AttributeDisplay["proposal"]>) {

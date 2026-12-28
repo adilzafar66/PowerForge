@@ -87,6 +87,7 @@ import {
   getRunDetail, getRunSources, type Candidate, type DocumentRunSummary, type EvidenceDetail, type ExtractionStatus,
 } from "@/lib/extraction";
 import { DocumentViewer, DocumentViewerPage } from "@/components/document-viewer";
+import { getEngineeringRegistry, type AttributeDefinition } from "@/lib/engineering-model";
 import {
   getDocument,
   getPageArtifactUrl,
@@ -206,6 +207,16 @@ function renderViewer(row = makeRow()) {
   return render(<DocumentViewer projectId={P} revision={revision} row={row} />);
 }
 
+function mockRegistryAttribute(equipmentType: string, attribute: Pick<AttributeDefinition, "key" | "display_name" | "canonical_unit" | "supported_input_units">) {
+  vi.mocked(getEngineeringRegistry).mockResolvedValue({
+    registry_version: "fixture", requirement_rules: [], unit_families: [],
+    equipment_types: [{ key: equipmentType, display_name: equipmentType, requirements: [], attributes: [{
+      value_type: "NUMBER", required: true, critical: false, allowed_values: [], notes: null, display_order: 0,
+      requirement_group: null, requirement_condition: null, ...attribute,
+    }] }],
+  });
+}
+
 beforeEach(() => {
   vi.spyOn(window.history, "pushState").mockImplementation((_state, _title, url) => nav.push(url, { scroll: false }));
   vi.spyOn(window.history, "replaceState").mockImplementation((_state, _title, url) => nav.replace(url, { scroll: false }));
@@ -215,6 +226,7 @@ beforeEach(() => {
     equipment_total: 0, matching_equipment_total: 0, matching_attribute_total: 0,
   });
   vi.mocked(getRunSources).mockResolvedValue({ items: [] });
+  vi.mocked(getEngineeringRegistry).mockResolvedValue({ registry_version: "fixture", equipment_types: [], requirement_rules: [], unit_families: [] });
   vi.mocked(getExtractionStatuses).mockResolvedValue({
     "rd-a": {
       revision_document_id: "rd-a",
@@ -277,6 +289,9 @@ describe("DocumentViewer", () => {
         citations: [{ page_number: 2, locator_ordinal: 1, input_ordinal: 0, anchor: "Alternate service selection" }],
       }],
     });
+    mockRegistryAttribute("BUS", {
+      key: "nominal_voltage", display_name: "Nominal voltage (kV)", canonical_unit: "kV", supported_input_units: ["V", "kV"],
+    });
     const view = renderViewer();
     const user = userEvent.setup();
     const follow = (method: "push" | "replace") => {
@@ -292,6 +307,8 @@ describe("DocumentViewer", () => {
     expect(region.getByText("Nominal voltage", { exact: true })).toBeVisible();
     expect(region.getByText("· 2 values")).toBeVisible();
     expect(region.getByText("0.480 kV")).toHaveClass("text-right");
+    expect(region.getByText("Normal service", { exact: true })).toBeVisible();
+    expect(region.getByText("Alternate service", { exact: true })).toBeVisible();
     await user.click(screen.getByText("Equipment details", { exact: true }));
     expect(screen.getByText("Final supply confirmation is not shown.")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Back to equipment" }));
@@ -301,7 +318,9 @@ describe("DocumentViewer", () => {
     expect(screen.getByRole("button", { name: /PD-1.*Group quantity 3/ })).toHaveTextContent(card.textContent!);
     await user.click(screen.getByRole("button", { name: /PD-1.*Group quantity 3/ }));
     follow("push");
-    await user.click(screen.getByRole("button", { name: /Nominal voltage.*0.208 kV/ }));
+    const single = screen.getByRole("button", { name: /Nominal voltage.*Conditional.*0.208 kV/ });
+    expect(single).not.toHaveTextContent("Normal service");
+    await user.click(single);
     follow("push");
     await user.click(screen.getByText("Attribute details", { exact: true }));
     const condition = screen.getByText("Condition", { exact: true });
@@ -695,7 +714,7 @@ describe("DocumentViewer", () => {
       profile_key: "phase-6r", created_at: "2026-01-20T12:00:00Z" };
     const candidate: Candidate = {
       id: candidateId, page_id: "page-two", attempt_id: "attempt", kind: "ATTRIBUTE",
-      attribute_key: "rated_speed", attribute_display_name: "Rated Speed", origin: "CALCULATED",
+      attribute_key: "rated_speed", attribute_display_name: "Rated Speed (rpm)", origin: "CALCULATED",
       owner_mode: "SHARED", proposed_owners: [
         { equipment_id: groupId, local_ref: "equipment-1" },
         { equipment_id: secondId, local_ref: "equipment-2" },
@@ -709,7 +728,7 @@ describe("DocumentViewer", () => {
       support_trace: { witnesses: [], competing_refs: ["attribute-4"] }, locator_count: 13, locator_overflow: true, evidence_ids: [],
     };
     const group = { group_id: groupId, kind: "EQUIPMENT" as const, label: "Assembly",
-      tag: null, registry_type: "BUS", page_numbers: [2],
+      tag: null, registry_type: "SYNCHRONOUS_GENERATOR", page_numbers: [2],
       matching_candidate_count: 1, matching_attribute_count: 1, matching_identification_count: 0 };
     vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
       revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
@@ -721,6 +740,9 @@ describe("DocumentViewer", () => {
     const thirdAssertion = { ...candidate, id: "40000000-0000-4000-8000-000000000010",
       condition: "In bypass mode", canonical_value: { value_type: "NUMBER", value: "1900", unit: "rpm" } } as const;
     const items = grouped ? [candidate, secondAssertion, thirdAssertion] : [candidate];
+    mockRegistryAttribute("SYNCHRONOUS_GENERATOR", {
+      key: "rated_speed", display_name: "Rated Speed (rpm)", canonical_unit: "rpm", supported_input_units: ["rpm"],
+    });
     vi.mocked(getGroupCandidates).mockImplementation(async (_scope, _run, _group, _filters, _cursor, _signal, selected) => ({
       total: items.length, next_cursor: null, previous_cursor: null, group,
       items: selected ? items.filter(({ id }) => id === selected) : items, identification: null,
@@ -742,7 +764,9 @@ describe("DocumentViewer", () => {
       view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
       expect(peer).toHaveAttribute("aria-expanded", "true");
     } else {
-      expect(registry.getByRole("button", { name: /Rated Speed.*Calculated.*1800 rpm/ })).not.toHaveTextContent("At 60 Hz");
+      const single = registry.getByRole("button", { name: /Rated Speed.*Calculated.*Provisional.*Conditional.*1800 rpm/ });
+      expect(single).not.toHaveTextContent("At 60 Hz");
+      expect(single).not.toHaveTextContent("(rpm)");
     }
     await userEvent.click(registry.getByText("Attribute details"));
     expect(registry.getByRole("list", { name: "Calculation inputs" })).toHaveTextContent("Inferred · Uncertain");
