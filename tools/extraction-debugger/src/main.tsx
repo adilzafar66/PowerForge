@@ -20,6 +20,11 @@ const validationName = (attempt: Attempt) => {
     ? recognitionAdmissionNames[attempt.validation]
     : validationNames[attempt.validation];
 };
+function sourcePages(row: Attempt) {
+  if (row.page != null) return `Page ${row.page}`;
+  return row.pages?.length ? `Pages ${row.pages.join(", ")}` : "Document scope";
+}
+
 const stageName = (row: Attempt) => row.stage === "EQUIPMENT_RECOGNITION" ? "Equipment recognition" : "Attribute extraction";
 const date = (value: string | null) => value ? new Date(value).toLocaleString() : "Unavailable";
 const retention = (row: Attempt) => row.retained === null ? "Not captured" :
@@ -117,7 +122,7 @@ function Workspace() {
       {loading ? <p role="status">Loading attempts…</p> : error ? <p role="alert">{error}</p> :
         attempts.length ? <ul className="attempts">{attempts.map(row => <li key={row.attempt_id}>
           <button className="attempt" aria-pressed={row.attempt_id === selected} onClick={() => setSelected(row.attempt_id)}>
-            <strong>{row.document}</strong><span>Page {row.page} · Attempt {row.attempt_number} · {stageName(row)}</span>
+            <strong>{row.document}</strong><span>{sourcePages(row)} · Attempt {row.attempt_number} · {stageName(row)}</span>
             <span className="badge">{validationName(row)}</span><span>{row.status} · {retention(row)}</span>
             <small>{row.provider} · {row.model ?? "Model unavailable"}{row.duration_ms !== null && ` · ${row.duration_ms} ms`}</small>
             {row.stage !== "EQUIPMENT_RECOGNITION" && <small>{row.received ?? "—"} received · {row.accepted ?? "—"} accepted · {row.quarantined ?? "—"} quarantined</small>}
@@ -204,7 +209,7 @@ function AttemptView({ id }: { id: string }) {
   }
   return <div className={expanded ? "inspection inspector-expanded" : "inspection"}>
     <section className="overview">
-      <h2>{row.document}</h2><p className="muted">Page {row.page} · Attempt {row.attempt_number} · {stageName(row)}</p>
+      <h2>{row.document}</h2><p className="muted">{sourcePages(row)} · Attempt {row.attempt_number} · {stageName(row)}</p>
       <div className="badges"><span className="badge">{validationName(row)}</span><span className="badge">{row.status}</span>
         <span className="badge">{retained}</span></div>
       <dl className="metrics">{Object.entries(recognition ? { "Published equipment": row.published } : { Received: row.received, Accepted: row.accepted,
@@ -239,7 +244,12 @@ function AttemptView({ id }: { id: string }) {
         {raw !== undefined && <button onClick={() => { setRaw(undefined); setMode("assertions"); }}>Hide original</button>}</div>
       {rawError && <p role="alert">{rawError}</p>}
     </section>
-    {recognition ? <section className="details">
+    {row.page == null ? <section className="details">
+      <h2>{recognition ? "Document inventory" : "Document attribute assertions"}</h2>
+      {detail.validated ? <JsonTree value={detail.validated} name="Admitted document result" /> :
+        <p className="muted">No admitted document result was recorded for this attempt.</p>}
+      {raw !== undefined && (parsed === undefined ? <pre>{raw}</pre> : <JsonTree value={parsed} name="Original response" />)}
+    </section> : recognition ? <section className="details">
       <h2>Equipment observations</h2>
       <p className="muted">Admission checks the response contract. Reported locations remain evidence for review.</p>
       {detail.validated && Array.isArray(detail.validated.equipment) && detail.validated.equipment.length === 0 && <p>No equipment recognized.</p>}

@@ -6,7 +6,7 @@ import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { equipmentLabels } from "@/components/classification-fields";
 import { docButtonClass, StatusChip } from "@/components/documents-ui";
 import { EvidencePagination, extractionChipTone, extractionWarning, PanelMessage, readableKey } from "@/components/extraction-evidence-ui";
-import { itemActive, itemLabel, OperationAction, OperationProgress, useExtractionOperations } from "@/components/extraction-lifecycle";
+import { itemActive, itemLabel, OperationAction, OperationBudget, OperationProgress, useExtractionOperations } from "@/components/extraction-lifecycle";
 import type { UpdateEvidenceRoute } from "@/components/extraction-evidence-panel";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { apiErrorOf } from "@/lib/api";
@@ -15,6 +15,7 @@ import { pageRanges, type ReviewedClassification } from "@/lib/extraction-operat
 import { formatDateShort } from "@/lib/projects";
 import { isRunning, jobInterval } from "@/lib/query-hooks";
 import { keys } from "@/lib/query-keys";
+import { unifiedProfile } from "@/lib/unified-extraction";
 import { Disclosure } from "@/components/ui/disclosure";
 import { KeyValueList } from "@/components/ui/key-value-list";
 import { SidebarHeading } from "@/components/ui/sidebar-heading";
@@ -25,7 +26,7 @@ const label = (stage: string) => stage === "EQUIPMENT_RECOGNITION" ? "Equipment 
   : stage === "ATTRIBUTE_EXTRACTION" ? "Attribute extraction" : readableKey(stage);
 
 export const clearEvidenceContext = {
-  equipmentGroup: null, candidate: null, fragment: null, groupCursor: null,
+  equipmentGroup: null, candidate: null, fragment: null, groupCursor: null, occurrence: null, claim: null,
   memberCursor: null, returnPage: null, search: null, pageScope: null, equipmentType: null,
   mapping: null, kind: null, origin: null, ownership: null, review: null,
 };
@@ -87,6 +88,7 @@ export function ExtractionRunHistory({ scope, runId, update, canMutate, currentP
         {active.item.route === "DIRECT" && <p className="m-0 text-muted">Direct · Confirmed equipment</p>}
         {active.item.reviewed_classification && <ClassificationReview classification={active.item.reviewed_classification} />}
         <OperationProgress item={active.item} />
+        <OperationBudget budget={active.operation.budget} />
         {canMutate && active.item.can_cancel && <OperationAction scope={scope} {...active} action="cancel" />}
         <RunTechnicalDetails operationId={active.operation.id} runId={active.item.extraction.run_id ?? undefined} />
       </section>)}
@@ -96,18 +98,20 @@ export function ExtractionRunHistory({ scope, runId, update, canMutate, currentP
       {fetched.some((query) => query.isError) && <PanelMessage error>Active run details are unavailable.</PanelMessage>}
       {!operations.pending && query.data?.items.length === 0 && !preAdmission.length && !activeCount && <PanelMessage>No extraction runs for this document.</PanelMessage>}
       {preAdmission.map((entry) => <section key={entry.operation.id} className={runCard}>
-        <RunHeading title="Preparation operation" state={itemLabel(entry.item)} date={entry.operation.created_at} />
+        <RunHeading title={entry.item.unified ? "Extraction operation" : "Preparation operation"} state={itemLabel(entry.item)} date={entry.operation.created_at} />
         <p className="m-0 text-muted">Pages {pageRanges(entry.item.pages)} · No extraction run admitted</p>
         {entry.item.blocked_reason && <p className={extractionWarning}>{entry.item.blocked_reason === "CLASSIFICATION_CHANGED"
           ? "Resume to use the original approved classification." : readableKey(entry.item.blocked_reason)}</p>}
         {canMutate && !activeCount && (entry.item.layout.can_retry || entry.item.can_resume) && <OperationAction scope={scope} {...entry} action="retry" />}
         {entry.item.reviewed_classification && <ClassificationReview classification={entry.item.reviewed_classification} />}
+        <OperationBudget budget={entry.operation.budget} />
         <RunTechnicalDetails operationId={entry.operation.id} />
       </section>)}
       {query.data?.items.filter((run) => !activeIds.has(run.id)).map((run, index) => {
         const latestRun = !cursor && index === 0 && (!status?.extraction.latest_attempt ||
           status.extraction.latest_attempt.id === run.id);
         return <RunCard key={run.id} scope={scope} run={run} title={latestRun ? "Latest run" : "Previous run"}
+          operation={entries.find(({ item }) => item.extraction.run_id === run.id)}
           latestFinished={latestRun} canMutate={canMutate && !activeCount} currentProcessingId={currentProcessingId}
           onResults={select} onReextract={onReextract} />;
       })}
@@ -128,11 +132,13 @@ function RunHeading({ title, state, date }: { title: string; state: string; date
   </>;
 }
 
-function RunCard({ scope, run, title, canMutate, active = false, latestFinished = false, currentProcessingId, onResults, onReextract }: {
+function RunCard({ scope, run, title, canMutate, active = false, latestFinished = false, currentProcessingId, onResults, onReextract, operation }: {
   scope: DocumentScope; run: HistoryRun; title: string; canMutate: boolean; active?: boolean; latestFinished?: boolean;
   currentProcessingId?: string | null; onResults: (id: string) => void; onReextract: (run: HistoryRun, forceOcrPages: number[]) => void;
+  operation?: { operation: Parameters<typeof OperationAction>[0]["operation"]; item: Parameters<typeof OperationProgress>[0]["item"] };
 }) {
   const [open, setOpen] = useState(false);
+  const unified = run.profile_version === unifiedProfile;
   const [action, setAction] = useState<"retry" | "cancel" | null>(null);
   const [ack, setAck] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -148,7 +154,7 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
   const sources = useQuery({
     queryKey: [...key, "sources", run.id],
     queryFn: ({ signal }) => getRunSources(scope, run.id, signal),
-    enabled: open && canReextract,
+    enabled: open && canReextract && !unified,
   });
   const data = detail.data;
   const latest = currentRunAttempts(data?.attempts ?? []);
@@ -166,7 +172,7 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
   const finished = latest.filter((attempt) => attempt.stage === "ATTRIBUTE_EXTRACTION" &&
     ["COMPLETED", "FAILED", "CANCELLED"].includes(attempt.status)).length;
   const unknown = action === "retry" && !!data?.attempts.some((attempt) => attempt.retryable && attempt.error_code === "EXTRACTION_PROVIDER_OUTCOME_UNKNOWN");
-  const canView = run.status === "COMPLETED" || (run.equipment_count ?? 0) > 0 || (run.attribute_count ?? 0) > 0 || data?.can_browse_candidates;
+  const canView = unified || run.status === "COMPLETED" || (run.equipment_count ?? 0) > 0 || (run.attribute_count ?? 0) > 0 || data?.can_browse_candidates;
   const stageCounts: [string, string][] = ["EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"].flatMap((stage) => {
     const items = latest.filter((attempt) => attempt.stage === stage);
     const skipped = items.filter((item) => item.stage_outcome === "NO_ELIGIBLE_ATTRIBUTES").length;
@@ -184,8 +190,12 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
     finally { setBusy(false); }
   }
   return <section className={runCard}>
-    <RunHeading title={title} state={runState(run).label} date={run.created_at} />
-    <p className="m-0 text-muted">Pages {pageRanges(run.selected_pages)} · {active ? Math.max(finished, run.pages_processed) : run.pages_processed}/{run.selected_pages.length} {active ? "selected pages finished" : "succeeded"}</p>
+    <RunHeading title={title} state={operation?.item.unified ? itemLabel(operation.item) : runState(run).label} date={run.created_at} />
+    {operation?.item.unified ? <>
+      <OperationProgress item={operation.item} />
+      <OperationBudget budget={operation.operation.budget} />
+    </> : <p className="m-0 text-muted">Pages {pageRanges(run.selected_pages)}{!unified &&
+      ` · ${active ? Math.max(finished, run.pages_processed) : run.pages_processed}/${run.selected_pages.length} ${active ? "selected pages finished" : "succeeded"}`}</p>}
     {run.profile_version === "phase-65-direct-v1" && <p className="m-0 text-muted">Direct · Confirmed equipment · 0 recognition calls</p>}
     {!active && canView && <p className="m-0 text-muted">{run.profile_version === "phase-65-direct-v1"
       ? (run.attribute_count ? `${run.attribute_count} attributes` : "No attributes extracted")
@@ -197,7 +207,7 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
         <p className="m-0" key={`${attempt.id}-${index}`}>Page {attempt.page_numbers[0]} · {issue.detail}</p>) ?? [])}
     </div>}
     {(failed.length > 0 || failureReasons.length > 0 || capacityIssues.length > 0) && <div className={extractionWarning}>
-      {failed.length > 0 && <p className="m-0">Failed pages {pageRanges(failed)}</p>}
+      {failed.length > 0 && !unified && <p className="m-0">Failed pages {pageRanges(failed)}</p>}
       {failureReasons.map((reason) => <p key={reason} className="m-0">{reason}</p>)}
       {capacityIssues.map((issue) => <p key={issue} className="m-0">{issue}</p>)}
     </div>}
@@ -225,8 +235,8 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
           ] : []),
         ]} />}
         {data?.reviewed_reuse && <ClassificationReview classification={data.reviewed_reuse.classification} reused />}
-        {canReextract && <button type="button" className={docButtonClass("tiny")} disabled={!sources.isSuccess}
-          onClick={() => onReextract(run, sources.data!.items.filter((item) => item.force_ocr).map((item) => item.page_number))}>Re-extract</button>}
+        {canReextract && <button type="button" className={docButtonClass("tiny")} disabled={!unified && !sources.isSuccess}
+          onClick={() => onReextract(run, sources.data?.items.filter((item) => item.force_ocr).map((item) => item.page_number) ?? [])}>Re-extract</button>}
         {canReextract && sources.error && <PanelMessage error retry={() => void sources.refetch()}>The original source selection is unavailable.</PanelMessage>}
         {canMutate && !active && !canReextract && <p className="text-muted">The original processing source is unavailable for a new review.</p>}
         <RunTechnicalDetails operationId={data?.operation_id ?? undefined} runId={run.id} model={run.model} profile={run.profile_version} />

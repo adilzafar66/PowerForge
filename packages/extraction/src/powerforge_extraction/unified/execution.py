@@ -10,6 +10,7 @@ from uuid import uuid4
 from sqlalchemy import Numeric, cast, column, func, insert, select, table, text, update
 from sqlalchemy.exc import SQLAlchemyError
 
+from powerforge_document_processing.models import Document, RevisionDocument
 from powerforge_document_processing.storage.base import ObjectAlreadyExists, StorageError
 from powerforge_extraction.controls import RunExecution, UnitExecution
 from powerforge_extraction.enums import AICallOutcome
@@ -847,10 +848,20 @@ def detail(session, operation):
     spent, outstanding = exposure(session, operation.id)
     items = []
     for item in _items(session, operation.id):
+        source = session.get(RevisionDocument, item.revision_document_id)
+        if source is None or source.status != "INCLUDED":
+            continue
+        document = session.get(Document, item.document_id)
+        metadata = {
+            "revision_document_id": item.revision_document_id,
+            "filename": document.original_filename,
+            "processing_run_id": item.processing_run_id,
+            "cancel_requested": bool(item.cancel_requested_at),
+        }
         if item.extraction_run_id is None:
             items.append(
                 {
-                    "revision_document_id": item.revision_document_id,
+                    **metadata,
                     "run_id": None,
                     "phase": "blocked",
                     "blocked_reason": item.blocked_reason,
@@ -865,6 +876,8 @@ def detail(session, operation):
         inventory = read_recognition(session, run.id)
         occurrences = inventory.occurrences if inventory else ()
         units = _units(session, run.id)
+        recognition_job = next(work for work in units if work.stage == "EQUIPMENT_RECOGNITION")
+        extraction_jobs = [work for work in units if work.stage == "ATTRIBUTE_EXTRACTION"]
         held = [work.error_code for work in units if work.error_code in HOLD_CODES]
         partial_admission = any(
             work.status == US.COMPLETED and work.output_counts.get("diagnostics", 0)
@@ -883,7 +896,7 @@ def detail(session, operation):
                 phase = "partial"
         items.append(
             {
-                "revision_document_id": item.revision_document_id,
+                **metadata,
                 "run_id": run.id,
                 "phase": phase,
                 "inventory_count": len(occurrences) if inventory else None,
@@ -905,6 +918,17 @@ def detail(session, operation):
                 if plan
                 else None,
                 "settled": sum(work.status not in UNIT_ACTIVE for work in units),
+                "recognition_status": recognition_job.status,
+                "extraction_settled": sum(
+                    work.status not in UNIT_ACTIVE for work in extraction_jobs
+                ),
+                "extraction_completed": sum(
+                    work.status == US.COMPLETED for work in extraction_jobs
+                ),
+                "extraction_failed": sum(
+                    work.status == US.FAILED and work.error_code not in HOLD_CODES
+                    for work in extraction_jobs
+                ),
                 "failed_jobs": sum(
                     work.status == US.FAILED and work.error_code not in HOLD_CODES for work in units
                 ),
@@ -915,6 +939,7 @@ def detail(session, operation):
         )
     return {
         "id": operation.id,
+        "created_at": operation.created_at,
         "workflow": MODE,
         "items": items,
         "phase": "awaiting_reconciliation"

@@ -19,7 +19,12 @@ export type OperationItem = OperationDetail["items"][number];
 
 export const operationActive = (status?: string) => status === "QUEUED" || status === "RUNNING";
 export const itemActive = (item: OperationItem) => operationActive(item.status);
-export const itemLabel = (item: OperationItem) => item.status === "RUNNING" && !item.extraction.run_id
+export const itemLabel = (item: OperationItem) => item.unified ?
+  ({
+    recognizing: "Recognizing equipment", routing: "Planning extraction", extracting: "Extracting attributes",
+    empty: "No eligible equipment", blocked: "Blocked", completed: "Completed", partial: "Partially completed",
+    partially_completed: "Partially completed", failed: "Failed", cancelled: "Cancelled",
+  })[item.unified.phase] : item.status === "RUNNING" && !item.extraction.run_id
   ? "Preparing sources" : item.status === "PARTIAL" ? "Partially completed" : readableKey(item.status);
 
 export function useExtractionOperations(scope: RevisionScope, documentId?: string, enabled = true) {
@@ -44,6 +49,27 @@ export function useExtractionOperations(scope: RevisionScope, documentId?: strin
 }
 
 export function OperationProgress({ item }: { item: OperationItem }) {
+  const unified = item.unified;
+  if (unified) {
+    const total = unified.eligible_units;
+    const holds = (unified.routing_holds ?? 0) + (unified.dispatch_holds?.length ?? 0);
+    const errors = new Set([...(unified.errors ?? []), ...(item.blocked_reason ? [item.blocked_reason] : [])]);
+    return <div className="space-y-2 text-workspace-caption text-muted">
+      <p className="m-0">Recognition pages {pageRanges(item.pages)}</p>
+      {unified.recognition_status && <p className="m-0">Stage 1 equipment recognition · {readableKey(unified.recognition_status)}</p>}
+      {unified.inventory_count != null && <p className="m-0">{unified.inventory_count} inventory rows · {unified.individual_count} individuals
+        {!!unified.group_quantities?.length && ` · Group quantities: ${unified.group_quantities.map((quantity) => quantity ?? "unknown").join(", ")}`}</p>}
+      {total == null ? <p className="m-0">Stage 2 units are determined after recognition.</p> :
+        <p className="m-0">Stage 2 attribute extraction · {unified.extraction_settled ?? 0}/{total} units settled
+          {` · ${unified.extraction_completed ?? 0} completed · ${unified.extraction_failed ?? 0} failed`}</p>}
+      {!!total && <ProgressBar label="Stage 2 extraction units settled" value={100 * (unified.extraction_settled ?? 0) / total}
+        className="mt-0 h-1.5 max-w-none" />}
+      {!!unified.shared_units && <p className="m-0">{unified.shared_units} shared configuration units</p>}
+      {holds > 0 && <p className="m-0">{holds} held</p>}
+      {[...errors].map((reason) =>
+        <p key={reason} className="m-0 text-warning">{readableKey(reason)}</p>)}
+    </div>;
+  }
   const stages = item.extraction.stage_progress;
   const complete = item.extraction.pages_finished ?? item.extraction.pages_succeeded ?? 0;
   return <div className="space-y-2 text-workspace-caption text-muted">
@@ -56,6 +82,14 @@ export function OperationProgress({ item }: { item: OperationItem }) {
     {item.extraction.stage_outcomes.some((stage) => stage.outcome === "NO_ELIGIBLE_ATTRIBUTES") &&
       <p className="m-0">Attribute extraction skipped on {item.extraction.stage_outcomes.filter((stage) => stage.outcome === "NO_ELIGIBLE_ATTRIBUTES").length} pages with no eligible equipment.</p>}
   </div>;
+}
+
+export function OperationBudget({ budget }: { budget?: OperationDetail["budget"] }) {
+  if (!budget) return null;
+  return <p className="m-0 text-workspace-caption text-muted">
+    USD {budget.settled_usd} settled · {budget.reserved_usd} reserved · {budget.remaining_usd} remaining
+    {budget.awaiting_reconciliation && " · Awaiting provider settlement"}
+  </p>;
 }
 
 export function OperationAction({ scope, operation, item, action, secondary = false }: {
@@ -114,7 +148,9 @@ export function BatchExtraction({ scope, canMutate }: { scope: RevisionScope; ca
     return <div key={op.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-soft px-5 py-3 text-workspace-caption">
       <div><strong className="text-workspace-label">Batch extraction</strong>{" "}
         <StatusChip tone="blue">{active} active</StatusChip>
-        <p className="m-0 mt-1 text-muted">{op.items.length - active}/{op.items.length} documents finished · {finished}/{pages} pages succeeded</p>
+        <p className="m-0 mt-1 text-muted">{op.items.length - active}/{op.items.length} documents finished
+          {!op.budget && ` · ${finished}/${pages} pages succeeded`}</p>
+        <OperationBudget budget={op.budget} />
       </div>
       {canMutate && op.can_cancel && <OperationAction scope={scope} operation={op} action="cancel" />}
     </div>;

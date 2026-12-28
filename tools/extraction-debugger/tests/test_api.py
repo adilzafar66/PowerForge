@@ -97,6 +97,7 @@ def test_historical_attempt_without_model_lists_and_opens():
         run_id=uuid4(),
         document="historical.pdf",
         page=1,
+        pages=[1],
         attempt_number=1,
         status="COMPLETED",
         provider="openai",

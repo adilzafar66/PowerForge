@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 from sqlalchemy.orm import Session
 
 from powerforge_api.db import get_session
@@ -34,16 +34,17 @@ from powerforge_api.schemas.extraction_publication import (
     ReviewQuery,
     RunSources,
 )
-from powerforge_api.services import extraction_publication, extraction_review
+from powerforge_api.services import extraction_publication, extraction_review, unified_results
 from powerforge_api.services.extraction_register import register_status, revision_read_only
 from powerforge_api.services.extraction_service import ExtractionReadService
 from powerforge_api.services.revision_writes import lock_writable_revision
-from powerforge_document_processing.storage.base import ObjectStorage
+from powerforge_document_processing.storage.base import ObjectStorage, StorageError
 from powerforge_document_processing.storage.factory import get_object_storage
 from powerforge_extraction.enqueue import CeleryExtractionEnqueue, get_extraction_enqueue
 from powerforge_extraction.errors import ExtractionError
 from powerforge_extraction.extraction_profile import provider_available
 from powerforge_extraction.orchestration import ExtractionCoordinator
+from powerforge_extraction.unified.launch import load_source
 from powerforge_shared.config import Settings, get_settings
 
 router = APIRouter(
@@ -64,10 +65,17 @@ def revision_status(
     revision_id: UUID,
     revision_document_ids: Annotated[list[UUID], Query(min_length=1, max_length=100)],
     session: Annotated[Session, Depends(get_session)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> ExtractionRegisterStatus:
     with model_api_errors():
         return ExtractionRegisterStatus(
-            items=register_status(session, project_id, revision_id, revision_document_ids)
+            items=register_status(
+                session,
+                project_id,
+                revision_id,
+                revision_document_ids,
+                unified=settings.extraction_unified_enabled,
+            )
         )
 
 
@@ -110,7 +118,9 @@ def detail(
 ) -> RunDetail:
     with model_api_errors():
         result = reader.detail(run_id)
-        if not revision_read_only(reader.session, project_id, reader.revision_id):
+        if result.run.profile_version != unified_results.PROFILE.key and not revision_read_only(
+            reader.session, project_id, reader.revision_id
+        ):
             result.can_cancel = result.run.status in {"PENDING", "RUNNING"}
             result.can_retry = provider_available(settings, result.run.provider) and any(
                 unit.retryable for unit in result.attempts
@@ -160,6 +170,80 @@ def lock_viewer_action(reader: ExtractionReadService, project_id: UUID):
 def run_sources(reader: Service, run_id: UUID):
     with model_api_errors():
         return extraction_publication.sources(reader, run_id)
+
+
+@router.get("/runs/{run_id}/document-results")
+def document_results(
+    reader: Service,
+    run_id: UUID,
+    request: Request,
+    settings: SettingsDep,
+    occurrence_id: Annotated[str | None, Query(pattern=r"^[0-9a-f]{64}$")] = None,
+):
+    with model_api_errors():
+        run = unified_results.workflow(reader, run_id)
+        return unified_results.results(
+            reader,
+            run,
+            can_review=bool(unified_results.actor(request, settings, run)),
+            occurrence_id=occurrence_id,
+        )
+
+
+@router.get("/runs/{run_id}/document-sources/{page_number}/image")
+def document_image(
+    reader: Service,
+    run_id: UUID,
+    page_number: int,
+    storage: Annotated[ObjectStorage, Depends(get_object_storage)],
+):
+    with action_errors(reader.session):
+        run = unified_results.workflow(reader, run_id)
+        if page_number not in run.selected_pages:
+            raise HTTPException(404, "Page is outside the extraction source")
+        try:
+            source = load_source(reader.session, storage, run.id, pages=(page_number,))
+        except (StorageError, ValueError, OSError) as exc:
+            raise HTTPException(404, "The pinned source page is unavailable") from exc
+        return Response(
+            source.pages[0].webp,
+            media_type="image/webp",
+            headers={"Cache-Control": "private, no-store"},
+        )
+
+
+@router.post("/runs/{run_id}/claims/{attempt}/{ordinal}/reviews", status_code=201)
+def review_claim(
+    reader: Service,
+    run_id: UUID,
+    attempt: UUID,
+    ordinal: int,
+    request: Request,
+    settings: SettingsDep,
+    body: unified_results.ClaimReview,
+):
+    with action_errors(reader.session):
+        reader = lock_viewer_action(reader, reader.project_id)
+        run = unified_results.workflow(reader, run_id)
+        key = unified_results.submit_review(
+            reader, run, attempt, ordinal, body, unified_results.actor(request, settings, run)
+        )
+        reader.session.commit()
+        return {"id": key}
+
+
+@router.get("/runs/{run_id}/claims/{attempt}/{ordinal}/reviews/{occurrence_id}")
+def claim_reviews(reader: Service, run_id: UUID, attempt: UUID, ordinal: int, occurrence_id: str):
+    with model_api_errors():
+        run = unified_results.workflow(reader, run_id)
+        return {
+            "items": [
+                dict(row)
+                for row in unified_results.review_history(
+                    reader, run, attempt, ordinal, occurrence_id
+                )
+            ]
+        }
 
 
 @router.get(

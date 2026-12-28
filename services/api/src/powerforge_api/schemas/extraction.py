@@ -204,6 +204,9 @@ class RegisterRun(ReadModel):
     processing_run_id: UUID
     created_at: datetime
     profile_key: str
+    document_phase: (
+        Literal["recognizing", "routing", "extracting", "blocked", "empty", "partial"] | None
+    ) = None
     recognition_empty: bool = False
     attributes_empty: bool = False
     requested_pages: int = 0

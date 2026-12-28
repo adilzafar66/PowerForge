@@ -18,10 +18,12 @@ export type SourceOption = {
 
 export type OperationSources = {
   items: SourceOption[];
-  max_pages_per_document: number;
+  max_pages_per_document?: number;
   max_documents: number;
-  max_pages: number;
+  max_pages?: number;
   read_only: boolean;
+  workflow?: "unified-document-v1";
+  suggested_ceiling_usd?: string | null;
 };
 
 export type OperationSelection = {
@@ -33,6 +35,11 @@ export type OperationSelection = {
   }[];
   mode: ExtractionMode;
 };
+export type UnifiedSelection = {
+  documents: { revision_document_id: string; pages: number[] | null }[];
+  ceiling_usd: string;
+};
+export type LaunchSelection = OperationSelection | UnifiedSelection;
 
 export type RoutingReason = "CONFIRMED_SINGLE" | "UNCONFIRMED" | "MULTIPLE" | "UNKNOWN_SCOPE" | "INELIGIBLE" | "TOPOLOGY_DEFERRED";
 export const routingReasons: Record<RoutingReason, string> = {
@@ -84,6 +91,17 @@ export type OperationPreview = {
   consent_version: string;
 };
 
+export type UnifiedPreview = {
+  workflow: "unified-document-v1";
+  review_hash: string;
+  review_expires_at: string;
+  profile: { key: string; provider: string; model: string };
+  pricing: { input_per_million: string; cached_input_per_million: string; output_per_million: string; exact_count_usd: string };
+  ceiling_usd: string;
+  documents: { revision_document_id: string; filename: string; pages: number[]; original_page_count: number;
+    partial_coverage: boolean; stage_1_maximum_usd?: string; hold_reason?: string }[];
+};
+
 export type AIStage = "EQUIPMENT_RECOGNITION" | "ATTRIBUTE_EXTRACTION";
 export type RetryTarget = {
   page_id: string;
@@ -116,6 +134,7 @@ export type OperationDetail = {
   mode: ExtractionMode;
   provider_admissions: number;
   unavailable_sources: number;
+  budget?: { ceiling_usd: string; settled_usd: string; reserved_usd: string; remaining_usd: string; awaiting_reconciliation: boolean };
   items: {
     revision_document_id: string;
     filename: string;
@@ -131,8 +150,63 @@ export type OperationDetail = {
     can_cancel: boolean;
     layout: OperationChild;
     extraction: OperationChild;
+    unified?: UnifiedProgress;
   }[];
 };
+
+type UnifiedProgress = {
+  phase: "recognizing" | "routing" | "extracting" | "empty" | "blocked" | "completed" | "partial" | "partially_completed" | "failed" | "cancelled";
+  recognition_status?: RunStatus;
+  inventory_count?: number | null;
+  individual_count?: number | null;
+  group_quantities?: (number | null)[];
+  eligible_units?: number | null;
+  extraction_settled?: number;
+  extraction_completed?: number;
+  extraction_failed?: number;
+  shared_units?: number | null;
+  routing_holds?: number | null;
+  dispatch_holds?: string[];
+  errors?: string[];
+};
+type UnifiedOperation = {
+  id: string; created_at: string; workflow: "unified-document-v1";
+  phase: "active" | "settled" | "awaiting_reconciliation";
+  ceiling_usd: string; settled_usd: string; reserved_usd: string; remaining_usd: string; cancel_requested: boolean;
+  read_only?: boolean;
+  items: (UnifiedProgress & { revision_document_id: string; filename: string; processing_run_id: string;
+    run_id: string | null; selected_pages: number[]; blocked_reason: string | null; cancel_requested: boolean })[];
+};
+
+export function operationDetail(data: OperationDetail | UnifiedOperation): OperationDetail {
+  if (!("workflow" in data)) return data;
+  const states: Record<UnifiedProgress["phase"], OperationStatus> = {
+    recognizing: "RUNNING", routing: "RUNNING", extracting: "RUNNING",
+    empty: "COMPLETED", completed: "COMPLETED", partial: "PARTIAL", partially_completed: "PARTIAL",
+    blocked: "BLOCKED", failed: "FAILED", cancelled: "CANCELLED",
+  };
+  const child = {
+    status: "WAITING" as const, error_code: null, attempts: 0, pages_succeeded: 0,
+    retry_targets: [], stage_outcomes: [], unknown_provider_outcome: false, can_retry: false,
+  };
+  const active = data.items.some((item) => states[item.phase] === "RUNNING");
+  return {
+    id: data.id, created_at: data.created_at, mode: "ensure", provider_admissions: 0,
+    status: data.phase !== "settled" ? "RUNNING" : data.items.every((item) => states[item.phase] === "COMPLETED") ? "COMPLETED" : "PARTIAL",
+    can_cancel: active && !data.read_only && !data.cancel_requested, cancel_requested: data.cancel_requested,
+    unavailable_sources: 0,
+    budget: { ceiling_usd: data.ceiling_usd, settled_usd: data.settled_usd, reserved_usd: data.reserved_usd,
+      remaining_usd: data.remaining_usd, awaiting_reconciliation: data.phase === "awaiting_reconciliation" },
+    items: data.items.map((item) => ({
+      revision_document_id: item.revision_document_id, filename: item.filename, processing_run_id: item.processing_run_id,
+      pages: item.selected_pages, force_ocr_pages: [], blocked_reason: item.blocked_reason,
+      status: states[item.phase], can_resume: false,
+      can_cancel: states[item.phase] === "RUNNING" && !data.read_only && !data.cancel_requested && !item.cancel_requested,
+      layout: { ...child, run_id: null }, extraction: { ...child, run_id: item.run_id },
+      unified: item,
+    })),
+  };
+}
 
 export type OperationLink = { id: string; created_at: string };
 export type SkippedSource = { id: string; name: string; reason: string };
@@ -149,11 +223,11 @@ export function getOperationSources(scope: RevisionScope, ids: string[], signal?
   return readPost<OperationSources>(`${path(scope)}/sources`, { revision_document_ids: ids }, signal);
 }
 
-export function previewExtractionOperation(scope: RevisionScope, selection: OperationSelection, signal?: AbortSignal) {
-  return readPost<OperationPreview>(`${path(scope)}/preview`, selection, signal);
+export function previewExtractionOperation(scope: RevisionScope, selection: LaunchSelection, signal?: AbortSignal) {
+  return readPost<OperationPreview | UnifiedPreview>(`${path(scope)}/preview`, selection, signal);
 }
 
-export function startExtractionOperation(scope: RevisionScope, selection: OperationSelection, reviewHash: string, requestKey: string) {
+export function startExtractionOperation(scope: RevisionScope, selection: LaunchSelection, reviewHash: string, requestKey: string) {
   return request<{ id: string }>(path(scope), {
     method: "POST",
     body: JSON.stringify({
@@ -164,7 +238,7 @@ export function startExtractionOperation(scope: RevisionScope, selection: Operat
 }
 
 export function getExtractionOperation(scope: RevisionScope, id: string, signal?: AbortSignal) {
-  return request<OperationDetail>(`${path(scope)}/${encodeURIComponent(id)}`, { signal });
+  return request<OperationDetail | UnifiedOperation>(`${path(scope)}/${encodeURIComponent(id)}`, { signal }).then(operationDetail);
 }
 
 export function recentExtractionOperations(scope: RevisionScope, documentId?: string, signal?: AbortSignal) {

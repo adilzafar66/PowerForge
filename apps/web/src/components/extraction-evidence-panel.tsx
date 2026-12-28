@@ -14,6 +14,7 @@ import { KeyValueList } from "@/components/ui/key-value-list";
 import { SearchField } from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SidebarHeading } from "@/components/ui/sidebar-heading";
+import { UnifiedEquipmentEvidence } from "@/components/unified-equipment-evidence";
 import { Select } from "@/components/ui/select";
 import { apiErrorOf } from "@/lib/api";
 import { getEngineeringRegistry } from "@/lib/engineering-model";
@@ -25,6 +26,7 @@ import {
 import { jobInterval } from "@/lib/query-hooks";
 import { keys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
+import { getDocumentResults, unifiedProfile } from "@/lib/unified-extraction";
 
 type Params = Pick<URLSearchParams, "get">;
 type Patch = Record<string, string | number | null>;
@@ -53,6 +55,21 @@ export function useViewerEvidence(scope: DocumentScope, params: Params, active: 
   const latest = status?.extraction.effective_result?.id ?? null;
   const explicitRun = uuid(params.get("extractionRun"));
   const runId = explicitRun ?? latest;
+  const knownRun = [status?.extraction.effective_result, status?.extraction.latest_attempt,
+    status?.extraction.previous_populated_result, ...activeExtractionRuns(status)].find((run) => run?.id === runId);
+  const profile = useQuery({
+    queryKey: [...key, "run", runId],
+    queryFn: ({ signal }) => getRunDetail(scope, runId!, signal),
+    enabled: active && !!explicitRun && !knownRun,
+  });
+  const unified = (knownRun?.profile_key ?? profile.data?.run.profile_version) === unifiedProfile;
+  const unifiedKey = [...key, "document-results", runId];
+  const documentResults = useQuery({
+    queryKey: unifiedKey,
+    queryFn: ({ signal }) => getDocumentResults(scope, runId!, signal),
+    enabled: active && unified && !!runId,
+    refetchInterval: ({ state }) => jobInterval(activeExtractionRuns(status).some((run) => run.id === runId), state.fetchFailureCount),
+  });
   const history = params.get("evidenceTab") === "history";
   const groupParam = params.get("equipmentGroup");
   const groupId = groupParam === "unassigned" ? groupParam : uuid(groupParam);
@@ -61,12 +78,12 @@ export function useViewerEvidence(scope: DocumentScope, params: Params, active: 
   const sources = useQuery({
     queryKey: [...key, "sources", runId],
     queryFn: ({ signal }) => getRunSources(scope, runId!, signal),
-    enabled: active && !!runId,
+    enabled: active && !!runId && !unified && !profile.isFetching,
   });
   const selection = useQuery({
     queryKey: [...key, "candidate", runId, groupId, candidateId],
     queryFn: ({ signal }) => getGroupCandidates(scope, runId!, groupId!, {}, null, signal, candidateId!),
-    enabled: active && opened && !!candidateId,
+    enabled: active && opened && !!candidateId && !unified,
   });
   const candidate = selection.data?.items[0];
   const binding = sources.data?.items.find((item) => item.page_id === candidate?.page_id);
@@ -83,7 +100,7 @@ export function useViewerEvidence(scope: DocumentScope, params: Params, active: 
       }
       return evidence;
     },
-    enabled: active && opened && !!fragmentId,
+    enabled: active && opened && !!fragmentId && !unified,
     retry: 1, staleTime: 0, gcTime: 0, refetchOnWindowFocus: false,
   });
   const pinned = binding && source?.data?.page_image_id === binding.page_image_id ? source.data : null;
@@ -91,7 +108,8 @@ export function useViewerEvidence(scope: DocumentScope, params: Params, active: 
   return {
     key, statuses, status, explicitRun, latest, runId, history, groupId, opened, candidateId,
     candidate, selection, binding, sources, source, selectedFragment, invalidFragment, pinned, refresh,
-    loading: selection.isFetching || sources.isFetching || !!source?.isFetching,
+    unified, documentResults, unifiedKey,
+    loading: selection.isFetching || sources.isFetching || !!source?.isFetching || profile.isFetching || (unified && documentResults.isFetching),
   };
 }
 
@@ -109,8 +127,11 @@ export function ExtractionEvidencePanel({
   return <>
     <section id="viewer-equipment" role="tabpanel" aria-labelledby="viewer-tab-equipment"
       className={cn("flex min-h-0 flex-1 flex-col overflow-hidden", browser.history && "hidden")}>
-      <CandidateBrowser key={run} scope={scope} params={params} browser={browser}
-        update={update} page={page} highlighted={highlighted} onLocate={onLocate} />
+      {browser.unified && run ? <UnifiedEquipmentEvidence key={run} scope={scope} run={run}
+        query={browser.documentResults} queryKey={browser.unifiedKey} params={params} update={update}
+        page={page} canMutate={canMutate} /> :
+        <CandidateBrowser key={run} scope={scope} params={params} browser={browser}
+          update={update} page={page} highlighted={highlighted} onLocate={onLocate} />}
     </section>
     <section id="viewer-history" role="tabpanel" aria-labelledby="viewer-tab-history"
       className={cn("min-h-0 flex-1 overflow-auto", !browser.history && "hidden")}>

@@ -2,7 +2,7 @@ export type Issue = { category: string; error_type: string; path: (string | numb
 export type Collection = "assertions";
 export type Attempt = {
   stage?: "EQUIPMENT_RECOGNITION" | "ATTRIBUTE_EXTRACTION";
-  attempt_id: string; run_id: string; document: string; page: number; attempt_number: number;
+  attempt_id: string; run_id: string; document: string; page: number | null; pages?: number[]; attempt_number: number;
   finished_at: string | null; status: string; provider: string; model: string | null;
   validation: string | null; received: number | null; accepted: number | null;
   quarantined: number | null; output_version?: string | null; output_bytes: number | null; output_sha256: string | null;

@@ -243,7 +243,8 @@ def detail(
         operation = get_operation(session, project_id, revision_id, operation_id)
         readonly = revision_read_only(session, project_id, revision_id)
         if operation.policy.get("workflow") == unified_launch.MODE:
-            return unified_execution.detail(session, operation)
+            response = unified_execution.detail(session, operation)
+            return response | {"read_only": readonly}
         return operation_detail(session, settings, operation, can_write=not readonly)
 
 

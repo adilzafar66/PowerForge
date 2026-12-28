@@ -7,7 +7,7 @@ GRANT SELECT (id, original_filename) ON public.documents TO :"debugger_operator"
 GRANT SELECT (id, page_number) ON public.document_pages TO :"debugger_operator";
 GRANT SELECT (id, document_id, provider, model) ON public.extraction_runs TO :"debugger_operator";
 GRANT SELECT (id, run_id, execution_metadata, attempt_number, finished_at, status, stage, performance,
-    output_counts, error_code) ON public.extraction_work_units TO :"debugger_operator";
+    output_counts, error_code, page_numbers) ON public.extraction_work_units TO :"debugger_operator";
 GRANT SELECT (work_unit_id, duration_ms, input_tokens, output_tokens, cached_input_tokens,
     estimated_cost_usd, pricing_basis, schema_version, prompt_version, validation_diagnostics)
     ON public.extraction_ai_calls TO :"debugger_operator";
@@ -24,3 +24,7 @@ GRANT SELECT (work_unit_id, provider_request_hash) ON public.extraction_unit_exe
 GRANT SELECT (candidate_id, equipment_id, ordinal) ON public.extraction_attribute_owners TO :"debugger_operator";
 GRANT SELECT (run_id, snapshot) ON public.extraction_direct_run_owners TO :"debugger_operator";
 GRANT SELECT (candidate_id, equipment_id) ON public.extraction_direct_attribute_owners TO :"debugger_operator";
+GRANT SELECT (work_unit_id, unit_id, request_identity, request_hash, result_identity, status,
+    diagnostics, unresolved, ordinals) ON public.extraction_document_results TO :"debugger_operator";
+GRANT SELECT (work_unit_id, ordinal, observation) ON public.extraction_document_occurrences TO :"debugger_operator";
+GRANT SELECT (work_unit_id, ordinal, proposal) ON public.extraction_document_claims TO :"debugger_operator";

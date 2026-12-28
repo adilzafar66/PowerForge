@@ -52,6 +52,8 @@ from powerforge_extraction.profiles import read_profile
 from powerforge_extraction.publication_records import Candidate
 from powerforge_extraction.response_audit import ResponseAudit
 from powerforge_extraction.stage_execution import StageResult
+from powerforge_extraction.unified.persistence import CLAIMS, OCCURRENCES
+from powerforge_extraction.unified.profile import PROFILE as UNIFIED_PROFILE
 
 
 class ExtractionReadService:
@@ -85,6 +87,10 @@ class ExtractionReadService:
             or_(
                 ExtractionRun.context_revision_id.is_(None),
                 ExtractionRun.context_revision_id == self.revision_id,
+            ),
+            or_(
+                ExtractionRun.profile_version != UNIFIED_PROFILE.key,
+                ExtractionRun.initiated_from_revision_document_id == self.revision_document_id,
             ),
         )
 
@@ -149,6 +155,9 @@ class ExtractionReadService:
                 .group_by(Candidate.run_id)
             )
         }
+        for run in rows:
+            if run.profile_version == UNIFIED_PROFILE.key:
+                counts[run.id] = self._document_counts(run.id)
         return RunList(
             items=[
                 RunResponse.model_validate(r).model_copy(update=counts.get(r.id, {})) for r in rows
@@ -182,6 +191,7 @@ class ExtractionReadService:
 
     def detail(self, run_id: UUID) -> RunDetail:
         run = self._run(run_id)
+        document_profile = run.profile_version == UNIFIED_PROFILE.key
         coverage, rows = self.coverage(run)
         control = self.session.get(RunExecution, run.id)
         configuration = control.configuration if control else {}
@@ -210,8 +220,10 @@ class ExtractionReadService:
             started = len(started_ids)
             all_reported = len(calls) == started
             execution = ExecutionSummary(
-                profile_key=configuration["key"],
-                execution_kind=configuration["execution_kind"],
+                profile_key=UNIFIED_PROFILE.key if document_profile else configuration["key"],
+                execution_kind="EXTRACTION"
+                if document_profile
+                else configuration["execution_kind"],
                 cancel_requested_at=control.cancel_requested_at,
                 calls_admitted=control.calls_admitted,
                 call_budget=configuration["max_calls"],
@@ -274,7 +286,7 @@ class ExtractionReadService:
         original = self.session.scalar(scoped_items.where(OperationItem.owns_extraction))
         reviewed = (
             PlannedDocument.model_validate(original.selection).reviewed_classification
-            if original
+            if original and not document_profile
             else None
         )
         reuse = self.session.scalar(
@@ -296,7 +308,9 @@ class ExtractionReadService:
         owner = owner_row.equipment() if owner_row else None
         association = self.session.get(RevisionDocument, self.revision_document_id)
         return RunDetail(
-            run=RunResponse.model_validate(run),
+            run=RunResponse.model_validate(run).model_copy(
+                update=self._document_counts(run.id) if document_profile else {}
+            ),
             operation_id=original.operation_id if original else None,
             reviewed_classification=reviewed,
             reviewed_reuse=(
@@ -305,10 +319,15 @@ class ExtractionReadService:
                 else None
             ),
             confirmed_equipment=owner,
-            classification_review=_classification_review(run, reviewed, owner, association),
+            classification_review=(
+                None
+                if document_profile
+                else _classification_review(run, reviewed, owner, association)
+            ),
             coverage=coverage,
             execution=execution,
-            can_browse_candidates=self.session.scalar(
+            can_browse_candidates=document_profile
+            or self.session.scalar(
                 select(
                     exists().where(
                         StageResult.run_id == run_id,
@@ -359,6 +378,14 @@ class ExtractionReadService:
                 for r in rows
             ],
         )
+
+    def _document_counts(self, run_id: UUID) -> dict:
+        return {
+            key: self.session.scalar(
+                select(func.count()).select_from(table).where(table.c.run_id == run_id)
+            )
+            for key, table in (("equipment_count", OCCURRENCES), ("attribute_count", CLAIMS))
+        }
 
 
 def _classification_cleared(original, current):

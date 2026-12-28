@@ -2,7 +2,7 @@
 
 from contextlib import closing
 from dataclasses import asdict, dataclass
-from decimal import Decimal
+from decimal import ROUND_UP, Decimal
 from io import BytesIO
 from uuid import UUID
 
@@ -200,6 +200,12 @@ class Preview:
 
     def response(self):
         return {
+            "workflow": MODE,
+            "profile": {
+                "key": PROFILE.key,
+                "model": PROFILE.model,
+                "provider": self.policy["provider"],
+            },
             "documents": [row[0] for row in self.documents],
             "pricing": self.policy["pricing"],
             "ceiling_usd": self.policy["ceiling_usd"],
@@ -237,6 +243,7 @@ def prepare_preview(session, settings, storage, project_id, revision_id, selecti
         except ValueError as exc:
             raise ExtractionError("Select valid original pages in source order.") from exc
         description = {
+            "filename": document.original_filename,
             "revision_document_id": str(association.id),
             "document_id": str(document.id),
             "processing_run_id": str(processing.id),
@@ -489,4 +496,17 @@ def source_options(session, settings, project_id, revision_id, ids):
                 ),
             }
         )
-    return {"items": items, "max_documents": settings.extraction_operation_max_documents}
+    eligible = sum(item.get("error") is None for item in items)
+    suggested = (
+        eligible
+        * (
+            reserve_cost(PROFILE.recognition_input_limit)
+            + reserve_cost(PROFILE.attribute_input_limit)
+        )
+    ).quantize(Decimal(".01"), rounding=ROUND_UP)
+    return {
+        "workflow": MODE,
+        "items": items,
+        "max_documents": settings.extraction_operation_max_documents,
+        "suggested_ceiling_usd": str(suggested) if eligible else None,
+    }

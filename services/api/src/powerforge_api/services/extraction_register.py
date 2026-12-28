@@ -20,12 +20,17 @@ from powerforge_document_processing.models import (
 )
 from powerforge_extraction.controls import RunExecution
 from powerforge_extraction.enrichment_profiles import PURPOSE
-from powerforge_extraction.models import ExtractionRun
+from powerforge_extraction.models import ExtractionRun, ExtractionWorkUnit
 from powerforge_extraction.operation_models import ExtractionOperation, OperationItem
 from powerforge_extraction.publication_records import Candidate
+from powerforge_extraction.unified.execution import HOLD_CODES
+from powerforge_extraction.unified.persistence import CLAIMS, OCCURRENCES, PLANS, RESULTS
+from powerforge_extraction.unified.profile import PROFILE as UNIFIED_PROFILE
 from powerforge_persistence import Project, ProjectRevision
 
-PROFILE_KEY = RunExecution.configuration["key"].as_string()
+PROFILE_KEY = func.coalesce(
+    RunExecution.configuration["key"].as_string(), ExtractionRun.profile_version
+)
 
 
 def revision_read_only(session: Session, project_id: UUID, revision_id: UUID) -> bool:
@@ -44,7 +49,7 @@ def revision_read_only(session: Session, project_id: UUID, revision_id: UUID) ->
 
 
 def register_status(
-    session: Session, project_id: UUID, revision_id: UUID, ids: list[UUID]
+    session: Session, project_id: UUID, revision_id: UUID, ids: list[UUID], *, unified=False
 ) -> list[DocumentExtractionStatus]:
     read_only = revision_read_only(session, project_id, revision_id)
 
@@ -160,11 +165,11 @@ def register_status(
                 processing_ids.append(processing_id)
             if read_only:
                 reason = "READ_ONLY"
-            elif association.document_type == "SINGLE_LINE_DIAGRAM":
+            elif not unified and association.document_type == "SINGLE_LINE_DIAGRAM":
                 reason = "TOPOLOGY_DEFERRED"
             elif not processing_id:
                 reason = "PROCESSING_REQUIRED"
-            elif not has_image:
+            elif not unified and not has_image:
                 reason = "NO_PAGE_ARTIFACTS"
         if date:
             pre_run_dates[association.id] = date
@@ -184,6 +189,7 @@ def register_status(
         return [status_by_id[id_] for id_ in dict.fromkeys(ids) if id_ in status_by_id]
 
     run = ExtractionRun
+    document_profile = run.profile_version == UNIFIED_PROFILE.key
     order = (run.created_at.desc(), run.id.desc())
 
     def result_columns():
@@ -191,20 +197,69 @@ def register_status(
             func.jsonb_array_length(run.selected_pages).label("requested_pages"),
             run.pages_processed.label("pages_succeeded"),
             *(
-                select(func.count(Candidate.id))
-                .where(Candidate.run_id == run.id, Candidate.kind == kind)
-                .correlate(run)
-                .scalar_subquery()
-                .label(label)
-                for kind, label in (
-                    ("EQUIPMENT", "equipment_count"),
-                    ("ATTRIBUTE", "attribute_count"),
+                case(
+                    (
+                        document_profile,
+                        select(func.count())
+                        .select_from(table)
+                        .where(table.c.run_id == run.id)
+                        .correlate(run)
+                        .scalar_subquery(),
+                    ),
+                    else_=select(func.count(Candidate.id))
+                    .where(Candidate.run_id == run.id, Candidate.kind == kind)
+                    .correlate(run)
+                    .scalar_subquery(),
+                ).label(label)
+                for kind, label, table in (
+                    ("EQUIPMENT", "equipment_count", OCCURRENCES),
+                    ("ATTRIBUTE", "attribute_count", CLAIMS),
                 )
             ),
         )
 
-    has_candidates = exists().where(Candidate.run_id == run.id)
+    has_candidates = or_(
+        exists().where(Candidate.run_id == run.id),
+        exists().where(OCCURRENCES.c.run_id == run.id),
+    )
     active = run.status.in_(("PENDING", "RUNNING"))
+    plan_status = (
+        select(PLANS.c.manifest["status"].astext)
+        .where(PLANS.c.run_id == run.id)
+        .correlate(run)
+        .scalar_subquery()
+    )
+    recognized = exists().where(
+        RESULTS.c.run_id == run.id, RESULTS.c.unit_id.is_(None), RESULTS.c.status != "invalid"
+    )
+    held = exists().where(
+        ExtractionWorkUnit.run_id == run.id, ExtractionWorkUnit.error_code.in_(HOLD_CODES)
+    )
+    partial_admission = exists().where(RESULTS.c.run_id == run.id, RESULTS.c.status == "partial")
+    document_phase = case(
+        (
+            document_profile,
+            case(
+                (
+                    active,
+                    case(
+                        (plan_status.is_not(None), "extracting"),
+                        (recognized, "routing"),
+                        else_="recognizing",
+                    ),
+                ),
+                (and_(run.status == "FAILED", held), "blocked"),
+                (and_(run.status == "COMPLETED", plan_status == "blocked"), "blocked"),
+                (and_(run.status == "COMPLETED", plan_status == "empty"), "empty"),
+                (
+                    and_(
+                        run.status == "COMPLETED", or_(plan_status == "partial", partial_admission)
+                    ),
+                    "partial",
+                ),
+            ),
+        ),
+    )
     published = and_(run.execution_purpose == "EXTRACTION", has_candidates)
     empty = and_(run.execution_purpose == "EXTRACTION", run.status == "COMPLETED", ~has_candidates)
     direct = run.profile_version == "phase-65-direct-v1"
@@ -216,6 +271,7 @@ def register_status(
             run.processing_run_id,
             run.created_at,
             PROFILE_KEY.label("profile_key"),
+            document_phase.label("document_phase"),
             run.execution_purpose,
             *result_columns(),
             active.label("active"),

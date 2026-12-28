@@ -611,6 +611,10 @@ def read_claims(session: Session, run_id: UUID, *, unit_id: str | None = None) -
             CURRENT_REVIEWS.c.id.label("review_id"),
             CURRENT_REVIEWS.c.effective_disposition,
             CURRENT_REVIEWS.c.correction.label("reviewed_correction"),
+            CURRENT_REVIEWS.c.actor.label("reviewed_by"),
+            CURRENT_REVIEWS.c.rationale.label("review_rationale"),
+            CURRENT_REVIEWS.c.evidence.label("review_evidence"),
+            CURRENT_REVIEWS.c.recorded_at.label("reviewed_at"),
         )
         .outerjoin(
             CURRENT_REVIEWS,

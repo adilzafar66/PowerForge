@@ -11,6 +11,7 @@ export type RegisterRun = {
   processing_run_id: string;
   created_at: string;
   profile_key: string;
+  document_phase?: "recognizing" | "routing" | "extracting" | "blocked" | "empty" | "partial" | null;
   recognition_empty?: boolean;
   attributes_empty?: boolean;
   requested_pages?: number;
@@ -248,7 +249,17 @@ export function extractionCell(item?: ExtractionStatus): CellState {
   const earlier = run && run.processing_run_id !== item.processing_run_id;
   const resultType = result?.status === "PARTIALLY_COMPLETED" ? "partial result" : "result";
   const available = result && result.id !== run?.id ? ` (previous ${resultType} available)` : "";
-  const label = run?.attributes_empty ? "No attributes extracted" : run?.recognition_empty ? "No equipment recognized" : runState(run).label;
+  const phase = run?.document_phase;
+  const documentState: CellState | undefined = phase ? ({
+    recognizing: { label: "Recognizing equipment", tone: "running" },
+    routing: { label: "Planning extraction", tone: "running" },
+    extracting: { label: "Extracting attributes", tone: "running" },
+    blocked: { label: "Blocked", tone: "review" },
+    empty: { label: run?.recognition_empty ? "No equipment recognized" : "No eligible equipment", tone: "neutral" },
+    partial: { label: "Partially completed", tone: "review" },
+  } satisfies Record<NonNullable<RegisterRun["document_phase"]>, CellState>)[phase] : undefined;
+  const label = documentState?.label ?? (run?.attributes_empty ? "No attributes extracted"
+    : run?.recognition_empty ? "No equipment recognized" : runState(run).label);
   const detail = earlier || available ? `${label}${earlier ? " (earlier source)" : ""}${available}` : undefined;
   if (item.pending_operation) {
     return {
@@ -258,7 +269,7 @@ export function extractionCell(item?: ExtractionStatus): CellState {
     };
   }
   if (earlier && run?.status === "COMPLETED") return { ...runStates.COMPLETED, label, detail };
-  return { ...runState(run), label, detail };
+  return { ...(documentState ?? runState(run)), label, detail };
 }
 
 export function extractionFilter(item?: ExtractionStatus) {
@@ -318,13 +329,13 @@ export function getGroupCandidates(
   return request<CursorPage<Candidate> & { group: EvidenceGroup; identification: Extract<Candidate, { kind: "EQUIPMENT" }> | null }>(
     `${runPath(scope, runId)}/candidates${queryString({ view: "members", group_id: groupId, ...filters, cursor, candidate_id: candidateId })}`,
     { signal },
-    { read: readCandidatePage },
+    { read: readExtractionValues },
   );
 }
 
-async function readCandidatePage(response: Response): Promise<unknown> {
+export async function readExtractionValues(response: Response): Promise<unknown> {
   return JSON.parse(await response.text(), (key, value, context?: { source?: string }) => {
-    if (key !== "value" || typeof value !== "number" || Number.isSafeInteger(value)) return value;
+    if ((key !== "value" && key !== "canonical_value") || typeof value !== "number" || Number.isSafeInteger(value)) return value;
     // JSON integer proposals can exceed the limit of JavaScript's Number type.
     const literal = context?.source;
     return literal && /^-?\d+$/.test(literal) ? BigInt(literal) : "Integer precision unavailable";

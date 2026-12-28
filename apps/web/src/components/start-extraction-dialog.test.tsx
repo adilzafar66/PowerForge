@@ -13,7 +13,7 @@ vi.mock("@/lib/extraction-operations", async (importOriginal) => ({
 import { StartExtractionDialog } from "@/components/start-extraction-dialog";
 import {
   getOperationSources, previewExtractionOperation, startExtractionOperation,
-  type OperationPreview, type OperationSelection,
+  type OperationPreview, type LaunchSelection,
 } from "@/lib/extraction-operations";
 
 const scope = { projectId: "project", revisionId: "revision" };
@@ -23,7 +23,8 @@ const source = {
 };
 const admissionError = "The maximum provider admissions exceed the operation limit. Select fewer pages.";
 
-function makePreview(selection: OperationSelection): OperationPreview {
+function makePreview(selection: LaunchSelection): OperationPreview {
+  if (!("mode" in selection)) throw new Error("Expected the historical launch selection.");
   return {
     items: selection.documents.map((item) => ({
       revision_document_id: item.revision_document_id, filename: source.filename,
@@ -50,6 +51,48 @@ beforeEach(() => {
   });
   vi.mocked(previewExtractionOperation).mockImplementation(async (_scope, selection) => makePreview(selection));
   vi.mocked(startExtractionOperation).mockResolvedValue({ id: "operation" });
+});
+
+it("starts unified extraction with whole-document recognition and a reviewed budget", async () => {
+  const user = userEvent.setup();
+  const started = vi.fn();
+  const available = Array.from({ length: 65 }, (_, index) => index + 1);
+  vi.mocked(getOperationSources).mockResolvedValue({
+    workflow: "unified-document-v1", suggested_ceiling_usd: "0.59", read_only: false,
+    max_documents: 20, max_pages: 150, max_pages_per_document: 50,
+    items: [{ ...source, available_pages: available, page_count: 65 }],
+  });
+  vi.mocked(previewExtractionOperation).mockImplementation(async (_scope, selection) => {
+    if ("mode" in selection) throw new Error("Expected unified selection.");
+    return {
+      workflow: "unified-document-v1", profile: { key: "unified-terra-low-v1", model: "gpt-6.1-terra", provider: "fake" },
+      pricing: { input_per_million: "1", cached_input_per_million: "0.05", output_per_million: "5", exact_count_usd: "0" },
+      ceiling_usd: selection.ceiling_usd, review_hash: `review-${selection.ceiling_usd}`,
+      review_expires_at: new Date(Date.now() + 60_000).toISOString(),
+      documents: [{
+        revision_document_id: source.revision_document_id, filename: source.filename,
+        pages: selection.documents[0].pages ?? available, original_page_count: 65,
+        partial_coverage: selection.documents[0].pages !== null, stage_1_maximum_usd: "0.36384",
+      }],
+    };
+  });
+  const modal = launch(started);
+  await modal.findByText(/All 65 pages/);
+  expect(modal.queryByRole("radio")).toBeNull();
+  const budget = modal.getByLabelText("Spending ceiling (USD)");
+  const start = modal.getByRole("button", { name: "Start extraction" });
+  await user.click(modal.getByRole("checkbox"));
+  expect(start).toBeEnabled();
+  await user.clear(budget);
+  await user.type(budget, "1.05");
+  await modal.findByText("USD 1.05");
+  expect(start).toBeDisabled();
+  await user.click(modal.getByRole("checkbox"));
+  await user.click(start);
+  await waitFor(() => expect(started).toHaveBeenCalledWith("operation", "source"));
+  expect(startExtractionOperation).toHaveBeenCalledWith(scope, {
+    ceiling_usd: "1.05", documents: [{ revision_document_id: "source", pages: null }],
+  }, "review-1.05", expect.any(String));
 });
 
 function launch(onStarted = vi.fn()) {

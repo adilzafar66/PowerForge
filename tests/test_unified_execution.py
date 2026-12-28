@@ -543,7 +543,8 @@ def test_capacity_empty_and_revoked_documents_do_not_dispatch_stage_two(runtime)
     worker(runtime, jobs(runtime, op)[0], provider)
     control(runtime, op)
     assert not provider.counted
-    assert status(runtime, op)["items"][0]["phase"] == "cancelled"
+    assert status(runtime, op)["items"] == []
+    assert jobs(runtime, op)[0].status == "CANCELLED"
 
 
 def test_preflight_holds_an_oversized_document_without_blocking_other_documents(runtime):
@@ -701,6 +702,14 @@ def test_preview_launch_status_and_results_use_the_backend_routes(runtime, monke
     assert client.post(path, json=launch_body).json()["id"] == str(op)
     initial = client.get(f"{path}/{op}")
     assert initial.json()["items"][0]["phase"] == "recognizing"
+    register_path = f"/api/projects/{project}/revisions/{revision}/extraction/status"
+    register_params = {"revision_document_ids": doc}
+    registered = client.get(register_path, params=register_params)
+    assert registered.status_code == 200, registered.text
+    assert (
+        registered.json()["items"][0]["extraction"]["active_runs"][0]["document_phase"]
+        == "recognizing"
+    )
     provider = Provider(rows=[_row()])
     worker(runtime, jobs(runtime, op)[0], provider)
     control(runtime, op)
@@ -710,4 +719,70 @@ def test_preview_launch_status_and_results_use_the_backend_routes(runtime, monke
     assert result.status_code == 200, result.text
     assert result.json()["claims"][0]["proposal"]["value"] == 208
     assert len(result.json()["admissions"]) == 2
+
+    run_id = jobs(runtime, op)[0].run_id
+    run_path = (
+        f"/api/projects/{project}/revisions/{revision}/documents/{doc}/extraction/runs/{run_id}"
+    )
+    register = client.get(
+        f"/api/projects/{project}/revisions/{revision}/extraction/status",
+        params={"revision_document_ids": doc},
+    )
+    assert register.status_code == 200, register.text
+    entry = register.json()["items"][0]
+    assert entry["ineligible_reason"] is None  # No legacy analysis artifact is required.
+    assert entry["extraction"]["effective_result"]["equipment_count"] == 1
+    assert entry["extraction"]["effective_result"]["attribute_count"] == 1
+    history = client.get(run_path.rsplit("/", 1)[0])
+    assert history.status_code == 200, history.text
+    assert history.json()["items"][0]["equipment_count"] == 1
+    run_detail = client.get(run_path)
+    assert run_detail.status_code == 200, run_detail.text
+    assert run_detail.json()["run"]["attribute_count"] == 1
+    assert not run_detail.json()["can_retry"]
+    picture = client.get(f"{run_path}/document-sources/3/image")
+    assert picture.status_code == 200 and picture.headers["content-type"] == "image/webp"
+    assert client.get(f"{run_path}/document-sources/2/image").status_code == 404
+    document = client.get(f"{run_path}/document-results")
+    assert document.status_code == 200, document.text
+    assert document.json()["can_review"]
+    assertion = document.json()["claims"][0]
+    owner = assertion["members"][0]["occurrence_id"]
+    reviews = f"{run_path}/claims/{assertion['work_unit_id']}/{assertion['ordinal']}/reviews"
+    review = {
+        "occurrence_id": owner,
+        "expected_review_id": None,
+        "disposition": "supported",
+        "rationale": "Verified the voltage in the applicable schedule",
+        "evidence": [{"page": 3, "anchor": "Voltage schedule, panel row"}],
+    }
+    assert client.post(reviews, json=review | {"actor": "untrusted"}).status_code == 422
+    with monkeypatch.context() as patch:
+        patch.setitem(
+            app.dependency_overrides,
+            get_settings,
+            lambda: settings.model_copy(update={"extraction_use_fake_provider": False}),
+        )
+        assert client.post(reviews, json=review).status_code == 403
+    assert (
+        client.post(
+            reviews,
+            json=review
+            | {
+                "evidence": [{"page": 2, "anchor": "Voltage schedule"}],
+            },
+        ).status_code
+        == 422
+    )
+    recorded = client.post(reviews, json=review)
+    assert recorded.status_code == 201, recorded.text
+    assert client.post(reviews, json=review).status_code == 409
+    events = client.get(f"{reviews}/{owner}")
+    assert events.status_code == 200, events.text
+    (event,) = events.json()["items"]
+    assert event["actor"] == "local-test-operator"
+    assert event["evidence"][0]["block_sha256"]
+    refreshed = client.get(f"{run_path}/document-results").json()["claims"][0]
+    assert refreshed["members"][0]["effective_disposition"] == "supported"
+    assert refreshed["proposal"] == assertion["proposal"]
     assert result.json()["claims"][0]["members"][0]["disposition"] == "proposed"

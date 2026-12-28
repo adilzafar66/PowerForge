@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { itemActive, itemLabel, OperationAction, OperationProgress, useExtractionOperations } from "@/components/extraction-lifecycle";
+import { itemActive, itemLabel, OperationAction, OperationBudget, OperationProgress, useExtractionOperations } from "@/components/extraction-lifecycle";
 import { extractionChipTone } from "@/components/extraction-evidence-ui";
 import { docButtonClass, InspectorSection, StatusChip } from "@/components/documents-ui";
 import { AsyncState } from "@/components/ui/async-state";
@@ -24,6 +24,7 @@ import { pageRanges } from "@/lib/extraction-operations";
 import { formatDateShort } from "@/lib/projects";
 import { isRunning, jobInterval } from "@/lib/query-hooks";
 import { keys } from "@/lib/query-keys";
+import { unifiedProfile } from "@/lib/unified-extraction";
 
 export function useExtractionStatuses(projectId: string, revisionId: string, ids: string[]) {
   return useQuery({
@@ -79,16 +80,18 @@ export function DocumentExtractionPanel({ scope, canMutate, onNavigate, onStart,
       {status.isRefetchError && <p role="alert" className="text-workspace-caption text-danger">
         Extraction status could not refresh. {apiErrorOf(status.error).detail}
       </p>}
-      {current && itemActive(current.item) ? <OperationProgress item={current.item} /> :
+      {current && (itemActive(current.item) || current.item.unified) ? <>
+        <OperationProgress item={current.item} /><OperationBudget budget={current.operation.budget} />
+      </> :
         activeRun && <p className="m-0 text-workspace-caption text-muted">{activeRun.pages_succeeded}/{activeRun.requested_pages} selected pages succeeded</p>}
       {current?.item.blocked_reason && !active && <p className="m-0 text-workspace-caption text-warning">
         {current.item.blocked_reason.toLowerCase().replaceAll("_", " ")}
       </p>}
-      {failedPages.length > 0 && <p className="m-0 text-workspace-caption text-warning">Failed pages {pageRanges(failedPages)}</p>}
+      {failedPages.length > 0 && run?.profile_key !== unifiedProfile && <p className="m-0 text-workspace-caption text-warning">Failed pages {pageRanges(failedPages)}</p>}
       {result && <div className="space-y-1 text-workspace-caption text-muted">
-        {documentPages && result.processing_run_id === data.processing_run_id &&
+        {result.profile_key !== unifiedProfile && documentPages && result.processing_run_id === data.processing_run_id &&
           <p className="m-0">{result.pages_succeeded} of {documentPages} document pages</p>}
-        <p className="m-0">{result.pages_succeeded}/{result.requested_pages} requested pages succeeded</p>
+        {result.profile_key !== unifiedProfile && <p className="m-0">{result.pages_succeeded}/{result.requested_pages} requested pages succeeded</p>}
         <p className="m-0 pt-1 text-workspace-label font-bold text-ink">
           {result.attributes_empty ? "Confirmed equipment · No attributes extracted" : result.recognition_empty ? "No equipment recognized" : result.profile_key === "phase-65-direct" ? `Confirmed equipment · ${result.attribute_count ?? 0} attributes` : `${result.equipment_count ?? 0} equipment observations · ${result.attribute_count ?? 0} attributes`}
         </p>

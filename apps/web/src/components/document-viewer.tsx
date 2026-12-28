@@ -53,6 +53,7 @@ import {
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StartExtractionDialog, type ExtractionLaunch } from "@/components/start-extraction-dialog";
 import { pageRanges } from "@/lib/extraction-operations";
+import { documentEvidenceImage } from "@/lib/unified-extraction";
 import { evidenceArtifactUrl, extractionEligibility, getPinnedRunPageImage, type Region } from "@/lib/extraction";
 import {
   getProject,
@@ -261,7 +262,11 @@ export function DocumentViewer({
   });
   const boundImage = pinnedPage.data?.page_image.id === selectedSource?.page_image_id ? pinnedPage.data : null;
   const historical = !!browser.explicitRun && browser.explicitRun !== browser.latest;
-  const pinnedRequired = !!browser.runId && (!!selectedSource || historical || !!browser.candidateId);
+  const unifiedPage = !!browser.documentResults.data?.selected_pages.includes(requestedPage);
+  const unifiedImage = browser.unified && browser.runId && unifiedPage
+    ? documentEvidenceImage(scope, browser.runId, requestedPage) : null;
+  const pinnedRequired = browser.unified ? unifiedPage || historical || browser.documentResults.isPending
+    : !!browser.runId && (!!selectedSource || historical || !!browser.candidateId);
   const pinned = selectedFragment ?? boundImage;
   const pinnedUrl = evidenceArtifactUrl(pinned?.page_image.url ?? null);
   const [loadedPinnedUrl, setLoadedPinnedUrl] = useState<string | null>(null);
@@ -489,7 +494,15 @@ export function DocumentViewer({
   ]
     .filter(Boolean)
     .join(" · ");
-  const pageState = pageExtractionLabel(selectedSource?.extraction_state, !!browser.runId);
+  function extractionLabelForPage(number: number) {
+    if (!browser.unified) return pageExtractionLabel(browser.sources.data?.items.find(
+      (item) => item.page_number === number)?.extraction_state, !!browser.runId);
+    const data = browser.documentResults.data;
+    if (!data) return "Loading source status";
+    if (data.plan?.manifest.units.some((unit) => unit.pages.includes(number))) return "Attribute source";
+    return data.selected_pages.includes(number) ? "Recognition source" : "Outside recognition scope";
+  }
+  const pageState = extractionLabelForPage(requestedPage);
   const pageLabel = page && pageType ? `Page ${page.page_number} · ${documentTypeLabel(pageType)} · ${pageState}`
     : page ? `Page ${page.page_number} · ${pageState}` : null;
 
@@ -650,8 +663,7 @@ export function DocumentViewer({
                     documentId={row.id}
                     page={item}
                     active={item.id === page?.id}
-                    extractionState={pageExtractionLabel(browser.sources.data?.items.find(
-                      (source) => source.page_number === item.page_number)?.extraction_state, !!browser.runId)}
+                    extractionState={extractionLabelForPage(item.page_number)}
                     typeLabel={
                       pageTypes.data?.find(
                         (prediction) =>
@@ -688,7 +700,11 @@ export function DocumentViewer({
                     height: Math.round(size.height * scale),
                   }}
                 >
-                  {pinnedUrl && pinned ? (
+                  {unifiedImage ? (
+                    <PinnedPageImage key={unifiedImage} url={unifiedImage} pageNumber={requestedPage}
+                      regions={[]} onLoad={() => {}} onFailure={() => {}} refresh={() => void browser.documentResults.refetch()}
+                      regionRef={activeRegion} />
+                  ) : pinnedUrl && pinned ? (
                     <PinnedPageImage
                       key={pinned.page_image.id}
                       url={pinnedUrl}
