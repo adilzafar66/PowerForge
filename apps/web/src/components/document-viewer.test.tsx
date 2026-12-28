@@ -303,6 +303,9 @@ describe("DocumentViewer", () => {
     follow("push");
     await user.click(screen.getByRole("button", { name: /Nominal voltage.*0.208 kV/ }));
     follow("push");
+    await user.click(screen.getByText("Attribute details", { exact: true }));
+    const condition = screen.getByText("Condition", { exact: true });
+    expect(within(condition.parentElement!).getByText("Normal service")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Next evidence location" }));
     follow("push");
     expect(await screen.findByRole("img", { name: "Pinned source page 2" })).toBeVisible();

@@ -145,7 +145,7 @@ describe("equipment card summaries", () => {
     expect(match?.summary).toEqual(["JD", "200 A", "3P"]);
   });
 
-  it("summarizes distinct engineering roles with qualifications and skips competing values", () => {
+  it("summarizes independent engineering values and skips qualified or competing ratings", () => {
     const generator = subject(1, "SYNCHRONOUS_GENERATOR");
     const transformer = subject(2, "TWO_WINDING_TRANSFORMER", { tag: "TX-01" });
     const bus = subject(3, "BUS", { tag: "Panel A" });
@@ -167,11 +167,24 @@ describe("equipment card summaries", () => {
     ] });
     expect(equipment.get(generator.occurrence_id)?.group.label).toBe("Teksan TJUD800H");
     expect([...equipment.values()].map(({ summary }) => summary)).toEqual([
-      ["800 kVA (Standby)", "0.6 kV", "3Φ"],
+      ["0.6 kV", "3Φ"],
       ["1500 kVA", "Secondary 0.48 kV"],
-      ["400 A", "Short-circuit 65 kA (At 480 V AC)"],
+      ["400 A"],
       ["2/0 AWG", "Copper", "3 cores"],
       [],
     ]);
+  });
+
+  it("omits the 800a MDB qualified ratings from the card and preserves their original conditions", () => {
+    const bus = subject(1, "BUS", { tag: "800a MDB" });
+    const voltageCondition = "Three-phase, four-wire system; line-to-line voltage.";
+    const interruptingCondition = "208Y/120 V, three-phase system; series rated with PG.";
+    const equipment = documentEquipment({ ...results, inventory: [bus], claims: [
+      claim(bus, "nominal_voltage", "208", "V", voltageCondition),
+      claim(bus, "short_circuit_current_rating", "30", "kA", interruptingCondition),
+    ] }).get(bus.occurrence_id)!;
+    expect(equipment.group.label).toBe("800a MDB");
+    expect(equipment.summary).toEqual([]);
+    expect(equipment.observations.map(({ condition }) => condition)).toEqual([voltageCondition, interruptingCondition]);
   });
 });

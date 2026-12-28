@@ -84,19 +84,17 @@ const cardPrefixes: Readonly<Record<string, string>> = {
 function cardAttribute(observations: BrowserAttribute[], key: string) {
   const values = observations.filter((item) => item.attribute_key === key);
   const [first] = values;
-  if (!first?.canonical_value || values.some((item) => !item.canonical_value || item.origin === "UNRESOLVED"
+  // A card cannot establish whether a free-form qualification is safe to omit.
+  if (!first?.canonical_value || values.some((item) => !item.canonical_value || item.condition?.trim() || item.origin === "UNRESOLVED"
     || item.document?.member.effective_disposition === "withheld" || item.document?.member.effective_disposition === "unresolved"
     || !!item.document?.member.reviewed_correction)) return null;
 
-  const condition = first.condition?.trim() || null;
   const canonical = cardValue(first.canonical_value);
-  if (!canonical || values.some((item) => cardValue(item.canonical_value) !== canonical
-    || (item.condition?.trim() || null) !== condition)) return null;
+  if (!canonical || values.some((item) => cardValue(item.canonical_value) !== canonical)) return null;
 
   const source = cardValue(first.proposal);
-  const value = first.canonical_value.unit && first.proposal?.unit && source
+  return first.canonical_value.unit && first.proposal?.unit && source
     && values.every((item) => cardValue(item.proposal) === source) ? source : canonical;
-  return { value, condition };
 }
 
 function cardValue(value: DisplayValue | null) {
@@ -115,11 +113,11 @@ function cardName(row: DocumentEquipment) {
   const namedPosition = position?.match(/^((?:circuits?|positions?|bays?|slots?)\s+[\w./#-]+)(?::\s*|\s+[–—-]\s+)(.+)$/i);
   const model = cardAttribute(row.observations, "model") ?? cardAttribute(row.observations, "catalog_number");
   const manufacturer = cardAttribute(row.observations, "manufacturer");
-  const separateManufacturer = manufacturer && model && containsText(model.value, manufacturer.value) ? null : manufacturer;
+  const separateManufacturer = manufacturer && model && containsText(model, manufacturer) ? null : manufacturer;
   const makeAndModel = (label: string) => [separateManufacturer, model].flatMap((part) =>
-    part && !part.condition && !containsText(label, part.value) ? [part.value] : []).join(" ");
+    part && !containsText(label, part) ? [part] : []).join(" ");
   const tag = row.subject.tag?.trim();
-  const name = tag || namedPosition?.[2] || position || (model && !model.condition && makeAndModel(""))
+  const name = tag || namedPosition?.[2] || position || (model && makeAndModel(""))
     || `${row.equipmentName} ${row.subject.ordinal}`;
   return { name, position: namedPosition?.[1] ?? position, namedPosition: !tag && !!namedPosition, model, makeAndModel };
 }
@@ -144,17 +142,16 @@ function addCardSummaries(equipment: Map<string, DocumentEquipment>) {
     const summary = namedPosition && position && !containsText(row.group.label, position) ? [position] : [];
     for (const key of cardFields[row.subject.equipment_type] ?? []) {
       const fact = key === "model" ? model : cardAttribute(row.observations, key);
-      if (!fact || (key === "model" && containsText(row.group.label, fact.value))) continue;
+      if (!fact || (key === "model" && containsText(row.group.label, fact))) continue;
       const prefix = cardPrefixes[key];
-      const value = key === "model" && !fact.condition ? makeAndModel(row.group.label)
-        : key === "pole_count" ? `${fact.value}P`
-        : key === "phase_count" ? `${fact.value}Φ`
-        : key === "conductor_material" || key === "reactor_type" ? title(fact.value)
-        : key === "core_count_per_cable" ? `${fact.value} ${fact.value === "1" ? "core" : "cores"}`
-        : prefix && !containsText(fact.value, prefix) ? `${prefix} ${fact.value}` : fact.value;
+      const value = key === "model" ? makeAndModel(row.group.label)
+        : key === "pole_count" ? `${fact}P`
+        : key === "phase_count" ? `${fact}Φ`
+        : key === "conductor_material" || key === "reactor_type" ? title(fact)
+        : key === "core_count_per_cable" ? `${fact} ${fact === "1" ? "core" : "cores"}`
+        : prefix && !containsText(fact, prefix) ? `${prefix} ${fact}` : fact;
       if (!value || containsText(row.group.label, value)) continue;
-      const qualified = fact.condition ? `${value} (${fact.condition})` : value;
-      if (!summary.includes(qualified)) summary.push(qualified);
+      if (!summary.includes(value)) summary.push(value);
       if (summary.length === 3) break;
     }
     row.summary = summary;
