@@ -231,6 +231,11 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
   const identification = members?.identification;
   const relationshipTooltip = useId();
   const parent = identification?.parent_equipment;
+  const reportedParent = documentMember?.subject.parent_assembly?.trim() || identification?.parent_tag?.trim();
+  const notes = documentMember?.subject.uncertainties ?? [];
+  const position = documentMember?.subject.position?.trim();
+  const nameParts = memberGroup?.label.split(" · ") ?? [];
+  const tag = memberGroup?.tag?.trim();
   const parentEvidence = identification?.parent_evidence_ids ?? [];
   const identificationEvidence = identification?.evidence_ids.filter((id) => !parentEvidence.includes(id)) ?? [];
   const showIdentificationDetails = identificationEvidence.length !== 1 || browser.invalidFragment
@@ -385,38 +390,29 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
           {apiErrorOf(opened ? query.error : groupsQuery.error).detail}
         </PanelMessage>}
         {memberGroup && opened && <div className="min-w-0 [overflow-wrap:anywhere]">
-          <p className="m-0 text-workspace-caption text-muted">{memberGroup.confirmed ? "Confirmed equipment" : documentMember?.equipmentName ?? identification?.registry_display_name ?? "Unassigned or uncertain ownership"}
+          <p className="m-0 text-workspace-caption text-muted">{documentMember?.equipmentName ?? identification?.registry_display_name ?? memberDefinition?.display_name
+            ?? (memberGroup.registry_type ? readableKey(memberGroup.registry_type) : "Unassigned or uncertain ownership")}
             {memberGroup.page_numbers.length > 0 && (documentMember ? ` · ${pagesLabel(memberGroup.page_numbers)}` : ` · Page ${memberGroup.page_numbers.join(", ")}`)}</p>
           <h3 className="m-0 my-1 text-[18px] leading-tight font-bold tracking-tight text-ink">{memberGroup.label}</h3>
           <p className="m-0 text-workspace-caption text-muted">
-            {memberGroup.kind === "EQUIPMENT" && (memberGroup.tag ? `${memberGroup.confirmed ? "Confirmed" : "Observed"} tag: ${memberGroup.tag} · ` : memberGroup.confirmed ? "No confirmed tag · " : "No observed tag · ")}
-            {documentMember?.subject.kind === "group" && `Group quantity ${documentMember.subject.quantity ?? "unknown"} · `}
+            {tag && memberGroup.label !== tag && !nameParts.includes(tag) && `${memberGroup.confirmed ? "Confirmed" : "Observed"} tag: ${tag} · `}
+            {position && position !== tag && !nameParts.includes(position) && `${position} · `}
+            {documentMember?.subject.kind === "group" && documentMember.subject.quantity != null && `Group quantity ${documentMember.subject.quantity} · `}
             {attributeCount(documentMember ? matchedDocumentMember?.observations.length ?? 0 : memberGroup.matching_attribute_count)}
           </p>
         </div>}
         {documentMember && opened && <>
           {documentMember.availability && <p className={cn("m-0 space-x-1 text-workspace-caption [overflow-wrap:anywhere]",
             documentMember.availability.tone === "yellow" ? "text-warning" : "text-muted")}>
-            <StatusChip tone={documentMember.availability.tone}>{documentMember.availability.label}</StatusChip>{" "}
+            <StatusChip tone={documentMember.availability.tone}>{documentMember.availability.disposition === "held" ? "Held" : "Excluded"}</StatusChip>{" "}
             <span>{documentMember.availability.reason}</span>
           </p>}
-          <Disclosure label="Equipment details" className={cn(card, "px-3 py-2 [overflow-wrap:anywhere]")}>
-            <KeyValueList className="mt-2" items={[
-              ["Position", documentMember.subject.position ?? "Unreported"],
-              ["Reported parent assembly", documentMember.subject.parent_assembly ?? "Unreported"],
-              ...(memberGroup?.page_numbers.length ? [["Recognition sources", pageRanges(memberGroup.page_numbers)] as [string, string]] : []),
-              ...(documentMember.unitPages.length ? [["Attribute source pages", pageRanges(documentMember.unitPages)] as [string, string]] : []),
-            ]} />
-            {documentMember.subject.uncertainties.map((uncertainty, index) => <p key={index} className={cn(extractionWarning, "mt-2")}>{uncertainty}</p>)}
-          </Disclosure>
           {showingEquipmentLocation && <section aria-label="Equipment identification" className={cn(card, "p-3")}>
             <EvidenceLocations locations={documentMember.locations} browser={browser} highlighted={highlighted}
               onLocate={(id) => locateDocument(documentMember.locations.find((location) => location.id === id)!, groupId)} />
           </section>}
-          {attributes.size === 0 && <PanelMessage>{constrained && documentMember.observations.length
-            ? "No attributes match this page or the selected filters." : "No attributes available for this equipment."}</PanelMessage>}
         </>}
-        {opened && identification && (parent || identification.parent_tag) &&
+        {opened && (parent || reportedParent) &&
           <section aria-label="Parent assembly" className={cn(card, "space-y-1 p-2 [overflow-wrap:anywhere]")}>
             <div className="flex items-center justify-between gap-2">
               <h4 className="m-0 text-workspace-caption font-semibold text-muted">Parent assembly</h4>
@@ -443,8 +439,7 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
             </button> : <div className="flex items-center gap-2 px-2 py-1.5">
               <Network aria-hidden className="size-4 shrink-0 text-muted" />
               <div className="min-w-0">
-                <p className="m-0 text-workspace-label font-semibold text-ink">{identification.parent_tag}</p>
-                <p className="m-0 text-workspace-caption text-muted">Unresolved reference</p>
+                <p className="m-0 text-workspace-label font-semibold text-ink">{reportedParent}</p>
               </div>
             </div>}
             {parentEvidence.length > 0 && <div className="border-t border-border pt-1">
@@ -454,10 +449,17 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
                 <Focus aria-hidden /> Locate relationship evidence
               </button>
             </div>}
-            {showingParentEvidence &&
+            {showingParentEvidence && identification &&
               <EvidenceLocations candidate={identification} evidenceIds={parentEvidence}
                 browser={browser} highlighted={highlighted} onLocate={locateEquipmentFragment} relationship />}
           </section>}
+        {opened && notes.length > 0 && <Disclosure key={groupId} label={`Notes (${notes.length})`} className={cn(card, "px-3 py-2 [overflow-wrap:anywhere]")}>
+          <ul className="m-0 mt-2 list-disc space-y-1 pl-4 text-workspace-caption text-muted">
+            {notes.map((note, index) => <li key={index} className="whitespace-pre-wrap">{note}</li>)}
+          </ul>
+        </Disclosure>}
+        {opened && documentMember && attributes.size === 0 && <PanelMessage>{constrained && documentMember.observations.length
+          ? "No attributes match this page or the selected filters." : "No attributes available for this equipment."}</PanelMessage>}
         {!opened && groups && !groupItems.length && !selectedRunEmpty && mayList && <PanelMessage>No observations match these filters.</PanelMessage>}
         {!opened && [...types.entries()].map(([type, entries]) => (
           <details key={type} open={!closedTypes.has(type)} className={cn(card, "group/type overflow-hidden rounded-[9px]")}

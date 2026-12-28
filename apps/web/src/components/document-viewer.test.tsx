@@ -283,7 +283,9 @@ describe("DocumentViewer", () => {
       inventory: [{ occurrence_id: occurrence, ordinal: 0, equipment_type: "BUS", kind: "group", scope: "supplied", tag: "PD-1",
         position: "North wall", parent_assembly: "Distribution section", quantity: 3,
         uncertainties: ["Final supply confirmation is not shown."],
-        sources: [{ page: 1, description: "Panel schedule" }, { page: 2, description: "Panel elevations" }] }],
+        sources: [{ page: 1, description: "Panel schedule" }, { page: 2, description: "Panel elevations" }] },
+        { occurrence_id: "b".repeat(64), ordinal: 1, equipment_type: "BUS", kind: "individual", scope: "supplied",
+          tag: "Distribution section", position: null, parent_assembly: null, quantity: null, uncertainties: [], sources: [] }],
       claims: [first, { ...first, ordinal: 1, canonical_value: "0.480",
         proposal: { ...first.proposal, value: "480", conditions: "Alternate service" },
         citations: [{ page_number: 2, locator_ordinal: 1, input_ordinal: 0, anchor: "Alternate service selection" }],
@@ -309,8 +311,22 @@ describe("DocumentViewer", () => {
     expect(region.getByText("0.480 kV")).toHaveClass("text-right");
     expect(region.getByText("Normal service", { exact: true })).toBeVisible();
     expect(region.getByText("Alternate service", { exact: true })).toBeVisible();
-    await user.click(screen.getByText("Equipment details", { exact: true }));
+    const parent = within(screen.getByRole("region", { name: "Parent assembly" }));
+    expect(parent.getByText("Distribution section", { exact: true })).toBeVisible();
+    expect(parent.queryByRole("button", { name: "Distribution section" })).toBeNull();
+    expect(screen.queryByText("Equipment details", { exact: true })).toBeNull();
+    expect(screen.queryByText(/Observed tag:/)).toBeNull();
+    expect(screen.getByText("North wall · Group quantity 3 · 2 attributes")).toBeVisible();
+    expect(screen.getByText("Final supply confirmation is not shown.")).not.toBeVisible();
+    await user.click(screen.getByText("Notes (1)", { exact: true }));
     expect(screen.getByText("Final supply confirmation is not shown.")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Back to equipment" }));
+    follow("push");
+    await user.click(screen.getByRole("button", { name: "Distribution section" }));
+    follow("push");
+    expect(screen.getByRole("heading", { name: "Distribution section" })).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Parent assembly" })).toBeNull();
+    expect(screen.queryByText("Notes (1)", { exact: true })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Back to equipment" }));
     follow("push");
     await user.click(screen.getByRole("button", { name: "Current page" }));
@@ -1113,7 +1129,6 @@ describe("assembly relationships", () => {
     const panel = within(screen.getByRole("region", { name: "Parent assembly" }));
     if (state.startsWith("reported")) {
       expect(panel.getByText("PANEL-B")).toBeVisible();
-      expect(panel.getByText(/Unresolved/)).toBeVisible();
       expect(panel.queryByRole("button", { name: /PANEL-B/ })).toBeNull();
     }
     if (!hasEvidence) {
