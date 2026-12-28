@@ -137,7 +137,7 @@ describe("equipment card summaries", () => {
       ["Lv breaker 5", null], ["Circuit 3", null],
     ]);
     expect([...equipment.values()].map(({ summary }) => summary)).toEqual([
-      ["Schneider JD", "200 A", "3P"], ["Circuit 3", "400 A", "3P"], [], ["JD", "200 A", "3P"], [], ["3P"],
+      ["JD", "200 A", "3P"], ["Circuit 3", "400 A", "3P"], [], ["JD", "200 A", "3P"], [], ["3P"],
     ]);
     const match = filterDocumentEquipment(equipment, { search: "Panel B", kind: "EQUIPMENT" }, 2).get(right.occurrence_id);
     expect(match?.group.label).toBe("Circuit 9 · Panel B");

@@ -169,14 +169,16 @@ function addCardSummaries(equipment: Map<string, DocumentEquipment>) {
   }
   const contextualNames = repeated(rows.map(({ name }) => name));
   for (const { row, name, position, namedPosition, model, makeAndModel } of rows) {
+    const type = row.subject.equipment_type;
+    const breaker = type === "LV_BREAKER" || type === "HV_BREAKER";
     row.group.label = contextualNames.get(fold(name)) === 1 ? name : `${name} · ${row.subject.ordinal}`;
     const summary = namedPosition && position && !containsText(row.group.label, position) ? [position] : [];
-    for (const key of cardFields[row.subject.equipment_type] ?? []) {
+    for (const key of cardFields[type] ?? []) {
       const busRating = row.subject.equipment_type === "BUS" && key === "short_circuit_current_rating";
       const fact = key === "model" ? model : busRating ? busSccr(row.observations) : cardAttribute(row.observations, key);
       if (!fact || (key === "model" && containsText(row.group.label, fact))) continue;
       const prefix = busRating ? undefined : cardPrefixes[key];
-      const value = key === "model" ? makeAndModel(row.group.label)
+      const value = key === "model" && !breaker ? makeAndModel(row.group.label)
         : key === "pole_count" ? `${fact}P`
         : key === "phase_count" ? `${fact}Φ`
         : key === "rated_power_factor" ? `${fact} PF`
