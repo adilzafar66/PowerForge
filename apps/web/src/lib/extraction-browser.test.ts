@@ -167,7 +167,7 @@ describe("equipment card summaries", () => {
     ] });
     expect(equipment.get(generator.occurrence_id)?.group.label).toBe("Teksan TJUD800H");
     expect([...equipment.values()].map(({ summary }) => summary)).toEqual([
-      ["600 V", "3Φ"],
+      ["600 V"],
       ["1500 kVA", "Secondary 480 V"],
       ["400 A"],
       ["2/0 AWG", "Copper", "3 cores"],
@@ -226,12 +226,13 @@ describe("equipment card summaries", () => {
       }),
       claim(generator, "rated_voltage", "13.8", "kV"),
       claim(generator, "rated_voltage", "13800", "V", null, { ordinal: 1 }),
+      claim(generator, "rated_power_factor", "0.8"),
       claim(breaker, "rated_voltage", "0.208", "kV"),
       claim(breaker, "rated_voltage", "208", "A", null, { ordinal: 1 }),
       claim(cable, "conductor_size", "2/0 AWG"),
       claim(cable, "conductor_material", "COPPER"),
       claim(cable, "conductor_material", null, null, null, { ordinal: 1 }),
     ] });
-    expect([...equipment.values()].map(({ summary }) => summary)).toEqual([["800 kVA", "13.8 kV"], [], ["2/0 AWG"]]);
+    expect([...equipment.values()].map(({ summary }) => summary)).toEqual([["13.8 kV", "800 kVA", "0.8 PF"], [], ["2/0 AWG"]]);
   });
 });

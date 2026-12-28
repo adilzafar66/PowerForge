@@ -52,7 +52,7 @@ const engineeringHolds = new Set(["unresolved_supply", "unresolved_equipment_typ
 
 const cardFields: Readonly<Record<string, readonly string[]>> = {
   UTILITY_SOURCE: ["nominal_voltage", "three_phase_fault_current", "slg_fault_current"],
-  SYNCHRONOUS_GENERATOR: ["rated_apparent_power", "rated_voltage", "phase_count"],
+  SYNCHRONOUS_GENERATOR: ["rated_voltage", "rated_apparent_power", "rated_power_factor"],
   TWO_WINDING_TRANSFORMER: ["rated_apparent_power", "primary_voltage", "secondary_voltage"],
   BUS: ["continuous_current_rating", "nominal_voltage", "short_circuit_current_rating"],
   LV_BREAKER: ["model", "trip_rating", "pole_count"],
@@ -179,6 +179,7 @@ function addCardSummaries(equipment: Map<string, DocumentEquipment>) {
       const value = key === "model" ? makeAndModel(row.group.label)
         : key === "pole_count" ? `${fact}P`
         : key === "phase_count" ? `${fact}Φ`
+        : key === "rated_power_factor" ? `${fact} PF`
         : key === "conductor_material" || key === "reactor_type" ? title(fact)
         : key === "core_count_per_cable" ? `${fact} ${fact === "1" ? "core" : "cores"}`
         : prefix && !containsText(fact, prefix) ? `${prefix} ${fact}` : fact;
