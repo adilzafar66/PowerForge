@@ -284,7 +284,9 @@ describe("DocumentViewer", () => {
       view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
     };
     expect(await screen.findByRole("heading", { name: "Equipment observations" })).toBeVisible();
-    await user.click(await screen.findByRole("button", { name: /PD-1.*Group quantity 3/ }));
+    const card = await screen.findByRole("button", { name: /PD-1.*Group quantity 3/ });
+    expect(card).not.toHaveTextContent(/Pages|attributes|0\.208|0\.480/);
+    await user.click(card);
     follow("push");
     const region = within(await screen.findByRole("region", { name: "Equipment attributes" }));
     expect(region.getByText("Nominal voltage", { exact: true })).toBeVisible();
@@ -296,7 +298,8 @@ describe("DocumentViewer", () => {
     follow("push");
     await user.click(screen.getByRole("button", { name: "Current page" }));
     follow("replace");
-    await user.click(screen.getByRole("button", { name: /PD-1.*1 attribute/ }));
+    expect(screen.getByRole("button", { name: /PD-1.*Group quantity 3/ })).toHaveTextContent(card.textContent!);
+    await user.click(screen.getByRole("button", { name: /PD-1.*Group quantity 3/ }));
     follow("push");
     await user.click(screen.getByRole("button", { name: /Nominal voltage.*0.208 kV/ }));
     follow("push");

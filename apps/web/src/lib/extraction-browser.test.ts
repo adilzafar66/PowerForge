@@ -105,3 +105,73 @@ describe("unified data in the common equipment browser", () => {
     expect(normal.get("spare")?.availability).toMatchObject({ label: "Excluded", tone: "gray" });
   });
 });
+
+describe("equipment card summaries", () => {
+  const subject = (ordinal: number, equipment_type: string, fields: Partial<UnifiedSubject> = {}) => ({
+    ...makeSubject(`equipment-${ordinal}`, "", [1, 2]), ordinal, equipment_type, tag: null, ...fields,
+  });
+  const claim = (owner: UnifiedSubject, attribute: string, value: string | null, unit: string | null = null,
+    conditions: string | null = null, changes: Partial<UnifiedClaim> = {}): UnifiedClaim => ({
+    ...first, work_unit_id: `${owner.occurrence_id}:${attribute}`,
+    canonical_value: value, canonical_unit: unit,
+    members: [{ ...member, occurrence_id: owner.occurrence_id }],
+    proposal: { ...first.proposal, attribute, value, unit, conditions, origin: value == null ? "UNRESOLVED" : "EXTRACTED" },
+    ...changes,
+  });
+
+  it("uses supplied names and stable context without inventing equipment tags", () => {
+    const tagged = subject(1, "LV_BREAKER", { tag: "CB-01", position: "Circuit 1 — Fire Pump Breaker" });
+    const named = subject(2, "LV_BREAKER", { position: "Circuit 3 — Fire Pump Breaker" });
+    const left = subject(3, "LV_BREAKER", { position: "Circuit 9", parent_assembly: "Panel A" });
+    const right = subject(4, "LV_BREAKER", { position: "Circuit 9", parent_assembly: "Panel B" });
+    const unknown = subject(5, "LV_BREAKER");
+    const positionOnly = subject(6, "LV_BREAKER", { position: "Circuit 3" });
+    const equipment = documentEquipment({ ...results, inventory: [tagged, named, left, right, unknown, positionOnly], claims: [
+      claim(tagged, "manufacturer", "Schneider"), claim(tagged, "model", "JD"), claim(tagged, "pole_count", "3"),
+      claim(tagged, "trip_rating", "200", "A"), claim(named, "trip_rating", "400", "A"), claim(named, "pole_count", "3"),
+      claim(right, "model", "JD"), claim(right, "trip_rating", "200", "A"), claim(right, "pole_count", "3"),
+      claim(positionOnly, "pole_count", "3"),
+    ] });
+    expect([...equipment.values()].map(({ group }) => [group.label, group.tag])).toEqual([
+      ["CB-01", "CB-01"], ["Fire Pump Breaker", null], ["Circuit 9 · Panel A", null], ["Circuit 9 · Panel B", null],
+      ["Lv breaker 5", null], ["Circuit 3", null],
+    ]);
+    expect([...equipment.values()].map(({ summary }) => summary)).toEqual([
+      ["Schneider JD", "200 A", "3P"], ["Circuit 3", "400 A", "3P"], [], ["JD", "200 A", "3P"], [], ["3P"],
+    ]);
+    const match = filterDocumentEquipment(equipment, { search: "Panel B", kind: "EQUIPMENT" }, 2).get(right.occurrence_id);
+    expect(match?.group.label).toBe("Circuit 9 · Panel B");
+    expect(match?.observations).toEqual([]);
+    expect(match?.summary).toEqual(["JD", "200 A", "3P"]);
+  });
+
+  it("summarizes distinct engineering roles with qualifications and skips competing values", () => {
+    const generator = subject(1, "SYNCHRONOUS_GENERATOR");
+    const transformer = subject(2, "TWO_WINDING_TRANSFORMER", { tag: "TX-01" });
+    const bus = subject(3, "BUS", { tag: "Panel A" });
+    const cable = subject(4, "CABLE", { position: "Feeder 7" });
+    const motor = subject(5, "INDUCTION_MOTOR", { tag: "M-01" });
+    const equipment = documentEquipment({ ...results, inventory: [generator, transformer, bus, cable, motor], claims: [
+      claim(generator, "manufacturer", "Teksan"), claim(generator, "model", "TJUD800H"),
+      claim(generator, "rated_apparent_power", "800", "kVA", "Standby"), claim(generator, "phase_count", "3"),
+      claim(generator, "rated_voltage", "0.600", "kV"),
+      claim(generator, "rated_voltage", "0.6", "kV", null, { ordinal: 1 }),
+      claim(transformer, "rated_apparent_power", "1500", "kVA"),
+      claim(transformer, "primary_voltage", "13.8", "kV", "Wye"),
+      claim(transformer, "primary_voltage", "24", "kV", "Delta", { ordinal: 1 }),
+      claim(transformer, "secondary_voltage", "0.48", "kV"),
+      claim(bus, "continuous_current_rating", "400", "A"), claim(bus, "nominal_voltage", null),
+      claim(bus, "short_circuit_current_rating", "65", "kA", "At 480 V AC"),
+      claim(cable, "conductor_size", "2/0 AWG"), claim(cable, "conductor_material", "COPPER"), claim(cable, "core_count_per_cable", "3"),
+      claim(motor, "rated_active_power", "15", "kW", null, { members: [{ ...member, occurrence_id: motor.occurrence_id, effective_disposition: "withheld" }] }),
+    ] });
+    expect(equipment.get(generator.occurrence_id)?.group.label).toBe("Teksan TJUD800H");
+    expect([...equipment.values()].map(({ summary }) => summary)).toEqual([
+      ["800 kVA (Standby)", "0.6 kV", "3Φ"],
+      ["1500 kVA", "Secondary 0.48 kV"],
+      ["400 A", "Short-circuit 65 kA (At 480 V AC)"],
+      ["2/0 AWG", "Copper", "3 cores"],
+      [],
+    ]);
+  });
+});

@@ -486,15 +486,17 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
                   update({ extractionRun: runId, equipmentGroup: group.group_id, returnPage: page, candidate: null,
                     fragment: null, memberCursor: null, evidencePage: null, occurrence: null, claim: null, documentLocator: null });
                 }}>
-                <span className="min-w-0 [overflow-wrap:anywhere]"><strong className="block text-workspace-label">{group.label}</strong>
-                  <span className="block text-workspace-caption text-muted">{[
-                    row ? pagesLabel(group.page_numbers) : `Page ${group.page_numbers.join(", ")}`,
-                    group.kind === "EQUIPMENT" && !group.tag && "No tag",
-                    row?.subject.kind === "group" && `Group quantity ${row.subject.quantity ?? "unknown"}`,
-                    attributeCount(group.matching_attribute_count),
-                  ].filter(Boolean).join(" · ")}</span>
-                  {row?.availability && <StatusChip tone={row.availability.tone} className="mt-1">{row.availability.label}</StatusChip>}
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                  <strong className="block text-workspace-label">{row ? group.label : group.tag || group.label}</strong>
+                  {!!row?.summary.length && <span className="block text-workspace-caption text-muted">{row.summary.join(" · ")}</span>}
                 </span>
+                {(row?.subject.kind === "group" || row?.availability) &&
+                  <span className="shrink-0 text-right text-workspace-caption text-muted">
+                    {row.subject.kind === "group" && <span className="block tabular-nums">
+                      {row.subject.quantity == null ? "Group" : `Group quantity ${row.subject.quantity}`}
+                    </span>}
+                    {row.availability && <span className="block font-semibold">{row.availability.disposition === "held" ? "Held" : "Excluded"}</span>}
+                  </span>}
                 <ChevronRight aria-hidden className="size-4 shrink-0 text-muted" />
                 </button>;
               })}

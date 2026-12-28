@@ -25,8 +25,9 @@ export type DocumentEquipment = {
   subject: UnifiedSubject;
   equipmentName: string;
   observations: BrowserAttribute[];
+  summary: string[];
   locations: TextLocation[];
-  availability: { label: string; reason: string; tone: "yellow" | "gray" } | null;
+  availability: { disposition: "held" | "excluded"; label: string; reason: string; tone: "yellow" | "gray" } | null;
   unitPages: number[];
 };
 
@@ -48,6 +49,117 @@ const availabilityReasons: Record<string, string> = {
   encoded_body_capacity: "Attribute extraction could not proceed because the associated source exceeds the request size limit.",
 };
 const engineeringHolds = new Set(["unresolved_supply", "unresolved_equipment_type", "no_usable_sources", "missing_group_quantity"]);
+
+const cardFields: Readonly<Record<string, readonly string[]>> = {
+  UTILITY_SOURCE: ["nominal_voltage", "three_phase_fault_current", "slg_fault_current"],
+  SYNCHRONOUS_GENERATOR: ["rated_apparent_power", "rated_voltage", "phase_count"],
+  TWO_WINDING_TRANSFORMER: ["rated_apparent_power", "primary_voltage", "secondary_voltage"],
+  BUS: ["continuous_current_rating", "nominal_voltage", "short_circuit_current_rating"],
+  LV_BREAKER: ["model", "trip_rating", "pole_count"],
+  HV_BREAKER: ["model", "continuous_current_rating", "rated_voltage"],
+  RECLOSER: ["model", "continuous_current_rating", "rated_voltage"],
+  OVERCURRENT_RELAY: ["model", "nominal_current_input", "firmware_version"],
+  FUSE: ["model", "current_rating", "fuse_class"],
+  SINGLE_THROW_SWITCH: ["continuous_current_rating", "rated_voltage", "short_circuit_current_rating"],
+  DOUBLE_THROW_SWITCH: ["continuous_current_rating", "rated_voltage", "pole_count"],
+  CABLE: ["conductor_size", "conductor_material", "core_count_per_cable"],
+  CT: ["primary_current", "secondary_current", "accuracy_class"],
+  INDUCTION_MOTOR: ["rated_active_power", "rated_voltage", "full_load_current"],
+  STATIC_LOAD: ["rated_active_power", "rated_voltage", "phase_count"],
+  LUMPED_LOAD: ["rated_active_power", "rated_voltage", "phase_count"],
+  CAPACITOR: ["rated_reactive_power", "rated_voltage", "phase_count"],
+  REACTOR: ["reactor_type", "continuous_current_rating", "rated_voltage"],
+  VFD: ["rated_active_power", "rated_input_voltage", "rated_output_voltage"],
+  UPS: ["rated_output_apparent_power", "rated_output_voltage", "rated_input_voltage"],
+};
+
+const cardPrefixes: Readonly<Record<string, string>> = {
+  primary_voltage: "Primary", secondary_voltage: "Secondary",
+  primary_current: "Primary", secondary_current: "Secondary",
+  rated_input_voltage: "Input", rated_output_voltage: "Output",
+  three_phase_fault_current: "3Φ fault", slg_fault_current: "SLG fault", short_circuit_current_rating: "Short-circuit",
+  fuse_class: "Class", accuracy_class: "Class", firmware_version: "Firmware",
+};
+
+function cardAttribute(observations: BrowserAttribute[], key: string) {
+  const values = observations.filter((item) => item.attribute_key === key);
+  const [first] = values;
+  if (!first?.canonical_value || values.some((item) => !item.canonical_value || item.origin === "UNRESOLVED"
+    || item.document?.member.effective_disposition === "withheld" || item.document?.member.effective_disposition === "unresolved"
+    || !!item.document?.member.reviewed_correction)) return null;
+
+  const condition = first.condition?.trim() || null;
+  const canonical = cardValue(first.canonical_value);
+  if (!canonical || values.some((item) => cardValue(item.canonical_value) !== canonical
+    || (item.condition?.trim() || null) !== condition)) return null;
+
+  const source = cardValue(first.proposal);
+  const value = first.canonical_value.unit && first.proposal?.unit && source
+    && values.every((item) => cardValue(item.proposal) === source) ? source : canonical;
+  return { value, condition };
+}
+
+function cardValue(value: DisplayValue | null) {
+  if (!value?.unit) return displayValue(value)?.trim() || null;
+  const scalar = String(value.value);
+  const compact = /^-?\d+\.\d+$/.test(scalar) ? scalar.replace(/0+$/, "").replace(/\.$/, "") : scalar;
+  return `${compact} ${value.unit}`;
+}
+
+const fold = (value: string) => value.trim().toLowerCase();
+const containsText = (text: string, value: string) => ` ${fold(text)} `.includes(` ${fold(value)} `);
+
+function cardName(row: DocumentEquipment) {
+  const position = row.subject.position?.trim() || null;
+  // Recognition has no name field. Use the supplied designation when it explicitly pairs a location with a name.
+  const namedPosition = position?.match(/^((?:circuits?|positions?|bays?|slots?)\s+[\w./#-]+)(?::\s*|\s+[–—-]\s+)(.+)$/i);
+  const model = cardAttribute(row.observations, "model") ?? cardAttribute(row.observations, "catalog_number");
+  const manufacturer = cardAttribute(row.observations, "manufacturer");
+  const separateManufacturer = manufacturer && model && containsText(model.value, manufacturer.value) ? null : manufacturer;
+  const makeAndModel = (label: string) => [separateManufacturer, model].flatMap((part) =>
+    part && !part.condition && !containsText(label, part.value) ? [part.value] : []).join(" ");
+  const tag = row.subject.tag?.trim();
+  const name = tag || namedPosition?.[2] || position || (model && !model.condition && makeAndModel(""))
+    || `${row.equipmentName} ${row.subject.ordinal}`;
+  return { name, position: namedPosition?.[1] ?? position, namedPosition: !tag && !!namedPosition, model, makeAndModel };
+}
+
+function addCardSummaries(equipment: Map<string, DocumentEquipment>) {
+  const rows = [...equipment.values()].map((row) => ({ row, ...cardName(row) }));
+  const repeated = (names: string[]) => {
+    const counts = new Map<string, number>();
+    for (const name of names) counts.set(fold(name), (counts.get(fold(name)) ?? 0) + 1);
+    return counts;
+  };
+  const names = repeated(rows.map(({ name }) => name));
+  for (const item of rows) {
+    if (names.get(fold(item.name)) === 1) continue;
+    const context = [item.row.subject.parent_assembly?.trim(), item.position].filter((value): value is string =>
+      !!value && !containsText(item.name, value));
+    if (context.length) item.name += ` · ${[...new Set(context)].join(" · ")}`;
+  }
+  const contextualNames = repeated(rows.map(({ name }) => name));
+  for (const { row, name, position, namedPosition, model, makeAndModel } of rows) {
+    row.group.label = contextualNames.get(fold(name)) === 1 ? name : `${name} · ${row.subject.ordinal}`;
+    const summary = namedPosition && position && !containsText(row.group.label, position) ? [position] : [];
+    for (const key of cardFields[row.subject.equipment_type] ?? []) {
+      const fact = key === "model" ? model : cardAttribute(row.observations, key);
+      if (!fact || (key === "model" && containsText(row.group.label, fact.value))) continue;
+      const prefix = cardPrefixes[key];
+      const value = key === "model" && !fact.condition ? makeAndModel(row.group.label)
+        : key === "pole_count" ? `${fact.value}P`
+        : key === "phase_count" ? `${fact.value}Φ`
+        : key === "conductor_material" || key === "reactor_type" ? title(fact.value)
+        : key === "core_count_per_cable" ? `${fact.value} ${fact.value === "1" ? "core" : "cores"}`
+        : prefix && !containsText(fact.value, prefix) ? `${prefix} ${fact.value}` : fact.value;
+      if (!value || containsText(row.group.label, value)) continue;
+      const qualified = fact.condition ? `${value} (${fact.condition})` : value;
+      if (!summary.includes(qualified)) summary.push(qualified);
+      if (summary.length === 3) break;
+    }
+    row.summary = summary;
+  }
+}
 
 function browserAttribute(
   claim: UnifiedClaim, member: ClaimMember, subject: UnifiedSubject, definition?: EquipmentDefinition,
@@ -88,24 +200,26 @@ export function documentEquipment(data: DocumentResults, registry?: Registry) {
     const definition = definitions.get(subject.equipment_type);
     const equipmentName = definition?.display_name ?? title(subject.equipment_type);
     const decision = decisions.get(subject.ordinal);
-    const unavailable = decision?.disposition === "held" || decision?.disposition === "excluded";
+    const disposition = decision?.disposition;
     equipment.set(subject.occurrence_id, {
       group: {
         group_id: subject.occurrence_id, kind: "EQUIPMENT", registry_type: subject.equipment_type,
-        label: subject.tag ?? subject.position ?? `${equipmentName} · Equipment ${subject.ordinal + 1}`,
+        label: "",
         tag: subject.tag,
         page_numbers: [...new Set(subject.sources.map((source) => source.page))].sort(numberOrder),
         matching_attribute_count: 0, matching_candidate_count: 0, matching_identification_count: 1,
       },
       subject, equipmentName,
       observations: [],
+      summary: [],
       locations: subject.sources.map((source, index) => ({
         id: `equipment:${index}`, page: source.page, anchor: source.description,
       })),
-      availability: unavailable ? {
-        label: decision.disposition === "excluded" ? "Excluded" : engineeringHolds.has(decision.reason) ? "Review required" : "Extraction blocked",
+      availability: decision && (disposition === "held" || disposition === "excluded") ? {
+        disposition,
+        label: disposition === "excluded" ? "Excluded" : engineeringHolds.has(decision.reason) ? "Review required" : "Extraction blocked",
         reason: availabilityReasons[decision.reason] ?? "Attribute extraction was unavailable for this equipment. See Run Logs for details.",
-        tone: decision.disposition === "excluded" ? "gray" : "yellow",
+        tone: disposition === "excluded" ? "gray" : "yellow",
       } : null,
       unitPages: (decision?.unit_id ? units.get(decision.unit_id) : undefined) ?? [],
     });
@@ -124,6 +238,7 @@ export function documentEquipment(data: DocumentResults, registry?: Registry) {
       (order.get(a.attribute_key) ?? Infinity) - (order.get(b.attribute_key) ?? Infinity)
       || a.attribute_display_name.localeCompare(b.attribute_display_name));
   }
+  addCardSummaries(equipment);
   return equipment;
 }
 
