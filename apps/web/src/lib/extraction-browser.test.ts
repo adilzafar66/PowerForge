@@ -145,7 +145,7 @@ describe("equipment card summaries", () => {
     expect(match?.summary).toEqual(["JD", "200 A", "3P"]);
   });
 
-  it("summarizes independent engineering values and skips qualified or competing ratings", () => {
+  it("summarizes independent engineering values and skips condition-dependent or competing ratings", () => {
     const generator = subject(1, "SYNCHRONOUS_GENERATOR");
     const transformer = subject(2, "TWO_WINDING_TRANSFORMER", { tag: "TX-01" });
     const bus = subject(3, "BUS", { tag: "Panel A" });
@@ -154,8 +154,8 @@ describe("equipment card summaries", () => {
     const equipment = documentEquipment({ ...results, inventory: [generator, transformer, bus, cable, motor], claims: [
       claim(generator, "manufacturer", "Teksan"), claim(generator, "model", "TJUD800H"),
       claim(generator, "rated_apparent_power", "800", "kVA", "Standby"), claim(generator, "phase_count", "3"),
-      claim(generator, "rated_voltage", "0.600", "kV"),
-      claim(generator, "rated_voltage", "0.6", "kV", null, { ordinal: 1 }),
+      claim(generator, "rated_voltage", "0.600", "kV", "Three-phase service"),
+      claim(generator, "rated_voltage", "600", "V", "Line-to-line", { ordinal: 1 }),
       claim(transformer, "rated_apparent_power", "1500", "kVA"),
       claim(transformer, "primary_voltage", "13.8", "kV", "Wye"),
       claim(transformer, "primary_voltage", "24", "kV", "Delta", { ordinal: 1 }),
@@ -167,24 +167,50 @@ describe("equipment card summaries", () => {
     ] });
     expect(equipment.get(generator.occurrence_id)?.group.label).toBe("Teksan TJUD800H");
     expect([...equipment.values()].map(({ summary }) => summary)).toEqual([
-      ["0.6 kV", "3Φ"],
-      ["1500 kVA", "Secondary 0.48 kV"],
+      ["600 V", "3Φ"],
+      ["1500 kVA", "Secondary 480 V"],
       ["400 A"],
       ["2/0 AWG", "Copper", "3 cores"],
       [],
     ]);
   });
 
-  it("omits the 800a MDB qualified ratings from the card and preserves their original conditions", () => {
+  it("summarizes the 800a MDB normalized ratings and preserves their original conditions in details", () => {
     const bus = subject(1, "BUS", { tag: "800a MDB" });
     const voltageCondition = "Three-phase, four-wire system; line-to-line voltage.";
     const interruptingCondition = "208Y/120 V, three-phase system; series rated with PG.";
     const equipment = documentEquipment({ ...results, inventory: [bus], claims: [
-      claim(bus, "nominal_voltage", "208", "V", voltageCondition),
+      claim(bus, "continuous_current_rating", "800", "A", "System ampacity."),
+      claim(bus, "continuous_current_rating", "800.0", "A", "Physical bus rating.", { ordinal: 1 }),
+      claim(bus, "nominal_voltage", "0.208", "kV", voltageCondition, {
+        proposal: { ...first.proposal, attribute: "nominal_voltage", value: "0.2080", unit: "kV", conditions: voltageCondition },
+      }),
+      claim(bus, "phase_count", "3"),
       claim(bus, "short_circuit_current_rating", "30", "kA", interruptingCondition),
     ] }).get(bus.occurrence_id)!;
     expect(equipment.group.label).toBe("800a MDB");
-    expect(equipment.summary).toEqual([]);
-    expect(equipment.observations.map(({ condition }) => condition)).toEqual([voltageCondition, interruptingCondition]);
+    expect(equipment.summary).toEqual(["800 A", "208 V", "3Φ"]);
+    expect(equipment.observations.map(({ condition }) => condition)).toEqual(expect.arrayContaining([
+      "System ampacity.", "Physical bus rating.", voltageCondition, interruptingCondition,
+    ]));
+  });
+
+  it("uses canonical units and omits incompatible or conflicting quantities", () => {
+    const generator = subject(1, "SYNCHRONOUS_GENERATOR", { tag: "G-1" });
+    const breaker = subject(2, "HV_BREAKER", { tag: "CB-2" });
+    const cable = subject(3, "CABLE", { tag: "C-1" });
+    const equipment = documentEquipment({ ...results, inventory: [generator, breaker, cable], claims: [
+      claim(generator, "rated_apparent_power", "800", "kVA", null, {
+        proposal: { ...first.proposal, attribute: "rated_apparent_power", value: "0.8", unit: "MVA", conditions: null },
+      }),
+      claim(generator, "rated_voltage", "13.8", "kV"),
+      claim(generator, "rated_voltage", "13800", "V", null, { ordinal: 1 }),
+      claim(breaker, "rated_voltage", "0.208", "kV"),
+      claim(breaker, "rated_voltage", "208", "A", null, { ordinal: 1 }),
+      claim(cable, "conductor_size", "2/0 AWG"),
+      claim(cable, "conductor_material", "COPPER"),
+      claim(cable, "conductor_material", null, null, null, { ordinal: 1 }),
+    ] });
+    expect([...equipment.values()].map(({ summary }) => summary)).toEqual([["800 kVA", "13.8 kV"], [], ["2/0 AWG"]]);
   });
 });

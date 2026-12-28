@@ -54,7 +54,7 @@ const cardFields: Readonly<Record<string, readonly string[]>> = {
   UTILITY_SOURCE: ["nominal_voltage", "three_phase_fault_current", "slg_fault_current"],
   SYNCHRONOUS_GENERATOR: ["rated_apparent_power", "rated_voltage", "phase_count"],
   TWO_WINDING_TRANSFORMER: ["rated_apparent_power", "primary_voltage", "secondary_voltage"],
-  BUS: ["continuous_current_rating", "nominal_voltage", "short_circuit_current_rating"],
+  BUS: ["continuous_current_rating", "nominal_voltage", "phase_count"],
   LV_BREAKER: ["model", "trip_rating", "pole_count"],
   HV_BREAKER: ["model", "continuous_current_rating", "rated_voltage"],
   RECLOSER: ["model", "continuous_current_rating", "rated_voltage"],
@@ -81,27 +81,45 @@ const cardPrefixes: Readonly<Record<string, string>> = {
   fuse_class: "Class", accuracy_class: "Class", firmware_version: "Firmware",
 };
 
+// Duty, protection and fault ratings can depend on operating conditions or upstream equipment.
+const conditionSensitiveRatings = new Set([
+  "rated_active_power", "rated_apparent_power", "rated_output_apparent_power", "rated_reactive_power",
+  "full_load_current", "trip_rating", "three_phase_fault_current", "slg_fault_current", "short_circuit_current_rating",
+]);
+
 function cardAttribute(observations: BrowserAttribute[], key: string) {
   const values = observations.filter((item) => item.attribute_key === key);
   const [first] = values;
-  // A card cannot establish whether a free-form qualification is safe to omit.
-  if (!first?.canonical_value || values.some((item) => !item.canonical_value || item.condition?.trim() || item.origin === "UNRESOLVED"
+  if (!first?.canonical_value || values.some((item) => !item.canonical_value || item.normalization !== "NORMALIZED" || item.origin === "UNRESOLVED"
     || item.document?.member.effective_disposition === "withheld" || item.document?.member.effective_disposition === "unresolved"
     || !!item.document?.member.reviewed_correction)) return null;
+  if (conditionSensitiveRatings.has(key) && values.every((item) => item.condition?.trim())) return null;
 
   const canonical = cardValue(first.canonical_value);
   if (!canonical || values.some((item) => cardValue(item.canonical_value) !== canonical)) return null;
-
-  const source = cardValue(first.proposal);
-  return first.canonical_value.unit && first.proposal?.unit && source
-    && values.every((item) => cardValue(item.proposal) === source) ? source : canonical;
+  return canonical;
 }
 
 function cardValue(value: DisplayValue | null) {
   if (!value?.unit) return displayValue(value)?.trim() || null;
-  const scalar = String(value.value);
-  const compact = /^-?\d+\.\d+$/.test(scalar) ? scalar.replace(/0+$/, "").replace(/\.$/, "") : scalar;
-  return `${compact} ${value.unit}`;
+  const decimal = /^(-?)(\d+)(?:\.(\d+))?$/.exec(String(value.value));
+  if (!decimal) return null;
+  const [, sign, integer, decimals = ""] = decimal;
+  let whole = integer.replace(/^0+(?=\d)/, "");
+  let fraction = decimals;
+  let unit = value.unit;
+  // Shift the decimal exactly so equivalent V and kV claims compare identically.
+  if (unit === "kV" && whole === "0") {
+    whole = fraction.slice(0, 3).padEnd(3, "0").replace(/^0+(?=\d)/, "");
+    fraction = fraction.slice(3);
+    unit = "V";
+  } else if (unit === "V" && whole.length > 3) {
+    fraction = whole.slice(-3) + fraction;
+    whole = whole.slice(0, -3);
+    unit = "kV";
+  }
+  fraction = fraction.replace(/0+$/, "");
+  return `${whole === "0" && !fraction ? "" : sign}${whole}${fraction ? `.${fraction}` : ""} ${unit}`;
 }
 
 const fold = (value: string) => value.trim().toLowerCase();
