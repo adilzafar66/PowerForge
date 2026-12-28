@@ -4,6 +4,7 @@ from contextlib import closing
 from datetime import timedelta
 from decimal import Decimal
 from io import BytesIO
+from time import monotonic
 from uuid import uuid4
 
 from sqlalchemy import Numeric, cast, column, func, insert, select, table, text, update
@@ -34,7 +35,13 @@ from .persistence import (
     seal_plan,
 )
 from .profile import PROFILE
-from .provider import PRICING_BASIS, generation_usage, reserve_cost
+from .provider import (
+    PRICING_BASIS,
+    DispatchLeaseExpired,
+    generation_usage,
+    require_dispatch_window,
+    reserve_cost,
+)
 from .requests import TransportLimits, build_attribute_request, build_recognition_request
 from .source import digest
 
@@ -59,12 +66,21 @@ DISPATCH = table(
 ACTIVE = (RS.PENDING, RS.RUNNING)
 UNIT_ACTIVE = (US.PENDING, US.RUNNING)
 UNKNOWN = UNKNOWN_PROVIDER_OUTCOME
+UNSENT_EXPIRED = "GENERATION_LEASE_EXPIRED_BEFORE_DISPATCH"
 HOLD_CODES = {"INPUT_CAPACITY", "BUDGET_EXHAUSTED", "PROVIDER_RATE_CAPACITY", "CALL_LIMIT"}
 
 
 def _admission_lock(session):
     # Same lock as the page coordinator. A reservation and its lease commit together.
     session.execute(text("SELECT pg_advisory_xact_lock(6006001)"))
+
+
+def _dispatch_lock(session, unit_id, *, wait=False):
+    key = (6006002, func.hashtext(str(unit_id)))
+    if wait:
+        session.execute(select(func.pg_advisory_xact_lock(*key)))
+        return True
+    return session.scalar(select(func.pg_try_advisory_xact_lock(*key)))
 
 
 def _binding(session, unit_id, *, lock=False):
@@ -131,15 +147,18 @@ def _allowed(session, settings, binding):
 
 def _request(session, storage, binding):
     work, run, _, operation, _ = binding
-    source = load_source(session, storage, run.id)
     limits = TransportLimits(**operation.policy["transport"]["limits"])
     if work.stage == "EQUIPMENT_RECOGNITION":
+        source = load_source(session, storage, run.id)
         return build_recognition_request(source, selection=tuple(work.page_numbers), limits=limits)
-    selection = session.execute(
-        select(UNITS.c.member_ids).where(
+    selection, pages = session.execute(
+        select(UNITS.c.member_ids, UNITS.c.pages).where(
             UNITS.c.run_id == run.id, UNITS.c.unit_key == work.unit_key
         )
-    ).scalar_one()
+    ).one()
+    if list(pages) != work.page_numbers:
+        raise ValueError("Work pages differ from the sealed extraction unit")
+    source = load_source(session, storage, run.id, pages=tuple(pages))
     # The automatic planner only creates individual units or source-bound quantity groups.
     recognition = read_recognition(session, run.id)
     members = [row for row in recognition.occurrences if row.occurrence_id in selection]
@@ -309,7 +328,15 @@ def _reserve(session, settings, unit_id, request):
         )
         .select_from(DISPATCH)
         .join(UnitExecution, UnitExecution.work_unit_id == DISPATCH.c.work_unit_id)
-        .where(UnitExecution.provider_started_at > timestamp - timedelta(minutes=1))
+        .join(ExtractionWorkUnit, ExtractionWorkUnit.id == DISPATCH.c.work_unit_id)
+        .where(
+            DISPATCH.c.reserved_usd.is_not(None),
+            (UnitExecution.provider_started_at > timestamp - timedelta(minutes=1))
+            | (
+                UnitExecution.provider_started_at.is_(None)
+                & (ExtractionWorkUnit.status == US.RUNNING)
+            ),
+        )
     ).one()
     if (
         rpm >= settings.extraction_unified_requests_per_minute
@@ -330,8 +357,44 @@ def _reserve(session, settings, unit_id, request):
     work.status, work.started_at, work.heartbeat_at = US.RUNNING, timestamp, timestamp
     work.lease_expires_at = deadline
     delivery.token, delivery.hard_deadline_at = token, deadline
-    delivery.provider_started_at, delivery.provider_request_hash = timestamp, request.body_sha256
     return token
+
+
+def _close_unsent(session, work, timestamp, reason, *, cancel=False):
+    _fail(work, timestamp, reason, cancel=cancel)
+    _update_ledger(
+        session, work.id, settled_usd=Decimal(0), reconciliation="Generation was never sent"
+    )
+
+
+def _begin_generation(session, settings, unit_id, request, token):
+    _admission_lock(session)
+    binding = _binding(session, unit_id, lock=True)
+    if not binding:
+        return None
+    work, _, _, _, delivery = binding
+    record = _ledger(session, unit_id)
+    if (
+        work.status != US.RUNNING
+        or delivery.token != token
+        or delivery.provider_started_at is not None
+        or record is None
+        or record["reserved_usd"] is None
+        or record["settled_usd"] is not None
+    ):
+        return None
+    if not _allowed(session, settings, binding):
+        _close_unsent(session, work, now(session), "AUTHORIZATION_UNAVAILABLE", cancel=True)
+        return None
+    # Anchor the local cutoff before reading the database clock to account for query time.
+    tick = monotonic()
+    timestamp = now(session)
+    expires = min(work.lease_expires_at, delivery.hard_deadline_at)
+    if expires <= timestamp:
+        _close_unsent(session, work, timestamp, UNSENT_EXPIRED)
+        return None
+    delivery.provider_started_at, delivery.provider_request_hash = timestamp, request.body_sha256
+    return tick + (expires - timestamp).total_seconds()
 
 
 def _receipt_key(work, operation):
@@ -459,7 +522,7 @@ def _record_transport_failure(factory, unit_id, token, raw=None):
 
 
 def execute_unit(unit_id, factory, storage, settings, provider_factory, audit_factory):
-    """One queue notification. Only a first committed count or reservation can dispatch."""
+    """One queue notification. Count once, reserve, then check the send lease."""
     with factory() as session:
         binding = _binding(session, unit_id)
         if not binding or binding[0].status != US.PENDING:
@@ -509,22 +572,37 @@ def execute_unit(unit_id, factory, storage, settings, provider_factory, audit_fa
         token = _reserve(session, settings, unit_id, request)
     if token is None:
         return
-    try:
-        raw = provider.generate(request.wire)
-    except Exception:
-        _record_transport_failure(factory, unit_id, token)
-        return
-    try:
-        _save_response(audit, key, raw)
-    except (StorageError, ValueError):
-        _record_transport_failure(factory, unit_id, token, raw)
-        return
-    try:
+    # Only the attempt-specific guard spans transport. Recovery can still process other jobs.
+    with factory.begin() as guard:
+        _dispatch_lock(guard, unit_id, wait=True)
         with factory.begin() as session:
-            _settle(session, settings, unit_id, request, raw, token)
-    except (ValueError, RecursionError):
-        _record_transport_failure(factory, unit_id, token)
-    # A failed transaction leaves the fixed receipt for the reconciler. No generation is repeated.
+            deadline = _begin_generation(session, settings, unit_id, request, token)
+        if deadline is None:
+            return
+        try:
+            require_dispatch_window(deadline)
+            raw = provider.generate(request.wire, deadline=deadline)
+        except DispatchLeaseExpired:
+            with factory.begin() as session:
+                _admission_lock(session)
+                work, _, _, _, delivery = _binding(session, unit_id, lock=True)
+                if work.status == US.RUNNING and delivery.token == token:
+                    _close_unsent(session, work, now(session), UNSENT_EXPIRED)
+            return
+        except Exception:
+            _record_transport_failure(factory, unit_id, token)
+            return
+        try:
+            _save_response(audit, key, raw)
+        except (StorageError, ValueError):
+            _record_transport_failure(factory, unit_id, token, raw)
+            return
+        try:
+            with factory.begin() as session:
+                _settle(session, settings, unit_id, request, raw, token)
+        except (ValueError, RecursionError):
+            _record_transport_failure(factory, unit_id, token)
+        # A failed transaction leaves the fixed receipt for recovery.
 
 
 def _recover_unit(factory, storage, settings, audit_factory, unit_id):
@@ -549,14 +627,19 @@ def _recover_unit(factory, storage, settings, audit_factory, unit_id):
             return
         else:
             expired_count = False
-            stage, token, key = work.stage, delivery.token, _receipt_key(work, operation)
-            days = operation.policy["transport"]["retention_days"]
-            try:
-                # Billing recovery requires no original source or rerendering.
-                raw = _load_response(audit_factory(stage, days), key)
-            except (StorageError, ValueError, OSError, RuntimeError):
-                raw = None
-            request = None
+            raw, request = None, None
+            token = delivery.token
+            if delivery.provider_started_at is not None:
+                days = operation.policy["transport"]["retention_days"]
+                try:
+                    # Billing recovery requires no original source or rerendering.
+                    raw = _load_response(
+                        audit_factory(work.stage, days), _receipt_key(work, operation)
+                    )
+                except (StorageError, ValueError, OSError, RuntimeError):
+                    pass
+            elif work.lease_expires_at > now(session):
+                return
             if (
                 raw is not None
                 and work.status == US.RUNNING
@@ -568,6 +651,8 @@ def _recover_unit(factory, storage, settings, audit_factory, unit_id):
                 except (StorageError, ValueError, OSError, RuntimeError):
                     pass
     with factory.begin() as session:
+        if not _dispatch_lock(session, unit_id):
+            return
         _admission_lock(session)
         binding = _binding(session, unit_id, lock=True)
         work, _, _, _, delivery = binding
@@ -599,13 +684,18 @@ def _recover_unit(factory, storage, settings, audit_factory, unit_id):
                 if work.status == US.RUNNING:
                     _fail(work, timestamp, "RETAINED_RESPONSE_NOT_PUBLISHED")
         elif work.status == US.RUNNING and work.lease_expires_at <= timestamp:
-            _fail(work, timestamp, UNKNOWN)
+            if delivery.provider_started_at is None:
+                _close_unsent(session, work, timestamp, UNSENT_EXPIRED)
+            else:
+                _fail(work, timestamp, UNKNOWN)
 
 
 def reconcile_charge(
     session, operation_id, work_unit_id, *, verified_cost: Decimal, reference: str
 ):
-    """Trusted internal reconciliation of a terminal attempt using a billing receipt."""
+    """Settle a terminal attempt from a verified final billing receipt."""
+    if not _dispatch_lock(session, work_unit_id):
+        raise ValueError("Cannot reconcile an active transport")
     _admission_lock(session)
     binding = _binding(session, work_unit_id, lock=True)
     if binding is None or binding[3].id != operation_id or binding[0].status != US.FAILED:

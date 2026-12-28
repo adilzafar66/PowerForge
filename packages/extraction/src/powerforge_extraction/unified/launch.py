@@ -131,7 +131,7 @@ def _cache(storage, source):
                 pass
 
 
-def load_source(session, storage, run_id, *, allow_missing=False):
+def load_source(session, storage, run_id, *, pages=None, allow_missing=False):
     workflow = (
         session.execute(select(WORKFLOWS).where(WORKFLOWS.c.run_id == run_id)).mappings().one()
     )
@@ -150,8 +150,15 @@ def load_source(session, storage, run_id, *, allow_missing=False):
         page_ids=tuple(manifest["page_ids"]),
     )
     identity = workflow["source_identity"]
+    rows = manifest["blocks"]
+    if pages is not None:
+        positions = ordered_positions(len(binding.page_ids), pages)
+        by_page = {row["page"]: row for row in rows}
+        if any(page not in by_page for page in positions):
+            raise ExtractionError("Requested pages are outside the prepared source manifest.")
+        rows = [by_page[page] for page in positions]
     blocks = []
-    for row in manifest["blocks"]:
+    for row in rows:
         try:
             text = _read(storage, _cache_key(identity, row["text_sha256"], "txt"), 32_000_000)
             image = _read(storage, _cache_key(identity, row["image_sha256"], "webp"), 32_000_000)

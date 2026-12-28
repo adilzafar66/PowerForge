@@ -3,6 +3,7 @@
 import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from io import BytesIO
@@ -27,7 +28,7 @@ from powerforge_extraction.orchestration import ExtractionCoordinator
 from powerforge_extraction.response_audit import ResponseAudit
 from powerforge_extraction.unified import execution as execute
 from powerforge_extraction.unified import launch
-from powerforge_extraction.unified.persistence import read_claims
+from powerforge_extraction.unified.persistence import read_claims, read_plan
 from powerforge_extraction.unified.source import digest
 from powerforge_shared.config import Settings
 from test_migration_0006 import scratch_url as scratch_url
@@ -51,7 +52,8 @@ class Provider:
         self.counted.append(wire)
         return self.exact
 
-    def generate(self, wire):
+    def generate(self, wire, *, deadline):
+        execute.require_dispatch_window(deadline)
         self.generated.append(wire)
         if self.entered is not None:
             self.entered.set()
@@ -351,6 +353,150 @@ def test_unknown_outcome_keeps_exposure_and_duplicate_delivery_is_inert(runtime)
     control(runtime, op)
     assert status(runtime, op)["phase"] == "settled"
     assert Decimal(status(runtime, op)["settled_usd"]) == Decimal("0.001")
+
+
+@pytest.mark.parametrize("recover_before_resuming", [False, True])
+def test_expired_reservation_cannot_dispatch_after_budget_is_released(
+    runtime, recover_before_resuming
+):
+    factory, storage, audit, settings = runtime
+    ceiling = execute.reserve_cost(500)
+    op = start(runtime, count=2, ceiling=str(ceiling))
+    stale, replacement = jobs(runtime, op)
+    reserved, resume = threading.Event(), threading.Event()
+
+    class PauseAfterReserve:
+        commits = 0
+
+        def __call__(self):
+            return factory()
+
+        @contextmanager
+        def begin(self):
+            with factory.begin() as session:
+                yield session
+            self.commits += 1
+            if self.commits == 3:
+                reserved.set()
+                assert resume.wait(12)
+
+    class FullReservationProvider(Provider):
+        def generate(self, wire, *, deadline):
+            result = json.loads(super().generate(wire, deadline=deadline))
+            result["usage"] = {"input_tokens": 500, "output_tokens": 32768}
+            return json.dumps(result).encode()
+
+    paused, other = FullReservationProvider(rows=[]), FullReservationProvider(rows=[])
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(
+            execute.execute_unit,
+            stale.id,
+            PauseAfterReserve(),
+            storage,
+            settings,
+            lambda: paused,
+            lambda *_: audit,
+        )
+        try:
+            assert reserved.wait(8)
+            assert not paused.generated
+            with factory.begin() as session:
+                work = session.get(ExtractionWorkUnit, stale.id)
+                work.lease_expires_at = datetime.now(UTC) - timedelta(seconds=1)
+            if recover_before_resuming:
+                control(runtime, op)
+                assert Decimal(status(runtime, op)["reserved_usd"]) == 0
+                worker(runtime, replacement, other)
+                assert len(other.generated) == 1
+        finally:
+            resume.set()
+        future.result(timeout=10)
+    assert not paused.generated
+    with factory() as session:
+        attempt = session.get(ExtractionWorkUnit, stale.id)
+        assert attempt.error_code == execute.UNSENT_EXPIRED
+        assert execute._ledger(session, stale.id)["settled_usd"] == 0
+    if not recover_before_resuming:
+        worker(runtime, replacement, other)
+    assert len(other.generated) == 1
+    assert Decimal(status(runtime, op)["settled_usd"]) == ceiling
+
+
+def test_active_transport_keeps_its_slot_and_reservation_after_lease_expiry(runtime):
+    factory, storage, audit, settings = runtime
+    settings = settings.model_copy(update={"extraction_max_concurrent_global": 1})
+    runtime = factory, storage, audit, settings
+    op = start(runtime, count=2)
+    inflight, other = jobs(runtime, op)
+    provider = Provider(rows=[])
+    provider.entered, provider.release = threading.Event(), threading.Event()
+    waiting = Provider(rows=[])
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(worker, runtime, inflight, provider)
+        try:
+            assert provider.entered.wait(8)
+            with factory.begin() as session:
+                work = session.get(ExtractionWorkUnit, inflight.id)
+                work.lease_expires_at = datetime.now(UTC) - timedelta(seconds=1)
+            control(runtime, op)
+            with factory.begin() as session, pytest.raises(ValueError):
+                execute.reconcile_charge(
+                    session, op, inflight.id, verified_cost=Decimal(0), reference="Offline receipt"
+                )
+            worker(runtime, other, waiting)
+            assert not waiting.generated
+            assert Decimal(status(runtime, op)["reserved_usd"]) == execute.reserve_cost(500)
+        finally:
+            provider.release.set()
+        future.result(timeout=10)
+    worker(runtime, other, waiting)
+    control(runtime, op)
+    assert len(waiting.counted) == len(waiting.generated) == 1
+    assert status(runtime, op)["phase"] == "settled"
+
+
+def test_stage_two_rebuild_uses_only_bound_pages(runtime):
+    factory, storage, _, _ = runtime
+    op = start(runtime)
+    provider = Provider(rows=[_row(pages=(1,)), _row(position="second", pages=(3,))])
+    (recognition,) = jobs(runtime, op)
+    worker(runtime, recognition, provider)
+    with factory() as session:
+        source = launch.load_source(session, storage, recognition.run_id)
+    unbound = next(page for page in source.pages if page.number == 3)
+    key = launch._cache_key(source.identity, unbound.image_sha256, "webp")
+    storage.delete(key)
+    control(runtime, op)
+    with factory() as session:
+        manifest = read_plan(session, recognition.run_id)["manifest"]
+    assert [row["disposition"] for row in manifest["decisions"]] == ["routed", "held"]
+    (extraction,) = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
+    assert extraction.page_numbers == [1]
+    storage.calls.clear()
+    worker(runtime, extraction, provider)
+    assert key not in storage.calls_for("get")
+    assert len(provider.counted) == len(provider.generated) == 2
+    with factory() as session:
+        assert len(read_claims(session, recognition.run_id)) == 1
+
+
+def test_stage_two_refuses_to_dispatch_when_a_bound_page_is_lost(runtime):
+    factory, storage, _, _ = runtime
+    op = start(runtime)
+    provider = Provider(rows=[_row()])
+    (recognition,) = jobs(runtime, op)
+    worker(runtime, recognition, provider)
+    control(runtime, op)
+    (extraction,) = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
+    assert extraction.page_numbers == [1, 3]
+    with factory() as session:
+        source = launch.load_source(session, storage, recognition.run_id)
+    page = next(page for page in source.pages if page.number == 3)
+    storage.delete(launch._cache_key(source.identity, page.image_sha256, "webp"))
+    worker(runtime, extraction, provider)
+    (result,) = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
+    assert result.error_code == "SOURCE_UNAVAILABLE"
+    assert len(provider.counted) == len(provider.generated) == 1
 
 
 def test_receipt_recovers_after_interrupted_publication(runtime, monkeypatch):

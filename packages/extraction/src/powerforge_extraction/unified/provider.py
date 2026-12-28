@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from decimal import Decimal
+from time import monotonic
 
 from powerforge_extraction.response_diagnostics import read_response_json
 from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES
@@ -15,6 +16,15 @@ CACHED = Decimal("0.05")
 OUTPUT = Decimal("5")
 MILLION = Decimal(1_000_000)
 CONTEXT_WINDOW = 1_050_000
+
+
+class DispatchLeaseExpired(Exception):
+    """The transport's send window elapsed before any generation was sent."""
+
+
+def require_dispatch_window(deadline: float):
+    if monotonic() >= deadline:
+        raise DispatchLeaseExpired
 
 
 def reserve_cost(exact_input: int) -> Decimal:

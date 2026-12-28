@@ -4,6 +4,7 @@ import httpx
 
 from powerforge_extraction.response_diagnostics import read_response_json
 from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES
+from powerforge_extraction.unified.provider import require_dispatch_window
 
 
 class OpenAIDocumentExtraction:
@@ -11,7 +12,10 @@ class OpenAIDocumentExtraction:
         self.key = settings.openai_api_key
         self.timeout = settings.extraction_timeout_seconds
 
-    def _post(self, path, wire):
+    def _post(self, path, wire, *, deadline=None):
+        def check_lease(_request):
+            require_dispatch_window(deadline)
+
         with httpx.Client(
             base_url="https://api.openai.com/v1/",
             timeout=self.timeout,
@@ -19,6 +23,7 @@ class OpenAIDocumentExtraction:
             transport=httpx.HTTPTransport(retries=0),
             follow_redirects=False,
             trust_env=False,
+            event_hooks={"request": [check_lease]} if deadline is not None else None,
         ) as client:
             with client.stream("POST", path, content=wire) as response:
                 response.raise_for_status()
@@ -32,8 +37,8 @@ class OpenAIDocumentExtraction:
     def count(self, wire):
         return read_response_json(self._post("responses/input_tokens", wire))["input_tokens"]
 
-    def generate(self, wire):
-        return self._post("responses", wire)
+    def generate(self, wire, *, deadline):
+        return self._post("responses", wire, deadline=deadline)
 
 
 class FakeDocumentExtraction:
@@ -42,10 +47,11 @@ class FakeDocumentExtraction:
     def count(self, wire):
         return 128
 
-    def generate(self, wire):
+    def generate(self, wire, *, deadline):
         from powerforge_extraction.identities import canonical_json
         from powerforge_extraction.unified.profile import PROFILE
 
+        require_dispatch_window(deadline)
         result = {"equipment": [], "unresolved": []}
         if read_response_json(wire)["text"]["format"]["name"] == "multi_page_attribute_trial":
             result = {"assertions": []}
