@@ -84,7 +84,7 @@ vi.mock("@/lib/unified-extraction", async (importOriginal) => ({
 
 import {
   getEvidence, getExtractionStatuses, getGroupCandidates, getGroups, getHistory,
-  getRunDetail, getRunSources, type Candidate, type EvidenceDetail, type ExtractionStatus,
+  getRunDetail, getRunSources, type Candidate, type DocumentRunSummary, type EvidenceDetail, type ExtractionStatus,
 } from "@/lib/extraction";
 import { DocumentViewer, DocumentViewerPage } from "@/components/document-viewer";
 import {
@@ -793,6 +793,49 @@ describe("DocumentViewer", () => {
     expect(screen.getByRole("button", { name: "Run extraction" })).toBeDisabled();
   });
 
+  it("keeps unified Run Logs compact and moves document cost and diagnostics into details", async () => {
+    const summary: DocumentRunSummary = {
+      outcome: "COMPLETED", recognition_status: "COMPLETED", eligible_equipment: 6, review_equipment: 5,
+      excluded_equipment: 0, unresolved_notes: 1, extraction_requests: 6, completed_requests: 6, failed_requests: 0,
+      held_requests: 0, operational_holds: 0, partial_admission: false, rejected_assertions: 0, issues: [],
+    };
+    const id = "10000000-0000-4000-8000-000000000001";
+    const latest = { id, status: "COMPLETED" as const, processing_run_id: "processing", profile_key: unifiedProfile,
+      created_at: "2026-01-20T12:00:00Z", model: "terra", profile_version: unifiedProfile, profile_hash: "hash",
+      selected_pages: [1, 2], pages_processed: 1, error_code: "ROUTING_ISSUES", equipment_count: 11, attribute_count: 64,
+      started_at: "2026-01-20T12:00:01Z", finished_at: "2026-01-20T12:01:10Z", document_summary: summary,
+    };
+    const older = { ...latest, id: "20000000-0000-4000-8000-000000000002", created_at: "2026-01-19T05:00:00Z",
+      status: "CANCELLED" as const, document_summary: { ...summary, outcome: "CANCELLED" as const, review_equipment: 0, unresolved_notes: 0 },
+    };
+    vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
+      revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
+      extraction: { latest_attempt: latest, effective_result: latest, active_runs: [], previous_populated_result: null }, enrichment: null,
+    } });
+    vi.mocked(getHistory).mockResolvedValue({ items: [older, latest], total: 2, next_cursor: null, previous_cursor: null });
+    vi.mocked(getRunDetail).mockResolvedValue({ run: latest, attempts: [], settled_document_cost_usd: "0.0245000000",
+      coverage: { required_units: 7, completed_required_units: 7 }, execution: null,
+      can_browse_candidates: true, can_retry: false, can_cancel: false,
+    });
+    nav.search = "mode=evidence&evidenceTab=history";
+    renderViewer();
+    const history = within(await screen.findByRole("tabpanel", { name: "Run Logs" }));
+    const card = (await history.findByText("Latest run")).closest("section")!;
+    expect(card.nextElementSibling).toHaveTextContent("Previous run");
+    expect(card.nextElementSibling).toHaveTextContent("Cancelled");
+    expect(card).toHaveTextContent("Completed");
+    expect(card).toHaveTextContent("Pages 1–2");
+    expect(card).toHaveTextContent("11 equipment · 64 attributes");
+    expect(card).toHaveTextContent("5 equipment items require review");
+    expect(within(card).queryByRole("progressbar")).toBeNull();
+    expect(within(card).queryByText(/cost|Routing issues|settled/i)).toBeNull();
+    await userEvent.click(within(card).getByText("Run details"));
+    expect(await within(card).findByText("US$0.0245")).toBeVisible();
+    expect(within(card).getByText("1 min 9 s")).toBeVisible();
+    await userEvent.click(within(card).getByText("Technical details"));
+    expect(within(card).getByText("Run identifier")).toBeVisible();
+  });
+
   it("shows the pinned owner and copied confirmation provenance in Run Logs", async () => {
     const id = "10000000-0000-4000-8000-000000000001";
     const run = { id, status: "COMPLETED" as const, processing_run_id: "processing",
@@ -867,7 +910,7 @@ describe("DocumentViewer", () => {
     await user.click(screen.getByText("Run details"));
     expect(await screen.findByText("Assertions quarantined")).toBeVisible();
     expect(screen.getByText("1 min 23 s")).toBeVisible();
-    expect(screen.getByText("USD 0.0123")).toBeVisible();
+    expect(screen.getByText("US$0.0123")).toBeVisible();
     expect(screen.getByText("UTC", { exact: false })).toBeVisible();
     expect(screen.getByText("The extraction provider timed out.")).toBeVisible();
     expect(screen.getByText("Encoded extraction request is 23 bytes. The limit is 20 bytes.")).toBeVisible();

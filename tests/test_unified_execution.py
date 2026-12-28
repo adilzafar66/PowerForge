@@ -13,6 +13,7 @@ import pytest
 from sqlalchemy import select
 
 from engineering_support import seed_revision
+from powerforge_api.services.extraction_run_summary import document_run_summaries
 from powerforge_document_processing.models import (
     Document,
     DocumentPage,
@@ -21,7 +22,7 @@ from powerforge_document_processing.models import (
 )
 from powerforge_document_processing.storage import InMemoryObjectStorage
 from powerforge_extraction.errors import ExtractionConflict, ExtractionDisabled
-from powerforge_extraction.models import ExtractionWorkUnit
+from powerforge_extraction.models import ExtractionRun, ExtractionWorkUnit
 from powerforge_extraction.operation_models import ExtractionOperation, OperationItem
 from powerforge_extraction.operation_plan import DEFAULT_PROFILE
 from powerforge_extraction.orchestration import ExtractionCoordinator
@@ -39,8 +40,11 @@ pytestmark = pytest.mark.integration
 
 
 class Provider:
-    def __init__(self, *, rows=None, exact=500):
+    def __init__(self, *, rows=None, assertions=None, exact=500):
         self.rows = rows if rows is not None else [_row(), _row(position="second")]
+        self.assertions = (
+            assertions if assertions is not None else [_assertion("nominal_voltage", 208, "V")]
+        )
         self.exact = exact
         self.counted = []
         self.generated = []
@@ -69,7 +73,7 @@ class Provider:
         if request["text"]["format"]["name"] == "refined_engineering_inventory":
             payload = {"equipment": self.rows, "unresolved": []}
         else:
-            payload = {"assertions": [_assertion("nominal_voltage", 208, "V")]}
+            payload = {"assertions": self.assertions}
         raw = json.loads(_provider(payload))
         raw["usage"] = {
             "input_tokens": 100,
@@ -332,6 +336,40 @@ def test_budget_waits_for_settlement_then_preserves_partial_results(runtime):
     assert result["items"][0]["errors"] == ["BUDGET_EXHAUSTED"]
     assert Decimal(result["settled_usd"]) == Decimal("0.000662")
     assert len(waiting.counted) == 1 and not waiting.generated
+    with runtime[0]() as session:
+        run = session.get(ExtractionRun, first.run_id)
+        summary = document_run_summaries(session, {run.id: run.status})[run.id]
+    assert summary.outcome == "PARTIALLY_COMPLETED"
+    assert summary.held_requests == summary.completed_requests == 1
+    assert summary.failed_requests == 0
+
+
+def test_run_summary_keeps_partial_admission_and_failed_recognition_distinct(runtime):
+    admitted = _assertion("nominal_voltage", 208, "V")
+    provider = Provider(rows=[_row()], assertions=[admitted, {**admitted, "attribute": "invalid"}])
+    op = start(runtime)
+    (recognition,) = jobs(runtime, op)
+    worker(runtime, recognition, provider)
+    control(runtime, op)
+    worker(runtime, jobs(runtime, op, "ATTRIBUTE_EXTRACTION")[0], provider)
+    control(runtime, op)
+    with runtime[0]() as session:
+        run = session.get(ExtractionRun, recognition.run_id)
+        summary = document_run_summaries(session, {run.id: run.status})[run.id]
+    assert summary.outcome == "PARTIALLY_COMPLETED"
+    assert summary.completed_requests == summary.rejected_assertions == 1
+    assert summary.partial_admission
+
+    op = start(runtime)
+    (recognition,) = jobs(runtime, op)
+    provider.failure = True
+    worker(runtime, recognition, provider)
+    control(runtime, op)
+    with runtime[0]() as session:
+        run = session.get(ExtractionRun, recognition.run_id)
+        summary = document_run_summaries(session, {run.id: run.status})[run.id]
+    assert summary.outcome == "FAILED"
+    assert not summary.extraction_requests
 
 
 def test_unknown_outcome_keeps_exposure_and_duplicate_delivery_is_inert(runtime):
@@ -497,6 +535,12 @@ def test_stage_two_refuses_to_dispatch_when_a_bound_page_is_lost(runtime):
     (result,) = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
     assert result.error_code == "SOURCE_UNAVAILABLE"
     assert len(provider.counted) == len(provider.generated) == 1
+    control(runtime, op)
+    with factory() as session:
+        run = session.get(ExtractionRun, recognition.run_id)
+        summary = document_run_summaries(session, {run.id: run.status})[run.id]
+    assert summary.outcome == "BLOCKED"
+    assert summary.held_requests == 1
 
 
 def test_receipt_recovers_after_interrupted_publication(runtime, monkeypatch):
@@ -523,6 +567,8 @@ def test_capacity_empty_and_revoked_documents_do_not_dispatch_stage_two(runtime)
     for rows, exact, expected, error in [
         ([], 500, "empty", None),
         ([], 200_001, "blocked", "INPUT_CAPACITY"),
+        ([_row(scope="auxiliary")], 500, "empty", None),
+        ([_row(scope="unresolved")], 500, "blocked", None),
     ]:
         op = start(runtime, pages=None)
         provider = Provider(rows=rows, exact=exact)
@@ -533,6 +579,12 @@ def test_capacity_empty_and_revoked_documents_do_not_dispatch_stage_two(runtime)
         assert result["items"][0]["errors"] == ([error] if error else [])
         assert len(provider.generated) == (0 if error else 1)
         assert not jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
+        with runtime[0]() as session:
+            run = session.get(ExtractionRun, jobs(runtime, op)[0].run_id)
+            summary = document_run_summaries(session, {run.id: run.status})[run.id]
+        assert summary.outcome == ("BLOCKED" if error else "COMPLETED")
+        assert summary.review_equipment == int(bool(rows and rows[0]["scope"] == "unresolved"))
+        assert summary.excluded_equipment == int(bool(rows and rows[0]["scope"] == "auxiliary"))
     op = start(runtime)
     result = status(runtime, op)
     with runtime[0].begin() as session:
@@ -656,6 +708,8 @@ def test_cancel_preserves_completed_units_and_accounts_in_flight_response(runtim
     with runtime[0]() as session:
         assert len(read_claims(session, prior.run_id)) == 1
         assert session.get(ResponseAudit, inflight.id) is None
+        run = session.get(ExtractionRun, prior.run_id)
+        assert document_run_summaries(session, {run.id: run.status})[run.id].outcome == "CANCELLED"
 
 
 def test_preview_launch_status_and_results_use_the_backend_routes(runtime, monkeypatch):
@@ -710,7 +764,13 @@ def test_preview_launch_status_and_results_use_the_backend_routes(runtime, monke
         registered.json()["items"][0]["extraction"]["active_runs"][0]["document_phase"]
         == "recognizing"
     )
-    provider = Provider(rows=[_row()])
+    provider = Provider(
+        rows=[
+            _row(),
+            _row(scope="unresolved", position="Spare position"),
+            _row(scope="reference", position="Reference position"),
+        ]
+    )
     worker(runtime, jobs(runtime, op)[0], provider)
     control(runtime, op)
     worker(runtime, jobs(runtime, op, "ATTRIBUTE_EXTRACTION")[0], provider)
@@ -731,14 +791,22 @@ def test_preview_launch_status_and_results_use_the_backend_routes(runtime, monke
     assert register.status_code == 200, register.text
     entry = register.json()["items"][0]
     assert entry["ineligible_reason"] is None  # No legacy analysis artifact is required.
-    assert entry["extraction"]["effective_result"]["equipment_count"] == 1
+    assert entry["extraction"]["effective_result"]["equipment_count"] == 3
     assert entry["extraction"]["effective_result"]["attribute_count"] == 1
+    presentation = entry["extraction"]["effective_result"]["document_summary"]
+    assert presentation["outcome"] == "COMPLETED"
+    assert presentation["review_equipment"] == presentation["excluded_equipment"] == 1
+    assert presentation["completed_requests"] == presentation["eligible_equipment"] == 1
     history = client.get(run_path.rsplit("/", 1)[0])
     assert history.status_code == 200, history.text
-    assert history.json()["items"][0]["equipment_count"] == 1
+    assert history.json()["items"][0]["equipment_count"] == 3
+    assert history.json()["items"][0]["document_summary"] == presentation
     run_detail = client.get(run_path)
     assert run_detail.status_code == 200, run_detail.text
     assert run_detail.json()["run"]["attribute_count"] == 1
+    assert run_detail.json()["run"]["document_summary"] == presentation
+    assert Decimal(run_detail.json()["settled_document_cost_usd"]) == Decimal("0.000662")
+    assert not run_detail.json()["document_cost_pending"]
     assert not run_detail.json()["can_retry"]
     picture = client.get(f"{run_path}/document-sources/3/image")
     assert picture.status_code == 200 and picture.headers["content-type"] == "image/webp"

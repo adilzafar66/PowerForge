@@ -6,11 +6,11 @@ import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { equipmentLabels } from "@/components/classification-fields";
 import { docButtonClass, StatusChip } from "@/components/documents-ui";
 import { EvidencePagination, extractionChipTone, extractionWarning, PanelMessage, readableKey } from "@/components/extraction-evidence-ui";
-import { itemActive, itemLabel, OperationAction, OperationBudget, OperationProgress, useExtractionOperations } from "@/components/extraction-lifecycle";
+import { formatExtractionCost, itemActive, itemLabel, OperationAction, OperationBudget, OperationProgress, useExtractionOperations } from "@/components/extraction-lifecycle";
 import type { UpdateEvidenceRoute } from "@/components/extraction-evidence-panel";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { apiErrorOf } from "@/lib/api";
-import { activeExtractionRuns, currentRunAttempts, failedRunPages, getHistory, getRunDetail, getRunSources, runHistoryAction, runState, type DocumentScope, type ExtractionStatus, type HistoryRun, type RunDetail } from "@/lib/extraction";
+import { activeExtractionRuns, currentRunAttempts, equipmentReviewMessage, extractionIssueText, extractionRunMessages, failedRunPages, getHistory, getRunDetail, getRunSources, runHistoryAction, runState, type DocumentScope, type ExtractionStatus, type HistoryRun, type RunDetail } from "@/lib/extraction";
 import { pageRanges, type ReviewedClassification } from "@/lib/extraction-operations";
 import { formatDateShort } from "@/lib/projects";
 import { isRunning, jobInterval } from "@/lib/query-hooks";
@@ -53,7 +53,7 @@ export function ExtractionRunHistory({ scope, runId, update, canMutate, currentP
     ...execution.map((run) => run.id),
     ...active.flatMap(({ item }) => item.extraction.run_id ? [item.extraction.run_id] : []),
   ]);
-  const runList = query.data?.items ?? [];
+  const runList = [...(query.data?.items ?? [])].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   const unrepresented = [...activeIds].filter((id) => !active.some(({ item }) => item.extraction.run_id === id));
   const missing = unrepresented.filter((id) => !runList.some((run) => run.id === id));
   const fetched = useQueries({ queries: missing.map((id) => ({
@@ -63,7 +63,7 @@ export function ExtractionRunHistory({ scope, runId, update, canMutate, currentP
   const standalone = unrepresented.flatMap((id) => {
     const run = runList.find((row) => row.id === id) ?? fetched[missing.indexOf(id)]?.data?.run;
     const current = execution.find((entry) => entry.id === id);
-    return run ? [{ ...run, status: current?.status ?? run.status }] : [];
+    return run ? [{ ...run, status: current?.status ?? run.status, document_phase: current?.document_phase }] : [];
   });
   const activeCount = activeIds.size + active.filter(({ item }) => !item.extraction.run_id).length;
   const count = Math.max(0, (query.data?.total ?? 0) - activeIds.size);
@@ -83,39 +83,42 @@ export function ExtractionRunHistory({ scope, runId, update, canMutate, currentP
       {query.error && <PanelMessage error retry={() => void query.refetch()}>{apiErrorOf(query.error).detail}</PanelMessage>}
       {operations.error && <PanelMessage error>Operation progress could not be refreshed.</PanelMessage>}
       {active.map((active) => <section key={active.operation.id} className={runCard}>
-        <RunHeading title="Current operation" state={itemLabel(active.item)} date={active.operation.created_at} />
+        <RunHeading title={active.item.extraction.run_id ? "Latest run" : "Current operation"} state={itemLabel(active.item)}
+          date={runList.find((run) => run.id === active.item.extraction.run_id)?.created_at ?? active.operation.created_at} />
         {active.operation.items.length > 1 && <p className="m-0 text-workspace-caption text-muted">Batch · {active.operation.items.length} documents</p>}
         {active.item.route === "DIRECT" && <p className="m-0 text-muted">Direct · Confirmed equipment</p>}
-        {active.item.reviewed_classification && <ClassificationReview classification={active.item.reviewed_classification} />}
         <OperationProgress item={active.item} />
-        <OperationBudget budget={active.operation.budget} />
         {canMutate && active.item.can_cancel && <OperationAction scope={scope} {...active} action="cancel" />}
-        <RunTechnicalDetails operationId={active.operation.id} runId={active.item.extraction.run_id ?? undefined} />
+        <Disclosure label="Run details">
+          {active.item.reviewed_classification && <ClassificationReview classification={active.item.reviewed_classification} />}
+          <RunTechnicalDetails operationId={active.operation.id} runId={active.item.extraction.run_id ?? undefined} operation={active.operation} />
+        </Disclosure>
       </section>)}
       {standalone.map((run) => <RunCard key={run.id} scope={scope} run={run} title="Current operation"
         canMutate={canMutate} active currentProcessingId={currentProcessingId} onResults={select} onReextract={onReextract} />)}
       {fetched.some((query) => query.isPending) && <p role="status">Loading active run…</p>}
       {fetched.some((query) => query.isError) && <PanelMessage error>Active run details are unavailable.</PanelMessage>}
       {!operations.pending && query.data?.items.length === 0 && !preAdmission.length && !activeCount && <PanelMessage>No extraction runs for this document.</PanelMessage>}
-      {preAdmission.map((entry) => <section key={entry.operation.id} className={runCard}>
-        <RunHeading title={entry.item.unified ? "Extraction operation" : "Preparation operation"} state={itemLabel(entry.item)} date={entry.operation.created_at} />
-        <p className="m-0 text-muted">Pages {pageRanges(entry.item.pages)} · No extraction run admitted</p>
-        {entry.item.blocked_reason && <p className={extractionWarning}>{entry.item.blocked_reason === "CLASSIFICATION_CHANGED"
-          ? "Resume to use the original approved classification." : readableKey(entry.item.blocked_reason)}</p>}
-        {canMutate && !activeCount && (entry.item.layout.can_retry || entry.item.can_resume) && <OperationAction scope={scope} {...entry} action="retry" />}
-        {entry.item.reviewed_classification && <ClassificationReview classification={entry.item.reviewed_classification} />}
-        <OperationBudget budget={entry.operation.budget} />
-        <RunTechnicalDetails operationId={entry.operation.id} />
-      </section>)}
-      {query.data?.items.filter((run) => !activeIds.has(run.id)).map((run, index) => {
-        const latestRun = !cursor && index === 0 && (!status?.extraction.latest_attempt ||
-          status.extraction.latest_attempt.id === run.id);
+      {runList.filter((run) => !activeIds.has(run.id)).map((run, index) => {
+        const latestRun = !cursor && index === 0 && (status?.extraction.latest_attempt
+          ? status.extraction.latest_attempt.id === run.id : !activeIds.size);
         return <RunCard key={run.id} scope={scope} run={run} title={latestRun ? "Latest run" : "Previous run"}
           operation={entries.find(({ item }) => item.extraction.run_id === run.id)}
           latestFinished={latestRun} canMutate={canMutate && !activeCount} currentProcessingId={currentProcessingId}
           onResults={select} onReextract={onReextract} />;
       })}
       {query.data && <EvidencePagination page={query.data} onChange={setCursor} />}
+      {preAdmission.map((entry) => <section key={entry.operation.id} className={runCard}>
+        <RunHeading title={entry.item.unified ? "Extraction could not start" : "Preparation operation"} state={itemLabel(entry.item)} date={entry.operation.created_at} />
+        <p className="m-0 text-muted">Pages {pageRanges(entry.item.pages)}</p>
+        {entry.item.blocked_reason && <p className={extractionWarning}>{entry.item.blocked_reason === "CLASSIFICATION_CHANGED"
+          ? "Resume to use the original approved classification." : extractionIssueText[entry.item.blocked_reason] ?? readableKey(entry.item.blocked_reason)}</p>}
+        {canMutate && !activeCount && (entry.item.layout.can_retry || entry.item.can_resume) && <OperationAction scope={scope} {...entry} action="retry" />}
+        <Disclosure label="Run details">
+          {entry.item.reviewed_classification && <ClassificationReview classification={entry.item.reviewed_classification} />}
+          <RunTechnicalDetails operationId={entry.operation.id} operation={entry.operation} />
+        </Disclosure>
+      </section>)}
     </div>
   </>;
 }
@@ -125,8 +128,8 @@ function RunHeading({ title, state, date }: { title: string; state: string; date
     <div className="flex items-center justify-between gap-2">
       <strong className="text-workspace-label">{title}</strong>
       <StatusChip tone={extractionChipTone(state === "Completed" ? "ready" :
-        state === "Failed" || state === "Partially completed" || state === "Blocked" ? "review" :
-          ["Queued", "Running", "Preparing sources"].includes(state) ? "running" : "neutral")}>{state}</StatusChip>
+        state === "Failed" ? "failed" : state === "Partially completed" || state === "Blocked" ? "review" :
+          ["Queued", "Running", "Preparing sources", "Recognizing equipment", "Preparing extraction", "Extracting attributes"].includes(state) ? "running" : "neutral")}>{state}</StatusChip>
     </div>
     <p className="m-0 text-workspace-caption text-muted"><time dateTime={date}>{formatDateShort(date, true)}</time></p>
   </>;
@@ -147,7 +150,7 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
   const key = keys.extractionDocument(scope.projectId, scope.revisionId, scope.documentId);
   const detail = useQuery({
     queryKey: [...key, "run", run.id], queryFn: ({ signal }) => getRunDetail(scope, run.id, signal),
-    enabled: active || open || run.status === "FAILED" || run.status === "PARTIALLY_COMPLETED",
+    enabled: active || open || (!unified && (run.status === "FAILED" || run.status === "PARTIALLY_COMPLETED")),
     refetchInterval: ({ state }) => jobInterval(active, state.fetchFailureCount),
   });
   const canReextract = canMutate && !active && currentProcessingId === run.processing_run_id;
@@ -157,7 +160,10 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
     enabled: open && canReextract && !unified,
   });
   const data = detail.data;
-  const latest = currentRunAttempts(data?.attempts ?? []);
+  const summary = run.document_summary ?? data?.run.document_summary;
+  const state = runState({ ...run, document_summary: summary });
+  const review = equipmentReviewMessage(summary);
+  const latest = unified ? [] : currentRunAttempts(data?.attempts ?? []);
   const failed = failedRunPages(latest);
   const failureCodes = [...new Set(latest.flatMap(({ status, error_code }) =>
     status === "FAILED" && error_code && error_code !== "PREREQUISITE_FAILED" ? [error_code] : [],
@@ -172,7 +178,8 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
   const finished = latest.filter((attempt) => attempt.stage === "ATTRIBUTE_EXTRACTION" &&
     ["COMPLETED", "FAILED", "CANCELLED"].includes(attempt.status)).length;
   const unknown = action === "retry" && !!data?.attempts.some((attempt) => attempt.retryable && attempt.error_code === "EXTRACTION_PROVIDER_OUTCOME_UNKNOWN");
-  const canView = unified || run.status === "COMPLETED" || (run.equipment_count ?? 0) > 0 || (run.attribute_count ?? 0) > 0 || data?.can_browse_candidates;
+  const canView = unified ? !summary || summary.recognition_status === "COMPLETED"
+    : run.status === "COMPLETED" || (run.equipment_count ?? 0) > 0 || (run.attribute_count ?? 0) > 0 || data?.can_browse_candidates;
   const stageCounts: [string, string][] = ["EQUIPMENT_RECOGNITION", "ATTRIBUTE_EXTRACTION"].flatMap((stage) => {
     const items = latest.filter((attempt) => attempt.stage === stage);
     const skipped = items.filter((item) => item.stage_outcome === "NO_ELIGIBLE_ATTRIBUTES").length;
@@ -190,23 +197,23 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
     finally { setBusy(false); }
   }
   return <section className={runCard}>
-    <RunHeading title={title} state={operation?.item.unified ? itemLabel(operation.item) : runState(run).label} date={run.created_at} />
-    {operation?.item.unified ? <>
-      <OperationProgress item={operation.item} />
-      <OperationBudget budget={operation.operation.budget} />
-    </> : <p className="m-0 text-muted">Pages {pageRanges(run.selected_pages)}{!unified &&
-      ` · ${active ? Math.max(finished, run.pages_processed) : run.pages_processed}/${run.selected_pages.length} ${active ? "selected pages finished" : "succeeded"}`}</p>}
+    <RunHeading title={title} state={state.label} date={run.created_at} />
+    <p className="m-0 text-muted">Pages {pageRanges(run.selected_pages)}{!unified &&
+      ` · ${active ? Math.max(finished, run.pages_processed) : run.pages_processed}/${run.selected_pages.length} ${active ? "selected pages finished" : "succeeded"}`}</p>
     {run.profile_version === "phase-65-direct-v1" && <p className="m-0 text-muted">Direct · Confirmed equipment · 0 recognition calls</p>}
     {!active && canView && <p className="m-0 text-muted">{run.profile_version === "phase-65-direct-v1"
       ? (run.attribute_count ? `${run.attribute_count} attributes` : "No attributes extracted")
-      : run.status === "COMPLETED" && run.equipment_count === 0
+      : !unified && run.status === "COMPLETED" && run.equipment_count === 0
       ? "No equipment recognized" : `${run.equipment_count ?? 0} equipment · ${run.attribute_count ?? 0} attributes`}</p>}
+    {!active && review && <p className="m-0 font-semibold text-warning">{review}</p>}
+    {!active && extractionRunMessages({ ...run, document_summary: summary }).map((message) =>
+      <p key={message} className="m-0 text-muted">{message}</p>)}
     {!!data?.attempts.some((attempt) => attempt.discrepancies?.length) && <div className={extractionWarning}>
       <p className="m-0 font-semibold">Equipment scope review</p>
       {data.attempts.flatMap((attempt) => attempt.discrepancies?.map((issue, index) =>
         <p className="m-0" key={`${attempt.id}-${index}`}>Page {attempt.page_numbers[0]} · {issue.detail}</p>) ?? [])}
     </div>}
-    {(failed.length > 0 || failureReasons.length > 0 || capacityIssues.length > 0) && <div className={extractionWarning}>
+    {!unified && (failed.length > 0 || failureReasons.length > 0 || capacityIssues.length > 0) && <div className={extractionWarning}>
       {failed.length > 0 && !unified && <p className="m-0">Failed pages {pageRanges(failed)}</p>}
       {failureReasons.map((reason) => <p key={reason} className="m-0">{reason}</p>)}
       {capacityIssues.map((issue) => <p key={issue} className="m-0">{issue}</p>)}
@@ -222,9 +229,9 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
         {detail.isPending && <p role="status" className="text-muted">Loading run details…</p>}
         {detail.error && <PanelMessage error retry={() => void detail.refetch()}>Run details are unavailable.</PanelMessage>}
         <KeyValueList items={[
-          ...(!active ? stageCounts : []),
+          ...(summary ? unifiedRunDetails(run, summary) : !active ? stageCounts : []),
           ["Pinned source", `Pages ${pageRanges(run.selected_pages)}`],
-          ...runMetrics(data),
+          ...runMetrics(data, unified),
         ]} />
         {data?.reviewed_classification && <ClassificationReview classification={data.reviewed_classification} />}
         {data?.confirmed_equipment && <KeyValueList items={[
@@ -239,7 +246,8 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
           onClick={() => onReextract(run, sources.data?.items.filter((item) => item.force_ocr).map((item) => item.page_number) ?? [])}>Re-extract</button>}
         {canReextract && sources.error && <PanelMessage error retry={() => void sources.refetch()}>The original source selection is unavailable.</PanelMessage>}
         {canMutate && !active && !canReextract && <p className="text-muted">The original processing source is unavailable for a new review.</p>}
-        <RunTechnicalDetails operationId={data?.operation_id ?? undefined} runId={run.id} model={run.model} profile={run.profile_version} />
+        <RunTechnicalDetails operationId={data?.operation_id ?? operation?.operation.id} runId={run.id} model={run.model}
+          profile={run.profile_version} operation={operation?.operation} issues={summary?.issues} />
       </div>}
     </Disclosure>
     {action && <ConfirmDialog presentation="workspace" title={action === "retry" ? "Retry extraction?" : "Cancel extraction?"}
@@ -253,7 +261,28 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
   </section>;
 }
 
-function runMetrics(detail: RunDetail | undefined): [string, string][] {
+function unifiedRunDetails(run: HistoryRun, summary: NonNullable<HistoryRun["document_summary"]>): [string, string][] {
+  const { recognition_status: recognition, extraction_requests: total, completed_requests: completed, failed_requests: failed,
+    held_requests: held, eligible_equipment: eligible, review_equipment: review, excluded_equipment: excluded,
+    operational_holds: blocked, unresolved_notes: notes, rejected_assertions: rejected } = summary;
+  const extraction = total
+    ? [`${completed} of ${total} completed`, failed && `${failed} failed`, held && `${held} could not proceed`].filter(Boolean).join(" · ")
+    : "No requests run";
+  return [
+    ["Equipment recognition", recognition ? readableKey(recognition) : "Unavailable"],
+    ["Attribute extraction", extraction],
+    ["Equipment identified", String(run.equipment_count ?? 0)],
+    ["Equipment eligible for extraction", String(eligible)],
+    ...(review ? [["Equipment requiring review", String(review)] as [string, string]] : []),
+    ...(excluded ? [["Excluded equipment", String(excluded)] as [string, string]] : []),
+    ...(blocked ? [["Equipment blocked before dispatch", String(blocked)] as [string, string]] : []),
+    ...(notes ? [["Unresolved recognition notes", String(notes)] as [string, string]] : []),
+    ["Attribute assertions accepted", String(run.attribute_count ?? 0)],
+    ...(rejected ? [["Attribute assertions rejected from usable responses", String(rejected)] as [string, string]] : []),
+  ];
+}
+
+function runMetrics(detail: RunDetail | undefined, unified: boolean): [string, string][] {
   if (!detail) return [];
   const items: [string, string][] = [];
   const { run, execution, attempts } = detail;
@@ -265,9 +294,13 @@ function runMetrics(detail: RunDetail | undefined): [string, string][] {
       : `${Math.floor(seconds / 60)} min ${Math.floor(seconds % 60)} s`;
     items.push(["Total extraction duration", elapsed]);
   }
-  if (execution?.estimated_cost_usd != null) {
-    items.push(["Total extraction cost (estimate)", `USD ${execution.estimated_cost_usd}`]);
+  if (detail.settled_document_cost_usd != null) {
+    items.push(["Document cost recorded", formatExtractionCost(detail.settled_document_cost_usd)]);
+  } else if (execution?.estimated_cost_usd != null) {
+    items.push(["Document cost (estimate)", formatExtractionCost(execution.estimated_cost_usd)]);
   }
+  if (detail.document_cost_pending) items.push(["Document cost status", "A provider charge is still being reconciled"]);
+  if (unified) return items;
   const attributeAttempts = attempts.filter((attempt) => attempt.stage === "ATTRIBUTE_EXTRACTION");
   const recorded = attributeAttempts.flatMap((attempt) => attempt.assertion_validation?.counts ?? []);
   if (recorded.length) {
@@ -314,15 +347,18 @@ function ClassificationReview({ classification, reused }: { classification: Revi
   </div>;
 }
 
-function RunTechnicalDetails({ runId, operationId, model, profile }: {
+function RunTechnicalDetails({ runId, operationId, model, profile, operation, issues }: {
   runId?: string; operationId?: string; model?: string; profile?: string;
+  operation?: Parameters<typeof OperationAction>[0]["operation"]; issues?: string[];
 }) {
   const items: [string, string][] = [];
   if (runId) items.push(["Run identifier", runId]);
   if (operationId) items.push(["Operation identifier", operationId]);
   if (model) items.push(["AI model", model]);
   if (profile) items.push(["Extraction profile version", profile]);
+  if (issues?.length) items.push(["Diagnostic codes", issues.join(", ")]);
   return <Disclosure label="Technical details">
     <KeyValueList className="mt-2 select-text" items={items} />
+    <OperationBudget budget={operation?.budget} />
   </Disclosure>;
 }

@@ -11,6 +11,7 @@ from powerforge_api.schemas.extraction import (
     PendingOperation,
     RegisterRun,
 )
+from powerforge_api.services.extraction_run_summary import document_run_summaries
 from powerforge_api.services.revision_writes import assert_revision_mutable
 from powerforge_document_model import DEFAULT_PROFILE
 from powerforge_document_processing.models import (
@@ -319,10 +320,14 @@ def register_status(
             )
         )
         .order_by(scoped.c.created_at.desc(), scoped.c.id.desc())
+    ).all()
+    summaries = document_run_summaries(
+        session, {row.id: row.status for row in rows if row.profile_key == UNIFIED_PROFILE.key}
     )
     for row in rows:
         status = status_by_id[included[row.document_id]]
         value = RegisterRun.model_validate(row)
+        value.document_summary = summaries.get(row.id)
         if row.execution_purpose == PURPOSE:
             status.enrichment = value
             continue

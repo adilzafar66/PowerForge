@@ -26,7 +26,7 @@ export type DocumentEquipment = {
   equipmentName: string;
   observations: BrowserAttribute[];
   locations: TextLocation[];
-  availability: { label: string; reason: string } | null;
+  availability: { label: string; reason: string; tone: "yellow" | "gray" } | null;
   unitPages: number[];
 };
 
@@ -35,18 +35,19 @@ const numberOrder = (a: number, b: number) => a - b;
 const displayValue = (value: DisplayValue | null) => value && [value.value, value.unit].filter((part) => part != null).join(" ");
 
 const availabilityReasons: Record<string, string> = {
-  reference_scope: "Identified as reference equipment.",
-  auxiliary_scope: "Identified as auxiliary equipment.",
-  unresolved_supply: "Supply scope could not be established.",
-  unresolved_equipment_type: "Equipment type could not be established.",
-  context_only: "Shown for context only.",
-  no_usable_sources: "No usable source pages were associated.",
-  missing_group_quantity: "The group quantity could not be established.",
-  source_blocks_unavailable: "One or more source pages are unavailable.",
-  image_count_capacity: "The associated pages exceed the request image limit.",
-  image_pixel_capacity: "An associated image exceeds the request limit.",
-  encoded_body_capacity: "The complete source exceeds the request size limit.",
+  reference_scope: "This equipment was identified for reference only.",
+  auxiliary_scope: "This equipment was identified as auxiliary equipment and excluded from attribute extraction.",
+  unresolved_supply: "Attribute extraction was skipped because the equipment’s supply scope could not be established.",
+  unresolved_equipment_type: "Attribute extraction was skipped because the equipment type could not be established.",
+  context_only: "This equipment was identified for context only.",
+  no_usable_sources: "Attribute extraction was skipped because no usable source pages were associated with this equipment.",
+  missing_group_quantity: "Attribute extraction was skipped because the group quantity could not be established.",
+  source_blocks_unavailable: "Attribute extraction could not proceed because one or more associated source pages are unavailable.",
+  image_count_capacity: "Attribute extraction could not proceed because the associated pages exceed the request image limit.",
+  image_pixel_capacity: "Attribute extraction could not proceed because an associated image exceeds the request size limit.",
+  encoded_body_capacity: "Attribute extraction could not proceed because the associated source exceeds the request size limit.",
 };
+const engineeringHolds = new Set(["unresolved_supply", "unresolved_equipment_type", "no_usable_sources", "missing_group_quantity"]);
 
 function browserAttribute(
   claim: UnifiedClaim, member: ClaimMember, subject: UnifiedSubject, definition?: EquipmentDefinition,
@@ -102,8 +103,9 @@ export function documentEquipment(data: DocumentResults, registry?: Registry) {
         id: `equipment:${index}`, page: source.page, anchor: source.description,
       })),
       availability: unavailable ? {
-        label: decision.disposition === "held" ? "On hold" : "Excluded",
-        reason: availabilityReasons[decision.reason] ?? title(decision.reason),
+        label: decision.disposition === "excluded" ? "Excluded" : engineeringHolds.has(decision.reason) ? "Review required" : "Extraction blocked",
+        reason: availabilityReasons[decision.reason] ?? "Attribute extraction was unavailable for this equipment. See Run Logs for details.",
+        tone: decision.disposition === "excluded" ? "gray" : "yellow",
       } : null,
       unitPages: (decision?.unit_id ? units.get(decision.unit_id) : undefined) ?? [],
     });

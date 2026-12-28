@@ -92,4 +92,16 @@ describe("unified data in the common equipment browser", () => {
     expect(group?.observations.map((attribute) => attribute.owner_mode)).toEqual(["GROUP", "GROUP"]);
     expect(filterDocumentEquipment(equipment, { owner_mode: "INDIVIDUAL" }).size).toBe(0);
   });
+
+  it("shows engineering review, exclusions and operational blocks with separate labels", () => {
+    const plan = (reason: string) => ({ manifest: { status: "blocked", units: [],
+      decisions: [{ ordinal: 0, disposition: "held", reason, pages: [1], unit_id: null }] } });
+    const engineering = documentEquipment({ ...results, plan: plan("unresolved_supply") });
+    expect(engineering.get("tx")?.availability).toMatchObject({ label: "Review required", tone: "yellow", reason: expect.stringContaining("supply scope") });
+    const capacity = documentEquipment({ ...results, plan: plan("image_count_capacity") });
+    expect(capacity.get("tx")?.availability).toMatchObject({ label: "Extraction blocked", reason: expect.stringContaining("image limit") });
+    const normal = documentEquipment(results);
+    expect(normal.get("tx")?.availability).toBeNull();
+    expect(normal.get("spare")?.availability).toMatchObject({ label: "Excluded", tone: "gray" });
+  });
 });

@@ -22,6 +22,7 @@ from powerforge_api.schemas.extraction import (
     UnitResponse,
 )
 from powerforge_api.services.extraction_cursor import decode_cursor, encode_cursor
+from powerforge_api.services.extraction_run_summary import document_cost, document_run_summaries
 from powerforge_document_model import RevisionDocumentStatus
 from powerforge_document_processing.models import (
     Document,
@@ -158,9 +159,19 @@ class ExtractionReadService:
         for run in rows:
             if run.profile_version == UNIFIED_PROFILE.key:
                 counts[run.id] = self._document_counts(run.id)
+        summaries = document_run_summaries(
+            self.session,
+            {run.id: run.status for run in rows if run.profile_version == UNIFIED_PROFILE.key},
+        )
         return RunList(
             items=[
-                RunResponse.model_validate(r).model_copy(update=counts.get(r.id, {})) for r in rows
+                RunResponse.model_validate(r).model_copy(
+                    update={
+                        **counts.get(r.id, {}),
+                        "document_summary": summaries.get(r.id),
+                    }
+                )
+                for r in rows
             ],
             total=total,
             next_cursor=next_cursor,
@@ -192,6 +203,14 @@ class ExtractionReadService:
     def detail(self, run_id: UUID) -> RunDetail:
         run = self._run(run_id)
         document_profile = run.profile_version == UNIFIED_PROFILE.key
+        summary = {}
+        cost, pending = None, 0
+        if document_profile:
+            summary = self._document_counts(run.id)
+            summary["document_summary"] = document_run_summaries(
+                self.session, {run.id: run.status}
+            )[run.id]
+            cost, pending = document_cost(self.session, run.id)
         coverage, rows = self.coverage(run)
         control = self.session.get(RunExecution, run.id)
         configuration = control.configuration if control else {}
@@ -308,9 +327,7 @@ class ExtractionReadService:
         owner = owner_row.equipment() if owner_row else None
         association = self.session.get(RevisionDocument, self.revision_document_id)
         return RunDetail(
-            run=RunResponse.model_validate(run).model_copy(
-                update=self._document_counts(run.id) if document_profile else {}
-            ),
+            run=RunResponse.model_validate(run).model_copy(update=summary),
             operation_id=original.operation_id if original else None,
             reviewed_classification=reviewed,
             reviewed_reuse=(
@@ -326,6 +343,8 @@ class ExtractionReadService:
             ),
             coverage=coverage,
             execution=execution,
+            settled_document_cost_usd=cost,
+            document_cost_pending=bool(pending),
             can_browse_candidates=document_profile
             or self.session.scalar(
                 select(

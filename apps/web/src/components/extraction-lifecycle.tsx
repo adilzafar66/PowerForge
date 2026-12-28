@@ -8,6 +8,7 @@ import { docButtonClass, ProgressBar, StatusChip } from "@/components/documents-
 import { readableKey } from "@/components/extraction-evidence-ui";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { apiErrorOf } from "@/lib/api";
+import { documentPageCoverage, extractionIssueText } from "@/lib/extraction";
 import { keys } from "@/lib/query-keys";
 import { jobInterval } from "@/lib/query-hooks";
 import {
@@ -21,8 +22,8 @@ export const operationActive = (status?: string) => status === "QUEUED" || statu
 export const itemActive = (item: OperationItem) => operationActive(item.status);
 export const itemLabel = (item: OperationItem) => item.unified ?
   ({
-    recognizing: "Recognizing equipment", routing: "Planning extraction", extracting: "Extracting attributes",
-    empty: "No eligible equipment", blocked: "Blocked", completed: "Completed", partial: "Partially completed",
+    recognizing: "Recognizing equipment", routing: "Preparing extraction", extracting: "Extracting attributes",
+    empty: "Completed", blocked: "Blocked", completed: "Completed", partial: "Partially completed",
     partially_completed: "Partially completed", failed: "Failed", cancelled: "Cancelled",
   })[item.unified.phase] : item.status === "RUNNING" && !item.extraction.run_id
   ? "Preparing sources" : item.status === "PARTIAL" ? "Partially completed" : readableKey(item.status);
@@ -48,26 +49,24 @@ export function useExtractionOperations(scope: RevisionScope, documentId?: strin
   };
 }
 
-export function OperationProgress({ item }: { item: OperationItem }) {
+export function OperationProgress({ item, documentPages }: { item: OperationItem; documentPages?: number | null }) {
   const unified = item.unified;
   if (unified) {
-    const total = unified.eligible_units;
-    const holds = (unified.routing_holds ?? 0) + (unified.dispatch_holds?.length ?? 0);
-    const errors = new Set([...(unified.errors ?? []), ...(item.blocked_reason ? [item.blocked_reason] : [])]);
-    return <div className="space-y-2 text-workspace-caption text-muted">
-      <p className="m-0">Recognition pages {pageRanges(item.pages)}</p>
-      {unified.recognition_status && <p className="m-0">Stage 1 equipment recognition · {readableKey(unified.recognition_status)}</p>}
-      {unified.inventory_count != null && <p className="m-0">{unified.inventory_count} inventory rows · {unified.individual_count} individuals
-        {!!unified.group_quantities?.length && ` · Group quantities: ${unified.group_quantities.map((quantity) => quantity ?? "unknown").join(", ")}`}</p>}
-      {total == null ? <p className="m-0">Stage 2 units are determined after recognition.</p> :
-        <p className="m-0">Stage 2 attribute extraction · {unified.extraction_settled ?? 0}/{total} units settled
-          {` · ${unified.extraction_completed ?? 0} completed · ${unified.extraction_failed ?? 0} failed`}</p>}
-      {!!total && <ProgressBar label="Stage 2 extraction units settled" value={100 * (unified.extraction_settled ?? 0) / total}
-        className="mt-0 h-1.5 max-w-none" />}
-      {!!unified.shared_units && <p className="m-0">{unified.shared_units} shared configuration units</p>}
-      {holds > 0 && <p className="m-0">{holds} held</p>}
-      {[...errors].map((reason) =>
-        <p key={reason} className="m-0 text-warning">{readableKey(reason)}</p>)}
+    const total = unified.phase === "extracting" ? unified.eligible_units : null;
+    const complete = unified.extraction_completed ?? 0;
+    const failed = unified.extraction_failed ?? 0;
+    const finished = unified.extraction_settled ?? 0;
+    const other = Math.max(0, finished - complete - failed);
+    const warnings = [...new Set([...(unified.errors ?? []), item.blocked_reason].flatMap((code) =>
+      code && extractionIssueText[code] ? [extractionIssueText[code]] : []))];
+    return <div className="space-y-1 text-workspace-caption text-muted">
+      <p className="m-0">{documentPages ? documentPageCoverage(item.pages.length, documentPages, true) : `Pages ${pageRanges(item.pages)}`}</p>
+      {!!total && <>
+        <p className="m-0">{complete} of {total} extraction {total === 1 ? "request" : "requests"} completed
+          {failed > 0 && ` · ${failed} failed`}{other > 0 && ` · ${other} ${item.extraction.unknown_provider_outcome ? "unconfirmed" : "stopped"}`}</p>
+        <ProgressBar label="Extraction requests finished" value={100 * finished / total} className="mt-0 h-1.5 max-w-none" />
+      </>}
+      {warnings.map((warning) => <p key={warning} className="m-0 text-warning">{warning}</p>)}
     </div>;
   }
   const stages = item.extraction.stage_progress;
@@ -87,9 +86,17 @@ export function OperationProgress({ item }: { item: OperationItem }) {
 export function OperationBudget({ budget }: { budget?: OperationDetail["budget"] }) {
   if (!budget) return null;
   return <p className="m-0 text-workspace-caption text-muted">
-    USD {budget.settled_usd} settled · {budget.reserved_usd} reserved · {budget.remaining_usd} remaining
+    Operation budget · {formatExtractionCost(budget.ceiling_usd)} authorized · {formatExtractionCost(budget.settled_usd)} recorded
+    {` · ${formatExtractionCost(budget.reserved_usd)} reserved · ${formatExtractionCost(budget.remaining_usd)} remaining`}
     {budget.awaiting_reconciliation && " · Awaiting provider settlement"}
   </p>;
+}
+
+export function formatExtractionCost(amount: string) {
+  const value = Number(amount);
+  const precision = value !== 0 && Math.abs(value) < 1 ? 4 : 2;
+  if (value > 0 && value < 0.0001) return "< US$0.0001";
+  return `US$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: precision })}`;
 }
 
 export function OperationAction({ scope, operation, item, action, secondary = false }: {

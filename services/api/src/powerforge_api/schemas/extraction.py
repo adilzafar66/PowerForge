@@ -21,6 +21,23 @@ class ReadModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class DocumentRunSummary(BaseModel):
+    outcome: Literal["COMPLETED", "PARTIALLY_COMPLETED", "BLOCKED", "FAILED", "CANCELLED"] | None
+    recognition_status: WorkUnitStatus | None
+    eligible_equipment: int
+    review_equipment: int
+    excluded_equipment: int
+    unresolved_notes: int
+    extraction_requests: int
+    completed_requests: int
+    failed_requests: int
+    held_requests: int
+    operational_holds: int
+    partial_admission: bool
+    rejected_assertions: int
+    issues: list[str]
+
+
 class RunResponse(ReadModel):
     id: UUID
     document_id: UUID
@@ -50,6 +67,7 @@ class RunResponse(ReadModel):
     error_code: str | None
     equipment_count: int = 0
     attribute_count: int = 0
+    document_summary: DocumentRunSummary | None = None
     # Error details are not trusted as safe provider-independent API text.
 
 
@@ -152,6 +170,8 @@ class RunDetail(BaseModel):
     coverage: Coverage
     attempts: list[UnitResponse]
     execution: "ExecutionSummary | None" = None
+    settled_document_cost_usd: Decimal | None = None
+    document_cost_pending: bool = False
     can_retry: bool = False
     can_cancel: bool = False
     can_browse_candidates: bool = False
@@ -213,6 +233,7 @@ class RegisterRun(ReadModel):
     pages_succeeded: int = 0
     equipment_count: int = 0
     attribute_count: int = 0
+    document_summary: DocumentRunSummary | None = None
 
 
 class ExtractionRuns(BaseModel):

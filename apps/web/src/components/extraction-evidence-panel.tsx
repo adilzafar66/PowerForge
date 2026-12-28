@@ -9,7 +9,7 @@ import { ClaimEngineeringReview } from "@/components/claim-engineering-review";
 import { useExtractionStatuses } from "@/components/document-extraction-panel";
 import { attributeSummaryValue, EvidencePagination, extractionWarning, PanelMessage, readableKey } from "@/components/extraction-evidence-ui";
 import { clearEvidenceContext, ExtractionRunHistory } from "@/components/extraction-run-history";
-import { docButtonClass } from "@/components/documents-ui";
+import { docButtonClass, StatusChip } from "@/components/documents-ui";
 import { Disclosure } from "@/components/ui/disclosure";
 import { KeyValueList } from "@/components/ui/key-value-list";
 import { SearchField } from "@/components/ui/search-field";
@@ -394,8 +394,10 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
           </p>
         </div>}
         {documentMember && opened && <>
-          {documentMember.availability && <p className={extractionWarning}>
-            <strong>{documentMember.availability.label}.</strong> {documentMember.availability.reason}
+          {documentMember.availability && <p className={cn("m-0 space-x-1 text-workspace-caption [overflow-wrap:anywhere]",
+            documentMember.availability.tone === "yellow" ? "text-warning" : "text-muted")}>
+            <StatusChip tone={documentMember.availability.tone}>{documentMember.availability.label}</StatusChip>{" "}
+            <span>{documentMember.availability.reason}</span>
           </p>}
           <Disclosure label="Equipment details" className={cn(card, "px-3 py-2 [overflow-wrap:anywhere]")}>
             <KeyValueList className="mt-2" items={[
@@ -489,8 +491,10 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
                     row ? pagesLabel(group.page_numbers) : `Page ${group.page_numbers.join(", ")}`,
                     group.kind === "EQUIPMENT" && !group.tag && "No tag",
                     row?.subject.kind === "group" && `Group quantity ${row.subject.quantity ?? "unknown"}`,
-                    row?.availability?.label, attributeCount(group.matching_attribute_count),
-                  ].filter(Boolean).join(" · ")}</span></span>
+                    attributeCount(group.matching_attribute_count),
+                  ].filter(Boolean).join(" · ")}</span>
+                  {row?.availability && <StatusChip tone={row.availability.tone} className="mt-1">{row.availability.label}</StatusChip>}
+                </span>
                 <ChevronRight aria-hidden className="size-4 shrink-0 text-muted" />
                 </button>;
               })}

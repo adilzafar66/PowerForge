@@ -4,6 +4,22 @@ import type { CellState } from "@/lib/document-presentation";
 import { documentViewerHref } from "@/lib/workspace-navigation";
 
 export type RunStatus = "PENDING" | "RUNNING" | "COMPLETED" | "PARTIALLY_COMPLETED" | "FAILED" | "CANCELLED";
+export type DocumentRunSummary = {
+  outcome: Exclude<RunStatus, "PENDING" | "RUNNING"> | "BLOCKED" | null;
+  recognition_status: RunStatus | null;
+  eligible_equipment: number;
+  review_equipment: number;
+  excluded_equipment: number;
+  unresolved_notes: number;
+  extraction_requests: number;
+  completed_requests: number;
+  failed_requests: number;
+  held_requests: number;
+  operational_holds: number;
+  partial_admission: boolean;
+  rejected_assertions: number;
+  issues: string[];
+};
 export type Normalization = "NORMALIZED" | "UNRESOLVED";
 export type RegisterRun = {
   id: string;
@@ -12,6 +28,7 @@ export type RegisterRun = {
   created_at: string;
   profile_key: string;
   document_phase?: "recognizing" | "routing" | "extracting" | "blocked" | "empty" | "partial" | null;
+  document_summary?: DocumentRunSummary | null;
   recognition_empty?: boolean;
   attributes_empty?: boolean;
   requested_pages?: number;
@@ -158,6 +175,8 @@ export type AssertionCounts = { received: number; accepted: number; quarantined:
 export type RunDetail = {
   run: HistoryRun;
   operation_id?: string | null;
+  settled_document_cost_usd?: string | null;
+  document_cost_pending?: boolean;
   reviewed_classification?: ReviewedClassification | null;
   reviewed_reuse?: { operation_id: string; classification: ReviewedClassification } | null;
   confirmed_equipment?: {
@@ -215,8 +234,69 @@ const runStates: Record<RunStatus, CellState> = {
 };
 const notExtracted: CellState = { label: "Not extracted", tone: "neutral" };
 
-export function runState(run?: { status: RunStatus } | null): CellState {
-  return run ? runStates[run.status] : notExtracted;
+const blockedState: CellState = { label: "Blocked", tone: "review" };
+
+export function runState(run?: Pick<RegisterRun, "status" | "document_phase" | "document_summary" | "recognition_empty" | "attributes_empty"> | null): CellState {
+  if (!run) return notExtracted;
+  const outcome = run.document_summary?.outcome;
+  if (outcome) return outcome === "BLOCKED" ? blockedState : runStates[outcome];
+  switch (run.document_phase) {
+    case "recognizing": return { label: "Recognizing equipment", tone: "running" };
+    case "routing": return { label: "Preparing extraction", tone: "running" };
+    case "extracting": return { label: "Extracting attributes", tone: "running" };
+    case "blocked": return blockedState;
+    case "partial": return runStates.PARTIALLY_COMPLETED;
+    case "empty": return { label: run.recognition_empty ? "No equipment recognized" : "No eligible equipment", tone: "neutral" };
+  }
+  const state = runStates[run.status];
+  return run.attributes_empty ? { ...state, label: "No attributes extracted" }
+    : run.recognition_empty ? { ...state, label: "No equipment recognized" } : state;
+}
+
+export function equipmentReviewMessage(summary?: DocumentRunSummary | null) {
+  if (summary?.review_equipment) return summary.review_equipment === 1 ? "1 equipment item requires review"
+    : `${summary.review_equipment} equipment items require review`;
+  if (summary?.unresolved_notes) return "Unresolved equipment information requires review";
+  return null;
+}
+
+export const extractionIssueText: Readonly<Record<string, string>> = {
+  BUDGET_EXHAUSTED: "The authorized spending ceiling prevented further extraction.",
+  INPUT_CAPACITY: "The selected source material exceeds the request limit.",
+  image_count_capacity: "The associated pages exceed the request image limit.",
+  image_pixel_capacity: "An associated image exceeds the request size limit.",
+  encoded_body_capacity: "The associated source exceeds the request size limit.",
+  source_blocks_unavailable: "Some associated source pages are unavailable.",
+  SOURCE_UNAVAILABLE: "Some associated source pages are unavailable.",
+  ROUTING_SOURCE_UNAVAILABLE: "The prepared source is unavailable for attribute extraction.",
+  PROVIDER_RATE_CAPACITY: "The provider’s capacity limit prevented further extraction.",
+  CALL_LIMIT: "The authorized request limit prevented further extraction.",
+  PROVIDER_TIMEOUT: "The extraction provider timed out.",
+  EXTRACTION_PROVIDER_OUTCOME_UNKNOWN: "A provider response could not be confirmed. The cost may still be pending.",
+};
+
+export function extractionRunMessages(run: Pick<RegisterRun, "document_summary" | "equipment_count"> | null | undefined) {
+  const summary = run?.document_summary;
+  if (!summary?.outcome) return [];
+  const messages = summary.issues.flatMap((code) => extractionIssueText[code] ? [extractionIssueText[code]] : []);
+  if (summary.outcome === "FAILED" && !messages.length) messages.push("Equipment recognition failed.");
+  if (summary.outcome === "BLOCKED" && !messages.length) messages.push("An operational restriction prevented extraction.");
+  if (summary.outcome === "PARTIALLY_COMPLETED" && !messages.length && (summary.held_requests || summary.operational_holds)) {
+    messages.push("An operational restriction prevented extraction for some equipment.");
+  }
+  if (summary.failed_requests) messages.push(`${summary.failed_requests} attribute extraction ${summary.failed_requests === 1 ? "request" : "requests"} failed.`);
+  if (summary.partial_admission) messages.push(summary.rejected_assertions
+    ? `Partial response accepted. ${summary.rejected_assertions} attribute ${summary.rejected_assertions === 1 ? "assertion was" : "assertions were"} rejected.`
+    : "Partial response accepted. Some evidence or equipment entries were rejected.");
+  if (summary.recognition_status === "COMPLETED" && !summary.extraction_requests && summary.outcome !== "CANCELLED" && !messages.length) {
+    messages.push(run?.equipment_count ? "No equipment qualified for attribute extraction." : "No equipment recognized.");
+  }
+  return [...new Set(messages)];
+}
+
+export function documentPageCoverage(selected: number, total?: number | null, selecting = false) {
+  return total ? `${selected} of ${total} document pages${selecting ? " selected" : ""}`
+    : `${selected} ${selected === 1 ? "page" : "pages"} selected`;
 }
 
 export function activeExtractionRuns(item?: ExtractionStatus): RegisterRun[] {
@@ -238,7 +318,7 @@ export function extractionCell(item?: ExtractionStatus): CellState {
   const result = item.extraction.effective_result;
   if (!item.pending_operation && !active && item.pre_admission_outcome) {
     const outcome = item.pre_admission_outcome;
-    return outcome === "BLOCKED" ? { label: "Blocked", tone: "review" } : runStates[outcome];
+    return outcome === "BLOCKED" ? blockedState : runStates[outcome];
   }
   if (!run && !item.pending_operation) {
     if (item.ineligible_reason === "NO_PAGE_ARTIFACTS" || item.ineligible_reason === "PROCESSING_REQUIRED" || item.ineligible_reason === "TOPOLOGY_DEFERRED") {
@@ -247,19 +327,10 @@ export function extractionCell(item?: ExtractionStatus): CellState {
     return notExtracted;
   }
   const earlier = run && run.processing_run_id !== item.processing_run_id;
-  const resultType = result?.status === "PARTIALLY_COMPLETED" ? "partial result" : "result";
+  const resultType = (result?.document_summary?.outcome ?? result?.status) === "PARTIALLY_COMPLETED" ? "partial result" : "result";
   const available = result && result.id !== run?.id ? ` (previous ${resultType} available)` : "";
-  const phase = run?.document_phase;
-  const documentState: CellState | undefined = phase ? ({
-    recognizing: { label: "Recognizing equipment", tone: "running" },
-    routing: { label: "Planning extraction", tone: "running" },
-    extracting: { label: "Extracting attributes", tone: "running" },
-    blocked: { label: "Blocked", tone: "review" },
-    empty: { label: run?.recognition_empty ? "No equipment recognized" : "No eligible equipment", tone: "neutral" },
-    partial: { label: "Partially completed", tone: "review" },
-  } satisfies Record<NonNullable<RegisterRun["document_phase"]>, CellState>)[phase] : undefined;
-  const label = documentState?.label ?? (run?.attributes_empty ? "No attributes extracted"
-    : run?.recognition_empty ? "No equipment recognized" : runState(run).label);
+  const state = runState(run);
+  const label = state.label;
   const detail = earlier || available ? `${label}${earlier ? " (earlier source)" : ""}${available}` : undefined;
   if (item.pending_operation) {
     return {
@@ -268,15 +339,14 @@ export function extractionCell(item?: ExtractionStatus): CellState {
       detail: `Waiting for exact source bindings${detail ? ` · ${detail}` : ""}`,
     };
   }
-  if (earlier && run?.status === "COMPLETED") return { ...runStates.COMPLETED, label, detail };
-  return { ...(documentState ?? runState(run)), label, detail };
+  return { ...state, detail };
 }
 
 export function extractionFilter(item?: ExtractionStatus) {
   if (!item || item.ineligible_reason === "REMOVED") return "";
-  const status = item.extraction.latest_attempt?.status;
+  const run = item.extraction.latest_attempt;
   if (item.pending_operation || activeExtractionRuns(item).length) return "active";
-  return item.pre_admission_outcome ?? status ?? "none";
+  return item.pre_admission_outcome ?? run?.document_summary?.outcome ?? (run?.document_phase === "blocked" ? "BLOCKED" : run?.status) ?? "none";
 }
 
 function revisionPath(projectId: string, revisionId: string) {

@@ -1,0 +1,131 @@
+"""Read-side summaries of unified runs for the document register and Run Logs."""
+
+from collections import defaultdict
+
+from sqlalchemy import and_, func, select
+
+from powerforge_api.schemas.extraction import DocumentRunSummary
+from powerforge_extraction.enums import ExtractionRunStatus as RunStatus
+from powerforge_extraction.enums import WorkUnitStatus as UnitStatus
+from powerforge_extraction.models import ExtractionWorkUnit
+from powerforge_extraction.unified.execution import DISPATCH, HOLD_CODES
+from powerforge_extraction.unified.persistence import PLANS, RESULTS
+
+ENGINEERING_HOLDS = {
+    "unresolved_supply",
+    "unresolved_equipment_type",
+    "no_usable_sources",
+    "missing_group_quantity",
+}
+OPERATIONAL_HOLDS = HOLD_CODES | {"SOURCE_UNAVAILABLE"}
+
+
+def document_run_summaries(session, statuses):
+    if not statuses:
+        return {}
+    plans = dict(
+        session.execute(
+            select(PLANS.c.run_id, PLANS.c.manifest).where(PLANS.c.run_id.in_(list(statuses)))
+        ).all()
+    )
+    work = ExtractionWorkUnit
+    jobs = defaultdict(list)
+    for job in session.execute(
+        select(
+            work.run_id,
+            work.stage,
+            work.status,
+            work.error_code,
+            RESULTS.c.status.label("admission"),
+            func.jsonb_array_length(RESULTS.c.diagnostics).label("diagnostics"),
+            func.jsonb_array_length(RESULTS.c.unresolved).label("unresolved"),
+        )
+        .outerjoin(RESULTS, RESULTS.c.work_unit_id == work.id)
+        .where(work.run_id.in_(list(statuses)))
+    ):
+        jobs[job.run_id].append(job)
+    return {
+        run_id: _summarize(status, plans.get(run_id, {}), jobs[run_id])
+        for run_id, status in statuses.items()
+    }
+
+
+def _summarize(status, manifest, jobs):
+    decisions = manifest.get("decisions", ())
+    route_holds = [
+        row
+        for row in decisions
+        if row["disposition"] == "held" and row["reason"] not in ENGINEERING_HOLDS
+    ]
+    review = sum(
+        row["disposition"] in {"routed", "held"}
+        and (
+            row["reason"] in ENGINEERING_HOLDS
+            or bool((row.get("occurrence") or {}).get("uncertainties"))
+        )
+        for row in decisions
+    )
+    recognition = next((job for job in jobs if job.stage == "EQUIPMENT_RECOGNITION"), None)
+    extraction = [job for job in jobs if job.stage == "ATTRIBUTE_EXTRACTION"]
+    completed = sum(job.status == UnitStatus.COMPLETED for job in extraction)
+    held = sum(
+        job.status == UnitStatus.FAILED and job.error_code in OPERATIONAL_HOLDS
+        for job in extraction
+    )
+    failed = sum(job.status == UnitStatus.FAILED for job in extraction) - held
+    partial = any(job.admission == "partial" for job in jobs)
+    outcome = None
+    if status == RunStatus.CANCELLED:
+        outcome = "CANCELLED"
+    elif status not in {RunStatus.PENDING, RunStatus.RUNNING}:
+        if not recognition or recognition.status != UnitStatus.COMPLETED:
+            outcome = (
+                "BLOCKED"
+                if recognition and recognition.error_code in OPERATIONAL_HOLDS
+                else "FAILED"
+            )
+        elif failed or (completed and (held or route_holds)):
+            outcome = "PARTIALLY_COMPLETED"
+        elif held or route_holds:
+            outcome = "BLOCKED"
+        elif partial:
+            outcome = "PARTIALLY_COMPLETED"
+        else:
+            outcome = "COMPLETED" if status == RunStatus.COMPLETED else status.value
+    return DocumentRunSummary(
+        outcome=outcome,
+        recognition_status=recognition.status if recognition else None,
+        eligible_equipment=sum(row["disposition"] == "routed" for row in decisions)
+        + len(route_holds),
+        review_equipment=review,
+        excluded_equipment=sum(row["disposition"] == "excluded" for row in decisions),
+        unresolved_notes=(recognition.unresolved or 0) if recognition else 0,
+        extraction_requests=len(extraction),
+        completed_requests=completed,
+        failed_requests=failed,
+        held_requests=held,
+        operational_holds=len(route_holds),
+        partial_admission=partial,
+        rejected_assertions=sum(
+            job.diagnostics or 0 for job in extraction if job.admission == "partial"
+        ),
+        issues=sorted(
+            {job.error_code for job in jobs if job.error_code and job.status == UnitStatus.FAILED}
+            | {row["reason"] for row in route_holds}
+        ),
+    )
+
+
+def document_cost(session, run_id):
+    return session.execute(
+        select(
+            func.sum(DISPATCH.c.settled_usd),
+            func.count().filter(
+                and_(DISPATCH.c.settled_usd.is_(None), DISPATCH.c.reserved_usd > 0)
+            ),
+        )
+        .select_from(
+            DISPATCH.join(ExtractionWorkUnit, ExtractionWorkUnit.id == DISPATCH.c.work_unit_id)
+        )
+        .where(ExtractionWorkUnit.run_id == run_id)
+    ).one()
