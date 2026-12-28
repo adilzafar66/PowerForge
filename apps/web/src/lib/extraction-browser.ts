@@ -1,0 +1,162 @@
+import type { EquipmentDefinition, Registry } from "@/lib/engineering-model";
+import type { Candidate, EvidenceFilters, EvidenceGroup } from "@/lib/extraction";
+import { claimKey, type ClaimMember, type DocumentResults, type UnifiedClaim, type UnifiedSubject } from "@/lib/unified-extraction";
+
+type PageCandidate = Extract<Candidate, { kind: "ATTRIBUTE" }>;
+type DisplayValue = { value: UnifiedClaim["canonical_value"]; unit: string | null; value_type?: string };
+export type TextLocation = { id: string; page: number; anchor: string; input?: string };
+
+export type BrowserAttribute = Pick<PageCandidate,
+  "kind" | "id" | "attribute_key" | "attribute_display_name" | "condition" | "normalization" | "rationale"
+> & Partial<Pick<PageCandidate,
+  "page_id" | "evidence_ids" | "source" | "source_support" | "disposition" | "review_reasons" |
+  "proposed_owners" | "support_trace" | "locator_count" | "locator_overflow"
+>> & {
+  origin: PageCandidate["origin"] | "UNRESOLVED";
+  owner_mode: PageCandidate["owner_mode"] | "GROUP";
+  proposal: DisplayValue | null;
+  canonical_value: DisplayValue | null;
+  inputs: (DisplayValue & { name: string; origin?: PageCandidate["origin"]; uncertain?: boolean })[];
+  document?: { claim: UnifiedClaim; member: ClaimMember; locations: TextLocation[] };
+};
+
+export type DocumentEquipment = {
+  group: EvidenceGroup;
+  subject: UnifiedSubject;
+  equipmentName: string;
+  observations: BrowserAttribute[];
+  locations: TextLocation[];
+  availability: { label: string; reason: string } | null;
+  unitPages: number[];
+};
+
+const title = (key: string) => key.toLowerCase().replaceAll("_", " ").replace(/^./, (first) => first.toUpperCase());
+const numberOrder = (a: number, b: number) => a - b;
+const displayValue = (value: DisplayValue | null) => value && [value.value, value.unit].filter((part) => part != null).join(" ");
+
+const availabilityReasons: Record<string, string> = {
+  reference_scope: "Identified as reference equipment.",
+  auxiliary_scope: "Identified as auxiliary equipment.",
+  unresolved_supply: "Supply scope could not be established.",
+  unresolved_equipment_type: "Equipment type could not be established.",
+  context_only: "Shown for context only.",
+  no_usable_sources: "No usable source pages were associated.",
+  missing_group_quantity: "The group quantity could not be established.",
+  source_blocks_unavailable: "One or more source pages are unavailable.",
+  image_count_capacity: "The associated pages exceed the request image limit.",
+  image_pixel_capacity: "An associated image exceeds the request limit.",
+  encoded_body_capacity: "The complete source exceeds the request size limit.",
+};
+
+function browserAttribute(
+  claim: UnifiedClaim, member: ClaimMember, subject: UnifiedSubject, definition?: EquipmentDefinition,
+): BrowserAttribute {
+  const { proposal } = claim;
+  return {
+    id: claimKey(claim),
+    kind: "ATTRIBUTE",
+    attribute_key: proposal.attribute,
+    attribute_display_name: definition?.attributes.find((attribute) => attribute.key === proposal.attribute)?.display_name ?? title(proposal.attribute),
+    condition: proposal.conditions,
+    origin: proposal.origin,
+    owner_mode: subject.kind === "group" ? "GROUP" : claim.members.length > 1 ? "SHARED" : "INDIVIDUAL",
+    normalization: claim.canonical_value == null ? "UNRESOLVED" : "NORMALIZED",
+    rationale: proposal.reason,
+    proposal: proposal.value == null ? null : { value: proposal.value, unit: proposal.unit },
+    canonical_value: claim.canonical_value == null ? null : { value: claim.canonical_value, unit: claim.canonical_unit },
+    inputs: proposal.inputs ?? [],
+    document: {
+      claim, member,
+      locations: claim.citations.map((citation) => ({
+        id: `citation:${citation.input_ordinal}:${citation.locator_ordinal}`,
+        page: citation.page_number,
+        anchor: citation.anchor,
+        input: citation.input_ordinal > 0 ? proposal.inputs?.[citation.input_ordinal - 1]?.name : undefined,
+      })),
+    },
+  };
+}
+
+export function documentEquipment(data: DocumentResults, registry?: Registry) {
+  const definitions = new Map(registry?.equipment_types.map((definition) => [definition.key, definition]));
+  const decisions = new Map(data.plan?.manifest.decisions.map((decision) => [decision.ordinal, decision]));
+  const units = new Map(data.plan?.manifest.units.map((unit) => [unit.unit.unit_id, unit.pages]));
+  const equipment = new Map<string, DocumentEquipment>();
+
+  for (const subject of data.inventory) {
+    const definition = definitions.get(subject.equipment_type);
+    const equipmentName = definition?.display_name ?? title(subject.equipment_type);
+    const decision = decisions.get(subject.ordinal);
+    const unavailable = decision?.disposition === "held" || decision?.disposition === "excluded";
+    equipment.set(subject.occurrence_id, {
+      group: {
+        group_id: subject.occurrence_id, kind: "EQUIPMENT", registry_type: subject.equipment_type,
+        label: subject.tag ?? subject.position ?? `${equipmentName} · Equipment ${subject.ordinal + 1}`,
+        tag: subject.tag,
+        page_numbers: [...new Set(subject.sources.map((source) => source.page))].sort(numberOrder),
+        matching_attribute_count: 0, matching_candidate_count: 0, matching_identification_count: 1,
+      },
+      subject, equipmentName,
+      observations: [],
+      locations: subject.sources.map((source, index) => ({
+        id: `equipment:${index}`, page: source.page, anchor: source.description,
+      })),
+      availability: unavailable ? {
+        label: decision.disposition === "held" ? "On hold" : "Excluded",
+        reason: availabilityReasons[decision.reason] ?? title(decision.reason),
+      } : null,
+      unitPages: (decision?.unit_id ? units.get(decision.unit_id) : undefined) ?? [],
+    });
+  }
+
+  for (const claim of data.claims) {
+    for (const member of claim.members) {
+      const row = equipment.get(member.occurrence_id);
+      if (row) row.observations.push(browserAttribute(claim, member, row.subject, definitions.get(row.subject.equipment_type)));
+    }
+  }
+
+  for (const row of equipment.values()) {
+    const order = new Map(definitions.get(row.subject.equipment_type)?.attributes.map((a) => [a.key, a.display_order]));
+    row.observations.sort((a, b) =>
+      (order.get(a.attribute_key) ?? Infinity) - (order.get(b.attribute_key) ?? Infinity)
+      || a.attribute_display_name.localeCompare(b.attribute_display_name));
+  }
+  return equipment;
+}
+
+export function filterDocumentEquipment(equipment: ReadonlyMap<string, DocumentEquipment>, filters: EvidenceFilters, page?: number) {
+  const matches = new Map<string, DocumentEquipment>();
+  const search = filters.search?.toLowerCase();
+  const contains = (values: unknown[]) => !search || values.some((value) =>
+    value != null && String(value).toLowerCase().includes(search));
+  const requiresAttribute = filters.kind === "ATTRIBUTE" || filters.normalization || filters.origin
+    || filters.owner_mode || filters.review_only;
+
+  for (const row of equipment.values()) {
+    const group = row.group;
+    if (filters.equipment_type && group.registry_type !== filters.equipment_type) continue;
+    if (page != null && !group.page_numbers.includes(page)) continue;
+    const identificationMatches = contains([group.label, row.equipmentName, row.subject.position, row.subject.parent_assembly]);
+    const observations = filters.kind === "EQUIPMENT" ? [] : row.observations.filter((attribute) => {
+      if (page != null && !attribute.document?.claim.citations.some((citation) =>
+        citation.input_ordinal === 0 && citation.page_number === page)) return false;
+      if (filters.normalization && attribute.normalization !== filters.normalization) return false;
+      if (filters.origin && attribute.origin !== filters.origin) return false;
+      if (filters.owner_mode && attribute.owner_mode !== filters.owner_mode) return false;
+      if (filters.review_only && attribute.document?.member.effective_disposition === "supported") return false;
+      return identificationMatches || contains([attribute.attribute_display_name, attribute.attribute_key,
+        displayValue(attribute.proposal), displayValue(attribute.canonical_value), attribute.condition]);
+    });
+    if (!observations.length && (!identificationMatches || requiresAttribute)) continue;
+    matches.set(group.group_id, {
+      ...row, observations, group: {
+        ...group,
+        matching_attribute_count: observations.length,
+        matching_candidate_count: observations.length + Number(identificationMatches),
+        matching_identification_count: Number(identificationMatches),
+      },
+    });
+  }
+  return matches;
+}

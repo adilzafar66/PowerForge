@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { docButtonClass } from "@/components/documents-ui";
 import type { ChipTone } from "@/components/documents-ui";
-import type { Candidate } from "@/lib/extraction";
+import type { BrowserAttribute } from "@/lib/extraction-browser";
 import { cn } from "@/lib/utils";
 
 const card = "rounded-[var(--pf-radius-control)] border border-border bg-panel";
@@ -18,7 +18,7 @@ export function readableKey(value: string) {
   return value.toLowerCase().replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
 }
 
-type AttributeDisplay = Pick<Extract<Candidate, { kind: "ATTRIBUTE" }>, "canonical_value" | "proposal" | "source">;
+type AttributeDisplay = Pick<BrowserAttribute, "canonical_value" | "proposal" | "source">;
 
 export function attributeSummaryValue({ canonical_value, proposal, source }: AttributeDisplay) {
   const value = canonical_value ?? proposal;

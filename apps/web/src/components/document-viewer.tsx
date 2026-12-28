@@ -351,6 +351,7 @@ export function DocumentViewer({
     setJumpError(false);
     updateEvidenceRoute({
       page: next.page,
+      ...(browser.unified && { evidencePage: null, fragment: null }),
       ...(!browser.opened && params.get("pageScope") === "current" ? { groupCursor: null, memberCursor: null } : {}),
     }, "replace");
   }
@@ -1025,10 +1026,13 @@ function Thumbnail({
           <FileText aria-hidden className="size-5 text-[#a3b1bd]" />
         )}
       </span>
-      <span className="max-w-full truncate text-workspace-overline font-semibold text-muted">
+      <span className="max-w-full whitespace-normal text-center text-workspace-overline font-semibold text-muted [overflow-wrap:anywhere]">
         {caption}
       </span>
-      {extractionState && <span title={extractionState} className="flex max-w-full items-center gap-1 truncate text-workspace-caption font-semibold text-muted"><PageStatusDot state={extractionState} />{extractionState}</span>}
+      {extractionState && <span className="flex max-w-full items-start justify-center gap-1 text-center text-workspace-caption font-semibold text-muted">
+        <span className="mt-[0.15em] shrink-0"><PageStatusDot state={extractionState} /></span>
+        <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere]">{extractionState}</span>
+      </span>}
     </button>
   );
 }

@@ -77,6 +77,11 @@ vi.mock("@/lib/engineering-model", async (importOriginal) => ({
   getEngineeringRegistry: vi.fn().mockResolvedValue({ equipment_types: [] }),
 }));
 
+vi.mock("@/lib/unified-extraction", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/unified-extraction")>()),
+  getDocumentResults: vi.fn(),
+}));
+
 import {
   getEvidence, getExtractionStatuses, getGroupCandidates, getGroups, getHistory,
   getRunDetail, getRunSources, type Candidate, type EvidenceDetail, type ExtractionStatus,
@@ -94,6 +99,7 @@ import {
   type RevisionDocument,
 } from "@/lib/documents";
 import type { Project, Revision } from "@/lib/projects";
+import { getDocumentResults, unifiedProfile, type ClaimMember, type UnifiedClaim } from "@/lib/unified-extraction";
 
 const P = "p-1";
 const R = "r-2";
@@ -239,6 +245,68 @@ afterEach(() => {
 });
 
 describe("DocumentViewer", () => {
+  it("uses the common browser for document equipment and keeps a scoped value selected across evidence pages", async () => {
+    const run = { id: "10000000-0000-4000-8000-000000000001", status: "COMPLETED" as const,
+      processing_run_id: "processing", profile_key: unifiedProfile, created_at: "2026-01-20T12:00:00Z" };
+    const occurrence = "a".repeat(64);
+    const member: ClaimMember = {
+      occurrence_id: occurrence, disposition: "proposed", effective_disposition: null,
+      review_id: null, reviewed_at: null, reviewed_by: null, reviewed_correction: null,
+      review_rationale: null, review_evidence: null,
+    };
+    const first: UnifiedClaim = {
+      work_unit_id: "attempt", unit_id: "unit", ordinal: 0, canonical_value: "0.208", canonical_unit: "kV",
+      proposal: { attribute: "nominal_voltage", value: "208", unit: "V", origin: "EXTRACTED",
+        conditions: "Normal service", reason: "Nameplate rating" },
+      citations: [{ page_number: 1, locator_ordinal: 1, input_ordinal: 0, anchor: "Panel nameplate" },
+        { page_number: 2, locator_ordinal: 2, input_ordinal: 0, anchor: "Independent schedule reference" }],
+      members: [member],
+    };
+    vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
+      revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null, enrichment: null,
+      extraction: { latest_attempt: run, effective_result: run, active_runs: [], previous_populated_result: null },
+    } });
+    vi.mocked(getDocumentResults).mockResolvedValue({
+      can_review: false, selected_pages: [1, 2], unresolved: [], admissions: [], plan: null,
+      inventory: [{ occurrence_id: occurrence, ordinal: 0, equipment_type: "BUS", kind: "group", scope: "supplied", tag: "PD-1",
+        position: "North wall", parent_assembly: "Distribution section", quantity: 3, uncertainties: [],
+        sources: [{ page: 1, description: "Panel schedule" }, { page: 2, description: "Panel elevations" }] }],
+      claims: [first, { ...first, ordinal: 1, canonical_value: "0.480",
+        proposal: { ...first.proposal, value: "480", conditions: "Alternate service" },
+        citations: [{ page_number: 2, locator_ordinal: 1, input_ordinal: 0, anchor: "Alternate service selection" }],
+      }],
+    });
+    const view = renderViewer();
+    const user = userEvent.setup();
+    const follow = (method: "push" | "replace") => {
+      nav.search = nav[method].mock.lastCall?.[0].split("?")[1] ?? "";
+      view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
+    };
+    expect(await screen.findByRole("heading", { name: "Equipment observations" })).toBeVisible();
+    await user.click(await screen.findByRole("button", { name: /PD-1.*Group quantity 3/ }));
+    follow("push");
+    const region = within(await screen.findByRole("region", { name: "Equipment attributes" }));
+    expect(region.getByText("Nominal voltage", { exact: true })).toBeVisible();
+    expect(region.getByText("· 2 values")).toBeVisible();
+    expect(region.getByText("0.480 kV")).toHaveClass("text-right");
+    await user.click(screen.getByRole("button", { name: "Back to equipment" }));
+    follow("push");
+    await user.click(screen.getByRole("button", { name: "Current page" }));
+    follow("replace");
+    await user.click(screen.getByRole("button", { name: /PD-1.*1 attribute/ }));
+    follow("push");
+    await user.click(screen.getByRole("button", { name: /Nominal voltage.*0.208 kV/ }));
+    follow("push");
+    await user.click(screen.getByRole("button", { name: "Next evidence location" }));
+    follow("push");
+    expect(await screen.findByRole("img", { name: "Pinned source page 2" })).toBeVisible();
+    expect(screen.getByText("Independent schedule reference")).toBeVisible();
+    expect(screen.getByRole("button", { name: /Nominal voltage.*0.208 kV/ })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.queryByText("0.480 kV")).not.toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Approximate visual region" })).not.toBeInTheDocument();
+    expect(getGroupCandidates).not.toHaveBeenCalled();
+  });
+
   it("shows the document header, page 1 and its source facts", async () => {
     renderViewer();
 

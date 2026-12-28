@@ -27,7 +27,7 @@ const label = (stage: string) => stage === "EQUIPMENT_RECOGNITION" ? "Equipment 
 
 export const clearEvidenceContext = {
   equipmentGroup: null, candidate: null, fragment: null, groupCursor: null, occurrence: null, claim: null,
-  memberCursor: null, returnPage: null, search: null, pageScope: null, equipmentType: null,
+  memberCursor: null, returnPage: null, evidencePage: null, documentLocator: null, search: null, pageScope: null, equipmentType: null,
   mapping: null, kind: null, origin: null, ownership: null, review: null,
 };
 
