@@ -110,7 +110,7 @@ describe("equipment card summaries", () => {
   const subject = (ordinal: number, equipment_type: string, fields: Partial<UnifiedSubject> = {}) => ({
     ...makeSubject(`equipment-${ordinal}`, "", [1, 2]), ordinal, equipment_type, tag: null, ...fields,
   });
-  const claim = (owner: UnifiedSubject, attribute: string, value: string | null, unit: string | null = null,
+  const claim = (owner: UnifiedSubject, attribute: string, value: UnifiedClaim["canonical_value"], unit: string | null = null,
     conditions: string | null = null, changes: Partial<UnifiedClaim> = {}): UnifiedClaim => ({
     ...first, work_unit_id: `${owner.occurrence_id}:${attribute}`,
     canonical_value: value, canonical_unit: unit,
@@ -187,12 +187,33 @@ describe("equipment card summaries", () => {
       }),
       claim(bus, "phase_count", "3"),
       claim(bus, "short_circuit_current_rating", "30", "kA", interruptingCondition),
+      claim(bus, "series_rating_applicable", true, null, "Series rated with PG."),
     ] }).get(bus.occurrence_id)!;
     expect(equipment.group.label).toBe("800a MDB");
-    expect(equipment.summary).toEqual(["800 A", "208 V", "3Φ"]);
+    expect(equipment.summary).toEqual(["800 A", "208 V", "30 kA SCCR (Series Rated)"]);
     expect(equipment.observations.map(({ condition }) => condition)).toEqual(expect.arrayContaining([
       "System ampacity.", "Physical bus rating.", voltageCondition, interruptingCondition,
     ]));
+  });
+
+  it("requires consistent structured support before displaying a qualified BUS SCCR", () => {
+    const bus = subject(1, "BUS", { tag: "MDB" });
+    const rating = claim(bus, "short_circuit_current_rating", "30", "kA");
+    const qualified = claim(bus, "short_circuit_current_rating", "30", "kA", "Series rated with PG.", { ordinal: 1 });
+    const series = claim(bus, "series_rating_applicable", true);
+    const nonSeries = claim(bus, "series_rating_applicable", false, null, null, { ordinal: 1 });
+    const withheld = { ...series, members: [{ ...series.members[0], effective_disposition: "withheld" }] };
+    const conflictingRating = claim(bus, "short_circuit_current_rating", "65", "kA", null, { ordinal: 2 });
+    const summary = (claims: UnifiedClaim[]) =>
+      documentEquipment({ ...results, inventory: [bus], claims }).get(bus.occurrence_id)?.summary;
+
+    expect(summary([rating])).toEqual(["30 kA SCCR"]);
+    expect(summary([rating, nonSeries])).toEqual(["30 kA SCCR"]);
+    expect(summary([qualified])).toEqual([]);
+    expect(summary([rating, qualified, nonSeries])).toEqual([]);
+    expect(summary([qualified, withheld])).toEqual([]);
+    expect(summary([qualified, series, nonSeries])).toEqual([]);
+    expect(summary([qualified, series, conflictingRating])).toEqual([]);
   });
 
   it("uses canonical units and omits incompatible or conflicting quantities", () => {

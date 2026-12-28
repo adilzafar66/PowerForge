@@ -54,7 +54,7 @@ const cardFields: Readonly<Record<string, readonly string[]>> = {
   UTILITY_SOURCE: ["nominal_voltage", "three_phase_fault_current", "slg_fault_current"],
   SYNCHRONOUS_GENERATOR: ["rated_apparent_power", "rated_voltage", "phase_count"],
   TWO_WINDING_TRANSFORMER: ["rated_apparent_power", "primary_voltage", "secondary_voltage"],
-  BUS: ["continuous_current_rating", "nominal_voltage", "phase_count"],
+  BUS: ["continuous_current_rating", "nominal_voltage", "short_circuit_current_rating"],
   LV_BREAKER: ["model", "trip_rating", "pole_count"],
   HV_BREAKER: ["model", "continuous_current_rating", "rated_voltage"],
   RECLOSER: ["model", "continuous_current_rating", "rated_voltage"],
@@ -87,17 +87,30 @@ const conditionSensitiveRatings = new Set([
   "full_load_current", "trip_rating", "three_phase_fault_current", "slg_fault_current", "short_circuit_current_rating",
 ]);
 
-function cardAttribute(observations: BrowserAttribute[], key: string) {
+function cardAttribute(observations: BrowserAttribute[], key: string, hasDisplayQualifier = false) {
   const values = observations.filter((item) => item.attribute_key === key);
   const [first] = values;
   if (!first?.canonical_value || values.some((item) => !item.canonical_value || item.normalization !== "NORMALIZED" || item.origin === "UNRESOLVED"
     || item.document?.member.effective_disposition === "withheld" || item.document?.member.effective_disposition === "unresolved"
     || !!item.document?.member.reviewed_correction)) return null;
-  if (conditionSensitiveRatings.has(key) && values.every((item) => item.condition?.trim())) return null;
+  if (conditionSensitiveRatings.has(key) && !hasDisplayQualifier && values.every((item) => item.condition?.trim())) return null;
 
   const canonical = cardValue(first.canonical_value);
   if (!canonical || values.some((item) => cardValue(item.canonical_value) !== canonical)) return null;
   return canonical;
+}
+
+function busSccr(observations: BrowserAttribute[]) {
+  const seriesClaims = observations.filter((item) => item.attribute_key === "series_rating_applicable");
+  const series = cardAttribute(seriesClaims, "series_rating_applicable");
+  if (seriesClaims.length && (!series || seriesClaims.some((item) =>
+    typeof item.canonical_value?.value !== "boolean" || item.canonical_value.unit !== null))) return null;
+
+  const seriesRated = series === "true";
+  // A duplicate without conditions must not hide a qualification on a BUS SCCR.
+  if (!seriesRated && observations.some((item) => item.attribute_key === "short_circuit_current_rating" && item.condition?.trim())) return null;
+  const rating = cardAttribute(observations, "short_circuit_current_rating", seriesRated);
+  return rating ? `${rating} SCCR${seriesRated ? " (Series Rated)" : ""}` : null;
 }
 
 function cardValue(value: DisplayValue | null) {
@@ -159,9 +172,10 @@ function addCardSummaries(equipment: Map<string, DocumentEquipment>) {
     row.group.label = contextualNames.get(fold(name)) === 1 ? name : `${name} · ${row.subject.ordinal}`;
     const summary = namedPosition && position && !containsText(row.group.label, position) ? [position] : [];
     for (const key of cardFields[row.subject.equipment_type] ?? []) {
-      const fact = key === "model" ? model : cardAttribute(row.observations, key);
+      const busRating = row.subject.equipment_type === "BUS" && key === "short_circuit_current_rating";
+      const fact = key === "model" ? model : busRating ? busSccr(row.observations) : cardAttribute(row.observations, key);
       if (!fact || (key === "model" && containsText(row.group.label, fact))) continue;
-      const prefix = cardPrefixes[key];
+      const prefix = busRating ? undefined : cardPrefixes[key];
       const value = key === "model" ? makeAndModel(row.group.label)
         : key === "pole_count" ? `${fact}P`
         : key === "phase_count" ? `${fact}Φ`
