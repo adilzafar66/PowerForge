@@ -25,7 +25,7 @@ import {
   originLabel,
   type RevisionDocument,
 } from "@/lib/documents";
-import { activeExtractionRuns, documentPageCoverage, equipmentReviewMessage, extractionCell, extractionEligibility, ineligibleLabel, type ExtractionStatus } from "@/lib/extraction";
+import { activeExtractionRuns, documentPageCoverage, extractionCell, extractionEligibility, ineligibleLabel, type ExtractionStatus } from "@/lib/extraction";
 import { formatDateShort } from "@/lib/projects";
 import { unifiedProfile } from "@/lib/unified-extraction";
 import { cn } from "@/lib/utils";
@@ -224,7 +224,6 @@ function DocumentRow({
             <CellStateView state={status} />
             {showCoverage && <div className="mt-1 space-y-0.5 text-workspace-caption text-muted">
               <p className="m-0">{documentPageCoverage(run.requested_pages!, total, run.document_summary?.recognition_status !== "COMPLETED")}</p>
-              {!active && equipmentReviewMessage(run.document_summary) && <p className="m-0 font-semibold text-warning">Review required</p>}
             </div>}
           </>;
           const selectedOnly = showCoverage && run.status === "COMPLETED" && total && (run.pages_succeeded ?? 0) < total;

@@ -253,13 +253,6 @@ export function runState(run?: Pick<RegisterRun, "status" | "document_phase" | "
     : run.recognition_empty ? { ...state, label: "No equipment recognized" } : state;
 }
 
-export function equipmentReviewMessage(summary?: DocumentRunSummary | null) {
-  if (summary?.review_equipment) return summary.review_equipment === 1 ? "1 equipment item requires review"
-    : `${summary.review_equipment} equipment items require review`;
-  if (summary?.unresolved_notes) return "Unresolved equipment information requires review";
-  return null;
-}
-
 export const extractionIssueText: Readonly<Record<string, string>> = {
   BUDGET_EXHAUSTED: "The authorized spending ceiling prevented further extraction.",
   INPUT_CAPACITY: "The selected source material exceeds the request limit.",

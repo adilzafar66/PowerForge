@@ -10,7 +10,6 @@ import { apiErrorOf } from "@/lib/api";
 import {
   activeExtractionRuns,
   documentPageCoverage,
-  equipmentReviewMessage,
   extractionCell,
   extractionEligibility,
   extractionHistoryHref,
@@ -80,7 +79,6 @@ export function DocumentExtractionPanel({ scope, canMutate, onNavigate, onStart,
   const latestUnified = !active && run?.profile_key === unifiedProfile && !data?.pre_admission_outcome ? run : null;
   const progressSource = current && itemActive(current.item) ? current.item.processing_run_id : activeRun?.processing_run_id;
   const currentPages = progressSource === data?.processing_run_id ? documentPages : null;
-  const review = equipmentReviewMessage(latestUnified?.document_summary);
   const chip = operationState && current
     ? <StatusChip tone={active ? "blue" : extractionChipTone(state.tone)}>{itemLabel(current.item)}</StatusChip>
     : <StatusChip tone={extractionChipTone(state.tone)}>{state.label}</StatusChip>;
@@ -116,7 +114,6 @@ export function DocumentExtractionPanel({ scope, canMutate, onNavigate, onStart,
         </p>
         <p className="m-0">{showingPrevious ? "Previous results" : "Latest results"} · <time dateTime={result.created_at}>{formatDateShort(result.created_at, true)}</time></p>
       </div>}
-      {review && <p className="m-0 text-workspace-caption text-warning"><StatusChip tone="yellow">Review required</StatusChip>{" "}{review}.</p>}
       {extractionRunMessages(latestUnified).map((message) => <p key={message} className="m-0 text-workspace-caption text-muted">{message}</p>)}
       {run && result && run.id !== result.id && !active && <p className="m-0 text-workspace-caption text-muted">
         Latest attempt · <time dateTime={run.created_at}>{formatDateShort(run.created_at, true)}</time>

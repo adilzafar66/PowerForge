@@ -10,7 +10,7 @@ import { formatExtractionCost, itemActive, itemLabel, OperationAction, Operation
 import type { UpdateEvidenceRoute } from "@/components/extraction-evidence-panel";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { apiErrorOf } from "@/lib/api";
-import { activeExtractionRuns, currentRunAttempts, equipmentReviewMessage, extractionIssueText, extractionRunMessages, failedRunPages, getHistory, getRunDetail, getRunSources, runHistoryAction, runState, type DocumentScope, type ExtractionStatus, type HistoryRun, type RunDetail } from "@/lib/extraction";
+import { activeExtractionRuns, currentRunAttempts, extractionIssueText, extractionRunMessages, failedRunPages, getHistory, getRunDetail, getRunSources, runHistoryAction, runState, type DocumentScope, type ExtractionStatus, type HistoryRun, type RunDetail } from "@/lib/extraction";
 import { pageRanges, type ReviewedClassification } from "@/lib/extraction-operations";
 import { formatDateShort } from "@/lib/projects";
 import { isRunning, jobInterval } from "@/lib/query-hooks";
@@ -162,7 +162,6 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
   const data = detail.data;
   const summary = run.document_summary ?? data?.run.document_summary;
   const state = runState({ ...run, document_summary: summary });
-  const review = equipmentReviewMessage(summary);
   const latest = unified ? [] : currentRunAttempts(data?.attempts ?? []);
   const failed = failedRunPages(latest);
   const failureCodes = [...new Set(latest.flatMap(({ status, error_code }) =>
@@ -205,14 +204,8 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
       ? (run.attribute_count ? `${run.attribute_count} attributes` : "No attributes extracted")
       : !unified && run.status === "COMPLETED" && run.equipment_count === 0
       ? "No equipment recognized" : `${run.equipment_count ?? 0} equipment · ${run.attribute_count ?? 0} attributes`}</p>}
-    {!active && review && <p className="m-0 font-semibold text-warning">{review}</p>}
     {!active && extractionRunMessages({ ...run, document_summary: summary }).map((message) =>
       <p key={message} className="m-0 text-muted">{message}</p>)}
-    {!!data?.attempts.some((attempt) => attempt.discrepancies?.length) && <div className={extractionWarning}>
-      <p className="m-0 font-semibold">Equipment scope review</p>
-      {data.attempts.flatMap((attempt) => attempt.discrepancies?.map((issue, index) =>
-        <p className="m-0" key={`${attempt.id}-${index}`}>Page {attempt.page_numbers[0]} · {issue.detail}</p>) ?? [])}
-    </div>}
     {!unified && (failed.length > 0 || failureReasons.length > 0 || capacityIssues.length > 0) && <div className={extractionWarning}>
       {failed.length > 0 && !unified && <p className="m-0">Failed pages {pageRanges(failed)}</p>}
       {failureReasons.map((reason) => <p key={reason} className="m-0">{reason}</p>)}
@@ -263,8 +256,8 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
 
 function unifiedRunDetails(run: HistoryRun, summary: NonNullable<HistoryRun["document_summary"]>): [string, string][] {
   const { recognition_status: recognition, extraction_requests: total, completed_requests: completed, failed_requests: failed,
-    held_requests: held, eligible_equipment: eligible, review_equipment: review, excluded_equipment: excluded,
-    operational_holds: blocked, unresolved_notes: notes, rejected_assertions: rejected } = summary;
+    held_requests: held, eligible_equipment: eligible, excluded_equipment: excluded,
+    operational_holds: blocked, rejected_assertions: rejected } = summary;
   const extraction = total
     ? [`${completed} of ${total} completed`, failed && `${failed} failed`, held && `${held} could not proceed`].filter(Boolean).join(" · ")
     : "No requests run";
@@ -273,10 +266,8 @@ function unifiedRunDetails(run: HistoryRun, summary: NonNullable<HistoryRun["doc
     ["Attribute extraction", extraction],
     ["Equipment identified", String(run.equipment_count ?? 0)],
     ["Equipment eligible for extraction", String(eligible)],
-    ...(review ? [["Equipment requiring review", String(review)] as [string, string]] : []),
     ...(excluded ? [["Excluded equipment", String(excluded)] as [string, string]] : []),
     ...(blocked ? [["Equipment blocked before dispatch", String(blocked)] as [string, string]] : []),
-    ...(notes ? [["Unresolved recognition notes", String(notes)] as [string, string]] : []),
     ["Attribute assertions accepted", String(run.attribute_count ?? 0)],
     ...(rejected ? [["Attribute assertions rejected from usable responses", String(rejected)] as [string, string]] : []),
   ];

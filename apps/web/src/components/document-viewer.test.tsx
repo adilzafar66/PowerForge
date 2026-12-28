@@ -269,7 +269,8 @@ describe("DocumentViewer", () => {
     vi.mocked(getDocumentResults).mockResolvedValue({
       can_review: false, selected_pages: [1, 2], unresolved: [], admissions: [], plan: null,
       inventory: [{ occurrence_id: occurrence, ordinal: 0, equipment_type: "BUS", kind: "group", scope: "supplied", tag: "PD-1",
-        position: "North wall", parent_assembly: "Distribution section", quantity: 3, uncertainties: [],
+        position: "North wall", parent_assembly: "Distribution section", quantity: 3,
+        uncertainties: ["Final supply confirmation is not shown."],
         sources: [{ page: 1, description: "Panel schedule" }, { page: 2, description: "Panel elevations" }] }],
       claims: [first, { ...first, ordinal: 1, canonical_value: "0.480",
         proposal: { ...first.proposal, value: "480", conditions: "Alternate service" },
@@ -289,6 +290,8 @@ describe("DocumentViewer", () => {
     expect(region.getByText("Nominal voltage", { exact: true })).toBeVisible();
     expect(region.getByText("· 2 values")).toBeVisible();
     expect(region.getByText("0.480 kV")).toHaveClass("text-right");
+    await user.click(screen.getByText("Equipment details", { exact: true }));
+    expect(screen.getByText("Final supply confirmation is not shown.")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Back to equipment" }));
     follow("push");
     await user.click(screen.getByRole("button", { name: "Current page" }));
@@ -793,7 +796,7 @@ describe("DocumentViewer", () => {
     expect(screen.getByRole("button", { name: "Run extraction" })).toBeDisabled();
   });
 
-  it("keeps unified Run Logs compact and moves document cost and diagnostics into details", async () => {
+  it("shows completed unified Run Logs without engineering review notices or counts", async () => {
     const summary: DocumentRunSummary = {
       outcome: "COMPLETED", recognition_status: "COMPLETED", eligible_equipment: 6, review_equipment: 5,
       excluded_equipment: 0, unresolved_notes: 1, extraction_requests: 6, completed_requests: 6, failed_requests: 0,
@@ -826,12 +829,13 @@ describe("DocumentViewer", () => {
     expect(card).toHaveTextContent("Completed");
     expect(card).toHaveTextContent("Pages 1–2");
     expect(card).toHaveTextContent("11 equipment · 64 attributes");
-    expect(card).toHaveTextContent("5 equipment items require review");
+    expect(card).not.toHaveTextContent(/requires? review|review required|unresolved/i);
     expect(within(card).queryByRole("progressbar")).toBeNull();
     expect(within(card).queryByText(/cost|Routing issues|settled/i)).toBeNull();
     await userEvent.click(within(card).getByText("Run details"));
     expect(await within(card).findByText("US$0.0245")).toBeVisible();
     expect(within(card).getByText("1 min 9 s")).toBeVisible();
+    expect(card).not.toHaveTextContent(/equipment requiring review|unresolved recognition notes/i);
     await userEvent.click(within(card).getByText("Technical details"));
     expect(within(card).getByText("Run identifier")).toBeVisible();
   });
@@ -851,7 +855,12 @@ describe("DocumentViewer", () => {
     vi.mocked(getHistory).mockResolvedValue({ items: [run], total: 1, next_cursor: null, previous_cursor: null });
     vi.mocked(getRunDetail).mockResolvedValue({ run, reviewed_classification: classification,
       confirmed_equipment: { id: "pinned-owner", decision: classification },
-      attempts: [], coverage: { required_units: 1, completed_required_units: 1 },
+      attempts: [{ id: "attempt", stage: "ATTRIBUTE_EXTRACTION", status: "COMPLETED", page_numbers: [1],
+        attempt_number: 1, retryable: false, error_code: null, provider_calls: 1, latency_ms: null,
+        stage_outcome: "RESULT", result_sha256: null, usage: null, estimated_cost: null,
+        validation_diagnostics: [], stage_diagnostics: [],
+        discrepancies: [{ kind: "SECONDARY_EQUIPMENT", detail: "Separate auxiliary transformer in the schedule." }],
+      }], coverage: { required_units: 1, completed_required_units: 1 },
       execution: null, can_browse_candidates: true, can_retry: false, can_cancel: false,
     });
     nav.search = "mode=evidence&evidenceTab=history";
@@ -862,6 +871,7 @@ describe("DocumentViewer", () => {
     expect(screen.getByText("original-revision")).toBeVisible();
     expect(screen.getByText("original-prediction")).toBeVisible();
     expect(screen.getByText("pinned-owner")).toBeVisible();
+    expect(screen.queryByText(/Equipment scope review|Separate auxiliary transformer/)).toBeNull();
   });
 
   it("shows recorded run aggregates and keeps attempt telemetry out of Technical details", async () => {

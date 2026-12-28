@@ -305,6 +305,8 @@ An equivalent citation independently establishes the same fact for the same subj
 
 Track inventory rows, quantities, distinct members, shared units, holds, settled jobs and failures separately. Show phase progress until the job denominator is known.
 
+Engineering uncertainty alone does not make an extraction partial, blocked or failed. Report operational restrictions, execution failures and partial admissions independently of engineering uncertainty.
+
 ## 7. Persistence and ownership
 
 ### Reference data model
@@ -368,6 +370,7 @@ Derive revision membership, user identity, hashes of stored evidence, authoritat
 
 - Use the existing launch page control only for Stage 1. Expose the derived Stage 2 page lists read-only. No intermediate editing, approval dialog or mandatory navigation.
 - Display quantity separately from distinct equipment and generation counts. Make blocked rows and unmatched references visible even when no assertions were generated.
+- Keep engineering uncertainty informational during extraction. Preserve equipment-level flags, hold and exclusion reasons, attribute qualifications and evidence in the results browser. Defer resolution to the future engineering review workflow. The document register, AI Extraction section and Run Logs, including expanded Run details, report execution without engineering review badges, notices or counts. Document classification review indicators remain available.
 - Preserve user edits separately and show who made each change. A post-run correction cannot silently trigger spending.
 
 - Preserve read-only revision behavior, document membership rules, scoped access to original pages and restricted audit exports. Recheck access on source retrieval. Reject cross-project, cross-revision and removed-document writes.
