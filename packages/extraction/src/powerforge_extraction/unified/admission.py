@@ -409,16 +409,22 @@ def admit_attributes(request: "UnifiedRequest", raw: bytes) -> AttributeAdmissio
     common = (request.identity, unit.unit_id, unit.member_ids)
     try:
         payload = _payload(raw, PROFILE.model, "assertions")
-        if len(payload["assertions"]) > MAX_ATTRIBUTE_ASSERTIONS:
-            raise EnvelopeError("assertion_capacity")
     except EnvelopeError as exc:
         return AttributeAdmission(
             *common, "invalid", diagnostics=(Diagnostic(str(exc)),), raw_response=raw
         )
-    pages = set(request.pages)
-    fields = {item.key: item for item in get_equipment_definition(unit.equipment_type).attributes}
+    status, accepted, diagnostics = _admit_assertions(
+        payload["assertions"], unit.equipment_type, set(request.pages)
+    )
+    return AttributeAdmission(*common, status, accepted, diagnostics, raw)
+
+
+def _admit_assertions(items, equipment_type, pages):
+    if len(items) > MAX_ATTRIBUTE_ASSERTIONS:
+        return "invalid", (), (Diagnostic("assertion_capacity"),)
+    fields = {item.key: item for item in get_equipment_definition(equipment_type).attributes}
     accepted, diagnostics = [], []
-    for ordinal, item in enumerate(payload["assertions"], 1):
+    for ordinal, item in enumerate(items, 1):
         origin = item.get("origin") if isinstance(item, dict) else None
         schema = _ASSERTIONS.get(origin) if isinstance(origin, str) else None
         if schema is None:
@@ -440,7 +446,7 @@ def admit_attributes(request: "UnifiedRequest", raw: bytes) -> AttributeAdmissio
             diagnostics.append(Diagnostic("attribute_outside_equipment_registry", ordinal))
             continue
         try:
-            value, unit_name = _normalize(assertion, unit.equipment_type, definition, pages)
+            value, unit_name = _normalize(assertion, equipment_type, definition, pages)
         except UnicodeError:
             diagnostics.append(Diagnostic("invalid_assertion_text", ordinal))
             continue
@@ -449,4 +455,4 @@ def admit_attributes(request: "UnifiedRequest", raw: bytes) -> AttributeAdmissio
             continue
         accepted.append(AdmittedAssertion(ordinal, canonical_json(item), value, unit_name))
     status = ("partial" if accepted else "invalid") if diagnostics else "completed"
-    return AttributeAdmission(*common, status, tuple(accepted), tuple(diagnostics), raw)
+    return status, tuple(accepted), tuple(diagnostics)

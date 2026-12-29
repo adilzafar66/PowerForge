@@ -57,7 +57,7 @@ class ExtractionUnit:
 
 @dataclass(frozen=True, slots=True)
 class UnifiedRequest:
-    stage: Literal["recognition", "attributes"]
+    stage: Literal["recognition", "attributes", "attribute_batch"]
     source_identity: str
     pages: tuple[int, ...]
     page_digests: tuple[str, ...]
@@ -114,7 +114,7 @@ class UnifiedRequest:
             raise ValueError("Input and reserved output exceed the context limit")
 
 
-def _build(source, pages, stage, instructions, intro, limits, unit=None):
+def _build(source, pages, stage, instructions, intro, limits, unit=None, *, output_format=None):
     if dict(source.versions) != renderer_versions():
         raise ValueError("Prepared source uses a different rendering profile")
     selected = source.select(pages)
@@ -145,7 +145,7 @@ def _build(source, pages, stage, instructions, intro, limits, unit=None):
     body = PROFILE.generation_envelope() | {
         "instructions": instructions,
         "input": [{"role": "user", "content": content}],
-        "text": response_format(stage),
+        "text": response_format(stage) if output_format is None else output_format,
     }
     wire = canonical_json(body).encode("utf-8")
     if limits.max_body_bytes is not None and len(wire) > limits.max_body_bytes:

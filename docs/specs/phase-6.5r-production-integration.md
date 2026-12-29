@@ -241,6 +241,100 @@ Each assertion has one request-bound extraction unit with explicit applicability
 
 Preserve exact printed product identifiers despite missing order suffixes. Distinguish code, model, family, frame, trip unit and accessories. Do not silently compose a model designation. Preserve transformer winding choices, cooling and duty, generator-set versus alternator identity and system versus bus ratings. No external enrichment of the model's answer is part of this workflow.
 
+### I.7A offline qualification of Stage 2 batching
+
+Strategy B is an offline alternative to the existing Stage 2 request planner. Run the current
+automatic routing first. Only routed individual units from the same source document, recognition
+result and registry equipment type can enter a batch. Quantity groups and verified common
+configurations retain their own requests. Each batched individual keeps its original occurrence and
+extraction-unit identity. Model, rating, configuration and parent assembly do not affect grouping.
+
+Pack identical page sets first, then combine compatible partitions in original routing order.
+Every pair in the resulting batch must share at least half of its combined unique page set
+(Jaccard similarity ≥ 0.5). This excludes disjoint sets and prevents a chain of overlapping sets
+from pulling unrelated pages into one batch. Cap groups at four individuals and budget 8,192 output
+tokens per individual for planning within the unchanged 32,768-token request cap. This is a shared
+response budget with no guaranteed per-individual allocation. The 69 archived Terra Low extraction
+controls in H.10E and H.11C used at most 3,578 total output tokens in any one request. Dense results
+and long reasoning remain risks for a shared output cap.
+
+Send one copy of the existing equipment guidance, registry and sorted union of source blocks.
+The batch prompt replaces the single-subject instruction with independent extraction for each
+listed subject. It instructs the model to use only each subject's authorized pages for all
+citations, keep recognition context unverified and return one row per supplied ID. The user block
+contains the request-local ID, recognized subject, reported context and authorized original pages
+for each individual. The strict schema wraps the unchanged assertion definitions as
+`{"equipment": [{"equipment_id": "E1", "assertions": [...]}]}`, with the count and allowed IDs
+fixed for that request. Each ID binds to one existing individual control request. The batch identity
+binds the version, generation and count bytes, source and original individual request identities.
+
+Validate each response row independently using the original registry, normalization and assertion
+checks against its owner's page set, including every calculation input. Unknown IDs, all rows
+bearing a duplicated ID, malformed rows and omitted owners are diagnosed. An explicit empty
+assertion list for a valid owner is distinguishable from an omitted owner. Preserve raw response
+bytes, response row and assertion ordinals, owner-specific diagnostics, qualifying conditions and
+accepted sibling assertions. Page membership and caller-supplied IDs establish structural ownership.
+Engineering ownership on a shared page still requires source verification.
+
+Apply the normal encoded body, image count, image pixel and context limits to the complete
+batch. For the provisional 60,000 input-token gate, count UTF-8 non-image request bytes one for one
+and allow 4,096 tokens per image as an offline planning sensitivity. Preflight must still check the
+provider's exact input count. Counts, when supplied to the planner, are keyed by the exact-count
+body hash. A merge that fails capacity leaves its partitions intact and allows smaller batches or
+original individual controls. An over-limit preview must be split or held before dispatch. Any
+resulting new preview must be authorized and independently pass its own capacity and count checks.
+No page clipping, paid retries, production dispatch, persistence or UI changes are part of I.7A.
+
+#### Offline replay
+
+H.9F and H.11B archived recognition responses and source PDFs were verified against the receipts.
+Archived rendition blocks reproduced with production source preparation. The replay admits the
+archived responses through the current production parser and routes their unmodified associations.
+The prior recognition prompts produced those inventories, so this measures batching opportunities
+on those outputs. It does not qualify the I.6A recognition changes or batch extraction quality.
+No reviewer decisions or benchmark answers influence routing.
+
+| Document | Eligible individuals | Requests, control → batch plan | Page transmissions, control → batch plan | Batches | Estimated input tokens saved |
+|---|---:|---:|---:|---|---:|
+| Delta transformer | 1 | 1 → 1 | 4 → 4 | — | 0 |
+| Triton transformer | 2 | 4 → 4 | 11 → 11 | — | 0 |
+| Bussmann fuse | 0 | 0 → 0 | 0 → 0 | — | 0 |
+| ATS drawings | 0 | 0 → 0 | 0 → 0 | — | 0 |
+| Schneider distribution | 30 | 30 → 18 | 41 → 29 | LV breaker 3×4, 3×2 | 110,087–122,183 |
+| Eaton mixed 2 | 15 | 15 → 6 | 39 → 22 | LV breaker 2×4, 1×2. Bus 1×3 | 94,725–109,413 |
+| Teksan generator | 6 | 6 → 5 | 50 → 46 | LV breaker 1×2 | 15,003–19,035 |
+| UPS mixed | 10 | 12 → 7 | 68 → 47 | LV breaker 1×4, 1×2. Transformer 1×2 | 85,754–105,842 |
+| HDR elevator | 1 | 1 → 1 | 2 → 2 | — | 0 |
+| Blue Star generator | 2 | 2 → 2 | 21 → 21 | — | 0 |
+| Eaton mixed 4 | 7 | 7 → 5 | 31 → 23 | LV breaker 1×2. Bus 1×2 | 33,151–41,215 |
+| Schneider mixed | 43 | 46 → 32 | 113 → 83 | LV breaker 2×4, 2×3, 1×2. Bus 1×4 | 154,600–183,400 |
+| **Total** | **117** | **124 → 81** | **380 → 288** | **22 batches covering 65 individuals** | **493,320–581,088** |
+
+The request and page counts include seven existing quantity-group requests, all unchanged.
+Fifty-two individuals stayed on the original request path. Existing routing held 18 inventory
+rows and excluded nine. Seven batches combined different page sets, saving eight additional
+requests compared with separating the distinct page sets inside those batches. No merge in
+the corpus failed the provisional capacity checks. The largest batch measured about 0.98 MB
+encoded and the largest planning estimate was about 52.2k input tokens.
+
+Using the established one-to-two tokens-per-reference-patch sensitivity and an offline estimate
+of non-image text, input savings are approximately US$0.49–0.58 at the pinned uncached rate of
+US$1 per million input tokens. Vision token accounting, caching, generated output, latency and
+actual billed savings require live measurements. Reproduce locally with
+`python -m evals.phase65r.i7a_batching_replay SOURCE_DIR PRIVATE_ARCHIVE_DIR`. Keep archived inputs,
+provider payloads and any per-request review materials private.
+
+For I.7B, propose three paired cases drawn from the replay: an identical-page breaker batch
+with differing ratings, an overlapping-page breaker batch, and a non-breaker batch. Send the same
+equipment, eligible source sets, Terra Low settings and registry in the individual and batch arms.
+Compare correct values, supported recall and precision, condition and calculation fidelity, ownership
+and citations, missing or rejected owners, output completeness, tokens, latency and cost. Specifically
+review swapped values on common schedules and distinguish contamination from ordinary disagreement.
+At up to four members per batch, bound the comparison to 15 exact counts and 15 generations,
+one in flight, zero retries, with the current 60,000 input and 32,768 output limits. At the pinned
+standard rates the full reservation is at most US$3.3576. Obtain approval and verify applicable
+pricing and input counts before any calls.
+
 ## 5. Evidence and engineering review
 
 Maintain independent states for response completion, structural admission, registry mapping, localization, applicability and engineer disposition. A successful request, matching scalar or matching text fragment cannot by itself establish engineering correctness.

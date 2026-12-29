@@ -14,6 +14,12 @@ from powerforge_extraction.unified.admission import (
     admit_attributes,
     admit_recognition,
 )
+from powerforge_extraction.unified.batching import (
+    BATCH_OUTPUT,
+    BatchRequest,
+    admit_batch,
+    plan_batches,
+)
 from powerforge_extraction.unified.profile import (
     ATTRIBUTE_PROMPT,
     CONTEXT_HEADER,
@@ -122,7 +128,7 @@ def _content(request):
 
 def test_normative_resources_and_catalogue_note():
     assert content_hash(RECOGNITION_PROMPT) == (
-        "f9967aef396a9fb57eacd9bac01fbdcd54862112c8841e5a82330440ce639b9b"
+        "48efb2c5b9d063e6d3e4142ea90723ae5467a4b99632807f89e73ce26074cade"
     )
     assert content_hash(RECOGNITION_USER) == (
         "621757347f3e1eca75905dc87f69120af6383705974f7bbe5011ee31863653dc"
@@ -138,7 +144,7 @@ def test_normative_resources_and_catalogue_note():
     )
     overrides = files("powerforge_extraction.unified").joinpath("resources/overrides.toml")
     assert identity_hash(tomllib.loads(overrides.read_text(encoding="utf-8"))) == (
-        "30c7bc22971100f38fc3b253b99fd0c8bf3fbdba9cc92ffe5e7a9c5d0e76e028"
+        "dfe902e29b2c047ddfe7aa5dc3a35ea042716e42c37809c97b174bcda752536d"
     )
     body = attribute_instructions("LV_BREAKER")
     prefix, _, fields = body.partition(REGISTRY_HEADER)
@@ -623,3 +629,144 @@ def test_planner_distinguishes_empty_inventory_from_unavailable_recognition(sour
     invalid = admit_recognition(build_recognition_request(source), b"invalid JSON", result_id="1")
     blocked = plan_extraction(source, invalid)
     assert blocked.status == "blocked" and blocked.diagnostics and not blocked.requests
+
+
+def test_batch_prioritizes_identical_pages_and_prevents_transitive_growth(source):
+    rows = [
+        _row(pages=(1,)),
+        _row(pages=(1, 2), parent_assembly="Separate reported parent"),
+        _row(pages=(2,)),
+        _row(pages=(1, 2)),
+        _row(pages=(1,), kind="group", quantity=4),
+        _row(pages=(1,), equipment_type="LV_BREAKER"),
+        _row(pages=(1,), scope="reference"),
+        _row(pages=()),
+    ]
+    recognition = _inventory(source, rows)
+    plan = plan_extraction(source, recognition)
+    result = plan_batches(source, recognition, plan)
+    assert result == plan_batches(source, recognition, plan)
+    batch, singleton, group, other = result.requests
+    assert isinstance(batch, BatchRequest)
+    assert batch.request.pages == (1, 2)
+    assert [member.control for member in batch.members] == [
+        plan.requests[index] for index in (0, 1, 3)
+    ]
+    assert (singleton, group, other) == tuple(plan.requests[index] for index in (2, 4, 5))
+    body = json.loads(batch.request.wire)
+    content = body["input"][0]["content"]
+    assert len(content) == 5
+    assert [item["type"] for item in content[1:]] == ["input_text", "input_image"] * 2
+    subjects = json.loads(content[0]["text"].split("\n", 1)[1])
+    assert [item["equipment_id"] for item in subjects] == ["E1", "E2", "E3"]
+    assert [item["authorized_pages"] for item in subjects] == [[1], [1, 2], [1, 2]]
+    assert "Separate reported parent" in content[0]["text"]
+    assert BATCH_OUTPUT in body["instructions"]
+    assert "Review all authorized pages together" in body["instructions"]
+    assert (
+        body["instructions"].split(REGISTRY_HEADER)[1]
+        == attribute_instructions("BUS").split(REGISTRY_HEADER)[1]
+    )
+    definitions = body["text"]["format"]["schema"]["$defs"]
+    assert definitions == response_format("attributes")["format"]["schema"]["$defs"]
+    assert body["model"] == PROFILE.model and body["max_output_tokens"] == PROFILE.max_output_tokens
+    count = json.loads(batch.request.count_wire)
+    assert all(body[key] == value for key, value in count.items())
+
+
+def test_batch_capacity_splits_and_never_replaces_verified_shared_units(source):
+    recognition = _inventory(source, [_row(pages=(1,)) for _ in range(7)])
+    plan = plan_extraction(source, recognition)
+    first, second = plan_batches(source, recognition, plan).requests
+    assert [len(first.members), len(second.members)] == [4, 3]
+    split = plan_batches(
+        source,
+        recognition,
+        plan,
+        exact_counts={first.request.count_sha256: PROFILE.attribute_input_limit + 1},
+    )
+    assert all(item != first for item in split.requests)
+    assert ("batch_exact_input_capacity") in {code for _, code in split.capacity_fallbacks}
+    ids = [
+        member.control.unit.unit_id
+        for item in split.requests
+        if isinstance(item, BatchRequest)
+        for member in item.members
+    ]
+    ids.extend(item.unit.unit_id for item in split.requests if not isinstance(item, BatchRequest))
+    assert sorted(ids) == sorted(item.unit.unit_id for item in plan.requests)
+    configuration = VerifiedConfiguration(
+        recognition.result_identity,
+        tuple(row.occurrence_id for row in recognition.occurrences[:2]),
+        (SourceDescription(1, "Explicit shared project selection"),),
+    )
+    shared = plan_extraction(source, recognition, verified_configurations=(configuration,))
+    assert plan_batches(source, recognition, shared).requests[0] == shared.requests[0]
+    narrow = plan_extraction(
+        source, recognition, limits=TransportLimits(max_body_bytes=len(plan.requests[0].wire))
+    )
+    individual_only = plan_batches(source, recognition, narrow)
+    assert individual_only.requests == narrow.requests
+    assert {code for _, code in individual_only.capacity_fallbacks} == {"encoded_body_capacity"}
+
+
+def test_batch_rejects_union_that_exceeds_image_or_context_capacity(source):
+    recognition = _inventory(source, [_row(pages=(1, 2, 3)), _row(pages=(1, 2))])
+    plan = plan_extraction(source, recognition, limits=TransportLimits(max_context_tokens=33_000))
+    assert plan_batches(source, recognition, plan).requests == plan.requests
+    data = _pdf(4)
+    source = prepare_source(data, _binding(data, 4))
+    recognition = _inventory(source, [_row(pages=(1, 2, 3)), _row(pages=(1, 2, 4))])
+    plan = plan_extraction(source, recognition, limits=TransportLimits(max_images=3))
+    result = plan_batches(source, recognition, plan)
+    assert {code for _, code in result.capacity_fallbacks} == {"image_count_capacity"}
+    assert result.requests == plan.requests
+
+
+def test_batch_admission_preserves_siblings_and_enforces_owner_evidence(source):
+    recognition = _inventory(
+        source,
+        [_row(pages=pages, equipment_type="LV_BREAKER") for pages in [(1,), (1, 2), (1,), (1,)]],
+    )
+    (batch,) = plan_batches(source, recognition, plan_extraction(source, recognition)).requests
+    good = _assertion("interrupting_rating", 25, "kA", conditions="Project schedule")
+    qualified = _assertion("interrupting_rating", 35, "kA", conditions="Alternate voltage")
+    wrong_page = [{"page": 2, "anchor": "Other breaker schedule row"}]
+    calculated = _assertion(
+        "interrupting_rating",
+        25,
+        "kA",
+        origin="CALCULATED",
+        relationship="Sum of documented currents",
+        inputs=[{"name": "Listed contribution", "value": 25, "unit": "kA", "evidence": wrong_page}],
+    )
+    rows = [
+        {"equipment_id": "E2", "assertions": []},
+        {
+            "equipment_id": "E1",
+            "assertions": [good, good | {"evidence": wrong_page}, calculated, qualified],
+        },
+        {"equipment_id": "E3", "assertions": [good]},
+        {"equipment_id": "E99", "assertions": [good]},
+        {"equipment_id": "E3", "assertions": []},
+    ]
+    raw = _provider({"equipment": rows})
+    result = admit_batch(batch, raw)
+    assert result.status == "partial" and result.raw_response == raw
+    assert [(row.equipment_id, row.ordinal) for row in result.results] == [("E2", 1), ("E1", 2)]
+    first, second = (owner.admission for owner in result.results)
+    assert first.status == "completed" and not first.assertions
+    assert second.member_ids == batch.members[0].control.unit.member_ids
+    assert [item.submitted for item in second.assertions] == [good, qualified]
+    assert [issue.code for issue in second.diagnostics] == ["evidence_outside_request"] * 2
+    assert [(issue.code, issue.equipment_id, issue.ordinal) for issue in result.diagnostics] == [
+        ("duplicate_equipment_id", "E3", 3),
+        ("unknown_or_invalid_equipment_id", None, 4),
+        ("duplicate_equipment_id", "E3", 5),
+        ("missing_equipment_id", "E4", None),
+    ]
+    assert admit_batch(batch, _provider({"equipment": []})).status == "invalid"
+    assert (
+        admit_batch(batch, _provider({"equipment": rows}, message_status="in_progress")).status
+        == "invalid"
+    )
