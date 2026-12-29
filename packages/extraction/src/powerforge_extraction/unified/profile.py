@@ -148,12 +148,12 @@ class UnifiedProfile:
     recognition_input_limit: int = 200_000
     attribute_input_limit: int = 60_000
     max_output_tokens: int = 32_768
-    recognition_prompt_version: str = "h9e-inventory-v1"
+    recognition_prompt_version: str = "i6a-inventory-v2"
     scoped_prompt_version: str = "original-page-selection-v1"
     recognition_schema_version: str = "refined-inventory-v1"
     attribute_prompt_version: str = "h10d-combined-v1"
     attribute_schema_version: str = "multi-page-assertions-v1"
-    registry_version: str = "appendix-b-h11d-v1"
+    registry_version: str = "appendix-b-h11d-i6a-v2"
     handoff_version: str = "role-labelled-context-v1"
     shared_request_version: str = "explicit-common-selection-v1"
     admission_version: str = "unified-structural-admission-v1"

@@ -1,14 +1,17 @@
 """Offline document execution against the real PostgreSQL coordinator and I.1–I.3."""
 
 import json
+import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from io import BytesIO
+from pathlib import Path
 from uuid import UUID, uuid4
 
+import pymupdf
 import pytest
 from sqlalchemy import select
 
@@ -93,18 +96,20 @@ def runtime(database):
     return database, storage, audit, settings
 
 
-def sources(runtime, count):
+def sources(runtime, count, *, original=None):
     factory, storage, _, _ = runtime
     with factory() as session:
         project, revision = seed_revision(session)
         ids = []
         for index in range(count):
-            raw = _pdf(3)
+            raw = original.read_bytes() if original else _pdf(3)
+            with pymupdf.open(stream=raw, filetype="pdf") as pdf:
+                page_count = len(pdf)
             key = f"original/{uuid4()}"
             storage.put(key, BytesIO(raw), len(raw), "application/pdf")
             document = Document(
                 project_id=project,
-                original_filename=f"fixture{index}.pdf",
+                original_filename=original.name if original else f"fixture{index}.pdf",
                 storage_key=key,
                 mime_type="application/pdf",
                 file_extension="pdf",
@@ -121,8 +126,8 @@ def sources(runtime, count):
                     profile_hash=DEFAULT_PROFILE.profile_hash,
                     profile_version=DEFAULT_PROFILE.profile_version,
                     status="COMPLETED",
-                    pages_total=3,
-                    pages_processed=3,
+                    pages_total=page_count,
+                    pages_processed=page_count,
                     started_at=stamp,
                     completed_at=stamp,
                 )
@@ -141,7 +146,7 @@ def sources(runtime, count):
                         source_unit="POINTS",
                         rotation_degrees=0,
                     )
-                    for p in range(1, 4)
+                    for p in range(1, page_count + 1)
                 ]
             )
             session.flush()
@@ -150,9 +155,9 @@ def sources(runtime, count):
         return project, revision, ids
 
 
-def start(runtime, *, count=1, ceiling="1.00", pages=(1, 3)):
+def start(runtime, *, count=1, ceiling="1.00", pages=(1, 3), original=None):
     factory, storage, _, settings = runtime
-    project, revision, ids = sources(runtime, count)
+    project, revision, ids = sources(runtime, count, original=original)
     selection = launch.UnifiedSelection(
         documents=[launch.Selection(revision_document_id=i, pages=pages) for i in ids],
         ceiling_usd=Decimal(ceiling),
@@ -271,6 +276,60 @@ def test_unified_recognizes_routes_extracts_and_persists(runtime):
     with runtime[0]() as session:
         assert len(read_claims(session, recognition[0].run_id)) == 2
         assert session.get(ResponseAudit, recognition[0].id).document_page_id is None
+
+
+@pytest.mark.parametrize(
+    ("filename", "source_page", "row", "assertion", "expected"),
+    [
+        (
+            "101946_Eaton_Extracted.pdf",
+            1,
+            _row(tag="2N0M1", pages=(1,), uncertainties=["Nameplate ID field is blank."]),
+            _assertion("nominal_voltage", 208, "V"),
+            "0.208",
+        ),
+        (
+            "generator_drawings_teksan_2.pdf",
+            25,
+            _row(
+                equipment_type="LV_BREAKER",
+                position="Mainline",
+                pages=(1, 3),
+                uncertainties=["The installed breaker model is unresolved."],
+            ),
+            _assertion("pole_count", 4, None),
+            4,
+        ),
+    ],
+    ids=["eaton-drawing-designation", "teksan-four-pole-mainline"],
+)
+def test_recognition_corrections_survive_autonomous_extraction(
+    runtime, filename, source_page, row, assertion, expected
+):
+    directory = os.environ.get("POWERFORGE_I6A_SOURCE_DIR")
+    original = Path(directory) / filename if directory else None
+    if original:
+        row = row | {"sources": [row["sources"][0] | {"page": source_page}]}
+        assertion = assertion | {"evidence": [assertion["evidence"][0] | {"page": source_page}]}
+    op = start(runtime, pages=None if original else (1, 3), original=original)
+    provider = Provider(rows=[row], assertions=[assertion])
+    (recognition,) = jobs(runtime, op)
+    worker(runtime, recognition, provider)
+    control(runtime, op)
+    (extraction,) = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
+    assert extraction.page_numbers == [entry["page"] for entry in row["sources"]]
+    worker(runtime, extraction, provider)
+    control(runtime, op)
+    with runtime[0]() as session:
+        (claim,) = read_claims(session, recognition.run_id)
+        (decision,) = read_plan(session, recognition.run_id)["manifest"]["decisions"]
+    assert decision["disposition"] == "routed"
+    assert decision["occurrence"]["tag"] == row["tag"]
+    assert decision["occurrence"]["uncertainties"] == row["uncertainties"]
+    assert claim["canonical_value"] == expected
+    assert claim["members"][0]["occurrence_id"] == decision["occurrence"]["occurrence_id"]
+    assert claim["citations"][0]["page_number"] == (source_page if original else 1)
+    assert status(runtime, op)["phase"] == "settled"
 
 
 def test_parallel_generations_obey_document_and_global_caps(runtime):

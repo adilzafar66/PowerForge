@@ -122,7 +122,7 @@ def _content(request):
 
 def test_normative_resources_and_catalogue_note():
     assert content_hash(RECOGNITION_PROMPT) == (
-        "cd15ef2a7cbb9301c0775c499b2aad20795c4d337a308344aab4c17ca238d96f"
+        "f9967aef396a9fb57eacd9bac01fbdcd54862112c8841e5a82330440ce639b9b"
     )
     assert content_hash(RECOGNITION_USER) == (
         "621757347f3e1eca75905dc87f69120af6383705974f7bbe5011ee31863653dc"
@@ -138,7 +138,7 @@ def test_normative_resources_and_catalogue_note():
     )
     overrides = files("powerforge_extraction.unified").joinpath("resources/overrides.toml")
     assert identity_hash(tomllib.loads(overrides.read_text(encoding="utf-8"))) == (
-        "b8896110f68705ac0f969cd33075a26616362eeb32854b8ffc20651b6e6f7489"
+        "30c7bc22971100f38fc3b253b99fd0c8bf3fbdba9cc92ffe5e7a9c5d0e76e028"
     )
     body = attribute_instructions("LV_BREAKER")
     prefix, _, fields = body.partition(REGISTRY_HEADER)
