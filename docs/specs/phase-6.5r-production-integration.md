@@ -692,6 +692,131 @@ The 12-document replay against `a107052` reproduced the same 69 requests,
 request identities and four capacity fallback decisions. The optimization
 preserves Strategy D's ranking and reports each rejected merge for diagnostics.
 
+#### I.7E targeted live qualification preparation
+
+The comparison uses the H.11B recognition receipts, current production routing
+and the Strategy D partitions produced at `79d4687`. Each owner keeps its original
+recognition context, authorized pages and registry guidance in both arms. The
+profile remains Terra Low with 60,000 input and 32,768 output tokens. Source
+documents, engineering references and exact generation and count previews stay private.
+
+| Document and batch | Members | Minimum pairwise overlap | Individual controls | Batch requests | Core / supplemental targets |
+|---|---:|---:|---:|---:|---:|
+| Schneider mixed, MDC main and circuits 5–7 under MDC | 4 LV breakers | 25% | 4 new | 1 | 12 / 0 |
+| Schneider mixed, C2 and C5 panel mains under different parents | 2 LV breakers | 25% | 2 new | 1 | 6 / 2 |
+| Eaton mixed 4, T-MB and LTC-TX-2 | 2 transformers | 33⅓% | 2 new | 1 | 16 / 4 |
+| Schneider mixed, MC-L1, MC-L4, MC-L2 and MC-L5 | 4 buses | 50% | 4 archived | 1 | 16 / 12 |
+
+The first three batches exercise pairs below the former 50% threshold. The
+meter-centre batch is a dense supplemental-coverage repeat. Its generation body
+matches the earlier Strategy B trial, and all four individual controls match the
+earlier generation and count bytes, request identities and receipts. The Eaton
+transformers supply distinct ratings, nameplates and winding connections. The
+routed pages did not establish a natural registry calculation target. Report
+calculation fidelity as unqualified unless the responses provide a verifiable
+calculation. Do not treat an absent calculation or a direct unit conversion as
+evidence of calculation parity.
+
+Freeze 50 core and 18 supplemental owner-specific targets before dispatch.
+Use the original H.11A and I.7B.1 engineering references and the targeted checks
+on winding connections and printed sensor ratings. Check values, applicable
+conditions, citations and ownership against original pages for both arms. Report
+core and supplemental recall separately, along with precision for all independently
+reviewed non-null assertions. Count additional supported claims toward precision
+without expanding the frozen denominators. Record duplicates, unresolved values,
+structural rejections and missing owners separately. Verify any calculation's
+relationship, arithmetic and units, the ownership and applicability of every input,
+operating conditions, and each citation. Compare gains and losses per owner, type
+and batch size, including member position. A batch passes this targeted comparison
+when it preserves individual-supported core fields, named supplemental targets
+and material qualifications, with no new unsupported claims, ownership or citation
+contamination, missing or duplicate members, or truncation. Report any shortfall
+even if pooled recall is unchanged. Report settled cost, sequential generation
+latency, input, output and reasoning tokens, and minimum output headroom by arm.
+One sample per new arm establishes observed behaviour for these cases.
+
+Propose 12 free exact-input counts and up to 12 new generations, one in flight
+and zero retries. Estimated new spend is US$0.394–0.433 using offline input
+sensitivities, the largest archived individual output per owner as a planning
+allowance, and the pinned pricing. Full reservation at the per-request caps is
+US$2.68608, so the proposed hard ceiling is US$2.69. Verify current pricing, free
+count billing, and all frozen bindings before dispatch. Require every exact count
+to fit and all generation reservations to fit the ceiling before any generation.
+Hold the trial if a gate fails and stop on uncertain settlement. Batching remains
+disabled by default.
+
+Reproduce offline with
+`python -m evals.phase65r.i7e_preview verify SOURCE_DIR PRIVATE_ARCHIVE_DIR PRIVATE_I7E_DIR`.
+
+#### I.7E live qualification results
+
+All 12 pinned exact-input counts passed at 5,103–13,918 tokens. The generation
+reservation was US$2.059806. All 12 new generations completed sequentially with zero
+retries. New spend was **US$0.194756** for 93,726 input and 20,206 output tokens,
+including 1,158 reasoning tokens. Counts took 7.13 seconds and generations took
+238.05 seconds in total. The requests used Standard pricing and explicit caching
+without breakpoints. [Terra pricing and capacity](https://developers.openai.com/api/docs/models/gpt-6.1-terra) ·
+[Exact-input count billing](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens) ·
+[Explicit cache behaviour](https://developers.openai.com/api/docs/guides/prompt-caching)
+
+| Case, batch size | Arm | Core recall | Supplemental recall | Supported precision | Input / output / reasoning tokens | USD | Sequential seconds | Minimum output headroom |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Same-parent LV breakers, 4 | Individual | 12/12 | — | 38/39 | 21,972 / 4,038 / 436 | .042162 | 50.55 | 31,686 |
+| Same-parent LV breakers, 4 | Batch | 12/12 | — | 41/41 | 8,380 / 3,596 / 90 | .026360 | 40.57 | 29,172 |
+| Different-parent LV breakers, 2 | Individual | 6/6 | 2/2 | 18/18 | 12,796 / 1,708 / 228 | .021336 | 20.81 | 31,908 |
+| Different-parent LV breakers, 2 | Batch | 6/6 | 2/2 | 16/16 | 8,379 / 1,350 / 92 | .015129 | 15.92 | 31,418 |
+| Transformers, 2 | Individual | 16/16 | 4/4 | 20/20 | 19,641 / 1,780 / 145 | .028541 | 22.37 | 31,851 |
+| Transformers, 2 | Batch | 16/16 | 4/4 | 20/22 | 13,918 / 1,528 / 73 | .021558 | 18.32 | 31,240 |
+| Meter centres, 4 | Individual, reused | 16/16 | 11/12 | 73/75 | 28,720 / 8,380 / 603 | .070620 | 98.52 | 30,487 |
+| Meter centres, 4 | Batch | 16/16 | 8/12 | 68/70 | 8,640 / 6,206 / 94 | .039670 | 69.51 | 26,562 |
+| **Pooled** | **Individual** | **50/50** | **17/18** | **149/152** | **83,129 / 15,906 / 1,412** | **.162659** | **192.25** | **30,487** |
+| **Pooled** | **Batch** | **50/50** | **14/18** | **145/149** | **39,317 / 12,680 / 349** | **.102717** | **144.31** | **26,562** |
+
+For the matched cohort, batching reduced input tokens by 52.7%, settled
+generation cost by 36.9%, and sequential generation time by 24.9%. Precision covers
+independently reviewed non-null assertions, including valid additional fields.
+Individual and batch responses supplied nine and six null unresolved assertions,
+respectively. Both arms preserved all core owner-field pairs. All 12 expected
+equipment owners were admitted in each arm. No equipment results were missing,
+duplicated, rejected or truncated. No batch claim was attributed to a sibling.
+The C2 and C5 mains share ratings, so distinct owner-specific citations provided
+the evidence for assessing that pair.
+
+- **Same-parent breakers.** The batch preserved the distinction between the main,
+  the 125 A thermal-magnetic HL, and the two electronic JL devices. It added
+  three supported trip-unit designations. The individual response for circuit 5
+  transferred a 150 A frame rating from sibling circuits. The batch omitted
+  that claim and omitted the individual main's unresolved plug note.
+- **Different-parent breakers.** The batch preserved both scheduled 600 A sensor
+  and trip ratings and the drawing's 65 kA main-device AIR, distinct from the
+  10 kA panel SCCR. It omitted two individually inferred 600 A frame ratings.
+  The owner-specific 600 A sensor and applicable LG family jointly support
+  those inferences. [Manufacturer frame catalogue](https://productinfo.se.com/0611ct1001_powerpact_hjl_cb_catalog/0611ct1001-powerpact-h-j-l-frame-circuit-breakers-catalog/English/0611CT1001%20PowerPact%20H-%2C%20J-%2C%20and%20L-Frame%20Circuit%20Breakers%20%28bookmap%29_0000105330.xml/%24/GeneralInformationAboutPowerpactHJL-C117ADBA)
+- **Transformers.** The batch preserved both selected nameplates, voltage pairs,
+  winding connections and the design-estimate status of impedance and X/R.
+  Its two non-null `UNKNOWN` grounding assertions received no engineering
+  support. The individual arm returned null unresolved grounding, consistent
+  with the absence of evidence for the installed neutral arrangement. Both arms
+  supplied the conventional impedance directly with its estimate qualifier.
+- **Meter centres.** The batch omitted assembly type for all four owners, the
+  same omission as both earlier batched generations on these bytes. Individual
+  controls included all four. The batch recovered the MC54L stack model for
+  one owner whose individual response omitted it and retained distinct tap-box
+  and vertical-bus roles for the shared 1,200 A value. Both arms preserved
+  65 kA tap-box and 22 kA stack ratings. Both also repeated the insufficiently
+  qualified single-phase assertion for the two owners with a fourth-wire kit
+  in the order. Each batch position retained four core and two supplemental
+  targets with 19 admitted assertions, despite the recurring omission.
+
+The four-member meter-centre case missed the supplemental acceptance gate. The
+two-member transformer case missed the unsupported-assertion gate. There was no
+output-cap pressure or progressive loss by member position in this cohort. A
+smaller type-specific limit is therefore unqualified as a remedy for either
+issue. Keep the maximum of four and batching disabled by default. No arm
+produced a calculated assertion, so live calculation fidelity remains unqualified.
+The private replay, field-level judgments, comparison and original receipts
+preserve the distinction between engineering review and structural admission.
+
 ## 5. Evidence and engineering review
 
 Maintain independent states for response completion, structural admission, registry mapping, localization, applicability and engineer disposition. A successful request, matching scalar or matching text fragment cannot by itself establish engineering correctness.
