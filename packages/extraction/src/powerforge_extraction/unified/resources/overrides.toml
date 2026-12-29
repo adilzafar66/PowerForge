@@ -75,8 +75,7 @@ breaker ampere ratings where the context establishes the trip
 rating. Distinguish from frame rating, sensor rating and
 adjustable long-time pickup.'''
 pole_count = '''
-Actual number of poles of the individual breaker, including four
-or more where supported. Interpret the pole designation and linked
+Number of poles of the individual breaker. Interpret the pole designation and linked
 circuit positions together. Do not infer pole count from system
 phase count alone.'''
 trip_unit_model = '''
