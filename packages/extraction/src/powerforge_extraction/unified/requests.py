@@ -114,7 +114,35 @@ class UnifiedRequest:
             raise ValueError("Input and reserved output exceed the context limit")
 
 
-def _build(source, pages, stage, instructions, intro, limits, unit=None, *, output_format=None):
+def _request_body(instructions, content, output_format):
+    return PROFILE.generation_envelope() | {
+        "instructions": instructions,
+        "input": [{"role": "user", "content": content}],
+        "text": output_format,
+    }
+
+
+def _count_body(body):
+    return {key: body[key] for key in _COUNT_KEYS}
+
+
+def _page_material(block):
+    parts = block.parts()
+    return parts, identity_hash([block.page_id, block.width, block.height, block.rotation, parts])
+
+
+def _build(
+    source,
+    pages,
+    stage,
+    instructions,
+    intro,
+    limits,
+    unit=None,
+    *,
+    output_format=None,
+    page_material=_page_material,
+):
     if dict(source.versions) != renderer_versions():
         raise ValueError("Prepared source uses a different rendering profile")
     selected = source.select(pages)
@@ -129,30 +157,18 @@ def _build(source, pages, stage, instructions, intro, limits, unit=None, *, outp
     content = [{"type": "input_text", "text": intro}]
     page_digests = []
     for block in selected:
-        parts = block.parts()
-        page_digests.append(
-            identity_hash(
-                [
-                    block.page_id,
-                    block.width,
-                    block.height,
-                    block.rotation,
-                    parts,
-                ]
-            )
-        )
+        parts, page_digest = page_material(block)
+        page_digests.append(page_digest)
         content.extend(parts)
-    body = PROFILE.generation_envelope() | {
-        "instructions": instructions,
-        "input": [{"role": "user", "content": content}],
-        "text": response_format(stage) if output_format is None else output_format,
-    }
+    body = _request_body(
+        instructions, content, response_format(stage) if output_format is None else output_format
+    )
     wire = canonical_json(body).encode("utf-8")
     if limits.max_body_bytes is not None and len(wire) > limits.max_body_bytes:
         raise RequestCapacityError(
             "encoded_body_capacity", "Complete request exceeds encoded body capacity"
         )
-    count = canonical_json({key: body[key] for key in _COUNT_KEYS}).encode("utf-8")
+    count = canonical_json(_count_body(body)).encode("utf-8")
     return UnifiedRequest(
         stage,
         source.identity,

@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from fractions import Fraction
+from functools import cache
 from heapq import heappop, heappush
 from itertools import combinations
 
@@ -19,9 +20,17 @@ from .admission import (
     _payload,
 )
 from .profile import INDIVIDUAL_SENTENCE, PROFILE, attribute_instructions, response_format
-from .requests import RequestCapacityError, UnifiedRequest, _build, _context
+from .requests import (
+    RequestCapacityError,
+    UnifiedRequest,
+    _build,
+    _context,
+    _count_body,
+    _page_material,
+    _request_body,
+)
 from .routing import ExtractionPlan
-from .source import PreparedSource
+from .source import IMAGE_URL_PREFIX, PreparedSource, image_part
 
 LEGACY_BATCH_VERSION = "stage2-page-overlap-v1"
 BATCH_VERSION = "stage2-parent-overlap-v2"
@@ -33,6 +42,7 @@ BATCH_SUBJECT = (
     "Extract all determinable registry attributes independently for each recognized equipment "
     "occurrence supplied in the user message."
 )
+BATCH_INTRO = "Recognized occurrences\n"
 BATCH_OUTPUT = (
     "Return one result for every supplied equipment_id, in the supplied order, with its own "
     "structured assertions collection. Return an empty assertions collection when no attribute "
@@ -112,26 +122,18 @@ def estimate_input(request: UnifiedRequest) -> int:
     return len(request.count_wire) - sum(map(len, urls)) + len(urls) * IMAGE_TOKEN_ALLOWANCE
 
 
-def _build_batch(
-    source, recognition, rows, controls, limits, exact_counts, *, version=BATCH_VERSION
-):
-    equipment_type = controls[0].unit.equipment_type
-    owners = tuple(BatchMember(f"E{index}", control) for index, control in enumerate(controls, 1))
-    subjects = []
-    for member in owners:
-        control = member.control
-        row = rows[control.unit.unit_id]
-        subjects.append(
-            {
-                "equipment_id": member.equipment_id,
-                "equipment_type": equipment_type,
-                "tag": row.tag,
-                "model": None,
-                "authorized_pages": control.pages,
-                "reported_recognition_context": _context(row),
-            }
-        )
-    pages = tuple(sorted({page for control in controls for page in control.pages}))
+def _batch_subject(row, pages, equipment_id):
+    return {
+        "equipment_id": equipment_id,
+        "equipment_type": row.equipment_type,
+        "tag": row.tag,
+        "model": None,
+        "authorized_pages": pages,
+        "reported_recognition_context": _context(row),
+    }
+
+
+def _batch_instructions(equipment_type):
     instructions = attribute_instructions(equipment_type)
     for original, replacement in (
         (INDIVIDUAL_SENTENCE, BATCH_SUBJECT),
@@ -141,14 +143,37 @@ def _build_batch(
         if instructions.count(original) != 1:
             raise ValueError("Batch instructions no longer match the pinned individual prompt")
         instructions = instructions.replace(original, replacement, 1)
+    return instructions
+
+
+def _build_batch(
+    source,
+    recognition,
+    rows,
+    controls,
+    limits,
+    exact_counts,
+    *,
+    version=BATCH_VERSION,
+    page_material=_page_material,
+    planned_input=None,
+):
+    equipment_type = controls[0].unit.equipment_type
+    owners = tuple(BatchMember(f"E{index}", control) for index, control in enumerate(controls, 1))
+    subjects = [
+        _batch_subject(rows[owner.control.unit.unit_id], owner.control.pages, owner.equipment_id)
+        for owner in owners
+    ]
+    pages = tuple(sorted({page for control in controls for page in control.pages}))
     request = _build(
         source,
         pages,
         "attribute_batch",
-        instructions,
-        "Recognized occurrences\n" + canonical_json(subjects),
+        _batch_instructions(equipment_type),
+        BATCH_INTRO + canonical_json(subjects),
         limits,
         output_format=batch_response_format(len(owners)),
+        page_material=page_material,
     )
     actual_digests = dict(zip(request.pages, request.page_digests, strict=True))
     upstream = dict(zip(recognition.pages, recognition.page_digests, strict=True))
@@ -158,18 +183,104 @@ def _build_batch(
         for page, page_hash in zip(control.pages, control.page_digests, strict=True)
     ):
         raise ValueError("Batch source blocks differ from the bound recognition and controls")
-    estimate = estimate_input(request)
-    count_key = request.count_sha256
+    estimate = estimate_input(request) if planned_input is None else planned_input
+    count_key = request.count_sha256 if exact_counts else None
+    tokens = exact_counts.get(count_key, estimate) if count_key is not None else estimate
     try:
-        request.check_exact_input(exact_counts.get(count_key, estimate), limits)
+        request.check_exact_input(tokens, limits)
     except ValueError as exc:
         code = (
             "batch_exact_input_capacity"
-            if count_key in exact_counts
+            if count_key is not None and count_key in exact_counts
             else "batch_estimated_input_capacity"
         )
         raise RequestCapacityError(code, str(exc)) from exc
     return BatchRequest(request, owners, estimate, version)
+
+
+def _json_bytes(value):
+    return len(canonical_json(value).encode("utf-8"))
+
+
+def _page_capacity(block):
+    # Base64 has no JSON escapes and uses exactly four characters per three raw bytes.
+    image_bytes = len(IMAGE_URL_PREFIX) + 4 * ((len(block.webp) + 2) // 3)
+    # Each page adds two objects and two commas to content, which starts with the intro.
+    framing = _json_bytes(block.text_part()) + _json_bytes(image_part("")) + 2
+    return framing + image_bytes, framing + IMAGE_TOKEN_ALLOWANCE
+
+
+def _capacity_preflight(source, rows, limits, *, has_exact_counts):
+    """Screen by the existing capacity rules without encoding image URLs or hashing bodies."""
+    blocks = {block.number: block for block in source.pages}
+
+    @cache
+    def page_capacity(page):
+        return _page_capacity(blocks[page])
+
+    @cache
+    def subject_bytes(unit_id, pages):
+        # The intro is itself a JSON string. Every production owner ID is two ASCII bytes.
+        subject = _batch_subject(rows[unit_id], pages, "E1")
+        return _json_bytes(canonical_json(subject)) - 2
+
+    @cache
+    def envelope_bytes(equipment_type, size):
+        content = [{"type": "input_text", "text": BATCH_INTRO + "[]"}]
+        body = _request_body(
+            _batch_instructions(equipment_type), content, batch_response_format(size)
+        )
+        # The [] delimiters are already present in the skeleton. Add the member separators.
+        return _json_bytes(body) + size - 1, _json_bytes(_count_body(body)) + size - 1
+
+    maximum_input = PROFILE.attribute_input_limit
+    if limits.max_context_tokens is not None:
+        maximum_input = min(maximum_input, limits.max_context_tokens - PROFILE.max_output_tokens)
+
+    @cache
+    def shared_capacity(pages, equipment_type, size):
+        selected = source.select(pages)
+        if limits.max_images is not None and len(pages) > limits.max_images:
+            return "image_count_capacity", 0, 0
+        if limits.max_image_pixels is not None and any(
+            block.width * block.height > limits.max_image_pixels for block in selected
+        ):
+            return "image_pixel_capacity", 0, 0
+        body, estimate = envelope_bytes(equipment_type, size)
+        for page in pages:
+            page_body, page_estimate = page_capacity(page)
+            body += page_body
+            estimate += page_estimate
+        if limits.max_body_bytes is not None and body > limits.max_body_bytes:
+            return "encoded_body_capacity", body, estimate
+        # Do not cache an input rejection as shared when a count might override the estimate.
+        return None, body, estimate
+
+    @cache
+    def material(page):
+        return _page_material(blocks[page])
+
+    def build_input(controls):
+        pages = tuple(sorted({page for control in controls for page in control.pages}))
+        code, body, estimate = shared_capacity(
+            pages, controls[0].unit.equipment_type, len(controls)
+        )
+        if code:
+            raise RequestCapacityError(code, "Complete batch exceeds transport capacity")
+        subjects = sum(subject_bytes(control.unit.unit_id, control.pages) for control in controls)
+        if limits.max_body_bytes is not None and body + subjects > limits.max_body_bytes:
+            raise RequestCapacityError(
+                "encoded_body_capacity", "Complete batch exceeds byte capacity"
+            )
+        estimate += subjects
+        # Only the exact count key can decide whether this candidate has an override.
+        if not has_exact_counts and estimate > maximum_input:
+            raise RequestCapacityError(
+                "batch_estimated_input_capacity", "Batch exceeds input capacity"
+            )
+        return estimate
+
+    return build_input, lambda block: material(block.number)
 
 
 def rebuild_batch(source, recognition, controls, limits, *, version=BATCH_VERSION):
@@ -203,14 +314,15 @@ def _pack(controls, rows, build, fallbacks):
     active = {(index,): control for index, control in enumerate(controls)}
     candidates = []
 
+    @cache
+    def jaccard(a, b):
+        return Fraction(len(a & b), len(a | b))
+
     def enqueue(left, right):
         group = tuple(sorted(left + right))
         if len(group) > limit:
             return
-        overlap = min(
-            Fraction(len(pages[i] & pages[j]), len(pages[i] | pages[j]))
-            for i, j in combinations(group, 2)
-        )
+        overlap = min(jaccard(pages[i], pages[j]) for i, j in combinations(group, 2))
         if not overlap:
             return
         same_parent = bool(parents[group[0]]) and all(
@@ -249,9 +361,10 @@ def plan_batches(
     exact_counts: Mapping[str, int] | None = None,
 ) -> BatchPlan:
     """Apply the current parent-aware strategy to the sealed recognition inventory."""
+    source_identity = source.identity
     if (
-        source.identity != plan.source_identity
-        or recognition.source_identity != source.identity
+        source_identity != plan.source_identity
+        or recognition.source_identity != source_identity
         or recognition.request_identity != plan.recognition_request_identity
         or recognition.result_identity != plan.recognition_result_identity
         or plan.profile_fingerprint != PROFILE.fingerprint
@@ -267,7 +380,7 @@ def plan_batches(
             continue
         row = rows[control.unit.unit_id]
         if (
-            control.source_identity != source.identity
+            control.source_identity != source_identity
             or control.unit.recognition_result_identity != recognition.result_identity
             or control.unit.member_ids != (row.occurrence_id,)
             or control.unit.equipment_type != row.equipment_type
@@ -281,8 +394,22 @@ def plan_batches(
     def ordinal(control):
         return min(rows[member].ordinal for member in control.unit.member_ids)
 
+    check_capacity, page_material = _capacity_preflight(
+        source, rows, plan.limits, has_exact_counts=bool(exact_counts)
+    )
+
     def build(members):
-        return _build_batch(source, recognition, rows, members, plan.limits, exact_counts)
+        estimate = check_capacity(members)
+        return _build_batch(
+            source,
+            recognition,
+            rows,
+            members,
+            plan.limits,
+            exact_counts,
+            page_material=page_material,
+            planned_input=estimate,
+        )
 
     for equipment_type in sorted(buckets):
         controls = sorted(buckets[equipment_type], key=ordinal)

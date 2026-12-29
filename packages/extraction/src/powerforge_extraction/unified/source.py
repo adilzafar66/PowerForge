@@ -13,6 +13,11 @@ from powerforge_extraction.identities import identity_hash
 
 LONG_EDGE = 1152
 REPRESENTATION = "numbered-native-text-lossless-webp-v1"
+IMAGE_URL_PREFIX = "data:image/webp;base64,"
+
+
+def image_part(url: str) -> dict[str, str]:
+    return {"type": "input_image", "detail": "original", "image_url": url}
 
 
 def digest(raw: bytes) -> str:
@@ -72,6 +77,13 @@ class PreparedPage:
     text_sha256: str
     image_sha256: str
 
+    def text_part(self) -> dict[str, str]:
+        return {
+            "type": "input_text",
+            "text": f"Original PDF page {self.number} of {self.document_page_count}.\n"
+            f"Native PDF text follows:\n{self.native_text}",
+        }
+
     def parts(self) -> tuple[dict[str, str], dict[str, str]]:
         if (
             digest(self.native_text.encode("utf-8")) != self.text_sha256
@@ -79,17 +91,8 @@ class PreparedPage:
         ):
             raise ValueError("Prepared source block digest differs")
         return (
-            {
-                "type": "input_text",
-                "text": f"Original PDF page {self.number} of {self.document_page_count}.\n"
-                f"Native PDF text follows:\n{self.native_text}",
-            },
-            {
-                "type": "input_image",
-                "detail": "original",
-                "image_url": "data:image/webp;base64,"
-                + base64.b64encode(self.webp).decode("ascii"),
-            },
+            self.text_part(),
+            image_part(IMAGE_URL_PREFIX + base64.b64encode(self.webp).decode("ascii")),
         )
 
 

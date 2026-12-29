@@ -9,6 +9,7 @@ import pytest
 from PIL import Image
 
 from powerforge_extraction.identities import canonical_json, content_hash, identity_hash
+from powerforge_extraction.unified import batching
 from powerforge_extraction.unified.admission import (
     SourceDescription,
     admit_attributes,
@@ -724,6 +725,69 @@ def test_batch_rejects_union_that_exceeds_image_or_context_capacity(source):
     result = plan_batches(source, recognition, plan)
     assert {code for _, code in result.capacity_fallbacks} == {"image_count_capacity"}
     assert result.requests == plan.requests
+
+
+def test_batch_preflight_matches_wire_limits_and_honors_exact_counts(source, monkeypatch):
+    recognition = _inventory(
+        source,
+        [
+            _row(tag='Ø "bus" \\', pages=(1, 2)),
+            _row(tag="北\nbus", pages=(2, 3), uncertainties=["209\u202fV?"]),
+        ],
+    )
+    plan = plan_extraction(source, recognition)
+    (batch,) = plan_batches(source, recognition, plan).requests
+    wire_size = len(batch.request.wire)
+    estimate = batching.estimate_input(batch.request)
+    assert batch.estimated_input == estimate
+
+    inclusive = replace(
+        plan,
+        limits=TransportLimits(
+            max_body_bytes=wire_size,
+            max_context_tokens=PROFILE.max_output_tokens + estimate,
+        ),
+    )
+    assert plan_batches(source, recognition, inclusive).requests == (batch,)
+
+    exact_counts = {batch.request.count_sha256: estimate - 1}
+    narrower_context = replace(
+        inclusive,
+        limits=replace(
+            inclusive.limits, max_context_tokens=PROFILE.max_output_tokens + estimate - 1
+        ),
+    )
+    assert plan_batches(
+        source, recognition, narrower_context, exact_counts=exact_counts
+    ).requests == (batch,)
+    built = []
+    monkeypatch.setattr(batching, "_build_batch", lambda *args, **kwargs: built.append(args))
+    held = plan_batches(source, recognition, narrower_context)
+    assert held.requests == plan.requests
+    assert [code for _, code in held.capacity_fallbacks] == ["batch_estimated_input_capacity"]
+
+    narrower_body = replace(
+        inclusive, limits=replace(inclusive.limits, max_body_bytes=wire_size - 1)
+    )
+    held = plan_batches(source, recognition, narrower_body, exact_counts=exact_counts)
+    assert held.requests == plan.requests
+    assert [code for _, code in held.capacity_fallbacks] == ["encoded_body_capacity"]
+    assert not built
+
+
+def test_batch_preflight_reuses_prepared_page_material(source, monkeypatch):
+    recognition = _inventory(source, [_row(pages=(1, 2)) for _ in range(8)])
+    plan = plan_extraction(source, recognition)
+    material = []
+    original = batching._page_material
+
+    def counted(block):
+        material.append(block.number)
+        return original(block)
+
+    monkeypatch.setattr(batching, "_page_material", counted)
+    assert len(plan_batches(source, recognition, plan).requests) == 2
+    assert material == [1, 2]
 
 
 def test_batch_admission_preserves_siblings_and_enforces_owner_evidence(source):

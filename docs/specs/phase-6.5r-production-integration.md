@@ -657,6 +657,41 @@ unverified. Reproduce with
 now evaluates the current production strategy and verifies that reversing the routed
 request sequence yields the same bindings and diagnostics.
 
+#### I.7D.1 capacity preflight
+
+Screen each candidate before constructing a provider request. Cache per-page UTF-8
+framing, exact base64 lengths and the existing image token allowance. Reuse the
+fixed envelope and source-union budget, then add each member's actual JSON-escaped
+recognition context. Transport checks use exact byte, image and pixel limits.
+The input check reproduces the existing planning sensitivity, which is distinct
+from a provider token count. When exact-count overrides are present, build the
+candidate to resolve its count binding before applying the input limit. Exact
+counts cannot override transport limits. Reuse encoded page blocks and their
+digests across feasible candidates within the same planning call. Full request
+construction still checks the selected blocks against the recognition and
+individual request bindings.
+
+Local synthetic benchmark, timing the planner only and counting full batch builds.
+The mixed scenario varies equipment context length while keeping the source page
+identical. Reproduce with `python -m evals.phase65r.i7d1_batching_benchmark`.
+
+| Occurrences | Capacity | Full builds, before → after | Seconds, before → after |
+|---:|---|---:|---:|
+| 50 | Feasible | 37 → 37 | 0.035 → 0.029 |
+| 50 | Oversized | 1,225 → 0 | 0.214 → 0.006 |
+| 50 | Mixed | 1,147 → 12 | 0.194 → 0.015 |
+| 100 | Feasible | 75 → 75 | 0.082 → 0.076 |
+| 100 | Oversized | 4,950 → 0 | 0.802 → 0.022 |
+| 100 | Mixed | 4,675 → 25 | 0.777 → 0.045 |
+| 300 | Feasible | 225 → 225 | 0.489 → 0.443 |
+| 300 | Oversized | 44,850 → 0 | 6.962 → 0.233 |
+| 300 | Mixed | 42,150 → 75 | 6.586 → 0.382 |
+
+The 12-document replay against `a107052` reproduced the same 69 requests,
+275 page transmissions, ordered batch membership, generation and count bytes,
+request identities and four capacity fallback decisions. The optimization
+preserves Strategy D's ranking and reports each rejected merge for diagnostics.
+
 ## 5. Evidence and engineering review
 
 Maintain independent states for response completion, structural admission, registry mapping, localization, applicability and engineer disposition. A successful request, matching scalar or matching text fragment cannot by itself establish engineering correctness.
