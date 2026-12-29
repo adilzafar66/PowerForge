@@ -24,7 +24,7 @@ import {
   type HistoryRun,
 } from "@/lib/extraction";
 import { jobInterval } from "@/lib/query-hooks";
-import { documentEquipment, filterDocumentEquipment, type BrowserAttribute, type TextLocation } from "@/lib/extraction-browser";
+import { documentDiagnosticLocations, documentEquipment, filterDocumentEquipment, type BrowserAttribute, type TextLocation } from "@/lib/extraction-browser";
 import { pageRanges } from "@/lib/extraction-operations";
 import { keys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
@@ -458,7 +458,9 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
             {notes.map((note, index) => <li key={index} className="whitespace-pre-wrap">{note}</li>)}
           </ul>
         </Disclosure>}
-        {opened && documentMember && attributes.size === 0 && <PanelMessage>{constrained && documentMember.observations.length
+        {opened && documentMember?.extractionOutcome === "invalid" && <PanelMessage>Attribute extraction failed for this equipment.</PanelMessage>}
+        {opened && documentMember?.extractionOutcome === "partial" && <PanelMessage>Some attribute results could not be accepted.</PanelMessage>}
+        {opened && documentMember && documentMember.extractionOutcome !== "invalid" && attributes.size === 0 && <PanelMessage>{constrained && documentMember.observations.length
           ? "No attributes match this page or the selected filters." : "No attributes available for this equipment."}</PanelMessage>}
         {!opened && groups && !groupItems.length && !selectedRunEmpty && mayList && <PanelMessage>No observations match these filters.</PanelMessage>}
         {!opened && [...types.entries()].map(([type, entries]) => (
@@ -507,14 +509,17 @@ function CandidateBrowser({ scope, params, browser, update, page, highlighted, o
           </details>
         ))}
         {!opened && groups && groupItems.length > 0 && <p className="m-0 text-workspace-caption text-muted">Showing {groupItems.length} of {groups.total} matching items</p>}
-        {!opened && document && (document.unresolved.length > 0 || document.admissions.some((result) => result.diagnostics.length > 0)) &&
+        {!opened && document && documentRows && (document.unresolved.length > 0 || document.admissions.some((result) => result.diagnostics.length > 0)) &&
           <Disclosure label="Unresolved items and validation issues" className="min-w-0 [overflow-wrap:anywhere]">
             {document.unresolved.map((issue, index) => <p key={index} className="my-2 text-workspace-caption text-muted">{issue}</p>)}
-            {document.admissions.flatMap((result) => result.diagnostics.map((issue, index) =>
-              <p key={`${result.work_unit_id}-${index}`} className="my-2 text-workspace-caption text-muted">
-                {readableKey(result.stage)} · {readableKey(issue.code)}
-                {issue.ordinal != null && ` · Entry ${issue.ordinal + 1}`}
-              </p>))}
+            {document.admissions.flatMap((result) => {
+              const locations = documentDiagnosticLocations(result, document.plan, documentRows);
+              return result.diagnostics.map((issue, index) => (
+                <p key={`${result.work_unit_id}-${index}`} className="my-2 text-workspace-caption text-muted">
+                  {[readableKey(result.stage), readableKey(issue.code), ...locations[index]].join(" · ")}
+                </p>
+              ));
+            })}
           </Disclosure>}
         {!opened && groupsQuery.hasNextPage && <button type="button" className={docButtonClass("tiny")}
           disabled={groupsQuery.isFetchingNextPage} onClick={() => void groupsQuery.fetchNextPage()}>

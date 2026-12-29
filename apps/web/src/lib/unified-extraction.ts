@@ -36,6 +36,25 @@ export type UnifiedClaim = {
   citations: { input_ordinal: number; locator_ordinal: number; page_number: number; anchor: string }[];
   members: ClaimMember[];
 };
+type AdmissionStatus = "completed" | "partial" | "invalid";
+export type DocumentDiagnostic = {
+  code: string;
+  ordinal?: number | null;
+  source_ordinal?: number | null;
+  equipment_id?: string | null;
+};
+export type DocumentAdmission = {
+  work_unit_id: string;
+  unit_key?: string;
+  stage: string;
+  status: AdmissionStatus;
+  diagnostics: DocumentDiagnostic[];
+  equipment_results?: {
+    unit_id: string;
+    status: AdmissionStatus;
+    response_ordinal: number | null;
+  }[];
+};
 export type DocumentResults = {
   inventory: UnifiedSubject[]; unresolved: string[]; selected_pages: number[];
   can_review: boolean; claims: UnifiedClaim[];
@@ -43,8 +62,9 @@ export type DocumentResults = {
     status: string;
     decisions: { ordinal: number; disposition: string; reason: string; pages: number[]; unit_id: string | null }[];
     units: { unit: { unit_id: string; kind: string; quantity: number; member_ids: string[] }; pages: number[] }[];
+    batches?: { unit_key: string; unit_ids: string[] }[];
   } } | null;
-  admissions: { work_unit_id: string; stage: string; status: string; diagnostics: { code: string; ordinal?: number }[] }[];
+  admissions: DocumentAdmission[];
 };
 export type ReviewEvent = {
   id: number; disposition: string; actor: string; rationale: string; recorded_at: string;

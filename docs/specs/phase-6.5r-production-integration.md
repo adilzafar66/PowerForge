@@ -577,6 +577,14 @@ Run Logs report provider requests and cost once per request, and preserve partia
 operational holds. A batch replaced after a free count no longer contributes to the active
 request denominator. The attempted count stays in the dispatch history.
 
+The equipment browser projects each batch owner's admission into its detail view. A successful
+empty result uses the existing empty state. An invalid owner, including a missing or duplicated
+response, displays an extraction failure message. A partial owner retains its admitted attributes
+and shows a compact notice about rejected results. Held and excluded equipment retain their route
+explanations. Validation details resolve request-local IDs through the sealed member order to the
+existing equipment display name when available. Keep one-based response row, assertion and
+recognition source positions distinct. Historical page-based diagnostics keep their existing format.
+
 Verify upgrade and pre-batch downgrade on disposable PostgreSQL. The migration refuses to
 downgrade after sealed batch history exists. Use the disabled flag as the operational rollback.
 A restored environment must keep the audit and billing evidence required to reconcile in-flight

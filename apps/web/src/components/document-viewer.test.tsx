@@ -257,6 +257,94 @@ afterEach(() => {
 });
 
 describe("DocumentViewer", () => {
+  it("shows per-equipment batch outcomes and names the source of validation issues", async () => {
+    const run = { id: "10000000-0000-4000-8000-000000000001", status: "PARTIALLY_COMPLETED" as const,
+      processing_run_id: "processing", profile_key: unifiedProfile, created_at: "2026-01-20T12:00:00Z" };
+    const subjects = ["Partly accepted", "Valid empty", "Missing member", "Duplicate member"].map((tag, index) => ({
+      occurrence_id: "abcd"[index].repeat(64), ordinal: index + 1, equipment_type: "BUS",
+      kind: "individual" as const, scope: "supplied", tag, position: null, parent_assembly: null,
+      quantity: null, uncertainties: [], sources: [{ page: 1, description: "Panel schedule" }],
+    }));
+    const unitKey = "ATTRIBUTE_EXTRACTION:batch:fixture";
+    vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
+      revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null, enrichment: null,
+      extraction: { latest_attempt: run, effective_result: run, active_runs: [], previous_populated_result: null },
+    } });
+    vi.mocked(getDocumentResults).mockResolvedValue({
+      can_review: false, selected_pages: [1, 2], unresolved: [], inventory: subjects,
+      plan: { manifest: { status: "ready",
+        batches: [{ unit_key: unitKey, unit_ids: ["unit-1", "unit-2", "unit-3", "unit-4"] }],
+        units: subjects.map((subject) => ({ pages: [1], unit: {
+          unit_id: `unit-${subject.ordinal}`, kind: "individual", member_ids: [subject.occurrence_id], quantity: 1,
+        } })),
+        decisions: subjects.map((subject) => ({ ordinal: subject.ordinal, disposition: "routed",
+          reason: "individual", pages: [1], unit_id: `unit-${subject.ordinal}` })),
+      } },
+      admissions: [
+        { work_unit_id: "recognition", stage: "EQUIPMENT_RECOGNITION", status: "partial",
+          diagnostics: [{ code: "invalid_source", ordinal: 4, source_ordinal: 1 }] },
+        { work_unit_id: "attempt", unit_key: unitKey, stage: "ATTRIBUTE_EXTRACTION", status: "partial",
+          equipment_results: [
+            { unit_id: "unit-2", status: "completed", response_ordinal: 1 },
+            { unit_id: "unit-1", status: "partial", response_ordinal: 2 },
+            { unit_id: "unit-3", status: "invalid", response_ordinal: null },
+            { unit_id: "unit-4", status: "invalid", response_ordinal: null },
+          ],
+          diagnostics: [
+            { code: "missing_equipment_id", equipment_id: "E3", ordinal: null },
+            { code: "duplicate_equipment_id", equipment_id: "E4", ordinal: 3 },
+            { code: "duplicate_equipment_id", equipment_id: "E4", ordinal: 4 },
+            { code: "evidence_outside_request", equipment_id: "E1", ordinal: 1, source_ordinal: null },
+            { code: "unknown_or_invalid_equipment_id", equipment_id: null, ordinal: 5 },
+          ],
+        },
+      ],
+      claims: [{
+        work_unit_id: "attempt", unit_id: "unit-1", ordinal: 2, canonical_value: "0.208", canonical_unit: "kV",
+        proposal: { attribute: "nominal_voltage", value: "208", unit: "V", origin: "EXTRACTED",
+          conditions: null, reason: "Nameplate rating" },
+        citations: [{ page_number: 1, locator_ordinal: 1, input_ordinal: 0, anchor: "Panel nameplate" }],
+        members: [{ occurrence_id: subjects[0].occurrence_id, disposition: "proposed", effective_disposition: null,
+          review_id: null, reviewed_at: null, reviewed_by: null, reviewed_correction: null,
+          review_rationale: null, review_evidence: null }],
+      }],
+    });
+    mockRegistryAttribute("BUS", {
+      key: "nominal_voltage", display_name: "Nominal voltage (kV)", canonical_unit: "kV", supported_input_units: ["V", "kV"],
+    });
+    nav.search = "mode=evidence";
+    const view = renderViewer();
+    const user = userEvent.setup();
+    const follow = () => {
+      nav.search = nav.push.mock.lastCall?.[0].split("?")[1] ?? "";
+      view.rerender(<DocumentViewer projectId={P} revision={revision} row={makeRow()} />);
+    };
+    await user.click(await screen.findByText("Unresolved items and validation issues"));
+    expect(screen.getByText(/Missing equipment id · Missing member/i)).toBeVisible();
+    expect(screen.getByText(/Duplicate equipment id · Duplicate member · Response row 3/i)).toBeVisible();
+    expect(screen.getByText(/Duplicate equipment id · Duplicate member · Response row 4/i)).toBeVisible();
+    expect(screen.getByText(/Partly accepted · Response row 2 · Assertion 1/i)).toBeVisible();
+    expect(screen.getByText(/Unknown or invalid equipment id · Response row 5/i)).toBeVisible();
+    expect(screen.getByText(/Invalid source · Entry 4 · Source 1/i)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: /Partly accepted/ }));
+    follow();
+    expect(await screen.findByText("Some attribute results could not be accepted.")).toBeVisible();
+    expect(within(screen.getByRole("region", { name: "Equipment attributes" })).getByText("Nominal voltage")).toBeVisible();
+    for (const tag of ["Valid empty", "Missing member", "Duplicate member"]) {
+      await user.click(screen.getByRole("button", { name: "Back to equipment" }));
+      follow();
+      await user.click(await screen.findByRole("button", { name: tag }));
+      follow();
+      if (tag === "Valid empty") {
+        expect(await screen.findByText("No attributes available for this equipment.")).toBeVisible();
+        expect(screen.queryByText("Attribute extraction failed for this equipment.")).not.toBeInTheDocument();
+      } else {
+        expect(await screen.findByText("Attribute extraction failed for this equipment.")).toBeVisible();
+        expect(screen.queryByText("No attributes available for this equipment.")).not.toBeInTheDocument();
+      }
+    }
+  });
+
   it("uses the common browser for document equipment and keeps a scoped value selected across evidence pages", async () => {
     const run = { id: "10000000-0000-4000-8000-000000000001", status: "COMPLETED" as const,
       processing_run_id: "processing", profile_key: unifiedProfile, created_at: "2026-01-20T12:00:00Z" };

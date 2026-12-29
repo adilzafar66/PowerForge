@@ -1,6 +1,6 @@
 import type { EquipmentDefinition, Registry } from "@/lib/engineering-model";
 import type { Candidate, EvidenceFilters, EvidenceGroup } from "@/lib/extraction";
-import { claimKey, type ClaimMember, type DocumentResults, type UnifiedClaim, type UnifiedSubject } from "@/lib/unified-extraction";
+import { claimKey, type ClaimMember, type DocumentAdmission, type DocumentResults, type UnifiedClaim, type UnifiedSubject } from "@/lib/unified-extraction";
 
 type PageCandidate = Extract<Candidate, { kind: "ATTRIBUTE" }>;
 type DisplayValue = { value: UnifiedClaim["canonical_value"]; unit: string | null; value_type?: string };
@@ -28,6 +28,7 @@ export type DocumentEquipment = {
   summary: string[];
   locations: TextLocation[];
   availability: { disposition: "held" | "excluded"; label: string; reason: string; tone: "yellow" | "gray" } | null;
+  extractionOutcome: "completed" | "partial" | "invalid" | null;
   unitPages: number[];
 };
 
@@ -226,6 +227,8 @@ export function documentEquipment(data: DocumentResults, registry?: Registry) {
   const definitions = new Map(registry?.equipment_types.map((definition) => [definition.key, definition]));
   const decisions = new Map(data.plan?.manifest.decisions.map((decision) => [decision.ordinal, decision]));
   const units = new Map(data.plan?.manifest.units.map((unit) => [unit.unit.unit_id, unit.pages]));
+  const outcomes = new Map(data.admissions.flatMap((result) =>
+    result.equipment_results?.map((owner) => [owner.unit_id, owner.status] as const) ?? []));
   const equipment = new Map<string, DocumentEquipment>();
 
   for (const subject of data.inventory) {
@@ -233,6 +236,7 @@ export function documentEquipment(data: DocumentResults, registry?: Registry) {
     const equipmentName = definition?.display_name ?? title(subject.equipment_type);
     const decision = decisions.get(subject.ordinal);
     const disposition = decision?.disposition;
+    const unitId = decision?.unit_id;
     equipment.set(subject.occurrence_id, {
       group: {
         group_id: subject.occurrence_id, kind: "EQUIPMENT", registry_type: subject.equipment_type,
@@ -253,7 +257,8 @@ export function documentEquipment(data: DocumentResults, registry?: Registry) {
         reason: availabilityReasons[decision.reason] ?? "Attribute extraction was unavailable for this equipment. See Run Logs for details.",
         tone: disposition === "excluded" ? "gray" : "yellow",
       } : null,
-      unitPages: (decision?.unit_id ? units.get(decision.unit_id) : undefined) ?? [],
+      extractionOutcome: disposition === "routed" && unitId ? outcomes.get(unitId) ?? null : null,
+      unitPages: (unitId ? units.get(unitId) : undefined) ?? [],
     });
   }
 
@@ -272,6 +277,39 @@ export function documentEquipment(data: DocumentResults, registry?: Registry) {
   }
   addCardSummaries(equipment);
   return equipment;
+}
+
+const batchRowIssues = new Set([
+  "unknown_or_invalid_equipment_id", "duplicate_equipment_id", "invalid_equipment_result", "missing_equipment_id",
+]);
+
+export function documentDiagnosticLocations(
+  result: DocumentAdmission, plan: DocumentResults["plan"], equipment: ReadonlyMap<string, DocumentEquipment>,
+) {
+  const units = plan?.manifest.units ?? [];
+  const batch = plan?.manifest.batches?.find((entry) => entry.unit_key === result.unit_key);
+  const owners = new Map(batch?.unit_ids.map((id, index) => {
+    const occurrence = units.find(({ unit }) => unit.unit_id === id)?.unit.member_ids[0];
+    const admitted = result.equipment_results?.find((owner) => owner.unit_id === id);
+    return [`E${index + 1}`, {
+      name: occurrence ? equipment.get(occurrence)?.group.label : undefined,
+      responseRow: admitted?.response_ordinal,
+    }];
+  }));
+  return result.diagnostics.map((issue) => {
+    if (!batch) {
+      return [issue.ordinal != null ? `Entry ${issue.ordinal}` : null,
+        issue.source_ordinal != null ? `Source ${issue.source_ordinal}` : null].filter(Boolean);
+    }
+    const owner = issue.equipment_id ? owners.get(issue.equipment_id) : undefined;
+    const rowIssue = batchRowIssues.has(issue.code);
+    const responseRow = rowIssue ? issue.ordinal : owner?.responseRow;
+    return [
+      owner?.name ?? (issue.equipment_id && responseRow == null ? "Batch member" : null),
+      responseRow != null ? `Response row ${responseRow}` : null,
+      !rowIssue && issue.ordinal != null ? `Assertion ${issue.ordinal}` : null,
+    ].filter(Boolean);
+  });
 }
 
 export function filterDocumentEquipment(equipment: ReadonlyMap<string, DocumentEquipment>, filters: EvidenceFilters, page?: number) {
