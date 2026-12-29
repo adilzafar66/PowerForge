@@ -484,6 +484,63 @@ or clipping. Stop on uncertain settlement. This preparation makes no provider re
 activates no batch dispatch and does not authorize I.7C. Keep the four-member default until
 the controlled comparison is reviewed.
 
+#### I.7B.1 live stress-test results
+
+All seven frozen counts passed at 4,076–8,640 input tokens. The full-output reservation was
+US$1.182789 against the US$1.57 ceiling. All seven pinned Terra Low generations settled with
+one request in flight and zero retries. New spend was US$0.096084 for 35,909 input tokens and
+12,035 output tokens (1,067 reasoning tokens). Counts took 4.26 seconds in total and generations
+took 148.19 seconds. Standard Terra pricing and the free count endpoint were reverified.
+[Terra model and pricing](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [Exact-input counts](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
+
+| Case and arm | Supported core recall | Supported assertion precision | Additional supported assertions | Input / output / reasoning tokens | Cost (USD) | Sequential generation seconds | Minimum output headroom |
+|---|---:|---:|---:|---|---:|---:|---:|
+| Breakers, individual | 25/25 | 41/42 | 16 | 34,447 / 4,868 / 1,273 | .058787 | 70.18 | 31,861 |
+| Breakers, two batches of four | 25/25 | 41/42 | 16 | 10,589 / 3,105 / 228 | .026114 | 36.03 | 31,199 |
+| Breakers, batch of eight | 25/25 | 25/25 | 0 | 6,561 / 1,806 / 166 | .015591 | 21.13 | 30,962 |
+| Meter centres, archived individuals | 16/16 | 73/75 | 57 | 28,720 / 8,380 / 603 | .070620 | 98.52 | 30,487 |
+| Meter centres, first batch | 16/16 | 64/66 | 48 | 8,640 / 6,188 / 92 | .039580 | 69.88 | 26,580 |
+| Meter centres, identical repeat | 16/16 | 68/70 | 52 | 8,640 / 6,236 / 82 | .039820 | 70.14 | 26,532 |
+
+Comparison rows include reused receipts. Output includes reasoning. Minimum headroom is
+32,768 minus the largest output in that arm. Across both cases, supported core recall was
+41/41 with individuals, with two four-breaker batches plus the meter-centre repeat, and with
+one eight-breaker batch plus the same repeat. Pooled supported precision was respectively
+114/117, 109/112 and 93/95. The two batch comparisons share the meter-centre repeat, and
+the complete configurations have different supplemental coverage.
+
+The eight-breaker batch reduced breaker cost by 40.3% and sequential generation time by
+41.3% relative to the two four-member batches. It preserved the supported field count at
+each of the eight positions, including circuit 9's separately cited 250 A sensor and 200 A
+trip. There was no missing, duplicated, rejected or cross-attributed equipment, and no output
+truncation. The batch omitted manufacturer and molded-case construction for all eight owners,
+losing 16 supported supplemental assertions and explaining the higher precision on fewer
+claims. The circuit 9 electronic-trip assertion in the other arms did not distinguish the
+requested change from a confirmed configuration. The eight-member arm retained it as
+unresolved. The supplemental loss was uniform across positions with ample cap headroom.
+
+The meter-centre repeat restored the MC54L model for all four owners. Both batch runs omitted
+the assembly type for all four and reported the tap-box and vertical-bus 1,200 A ratings
+together with both roles labelled. The individual controls reported the two roles separately
+for three owners and together for one. Across the 16 named targets, semantic coverage was
+15/16 individual, 8/16 first batch, and 12/16 repeat. Those counts include four tap-box current
+targets already counted in core recall and are not added to it. Both batch runs preserved the
+65 kA tap-box versus 22 kA stack distinction, but repeated the insufficiently qualified
+single-phase claim on the two meter centres with the optional fourth-wire kit listed in the
+order. The identical input recovered one class of detail in this repeat while the assembly
+classification omission persisted.
+
+No response in the scored arms supplied a calculated assertion. Live calculation fidelity
+remains unqualified. Retain four-member batches as the general limit. Eight members preserved
+this schedule's core fields with substantial additional savings, but the consistent loss of
+useful supplemental fields makes a general breaker exception premature. One test on one
+schedule, plus a single byte-identical meter-centre repeat, cannot establish recurrence rates.
+
+The live runner's offline replay rebuilt the frozen requests and verified all raw receipts and
+admissions. Independent rerunning of the source-adjudicated comparison reproduced the private
+score file byte for byte. The raw results, engineering judgments and scores remain in the
+private I.7B.1 directory. Production defaults and dispatch remain unchanged.
+
 ## 5. Evidence and engineering review
 
 Maintain independent states for response completion, structural admission, registry mapping, localization, applicability and engineer disposition. A successful request, matching scalar or matching text fragment cannot by itself establish engineering correctness.
