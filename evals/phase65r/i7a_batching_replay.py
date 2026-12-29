@@ -29,6 +29,46 @@ def _estimate(request, source):
     return (text + patches, text + 2 * patches)
 
 
+def archived_plan(source_dir, archive, cohort, receipt, transport):
+    """Rebuild the production plan directly from a receipt and its original source blocks."""
+    name = receipt["key"]
+    entry = receipt["entry"]
+    expected = entry.get("source_sha256", entry.get("sha256"))
+    count = entry.get("page_count", len(entry["pages"]))
+    data = (source_dir / f"{name}.pdf").read_bytes()
+    raw = (archive / name / "provider-response.bin").read_bytes()
+    archived_request = (archive / name / "request.json").read_bytes()
+    archived_count = (archive / name / "count-request.json").read_bytes()
+    if tuple(map(digest, (data, raw, archived_request, archived_count))) != (
+        expected,
+        receipt["response_sha256"],
+        receipt["request_sha256"],
+        receipt["count_sha256"],
+    ):
+        raise ValueError(f"Archived binding mismatch for {name}")
+    binding = SourceBinding(
+        project_id=f"offline:{cohort}",
+        revision_id="frozen",
+        revision_document_id=name,
+        processing_run_id="original-rendition",
+        source_sha256=expected,
+        page_ids=tuple(f"{name}:{n}" for n in range(1, count + 1)),
+    )
+    source = prepare_source(data, binding)
+    request = build_recognition_request(source)
+    # I.6A intentionally changed recognition instructions. The source blocks must match.
+    if (
+        json.loads(request.wire)["input"][0]["content"][1:]
+        != json.loads(archived_request)["input"][0]["content"][1:]
+    ):
+        raise ValueError(f"Source blocks differ from archived recognition for {name}")
+    recognition = admit_recognition(request, raw, result_id=receipt["response_sha256"])
+    if recognition.status == "invalid":
+        raise ValueError(f"Archived recognition did not admit for {name}")
+    plan = plan_extraction(source, recognition, limits=transport)
+    return source, recognition, plan
+
+
 def replay(source_dir, archive_dir):
     transport = limits(Settings(_env_file=None))
     documents = []
@@ -36,40 +76,9 @@ def replay(source_dir, archive_dir):
         archive = archive_dir / cohort / "live"
         for receipt in json.loads((archive / "results.json").read_bytes()):
             name = receipt["key"]
-            entry = receipt["entry"]
-            expected = entry.get("source_sha256", entry.get("sha256"))
-            count = entry.get("page_count", len(entry["pages"]))
-            data = (source_dir / f"{name}.pdf").read_bytes()
-            raw = (archive / name / "provider-response.bin").read_bytes()
-            archived_request = (archive / name / "request.json").read_bytes()
-            archived_count = (archive / name / "count-request.json").read_bytes()
-            if tuple(map(digest, (data, raw, archived_request, archived_count))) != (
-                expected,
-                receipt["response_sha256"],
-                receipt["request_sha256"],
-                receipt["count_sha256"],
-            ):
-                raise ValueError(f"Archived binding mismatch for {name}")
-            binding = SourceBinding(
-                project_id=f"offline:{cohort}",
-                revision_id="frozen",
-                revision_document_id=name,
-                processing_run_id="original-rendition",
-                source_sha256=expected,
-                page_ids=tuple(f"{name}:{n}" for n in range(1, count + 1)),
+            source, recognition, plan = archived_plan(
+                source_dir, archive, cohort, receipt, transport
             )
-            source = prepare_source(data, binding)
-            request = build_recognition_request(source)
-            # I.6A intentionally changed recognition instructions. The source blocks must match.
-            if (
-                json.loads(request.wire)["input"][0]["content"][1:]
-                != json.loads(archived_request)["input"][0]["content"][1:]
-            ):
-                raise ValueError(f"Source blocks differ from archived recognition for {name}")
-            recognition = admit_recognition(request, raw, result_id=receipt["response_sha256"])
-            if recognition.status == "invalid":
-                raise ValueError(f"Archived recognition did not admit for {name}")
-            plan = plan_extraction(source, recognition, limits=transport)
             batch_plan = plan_batches(source, recognition, plan)
             if batch_plan != plan_batches(source, recognition, plan):
                 raise ValueError(f"Non-reproducible batch plan for {name}")

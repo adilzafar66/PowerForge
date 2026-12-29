@@ -335,6 +335,84 @@ one in flight, zero retries, with the current 60,000 input and 32,768 output lim
 standard rates the full reservation is at most US$3.3576. Obtain approval and verify applicable
 pricing and input counts before any calls.
 
+
+#### I.7B controlled live comparison
+
+The trial used three four-member batches chosen directly from the production replay. The identical
+LV breaker case was Eaton mixed 2 (F1–F4, page 13). The overlap case was Schneider distribution
+(800a MDB circuits 5, 6 and 8 on page 8, circuit 9 on pages 2 and 8). The non-breaker case was
+Schneider mixed (MC-L1 and MC-L4 on pages 44, 46 and 47, MC-L2 and MC-L5 on pages 44, 47 and 48).
+Equipment contexts, per-owner source pages, registry guidance and Terra Low settings were bound to
+the production individual controls. The batch arm used the I.7A prompt and wrapper without changes.
+
+The 15 generation bodies, 15 count bodies and source-reviewed reference were frozen under
+`a17889ddd9f40bc2d0f6fc48a60c658dfb3018fe1584b147d3fae5a463dde1cb`. The reference contained
+69 owner-specific fields (40 Eaton, 13 Schneider breakers, 16 meter centers). It reused the H.6
+corrected breaker reference and defined a private focused meter-center reference based on the
+original H.11 source files. Meter-center support distinguishes tap-box specifications from stack or
+link ratings. All additional non-null claims were reviewed independently against the
+original PDFs. Recall counts supported frozen fields once per owner. Precision includes verified
+additional assertions and excludes abstentions and duplicate equivalent claims. Structural
+admission is reported separately from engineering support.
+
+All 15 free exact counts passed at 4,074–8,640 tokens. The full-output reservation was
+US$2.540081 under the US$3.36 ceiling, with one request in flight and zero retries. Standard
+pricing was US$1 per million uncached input tokens, US$0.05 per million cached input tokens, and
+US$5 per million output tokens. The 60,000-token gate is below the 272,000-token Standard
+long-context threshold. [Terra model and pricing](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [Exact-input counts](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
+
+
+All 15 generations completed. There were no missing, duplicated or rejected equipment rows,
+rejected assertions, detected cross-equipment transfers or output truncations. The largest
+response was 6,188 tokens including reasoning. Neither arm submitted a calculated assertion, so
+calculation fidelity was untested in this trial.
+
+| Case | Supported recall, individual → batch | Supported precision, individual → batch | Input / output / reasoning tokens, individual → batch | Cost (USD), individual → batch | Sequential generation seconds, individual → batch |
+|---|---:|---:|---|---:|---:|
+| Identical-page breakers | 30/40 → 30/40 | 34/38 → 34/38 | 16,310 / 4,685 / 1,222 → 4,483 / 3,175 / 217 | .039735 → .020358 (48.8% saved) | 56.56 → 36.76 (35.0% saved) |
+| Overlapping-page breakers | 13/13 → 13/13 | 21/22 → 21/22 | 18,128 / 2,444 / 587 → 6,200 / 1,536 / 95 | .030348 → .013880 (54.3% saved) | 31.41 → 17.88 (43.1% saved) |
+| Meter-center buses | 16/16 → 16/16 | 73/75 → 64/66 | 28,720 / 8,380 / 603 → 8,640 / 6,188 / 92 | .070620 → .039580 (44.0% saved) | 98.52 → 69.88 (29.1% saved) |
+| **Pooled** | **59/69 → 59/69** | **128/135 → 119/126** | **63,158 / 15,509 / 2,412 → 19,323 / 10,899 / 404** | **.140703 → .073818 (47.5% saved)** | **186.50 → 124.53 (33.2% saved)** |
+
+Batching reduced generation calls by 75%, input tokens by 69.4%, output tokens by 29.7%, and
+reasoning tokens by 83.3%. Output totals include reasoning. Both arms together cost US$0.214521
+from settled usage at Standard rates and took 311.03 seconds of sequential generation plus
+7.46 seconds for exact counts. These latency savings compare sequential execution. They do
+not estimate a concurrent individual workflow.
+
+No frozen field changed from supported to unsupported or vice versa. Paired supported field
+counts at batch positions 1–4 were 15/17, 15/17, 14/17 and 15/18 in both arms. Supported-field
+origin alignment was 57/59 individual and 59/59 batch. The batch gave nine fewer independently
+supported supplemental assertions overall, all in the meter-center case. It omitted the
+meter-center type and separately identified meter-stack model, and it condensed the 1,200 A
+tap-box and vertical-bus ratings into one condition. Both arms kept 65 kA tap-box SCCR
+separate from 22 kA meter-stack SCCR. The batch retained each L1/L4 or L2/L5 stack count in its
+source anchors and did not apply the wrong tap-box model.
+
+Both Eaton arms cited the correct frame-order-code location but misread the same code for all
+four breakers. They omitted the rated-voltage field while preserving 600 V on the 35 kA
+interrupting ratings. They also left two 500 A scheduled trips unresolved against the 600 A
+release description, although the source distinguishes AT from release rating. This was a
+shared engineering interpretation failure. Both Schneider breaker arms preserved the 150/175/200 A
+schedule differences and the 250 A sensor on circuit 9. Both asserted an electronic trip
+without qualifying the requested change. Both meter-center arms reported one phase on L2/L5
+without establishing the effect of the ordered fourth-wire kits. The batch cited the kit in
+both assertions but still failed to qualify the phase claim. The selected component dimension
+basis differed on some meter centers (case depth versus overall depth); the original citations
+identify the respective drawing dimensions.
+
+The trial supports retaining Strategy B for bounded qualification, with the individual path as
+a control. The evidence shows substantial savings and no core field or ownership loss in these
+pairs, alongside a narrower supplemental inventory in the batch arm. One paired draw per case
+cannot identify which differences would recur. Defer a production default until qualification
+includes denser outputs, calculation-heavy equipment and meaningful supplemental coverage.
+
+Reproduce using the `replay` mode of `evals.phase65r.i7b_qualification` with the original
+source directory, private archive root and I.7B run directory. Then run
+`evals.phase65r.i7b_score` on the verified replay and private source judgments. The exact
+request previews, raw responses, receipts, assertion dispositions and human-readable field
+comparison remain in the private archive. No production dispatch or frontend changes were made.
+
 ## 5. Evidence and engineering review
 
 Maintain independent states for response completion, structural admission, registry mapping, localization, applicability and engineer disposition. A successful request, matching scalar or matching text fragment cannot by itself establish engineering correctness.
