@@ -5,6 +5,7 @@ import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from io import BytesIO
@@ -26,6 +27,7 @@ from powerforge_document_processing.models import (
     RevisionDocument,
 )
 from powerforge_document_processing.storage import InMemoryObjectStorage
+from powerforge_extraction import stage_execution
 from powerforge_extraction.errors import ExtractionConflict, ExtractionDisabled
 from powerforge_extraction.models import ExtractionRun, ExtractionWorkUnit
 from powerforge_extraction.operation_models import ExtractionOperation, OperationItem
@@ -33,7 +35,8 @@ from powerforge_extraction.operation_plan import DEFAULT_PROFILE
 from powerforge_extraction.orchestration import ExtractionCoordinator
 from powerforge_extraction.response_audit import ResponseAudit
 from powerforge_extraction.unified import execution as execute
-from powerforge_extraction.unified import launch
+from powerforge_extraction.unified import launch, persistence
+from powerforge_extraction.unified.batching import LEGACY_BATCH_VERSION, BatchRequest
 from powerforge_extraction.unified.persistence import (
     CITATIONS,
     read_claims,
@@ -42,6 +45,7 @@ from powerforge_extraction.unified.persistence import (
 )
 from powerforge_extraction.unified.source import digest
 from powerforge_shared.config import Settings
+from test_migration_0006 import _alembic
 from test_migration_0006 import scratch_url as scratch_url
 from test_unified_extraction import _assertion, _pdf, _provider, _row
 from test_unified_extraction_persistence import database as database
@@ -948,7 +952,7 @@ def test_batch_dispatch_preserves_ownership_and_partial_progress(batched):
     op = start(batched, pages=None)
     provider = Provider(
         rows=[
-            _row(pages=(1, 3), tag="MAIN"),
+            _row(pages=(1, 2, 3), tag="MAIN"),
             _row(pages=(1,), tag="BRANCH"),
             _row(pages=(1,), tag="SPARE"),
             _row(pages=(1,), scope="reference", tag="REFERENCE"),
@@ -959,7 +963,7 @@ def test_batch_dispatch_preserves_ownership_and_partial_progress(batched):
     control(batched, op)
     (batch,) = jobs(batched, op, "ATTRIBUTE_EXTRACTION")
     assert batch.unit_key.startswith("ATTRIBUTE_EXTRACTION:batch:")
-    assert batch.page_numbers == [1, 3]
+    assert batch.page_numbers == [1, 2, 3]
     enqueue = Mock()
     with batched[0].begin() as session:
         assert ExtractionCoordinator(session, batched[3]).dispatch(enqueue) == 1
@@ -1210,3 +1214,47 @@ def test_batch_rebuild_does_not_reload_unrelated_cached_pages(batched):
     assert info["group_quantities"] == [3]
     assert info["extraction_completed"] == 2 and info["extraction_failed"] == 1
     assert len(provider.counted) == len(provider.generated) == 2
+
+
+def test_migration_rebuilds_and_dispatches_an_already_sealed_legacy_batch(
+    batched, scratch_url, monkeypatch
+):
+    old_head = "65_0024_attribute_batches"
+    _alembic(scratch_url, "downgrade", old_head)
+    provider = Provider()
+    current_plan = persistence.plan_batches
+
+    def legacy_binding(*args):
+        plan = current_plan(*args)
+        return replace(
+            plan,
+            requests=tuple(
+                replace(request, version=LEGACY_BATCH_VERSION)
+                if isinstance(request, BatchRequest)
+                else request
+                for request in plan.requests
+            ),
+        )
+
+    with monkeypatch.context() as patch:
+        patch.setattr(stage_execution, "EXTRACTION_DATABASE_HEAD", old_head)
+        patch.setattr(launch, "BATCH_VERSION", LEGACY_BATCH_VERSION)
+        patch.setattr(execute, "BATCH_VERSION", LEGACY_BATCH_VERSION)
+        patch.setattr(persistence, "plan_batches", legacy_binding)
+        op = start(batched)
+        worker(batched, jobs(batched, op)[0], provider)
+        control(batched, op)
+    (batch,) = jobs(batched, op, "ATTRIBUTE_EXTRACTION")
+    with batched[0]() as session:
+        plan = read_plan(session, batch.run_id)
+    _alembic(scratch_url, "upgrade", stage_execution.EXTRACTION_DATABASE_HEAD)
+    worker(batched, batch, provider)
+    control(batched, op)
+    assert len(provider.generated) == len(provider.counted) == 2
+    assert status(batched, op)["items"][0]["extraction_completed"] == 2
+    with batched[0]() as session:
+        assert read_plan(session, batch.run_id) == plan
+        result = read_result_history(session, batch.run_id)[-1]
+        assert result["status"] == "completed"
+        assert digest(provider.generated[-1]) == plan["manifest"]["batches"][0]["request_hash"]
+        assert len(result["equipment_results"]) == 2

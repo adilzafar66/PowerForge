@@ -27,7 +27,7 @@ from powerforge_extraction.response_audit import RetainedOutput, audit_prefix
 from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES
 
 from .admission import SourceDescription
-from .batching import BATCH_VERSION, BatchRequest, rebuild_batch
+from .batching import BATCH_VERSION, LEGACY_BATCH_VERSION, BatchRequest, rebuild_batch
 from .launch import MODE, enqueue_attempt, load_source, still_in_scope, transport_policy
 from .persistence import (
     BATCH_OWNERS,
@@ -130,7 +130,8 @@ def _fail(work, timestamp, reason, *, cancel=False):
 def _batch_authorized(settings, operation):
     strategy = operation.policy.get("attribute_batching")
     return strategy is None or (
-        strategy == BATCH_VERSION and settings.extraction_unified_batching_enabled
+        strategy in {BATCH_VERSION, LEGACY_BATCH_VERSION}
+        and settings.extraction_unified_batching_enabled
     )
 
 
@@ -179,7 +180,9 @@ def _request(session, storage, binding):
             build_attribute_request(source, recognition, occurrence_ids=(unit_id,), limits=limits)
             for unit_id in batch["unit_ids"]
         )
-        request = rebuild_batch(source, recognition, controls, limits)
+        request = rebuild_batch(
+            source, recognition, controls, limits, version=operation.policy["attribute_batching"]
+        )
         if (
             request.identity != batch["batch_id"]
             or request.request.body_sha256 != batch["request_hash"]
@@ -519,7 +522,9 @@ def _settle(session, settings, unit_id, request, raw, token):
                     else PROFILE.attribute_prompt_version
                 ),
                 prompt_hash=payload.body_sha256,
-                schema_version=BATCH_VERSION if isinstance(request, BatchRequest) else PROFILE.key,
+                schema_version=request.version
+                if isinstance(request, BatchRequest)
+                else PROFILE.key,
                 outcome=AICallOutcome.SUCCEEDED,
                 started_at=work.started_at,
                 finished_at=timestamp,

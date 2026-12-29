@@ -7,7 +7,6 @@ from decimal import Decimal
 from pathlib import Path
 
 from powerforge_extraction.identities import identity_hash
-from powerforge_extraction.unified.batching import BatchRequest, plan_batches
 from powerforge_extraction.unified.launch import limits
 from powerforge_extraction.unified.profile import PROFILE
 from powerforge_extraction.unified.provider import INPUT, MILLION, OUTPUT, reserve_cost
@@ -23,6 +22,7 @@ from .i7b_qualification import (
     OUTPUT_LIMIT,
     Trial,
     freeze_or_verify,
+    frozen_batch,
     settle,
     trials,
 )
@@ -48,22 +48,10 @@ def _breaker_trials(sources, archive):
         return tuple(ordinals[member.control.unit.unit_id] for member in batch.members)
 
     four = [
-        item
-        for item in plan_batches(source, recognition, plan).requests
-        if isinstance(item, BatchRequest)
-        and members(item) in (BREAKER_ORDINALS[:4], BREAKER_ORDINALS[4:])
+        frozen_batch(source, recognition, plan, selected)
+        for selected in (BREAKER_ORDINALS[:4], BREAKER_ORDINALS[4:])
     ]
-    (eight,) = [
-        item
-        for item in plan_batches(
-            source, recognition, plan, experimental_eight_breakers=True
-        ).requests
-        if isinstance(item, BatchRequest) and members(item) == BREAKER_ORDINALS
-    ]
-    if [members(batch) for batch in four] != [BREAKER_ORDINALS[:4], BREAKER_ORDINALS[4:]]:
-        raise ValueError("The four-member controls differ from the unchanged production routing")
-    if [m.control for batch in four for m in batch.members] != [m.control for m in eight.members]:
-        raise ValueError("The four- and eight-member requests do not use identical owner controls")
+    eight = frozen_batch(source, recognition, plan, BREAKER_ORDINALS)
 
     common = {
         "document": DOCUMENT,

@@ -3,11 +3,12 @@
 import argparse
 import json
 from collections import Counter
+from dataclasses import replace
 from math import ceil
 from pathlib import Path
 
 from powerforge_extraction.unified.admission import admit_recognition
-from powerforge_extraction.unified.batching import BatchRequest, plan_batches
+from powerforge_extraction.unified.batching import BATCH_VERSION, BatchRequest, plan_batches
 from powerforge_extraction.unified.launch import limits
 from powerforge_extraction.unified.provider import INPUT, MILLION
 from powerforge_extraction.unified.requests import build_recognition_request
@@ -80,7 +81,8 @@ def replay(source_dir, archive_dir):
                 source_dir, archive, cohort, receipt, transport
             )
             batch_plan = plan_batches(source, recognition, plan)
-            if batch_plan != plan_batches(source, recognition, plan):
+            shuffled = replace(plan, requests=tuple(reversed(plan.requests)))
+            if batch_plan != plan_batches(source, recognition, shuffled):
                 raise ValueError(f"Non-reproducible batch plan for {name}")
             batches = [item for item in batch_plan.requests if isinstance(item, BatchRequest)]
             after = [
@@ -96,6 +98,7 @@ def replay(source_dir, archive_dir):
             ]
             documents.append(
                 {
+                    "strategy": BATCH_VERSION,
                     "cohort": cohort,
                     "document": name,
                     "dispositions": dict(Counter(row.disposition for row in plan.decisions)),

@@ -1,9 +1,12 @@
-"""Offline Stage 2 Strategy B planning and admission. No worker integration."""
+"""Parent-aware Stage 2 planning and versioned batch admission."""
 
 import json
 from collections import Counter, defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from fractions import Fraction
+from heapq import heappop, heappush
+from itertools import combinations
 
 from powerforge_extraction.identities import canonical_json, identity_hash
 
@@ -20,7 +23,8 @@ from .requests import RequestCapacityError, UnifiedRequest, _build, _context
 from .routing import ExtractionPlan
 from .source import PreparedSource
 
-BATCH_VERSION = "stage2-page-overlap-v1"
+LEGACY_BATCH_VERSION = "stage2-page-overlap-v1"
+BATCH_VERSION = "stage2-parent-overlap-v2"
 MAX_MEMBERS = 4
 OUTPUT_ALLOWANCE_PER_MEMBER = 8192
 # Planning sensitivity only. Terra's exact vision token count is provider-side.
@@ -79,12 +83,13 @@ class BatchRequest:
     request: UnifiedRequest
     members: tuple[BatchMember, ...]
     estimated_input: int
+    version: str = BATCH_VERSION
 
     @property
     def identity(self) -> str:
         return identity_hash(
             [
-                BATCH_VERSION,
+                self.version,
                 self.request.identity,
                 [(member.equipment_id, member.control.identity) for member in self.members],
             ]
@@ -107,7 +112,9 @@ def estimate_input(request: UnifiedRequest) -> int:
     return len(request.count_wire) - sum(map(len, urls)) + len(urls) * IMAGE_TOKEN_ALLOWANCE
 
 
-def _build_batch(source, recognition, rows, controls, limits, exact_counts):
+def _build_batch(
+    source, recognition, rows, controls, limits, exact_counts, *, version=BATCH_VERSION
+):
     equipment_type = controls[0].unit.equipment_type
     owners = tuple(BatchMember(f"E{index}", control) for index, control in enumerate(controls, 1))
     subjects = []
@@ -162,22 +169,17 @@ def _build_batch(source, recognition, rows, controls, limits, exact_counts):
             else "batch_estimated_input_capacity"
         )
         raise RequestCapacityError(code, str(exc)) from exc
-    return BatchRequest(request, owners, estimate)
+    return BatchRequest(request, owners, estimate, version)
 
 
-def _compatible(left, right):
-    """Every member pair must have at least 50% Jaccard overlap."""
-    return all(
-        2 * len(set(a.pages).intersection(b.pages)) >= len(set(a.pages).union(b.pages))
-        for a in left
-        for b in right
-    )
-
-
-def rebuild_batch(source, recognition, controls, limits):
-    """Rebuild a sealed production batch from its exact individual request bindings."""
-    if not 2 <= len(controls) <= MAX_MEMBERS or not _compatible(controls, controls):
-        raise ValueError("Invalid production batch membership or overlap")
+def rebuild_batch(source, recognition, controls, limits, *, version=BATCH_VERSION):
+    """Rebuild the sealed member order without applying the current grouping preferences."""
+    if (
+        version not in {BATCH_VERSION, LEGACY_BATCH_VERSION}
+        or not 2 <= len(controls) <= MAX_MEMBERS
+        or any(not set(a.pages).intersection(b.pages) for a, b in combinations(controls, 2))
+    ):
+        raise ValueError("Invalid sealed batch version, membership or page overlap")
     identities = {control.unit.unit_id for control in controls}
     if len(identities) != len(controls) or any(
         control.unit.kind != "individual"
@@ -190,7 +192,53 @@ def rebuild_batch(source, recognition, controls, limits):
             "Batch controls must be distinct, same-type individuals from this document"
         )
     rows = {row.occurrence_id: row for row in recognition.occurrences}
-    return _build_batch(source, recognition, rows, controls, limits, {})
+    return _build_batch(source, recognition, rows, controls, limits, {}, version=version)
+
+
+def _pack(controls, rows, build, fallbacks):
+    """Rank compatible merges globally. A rejected merge leaves both partitions available."""
+    parents = [(rows[control.unit.unit_id].parent_assembly or "").strip() for control in controls]
+    pages = [frozenset(control.pages) for control in controls]
+    limit = min(MAX_MEMBERS, PROFILE.max_output_tokens // OUTPUT_ALLOWANCE_PER_MEMBER)
+    active = {(index,): control for index, control in enumerate(controls)}
+    candidates = []
+
+    def enqueue(left, right):
+        group = tuple(sorted(left + right))
+        if len(group) > limit:
+            return
+        overlap = min(
+            Fraction(len(pages[i] & pages[j]), len(pages[i] | pages[j]))
+            for i, j in combinations(group, 2)
+        )
+        if not overlap:
+            return
+        same_parent = bool(parents[group[0]]) and all(
+            parents[i] == parents[group[0]] for i in group
+        )
+        identical_pages = all(pages[i] == pages[group[0]] for i in group)
+        heappush(
+            candidates,
+            (-int(same_parent), -int(identical_pages), -overlap, -len(group), group, left, right),
+        )
+
+    for left, right in combinations(active, 2):
+        enqueue(left, right)
+    while candidates:
+        *_, group, left, right = heappop(candidates)
+        if left not in active or right not in active:
+            continue
+        members = tuple(controls[i] for i in group)
+        try:
+            batch = build(members)
+        except RequestCapacityError as exc:
+            fallbacks.append((tuple(member.unit.unit_id for member in members), exc.code))
+            continue
+        del active[left], active[right]
+        for other in active:
+            enqueue(other, group)
+        active[group] = batch
+    return active.values()
 
 
 def plan_batches(
@@ -199,9 +247,8 @@ def plan_batches(
     plan: ExtractionPlan,
     *,
     exact_counts: Mapping[str, int] | None = None,
-    experimental_eight_breakers: bool = False,
 ) -> BatchPlan:
-    """Pack routed individuals; an over-cap draft is split by keeping the feasible partitions."""
+    """Apply the current parent-aware strategy to the sealed recognition inventory."""
     if (
         source.identity != plan.source_identity
         or recognition.source_identity != source.identity
@@ -212,67 +259,40 @@ def plan_batches(
         raise ValueError("Batching requires the bound production extraction plan")
     rows = {row.occurrence_id: row for row in recognition.occurrences}
     exact_counts = {} if exact_counts is None else exact_counts
-    order = {request.unit.unit_id: index for index, request in enumerate(plan.requests)}
     buckets = defaultdict(list)
-    unchanged, fallbacks = [], []
+    outputs, fallbacks = [], []
     for control in plan.requests:
-        if control.unit.kind == "individual":
-            row = rows[control.unit.unit_id]
-            if (
-                control.source_identity != source.identity
-                or control.unit.recognition_result_identity != recognition.result_identity
-                or control.unit.member_ids != (row.occurrence_id,)
-                or control.unit.equipment_type != row.equipment_type
-                or row.kind != "individual"
-                or row.scope != "supplied"
-                or control.pages != tuple(sorted({loc.page for loc in row.sources}))
-            ):
-                raise ValueError("Individual control differs from the admitted occurrence")
-            buckets[control.unit.equipment_type, control.pages].append(control)
-        else:
-            unchanged.append(control)
+        if control.unit.kind != "individual":
+            outputs.append(control)
+            continue
+        row = rows[control.unit.unit_id]
+        if (
+            control.source_identity != source.identity
+            or control.unit.recognition_result_identity != recognition.result_identity
+            or control.unit.member_ids != (row.occurrence_id,)
+            or control.unit.equipment_type != row.equipment_type
+            or row.kind != "individual"
+            or row.scope != "supplied"
+            or control.pages != tuple(sorted({loc.page for loc in row.sources}))
+        ):
+            raise ValueError("Individual control differs from the admitted occurrence")
+        buckets[control.unit.equipment_type].append(control)
 
-    def pack(groups, *, overlap, equipment_type):
-        stress_test = experimental_eight_breakers and equipment_type == "LV_BREAKER"
-        max_members = 8 if stress_test else MAX_MEMBERS
-        per_member = (
-            OUTPUT_ALLOWANCE_PER_MEMBER // 2 if stress_test else OUTPUT_ALLOWANCE_PER_MEMBER
+    def ordinal(control):
+        return min(rows[member].ordinal for member in control.unit.member_ids)
+
+    def build(members):
+        return _build_batch(source, recognition, rows, members, plan.limits, exact_counts)
+
+    for equipment_type in sorted(buckets):
+        controls = sorted(buckets[equipment_type], key=ordinal)
+        outputs.extend(_pack(controls, rows, build, fallbacks))
+    outputs.sort(
+        key=lambda item: ordinal(
+            item.members[0].control if isinstance(item, BatchRequest) else item
         )
-        member_limit = min(max_members, PROFILE.max_output_tokens // per_member)
-        partitions = []
-        for members, preview in groups:
-            for index, (existing, _) in enumerate(partitions):
-                if len(existing) + len(members) > member_limit:
-                    continue
-                if overlap and not _compatible(existing, members):
-                    continue
-                merged = tuple(sorted(existing + members, key=lambda req: order[req.unit.unit_id]))
-                try:
-                    candidate = _build_batch(
-                        source, recognition, rows, merged, plan.limits, exact_counts
-                    )
-                except RequestCapacityError as exc:
-                    fallbacks.append((tuple(req.unit.unit_id for req in merged), exc.code))
-                    continue
-                partitions[index] = (merged, candidate)
-                break
-            else:
-                partitions.append((members, preview))
-        return partitions
-
-    typed = defaultdict(list)
-    for (equipment_type, _), controls in buckets.items():
-        typed[equipment_type].extend(
-            pack(
-                [((item,), None) for item in controls], overlap=False, equipment_type=equipment_type
-            )
-        )
-
-    outputs = [(order[item.unit.unit_id], item) for item in unchanged]
-    for equipment_type, groups in typed.items():
-        for members, preview in pack(groups, overlap=True, equipment_type=equipment_type):
-            outputs.append((order[members[0].unit.unit_id], preview or members[0]))
-    return BatchPlan(tuple(item for _, item in sorted(outputs)), tuple(dict.fromkeys(fallbacks)))
+    )
+    return BatchPlan(tuple(outputs), tuple(dict.fromkeys(fallbacks)))
 
 
 @dataclass(frozen=True, slots=True)

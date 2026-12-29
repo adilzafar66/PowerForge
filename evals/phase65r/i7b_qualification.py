@@ -11,7 +11,12 @@ from dotenv import dotenv_values
 
 from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.unified.admission import admit_attributes
-from powerforge_extraction.unified.batching import BatchRequest, admit_batch, plan_batches
+from powerforge_extraction.unified.batching import (
+    LEGACY_BATCH_VERSION,
+    BatchRequest,
+    _build_batch,
+    admit_batch,
+)
 from powerforge_extraction.unified.launch import limits
 from powerforge_extraction.unified.profile import PROFILE
 from powerforge_extraction.unified.provider import generation_usage, reserve_cost
@@ -56,6 +61,25 @@ class Trial:
         return reserve_cost(count)
 
 
+def frozen_batch(source, recognition, plan, ordinals):
+    """Reconstruct explicit historical case membership, without running a legacy planner."""
+    rows = {row.occurrence_id: row for row in recognition.occurrences}
+    controls = {
+        rows[item.unit.unit_id].ordinal: item
+        for item in plan.requests
+        if item.unit.kind == "individual"
+    }
+    return _build_batch(
+        source,
+        recognition,
+        rows,
+        tuple(controls[index] for index in ordinals),
+        plan.limits,
+        {},
+        version=LEGACY_BATCH_VERSION,
+    )
+
+
 def trials(sources, archive):
     requests = []
     transport = limits(Settings(_env_file=None))
@@ -64,13 +88,7 @@ def trials(sources, archive):
         receipt = next(item for item in read_json(live / "results.json") if item["key"] == document)
         source, recognition, plan = archived_plan(sources, live, cohort, receipt, transport)
         rows = {row.occurrence_id: row for row in recognition.occurrences}
-        matches = [
-            item
-            for item in plan_batches(source, recognition, plan).requests
-            if isinstance(item, BatchRequest)
-            and tuple(rows[m.control.unit.unit_id].ordinal for m in item.members) == ordinals
-        ]
-        (batch,) = matches
+        batch = frozen_batch(source, recognition, plan, ordinals)
         members = []
         for member in batch.members:
             control = member.control

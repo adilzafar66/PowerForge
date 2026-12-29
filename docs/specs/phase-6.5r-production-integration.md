@@ -164,7 +164,7 @@ Preserve each member's identifying sources and the evidence establishing shared 
 
 ### H.11D handoff
 
-Build one request per automatically planned extraction unit unless it belongs to a sealed Strategy B provider batch. The following H.11D structure applies to an individual request. The first `input_text` value is the concatenation of the following four parts, with literal LF characters where shown in the JSON strings.
+Build one request per automatically planned extraction unit unless it belongs to a sealed Stage 2 provider batch. The following H.11D structure applies to an individual request. The first `input_text` value is the concatenation of the following four parts, with literal LF characters where shown in the JSON strings.
 
 ```json
 [
@@ -543,6 +543,8 @@ private I.7B.1 directory. Production defaults and dispatch remain unchanged.
 
 ### I.7C production integration
 
+The following records the I.7C Strategy B baseline. I.7D supersedes its grouping rules.
+
 Server setting `EXTRACTION_UNIFIED_BATCHING_ENABLED` defaults to false. When enabled alongside
 unified extraction, the preview and consent pin Strategy B for the operation. Existing operations
 keep the strategy already authorized. Turning the flag off stops further work on opted-in
@@ -592,6 +594,68 @@ requests. Production activation requires separate qualification of the deployed 
 control worker and storage together. The live calculation-fidelity gap and the observed loss of
 supplemental coverage remain qualification limits. No live production calls, data migration or
 activation are part of I.7C.
+
+### I.7D parent-aware batching
+
+New opted-in operations use Strategy D (`stage2-parent-overlap-v2`). Retain the existing
+server flag, off by default, without a strategy selector. Only individually routed,
+same-type occurrences in a document may batch. Each batch has up to four members,
+and every pair must share at least one authorized source page. A chain of overlaps
+does not establish pairwise compatibility.
+
+Rank feasible merges by a common nonblank reported parent, identical page sets, then
+stronger overlap. Compare parent labels exactly after trimming surrounding whitespace.
+Missing parents neither match one another nor prevent batching. Parent text remains an
+unverified recognition observation. Different-parent combinations can proceed once no
+compatible same-parent merge remains. Rank overlap by the weakest pairwise Jaccard score
+in the proposed batch. Prefer fuller merges on equivalent scores, then break ties by the
+immutable recognition ordinals. Member order and plan bindings depend on those ordinals,
+independently of how the worker enumerates the routed requests. Proximity is deferred.
+
+Persist the current version through the operation policy and batch identity. The new
+database guard allows a new batch only if the operation authorized Strategy D and the
+stored members meet the same-document, same-type, eligibility, pairwise-page and
+capacity-shape rules. Existing sealed Strategy B batches keep their version, member order,
+hashes, and execution and recovery path. Rebuilding one does not run a legacy planner.
+A legacy operation with recognition ahead of an unsealed Stage 2 plan retains its original
+individual request path. Capacity rejection, pre-dispatch individual fallback, group and
+common-configuration behavior, per-owner evidence admission and billing retain their
+existing rules.
+
+#### Twelve-document offline replay
+
+Use the original H.9F and H.11B recognition receipts and authorized source pages from
+the I.7A replay. Counts cover all Stage 2 requests, including the seven unchanged quantity-group
+requests. Input estimates use the same text and vision sensitivities as I.7A. The
+I.7B and I.7B.1 replays still reproduce the original sealed Strategy B request bodies and receipts.
+
+| Document | Batched / eligible individuals | Requests, individual → D | Page transmissions, individual → D | Batch sizes | Estimated input tokens saved |
+|---|---:|---:|---:|---|---:|
+| Delta transformer | 0/1 | 1 → 1 | 4 → 4 | — | 0 |
+| Triton transformer | 0/2 | 4 → 4 | 11 → 11 | — | 0 |
+| Bussmann fuse | 0/0 | 0 → 0 | 0 → 0 | — | 0 |
+| ATS drawings | 0/0 | 0 → 0 | 0 → 0 | — | 0 |
+| Schneider distribution | 18/30 | 30 → 18 | 41 → 29 | 3×2, 3×4 | 110,087–122,183 |
+| Eaton mixed 2 | 13/15 | 15 → 6 | 39 → 22 | 1×2, 1×3, 2×4 | 94,725–109,413 |
+| Teksan generator | 2/6 | 6 → 5 | 50 → 46 | 1×2 | 15,003–19,035 |
+| UPS mixed | 8/10 | 12 → 7 | 68 → 47 | 2×2, 1×4 | 85,754–105,842 |
+| HDR elevator | 0/1 | 1 → 1 | 2 → 2 | — | 0 |
+| Blue Star generator | 0/2 | 2 → 2 | 21 → 21 | — | 0 |
+| Eaton mixed 4 | 6/7 | 7 → 4 | 31 → 21 | 3×2 | 44,559–54,639 |
+| Schneider mixed | 41/43 | 46 → 21 | 113 → 72 | 11×2, 1×3, 4×4 | 257,297–297,041 |
+| **Total** | **88/117** | **124 → 69** | **380 → 275** | **21×2, 2×3, 10×4** | **607,425–708,153** |
+
+Strategy D reduced planned requests by 44.4% and page transmissions by 27.6% against
+individual extraction. Historical Strategy B produced 81 requests and 288 page transmissions
+on these same routed inventories. Strategy D formed 33 batches and kept 29 individuals
+on their original request path. Four candidate merges exceeded the provisional input limit
+(three Teksan and one UPS), leaving feasible smaller partitions or individual requests. The
+largest accepted batch estimated 53,029 input tokens. This replay measured planned request
+and page counts. Actual token usage, engineering quality and cost under Strategy D remain
+unverified. Reproduce with
+`python -m evals.phase65r.i7a_batching_replay SOURCE_DIR PRIVATE_ARCHIVE_DIR`. This entry point
+now evaluates the current production strategy and verifies that reversing the routed
+request sequence yields the same bindings and diagnostics.
 
 ## 5. Evidence and engineering review
 
@@ -741,7 +805,7 @@ The following links point to the baseline code. Production modules must own the 
 | [Stage results](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/packages/extraction/src/powerforge_extraction/stage_execution.py) bind one document page. [Candidate publication](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/packages/extraction/src/powerforge_extraction/publication_records.py) resolves owners on that page. | Add document results, group and member links and per-citation page references. Preserve old records. |
 | [Launch dialog](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/apps/web/src/components/start-extraction-dialog.tsx), [viewer](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/apps/web/src/components/document-viewer.tsx) and [evidence panel](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/apps/web/src/components/extraction-evidence-panel.tsx) already exist. | Reuse launch, progress and evidence views. Show one consent and automatic progression. |
 
-**Database compatibility.** I.7C advances the canonical schema gate to `65_0024_attribute_batches`. Baseline [schema validation](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/packages/extraction/src/powerforge_extraction/stage_execution.py#L105-L110) accepted only `65_0021_direct_tag_observation`. The [existing migration](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/database/migrations/65_0021_direct_tag_observation.py) modifies a PostgreSQL result guard. Inspect active constraints and triggers for attempt completion, publication, ownership, counters and audits against a migrated database. Add explicit new-profile checks wherever the old path assumes one stage result per page. Keep legacy checks in force. Update the schema gate in the same release and verify API, workers and debugger together. Never assign an arbitrary first page to satisfy an old foreign key.
+**Database compatibility.** I.7D advances the canonical schema gate to `65_0025_parent_batches`. Baseline [schema validation](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/packages/extraction/src/powerforge_extraction/stage_execution.py#L105-L110) accepted only `65_0021_direct_tag_observation`. The [existing migration](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/database/migrations/65_0021_direct_tag_observation.py) modifies a PostgreSQL result guard. Inspect active constraints and triggers for attempt completion, publication, ownership, counters and audits against a migrated database. Add explicit new-profile checks wherever the old path assumes one stage result per page. Keep legacy checks in force. Update the schema gate in the same release and verify API, workers and debugger together. Never assign an arbitrary first page to satisfy an old foreign key.
 
 ### Production resources
 

@@ -102,7 +102,7 @@ def recognition_result(row):
     return result
 
 
-EXTRACTION_DATABASE_HEAD = "65_0024_attribute_batches"
+EXTRACTION_DATABASE_HEAD = "65_0025_parent_batches"
 
 
 def require_extraction_schema(session):

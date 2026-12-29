@@ -16,9 +16,12 @@ from powerforge_extraction.unified.admission import (
 )
 from powerforge_extraction.unified.batching import (
     BATCH_OUTPUT,
+    BATCH_VERSION,
+    LEGACY_BATCH_VERSION,
     BatchRequest,
     admit_batch,
     plan_batches,
+    rebuild_batch,
 )
 from powerforge_extraction.unified.profile import (
     ATTRIBUTE_PROMPT,
@@ -772,82 +775,111 @@ def test_batch_admission_preserves_siblings_and_enforces_owner_evidence(source):
     )
 
 
-def test_experimental_eight_breakers_preserve_owner_scope_and_output_cap(source):
+def test_parent_grouping_precedes_identical_pages_and_then_allows_other_parents(source):
     recognition = _inventory(
         source,
         [
-            _row(equipment_type="LV_BREAKER", pages=(1, 2) if index == 7 else (1,))
-            for index in range(8)
-        ]
-        + [_row(pages=(3,)) for _ in range(8)],
-    )
-    plan = plan_extraction(source, recognition)
-    baseline = plan_batches(source, recognition, plan)
-    stress = plan_batches(source, recognition, plan, experimental_eight_breakers=True)
-    assert [len(batch.members) for batch in baseline.requests] == [4, 4, 4, 4]
-    assert stress.requests[1:] == baseline.requests[2:]
-    eight = stress.requests[0]
-    assert [m.control for m in eight.members] == list(plan.requests[:8])
-    small_body = json.loads(baseline.requests[0].request.wire)
-    large_body = json.loads(eight.request.wire)
-    assert large_body["instructions"] == small_body["instructions"]
-    assert large_body["max_output_tokens"] == small_body["max_output_tokens"] == 32_768
-    schema = large_body["text"]["format"]["schema"]
-    assert schema["$defs"] == small_body["text"]["format"]["schema"]["$defs"]
-    results = schema["properties"]["equipment"]
-    assert results["minItems"] == results["maxItems"] == 8
-    assert results["items"]["properties"]["equipment_id"]["enum"] == [f"E{i}" for i in range(1, 9)]
-
-    calculation = _assertion(
-        "interrupting_rating",
-        25,
-        "kA",
-        origin="CALCULATED",
-        relationship="Combine documented contributions",
-        inputs=[
-            {
-                "name": "Listed current contribution",
-                "value": 25,
-                "unit": "kA",
-                "evidence": [{"page": 2, "anchor": "Schedule current contribution row"}],
-            }
+            _row(pages=(1,), parent_assembly="Other"),
+            _row(pages=(1,), parent_assembly="MDB"),
+            _row(pages=(1, 2), parent_assembly=" MDB "),
+            _row(pages=(1, 3), parent_assembly="MDB"),
+            _row(pages=(1, 2, 3), parent_assembly="MDB"),
+            _row(pages=(1,), parent_assembly=None),
         ],
     )
-    raw = _provider(
-        {
-            "equipment": [
-                {"equipment_id": member.equipment_id, "assertions": [calculation]}
-                for member in eight.members
-            ]
-            + [{"equipment_id": "E9", "assertions": [calculation]}]
-        }
-    )
-    admitted = admit_batch(eight, raw)
-    assert admitted.status == "partial"
-    assert [row.admission.status for row in admitted.results] == ["invalid"] * 7 + ["completed"]
-    assert admitted.results[7].admission.member_ids == eight.members[7].control.unit.member_ids
-    assert admitted.results[7].admission.assertions[0].submitted == calculation
-    assert admitted.diagnostics[0].code == "unknown_or_invalid_equipment_id"
-    rejected = plan_batches(
+    plan = plan_extraction(source, recognition)
+    result = plan_batches(source, recognition, plan)
+    by_ordinal = {row.occurrence_id: row.ordinal for row in recognition.occurrences}
+    assert [
+        [by_ordinal[member.control.unit.unit_id] for member in batch.members]
+        for batch in result.requests
+    ] == [[1, 6], [2, 3, 4, 5]]
+    assert result == plan_batches(
         source,
-        recognition,
-        plan,
-        experimental_eight_breakers=True,
-        exact_counts={eight.request.count_sha256: PROFILE.attribute_input_limit + 1},
+        replace(recognition, occurrences=recognition.occurrences[::-1]),
+        replace(plan, requests=plan.requests[::-1]),
     )
-    assert eight not in rejected.requests
-    assert any(code == "batch_exact_input_capacity" for _, code in rejected.capacity_fallbacks)
 
 
-def test_experimental_size_does_not_relax_pairwise_overlap(source):
+def test_missing_parents_and_case_variants_do_not_get_matching_priority(source):
     recognition = _inventory(
         source,
-        [_row(equipment_type="LV_BREAKER", pages=(1,)) for _ in range(4)]
-        + [_row(equipment_type="LV_BREAKER", pages=(2,)) for _ in range(3)]
-        + [_row(equipment_type="LV_BREAKER", pages=(1, 2))],
+        [
+            _row(pages=(1, 2), parent_assembly=None),
+            _row(pages=(1,), parent_assembly="MDB"),
+            _row(pages=(2,)),
+            _row(pages=(1,), parent_assembly="mdb"),
+            _row(pages=(2,), parent_assembly="Auxiliary"),
+        ],
     )
     plan = plan_extraction(source, recognition)
-    batches = plan_batches(source, recognition, plan, experimental_eight_breakers=True).requests
-    assert sorted(len(item.members) for item in batches) == [3, 5]
-    for batch in batches:
-        assert {(1,), (2,)} - {member.control.pages for member in batch.members}
+    first, second = plan_batches(source, recognition, plan).requests
+    assert [member.control for member in first.members] == list(plan.requests[:2]) + [
+        plan.requests[3]
+    ]
+    assert [member.control for member in second.members] == [plan.requests[2], plan.requests[4]]
+
+
+def test_parent_labels_are_compared_without_case_folding(source):
+    recognition = _inventory(
+        source,
+        [
+            _row(pages=(1,), parent_assembly="MDB"),
+            _row(pages=(1, 2), parent_assembly="mdb"),
+            *[_row(pages=(1,), parent_assembly=f"Panel {i}") for i in range(3)],
+        ],
+    )
+    plan = plan_extraction(source, recognition)
+    group, single = plan_batches(source, recognition, plan).requests
+    assert [member.control for member in group.members] == [plan.requests[0], *plan.requests[2:]]
+    assert single == plan.requests[1]
+
+
+def test_batch_prefers_greater_overlap_and_rejects_transitive_members():
+    data = _pdf(5)
+    source = prepare_source(data, _binding(data, 5))
+    recognition = _inventory(
+        source,
+        [
+            _row(pages=(3, 4, 5)),
+            _row(pages=(1, 2, 3)),
+            _row(pages=(1, 2)),
+        ],
+    )
+    plan = plan_extraction(source, recognition)
+    first, second = plan_batches(source, recognition, plan).requests
+    assert first == plan.requests[0]
+    assert [member.control for member in second.members] == list(plan.requests[1:])
+
+    pair = replace(plan, requests=plan.requests[:2])
+    (low_overlap,) = plan_batches(source, recognition, pair).requests
+    assert low_overlap.request.pages == (1, 2, 3, 4, 5)
+    assert [member.control.pages for member in low_overlap.members] == [(3, 4, 5), (1, 2, 3)]
+
+
+def test_production_caps_batches_at_four_and_rebuilds_legacy_members_in_sealed_order(source):
+    recognition = _inventory(
+        source, [_row(pages=(1,), equipment_type="LV_BREAKER") for _ in range(8)]
+    )
+    plan = plan_extraction(source, recognition)
+    requests = plan_batches(source, recognition, plan).requests
+    assert [len(item.members) for item in requests] == [4, 4]
+    with pytest.raises(ValueError, match="membership"):
+        rebuild_batch(source, recognition, plan.requests, plan.limits)
+    controls = plan.requests[:4][::-1]
+    historical = rebuild_batch(
+        source, recognition, controls, plan.limits, version=LEGACY_BATCH_VERSION
+    )
+    current = rebuild_batch(source, recognition, controls, plan.limits)
+    assert [member.control for member in historical.members] == list(controls)
+    assert historical.request.wire == current.request.wire
+    assert historical.request.count_wire == current.request.count_wire
+    assert historical.version == LEGACY_BATCH_VERSION and current.version == BATCH_VERSION
+    assert historical.identity == identity_hash(
+        [
+            LEGACY_BATCH_VERSION,
+            historical.request.identity,
+            [(member.equipment_id, member.control.identity) for member in historical.members],
+        ]
+    )
+    assert historical.identity != current.identity
