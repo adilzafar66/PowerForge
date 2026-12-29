@@ -413,6 +413,77 @@ source directory, private archive root and I.7B run directory. Then run
 request previews, raw responses, receipts, assertion dispositions and human-readable field
 comparison remain in the private archive. No production dispatch or frontend changes were made.
 
+#### I.7B.1 stress-test preparation
+
+The eight-breaker cohort is Schneider distribution, 800a MDB circuits 1, 2, 3, 4, 5, 6, 8 and 9.
+Page 8 distinguishes BD, QD and JD families and scheduled trips from 100 to 200 A. Circuit 9
+also carries the original page 2 selection association. Seven subjects use only page 8.
+All 28 owner pairs meet Strategy B's 50% Jaccard threshold, including the seven pairs
+involving circuit 9, which meet it exactly. Request and member ordering follow the original
+recognition inventory.
+
+Compare eight original individual requests, two four-member batches (circuits 1–4 and 5, 6, 8, 9)
+and one eight-member batch. An explicit offline LV-breaker planner flag permits up to eight
+members with a 4,096-token planning allowance per member, within the existing 32,768-token
+request cap. The allowance is a capacity estimate and does not partition the provider output.
+The ordinary four-member planner and non-breaker behavior are unchanged. The eight-member
+request changes the scope of the owner-ID wrapper and the number of owners. The extraction
+instructions, attribute definitions, assertion schema, per-owner evidence restrictions, model
+and reasoning settings remain those of I.7B.
+
+| Comparison | Reused I.7B results | New counts and generations |
+|---|---|---:|
+| Eight breakers, individual arm | Circuits 5, 6, 8 and 9 | 4 |
+| Eight breakers, two four-member batches | Circuits 5, 6, 8 and 9 batch | 1 |
+| Eight breakers, one eight-member batch | None | 1 |
+| Meter centres, byte-identical batch repeat | Four individuals and previous batch | 1 |
+| **Total** | **10 archived results** | **7** |
+
+Archived controls are rebound to their generation and exact-count bytes, receipt, response,
+admissions and owner mapping. No new charge is projected for reused controls. The fresh
+meter-centre generation deliberately repeats the previous four-owner batch byte for byte.
+Compare core performance and the recurrence of earlier supplemental omissions for each
+meter centre. Track the assembly type, MC54L stack model, tap-box current and vertical-bus
+current separately. For the two 1,200 A roles, distinguish omitted evidence from a single
+assertion that explicitly preserves both roles. The 750 A stack rating has a separate basis.
+
+No live calculation case was selected. The frozen references and recorded calculations in the
+reviewed extraction archives identify the Teksan generator, GNUPS-1 and Blue Star generator
+as calculation subjects, with no eligible same-type peer in their documents' routed batch
+candidates. The UPS transformer pair has directly specified kVA and winding voltages, but its
+assigned pages do not provide the independent inrush or impedance components needed for
+the registry calculations considered here. Eaton's two comparable breaker schedules state
+ratings and settings in amps without a source-bound derivation or verified commissioned
+settings. The offline regression exercises calculation-input ownership through owner E8.
+Live calculation fidelity remains unqualified.
+
+Freeze a private reference covering 25 breaker and 16 meter-centre core fields, plus 16 explicitly
+identified meter-centre supplemental targets. The four tap-box current targets already count
+toward the core reference, so do not double count them. On execution, reuse I.7B source
+adjudication and score both core recall and supplemental coverage, along with supported
+precision, omitted or rejected owners, citation accuracy, conditions and any cross-owner
+transfer. Join arms by archived occurrence ordinal rather than the request-local ID.
+Report per-member support by response position, total and reasoning output usage,
+headroom against 32,768 tokens, sequential latency and actual cost. The repeat measures
+whether omissions recur on identical bytes. A single repeat cannot estimate their frequency.
+
+The frozen manifest binding is
+`fa807a30af1bf142a05933df442c68e4a2b278272bfcfdccda4f084bb34eb514`.
+Reproduce with `python -m evals.phase65r.i7b1_stress_preview verify SOURCE_DIR PRIVATE_ARCHIVE_DIR RUN_DIR`.
+Estimated new generation spend is US$0.137–0.144 using the I.7B input sensitivity and observed
+output lengths, with no assumed caching discount. The largest new request is 259,055 encoded
+bytes. The eight-member request has an offline estimate of 13,582–15,598 input tokens.
+The prior identical meter-centre input counted at 8,640, but the repeat will receive its own
+exact count. The maximum reservation at the approved per-request gates would be US$1.56688.
+
+Propose up to seven free exact-input counts and up to seven generations for these pinned
+requests only, with a US$1.57 hard aggregate ceiling, one in flight and zero retries. Retain
+60,000 input and 32,768 output tokens per request. Verify current prices and exact counts for
+all new requests before generation. Hold the frozen trial if a gate fails, with no substitution
+or clipping. Stop on uncertain settlement. This preparation makes no provider requests,
+activates no batch dispatch and does not authorize I.7C. Keep the four-member default until
+the controlled comparison is reviewed.
+
 ## 5. Evidence and engineering review
 
 Maintain independent states for response completion, structural admission, registry mapping, localization, applicability and engineer disposition. A successful request, matching scalar or matching text fragment cannot by itself establish engineering correctness.

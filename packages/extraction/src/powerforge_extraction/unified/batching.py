@@ -180,6 +180,7 @@ def plan_batches(
     plan: ExtractionPlan,
     *,
     exact_counts: Mapping[str, int] | None = None,
+    experimental_eight_breakers: bool = False,
 ) -> BatchPlan:
     """Pack routed individuals; an over-cap draft is split by keeping the feasible partitions."""
     if (
@@ -212,13 +213,17 @@ def plan_batches(
         else:
             unchanged.append(control)
 
-    def pack(groups, *, overlap):
+    def pack(groups, *, overlap, equipment_type):
+        stress_test = experimental_eight_breakers and equipment_type == "LV_BREAKER"
+        max_members = 8 if stress_test else MAX_MEMBERS
+        per_member = (
+            OUTPUT_ALLOWANCE_PER_MEMBER // 2 if stress_test else OUTPUT_ALLOWANCE_PER_MEMBER
+        )
+        member_limit = min(max_members, PROFILE.max_output_tokens // per_member)
         partitions = []
         for members, preview in groups:
             for index, (existing, _) in enumerate(partitions):
-                if len(existing) + len(members) > min(
-                    MAX_MEMBERS, PROFILE.max_output_tokens // OUTPUT_ALLOWANCE_PER_MEMBER
-                ):
+                if len(existing) + len(members) > member_limit:
                     continue
                 if overlap and not _compatible(existing, members):
                     continue
@@ -238,11 +243,15 @@ def plan_batches(
 
     typed = defaultdict(list)
     for (equipment_type, _), controls in buckets.items():
-        typed[equipment_type].extend(pack([((item,), None) for item in controls], overlap=False))
+        typed[equipment_type].extend(
+            pack(
+                [((item,), None) for item in controls], overlap=False, equipment_type=equipment_type
+            )
+        )
 
     outputs = [(order[item.unit.unit_id], item) for item in unchanged]
-    for groups in typed.values():
-        for members, preview in pack(groups, overlap=True):
+    for equipment_type, groups in typed.items():
+        for members, preview in pack(groups, overlap=True, equipment_type=equipment_type):
             outputs.append((order[members[0].unit.unit_id], preview or members[0]))
     return BatchPlan(tuple(item for _, item in sorted(outputs)), tuple(dict.fromkeys(fallbacks)))
 

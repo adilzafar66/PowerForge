@@ -770,3 +770,84 @@ def test_batch_admission_preserves_siblings_and_enforces_owner_evidence(source):
         admit_batch(batch, _provider({"equipment": rows}, message_status="in_progress")).status
         == "invalid"
     )
+
+
+def test_experimental_eight_breakers_preserve_owner_scope_and_output_cap(source):
+    recognition = _inventory(
+        source,
+        [
+            _row(equipment_type="LV_BREAKER", pages=(1, 2) if index == 7 else (1,))
+            for index in range(8)
+        ]
+        + [_row(pages=(3,)) for _ in range(8)],
+    )
+    plan = plan_extraction(source, recognition)
+    baseline = plan_batches(source, recognition, plan)
+    stress = plan_batches(source, recognition, plan, experimental_eight_breakers=True)
+    assert [len(batch.members) for batch in baseline.requests] == [4, 4, 4, 4]
+    assert stress.requests[1:] == baseline.requests[2:]
+    eight = stress.requests[0]
+    assert [m.control for m in eight.members] == list(plan.requests[:8])
+    small_body = json.loads(baseline.requests[0].request.wire)
+    large_body = json.loads(eight.request.wire)
+    assert large_body["instructions"] == small_body["instructions"]
+    assert large_body["max_output_tokens"] == small_body["max_output_tokens"] == 32_768
+    schema = large_body["text"]["format"]["schema"]
+    assert schema["$defs"] == small_body["text"]["format"]["schema"]["$defs"]
+    results = schema["properties"]["equipment"]
+    assert results["minItems"] == results["maxItems"] == 8
+    assert results["items"]["properties"]["equipment_id"]["enum"] == [f"E{i}" for i in range(1, 9)]
+
+    calculation = _assertion(
+        "interrupting_rating",
+        25,
+        "kA",
+        origin="CALCULATED",
+        relationship="Combine documented contributions",
+        inputs=[
+            {
+                "name": "Listed current contribution",
+                "value": 25,
+                "unit": "kA",
+                "evidence": [{"page": 2, "anchor": "Schedule current contribution row"}],
+            }
+        ],
+    )
+    raw = _provider(
+        {
+            "equipment": [
+                {"equipment_id": member.equipment_id, "assertions": [calculation]}
+                for member in eight.members
+            ]
+            + [{"equipment_id": "E9", "assertions": [calculation]}]
+        }
+    )
+    admitted = admit_batch(eight, raw)
+    assert admitted.status == "partial"
+    assert [row.admission.status for row in admitted.results] == ["invalid"] * 7 + ["completed"]
+    assert admitted.results[7].admission.member_ids == eight.members[7].control.unit.member_ids
+    assert admitted.results[7].admission.assertions[0].submitted == calculation
+    assert admitted.diagnostics[0].code == "unknown_or_invalid_equipment_id"
+    rejected = plan_batches(
+        source,
+        recognition,
+        plan,
+        experimental_eight_breakers=True,
+        exact_counts={eight.request.count_sha256: PROFILE.attribute_input_limit + 1},
+    )
+    assert eight not in rejected.requests
+    assert any(code == "batch_exact_input_capacity" for _, code in rejected.capacity_fallbacks)
+
+
+def test_experimental_size_does_not_relax_pairwise_overlap(source):
+    recognition = _inventory(
+        source,
+        [_row(equipment_type="LV_BREAKER", pages=(1,)) for _ in range(4)]
+        + [_row(equipment_type="LV_BREAKER", pages=(2,)) for _ in range(3)]
+        + [_row(equipment_type="LV_BREAKER", pages=(1, 2))],
+    )
+    plan = plan_extraction(source, recognition)
+    batches = plan_batches(source, recognition, plan, experimental_eight_breakers=True).requests
+    assert sorted(len(item.members) for item in batches) == [3, 5]
+    for batch in batches:
+        assert {(1,), (2,)} - {member.control.pages for member in batch.members}
