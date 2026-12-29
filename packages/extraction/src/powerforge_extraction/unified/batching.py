@@ -32,7 +32,6 @@ from .requests import (
 from .routing import ExtractionPlan
 from .source import IMAGE_URL_PREFIX, PreparedSource, image_part
 
-LEGACY_BATCH_VERSION = "stage2-page-overlap-v1"
 BATCH_VERSION = "stage2-parent-overlap-v2"
 MAX_MEMBERS = 4
 OUTPUT_ALLOWANCE_PER_MEMBER = 8192
@@ -93,7 +92,10 @@ class BatchRequest:
     request: UnifiedRequest
     members: tuple[BatchMember, ...]
     estimated_input: int
-    version: str = BATCH_VERSION
+
+    @property
+    def version(self) -> str:
+        return BATCH_VERSION
 
     @property
     def identity(self) -> str:
@@ -154,7 +156,6 @@ def _build_batch(
     limits,
     exact_counts,
     *,
-    version=BATCH_VERSION,
     page_material=_page_material,
     planned_input=None,
 ):
@@ -195,7 +196,7 @@ def _build_batch(
             else "batch_estimated_input_capacity"
         )
         raise RequestCapacityError(code, str(exc)) from exc
-    return BatchRequest(request, owners, estimate, version)
+    return BatchRequest(request, owners, estimate)
 
 
 def _json_bytes(value):
@@ -283,12 +284,10 @@ def _capacity_preflight(source, rows, limits, *, has_exact_counts):
     return build_input, lambda block: material(block.number)
 
 
-def rebuild_batch(source, recognition, controls, limits, *, version=BATCH_VERSION):
+def rebuild_batch(source, recognition, controls, limits):
     """Rebuild the sealed member order without applying the current grouping preferences."""
-    if (
-        version not in {BATCH_VERSION, LEGACY_BATCH_VERSION}
-        or not 2 <= len(controls) <= MAX_MEMBERS
-        or any(not set(a.pages).intersection(b.pages) for a, b in combinations(controls, 2))
+    if not 2 <= len(controls) <= MAX_MEMBERS or any(
+        not set(a.pages).intersection(b.pages) for a, b in combinations(controls, 2)
     ):
         raise ValueError("Invalid sealed batch version, membership or page overlap")
     identities = {control.unit.unit_id for control in controls}
@@ -303,7 +302,7 @@ def rebuild_batch(source, recognition, controls, limits, *, version=BATCH_VERSIO
             "Batch controls must be distinct, same-type individuals from this document"
         )
     rows = {row.occurrence_id: row for row in recognition.occurrences}
-    return _build_batch(source, recognition, rows, controls, limits, {}, version=version)
+    return _build_batch(source, recognition, rows, controls, limits, {})
 
 
 def _pack(controls, rows, build, fallbacks):

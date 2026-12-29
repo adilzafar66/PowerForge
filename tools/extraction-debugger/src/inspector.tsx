@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Collection, Detail, Issue, PublishedCandidate } from "./api";
+import type { Issue } from "./api";
 
 class NumericLiteral {
   constructor(readonly source: string, readonly integer: boolean) {}
@@ -94,40 +94,4 @@ export function Diagnostics({ issues, fatal = false }: { issues: Issue[]; fatal?
     <ul>{issues.map((issue, index) => <li key={index}><code>{issue.path.map((part, i) =>
       typeof part === "number" ? `[${part}]` : `${i ? "." : ""}${part}`).join("") || "Response"}</code>
       <span>{issue.error_type} · {issue.category}</span></li>)}</ul></section>;
-}
-
-export type Assertion = {
-  collection: Collection; index: number; original?: unknown; validated?: unknown;
-  candidate?: PublishedCandidate; issues: Issue[]; state: string;
-};
-
-export function assertions(detail: Detail, parsed: unknown): Assertion[] {
-  const rows = new Map<number, Assertion>();
-  const original = object(parsed)?.assertions;
-  const fatal = detail.attempt.validation === "fatal";
-  const collection = "assertions" as const;
-  if (Array.isArray(original) && original.length <= 512) {
-    original.forEach((value, index) => rows.set(index, {
-      collection, index, original: value, issues: [], state: fatal ? "Fatal response" : "Accepted",
-    }));
-  }
-  for (const rejection of detail.rejections) {
-    rows.set(rejection.index, { ...rows.get(rejection.index), ...rejection, state: "Quarantined" });
-  }
-  const accepted = detail.validated?.assertions;
-  if (!fatal && Array.isArray(accepted)) {
-    const candidates = new Map(detail.candidates.map(candidate => [candidate.ordinal, candidate]));
-    accepted.forEach((validated, ordinal) => {
-      const row = object(validated);
-      if (typeof row?.ordinal !== "number" || !Number.isInteger(row.ordinal) ||
-          row.ordinal < 1 || row.ordinal > 512 || row.local_ref !== `attribute-${row.ordinal}`) return;
-      const index = row.ordinal - 1;
-      const prior = rows.get(index);
-      if (prior?.state === "Quarantined") return;
-      const candidate = candidates.get(ordinal);
-      rows.set(index, { collection, index, issues: [], state: "Accepted", ...prior, validated,
-        candidate: candidate?.local_ref === row.local_ref ? candidate : undefined });
-    });
-  }
-  return [...rows.values()].sort((a, b) => a.index - b.index);
 }

@@ -1,11 +1,8 @@
-from decimal import Decimal
 from functools import lru_cache
 from typing import Literal, Self
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-AttributeReasoningEffort = Literal["none", "low", "medium"]
 
 
 class Settings(BaseSettings):
@@ -64,8 +61,6 @@ class Settings(BaseSettings):
     enrichment_tessdata_directory: str = "/usr/share/tesseract-ocr/5/tessdata"
     enrichment_worker_only: bool = False
 
-    extraction_unified_enabled: bool = False
-    extraction_unified_batching_enabled: bool = False
     extraction_unified_max_images: int = Field(default=500, gt=0)
     extraction_unified_requests_per_minute: int = Field(default=5_000, gt=0)
     extraction_unified_tokens_per_minute: int = Field(default=1_000_000, gt=0)
@@ -73,19 +68,10 @@ class Settings(BaseSettings):
     extraction_enabled: bool = True
     extraction_use_fake_provider: bool = False
     extraction_external_enabled: bool = False
-    extraction_model: str = "gpt-6-luna"
-    extraction_attribute_reasoning_effort: AttributeReasoningEffort = "medium"
     extraction_max_pages: int = Field(default=50, ge=1, le=1000)
-    extraction_max_input_bytes: int = Field(default=12 * 1024 * 1024, ge=1, le=16_000_000)
-    extraction_lossless_image_rendition: bool = True
     extraction_max_image_pixels: int = Field(default=20_000_000, ge=1)
     extraction_operation_max_documents: int = Field(default=20, ge=1, le=50)
-    extraction_operation_max_pages: int = Field(default=150, ge=1, le=500)
-    extraction_operation_max_provider_admissions: int = Field(default=1800, ge=1, le=10000)
-    extraction_operation_max_ocr_attempts: int = Field(default=450, ge=1, le=1500)
-    extraction_operation_max_concurrent_documents: int = Field(default=2, ge=1, le=10)
     extraction_max_document_bytes: int = Field(default=262_144_000, ge=1)
-    extraction_max_output_tokens: int = Field(default=16384, ge=16, le=32768)
     extraction_max_request_bytes: int = Field(default=20 * 1024 * 1024, ge=1, le=32_000_000)
     extraction_max_attempts: int = Field(default=3, ge=1, le=10)
     extraction_max_calls: int = Field(default=150, ge=1, le=10000)
@@ -97,29 +83,9 @@ class Settings(BaseSettings):
     extraction_response_audit_endpoint_url: str | None = None
     extraction_response_audit_write_access_key: str = ""
     extraction_response_audit_write_secret_key: str = ""
-    extraction_lease_seconds: int = Field(default=30, ge=3, le=600)
     extraction_backoff_seconds: int = Field(default=5, ge=0, le=300)
     extraction_redispatch_seconds: int = Field(default=30, ge=1, le=300)
     extraction_recovery_interval_seconds: int = Field(default=15, ge=1, le=300)
-    extraction_fake_scenario: Literal[
-        "success", "empty", "transient", "permanent", "invalid", "slow", "interrupted"
-    ] = "success"
-    extraction_pricing_basis: str | None = None
-    extraction_input_usd_per_million: Decimal | None = Field(
-        default=None, ge=0, allow_inf_nan=False
-    )
-    extraction_output_usd_per_million: Decimal | None = Field(
-        default=None, ge=0, allow_inf_nan=False
-    )
-
-    @model_validator(mode="after")
-    def extraction_pricing_is_complete(self) -> Self:
-        rates = (self.extraction_input_usd_per_million, self.extraction_output_usd_per_million)
-        if any(rate is not None for rate in rates) and (
-            any(rate is None for rate in rates) or not self.extraction_pricing_basis
-        ):
-            raise ValueError("Extraction pricing needs both rates and a recorded pricing basis")
-        return self
 
     @field_validator("database_url")
     @classmethod
@@ -133,9 +99,6 @@ class Settings(BaseSettings):
     @field_validator(
         "s3_public_endpoint_url",
         "openai_api_key",
-        "extraction_pricing_basis",
-        "extraction_input_usd_per_million",
-        "extraction_output_usd_per_million",
         mode="before",
     )
     @classmethod

@@ -8,7 +8,7 @@ from powerforge_engineering_model.registry import (
     normalize_attribute_value,
     supported_input_units,
 )
-from powerforge_extraction.stage_contracts import CANONICAL_NUMBER_PATTERN
+from powerforge_extraction.unified.limits import CANONICAL_NUMBER_PATTERN
 from powerforge_extraction.unit_notation import resolve_proposed_unit
 
 # The canonical wire format accepts decimal strings and lossless JSON integers.

@@ -12,7 +12,7 @@ from powerforge_engineering_model.registry import get_equipment_definition
 from powerforge_engineering_model.units import UNITS
 from powerforge_extraction.identities import canonical_json, identity_hash
 from powerforge_extraction.response_diagnostics import read_response_json, validation_issues
-from powerforge_extraction.stage_contracts import (
+from powerforge_extraction.unified.limits import (
     CANONICAL_NUMBER_PATTERN,
     MAX_ATTRIBUTE_ASSERTIONS,
     MAX_CITATIONS,

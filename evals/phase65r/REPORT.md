@@ -1,5 +1,7 @@
 # Phase 6.5R — Extraction Architecture Investigation
 
+This report records the historical investigations. Use the [pre-cutover repository snapshot](https://github.com/adilzafar66/PowerForge/tree/cf5a10c/evals/phase65r) to replay retired contracts and locate their original scripts.
+
 ## R1.1 — Architecture audit and reference preparation
 
 **Review status.** R1.1 is ready for independent review. Use base `35f2d6abb2fc65f5599f4f6d6de5aa09b18ea1ff` for both comparison pathways. The deliverables at this gate are an audit, provisional reference, and design proposals. Experimental processing begins at R1.2 after review. All corpus work was local, with zero paid calls and zero database access.

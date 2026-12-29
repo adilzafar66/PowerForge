@@ -8,13 +8,10 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from powerforge_ai.extraction import ValidationIssue
-from powerforge_extraction.direct_ownership import ReviewedClassification
 from powerforge_extraction.enums import (
     ExtractionRunStatus,
     WorkUnitStatus,
 )
-from powerforge_extraction.performance import InputCapacity
-from powerforge_extraction.stage_contracts import DirectEquipment
 
 
 class ReadModel(BaseModel):
@@ -86,7 +83,6 @@ class UnitResponse(ReadModel):
     error_code: str | None
     output_counts: dict[str, int]
     validation_diagnostics: list[ValidationIssue] = Field(default_factory=list)
-    input_capacity: InputCapacity | None = None
     assertion_validation: "AssertionValidation | None" = None
     discrepancies: list[dict] = Field(default_factory=list)
     stage_diagnostics: list[dict] = Field(default_factory=list)
@@ -136,37 +132,9 @@ class Coverage(BaseModel):
     complete: bool
 
 
-class ReviewedReuse(BaseModel):
-    operation_id: UUID
-    classification: ReviewedClassification
-
-
-class ReviewClassificationFields(BaseModel):
-    document_type: str
-    registry_type: str | None
-    equipment_choice: str | None
-    subtype: str | None
-    scope: str | None
-    tag: str | None
-
-
-class HistoricalClassificationReview(BaseModel):
-    severity: Literal["UNCHANGED", "INFORMATIONAL", "WARNING", "UNAVAILABLE"]
-    original: ReviewClassificationFields | None
-    current: ReviewClassificationFields
-    changed_fields: list[str]
-    original_route: Literal["STANDARD", "DIRECT"]
-    current_route: Literal["STANDARD", "DIRECT", "TOPOLOGY_DEFERRED"]
-    explanation: str
-
-
 class RunDetail(BaseModel):
     run: RunResponse
     operation_id: UUID | None = None
-    reviewed_classification: ReviewedClassification | None = None
-    reviewed_reuse: ReviewedReuse | None = None
-    classification_review: HistoricalClassificationReview | None = None
-    confirmed_equipment: DirectEquipment | None = None
     coverage: Coverage
     attempts: list[UnitResponse]
     execution: "ExecutionSummary | None" = None

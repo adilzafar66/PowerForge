@@ -1,19 +1,10 @@
-import { afterEach, expect, it, vi } from "vitest";
-import { getGroupCandidates } from "./extraction";
+import { expect, it } from "vitest";
+import { readExtractionValues } from "./extraction";
 
-afterEach(() => vi.unstubAllGlobals());
-
-it("reads integer proposals beyond Number precision without changing other primitives", async () => {
-  vi.stubGlobal("fetch", vi.fn(async () => new Response(
-    '{"items":[{"value":9007199254740993},{"value":7},' +
-    '{"value":false},{"value":"015.750"},{"value":null}]}',
-  )));
-  const candidates = await getGroupCandidates(
-    { projectId: "project", revisionId: "revision", documentId: "document" },
-    "run", "group", {}, null,
-  );
-  expect(candidates.items).toEqual([
-    { value: BigInt("9007199254740993") }, { value: 7 },
-    { value: false }, { value: "015.750" }, { value: null },
-  ]);
+it("never rounds unsafe JSON integers in source or normalized values", async () => {
+  const body = new Response('{"value":9007199254740993,"canonical_value":9007199254740993,"ordinary":10}');
+  const result = await readExtractionValues(body) as { value: unknown; canonical_value: unknown; ordinary: number };
+  expect(result.value).toBe(result.canonical_value);
+  expect([BigInt("9007199254740993"), "Integer precision unavailable"]).toContain(result.value);
+  expect(result.ordinary).toBe(10);
 });

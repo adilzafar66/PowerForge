@@ -18,7 +18,6 @@ from powerforge_extraction.unified.admission import (
 from powerforge_extraction.unified.batching import (
     BATCH_OUTPUT,
     BATCH_VERSION,
-    LEGACY_BATCH_VERSION,
     BatchRequest,
     admit_batch,
     plan_batches,
@@ -921,7 +920,7 @@ def test_batch_prefers_greater_overlap_and_rejects_transitive_members():
     assert [member.control.pages for member in low_overlap.members] == [(3, 4, 5), (1, 2, 3)]
 
 
-def test_production_caps_batches_at_four_and_rebuilds_legacy_members_in_sealed_order(source):
+def test_production_caps_batches_at_four_and_rebuilds_members_in_sealed_order(source):
     recognition = _inventory(
         source, [_row(pages=(1,), equipment_type="LV_BREAKER") for _ in range(8)]
     )
@@ -931,19 +930,13 @@ def test_production_caps_batches_at_four_and_rebuilds_legacy_members_in_sealed_o
     with pytest.raises(ValueError, match="membership"):
         rebuild_batch(source, recognition, plan.requests, plan.limits)
     controls = plan.requests[:4][::-1]
-    historical = rebuild_batch(
-        source, recognition, controls, plan.limits, version=LEGACY_BATCH_VERSION
-    )
     current = rebuild_batch(source, recognition, controls, plan.limits)
-    assert [member.control for member in historical.members] == list(controls)
-    assert historical.request.wire == current.request.wire
-    assert historical.request.count_wire == current.request.count_wire
-    assert historical.version == LEGACY_BATCH_VERSION and current.version == BATCH_VERSION
-    assert historical.identity == identity_hash(
+    assert [member.control for member in current.members] == list(controls)
+    assert current.version == BATCH_VERSION
+    assert current.identity == identity_hash(
         [
-            LEGACY_BATCH_VERSION,
-            historical.request.identity,
-            [(member.equipment_id, member.control.identity) for member in historical.members],
+            BATCH_VERSION,
+            current.request.identity,
+            [(member.equipment_id, member.control.identity) for member in current.members],
         ]
     )
-    assert historical.identity != current.identity

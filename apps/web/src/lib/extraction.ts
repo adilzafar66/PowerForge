@@ -1,5 +1,4 @@
 import { request } from "@/lib/api";
-import type { ReviewedClassification } from "@/lib/extraction-operations";
 import type { CellState } from "@/lib/document-presentation";
 import { documentViewerHref } from "@/lib/workspace-navigation";
 
@@ -177,11 +176,8 @@ export type RunDetail = {
   operation_id?: string | null;
   settled_document_cost_usd?: string | null;
   document_cost_pending?: boolean;
-  reviewed_classification?: ReviewedClassification | null;
-  reviewed_reuse?: { operation_id: string; classification: ReviewedClassification } | null;
   confirmed_equipment?: {
     id: string;
-    decision: Pick<ReviewedClassification, "registry_type" | "subtype" | "tag" | "source_prediction_id" | "decision_revision">;
   } | null;
   attempts: RunAttempt[];
   coverage: { required_units: number; completed_required_units: number };
@@ -376,26 +372,6 @@ function runPath(scope: DocumentScope, runId: string) {
   return `${documentPath(scope)}/runs/${encodeURIComponent(runId)}`;
 }
 
-export function getGroups(scope: DocumentScope, runId: string, filters: EvidenceFilters, cursor: string | null, signal?: AbortSignal) {
-  return request<CursorPage<EvidenceGroup> & {
-    equipment_total: number; matching_equipment_total: number; matching_attribute_total: number;
-    matching_equipment_by_type?: Record<string, number>;
-  }>(
-    `${runPath(scope, runId)}/candidates${queryString({ view: "groups", ...filters, cursor })}`, { signal },
-  );
-}
-
-export function getGroupCandidates(
-  scope: DocumentScope, runId: string, groupId: string, filters: EvidenceFilters,
-  cursor: string | null, signal?: AbortSignal, candidateId?: string,
-) {
-  return request<CursorPage<Candidate> & { group: EvidenceGroup; identification: Extract<Candidate, { kind: "EQUIPMENT" }> | null }>(
-    `${runPath(scope, runId)}/candidates${queryString({ view: "members", group_id: groupId, ...filters, cursor, candidate_id: candidateId })}`,
-    { signal },
-    { read: readExtractionValues },
-  );
-}
-
 export async function readExtractionValues(response: Response): Promise<unknown> {
   return JSON.parse(await response.text(), (key, value, context?: { source?: string }) => {
     if ((key !== "value" && key !== "canonical_value") || typeof value !== "number" || Number.isSafeInteger(value)) return value;
@@ -403,10 +379,6 @@ export async function readExtractionValues(response: Response): Promise<unknown>
     const literal = context?.source;
     return literal && /^-?\d+$/.test(literal) ? BigInt(literal) : "Integer precision unavailable";
   });
-}
-
-export function getEvidence(scope: DocumentScope, id: string, signal?: AbortSignal) {
-  return request<EvidenceDetail>(`${documentPath(scope)}/evidence/${encodeURIComponent(id)}`, { signal });
 }
 
 export function getHistory(scope: DocumentScope, cursor: string | null, signal?: AbortSignal) {
@@ -417,26 +389,6 @@ export function getRunDetail(scope: DocumentScope, runId: string, signal?: Abort
   return request<RunDetail>(runPath(scope, runId), { signal });
 }
 
-export function runHistoryAction(scope: DocumentScope, runId: string, action: "retry" | "cancel", acknowledgeUnknownOutcome = false) {
-  return request<RunDetail>(`${runPath(scope, runId)}/${action}`, {
-    method: "POST",
-    body: action === "retry" ? JSON.stringify({ acknowledge_unknown_outcome: acknowledgeUnknownOutcome }) : undefined,
-  });
-}
-
-export function getRunSources(scope: DocumentScope, runId: string, signal?: AbortSignal) {
-  return request<{ items: SourceBinding[]; route?: "DIRECT" | "STANDARD"; discrepancies?: (ExtractionDiscrepancy & { page_id: string; page_number: number })[] }>(`${runPath(scope, runId)}/sources`, { signal });
-}
-
-export function getPinnedRunPageImage(scope: DocumentScope, runId: string, pageId: string, signal?: AbortSignal) {
-  return request<PinnedSourceImage>(`${runPath(scope, runId)}/sources/${encodeURIComponent(pageId)}/image`, { signal });
-}
-
-export function getSourceLayout(scope: DocumentScope, binding: SourceBinding, signal?: AbortSignal) {
-  const root = `${revisionPath(scope.projectId, scope.revisionId)}/documents/${encodeURIComponent(scope.documentId)}/source-enrichment`;
-  return request<SourceLayout>(`${root}/runs/${encodeURIComponent(binding.layout_producer_run_id)}/spatial-results/${encodeURIComponent(binding.spatial_result_id)}`, { signal });
-}
-
 export function extractionResultsHref(scope: DocumentScope, id: string) {
   return `${documentViewerHref(scope.projectId, scope.revisionId, scope.documentId, { mode: "evidence" })}&extractionRun=${encodeURIComponent(id)}`;
 }
@@ -444,15 +396,4 @@ export function extractionResultsHref(scope: DocumentScope, id: string) {
 export function extractionHistoryHref(scope: DocumentScope, runId?: string) {
   const href = documentViewerHref(scope.projectId, scope.revisionId, scope.documentId, { mode: "evidence" });
   return `${href}&evidenceTab=history${runId ? `&extractionRun=${encodeURIComponent(runId)}` : ""}`;
-}
-
-export function evidenceArtifactUrl(value: string | null) {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    // The API signs the exact artifact against the configured storage endpoint.
-    return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password ? url.href : null;
-  } catch {
-    return null;
-  }
 }

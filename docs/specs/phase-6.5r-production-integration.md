@@ -1148,6 +1148,27 @@ validation even with one available workflow.
    autonomous behaviour. Any live qualification or destructive cutover is a
    separate execution decision.
 
+### I.7F.2 implemented cutover
+
+Document extraction is the sole production workflow. Strategy D is the fixed
+batch planner with a four-member maximum and individual capacity fallback.
+The profile and provider request contracts retain their existing resource
+fingerprints. Local source preparation, layout and classification keep their
+separate execution paths.
+
+Migration `65_0026_document_only` removes retired page and Direct artifacts and
+clears previous extraction plans and results. Populated upgrades require an
+explicit database-name authorization, drained and settled extraction, and the
+maintenance procedure in [EXTRACTION_CUTOVER.md](../EXTRACTION_CUTOVER.md).
+Shared source-processing tables retain their non-extraction records and guards.
+Obsolete migration definitions remain in Alembic's forward history. Historical
+replays for retired contracts use the pre-cutover Git revision `cf5a10c`. The
+current Strategy D corpus replay and performance checks remain in this tree.
+
+Comprehensive end-to-end cutover verification remains I.7F.3. Deployment and
+live qualification require separate authorization.
+
+
 ## Appendix A. Recognition instructions
 
 The following blocks are normative. Use LF line endings and omit the final display newline from both blocks. Preserve the registry guide and its order.

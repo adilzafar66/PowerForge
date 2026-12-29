@@ -6,7 +6,6 @@ import base64
 import json
 import socket
 from types import SimpleNamespace
-from uuid import uuid4
 
 import httpx
 import pytest
@@ -353,31 +352,30 @@ def test_whole_document_wire_is_one_exact_image_only_request():
 
 
 @pytest.mark.parametrize(
-    ("case", "pages", "registry_type", "subtype", "scope", "route"),
+    ("case", "pages", "registry_type", "subtype", "scope"),
     [
-        ("panel-1p-and-2p", 1, "BUS", "PANELBOARD", "SINGLE", "DIRECT"),
-        ("panel-3p-branch", 1, "BUS", "PANELBOARD", "MULTIPLE", "STANDARD"),
-        ("panel-indeterminate-poles", 1, "BUS", "PANELBOARD", "UNKNOWN", "STANDARD"),
-        ("panel-3p-main-and-indeterminate-branch", 1, "BUS", "PANELBOARD", "MULTIPLE", "STANDARD"),
-        ("same-type-panels", 2, "BUS", "PANELBOARD", "MULTIPLE", "STANDARD"),
-        ("switchboard-eligible-breakers", 2, "BUS", "SWITCHBOARD", "MULTIPLE", "STANDARD"),
-        ("mcc-with-eligible-starters", 2, "BUS", "MCC", "MULTIPLE", "STANDARD"),
-        ("panel-separately-supplied-transformer", 2, None, None, "MULTIPLE", "STANDARD"),
-        ("generator-and-breaker-on-page-40", 40, None, None, "MULTIPLE", "STANDARD"),
-        ("five-transformers", 5, "TWO_WINDING_TRANSFORMER", None, "MULTIPLE", "STANDARD"),
-        ("one-transformer-repeated-views", 5, "TWO_WINDING_TRANSFORMER", None, "SINGLE", "DIRECT"),
-        ("3p-breaker-with-integral-trip-unit", 1, "LV_BREAKER", None, "SINGLE", "DIRECT"),
-        ("two-pole-safety-switch", 1, "SINGLE_THROW_SWITCH", None, "SINGLE", "DIRECT"),
+        ("panel-1p-and-2p", 1, "BUS", "PANELBOARD", "SINGLE"),
+        ("panel-3p-branch", 1, "BUS", "PANELBOARD", "MULTIPLE"),
+        ("panel-indeterminate-poles", 1, "BUS", "PANELBOARD", "UNKNOWN"),
+        ("panel-3p-main-and-indeterminate-branch", 1, "BUS", "PANELBOARD", "MULTIPLE"),
+        ("same-type-panels", 2, "BUS", "PANELBOARD", "MULTIPLE"),
+        ("switchboard-eligible-breakers", 2, "BUS", "SWITCHBOARD", "MULTIPLE"),
+        ("mcc-with-eligible-starters", 2, "BUS", "MCC", "MULTIPLE"),
+        ("panel-separately-supplied-transformer", 2, None, None, "MULTIPLE"),
+        ("generator-and-breaker-on-page-40", 40, None, None, "MULTIPLE"),
+        ("five-transformers", 5, "TWO_WINDING_TRANSFORMER", None, "MULTIPLE"),
+        ("one-transformer-repeated-views", 5, "TWO_WINDING_TRANSFORMER", None, "SINGLE"),
+        ("3p-breaker-with-integral-trip-unit", 1, "LV_BREAKER", None, "SINGLE"),
+        ("two-pole-safety-switch", 1, "SINGLE_THROW_SWITCH", None, "SINGLE"),
     ],
 )
 def test_whole_document_refined_equipment_scope_contract(
-    case, pages, registry_type, subtype, scope, route
+    case, pages, registry_type, subtype, scope
 ):
-    """Exercise contract and routing with scripted labels, without testing model interpretation."""
+    """Exercise contract with scripted labels, without testing model interpretation."""
     from unittest.mock import Mock
 
     from powerforge_document_classification.whole_document import WholeDocumentRequest
-    from powerforge_extraction.direct_ownership import extraction_route
 
     general = "MIXED_EQUIPMENT" if registry_type is None else None
     expected = {
@@ -412,22 +410,6 @@ def test_whole_document_refined_equipment_scope_contract(
     assert [base64.b64decode(item["image_url"].split(",", 1)[1]) for item in content] == [
         image.data for image in request.images
     ]
-
-    confirmed = SimpleNamespace(
-        id=uuid4(),
-        revision_id=uuid4(),
-        document_id=uuid4(),
-        decision_revision=1,
-        document_type=decision.document_type,
-        equipment_type=decision.equipment.registry_type,
-        equipment_subtype=decision.equipment.subtype,
-        equipment_scope=decision.equipment_scope,
-        equipment_tag=decision.equipment_tag,
-        accepted_classification_prediction_id=uuid4(),
-    )
-    actual_route, _, owner = extraction_route(confirmed)
-    assert actual_route == route
-    assert (owner is not None) == (route == "DIRECT")
 
 
 @pytest.mark.parametrize(

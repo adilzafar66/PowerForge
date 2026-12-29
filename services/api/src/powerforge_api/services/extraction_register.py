@@ -3,7 +3,7 @@
 from uuid import UUID
 
 from sqlalchemy import and_, case, exists, func, or_, select, true
-from sqlalchemy.orm import Session, aliased
+from sqlalchemy.orm import Session
 
 from powerforge_api.exceptions import ProjectError, RevisionNotFound
 from powerforge_api.schemas.extraction import (
@@ -16,14 +16,12 @@ from powerforge_api.services.revision_writes import assert_revision_mutable
 from powerforge_document_model import DEFAULT_PROFILE
 from powerforge_document_processing.models import (
     DocumentProcessingRun,
-    PageArtifact,
     RevisionDocument,
 )
 from powerforge_extraction.controls import RunExecution
 from powerforge_extraction.enrichment_profiles import PURPOSE
 from powerforge_extraction.models import ExtractionRun, ExtractionWorkUnit
 from powerforge_extraction.operation_models import ExtractionOperation, OperationItem
-from powerforge_extraction.publication_records import Candidate
 from powerforge_extraction.unified.execution import HOLD_CODES
 from powerforge_extraction.unified.persistence import CLAIMS, OCCURRENCES, PLANS, RESULTS
 from powerforge_extraction.unified.profile import PROFILE as UNIFIED_PROFILE
@@ -50,21 +48,18 @@ def revision_read_only(session: Session, project_id: UUID, revision_id: UUID) ->
 
 
 def register_status(
-    session: Session, project_id: UUID, revision_id: UUID, ids: list[UUID], *, unified=False
+    session: Session, project_id: UUID, revision_id: UUID, ids: list[UUID]
 ) -> list[DocumentExtractionStatus]:
     read_only = revision_read_only(session, project_id, revision_id)
 
     # The document viewer serves artifacts from the completed run of DEFAULT_PROFILE.
     # Only one completed/live processing run is allowed for that document and profile.
     processing = DocumentProcessingRun
-    layout = aliased(ExtractionRun)
     pending = (
         select(
             ExtractionOperation.id.label("operation_id"),
-            (layout.status == "RUNNING").label("preparing"),
         )
         .join(OperationItem, OperationItem.operation_id == ExtractionOperation.id)
-        .outerjoin(layout, layout.id == OperationItem.layout_run_id)
         .where(
             ExtractionOperation.project_id == project_id,
             ExtractionOperation.revision_id == revision_id,
@@ -75,7 +70,6 @@ def register_status(
             OperationItem.blocked_reason.is_(None),
             OperationItem.cancel_requested_at.is_(None),
             OperationItem.extraction_run_id.is_(None),
-            or_(layout.id.is_(None), layout.status.in_(["PENDING", "RUNNING", "COMPLETED"])),
         )
         .order_by(ExtractionOperation.created_at.desc(), ExtractionOperation.id.desc())
         .limit(1)
@@ -93,13 +87,11 @@ def register_status(
                     ),
                     "CANCELLED",
                 ),
-                (layout.status.in_(("FAILED", "PARTIALLY_COMPLETED")), "FAILED"),
                 (OperationItem.blocked_reason.is_not(None), "BLOCKED"),
                 else_=None,
             ).label("outcome"),
         )
         .join(OperationItem, OperationItem.operation_id == ExtractionOperation.id)
-        .outerjoin(layout, layout.id == OperationItem.layout_run_id)
         .where(
             ExtractionOperation.revision_id == revision_id,
             ExtractionOperation.project_id == project_id,
@@ -116,14 +108,7 @@ def register_status(
         select(
             RevisionDocument,
             processing.id.label("processing_run_id"),
-            exists(
-                select(PageArtifact.id).where(
-                    PageArtifact.processing_run_id == processing.id,
-                    PageArtifact.artifact_type == "ANALYSIS_IMAGE",
-                )
-            ).label("has_image"),
             pending.c.operation_id,
-            pending.c.preparing,
             pre_run.c.outcome,
             pre_run.c.created_at,
         )
@@ -146,14 +131,13 @@ def register_status(
     ).all()
     status_by_id = {}
     included = {}
+    included_revision_ids = []
     processing_ids = []
     pre_run_dates = {}
     for (
         association,
         processing_id,
-        has_image,
         operation_id,
-        preparing,
         outcome,
         date,
     ) in associations:
@@ -162,16 +146,13 @@ def register_status(
             reason = "REMOVED"
         else:
             included[association.document_id] = association.id
+            included_revision_ids.append(association.id)
             if processing_id:
                 processing_ids.append(processing_id)
             if read_only:
                 reason = "READ_ONLY"
-            elif not unified and association.document_type == "SINGLE_LINE_DIAGRAM":
-                reason = "TOPOLOGY_DEFERRED"
             elif not processing_id:
                 reason = "PROCESSING_REQUIRED"
-            elif not unified and not has_image:
-                reason = "NO_PAGE_ARTIFACTS"
         if date:
             pre_run_dates[association.id] = date
         status_by_id[association.id] = DocumentExtractionStatus(
@@ -180,7 +161,7 @@ def register_status(
             ineligible_reason=reason,
             pre_admission_outcome=outcome if reason != "REMOVED" else None,
             pending_operation=(
-                PendingOperation(id=operation_id, preparing=bool(preparing))
+                PendingOperation(id=operation_id, preparing=False)
                 if operation_id and reason != "REMOVED"
                 else None
             ),
@@ -198,31 +179,17 @@ def register_status(
             func.jsonb_array_length(run.selected_pages).label("requested_pages"),
             run.pages_processed.label("pages_succeeded"),
             *(
-                case(
-                    (
-                        document_profile,
-                        select(func.count())
-                        .select_from(table)
-                        .where(table.c.run_id == run.id)
-                        .correlate(run)
-                        .scalar_subquery(),
-                    ),
-                    else_=select(func.count(Candidate.id))
-                    .where(Candidate.run_id == run.id, Candidate.kind == kind)
-                    .correlate(run)
-                    .scalar_subquery(),
-                ).label(label)
-                for kind, label, table in (
-                    ("EQUIPMENT", "equipment_count", OCCURRENCES),
-                    ("ATTRIBUTE", "attribute_count", CLAIMS),
-                )
+                select(func.count())
+                .select_from(table)
+                .where(table.c.run_id == run.id)
+                .correlate(run)
+                .scalar_subquery()
+                .label(label)
+                for label, table in (("equipment_count", OCCURRENCES), ("attribute_count", CLAIMS))
             ),
         )
 
-    has_candidates = or_(
-        exists().where(Candidate.run_id == run.id),
-        exists().where(OCCURRENCES.c.run_id == run.id),
-    )
+    has_candidates = exists().where(OCCURRENCES.c.run_id == run.id)
     active = run.status.in_(("PENDING", "RUNNING"))
     plan_status = (
         select(PLANS.c.manifest["status"].astext)
@@ -265,7 +232,6 @@ def register_status(
     )
     published = and_(run.execution_purpose == "EXTRACTION", has_candidates)
     empty = and_(run.execution_purpose == "EXTRACTION", run.status == "COMPLETED", ~has_candidates)
-    direct = run.profile_version == "phase-65-direct-v1"
     scoped = (
         select(
             run.id,
@@ -279,8 +245,7 @@ def register_status(
             *result_columns(),
             active.label("active"),
             published.label("populated"),
-            and_(empty, ~direct).label("recognition_empty"),
-            and_(empty, direct).label("attributes_empty"),
+            empty.label("recognition_empty"),
             func.row_number()
             .over(partition_by=(run.document_id, run.execution_purpose), order_by=order)
             .label("attempt_rank"),
@@ -303,7 +268,10 @@ def register_status(
             or_(run.context_revision_id.is_(None), run.context_revision_id == revision_id),
             or_(
                 and_(run.execution_purpose == PURPOSE, run.processing_run_id.in_(processing_ids)),
-                run.execution_purpose == "EXTRACTION",
+                and_(
+                    run.execution_purpose == "EXTRACTION",
+                    run.initiated_from_revision_document_id.in_(included_revision_ids),
+                ),
             ),
         )
         .subquery()
@@ -316,7 +284,7 @@ def register_status(
                 and_(scoped.c.active, scoped.c.execution_purpose == "EXTRACTION"),
                 and_(scoped.c.populated, scoped.c.populated_rank == 1),
                 and_(
-                    or_(scoped.c.populated, scoped.c.recognition_empty, scoped.c.attributes_empty),
+                    or_(scoped.c.populated, scoped.c.recognition_empty),
                     scoped.c.result_rank == 1,
                 ),
             )
@@ -340,18 +308,13 @@ def register_status(
                 status.pre_admission_outcome = None
         if row.active:
             runs.active_runs.append(value)
-        if row.result_rank == 1 and (
-            row.populated or row.recognition_empty or row.attributes_empty
-        ):
+        if row.result_rank == 1 and (row.populated or row.recognition_empty):
             runs.effective_result = value
         if row.populated and row.populated_rank == 1:
             runs.previous_populated_result = value
     for status in status_by_id.values():
         runs = status.extraction
-        if not (
-            runs.effective_result
-            and (runs.effective_result.recognition_empty or runs.effective_result.attributes_empty)
-        ):
+        if not (runs.effective_result and (runs.effective_result.recognition_empty)):
             runs.previous_populated_result = None
 
     return [status_by_id[id_] for id_ in dict.fromkeys(ids) if id_ in status_by_id]

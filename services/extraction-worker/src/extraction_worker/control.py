@@ -9,7 +9,6 @@ from sqlalchemy.orm import sessionmaker
 from extraction_worker.celery_app import _engine, create_app
 from powerforge_document_processing.storage.factory import build_s3_storage
 from powerforge_extraction.enqueue import CONTROL_QUEUE, RECOVER_TASK, CeleryExtractionEnqueue
-from powerforge_extraction.operations import reconcile_operations
 from powerforge_extraction.orchestration import ExtractionCoordinator
 from powerforge_extraction.response_audit import response_audit_writer
 from powerforge_extraction.unified import execution as document_execution
@@ -29,7 +28,6 @@ def reconcile(app, *, queue_wait_ms=None):
     swept = monotonic()
     if not settings.enrichment_worker_only:
         storage = build_s3_storage(settings)
-        reconcile_operations(factory, settings, storage)
         document_execution.reconcile(
             factory,
             storage,

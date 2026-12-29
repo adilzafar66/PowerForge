@@ -12,7 +12,7 @@ from powerforge_extraction.controls import RunExecution
 from powerforge_extraction.enrichment_execution import execute_preparation
 from powerforge_extraction.enrichment_profiles import PURPOSE
 from powerforge_extraction.errors import LeaseLost
-from powerforge_extraction.execution import heartbeats
+from powerforge_extraction.heartbeats import heartbeats
 from powerforge_extraction.layout_profiles import require_layout
 from powerforge_extraction.layout_service import (
     publish_layout,

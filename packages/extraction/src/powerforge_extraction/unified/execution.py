@@ -24,10 +24,10 @@ from powerforge_extraction.operation_models import (
 )
 from powerforge_extraction.operations import now
 from powerforge_extraction.response_audit import RetainedOutput, audit_prefix
-from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES
+from powerforge_extraction.unified.limits import MAX_RESPONSE_BYTES
 
 from .admission import SourceDescription
-from .batching import BATCH_VERSION, LEGACY_BATCH_VERSION, BatchRequest, rebuild_batch
+from .batching import BATCH_VERSION, BatchRequest, rebuild_batch
 from .launch import MODE, enqueue_attempt, load_source, still_in_scope, transport_policy
 from .persistence import (
     BATCH_OWNERS,
@@ -127,19 +127,10 @@ def _fail(work, timestamp, reason, *, cancel=False):
     work.finished_at, work.error_code = timestamp, reason
 
 
-def _batch_authorized(settings, operation):
-    strategy = operation.policy.get("attribute_batching")
-    return strategy is None or (
-        strategy in {BATCH_VERSION, LEGACY_BATCH_VERSION}
-        and settings.extraction_unified_batching_enabled
-    )
-
-
 def _allowed(session, settings, binding):
     work, run, item, operation, _ = binding
     return (
-        settings.extraction_unified_enabled
-        and settings.extraction_enabled
+        settings.extraction_enabled
         and not settings.enrichment_worker_only
         and run.status in ACTIVE
         and not operation.cancel_requested_at
@@ -152,7 +143,7 @@ def _allowed(session, settings, binding):
         and operation.policy["profile_fingerprint"] == PROFILE.fingerprint
         and operation.policy["pricing"]["basis"] == PRICING_BASIS
         and operation.policy["transport"] == transport_policy(settings)
-        and _batch_authorized(settings, operation)
+        and operation.policy.get("attribute_batching") == BATCH_VERSION
         and work.status in UNIT_ACTIVE
         and still_in_scope(session, operation, item)
     )
@@ -180,9 +171,7 @@ def _request(session, storage, binding):
             build_attribute_request(source, recognition, occurrence_ids=(unit_id,), limits=limits)
             for unit_id in batch["unit_ids"]
         )
-        request = rebuild_batch(
-            source, recognition, controls, limits, version=operation.policy["attribute_batching"]
-        )
+        request = rebuild_batch(source, recognition, controls, limits)
         if (
             request.identity != batch["batch_id"]
             or request.request.body_sha256 != batch["request_hash"]
@@ -848,10 +837,9 @@ def _progress(session, storage, settings, operation, item):
         return
     units = _units(session, run.id)
     if (
-        not settings.extraction_unified_enabled
-        or operation.policy["profile_fingerprint"] != PROFILE.fingerprint
+        operation.policy["profile_fingerprint"] != PROFILE.fingerprint
         or not still_in_scope(session, operation, item)
-        or not _batch_authorized(settings, operation)
+        or operation.policy.get("attribute_batching") != BATCH_VERSION
     ):
         item.cancel_requested_at = item.cancel_requested_at or now(session)
     cancelled = operation.cancel_requested_at or item.cancel_requested_at
@@ -868,7 +856,6 @@ def _progress(session, storage, settings, operation, item):
             run.id,
             source,
             limits=TransportLimits(**operation.policy["transport"]["limits"]),
-            batching=operation.policy.get("attribute_batching") == BATCH_VERSION,
         )
         batches = read_plan(session, run.id)["manifest"].get("batches", ())
         batched = {unit_id for batch in batches for unit_id in batch["unit_ids"]}
@@ -887,6 +874,8 @@ def _progress(session, storage, settings, operation, item):
     run.pages_processed = len({page for work in completed for page in work.page_numbers})
     if any(work.status in UNIT_ACTIVE for work in units):
         return
+    # Read the clock before setting terminal state, so ORM autoflush cannot split the update.
+    finished_at = now(session)
     if cancelled:
         run.status, run.error_code = RS.CANCELLED, "EXTRACTION_CANCELLED"
     elif completed and len(completed) == len(units):
@@ -900,7 +889,7 @@ def _progress(session, storage, settings, operation, item):
             )
         ):
             run.status, run.error_code = RS.PARTIALLY_COMPLETED, "UNSUCCESSFUL_WORK_UNITS"
-            run.finished_at = now(session)
+            run.finished_at = finished_at
             return
         run.status = RS.COMPLETED
         # A completed request stream may still contain held routes or partial admission.
@@ -910,7 +899,7 @@ def _progress(session, storage, settings, operation, item):
         run.status, run.error_code = RS.PARTIALLY_COMPLETED, "UNSUCCESSFUL_WORK_UNITS"
     else:
         run.status, run.error_code = RS.FAILED, "RECOGNITION_DID_NOT_COMPLETE"
-    run.finished_at = now(session)
+    run.finished_at = finished_at
 
 
 def reconcile(factory, storage, settings, audit_factory, limit=20):

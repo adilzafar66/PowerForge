@@ -22,7 +22,7 @@ from powerforge_extraction.controls import RunExecution, UnitExecution
 from powerforge_extraction.enums import AICallOutcome, ExtractionRunStatus, WorkUnitStatus
 from powerforge_extraction.models import ExtractionAICall, ExtractionRun, ExtractionWorkUnit
 from powerforge_extraction.response_audit import ResponseAudit, retain_output
-from powerforge_extraction.stage_execution import require_extraction_schema
+from powerforge_extraction.schema import require_extraction_schema
 from powerforge_extraction.unified.admission import SourceDescription
 from powerforge_extraction.unified.persistence import (
     APPLICABILITY,
@@ -50,8 +50,8 @@ from test_migration_0006 import scratch_url as scratch_url
 from test_unified_extraction import _assertion, _pdf, _provider, _row
 
 pytestmark = pytest.mark.integration
-PREVIOUS = "65_0021_direct_tag_observation"
-HEAD = "65_0025_parent_batches"
+PREVIOUS = "65_0025_parent_batches"
+HEAD = "65_0026_document_only"
 
 
 def _source(session):
@@ -496,7 +496,9 @@ def test_populated_predecessor_migrates_without_rewriting_document_state(scratch
                 {"p": project, "r": revision, "l": lineage},
             )
             session.commit()
-        _alembic(scratch_url, "upgrade", HEAD)
+        with pytest.raises(AssertionError, match="Explicit cutover authorization required"):
+            _alembic(scratch_url, "upgrade", HEAD)
+        _alembic(scratch_url, "-x", f"extraction_cutover={scratch_url.database}", "upgrade", HEAD)
         with Session(engine) as session:
             require_extraction_schema(session)
             assert session.scalar(select(RevisionDocument.description)) == "PRESERVE"

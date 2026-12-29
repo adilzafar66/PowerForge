@@ -2,13 +2,13 @@
 
 Living status of PowerForge phases. Update this file when a phase is specified, started, or completed. Do not treat chat history as the source of truth.
 
-**Current implemented scope:** Phase 6R is closed and independently accepted for review-assisted engineering extraction and Documents review on the local development target. Phase 5 remains frozen.
+**Current implemented scope:** Phase 6.5R I.7F.2 implements document recognition and attribute extraction as the sole extraction workflow, with Strategy D enabled by default. The forward migration and production code are ready for independent review. Coordinated deployment and comprehensive offline cutover qualification remain pending. [Integration specification](specs/phase-6.5r-production-integration.md) · [Migration procedure](EXTRACTION_CUTOVER.md)
 
 **UI redesign:** UI-A, UI-B and UI-C implemented — design system/app shell, reactive data/interaction states, and Projects/Revisions workspaces. Next UI milestone: UI-D. See [UI_A_HANDOFF.md](UI_A_HANDOFF.md), [UI_B_HANDOFF.md](UI_B_HANDOFF.md), and [UI_C_HANDOFF.md](UI_C_HANDOFF.md).
 
 UI-C visual fidelity rework follows the approved Projects/Revisions HTML layouts, including register toolbars, unified project details/revision activity, revision summary/workspaces/information, creation guidance rails, and edit sheets. Existing API/query/lifecycle safeguards remain. Validation: 291 frontend tests; desktop/mobile browser comparison; lint, TypeScript and production build. Necessary real-data and accessibility deviations are documented in the UI-C handoff.
 
-**Current planning work.** Phase 6.5 — [Document classification and extraction routing](specs/phase-6.5-extraction-routing.md). Milestone A is approved. Milestone B is independently approved at `dbc0c59`. Milestone C is independently approved at `2b4dd53`. Milestone D is independently approved at `9f785aa`. Milestone E backend implementation is pending independent review.
+**Historical planning.** Phase 6.5 — [Document classification and extraction routing](specs/phase-6.5-extraction-routing.md). Milestone A is approved. Milestone B is independently approved at `dbc0c59`. Milestone C is independently approved at `2b4dd53`. Milestone D is independently approved at `9f785aa`. Milestone E backend implementation is pending independent review.
 
 Phase 6R ran the qualified runtime `b1d089cc89b11317278bf58c95a4a6225ba7ec76` at schema `6r_0014t_parent_evidence`. Independent review approved Milestone 4 at `f4a6f33` and retained all seven bounded engineering exceptions, operational limitations and deferred improvements. External extraction admission is disabled in the verified running services. [Qualification and acceptance](PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision) · [Milestone 4 approval](PHASE6R_TARGET_VERIFICATION.md#final-independent-approval)
 

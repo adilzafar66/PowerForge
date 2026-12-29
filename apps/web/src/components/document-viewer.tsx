@@ -54,7 +54,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StartExtractionDialog, type ExtractionLaunch } from "@/components/start-extraction-dialog";
 import { pageRanges } from "@/lib/extraction-operations";
 import { documentEvidenceImage } from "@/lib/unified-extraction";
-import { evidenceArtifactUrl, extractionEligibility, getPinnedRunPageImage, type Region } from "@/lib/extraction";
+import { extractionEligibility } from "@/lib/extraction";
 import {
   getProject,
   getRevision,
@@ -251,29 +251,10 @@ export function DocumentViewer({
   const scope = { projectId, revisionId, documentId: row.id };
   const browser = useViewerEvidence(scope, params, row.status === "INCLUDED");
   const [launch, setLaunch] = useState<ExtractionLaunch | null>(null);
-  const selectedSource = browser.sources.data?.items.find((item) => item.page_number === requestedPage);
-  const pageBindingId = selectedSource?.page_id;
-  const selectedFragment = browser.binding?.page_number === requestedPage ? browser.pinned : null;
-  const pinnedPage = useQuery({
-    queryKey: [...browser.key, "pinned-image", browser.runId, pageBindingId],
-    queryFn: ({ signal }) => getPinnedRunPageImage(scope, browser.runId!, pageBindingId!, signal),
-    enabled: !!pageBindingId && !!browser.runId && !selectedFragment && row.status === "INCLUDED",
-    staleTime: 0, gcTime: 0, refetchOnWindowFocus: false,
-  });
-  const boundImage = pinnedPage.data?.page_image.id === selectedSource?.page_image_id ? pinnedPage.data : null;
   const historical = !!browser.explicitRun && browser.explicitRun !== browser.latest;
-  const unifiedPage = !!browser.documentResults.data?.selected_pages.includes(requestedPage);
-  const unifiedImage = browser.unified && browser.runId && unifiedPage
-    ? documentEvidenceImage(scope, browser.runId, requestedPage) : null;
-  const pinnedRequired = browser.unified ? unifiedPage || historical || browser.documentResults.isPending
-    : !!browser.runId && (!!selectedSource || historical || !!browser.candidateId);
-  const pinned = selectedFragment ?? boundImage;
-  const pinnedUrl = evidenceArtifactUrl(pinned?.page_image.url ?? null);
-  const [loadedPinnedUrl, setLoadedPinnedUrl] = useState<string | null>(null);
-  const pinnedRegions = useMemo(() => {
-    if (selectedFragment?.localization === "VISUAL_REPORTED") return [evidenceRegionStyle(selectedFragment.region)].filter(Boolean);
-    return [];
-  }, [selectedFragment]);
+  const selectedPage = !!browser.documentResults.data?.selected_pages.includes(requestedPage);
+  const requestImage = browser.runId && selectedPage ? documentEvidenceImage(scope, browser.runId, requestedPage) : null;
+  const pinnedRequired = !!browser.runId && (selectedPage || historical || browser.documentResults.isPending);
 
   const processing = row.processing;
   const complete = processing?.status === "COMPLETED";
@@ -317,10 +298,7 @@ export function DocumentViewer({
   const [zoom, setZoom] = useState<Zoom>("page");
   const [canvas, setCanvas] = useState({ width: 0, height: 0 });
   const scrollRef = useRef<HTMLDivElement>(null);
-  const baseSize = pageSize(page);
-  const size = pinnedUrl && pinned && pinned.page_image_width > 0 && pinned.page_image_height > 0
-    ? { width: baseSize.width, height: baseSize.width * pinned.page_image_height / pinned.page_image_width }
-    : baseSize;
+  const size = pageSize(page);
   const hasPageImage = !!(page || pinnedRequired);
   const fitPage = clamp(
     Math.min((canvas.width - 64) / size.width, (canvas.height - 56) / size.height),
@@ -351,7 +329,7 @@ export function DocumentViewer({
     setJumpError(false);
     updateEvidenceRoute({
       page: next.page,
-      ...(browser.unified && { evidencePage: null, fragment: null }),
+      evidencePage: null, fragment: null,
       ...(!browser.opened && params.get("pageScope") === "current" ? { groupCursor: null, memberCursor: null } : {}),
     }, "replace");
   }
@@ -426,20 +404,6 @@ export function DocumentViewer({
   useEffect(() => {
     scrollRef.current?.scrollTo?.({ top: 0, left: 0 });
   }, [pageId, requestedPage]);
-  const activeRegion = useRef<HTMLDivElement>(null);
-  const [locateRequest, setLocateRequest] = useState(0);
-  useEffect(() => {
-    if (!selectedFragment || !pinnedUrl || loadedPinnedUrl !== pinnedUrl) return;
-    const region = activeRegion.current;
-    const viewport = scrollRef.current;
-    if (!region || !viewport) return;
-    const box = region.getBoundingClientRect();
-    const visible = viewport.getBoundingClientRect();
-    const dx = box.left < visible.left || box.right > visible.right ? box.left - visible.left - 16 : 0;
-    const dy = box.top < visible.top || box.bottom > visible.bottom ? box.top - visible.top - 16 : 0;
-    if (dx || dy) viewport.scrollBy?.({ left: dx, top: dy });
-  }, [selectedFragment, pinnedUrl, loadedPinnedUrl, locateRequest]);
-
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(
     null,
   );
@@ -496,8 +460,7 @@ export function DocumentViewer({
     .filter(Boolean)
     .join(" · ");
   function extractionLabelForPage(number: number) {
-    if (!browser.unified) return pageExtractionLabel(browser.sources.data?.items.find(
-      (item) => item.page_number === number)?.extraction_state, !!browser.runId);
+    if (!browser.runId) return "Not extracted";
     const data = browser.documentResults.data;
     if (!data) return "Loading source status";
     if (data.plan?.manifest.units.some((unit) => unit.pages.includes(number))) return "Attribute source";
@@ -701,31 +664,13 @@ export function DocumentViewer({
                     height: Math.round(size.height * scale),
                   }}
                 >
-                  {unifiedImage ? (
-                    <PinnedPageImage key={unifiedImage} url={unifiedImage} pageNumber={requestedPage}
-                      regions={[]} onLoad={() => {}} onFailure={() => {}} refresh={() => void browser.documentResults.refetch()}
-                      regionRef={activeRegion} />
-                  ) : pinnedUrl && pinned ? (
-                    <PinnedPageImage
-                      key={pinned.page_image.id}
-                      url={pinnedUrl}
-                      pageNumber={requestedPage}
-                      regions={pinnedRegions}
-                      onLoad={() => setLoadedPinnedUrl(pinnedUrl)}
-                      onFailure={() => setLoadedPinnedUrl(null)}
-                      refresh={selectedFragment ? browser.refresh : () => void pinnedPage.refetch()}
-                      regionRef={activeRegion}
-                    />
+                  {requestImage ? (
+                    <PinnedPageImage key={requestImage} url={requestImage} pageNumber={requestedPage}
+                      refresh={() => void browser.documentResults.refetch()} />
                   ) : pinnedRequired ? (
                     <div className="flex size-full flex-col items-center justify-center gap-2 bg-panel p-4 text-center text-workspace-caption text-muted">
-                      {browser.loading || pinnedPage.isFetching ? <p role="status">Loading pinned source page…</p> : (
-                        <>
-                          <p role="status">{!selectedSource && historical && browser.sources.isSuccess
-                            ? "This page was not selected for the historical run." : "The pinned source page is unavailable."}</p>
-                          {selectedSource && <button type="button" className={docButtonClass("tiny")}
-                            onClick={selectedFragment ? browser.refresh : () => void pinnedPage.refetch()}>Retry source image</button>}
-                        </>
-                      )}
+                      <p role="status">{browser.loading ? "Loading pinned source page…" : historical && browser.documentResults.isSuccess
+                        ? "This page was not selected for the historical run." : "The pinned source page is unavailable."}</p>
                     </div>
                   ) : page ? (
                     <PageImage
@@ -778,12 +723,11 @@ export function DocumentViewer({
             <p className="p-4 text-workspace-caption text-muted">This document has been removed from the revision. Extraction evidence is unavailable.</p>
           ) : (
             <ExtractionEvidencePanel scope={scope} params={params} browser={browser} update={updateEvidenceRoute}
-              page={requestedPage} highlighted={!!(pinnedRegions.length && pinnedUrl && loadedPinnedUrl === pinnedUrl)}
-              onLocate={() => setLocateRequest((request) => request + 1)}
+              page={requestedPage}
               canMutate={canMutate && browser.status?.ineligible_reason !== "READ_ONLY"}
-              onReextract={(run, forceOcrPages) => setLaunch({
+              onReextract={(run) => setLaunch({
                 documentIds: [row.id], mode: "reextract", initialPages: pageRanges(run.selected_pages),
-                sourceVersion: run.processing_run_id, forceOcrPages,
+                sourceVersion: run.processing_run_id,
               })} />
           )}
         </aside>
@@ -929,17 +873,6 @@ function PageImage({
       )}
     </div>
   );
-}
-
-function pageExtractionLabel(state: string | undefined, hasRun: boolean) {
-  switch (state) {
-    case "EXTRACTED": return "Extracted";
-    case "NO_EQUIPMENT": return "No equipment";
-    case "FAILED": return "Failed";
-    case "CANCELLED": return "Cancelled";
-    case "NOT_COMPLETED": return "Not completed";
-    default: return hasRun ? "Not selected" : "Not extracted";
-  }
 }
 
 function PageStatusDot({ state }: { state: string }) {
@@ -1175,34 +1108,14 @@ function ViewerNotice({
   );
 }
 
-function evidenceRegionStyle(region: Region) {
-  const x = Number(region.x);
-  const y = Number(region.y);
-  const width = Number(region.width);
-  const height = Number(region.height);
-  if (![x, y, width, height].every(Number.isFinite) || x < 0 || y < 0 ||
-      width <= 0 || height <= 0 || x + width > 1.000001 || y + height > 1.000001) return null;
-  return {
-    left: `${x * 100}%`,
-    top: `${y * 100}%`,
-    width: `${width * 100}%`,
-    height: `${height * 100}%`,
-  };
-}
-
 function PinnedPageImage({
-  url, pageNumber, regions, onLoad, onFailure, refresh, regionRef,
+  url, pageNumber, refresh,
 }: {
   url: string;
   pageNumber: number;
-  regions: ReturnType<typeof evidenceRegionStyle>[];
-  onLoad: () => void;
-  onFailure: () => void;
   refresh: () => void;
-  regionRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const [attempt, setAttempt] = useState(0);
-  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const [retried, setRetried] = useState(false);
   function retry() {
@@ -1226,10 +1139,7 @@ function PinnedPageImage({
             src={url}
             alt={`Pinned source page ${pageNumber}`}
             draggable={false}
-            onLoad={() => { setLoadedUrl(url); onLoad(); }}
             onError={() => {
-              setLoadedUrl(null);
-              onFailure();
               if (!retried) {
                 setRetried(true);
                 retry();
@@ -1239,14 +1149,6 @@ function PinnedPageImage({
             }}
             className="pointer-events-none block size-full select-none"
           />
-          {loadedUrl === url && regions.map((region, index) => region && (
-            <div key={index} ref={index === 0 ? regionRef : undefined}
-              aria-label="Approximate visual region"
-              role="img"
-              className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-sky-700 bg-sky-300/20"
-              style={region}
-            />
-          ))}
         </>
       )}
     </div>

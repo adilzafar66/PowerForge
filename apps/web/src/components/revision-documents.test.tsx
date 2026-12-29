@@ -456,7 +456,7 @@ describe("RevisionDocuments rows", () => {
     vi.mocked(getOperationSources).mockResolvedValue({
       items: [{ revision_document_id: visible.id, filename: "visible.pdf", processing_run_id: "processing-1",
         page_count: 1, available_pages: [1], error: null }],
-      max_pages_per_document: 50, max_pages: 150, max_documents: 10, read_only: false,
+      max_pages_per_document: 50, max_pages: 150, max_documents: 10, read_only: false, suggested_ceiling_usd: "1",
     });
     vi.mocked(previewExtractionOperation).mockRejectedValue(new Error("Preview unavailable"));
     renderWorkspace(true);
@@ -476,7 +476,7 @@ describe("RevisionDocuments rows", () => {
     expect(getOperationSources).toHaveBeenCalledWith({ projectId: P, revisionId: R }, [visible.id], expect.anything());
     await waitFor(() => expect(previewExtractionOperation).toHaveBeenCalledWith(
       expect.anything(), expect.objectContaining({ documents: [
-        { revision_document_id: visible.id, processing_run_id: "processing-1", pages: [1], force_ocr_pages: [] },
+        { revision_document_id: visible.id, pages: null },
       ] }), expect.anything(),
     ));
     expect(screen.getByRole("checkbox", { name: /I authorize/i })).toBeDisabled();
@@ -522,7 +522,7 @@ describe("RevisionDocuments rows", () => {
   });
 
 
-  it("shows an older active retry separately from the latest attempt and usable result", async () => {
+  it("shows an older active run separately from the latest attempt and usable result", async () => {
     const user = userEvent.setup();
     const row = makeRow({ name: "active-retry.pdf" });
     const active = {
@@ -541,11 +541,9 @@ describe("RevisionDocuments rows", () => {
     renderWorkspace(true);
     const register = within(await screen.findByRole("row", { name: /active-retry.pdf/ }));
     expect(await register.findByText(/Running.*previous result available/)).toBeVisible();
-    expect(register.getByText("1/2 selected pages succeeded")).toBeVisible();
+    expect(register.getByText("2 pages selected")).toBeVisible();
     expect(register.getByRole("checkbox")).toBeDisabled();
     const drawer = within(await openDrawer(user, "active-retry.pdf"));
-    expect(await drawer.findByText(/Previous results/)).toBeVisible();
-    expect(drawer.getByText("No equipment recognized")).toBeVisible();
     expect(drawer.queryByRole("button", { name: /^(Start|Run) extraction$/ })).toBeNull();
     await user.click(drawer.getByRole("button", { name: "View previous results" }));
     expect(nav.push.mock.lastCall?.[0]).toContain("extractionRun=completed-empty");
@@ -618,28 +616,20 @@ describe("RevisionDocuments rows", () => {
     const operationId = "10000000-0000-4000-8000-000000000001";
     nav.search = new URLSearchParams({ document: row.id }).toString();
     list.mockResolvedValue([row]);
-    const waiting = {
-      run_id: null, status: "WAITING" as const, error_code: null, attempts: 0, pages_succeeded: 0,
-      unknown_provider_outcome: false, can_retry: false,
-    };
     const detail: OperationDetail = {
-      id: operationId, created_at: "2026-01-20T12:00:00Z", status: "QUEUED", mode: "ensure",
-      cancel_requested: false, can_cancel: true, provider_admissions: 6, unavailable_sources: 0,
+      id: operationId, created_at: "2026-01-20T12:00:00Z", status: "RUNNING", can_cancel: true,
+      budget: { ceiling_usd: "1", settled_usd: "0", reserved_usd: "0", remaining_usd: "1", awaiting_reconciliation: false },
       items: [{
         revision_document_id: row.id, filename: "resumed.pdf", processing_run_id: "processing-1",
-        pages: [1], force_ocr_pages: [], status: "QUEUED", blocked_reason: null, can_resume: false, can_cancel: true,
-        layout: { ...waiting, retry_targets: [], stage_outcomes: [] },
-        extraction: { ...waiting, retry_targets: [], stage_outcomes: [] },
+        selected_pages: [1], status: "RUNNING", phase: "recognizing",
+        blocked_reason: null, can_cancel: true, cancel_requested: false, run_id: "run-id",
       }],
     };
     vi.mocked(recentExtractionOperations).mockResolvedValue({ items: [{ id: operationId, created_at: detail.created_at }] });
     vi.mocked(getExtractionOperation).mockResolvedValue(detail);
-    vi.mocked(cancelExtractionOperation).mockResolvedValue({
-      ...detail, status: "CANCELLED", can_cancel: false, cancel_requested: true,
-    });
     renderWorkspace(true);
     const drawer = await findInspector("resumed.pdf");
-    expect(await within(drawer).findByRole("progressbar", { name: "Selected pages finished" })).toBeVisible();
+    expect(await within(drawer).findByText("Recognizing equipment")).toBeVisible();
     await user.click(within(drawer).getByRole("button", { name: "Cancel extraction" }));
     expect(cancelExtractionOperation).not.toHaveBeenCalled();
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel extraction" }));

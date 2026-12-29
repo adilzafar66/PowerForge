@@ -47,10 +47,10 @@ def test_equal_text_in_the_wrong_cell_loses_ownership_and_partition_credit():
         raise AssertionError("This native page requires no OCR")
 
     storage = MeteredStorage(None)
-    output, prepared, base = prepare(
+    output, prepared, _ = prepare(
         case, file, data, render(file, data, case.page), storage, profile, no_ocr, no_ocr
     )
-    spatial = derive(prepared, output, base, storage).layout
+    spatial, *_ = derive(prepared, output, storage)
     ref = prepared.manifest.representations[0]
     body, text = load_positioned_text(
         prepared.manifest,

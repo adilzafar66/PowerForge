@@ -1,6 +1,5 @@
 "use client";
 
-import { equipmentLabels } from "@/components/classification-fields";
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -10,7 +9,7 @@ import { KeyValueList } from "@/components/ui/key-value-list";
 import { apiErrorOf } from "@/lib/api";
 import {
   getOperationSources, pageRanges, parseExtractionPages, previewExtractionOperation,
-  routingReasons, startExtractionOperation, type ExtractionMode, type LaunchSelection,
+  startExtractionOperation, type ExtractionMode, type LaunchSelection,
   type RevisionScope, type SkippedSource,
 } from "@/lib/extraction-operations";
 import { keys } from "@/lib/query-keys";
@@ -21,7 +20,6 @@ export type ExtractionLaunch = {
   mode?: ExtractionMode;
   sourceVersion?: string;
   initialPages?: string;
-  forceOcrPages?: number[];
 };
 
 type Receipt = { selection: LaunchSelection; hash: string; key: string };
@@ -33,7 +31,7 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
   onStarted: (id: string, documentId: string) => void;
 }) {
   const instance = useId();
-  const [mode, setMode] = useState<ExtractionMode>(launch.mode ?? "ensure");
+  const mode = launch.mode ?? "ensure";
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [budgetDraft, setBudgetDraft] = useState<string | null>(null);
   const [consentHash, setConsentHash] = useState<string | null>(null);
@@ -48,7 +46,6 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
     retry: 1,
   });
   const options = sources.data;
-  const unified = options?.workflow === "unified-document-v1";
   const budget = budgetDraft ?? options?.suggested_ceiling_usd ?? "";
   const budgetValid = /^\d{1,6}(?:\.\d{1,8})?$/.test(budget) && Number(budget) > 0;
   const excluded = [...(launch.skipped ?? [])];
@@ -61,24 +58,17 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
       });
       return [];
     }
-    const max = unified ? source.available_pages.length : options?.max_pages_per_document ?? source.available_pages.length;
-    const initial = source.available_pages.slice(0, max);
+    const initial = source.available_pages;
     const range = drafts[source.revision_document_id] ?? launch.initialPages ?? pageRanges(initial);
-    const parsed = parseExtractionPages(range, source.available_pages, max);
-    return [{ source, range, parsed, limited: initial.length < source.available_pages.length }];
+    const parsed = parseExtractionPages(range, initial, initial.length);
+    return [{ source, range, parsed }];
   });
-  const total = rows.reduce((sum, row) => sum + (row.parsed.pages?.length ?? 0), 0);
   const limitError = options?.read_only ? "This revision is read-only."
-    : options && rows.length > options.max_documents ? `Select at most ${options.max_documents} documents.`
-    : !unified && options?.max_pages != null && total > options.max_pages ? `Select at most ${options.max_pages} pages per operation.` : null;
-  const selection: LaunchSelection | null = rows.length && !limitError && rows.every((row) => !row.parsed.error) && (!unified || budgetValid)
-    ? unified ? { ceiling_usd: budget, documents: rows.map(({ source, parsed }) => ({
+    : options && rows.length > options.max_documents ? `Select at most ${options.max_documents} documents.` : null;
+  const selection: LaunchSelection | null = rows.length && !limitError && rows.every((row) => !row.parsed.error) && budgetValid
+    ? { ceiling_usd: budget, documents: rows.map(({ source, parsed }) => ({
       revision_document_id: source.revision_document_id,
       pages: parsed.pages!.length === source.available_pages.length ? null : parsed.pages!,
-    })) }
-    : { mode, documents: rows.map(({ source, parsed }) => ({
-      revision_document_id: source.revision_document_id, processing_run_id: source.processing_run_id!,
-      pages: parsed.pages!, force_ocr_pages: (launch.forceOcrPages ?? []).filter((page) => parsed.pages!.includes(page)),
     })) } : null;
   const serialized = selection ? JSON.stringify(selection) : null;
   const [debounced, setDebounced] = useState<string | null>(null);
@@ -94,8 +84,7 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
     retry: 1,
   });
   const plan = serialized && serialized === debounced ? preview.data : undefined;
-  const documentPlan = plan && "workflow" in plan ? plan : null;
-  const legacyPlan = plan && !("workflow" in plan) ? plan : null;
+  const documentPlan = plan;
   const expiry = plan?.review_expires_at;
   const refresh = preview.refetch;
   useEffect(() => {
@@ -108,8 +97,7 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
   }, [expiry, receipt, refresh]);
   const hash = plan?.review_hash;
   const reviewed = !!hash && !!expiry && Date.parse(expiry) > Date.now() &&
-    (documentPlan ? documentPlan.documents.some((item) => !item.hold_reason)
-      : !!legacyPlan && legacyPlan.errors.length === 0 && legacyPlan.items.every((item) => !item.error)) &&
+    !!documentPlan?.documents.some((item) => !item.hold_reason) &&
     !preview.isFetching && !preview.isError;
   const consent = !!hash && hash === consentHash && reviewed;
   const locked = sending || !!receipt;
@@ -149,7 +137,7 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
 
   return (
     <DocumentsDialog title={mode === "reextract" ? "Re-extract document" : "Start extraction"}
-      description={`${rows.length} eligible ${rows.length === 1 ? "document" : "documents"} · ${unified ? "Equipment recognition and attribute extraction" : "Page selection"}`}
+      description={`${rows.length} eligible ${rows.length === 1 ? "document" : "documents"} · Equipment recognition and attribute extraction`}
       closeLabel="Close extraction dialog" restoreFocus className="max-w-[690px]"
       onClose={() => { if (!locked) onClose(); }}
       footer={<div className="flex w-full justify-end gap-2">
@@ -165,31 +153,17 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
             <li key={id}>{name} · {reason}</li>)}</ul>
         </div>}
         {rows.length > 0 && <>
-          <p className={`m-0 ${note}`}>{unified
-            ? "Recognition uses the whole document by default. You can choose a page subset. PowerForge automatically extracts attributes from the pages associated with each eligible equipment item."
-            : "Choose the pages to extract. PowerForge automatically prepares the selected pages, then recognizes equipment."}</p>
-          {!unified && <fieldset aria-label="Extraction mode" className="flex flex-wrap gap-x-5 gap-y-2 pt-2 pb-1" disabled={locked}>
-            {([
-              ["ensure", "Extract / reuse compatible results"],
-              ["reextract", "Re-extract (new run)"],
-            ] as const).map(([value, label]) => <label key={value} className="flex items-center gap-2 text-workspace-label">
-              <input type="radio" name={`${instance}-mode`} className="size-4 accent-accent" checked={mode === value}
-                onChange={() => { setConsentHash(null); setError(null); setMode(value); }} />
-              {label}
-            </label>)}
-          </fieldset>}
+          <p className={`m-0 ${note}`}>Recognition uses the whole document by default. You can choose a page subset. PowerForge automatically extracts attributes from the pages associated with each eligible equipment item.</p>
         </>}
-        {rows.map(({ source, range, parsed, limited }) => (
+        {rows.map(({ source, range, parsed }) => (
           <div key={source.revision_document_id} className={`${surface} flex flex-wrap items-center justify-between gap-3 py-4`}>
             <div className="min-w-0">
               <strong className="block break-words text-workspace-label">{source.filename}</strong>
               <span className={note}>{source.available_pages.length} available pages</span>
-              {limited && !launch.initialPages && drafts[source.revision_document_id] === undefined &&
-                <p className={`m-0 ${note}`}>Initially limited to {options!.max_pages_per_document} pages.</p>}
             </div>
             <div className="w-[155px] max-sm:w-full">
               <div className={`mb-1 flex items-center justify-between font-semibold ${note}`}>
-                <label htmlFor={`${instance}-${source.revision_document_id}`}>{unified ? "Recognition pages" : "Pages"}</label>
+                <label htmlFor={`${instance}-${source.revision_document_id}`}>Recognition pages</label>
                 {source.available_pages.length > 1 && <button type="button" className={docButtonClass("ghost", "tiny")} disabled={locked}
                   onClick={() => changeRange(source.revision_document_id, pageRanges(source.available_pages))}>All pages</button>}
               </div>
@@ -202,7 +176,7 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
           </div>
         ))}
         {limitError && <p role="alert" className="text-workspace-caption text-danger">{limitError}</p>}
-        {unified && rows.length > 0 && <div className={`${surface} flex flex-wrap items-center gap-3`}>
+        {rows.length > 0 && <div className={`${surface} flex flex-wrap items-center gap-3`}>
           <label className="text-workspace-label font-semibold" htmlFor={`${instance}-budget`}>Spending ceiling (USD)</label>
           <input id={`${instance}-budget`} inputMode="decimal" value={budget} disabled={locked} aria-invalid={!budgetValid}
             className="h-9 w-24 rounded-md border border-border bg-panel px-2 text-workspace-caption"
@@ -227,45 +201,12 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
           </li>)}</ul>
           <p className="m-0">One authorization covers both stages and exact input counts. Work that exceeds the ceiling is held.</p>
         </div>}
-        {legacyPlan && <div className={`${surface} space-y-2.5 bg-canvas ${note}`}>
-          <div className="flex justify-between gap-2"><strong className="font-semibold">Extraction summary</strong><span>{total} selected pages</span></div>
-          <KeyValueList items={[
-            ["Document runs", legacyPlan.planned_runs],
-            ["First-pass AI calls (up to)", legacyPlan.first_pass_calls ?? "Unavailable"],
-            ["Maximum AI calls with retries", legacyPlan.provider_admissions ?? "Unavailable"],
-            ["Source preparation", `${legacyPlan.items.flatMap((item) => item.pages).filter((page) => page.reuse_layout).length} ready to reuse`],
-          ]} />
-          {legacyPlan.items.some((item) => !!item.route) && <ul className="m-0 space-y-2 pl-4">
-            {legacyPlan.items.filter((item) => item.route).map((item) => {
-              const equipment = item.reviewed_classification ?? item.confirmed_equipment;
-              const key = [equipment?.registry_type, equipment?.subtype].filter(Boolean).join("/");
-              const type = equipmentLabels[key] ?? (key || undefined);
-              const pages = item.selected_page_count ?? item.pages.length;
-              const firstPass = item.route === "STANDARD" && item.first_pass_calls != null
-                ? `${pages}–${item.first_pass_calls}` : item.first_pass_calls;
-              return <li key={item.revision_document_id} className="[overflow-wrap:anywhere]">
-                <div>{[item.filename, item.route === "DIRECT" ? "Direct" :
-                  item.route === "STANDARD" ? "Standard" : "Deferred", equipment?.tag, type].filter(Boolean).join(" · ")}</div>
-                {item.routing_reason && <div>{routingReasons[item.routing_reason]}</div>}
-                <div>{pages} {pages === 1 ? "page" : "pages"}{firstPass != null &&
-                  ` · ${firstPass} first-pass AI calls · Maximum ${item.maximum_provider_admissions} with retries`}</div>
-              </li>;
-            })}
-          </ul>}
-          <p className="m-0">Source preparation is automatic. {legacyPlan.items.some((item) => item.route === "DIRECT")
-            ? "Direct runs attribute extraction for the confirmed equipment on each selected page. Standard runs attribute extraction after eligible recognition."
-            : "Attribute extraction runs only for pages with eligible recognized equipment."} Actual OpenAI costs depend on usage and server budgets apply. {mode === "reextract" ? "A new run may incur additional charges." : "Compatible results may be reused."}</p>
-          {[...new Set([...legacyPlan.errors, ...legacyPlan.items.flatMap((item) => item.error ? [item.error] : [])])].map(
-            (message) => <p role="alert" key={message} className="mb-0 text-danger">{message}</p>,
-          )}
-        </div>}
         {rows.length > 0 && <label className={`${surface} flex items-start gap-2 text-workspace-label`}>
           <input type="checkbox" className="mt-1 size-4 shrink-0 accent-accent" disabled={locked || !reviewed}
             checked={consent || !!receipt} onChange={(event) => setConsentHash(event.target.checked ? hash! : null)} />
           <span>{plan?.profile.provider === "fake"
             ? "I authorize the reviewed local test extraction."
-            : unified ? "I authorize both stages, including exact input counts, and sending selected page images and native text to OpenAI under the ceiling shown." :
-              "I authorize sending the selected source page images and applicable engineering context to OpenAI for extraction."}
+            : "I authorize both stages, including exact input counts, and sending selected page images and native text to OpenAI under the ceiling shown."}
             {" "}Extracted observations require engineering verification.</span>
         </label>}
         {error && <p role="alert" className="text-workspace-caption text-danger">{error}</p>}

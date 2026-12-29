@@ -17,7 +17,7 @@ from powerforge_extraction.enrichment_service import (
     source_snapshot,
 )
 from powerforge_extraction.errors import LeaseLost
-from powerforge_extraction.execution import heartbeats
+from powerforge_extraction.heartbeats import heartbeats
 from powerforge_extraction.models import ExtractionWorkUnit
 from powerforge_extraction.orchestration import ExtractionCoordinator
 

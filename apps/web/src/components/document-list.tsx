@@ -27,7 +27,6 @@ import {
 } from "@/lib/documents";
 import { activeExtractionRuns, documentPageCoverage, extractionCell, extractionEligibility, ineligibleLabel, type ExtractionStatus } from "@/lib/extraction";
 import { formatDateShort } from "@/lib/projects";
-import { unifiedProfile } from "@/lib/unified-extraction";
 import { cn } from "@/lib/utils";
 
 const TH =
@@ -216,23 +215,13 @@ function DocumentRow({
           const activeRun = activeExtractionRuns(extractionStatus)[0];
           const run = activeRun ?? extractionStatus?.extraction.latest_attempt;
           const status = extractionCell(extractionStatus);
-          const active = run?.status === "RUNNING" || run?.status === "PENDING";
           const total = run?.processing_run_id === extractionStatus?.processing_run_id ? row.processing?.pages_total : null;
           const showCoverage = run && !!run.requested_pages &&
             !extractionStatus?.pending_operation && (activeRun || !extractionStatus?.pre_admission_outcome);
-          if (run?.profile_key === unifiedProfile) return <>
+          return <>
             <CellStateView state={status} />
             {showCoverage && <div className="mt-1 space-y-0.5 text-workspace-caption text-muted">
               <p className="m-0">{documentPageCoverage(run.requested_pages!, total, run.document_summary?.recognition_status !== "COMPLETED")}</p>
-            </div>}
-          </>;
-          const selectedOnly = showCoverage && run.status === "COMPLETED" && total && (run.pages_succeeded ?? 0) < total;
-          return <>
-            <CellStateView state={selectedOnly && !run.recognition_empty && !run.attributes_empty ? { ...status, label: "Completed · selected pages" } : status} />
-            {showCoverage && <div className="mt-1 space-y-0.5 text-workspace-caption text-muted">
-              {!active && !!total && <p className="m-0">{run.pages_succeeded}/{total} document pages</p>}
-              {(active || !total || run.status !== "COMPLETED") &&
-                <p className="m-0">{run.pages_succeeded}/{run.requested_pages} {active ? "selected" : "requested"} pages succeeded</p>}
             </div>}
           </>;
         })()}

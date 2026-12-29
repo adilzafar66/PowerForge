@@ -12,7 +12,7 @@ from powerforge_extraction.enrichment_profiles import (
     preparation_rules,
     require_preparation,
 )
-from powerforge_extraction.profiles import read_profile, resolve_profile
+from powerforge_extraction.profiles import read_profile
 from powerforge_provenance.spatial_base import identity_hash
 from powerforge_shared.config import Settings
 
@@ -57,8 +57,6 @@ def test_pinned_local_wire_has_no_model_prompt_or_registry_and_round_trips():
     assert {"registry_version", "model", "prompt_version", "prompt_hash"}.isdisjoint(
         profile.model_dump()
     )
-    with pytest.raises(ValueError):
-        resolve_profile(profile.key, settings)
 
 
 def test_native_preprocessing_adapter_imports_without_registry_extraction_or_api():

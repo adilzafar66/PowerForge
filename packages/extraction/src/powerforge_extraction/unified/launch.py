@@ -94,13 +94,9 @@ def transport_policy(settings):
 
 
 def check_enabled(settings):
-    if (
-        not settings.extraction_unified_enabled
-        or not settings.extraction_enabled
-        or (
-            not settings.extraction_use_fake_provider
-            and not (settings.extraction_external_enabled and settings.openai_api_key)
-        )
+    if not settings.extraction_enabled or (
+        not settings.extraction_use_fake_provider
+        and not (settings.extraction_external_enabled and settings.openai_api_key)
     ):
         raise ExtractionDisabled("Unified document extraction is unavailable.")
 
@@ -302,8 +298,7 @@ def prepare_preview(session, settings, storage, project_id, revision_id, selecti
         },
         "transport": transport_policy(settings),
     }
-    if settings.extraction_unified_batching_enabled:
-        policy["attribute_batching"] = BATCH_VERSION
+    policy["attribute_batching"] = BATCH_VERSION
     review_hash = identity_hash(
         [str(project_id), str(revision_id), policy, [row[0] for row in documents]]
     )

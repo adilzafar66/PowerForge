@@ -6,8 +6,6 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from powerforge_shared.config import Settings
-
 
 class ExecutionProfile(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -49,18 +47,6 @@ class ExecutionProfile(BaseModel):
 
 def read_profile(configuration: dict):
     version = configuration.get("version")
-    if version in {"phase-6r-profile-v1", "phase-65-direct-v1"}:
-        from powerforge_extraction.extraction_profile import (
-            DIRECT_VERSION,
-            DirectExtractionProfile,
-            ExtractionProfile,
-            require_profile,
-        )
-
-        model = DirectExtractionProfile if version == DIRECT_VERSION else ExtractionProfile
-        profile = model.model_validate_json(json.dumps(configuration))
-        require_profile(profile)
-        return profile
     if version == "source-layout-profile-v1":
         from powerforge_extraction.layout_profiles import SourceLayoutProfile
 
@@ -70,11 +56,3 @@ def read_profile(configuration: dict):
 
         return PreparationProfile.model_validate_json(json.dumps(configuration))
     raise ValueError("Unsupported pinned execution profile version")
-
-
-def resolve_profile(key: str, settings: Settings) -> ExecutionProfile:
-    from powerforge_extraction.extraction_profile import KEY, extraction_profile
-
-    if key != KEY:
-        raise ValueError("Unknown extraction profile")
-    return extraction_profile(settings)

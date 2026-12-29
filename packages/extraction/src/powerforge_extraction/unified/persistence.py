@@ -13,8 +13,8 @@ from powerforge_extraction.enums import ExtractionRunStatus, WorkUnitStatus
 from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.models import ExtractionAICall, ExtractionRun, ExtractionWorkUnit
 from powerforge_extraction.response_audit import ResponseAudit, RetainedOutput
-from powerforge_extraction.stage_contracts import MAX_ATTRIBUTE_ASSERTIONS
-from powerforge_extraction.stage_execution import require_extraction_schema
+from powerforge_extraction.schema import require_extraction_schema
+from powerforge_extraction.unified.limits import MAX_ATTRIBUTE_ASSERTIONS
 
 from .admission import (
     Diagnostic,
@@ -574,7 +574,6 @@ def seal_plan(
     *,
     limits: TransportLimits = NO_TRANSPORT_LIMITS,
     verified_configurations: tuple[VerifiedConfiguration, ...] = (),
-    batching: bool = False,
 ) -> ExtractionPlan:
     """Rebuild the route transactionally from the committed inventory and seal it once."""
     session.get(ExtractionRun, run_id, with_for_update=True)
@@ -585,23 +584,19 @@ def seal_plan(
         source, recognition, limits=limits, verified_configurations=verified_configurations
     )
     manifest = plan.manifest()
-    batches = (
-        [
-            {
-                "batch_id": item.identity,
-                "unit_key": f"ATTRIBUTE_EXTRACTION:batch:{item.identity}",
-                "equipment_type": item.members[0].control.unit.equipment_type,
-                "request_hash": item.request.body_sha256,
-                "count_hash": item.request.count_sha256,
-                "pages": item.request.pages,
-                "unit_ids": [member.control.unit.unit_id for member in item.members],
-            }
-            for item in plan_batches(source, recognition, plan).requests
-            if isinstance(item, BatchRequest)
-        ]
-        if batching
-        else []
-    )
+    batches = [
+        {
+            "batch_id": item.identity,
+            "unit_key": f"ATTRIBUTE_EXTRACTION:batch:{item.identity}",
+            "equipment_type": item.members[0].control.unit.equipment_type,
+            "request_hash": item.request.body_sha256,
+            "count_hash": item.request.count_sha256,
+            "pages": item.request.pages,
+            "unit_ids": [member.control.unit.unit_id for member in item.members],
+        }
+        for item in plan_batches(source, recognition, plan).requests
+        if isinstance(item, BatchRequest)
+    ]
     if batches:
         manifest["batches"] = batches
     binding = identity_hash(manifest)

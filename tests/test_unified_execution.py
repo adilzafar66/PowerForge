@@ -5,7 +5,6 @@ import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from io import BytesIO
@@ -27,16 +26,14 @@ from powerforge_document_processing.models import (
     RevisionDocument,
 )
 from powerforge_document_processing.storage import InMemoryObjectStorage
-from powerforge_extraction import stage_execution
-from powerforge_extraction.errors import ExtractionConflict, ExtractionDisabled
+from powerforge_extraction.errors import ExtractionConflict
 from powerforge_extraction.models import ExtractionRun, ExtractionWorkUnit
 from powerforge_extraction.operation_models import ExtractionOperation, OperationItem
 from powerforge_extraction.operation_plan import DEFAULT_PROFILE
 from powerforge_extraction.orchestration import ExtractionCoordinator
 from powerforge_extraction.response_audit import ResponseAudit
 from powerforge_extraction.unified import execution as execute
-from powerforge_extraction.unified import launch, persistence
-from powerforge_extraction.unified.batching import LEGACY_BATCH_VERSION, BatchRequest
+from powerforge_extraction.unified import launch
 from powerforge_extraction.unified.persistence import (
     CITATIONS,
     read_claims,
@@ -45,7 +42,6 @@ from powerforge_extraction.unified.persistence import (
 )
 from powerforge_extraction.unified.source import digest
 from powerforge_shared.config import Settings
-from test_migration_0006 import _alembic
 from test_migration_0006 import scratch_url as scratch_url
 from test_unified_extraction import _assertion, _pdf, _provider, _row
 from test_unified_extraction_persistence import database as database
@@ -112,9 +108,7 @@ class Provider:
 def runtime(database):
     storage = InMemoryObjectStorage()
     audit = InMemoryObjectStorage("audit")
-    settings = Settings(
-        _env_file=None, extraction_unified_enabled=True, extraction_use_fake_provider=True
-    )
+    settings = Settings(_env_file=None, extraction_use_fake_provider=True)
     return database, storage, audit, settings
 
 
@@ -275,22 +269,22 @@ def test_unified_recognizes_routes_extracts_and_persists(runtime):
     assert not jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
     control(runtime, op)
     attrs = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
-    assert len(attrs) == 2 and {i.run_id for i in attrs} == {recognition[0].run_id}
+    assert len(attrs) == 1 and {i.run_id for i in attrs} == {recognition[0].run_id}
     assert status(runtime, op)["phase"] == "active"
     worker(runtime, recognition[1], provider)
     control(runtime, op)
     attrs = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
-    assert len(attrs) == 4
+    assert len(attrs) == 2
     for job in attrs:
         worker(runtime, job, provider)
     control(runtime, op)
     result = status(runtime, op)
     assert result["phase"] == "settled"
     assert {doc["phase"] for doc in result["items"]} == {"completed"}
-    assert all(doc["eligible_units"] == 2 and doc["settled"] == 3 for doc in result["items"])
-    assert Decimal(result["settled_usd"]) == Decimal("0.000331") * 6
+    assert all(doc["eligible_units"] == 2 and doc["settled"] == 2 for doc in result["items"])
+    assert Decimal(result["settled_usd"]) == Decimal("0.000331") * 4
     assert Decimal(result["reserved_usd"]) == 0
-    assert len(provider.counted) == len(provider.generated) == 6
+    assert len(provider.counted) == len(provider.generated) == 4
     assert [
         item["text"].splitlines()[0]
         for item in json.loads(provider.generated[0])["input"][0]["content"][1::2]
@@ -356,7 +350,9 @@ def test_recognition_corrections_survive_autonomous_extraction(
 
 def test_parallel_generations_obey_document_and_global_caps(runtime):
     op = start(runtime, count=3)
-    provider = Provider(rows=[_row(position=f"Circuit {n}") for n in range(3)])
+    provider = Provider(
+        rows=[_row(position=f"Circuit {n}", kind="group", quantity=2) for n in range(3)]
+    )
     for job in jobs(runtime, op):
         worker(runtime, job, provider)
     control(runtime, op)
@@ -394,7 +390,7 @@ def test_parallel_generations_obey_document_and_global_caps(runtime):
 
 def test_budget_waits_for_settlement_then_preserves_partial_results(runtime):
     op = start(runtime, ceiling="0.16468")
-    provider = Provider()
+    provider = Provider(rows=[_row(), _row(kind="group", quantity=2)])
     worker(runtime, jobs(runtime, op)[0], provider)
     control(runtime, op)
     first, second = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
@@ -641,7 +637,7 @@ def test_receipt_recovers_after_interrupted_publication(runtime, monkeypatch):
     worker(runtime, job, provider)
     control(runtime, op)
     assert len(provider.generated) == 1
-    assert len(jobs(runtime, op, "ATTRIBUTE_EXTRACTION")) == 2
+    assert len(jobs(runtime, op, "ATTRIBUTE_EXTRACTION")) == 1
 
 
 def test_capacity_empty_and_revoked_documents_do_not_dispatch_stage_two(runtime):
@@ -715,26 +711,6 @@ def test_preflight_holds_an_oversized_document_without_blocking_other_documents(
     assert result["phase"] == "settled"
 
 
-def test_flag_blocks_preview_and_legacy_reconciler_skips_document_runs(runtime):
-    factory, storage, _, settings = runtime
-    project, revision, ids = sources(runtime, 1)
-    with factory.begin() as session, pytest.raises(ExtractionDisabled):
-        launch.preview_operation(
-            session,
-            settings.model_copy(update={"extraction_unified_enabled": False}),
-            storage,
-            project,
-            revision,
-            launch.UnifiedSelection(
-                documents=[launch.Selection(revision_document_id=ids[0])], ceiling_usd=1
-            ),
-        )
-    op = start(runtime)
-    work = jobs(runtime, op)[0]
-    with factory.begin() as session:
-        assert ExtractionCoordinator(session, settings).claim(work.id) is None
-
-
 def test_expired_lease_retains_response_and_settles_without_late_publication(runtime, monkeypatch):
     op = start(runtime)
     job = jobs(runtime, op)[0]
@@ -763,7 +739,9 @@ def test_expired_lease_retains_response_and_settles_without_late_publication(run
 
 def test_cancel_preserves_completed_units_and_accounts_in_flight_response(runtime):
     op = start(runtime)
-    provider = Provider(rows=[_row(position=f"Circuit {n}") for n in range(3)])
+    provider = Provider(
+        rows=[_row(position=f"Circuit {n}", kind="group", quantity=2) for n in range(3)]
+    )
     worker(runtime, jobs(runtime, op)[0], provider)
     control(runtime, op)
     prior, inflight, unused = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
@@ -944,7 +922,7 @@ def batched(runtime):
         factory,
         storage,
         audit,
-        settings.model_copy(update={"extraction_unified_batching_enabled": True}),
+        settings,
     )
 
 
@@ -1133,25 +1111,6 @@ def test_one_retained_batch_receipt_recovers_or_settles_without_publication(
         assert execute.exposure(session, op) == (Decimal("0.000662"), Decimal(0))
 
 
-def test_batch_opt_in_is_pinned_to_the_original_operation(batched, runtime):
-    op = start(runtime)
-    worker(batched, jobs(runtime, op)[0], Provider())
-    control(batched, op)
-    assert len(jobs(batched, op, "ATTRIBUTE_EXTRACTION")) == 2
-    assert not status(runtime, op)["items"][0]["batched_extraction"]
-    opted_in = start(batched)
-    provider = Provider()
-    worker(batched, jobs(batched, opted_in)[0], provider)
-    control(batched, opted_in)
-    (batch,) = jobs(batched, opted_in, "ATTRIBUTE_EXTRACTION")
-    # A worker with batching disabled may not reinterpret an authorized batch as individuals.
-    worker(runtime, batch, provider)
-    control(runtime, opted_in)
-    assert len(provider.counted) == len(provider.generated) == 1
-    assert status(runtime, opted_in)["items"][0]["phase"] == "cancelled"
-    assert len(jobs(runtime, opted_in, "ATTRIBUTE_EXTRACTION")) == 1
-
-
 def test_parallel_provider_batches_share_the_document_slot(batched):
     factory, storage, audit, settings = batched
     batched = (
@@ -1214,47 +1173,3 @@ def test_batch_rebuild_does_not_reload_unrelated_cached_pages(batched):
     assert info["group_quantities"] == [3]
     assert info["extraction_completed"] == 2 and info["extraction_failed"] == 1
     assert len(provider.counted) == len(provider.generated) == 2
-
-
-def test_migration_rebuilds_and_dispatches_an_already_sealed_legacy_batch(
-    batched, scratch_url, monkeypatch
-):
-    old_head = "65_0024_attribute_batches"
-    _alembic(scratch_url, "downgrade", old_head)
-    provider = Provider()
-    current_plan = persistence.plan_batches
-
-    def legacy_binding(*args):
-        plan = current_plan(*args)
-        return replace(
-            plan,
-            requests=tuple(
-                replace(request, version=LEGACY_BATCH_VERSION)
-                if isinstance(request, BatchRequest)
-                else request
-                for request in plan.requests
-            ),
-        )
-
-    with monkeypatch.context() as patch:
-        patch.setattr(stage_execution, "EXTRACTION_DATABASE_HEAD", old_head)
-        patch.setattr(launch, "BATCH_VERSION", LEGACY_BATCH_VERSION)
-        patch.setattr(execute, "BATCH_VERSION", LEGACY_BATCH_VERSION)
-        patch.setattr(persistence, "plan_batches", legacy_binding)
-        op = start(batched)
-        worker(batched, jobs(batched, op)[0], provider)
-        control(batched, op)
-    (batch,) = jobs(batched, op, "ATTRIBUTE_EXTRACTION")
-    with batched[0]() as session:
-        plan = read_plan(session, batch.run_id)
-    _alembic(scratch_url, "upgrade", stage_execution.EXTRACTION_DATABASE_HEAD)
-    worker(batched, batch, provider)
-    control(batched, op)
-    assert len(provider.generated) == len(provider.counted) == 2
-    assert status(batched, op)["items"][0]["extraction_completed"] == 2
-    with batched[0]() as session:
-        assert read_plan(session, batch.run_id) == plan
-        result = read_result_history(session, batch.run_id)[-1]
-        assert result["status"] == "completed"
-        assert digest(provider.generated[-1]) == plan["manifest"]["batches"][0]["request_hash"]
-        assert len(result["equipment_results"]) == 2

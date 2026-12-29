@@ -16,7 +16,10 @@ from powerforge_extraction.unified.routing import plan_extraction
 from powerforge_extraction.unified.source import SourceBinding, digest, prepare_source
 from powerforge_shared.config import Settings
 
-from .requests import estimate_text
+
+def estimate_text(data):
+    ascii_bytes = sum(char < 128 for char in data)
+    return ceil(ascii_bytes / 2) + len(data) - ascii_bytes + 256
 
 
 def _estimate(request, source):

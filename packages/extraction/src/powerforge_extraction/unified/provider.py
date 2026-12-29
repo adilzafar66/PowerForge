@@ -5,7 +5,7 @@ from decimal import Decimal
 from time import monotonic
 
 from powerforge_extraction.response_diagnostics import read_response_json
-from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES
+from powerforge_extraction.unified.limits import MAX_RESPONSE_BYTES
 
 from .profile import PROFILE
 

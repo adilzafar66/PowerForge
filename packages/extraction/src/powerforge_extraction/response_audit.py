@@ -12,8 +12,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from powerforge_ai.extraction import ErrorCode, ProviderFailure
 from powerforge_document_processing.storage.base import ObjectStorage, StorageError
 from powerforge_document_processing.storage.s3 import S3ObjectStorage
-from powerforge_extraction.attribute_admission import PageAttributeAdmission
-from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES
+from powerforge_extraction.unified.limits import MAX_RESPONSE_BYTES
 from powerforge_persistence.base import Base
 
 
@@ -96,59 +95,3 @@ def retain_output(
     except StorageError:
         raise ProviderFailure(ErrorCode.AUDIT) from None
     return RetainedOutput(key, digest, len(raw), now + timedelta(days=days))
-
-
-def record_audit(
-    session,
-    unit,
-    wire,
-    retained: RetainedOutput,
-    admission: PageAttributeAdmission | None,
-    request=None,
-    diagnostics=(),
-):
-    from powerforge_extraction.stage_execution import publication_request_hash
-
-    request_hash = publication_request_hash(unit, wire, request)
-    from powerforge_extraction.controls import UnitExecution
-
-    delivery = session.get(UnitExecution, unit.id)
-    if delivery is None or delivery.provider_request_hash != request_hash:
-        raise ValueError("Response audit differs from the dispatched request")
-    if admission is not None and admission.output_sha256 != retained.digest:
-        raise ValueError("Response audit differs from the admitted bytes")
-    effort = unit.execution_metadata.get("attribute_reasoning_effort")
-    session.add(
-        ResponseAudit(
-            work_unit_id=unit.id,
-            run_id=unit.run_id,
-            document_page_id=wire.page.owner.document_page_id,
-            stage=unit.stage,
-            request_hash=request_hash,
-            attribute_reasoning_effort=effort,
-            output_version=unit.execution_metadata.get("attribute_output_version"),
-            object_key=retained.key,
-            output_sha256=retained.digest,
-            output_bytes=retained.size,
-            expires_at=retained.expires_at,
-            received=admission.received if admission else None,
-            accepted=admission.accepted if admission else None,
-            quarantined=len(admission.rejected) if admission else 0,
-            rejections=[
-                dict(
-                    collection=item.collection,
-                    index=item.index,
-                    local_ref_sha256=sha256(item.local_ref.encode()).hexdigest()
-                    if item.local_ref is not None
-                    else None,
-                    issues=[issue.model_dump(mode="json") for issue in item.issues],
-                )
-                for item in (admission.rejected if admission else ())
-            ],
-            fatal_diagnostics=[
-                issue.model_dump(mode="json")
-                for issue in (admission.fatal if admission else diagnostics)
-            ],
-        )
-    )
-    session.flush()

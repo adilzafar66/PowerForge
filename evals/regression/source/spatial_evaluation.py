@@ -10,7 +10,6 @@ from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
-from types import SimpleNamespace
 from uuid import uuid4
 
 from evals.regression.source.spatial_evaluation_gold import VERSION, load_cases, read_source
@@ -24,17 +23,25 @@ from PIL import __version__ as pillow_version
 from extraction_worker.tesseract import TesseractProvider
 from powerforge_ai.ocr import OCRFailure
 from powerforge_document_model.profile import DEFAULT_PROFILE
-from powerforge_document_processing.layout_derive import derive_layout, layout_rules_identity
+from powerforge_document_processing.layout_derive import (
+    admit_layout,
+    derive_layout,
+    layout_rules_identity,
+)
 from powerforge_document_processing.rendering import RenderingFailed, open_rendered_pages
 from powerforge_document_processing.storage import InMemoryObjectStorage
+from powerforge_extraction.enrichment_execution import read_exact
 from powerforge_extraction.enrichment_prepare import prepare_page, sha
 from powerforge_extraction.enrichment_profiles import preparation_profile
-from powerforge_extraction.extraction_profile import extraction_profile
 from powerforge_extraction.identities import canonical_json, identity_hash
 from powerforge_extraction.layout_profiles import layout_execution_identity
-from powerforge_extraction.layout_sources import PreparedSnapshot
-from powerforge_extraction.pinned_sources import BoundSnapshot, load_bound
-from powerforge_provenance.spatial_sources import OriginalDocument, PageArtifactRef, PageOwner
+from powerforge_extraction.layout_sources import PreparedSnapshot, load_prepared
+from powerforge_provenance.spatial_sources import (
+    OriginalDocument,
+    PageArtifactRef,
+    PageOwner,
+    load_positioned_text,
+)
 from powerforge_shared.config import Settings
 
 
@@ -156,7 +163,7 @@ def prepare(case, file, data, page, storage, profile, provider_factory, before_o
     return output, PreparedSnapshot(output.manifest, tuple(objects)), base
 
 
-def derive(snapshot, output, base, storage):
+def derive(snapshot, output, storage):
     geometry = {
         r.ref: output.blobs[r.geometry_artifact.id][1] for r in snapshot.manifest.representations
     }
@@ -164,10 +171,10 @@ def derive(snapshot, output, base, storage):
     layout = derive_layout(snapshot.manifest, geometry, text, uuid4(), uuid4(), uuid4())
     payload = canonical_json(layout.model_dump(mode="json")).encode()
     key = storage.retain("layout.json", payload)
-    return BoundSnapshot(snapshot, layout, key, len(payload), sha(payload), base, "analysis.png")
+    return layout, key, len(payload), sha(payload)
 
 
-def run_case(case, file, data, prep_profile, provider_factory, profile, artifact_root):
+def run_case(case, file, data, prep_profile, provider_factory, artifact_root):
     stages, failures = {}, []
     if artifact_root:
         artifact_root.mkdir()
@@ -191,20 +198,27 @@ def run_case(case, file, data, prep_profile, provider_factory, profile, artifact
             )
         stage = "layout"
         with measure(stages, stage):
-            snapshot = derive(prepared, output, base, storage)
-            layout = snapshot.layout
+            layout, layout_key, layout_size, layout_hash = derive(prepared, output, storage)
         stage = "source_replay"
         with measure(stages, stage):
-            sample = SimpleNamespace(run_id=uuid4(), id=uuid4(), unit_key="eval", stage="eval")
-            sources = load_bound(snapshot, storage, sample, profile)
+            geometry, texts, _ = load_prepared(prepared, storage)
+            saved_layout = read_exact(storage, layout_key, layout_size, layout_hash)
+            admit_layout(
+                prepared.manifest, geometry, texts, type(layout).model_validate_json(saved_layout)
+            )
+            read_exact(storage, "analysis.png", base.size_bytes, base.sha256)
+            sources = {
+                item.ref: load_positioned_text(
+                    prepared.manifest, item.ref, geometry[item.ref], texts[item.ref]
+                )[0]
+                for item in prepared.manifest.representations
+            }
     except (OCRFailure, RenderingFailed, OSError, ValueError) as exc:
         failures.append({"stage": stage, "code": str(getattr(exc, "code", type(exc).__name__))})
 
     # Score preparation even when the independent downstream layout/source replay failed.
-    bodies = sources.bodies if sources else {}
+    bodies = sources or {}
     if not bodies and output:
-        from powerforge_provenance.spatial_sources import load_positioned_text
-
         for ref in output.manifest.representations:
             body, _ = load_positioned_text(
                 output.manifest,
@@ -302,7 +316,6 @@ def evaluate(corpus, root, *, selected=None, artifacts=None, binary=None, data_d
         _env_file=None, enrichment_enabled=True, enrichment_ocr_configuration=json.dumps(config)
     )
     prep = preparation_profile(settings)
-    profile = extraction_profile(settings)
     results, controls = [], {}
     if artifacts:
         artifacts.mkdir(parents=True, exist_ok=False)
@@ -314,7 +327,6 @@ def evaluate(corpus, root, *, selected=None, artifacts=None, binary=None, data_d
             data,
             prep,
             lambda: provider,
-            profile,
             artifacts / case.id if artifacts else None,
         )
         results.append(result)
@@ -326,7 +338,6 @@ def evaluate(corpus, root, *, selected=None, artifacts=None, binary=None, data_d
                 data,
                 prep,
                 lambda control=control: control,
-                profile,
                 artifacts / "injected-numeric-error" if artifacts else None,
             )
             controls["injected_numeric_error"] = {

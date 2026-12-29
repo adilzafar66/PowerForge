@@ -7,7 +7,7 @@ import type { Attempt, Detail } from "./api";
 
 const id = "10000000-0000-4000-8000-000000000001";
 const attempt: Attempt = {
-  attempt_id: id, run_id: "20000000-0000-4000-8000-000000000001", document: "Siemens fixture.pdf", page: 1,
+  attempt_id: id, run_id: "20000000-0000-4000-8000-000000000001", document: "Siemens fixture.pdf", page: null, pages: [1],
   attempt_number: 1, status: "COMPLETED", provider: "openai", model: "test", validation: "partial",
   received: 3, accepted: 2, quarantined: 1, output_bytes: 120, output_sha256: "digest",
   finished_at: "2026-01-01T10:00:00Z", expires_at: "2099-01-01T10:00:00Z",
@@ -15,8 +15,8 @@ const attempt: Attempt = {
   output_tokens: 50, cost: null, pricing_basis: null, published: 2, error_code: null,
 };
 const detail: Detail = {
-  attempt, request_sha256: "request", result_sha256: "result", upstream_sha256: "upstream",
-  schema_version: "test", prompt_version: "test", fatal: [], validated: null, candidates: [],
+  attempt, request_sha256: "request", result_sha256: "result",
+  schema_version: "test", prompt_version: "test", fatal: [], validated: null,
   rejections: [{ collection: "assertions", index: 24,
     issues: [{ category: "FIELD_CONSTRAINT", error_type: "string_too_short", path: ["assertions", 24, "proposal"] }] }],
 };
@@ -44,18 +44,17 @@ it("navigates to the original index and reveals raw only on request", async () =
   const fetch = serve();
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: /Siemens fixture/ }));
-  const rejected = await screen.findByRole("button", { name: /assertions\[24\]/ });
-  fireEvent.click(rejected);
-  expect(screen.getByText("assertions[24].proposal")).toBeTruthy();
-  expect(screen.getByText("Original assertion content is unavailable.")).toBeTruthy();
+  expect(await screen.findByText("assertions[24].proposal")).toBeTruthy();
   expect(fetch.mock.calls.some(([url]) => url.endsWith("/original"))).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "Reveal original response" }));
   await screen.findByRole("button", { name: "Original response verified" });
-  fireEvent.click(screen.getByRole("button", { name: "Raw text" }));
+  for (const label of ["assertions", "0"]) {
+    const node = screen.getByText(label, { selector: "code" }).closest("details")!;
+    node.open = true;
+    fireEvent(node, new Event("toggle", { bubbles: false }));
+  }
   expect(screen.getByText(/<img src=x onerror=alert/)).toBeTruthy();
   expect(document.querySelector("img")).toBeNull();
-  fireEvent.change(screen.getByLabelText("Show"), { target: { value: "quarantined" } });
-  expect(screen.queryByRole("button", { name: /assertions\[0\]/ })).toBeNull();
   fireEvent.change(screen.getByLabelText("Admission"), { target: { value: "partial" } });
   expect(fetch.mock.calls.some(([url]) => url.includes("validation=partial"))).toBe(true);
 });
@@ -80,8 +79,6 @@ it("renders malformed JSON as literal original text", async () => {
   fireEvent.click(await screen.findByRole("button", { name: /Siemens fixture/ }));
   fireEvent.click(await screen.findByRole("button", { name: "Reveal original response" }));
   await screen.findByRole("button", { name: "Original response verified" });
-  fireEvent.click(screen.getByRole("button", { name: "JSON tree" }));
-  expect(screen.getByText("Invalid JSON. Showing original text.")).toBeTruthy();
   expect(screen.getByText("{unfinished Ω")).toBeTruthy();
 });
 
@@ -95,41 +92,13 @@ it("expands JSON without rendering source content as HTML", () => {
   expect(view.container.querySelector("script")).toBeNull();
 });
 
-it("joins retained original, admitted ordinal and published multi-owner projection", async () => {
-  const original = [
-    { origin: "CALCULATED", attribute_key: "rated_speed", proposal: { value: 1800, unit: "rpm" }, condition: "60 Hz" },
-    { origin: "EXTRACTED", attribute_key: "bad" },
-    { origin: "EXTRACTED", attribute_key: "model", proposal: { value: "DEVICE-X", unit: null } },
-  ];
-  const accepted = [
-    { ...original[0], ordinal: 1, local_ref: "attribute-1" },
-    { ...original[2], ordinal: 3, local_ref: "attribute-3" },
-  ];
-  serve({
-    ...detail, rejections: [{ ...detail.rejections[0], index: 1 }],
-    validated: { assertions: accepted },
-    candidates: [{
-      ordinal: 0, local_ref: "attribute-1", normalization: "NORMALIZED",
-      attribute_key: "rated_speed", attribute_origin: "CALCULATED", owner_mode: "SHARED",
-      disposition: "PROVISIONAL", source_support: "UNVERIFIED", reconciliation_eligibility: "RECONCILIATION_ELIGIBLE",
-      proposed_owners: [{ equipment_id: id, local_ref: "equipment-1" },
-        { equipment_id: "20000000-0000-4000-8000-000000000002", local_ref: "equipment-2" }],
-      proposed_value: 1800, proposed_unit: "rpm", normalized_type: "NUMBER",
-      normalized_value: "1800", normalized_unit: "rpm",
-      evidence: [{ role: "CALCULATION_INPUT", input_ordinal: 1, localization: "PAGE_REPORTED", reason_code: null }],
-    }],
-  }, JSON.stringify({ assertions: original }));
+it("shows admitted batch owners and keeps the original response restricted", async () => {
+  const fetch = serve({ ...detail, validated: { owners: [{ unit_id: "unit-1", status: "completed" }] } });
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: /Siemens fixture/ }));
-  fireEvent.click(await screen.findByRole("button", { name: /assertions\[0\]/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Reveal original response" }));
-  await screen.findByRole("button", { name: "Original response verified" });
-  fireEvent.click(screen.getByRole("button", { name: "Compare" }));
-  expect(screen.getByText("Original · assertions[0]")).toBeTruthy();
-  expect(screen.getByText("Validated assertion")).toBeTruthy();
-  expect(screen.getByText("Proposed owners equipment-1, equipment-2")).toBeTruthy();
-  expect(screen.getByText("Input 1 · PAGE_REPORTED")).toBeTruthy();
-  expect(screen.getByLabelText("Persisted candidate fields").textContent).toContain("RECONCILIATION_ELIGIBLE");
+  expect(await screen.findByText("Admitted document result")).toBeTruthy();
+  expect(screen.getByText("owners")).toBeTruthy();
+  expect(fetch.mock.calls.some(([url]) => url.endsWith("/original"))).toBe(false);
 });
 
 it("disables export after an integrity failure", async () => {
@@ -157,68 +126,19 @@ it.each([
   expect(view.container.querySelector("dl")).toBeTruthy();
 });
 
-it("shows performance nulls and large counts without an audit", async () => {
-  serve({ ...detail, attempt: { ...attempt, retained: null, validation: null, status: "FAILED" },
-    requested_reasoning_effort: "low",
-    performance: { version: 2, input_configuration: "readable-text-v1", available_readings: 3145, provider_call_ms: 100_000, response_status: "timeout",
-      request: { body_bytes: 2_100_000, native_readings: 123, ocr_readings: 3_022, image_sent: false, ocr_sent: true },
-      ocr_selected: true },
-  });
-  render(<App />);
-  fireEvent.click(await screen.findByRole("button", { name: /Siemens fixture/ }));
-  fireEvent.click(await screen.findByText("Performance"));
-  expect(screen.getByText("readable-text-v1")).toBeTruthy();
-  expect(screen.getByText("Image sent").parentElement?.textContent).toContain("No");
-  expect(screen.getByText("Page OCR sent").parentElement?.textContent).toContain("Yes");
-  expect(screen.getByText("100,000 ms")).toBeTruthy();
-  expect(screen.getByText("2,100,000")).toBeTruthy();
-  expect(screen.getByText("3,022")).toBeTruthy();
-  expect(screen.getByText("Pinned reasoning effort").parentElement?.textContent).toContain("low");
-  expect(screen.getByText("Reasoning tokens").parentElement?.textContent).toContain("Unavailable");
-});
-
-it("filters and inspects recognition without assertion metrics", async () => {
+it("filters recognition and shows the admitted document inventory", async () => {
   const fetch = serve({
     ...detail,
-    attempt: {
-      ...attempt, stage: "EQUIPMENT_RECOGNITION", validation: "validated",
-      received: null, accepted: null, quarantined: 0,
-    },
-    rejections: [],
-    validated: { equipment: [{ local_ref: "equipment-1", registry_type: "LV_BREAKER", tag: "CB-01", parent_tag: "Panel", evidence: [] }] },
-    recognition_diagnostics: [{ ref: "equipment-1", code: "MISSING_TYPE_LOCATION" }],
-    candidates: [{ ...detail.candidates[0], local_ref: "equipment-1", ordinal: 0, registry_type: "LV_BREAKER", tag: "CB-01" }],
-    performance: {
-      version: 2, source_projection: "recognition-image-v1",
-      provider_call_ms: 35_000, queue_wait_ms: 4321,
-      recognition_occurrences: 4, recognition_missing_locations: 2,
-      recognition_invalid_locations: 1, recognition_diagnostics_omitted: 0,
-      request: { input_sha256: "a".repeat(64), registry_definition_count: 20, catalog_bytes: 5573 },
-    },
-  }, '{"equipment":[{"type":"LV_BREAKER","tag":"CB-01","type_locations":[],"tag_locations":[]}]}');
+    attempt: { ...attempt, stage: "EQUIPMENT_RECOGNITION", validation: "validated",
+      received: null, accepted: null, quarantined: 0 },
+    validated: { inventory: [{ equipment_type: "LV_BREAKER", tag: "CB-01" }] },
+  });
   render(<App />);
   await screen.findByRole("button", { name: /Siemens fixture.*Equipment recognition/ });
   fireEvent.change(screen.getByLabelText("Stage"), { target: { value: "EQUIPMENT_RECOGNITION" } });
   expect(fetch.mock.calls.some(([url]) => url.includes("stage=EQUIPMENT_RECOGNITION"))).toBe(true);
   fireEvent.click(await screen.findByRole("button", { name: /Siemens fixture/ }));
-  expect(await screen.findByText("Published equipment")).toBeTruthy();
-  expect(screen.getAllByText("Equipment admitted").length).toBeGreaterThan(0);
-  expect(screen.getByText("Admission checks the response contract. Reported locations remain evidence for review.")).toBeTruthy();
-  expect(screen.queryByText("Quarantined")).toBeNull();
-  expect(screen.queryByText("Stage 2 input")).toBeNull();
-  expect(screen.getByText("35,000 ms")).toBeTruthy();
-  expect(screen.getByText("Request body SHA-256").parentElement?.textContent).toContain("a".repeat(64));
-  expect(screen.queryByText("Input text SHA-256")).toBeNull();
-  expect(screen.getByText("Equipment catalog bytes in instructions").parentElement?.textContent).toContain("5,573");
-  expect(screen.getByText("Admitted equipment occurrences").parentElement?.textContent).toContain("4");
-  expect(screen.getByText("Invalid recognition locators").parentElement?.textContent).toContain("1");
-  expect(screen.getByText("Queue wait").parentElement?.textContent).toContain("4,321 ms");
-  fireEvent.click(screen.getByRole("button", { name: "Reveal original response" }));
-  await screen.findByRole("button", { name: "Original response verified" });
-  expect(screen.getByText("Original response")).toBeTruthy();
-  fireEvent.click(screen.getByText("Provider position 1 · equipment-1 · LV_BREAKER · CB-01"));
-  expect(screen.getByText("Original provider occurrence")).toBeTruthy();
-  expect(screen.getByText("Published equipment and evidence")).toBeTruthy();
-  expect(screen.getByText("Parent reported without association evidence.")).toBeTruthy();
-  expect(screen.getByText("Recognition locator diagnostics")).toBeTruthy();
+  expect(await screen.findByText("Document inventory")).toBeTruthy();
+  expect(screen.getByText("Published equipment")).toBeTruthy();
+  expect(screen.getByText("inventory")).toBeTruthy();
 });

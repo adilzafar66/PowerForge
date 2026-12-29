@@ -15,7 +15,7 @@ from powerforge_extraction.layout_profiles import (
     layout_profile,
     require_layout,
 )
-from powerforge_extraction.profiles import read_profile, resolve_profile
+from powerforge_extraction.profiles import read_profile
 from powerforge_provenance.layout_observations import layout_contract_identity
 from powerforge_provenance.spatial_base import identity_hash
 from powerforge_shared.config import Settings
@@ -42,8 +42,6 @@ def test_fixed_local_layout_plan_round_trips_without_changing_the_preparation_co
     assert read_profile(json.loads(profile.model_dump_json())) == profile
     assert profile.preparation == preparation_profile(settings)
     require_layout(profile)
-    with pytest.raises(ValueError):
-        resolve_profile(profile.key, settings)
     with pytest.raises(ValueError):
         SourceLayoutProfile.model_validate(
             profile.model_copy(update={"stages": ("SPATIAL_LAYOUT",)})

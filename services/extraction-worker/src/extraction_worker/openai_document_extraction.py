@@ -3,7 +3,7 @@
 import httpx
 
 from powerforge_extraction.response_diagnostics import read_response_json
-from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES
+from powerforge_extraction.unified.limits import MAX_RESPONSE_BYTES
 from powerforge_extraction.unified.provider import require_dispatch_window
 
 

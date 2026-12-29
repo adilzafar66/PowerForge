@@ -1,6 +1,7 @@
 """Real fixed preparation/layout lifecycle and immutable original-producer reuse."""
 
 from pathlib import Path
+from time import monotonic, sleep
 from uuid import UUID, uuid4
 
 import pytest
@@ -11,15 +12,26 @@ from documents_support import client
 from enrichment_support import build_source, detail, execute, start
 from enrichment_support import enrichment_ctx as enrichment_ctx
 from powerforge_document_processing.storage.base import TransientStorageError
+from powerforge_extraction.controls import UnitExecution
 from powerforge_extraction.enrichment_models import SourceEnrichmentPageResult
 from powerforge_extraction.layout_execution import execute_enrichment
 from powerforge_extraction.layout_models import SourcePreparationReceipt
 from powerforge_extraction.models import ExtractionWorkUnit
+from powerforge_extraction.operations import now
 from powerforge_extraction.orchestration import ExtractionCoordinator
 from test_enrichment_native import scan_png
-from test_extraction_operations import wait_for_availability
 
 pytestmark = pytest.mark.integration
+
+
+def wait_for_availability(ctx, unit_id):
+    # Tests call the worker synchronously, without the scheduler's redelivery interval.
+    deadline = monotonic() + 2
+    with ctx["factory"]() as session:
+        available_at = session.get(UnitExecution, unit_id).available_at
+        while now(session) < available_at:
+            assert monotonic() < deadline, f"Work unit {unit_id} is still unavailable"
+            sleep(0.02)
 
 
 def run_unit(ctx, unit_id, provider=None):

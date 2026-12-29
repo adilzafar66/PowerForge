@@ -1,9 +1,9 @@
-"""Storage for Phase 6F intent. The execution and result records are still document-scoped."""
+"""Document extraction authorization and operation records."""
 
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import Boolean, DateTime, Text, func, select, text
+from sqlalchemy import Boolean, DateTime, Text, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -49,7 +49,6 @@ class OperationItem(Base):
     document_id: Mapped[UUID]
     processing_run_id: Mapped[UUID]
     selection: Mapped[dict] = mapped_column(JSONB)
-    layout_run_id: Mapped[UUID | None]
     extraction_run_id: Mapped[UUID | None]
     owns_extraction: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     blocked_reason: Mapped[str | None] = mapped_column(Text)
@@ -57,14 +56,3 @@ class OperationItem(Base):
 
 
 UNKNOWN_PROVIDER_OUTCOME = "EXTRACTION_PROVIDER_OUTCOME_UNKNOWN"
-
-
-def managed_remote_run(session, run_id):
-    return (
-        session.scalar(
-            select(OperationItem.operation_id)
-            .where(OperationItem.extraction_run_id == run_id, OperationItem.owns_extraction)
-            .limit(1)
-        )
-        is not None
-    )
