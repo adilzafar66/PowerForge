@@ -12,6 +12,7 @@
 - **Reference design** identifies recommended internal mechanisms. Implementations may use equivalent storage, endpoint names and control structures if they preserve these requirements and pass the acceptance checks.
 - **Configurable defaults** are operational settings. The suggested mechanisms for confirming equivalence, bounding spend and handling exceptions are implementation choices subject to the requirements below.
 - The pinned engineering registry supplies unchanged field definitions and conversions. Appendix B overrides only the indicated instructions for this profile. H.11D takes precedence over the earlier catalogue note and concatenated identity. Any further change to model inputs, schemas, admission or ownership requires a new version, a documented difference and regression evidence. Preserve historical reads under the original version.
+- [I.7F.1](#i7f1-cutover-audit-and-removal-plan) defines the proposed cutover from `78640e8`. For that release it supersedes the historical-read, legacy coexistence and batching opt-in requirements elsewhere in this specification. Earlier sections still describe the qualification baseline.
 
 ### Contents
 
@@ -994,7 +995,7 @@ The unchanged registry definitions and guidance are pinned in [registry.py](http
 | Parallel dispatch | Exercise multiple workers at both limits. Prevent double reservation and overspend. Verify that affordable work resumes after settlement. |
 | Evidence | Panel 2A keeps panel identity. Printed MB6 identifiers preserve suffix uncertainty. Expose the 35 A conflict. Reject unsupported composed model strings in engineering review. Verify origin and condition correctness independently of value matching. |
 | Operational integrity | Test worker loss, audit failure, duplicate delivery, changed source, exhausted budget, late settlement and rollback. No unauthorized transmission, duplicate success, cross-owner publication or budget overrun. |
-| Compatibility | Upgrade a populated isolated database. Exercise the actual API, worker, storage, PostgreSQL constraints and viewer with a fake provider. Read historical Standard and Direct results and verify that neither bypasses unified routing after cutover. |
+| Cutover | Follow the I.7F.1 upgrade and fresh-install checks on isolated databases. Exercise the actual API, worker, storage, PostgreSQL constraints and viewer with a fake provider. Verify that obsolete launch contracts, stored plans and task deliveries cannot start extraction or send a provider request. |
 
 ### Interpretation of qualification results
 
@@ -1037,9 +1038,115 @@ I.6A offline verification passed 44 unified backend checks on disposable Postgre
 
 ### Enablement and rollback
 
-Deploy compatible schema, readers, workers and API together. Drain incompatible work. Keep Standard available for controlled regression until qualification. Exercise the complete unattended path, including unpruned Stage 1 associations. Qualify the combined H.11D changes, partial inputs and shared requests explicitly. After acceptance, route all new launches through the unified workflow and remove legacy execution paths. Retain historical reads and audits for Standard and Direct. On rollback, stop new dispatch, reconcile in-flight work and restore a compatible release. Never silently reroute an authorized job.
+Deploy the schema, API, workers, scheduler, web and debugger as one change using the I.7F.1 plan below. Exercise the complete unattended path, including unmodified Stage 1 associations, the combined H.11D changes, selected inputs and shared requests. Stop new dispatch and reconcile in-flight work before any rollback. Restore the pre-cutover snapshot only with its matching release and after accounting for new writes, object references and provider settlements.
 
 The [investigation report](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/evals/phase65r/REPORT.md) records measurement history. The regression examples above are acceptance cases and must never become hard-coded production exceptions.
+
+### I.7F.1 cutover audit and removal plan
+
+**Target.** From baseline `78640e8`, every extraction launch uses the current Terra Low
+document workflow. Stage 1 always runs, including for a confirmed single device.
+Stage 2 always applies Strategy D to eligible individuals from the same document
+and equipment type. Keep the current four-member maximum, reported-parent and
+source-overlap priorities, pairwise shared-page rule and capacity checks. Retain
+individual fallback, one extraction per quantity group and expressly proven
+common configurations. Existing Standard, Direct, and Strategy B plans have no
+execution or read contract after cutover. The qualified request bodies, registry
+guidance and evidence admission rules are the comparison baseline for new runs.
+
+#### Production removal and consolidation
+
+| Area | Remove or simplify at cutover | Retain and verify |
+|---|---|---|
+| Extraction contracts and worker | Remove per-page recognition, classification-to-Direct routing, Direct tag and discrepancy ownership, page publication and paid page retry. Candidates include `run_planning.py`, `recognition.py`, `recognition_admission.py`, `direct_instructions.py`, `direct_ownership.py`, `extraction_profile.py`, `attribute_admission.py`, `evidence_localization.py`, `publication.py`, `publication_records.py`, the legacy extraction parts of `execution.py`, `stage_execution.py`, `stage_contracts.py`, `contracts.py` and their two legacy prompt files. Remove `extraction_worker/openai_extraction.py` and the `provider_for` and page-dispatch branch in `extraction_tasks.py`. | Keep `unified/{profile,resources,source,requests,admission,routing,batching,launch,execution,persistence,provider}` and the document provider and fake provider. Move live limits/constants and the Alembic schema gate out of the page modules before deletion. Keep `value_proposal.py`, registry normalization and units, identity hashing, duplicate-key parsing, bounded diagnostics, provider error vocabulary and audit writer/reader. The page-provider DTOs and registry projections imported only by historical evaluations leave production with those evaluations. |
+| Batch policy and operations | Remove `LEGACY_BATCH_VERSION`, Strategy B rebuild and guard branches, the batching opt-in policy branch, legacy per-page operation planning, automatic OCR/layout prerequisites, page-level retry, and Standard/Direct selectors in `operation_plan.py`, `operations.py`, `orchestration.py` and `profiles.py`. Narrow the retained preview and operation helpers to one launch path. Keep one fixed Strategy D identifier in new sealed plans so rebuild can validate it. | Keep scoped document lookup, idempotent preview/launch, the shared delivery loop, and the document executor as the sole provider dispatch and recovery owner. Keep original source and request digests, lease and send fencing, cancellation, reconciliation, bound-page reload, operation ceiling, concurrency and rate limits, exact counting, no automatic paid retry, and per-owner partial admission. Only pre-generation capacity can fall back to individual requests. Failure or uncertain settlement after generation cannot trigger more paid work. |
+| Source preparation and classification | Remove extraction's dependence on page-enrichment and spatial processing as a launch prerequisite. Retire the enrichment binding and embedded legacy profile branches only where they are extraction-only. | `ExtractionCoordinator`, `profiles.py`, shared run and work-unit records, enqueue and control worker also serve standalone `source-preparation-v1` and `source-layout-v1`. Keep their local claims, retry, cancellation, dispatch, Tesseract worker, API and stored artifacts. Keep document-processing and classification queues, handlers, provider settings, taxonomy, completed results and user corrections. The unified source adapter handles PDF, PNG, JPEG and TIFF. Preserve original page/frame numbers, image-only inputs and evidence navigation. |
+| API and current UI | In `routers/extraction_operations.py` and `routers/extraction.py`, collapse source options, preview, start, status and cancellation onto the document contract. Remove legacy retry routes and page-candidate, attribute group, discrepancy, page-image and review-issue projections once their consumers are gone. Remove legacy query and schema portions of `extraction_service.py`, `extraction_publication.py`, `extraction_review.py`, `extraction_register.py`, `extraction_operations.py` and `schemas/extraction*.py`. In web, remove the mode picker and dual adapters in `extraction-operations.ts` and `extraction.ts`, profile-based branches in the launch dialog, register/list, document panel, Run Logs/lifecycle, viewer and evidence panel. Consolidate around the current document result and progress types. | Keep project/revision authorization, read-only rules, document results and pinned evidence images, operational warnings, cancellation, re-extraction as a new consent, and immutable claim reviews in `unified_results.py`. Keep existing UI components and navigation, equipment/attribute formatting, parent links, notes, holds/exclusions, batch-member failures, multiple assertions and input citations. Preserve separate Stage 1 progress, Stage 2 equipment units and provider request totals. Classifier review indicators are independent of extraction. |
+| Operator tooling and deployment | Update debugger `queries.py`, `grant-operator.sql`, API and React inspector before dropping legacy tables. Delete legacy joins, profiles, stage-specific filters and test fixtures for page candidates and Direct owners. Remove `EXTRACTION_UNIFIED_ENABLED` and `EXTRACTION_UNIFIED_BATCHING_ENABLED` from settings, Compose and environment samples. Remove legacy model, reasoning, page caps, input rendition, paid attempt/retry, operation page/OCR and editable pricing variables after tracing each remaining caller. Remove load-test, launch and preview flags that select retired workflows. | Keep debugger document/batch result diagnostics, restricted raw receipt reader, audit-read logging and least-privilege grants. Keep extraction enablement and external egress gates, fake provider switch, key handling, retention/bucket settings, transport limits, count/generation budgets, scheduler timing and worker concurrency. Rename numerical `EXTRACTION_UNIFIED_*` settings to extraction-wide names as one deployment change if desired. Preserve cadence and lease settings used by local enrichment. Runtime already shares an extraction/classification worker image, so verify queue registrations and credential requirements for both. |
+
+Keep package, database and task names that still describe the surviving implementation
+unless renaming removes real complexity. In particular, keeping the current profile
+and versioned resources avoids unrelated hash and request changes. The schema version,
+operation authorization, selected source membership and Strategy D identity still need
+validation even with one available workflow.
+
+#### Database cleanup and migration
+
+1. **Inventory and drain.** Record the database and cluster identity and exact Alembic
+   head. Inventory foreign keys, triggers, views, procedures, grants and object keys from
+   the actual schema. Pause extraction admission, drain or cancel its queue and reconcile
+   every charged or uncertain attempt before removing rows. Stop affected workers and
+   scheduler for schema transition. Preserve source jobs and classification deliveries.
+   Take and validate a restore point. Retain the necessary old consent, settlement,
+   audit-read and response-audit records in a restricted offline export under the
+   existing retention policy. No historical reader in the new runtime depends on it.
+2. **Default to a new forward revision from `65_0025_parent_batches`.** On a populated
+   development database, clear the extraction-owned graph, including old unified plans
+   and previews, in audited dependency order. Use `execution_purpose` and actual operation
+   ownership rather than truncating `extraction_runs` or `extraction_work_units`. These
+   also own live source-enrichment runs. Remove obsolete `extraction_stage_results`,
+   `extraction_candidates`, `extraction_evidence`, page and Direct attribute owner tables
+   and Direct run-owner tables after removing consumers. Drop extraction-only columns,
+   foreign keys and legacy trigger branches. Replace text patched by `65_0025` with an
+   explicit Strategy D batch guard. Keep the `extraction_document_*` ownership, plan,
+   result, review, citation, dispatch and batch tables, audit tables and the shared
+   run/work/operation ledger. Preserve standalone preparation/spatial page relations,
+   their bindings and artifacts. Retire `database/maintenance/page_attribute_cutover.sql`
+   and its tests from active use. Its allowlist and prior-head checks target a different schema.
+3. **Preservation and recovery.** Keep projects, revisions, inclusion links, uploads,
+   document pages and processing lineage, classification, engineering model records
+   and classification corrections. Compare preserved IDs, counts and representative
+   hashes before commit on an isolated copy. Reject an unexpected FK or live attempt
+   instead of using unscoped cascade drops or disabling integrity globally. Preserve
+   the object store during the migration. Inventory retired extraction-only cache
+   objects separately from uploads, prepared/source assets and restricted audit
+   payloads. Any later cleanup must respect active references and retention. A forward
+   migration gives fresh installs the same final schema with existing bootstrap history.
+   If migrations are consolidated later, prove identical final constraints and grants
+   against both populated upgrade and fresh install. The recovery path is the matching
+   pre-cutover schema and release, with a write freeze and reconciliation before restore.
+
+#### Implementation sequence and verification
+
+1. **Free shared code first.** Separate the stage-independent helpers and standalone
+   source-processing dependencies. Capture byte-level Stage 1 and Stage 2 generation
+   and count controls at `78640e8` for individual, group, common-configuration and
+   Strategy D request shapes. Verify unchanged bytes and digests in the cutover build.
+2. **Wire one production path.** Switch launch, queues, reconciliation, API, UI and
+   debugger together. Remove obsolete production imports, config, API shapes and
+   labels. Keep all new extraction audit and evidence endpoints covered by permission
+   and isolation tests. Once dependencies are gone, ship the migration and application
+   under one coordinated deployment boundary. Old messages, previews and plans must
+   fail closed. New launches need current consent.
+3. **Replace compatibility tests with cutover assertions.** Retire or port the
+   Standard/Direct profile pins, provider and publication tests, old cleanup tests,
+   Strategy B sealed-plan replay and dual-mode frontend/debugger fixtures. Existing
+   `evals/phase65r/` H.8/H.9 controls and I.7B/I.7B.1/I.7E mixed-arm replay import
+   legacy objects or depend on Strategy B bindings. Preserve results in the existing
+   reports and use the pre-cutover Git revision for historical replay. Keep the current
+   Strategy D corpus and performance checks and shared scoring fixtures runnable with
+   current production code. Check `evals/regression/source/spatial_evaluation.py` for
+   its legacy profile dependency before deletion so source-layout tests remain usable.
+   Update `docs/EXTRACTION.md`, deployment/Compose examples and debugger instructions.
+   Label the old cutover runbook and routing specs historical rather than using them
+   as active operating instructions.
+4. **Prove the whole workflow offline before release.** Run fresh and populated
+   Alembic rehearsals with disposable PostgreSQL and object storage, fake provider
+   and the actual API, workers and browser. Include confirmed single devices,
+   Eaton designations, four-pole Teksan breakers, image-only and selected inputs,
+   overlapping and disjoint cases, dense and partial batches, quantity groups,
+   same-page different owners, shared configurations and competing assertions.
+   Verify a missing cached page only affects requests bound to that page. Exercise
+   stale leases, late and uncertain receipts, cancellation, explicit capacity holds,
+   exact-count fallback, concurrent spending, retry rejection, duplicate delivery,
+   object/audit failure and least-privilege debugger reads. Confirm classification,
+   uploads, document revisit, saved engineering review events on new claims and
+   independent source preparation/layout still work. Run backend tests, frontend
+   tests, lint, types, build and visual smoke checks. Strategy D is accepted for
+   integration. I.7E still found recurring meter-centre omissions and unsupported
+   grounding values, and did not establish calculation fidelity or full live
+   autonomous behaviour. Any live qualification or destructive cutover is a
+   separate execution decision.
 
 ## Appendix A. Recognition instructions
 
