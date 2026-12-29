@@ -10,7 +10,7 @@ from extraction_worker.celery_app import _engine, create_app
 from powerforge_document_processing.storage.factory import build_s3_storage
 from powerforge_extraction.enqueue import CONTROL_QUEUE, RECOVER_TASK, CeleryExtractionEnqueue
 from powerforge_extraction.orchestration import ExtractionCoordinator
-from powerforge_extraction.response_audit import response_audit_writer
+from powerforge_extraction.response_audit import response_audit_reader
 from powerforge_extraction.unified import execution as document_execution
 from powerforge_shared.config import get_settings
 
@@ -32,7 +32,7 @@ def reconcile(app, *, queue_wait_ms=None):
             factory,
             storage,
             settings,
-            lambda stage, days: response_audit_writer(settings, days, stage),
+            lambda stage, days: response_audit_reader(settings, days, stage),
         )
     advanced = monotonic()
     with factory.begin() as session:

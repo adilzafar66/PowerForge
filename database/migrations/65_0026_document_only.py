@@ -1,7 +1,11 @@
 """Retire page extraction and keep document extraction and local source processing."""
 
+import json
+from pathlib import Path
+
 from alembic import context, op
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 
 revision = "65_0026_document_only"
 down_revision = "65_0025_parent_batches"
@@ -9,12 +13,113 @@ branch_labels = None
 depends_on = None
 
 
+def _record_legacy_settlements(connection, manifest_path):
+    entries = json.loads(Path(manifest_path).read_text()) if manifest_path else []
+    fields = {
+        "work_unit_id",
+        "run_id",
+        "provider_started_at",
+        "request_sha256",
+        "verified_usd",
+        "evidence_sha256",
+        "evidence_reference",
+    }
+    if not isinstance(entries, list) or any(
+        not isinstance(entry, dict)
+        or set(entry) != fields
+        or any(value is not None and not isinstance(value, str) for value in entry.values())
+        for entry in entries
+    ):
+        raise RuntimeError("Invalid legacy cutover settlement manifest")
+
+    op.execute("""
+        CREATE TABLE extraction_legacy_cutover_settlements (
+            work_unit_id uuid PRIMARY KEY,
+            run_id uuid NOT NULL,
+            verified_usd numeric NOT NULL CHECK (
+                verified_usd >= 0 AND verified_usd::text NOT IN ('NaN','Infinity','-Infinity')
+            ),
+            evidence_sha256 text NOT NULL CHECK (evidence_sha256 ~ '^[a-f0-9]{64}$'),
+            evidence_reference text NOT NULL CHECK (length(btrim(evidence_reference)) > 0),
+            original_attempt jsonb NOT NULL,
+            recorded_by name NOT NULL DEFAULT session_user,
+            recorded_at timestamptz NOT NULL DEFAULT statement_timestamp()
+        );
+        REVOKE ALL ON extraction_legacy_cutover_settlements FROM PUBLIC;
+        CREATE TRIGGER legacy_cutover_settlements_immutable
+            BEFORE UPDATE OR DELETE ON extraction_legacy_cutover_settlements
+            FOR EACH ROW EXECUTE FUNCTION extraction_response_audit_guard();
+        CREATE TRIGGER legacy_cutover_settlements_no_truncate
+            BEFORE TRUNCATE ON extraction_legacy_cutover_settlements
+            FOR EACH STATEMENT EXECUTE FUNCTION extraction_response_audit_guard();
+
+        CREATE TEMP TABLE legacy_cutover_required ON COMMIT DROP AS
+        SELECT w.id AS work_unit_id, r.id AS run_id,
+            d.provider_started_at, d.provider_request_hash,
+            jsonb_build_object(
+                'profile', r.profile_version, 'provider', r.provider, 'model', r.model,
+                'stage', w.stage, 'attempt_number', w.attempt_number, 'status', w.status,
+                'error_code', w.error_code, 'provider_started_at', d.provider_started_at,
+                'request_sha256', d.provider_request_hash,
+                'call_records', coalesce((SELECT jsonb_agg(to_jsonb(c) ORDER BY c.id)
+                    FROM extraction_ai_calls c WHERE c.work_unit_id=w.id), '[]'::jsonb),
+                'response_audit', (SELECT to_jsonb(a) FROM extraction_response_audits a
+                    WHERE a.work_unit_id=w.id)
+            ) AS original_attempt
+        FROM extraction_work_units w
+        JOIN extraction_runs r ON r.id=w.run_id
+        LEFT JOIN extraction_unit_execution d ON d.work_unit_id=w.id
+        WHERE r.execution_purpose='EXTRACTION' AND r.provider='openai'
+            AND r.profile_version IN ('phase-6r-profile-v1','phase-65-direct-v1')
+            AND w.status NOT IN ('PENDING','RUNNING')
+            AND NOT EXISTS (SELECT 1 FROM extraction_document_dispatch l WHERE l.work_unit_id=w.id)
+            AND (w.error_code='EXTRACTION_PROVIDER_OUTCOME_UNKNOWN'
+                OR (d.provider_started_at IS NOT NULL AND (
+                    w.error_code IN ('WORKER_INTERRUPTED','PROVIDER_TIMEOUT','PROVIDER_UNAVAILABLE')
+                    OR NOT EXISTS (SELECT 1 FROM extraction_ai_calls c WHERE c.work_unit_id=w.id)
+                )));
+    """)
+    try:
+        recorded = (
+            connection.execute(
+                text("""
+            INSERT INTO extraction_legacy_cutover_settlements
+                (work_unit_id, run_id, verified_usd, evidence_sha256, evidence_reference,
+                 original_attempt)
+            SELECT candidate.work_unit_id, candidate.run_id, supplied.verified_usd,
+                supplied.evidence_sha256, supplied.evidence_reference, candidate.original_attempt
+            FROM jsonb_to_recordset(CAST(:entries AS jsonb)) AS supplied(
+                work_unit_id uuid, run_id uuid, provider_started_at timestamptz,
+                request_sha256 text, verified_usd numeric, evidence_sha256 text,
+                evidence_reference text
+            )
+            JOIN legacy_cutover_required candidate
+                ON candidate.work_unit_id=supplied.work_unit_id AND candidate.run_id=supplied.run_id
+                AND candidate.provider_started_at IS NOT DISTINCT FROM supplied.provider_started_at
+                AND candidate.provider_request_hash IS NOT DISTINCT FROM supplied.request_sha256
+            RETURNING work_unit_id
+        """),
+                {"entries": json.dumps(entries)},
+            )
+            .scalars()
+            .all()
+        )
+    except DBAPIError:
+        # Alembic must not print private verification references in SQL parameters.
+        raise RuntimeError("Invalid or duplicate legacy cutover settlement manifest") from None
+    if len(recorded) != len(entries):
+        raise RuntimeError("Legacy cutover settlement does not match an unsettled legacy attempt")
+    if len(recorded) != connection.scalar(text("SELECT count(*) FROM legacy_cutover_required")):
+        raise RuntimeError("Extraction cutover requires drained and settled legacy provider work")
+
+
 def upgrade():
     op.execute("""
         SET LOCAL lock_timeout = '5s';
         LOCK TABLE projects, documents, extraction_runs, extraction_work_units,
             extraction_operation_items, extraction_operations, extraction_unit_execution,
-            extraction_document_dispatch, extraction_ai_calls IN ACCESS EXCLUSIVE MODE;
+            extraction_document_dispatch, extraction_ai_calls, extraction_response_audits
+            IN ACCESS EXCLUSIVE MODE;
     """)
     connection = op.get_bind()
     database = connection.scalar(text("SELECT current_database()"))
@@ -27,13 +132,13 @@ def upgrade():
             OR EXISTS (SELECT 1 FROM extraction_operation_previews)
     """)
     )
-    if (
-        populated
-        and context.get_x_argument(as_dictionary=True).get("extraction_cutover") != database
-    ):
+    arguments = context.get_x_argument(as_dictionary=True)
+    if populated and arguments.get("extraction_cutover") != database:
         raise RuntimeError(
             "Explicit cutover authorization required: -x extraction_cutover=<database>"
         )
+
+    _record_legacy_settlements(connection, arguments.get("extraction_legacy_settlements"))
 
     op.execute("""
       DO $$
@@ -49,7 +154,8 @@ def upgrade():
                  AND NOT EXISTS (
                    SELECT 1 FROM extraction_document_dispatch d WHERE d.work_unit_id=w.id
                      AND d.settled_usd IS NOT NULL
-                 )
+                 ) AND NOT EXISTS (SELECT 1 FROM extraction_legacy_cutover_settlements v
+                                   WHERE v.work_unit_id=w.id)
           )
         ) OR EXISTS (
           SELECT 1 FROM extraction_document_dispatch
@@ -62,6 +168,8 @@ def upgrade():
             AND NOT EXISTS (SELECT 1 FROM extraction_ai_calls c WHERE c.work_unit_id=w.id)
             AND NOT EXISTS (SELECT 1 FROM extraction_document_dispatch l
                             WHERE l.work_unit_id=w.id AND l.settled_usd IS NOT NULL)
+            AND NOT EXISTS (SELECT 1 FROM extraction_legacy_cutover_settlements v
+                            WHERE v.work_unit_id=w.id)
         ) OR EXISTS (
           SELECT 1 FROM extraction_operations WHERE next_check_at IS NOT NULL
         ) THEN RAISE EXCEPTION 'Extraction cutover requires drained and settled provider work';

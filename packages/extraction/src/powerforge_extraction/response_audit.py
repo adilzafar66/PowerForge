@@ -24,9 +24,29 @@ def audit_prefix(days: int, stage: str = "ATTRIBUTE_EXTRACTION") -> str:
 def response_audit_writer(
     settings, days: int, stage: str = "ATTRIBUTE_EXTRACTION"
 ) -> ObjectStorage:
+    return _response_audit_storage(
+        settings,
+        days,
+        stage,
+        settings.extraction_response_audit_write_access_key,
+        settings.extraction_response_audit_write_secret_key,
+    )
+
+
+def response_audit_reader(
+    settings, days: int, stage: str = "ATTRIBUTE_EXTRACTION"
+) -> ObjectStorage:
+    return _response_audit_storage(
+        settings,
+        days,
+        stage,
+        settings.extraction_response_audit_read_access_key,
+        settings.extraction_response_audit_read_secret_key,
+    )
+
+
+def _response_audit_storage(settings, days, stage, access_key, secret_key):
     bucket = settings.extraction_response_audit_bucket
-    access_key = settings.extraction_response_audit_write_access_key
-    secret_key = settings.extraction_response_audit_write_secret_key
     if not all((bucket, access_key, secret_key)) or (
         bucket == settings.s3_bucket or access_key == settings.s3_access_key
     ):

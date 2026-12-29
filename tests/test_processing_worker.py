@@ -7,7 +7,9 @@ use the Compose development database.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
+import shutil
 import subprocess
 import sys
 import uuid
@@ -138,13 +140,13 @@ def test_compose_binds_only_the_document_worker_to_its_queue() -> None:
     assert "S3_BUCKET: powerforge" in block
     assert "S3_PUBLIC_ENDPOINT_URL: http://localhost:9000" in block
     assert "OPENAI_API_KEY" not in block
-    assert "CELERY_QUEUE: document_classification" in extract
+    assert "CELERY_QUEUE: document_classification,document_extraction" in extract
     assert "DATABASE_URL:" in extract
     assert "S3_ENDPOINT_URL: http://minio:9000" in extract
     assert "AI_CLASSIFICATION_ENABLED:" in extract
-    assert "AI_PROVIDER: fake" in extract
+    assert "AI_PROVIDER: openai" in extract
     assert "OPENAI_API_KEY: ${OPENAI_API_KEY:-}" in extract
-    assert compose.count("OPENAI_API_KEY: ${OPENAI_API_KEY:-}") == 1
+    assert compose.count("OPENAI_API_KEY: ${OPENAI_API_KEY:-}") == 3
     assert "CELERY_QUEUE" not in compose[validation:]
     assert "OPENAI_API_KEY" not in compose[validation:]
     assert "ARG CELERY_QUEUE=celery" in dockerfile
@@ -158,6 +160,48 @@ def test_compose_binds_only_the_document_worker_to_its_queue() -> None:
     assert "/app/packages/document-classification" in document_image
     assert '"openai>=2"' in extraction_image
     assert "/app/packages/document-classification" in extraction_image
+
+
+def test_compose_injects_only_service_specific_extraction_credentials(tmp_path):
+    if not shutil.which("docker"):
+        pytest.skip("Docker Compose CLI is unavailable")
+    cli = ["docker", "compose"]
+    if subprocess.run([*cli, "version"], capture_output=True, check=False).returncode:
+        pytest.skip("Docker Compose plugin is unavailable")
+    compose = tmp_path / "docker-compose.yml"
+    compose.write_bytes((REPO_ROOT / compose.name).read_bytes())
+    env_file = tmp_path / "compose.env"
+    prefix = "EXTRACTION_RESPONSE_AUDIT_"
+    bucket = prefix + "BUCKET"
+    endpoint = prefix + "ENDPOINT_URL"
+    writer = [prefix + "WRITE_ACCESS_KEY", prefix + "WRITE_SECRET_KEY"]
+    reader = [prefix + "READ_ACCESS_KEY", prefix + "READ_SECRET_KEY"]
+    provider = "OPENAI_API_KEY"
+    values = {
+        provider: "fixture-openai-key",
+        bucket: "fixture-audit-bucket",
+        endpoint: "https://audit.invalid",
+        **{name: "fixture-" + name.lower() for name in (*reader, *writer)},
+    }
+    env_file.write_text("".join(f"{key}={value}\n" for key, value in values.items()))
+    output = subprocess.run(
+        [*cli, "--env-file", str(env_file), "-f", str(compose), "config", "--format", "json"],
+        capture_output=True,
+        check=True,
+        text=True,
+        env={key: value for key, value in os.environ.items() if key not in values},
+    )
+    services = json.loads(output.stdout)["services"]
+    expected = {
+        "api": [provider],
+        "extraction-worker": [provider, bucket, endpoint, *writer],
+        "extraction-control-worker": [provider, bucket, endpoint, *reader],
+    }
+    for name, service in services.items():
+        environment = service.get("environment", {})
+        assert {key: environment[key] for key in values if key in environment} == {
+            key: values[key] for key in expected.get(name, [])
+        }
 
 
 def test_api_lifespan_does_not_backfill() -> None:

@@ -10,6 +10,7 @@ from uuid import uuid4
 from sqlalchemy import Numeric, cast, column, func, insert, select, table, text, update
 from sqlalchemy.exc import SQLAlchemyError
 
+from powerforge_ai.extraction import ProviderFailure
 from powerforge_document_processing.models import Document, RevisionDocument
 from powerforge_document_processing.storage.base import ObjectAlreadyExists, StorageError
 from powerforge_extraction.controls import RunExecution, UnitExecution
@@ -680,7 +681,8 @@ def _recover_unit(factory, storage, settings, audit_factory, unit_id):
                     raw = _load_response(
                         audit_factory(work.stage, days), _receipt_key(work, operation)
                     )
-                except (StorageError, ValueError, OSError, RuntimeError):
+                except (ProviderFailure, StorageError, ValueError, OSError, RuntimeError):
+                    # Keep the reservation until a receipt or independent settlement is available.
                     pass
             elif work.lease_expires_at > now(session):
                 return
@@ -931,7 +933,8 @@ def reconcile(factory, storage, settings, audit_factory, limit=20):
         for unit_id in unit_ids:
             try:
                 _recover_unit(factory, storage, settings, audit_factory, unit_id)
-            except SQLAlchemyError:
+            except (SQLAlchemyError, ValueError, RecursionError):
+                # Roll back a failed receipt settlement without skipping other attempts.
                 continue
         with factory.begin() as session:
             operation = session.get(ExtractionOperation, operation_id, with_for_update=True)

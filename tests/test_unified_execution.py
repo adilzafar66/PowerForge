@@ -18,6 +18,7 @@ from sqlalchemy import insert, select
 from sqlalchemy.exc import DBAPIError
 
 from engineering_support import seed_revision
+from powerforge_ai.extraction import ErrorCode, ProviderFailure
 from powerforge_api.services.extraction_run_summary import document_run_summaries
 from powerforge_document_processing.models import (
     Document,
@@ -1173,3 +1174,120 @@ def test_batch_rebuild_does_not_reload_unrelated_cached_pages(batched):
     assert info["group_quantities"] == [3]
     assert info["extraction_completed"] == 2 and info["extraction_failed"] == 1
     assert len(provider.counted) == len(provider.generated) == 2
+
+
+@pytest.mark.parametrize(("completed", "transport_failure"), [(0, True), (1, False), (2, False)])
+def test_batch_fallback_coverage_and_audit_history_through_api(
+    batched, monkeypatch, completed, transport_failure
+):
+    from fastapi.testclient import TestClient
+
+    from powerforge_api.db import get_session
+    from powerforge_api.main import app
+
+    factory, _, _, _ = batched
+    op = start(batched)
+    provider = Provider()
+    (recognition,) = jobs(batched, op)
+    worker(batched, recognition, provider)
+    control(batched, op)
+    (batch,) = jobs(batched, op, "ATTRIBUTE_EXTRACTION")
+    provider.exact = 60_001
+    worker(batched, batch, provider)
+    individual = [item for item in jobs(batched, op, "ATTRIBUTE_EXTRACTION") if item.id != batch.id]
+    assert len(individual) == 2
+    with factory() as session:
+        operation = session.get(ExtractionOperation, op)
+        project, revision = operation.project_id, operation.revision_id
+        doc = session.scalar(
+            select(OperationItem.revision_document_id).where(OperationItem.operation_id == op)
+        )
+
+    def sessions():
+        with factory() as session:
+            yield session
+
+    monkeypatch.setitem(app.dependency_overrides, get_session, sessions)
+    root = f"/api/projects/{project}/revisions/{revision}"
+    run_path = f"{root}/documents/{doc}/extraction/runs/{batch.run_id}"
+    with TestClient(app) as client:
+        queued = client.get(run_path)
+        assert queued.status_code == 200, queued.text
+        assert queued.json()["coverage"]["required_units"] == 3
+        assert queued.json()["coverage"]["completed_required_units"] == 1
+        for index, item in enumerate(individual):
+            provider.exact = 500 if index < completed or transport_failure else 60_001
+            provider.failure = transport_failure
+            worker(batched, item, provider)
+        control(batched, op)
+
+        response = client.get(run_path)
+        assert response.status_code == 200, response.text
+        detail = response.json()
+        coverage = detail["coverage"]
+        assert coverage["required_units"] == 3
+        assert coverage["completed_required_units"] == 1 + completed
+        assert set(coverage["effective_work_unit_ids"]) == {
+            str(recognition.id),
+            *(str(item.id) for item in individual[:completed]),
+        }
+        assert coverage["complete"] == (completed == 2)
+        assert detail["run"]["status"] == ("COMPLETED" if completed == 2 else "PARTIALLY_COMPLETED")
+        attempts = {row["id"]: row for row in detail["attempts"]}
+        assert len(attempts) == 4 and not attempts[str(batch.id)]["effective"]
+        assert attempts[str(batch.id)]["error_code"] == "INPUT_CAPACITY"
+        summary = detail["run"]["document_summary"]
+        assert summary["extraction_requests"] == 2
+        assert summary["completed_requests"] == completed
+        assert summary["held_requests"] == (0 if transport_failure else 2 - completed)
+        assert summary["failed_requests"] == (2 if transport_failure else 0)
+        history = client.get(run_path.rsplit("/", 1)[0])
+        assert history.status_code == 200, history.text
+        assert history.json()["items"][0]["document_summary"] == summary
+        operation = client.get(f"{root}/extraction/operations/{op}")
+        assert operation.status_code == 200, operation.text
+        (progress,) = operation.json()["items"]
+        assert progress["extraction_settled"] == 2
+        assert progress["extraction_completed"] == completed
+        assert progress["settled"] == 3
+
+
+def test_audit_initialization_failure_does_not_stop_unrelated_reconciliation(batched, monkeypatch):
+    factory, storage, audit, settings = batched
+    first, second = start(batched), start(batched)
+    provider = Provider()
+    worker(batched, jobs(batched, second)[0], provider)
+    control(batched, second)
+    (first_job,) = jobs(batched, first)
+    (second_job,) = jobs(batched, second, "ATTRIBUTE_EXTRACTION")
+
+    def interrupt(*_args):
+        raise RuntimeError("Interrupted after retaining the response")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(execute, "_settle", interrupt)
+        for job in (first_job, second_job):
+            with pytest.raises(RuntimeError, match="retaining"):
+                worker(batched, job, provider)
+
+    with factory.begin() as session:
+        timestamp = datetime.now(UTC)
+        session.get(ExtractionOperation, first).next_check_at = timestamp - timedelta(seconds=1)
+        session.get(ExtractionOperation, second).next_check_at = timestamp
+
+    def recovery_storage(stage, _days):
+        if stage == "EQUIPMENT_RECOGNITION":
+            raise ProviderFailure(ErrorCode.AUDIT)
+        return audit
+
+    execute.reconcile(factory, storage, settings, recovery_storage)
+    with factory() as session:
+        assert execute._ledger(session, first_job.id)["settled_usd"] is None
+        assert execute.exposure(session, first)[1] > 0
+        assert execute._ledger(session, second_job.id)["settled_usd"] is not None
+        assert len(read_claims(session, second_job.run_id)) == 2
+    assert status(batched, second)["items"][0]["phase"] == "completed"
+
+    control(batched, first)
+    assert jobs(batched, first, "ATTRIBUTE_EXTRACTION")
+    assert len(provider.generated) == 3

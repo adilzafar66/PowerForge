@@ -30,3 +30,46 @@ An exception rolls back the transaction, including any temporary changes to
 immutability triggers. A completed cutover cannot recover deleted records by
 downgrading. Restore the pre-cutover snapshot with its matching release after
 stopping writes and reconciling any subsequent provider charges.
+
+## Independently verified legacy settlements
+
+Standard and Direct attempts have no Unified dispatch record. Before
+upgrading, review terminal legacy OpenAI attempts marked outcome unknown,
+including dispatches with an ambiguous transport error or missing call
+telemetry. Match each outcome to provider billing evidence. Leave any
+unverified outcome unsettled and stop the cutover. Use the pre-cutover
+`extraction_work_units`, `extraction_runs` and `extraction_unit_execution`
+records for the attempt UUID, run, dispatch timestamp and request hash.
+Consult `extraction_ai_calls` and the retained response audit to reconcile
+the exact attempt against the provider's billing evidence.
+
+Store the settlements in a restricted JSON file outside the repository.
+Use one object per affected work unit. Each object contains these keys.
+
+| Key | Required value |
+| --- | --- |
+| `work_unit_id`, `run_id` | Exact UUIDs from the old database |
+| `provider_started_at` | Recorded dispatch timestamp with its offset, or JSON null if absent |
+| `request_sha256` | Recorded request hash, or JSON null if absent |
+| `verified_usd` | Exact decimal string for the independently verified USD charge, including a verified zero |
+| `evidence_sha256` | Lowercase SHA-256 of the restricted evidence record |
+| `evidence_reference` | Reference to the independently reviewed evidence in restricted storage |
+
+When applicable, pass both Alembic arguments before `upgrade head`.
+
+```sh
+alembic -c database/alembic.ini \
+  -x extraction_cutover="$VERIFIED_DATABASE" \
+  -x extraction_legacy_settlements="$RESTRICTED_SETTLEMENT_FILE" \
+  upgrade head
+```
+
+Keep the verified evidence and original response objects under their existing
+access and retention rules. The migration records the cost, evidence binding,
+database operator and original attempt, call and response-audit metadata in
+`extraction_legacy_cutover_settlements`. The records are retained independently
+of old extraction results. Incomplete, duplicate or mismatched entries abort
+the transaction. Active work and unsettled Unified reservations still block
+the migration. Use the Unified reconciliation workflow for Unified attempts.
+
+An installation already at `65_0026_document_only` does not rerun the cleanup.

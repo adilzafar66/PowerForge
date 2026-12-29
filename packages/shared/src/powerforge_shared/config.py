@@ -81,8 +81,10 @@ class Settings(BaseSettings):
     extraction_response_audit_retention_days: int = Field(default=30, ge=1, le=365)
     extraction_response_audit_bucket: str = ""
     extraction_response_audit_endpoint_url: str | None = None
-    extraction_response_audit_write_access_key: str = ""
-    extraction_response_audit_write_secret_key: str = ""
+    extraction_response_audit_write_access_key: str = Field(default="", repr=False)
+    extraction_response_audit_write_secret_key: str = Field(default="", repr=False)
+    extraction_response_audit_read_access_key: str = Field(default="", repr=False)
+    extraction_response_audit_read_secret_key: str = Field(default="", repr=False)
     extraction_backoff_seconds: int = Field(default=5, ge=0, le=300)
     extraction_redispatch_seconds: int = Field(default=30, ge=1, le=300)
     extraction_recovery_interval_seconds: int = Field(default=15, ge=1, le=300)

@@ -39,7 +39,8 @@ from powerforge_extraction.models import (
 )
 from powerforge_extraction.operation_models import ExtractionOperation, OperationItem
 from powerforge_extraction.response_audit import ResponseAudit
-from powerforge_extraction.unified.persistence import CLAIMS, OCCURRENCES
+from powerforge_extraction.unified.execution import current_provider_jobs
+from powerforge_extraction.unified.persistence import CLAIMS, OCCURRENCES, read_plan
 from powerforge_extraction.unified.profile import PROFILE as UNIFIED_PROFILE
 
 
@@ -156,8 +157,10 @@ class ExtractionReadService:
                 )
             )
         )
-        required = {r.unit_key for r in rows if r.required}
-        successful = [r for r in rows if r.status == WorkUnitStatus.COMPLETED]
+        plan = read_plan(self.session, run.id)
+        effective = current_provider_jobs(plan["manifest"], rows) if plan else rows
+        required = {r.unit_key for r in effective if r.required}
+        successful = [r for r in effective if r.status == WorkUnitStatus.COMPLETED]
         completed = {r.unit_key for r in successful if r.required}
         return Coverage(
             required_units=len(required),
@@ -174,6 +177,7 @@ class ExtractionReadService:
         ]
         cost, pending = document_cost(self.session, run.id)
         coverage, rows = self.coverage(run)
+        effective_ids = set(coverage.effective_work_unit_ids)
         control = self.session.get(RunExecution, run.id)
         configuration = control.configuration if control else {}
         now = self.session.scalar(select(func.clock_timestamp()))
@@ -269,7 +273,7 @@ class ExtractionReadService:
                         },
                         **_attempt_telemetry(calls.get(r.id), r.id in started_ids),
                         "result_sha256": None,
-                        "effective": r.status == WorkUnitStatus.COMPLETED,
+                        "effective": r.id in effective_ids,
                         "stage_outcome": None,
                         "stage_diagnostics": [],
                         "discrepancies": [],

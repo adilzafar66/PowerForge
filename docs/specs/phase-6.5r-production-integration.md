@@ -1165,6 +1165,17 @@ Obsolete migration definitions remain in Alembic's forward history. Historical
 replays for retired contracts use the pre-cutover Git revision `cf5a10c`. The
 current Strategy D corpus replay and performance checks remain in this tree.
 
+I.7F.2.1 wires the committed Compose configuration for live launch,
+dispatch and recovery. The extraction worker retains receipts and the
+control worker uses its own read-only audit identity. An unavailable
+audit reader leaves the affected provider reservation outstanding while
+unrelated attempts continue reconciling. Effective API coverage uses the
+same provider-job projection as progress and Run Logs, retaining the
+superseded count-only batch as attempt history. The migration can record
+independently verified terminal Standard and Direct billing settlements
+from a restricted manifest. The normal Unified settlement and migration
+authorization gates still apply.
+
 Comprehensive end-to-end cutover verification remains I.7F.3. Deployment and
 live qualification require separate authorization.
 

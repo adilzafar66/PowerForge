@@ -37,11 +37,19 @@ audit receipts.
 
 Live provider access requires the extraction and external-provider gates,
 an OpenAI project with access to the pinned model, and private audit storage.
-Supply the OpenAI key to the API, extraction worker and extraction control
-worker. Supply audit bucket access and lifecycle verification permissions to
-both workers via the deployment environment. The API and workers must use
-the same deployed release and schema. Source
-assets and provider audit receipts use separate retention policies.
+Compose supplies `OPENAI_API_KEY` to the API and extraction worker for
+live launch and dispatch, and to the control worker for the pinned recovery
+authorization check. The API receives no audit-storage credentials.
+
+Both extraction workers need the restricted audit bucket and its lifecycle
+and versioning inspection permissions. Use separate credentials with
+`EXTRACTION_RESPONSE_AUDIT_WRITE_*` for the extraction worker and
+`EXTRACTION_RESPONSE_AUDIT_READ_*` for the control worker. Grant
+`s3:PutObject` and `s3:GetObject` to the writer on the audit receipt prefixes
+so it can verify an existing receipt after an object collision. Grant only
+`s3:GetObject` on those prefixes to the control worker. Neither identity
+needs object deletion or permission to change bucket policies. The API and
+workers must use the same deployed release and schema.
 
 See the [production integration specification](specs/phase-6.5r-production-integration.md)
 and [cutover procedure](EXTRACTION_CUTOVER.md).
