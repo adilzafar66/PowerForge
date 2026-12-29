@@ -231,7 +231,9 @@ def register_status(
         .scalar_subquery()
     )
     recognized = exists().where(
-        RESULTS.c.run_id == run.id, RESULTS.c.unit_id.is_(None), RESULTS.c.status != "invalid"
+        RESULTS.c.run_id == run.id,
+        RESULTS.c.stage == "EQUIPMENT_RECOGNITION",
+        RESULTS.c.status != "invalid",
     )
     held = exists().where(
         ExtractionWorkUnit.run_id == run.id, ExtractionWorkUnit.error_code.in_(HOLD_CODES)

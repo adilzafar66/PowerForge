@@ -164,7 +164,7 @@ Preserve each member's identifying sources and the evidence establishing shared 
 
 ### H.11D handoff
 
-Build one request per automatically planned extraction unit. The following H.11D structure applies to an individual. The first `input_text` value is the concatenation of the following four parts, with literal LF characters where shown in the JSON strings.
+Build one request per automatically planned extraction unit unless it belongs to a sealed Strategy B provider batch. The following H.11D structure applies to an individual request. The first `input_text` value is the concatenation of the following four parts, with literal LF characters where shown in the JSON strings.
 
 ```json
 [
@@ -541,6 +541,50 @@ admissions. Independent rerunning of the source-adjudicated comparison reproduce
 score file byte for byte. The raw results, engineering judgments and scores remain in the
 private I.7B.1 directory. Production defaults and dispatch remain unchanged.
 
+### I.7C production integration
+
+Server setting `EXTRACTION_UNIFIED_BATCHING_ENABLED` defaults to false. When enabled alongside
+unified extraction, the preview and consent pin Strategy B for the operation. Existing operations
+keep the strategy already authorized. Turning the flag off stops further work on opted-in
+operations and permits settlement of in-flight receipts under the existing cancellation and
+recovery rules. It does not silently reroute an already authorized batch.
+
+After recognition, preserve all original routing decisions and extraction units. Seal the provider
+batch schedule and the queue records in the same transaction. Production admits up to four
+same-type individuals in a document, prioritizes identical page sets, and requires at least
+50% Jaccard overlap for every pair. The existing request, image, input, context and output limits
+apply. Groups, verified common configurations and unbatched individuals retain their original
+request paths. The eight-member mode remains an offline qualification control.
+
+An individual fallback remains available when offline capacity prevents batching. If a sealed
+batch fails its free exact-input count because it exceeds the Stage 2 input ceiling, atomically
+close it before reservation and enqueue its original individual controls. Each control must pass
+its own capacity, budget and authorization checks. Timeouts, uncertain settlements, provider
+rejections and missing, duplicated or invalid owners do not trigger paid fallback or retries.
+
+Use one work record, transport lease, count record, reservation, provider telemetry record and
+restricted raw response receipt per batch. Migration `65_0024_attribute_batches` binds that job
+to its immutable member units. Validate one response row per request-local ID. Store each
+usable owner's claims, conditions, calculations and diagnostics under its original extraction unit.
+Use a batch-local assertion ordinal range per owner to keep claim and review references unique
+within the shared receipt. Retain the model response position and reject citations that fall
+outside that owner's pages. Commit the owner outcomes, claims and settlement together. Duplicate
+delivery and recovery use the same fenced provider attempt and never reacquire spend after
+settlement.
+
+Progress counts eligible and settled equipment extraction units independently of request volume.
+Run Logs report provider requests and cost once per request, and preserve partial admission and
+operational holds. A batch replaced after a free count no longer contributes to the active
+request denominator. The attempted count stays in the dispatch history.
+
+Verify upgrade and pre-batch downgrade on disposable PostgreSQL. The migration refuses to
+downgrade after sealed batch history exists. Use the disabled flag as the operational rollback.
+A restored environment must keep the audit and billing evidence required to reconcile in-flight
+requests. Production activation requires separate qualification of the deployed API, worker,
+control worker and storage together. The live calculation-fidelity gap and the observed loss of
+supplemental coverage remain qualification limits. No live production calls, data migration or
+activation are part of I.7C.
+
 ## 5. Evidence and engineering review
 
 Maintain independent states for response completion, structural admission, registry mapping, localization, applicability and engineer disposition. A successful request, matching scalar or matching text fragment cannot by itself establish engineering correctness.
@@ -579,7 +623,7 @@ An equivalent citation independently establishes the same fact for the same subj
 | Prepare | Resolve source membership and preview the selected scope. One authorization covers both stages. Create one logical recognition job for each eligible document. |
 | Recognize | Count and generate within limits. Commit inventory, diagnostics and a durable routing task together. |
 | Route locally | Derive eligible units and page memberships. Atomically seal the manifest and enqueue eligible jobs. Record omitted, blocked and empty outcomes explicitly. |
-| Extract | Count and reserve each unit before generation. Publish valid assertions, citations and issues independently of sibling jobs. |
+| Extract | Count and reserve each provider request before generation. Publish valid assertions and citations under each equipment unit, including usable owners from a partially admitted batch. |
 | Finish | Once routing is sealed and every job has a terminal outcome, publish the run summary in the existing results UI. Retain unresolved and partial outcomes. |
 
 ### Consent, budget and dispatch
@@ -689,7 +733,7 @@ The following links point to the baseline code. Production modules must own the 
 | [Stage results](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/packages/extraction/src/powerforge_extraction/stage_execution.py) bind one document page. [Candidate publication](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/packages/extraction/src/powerforge_extraction/publication_records.py) resolves owners on that page. | Add document results, group and member links and per-citation page references. Preserve old records. |
 | [Launch dialog](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/apps/web/src/components/start-extraction-dialog.tsx), [viewer](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/apps/web/src/components/document-viewer.tsx) and [evidence panel](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/apps/web/src/components/extraction-evidence-panel.tsx) already exist. | Reuse launch, progress and evidence views. Show one consent and automatic progression. |
 
-**Database compatibility.** [Schema validation](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/packages/extraction/src/powerforge_extraction/stage_execution.py#L105-L110) currently accepts only `65_0021_direct_tag_observation`. The [existing migration](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/database/migrations/65_0021_direct_tag_observation.py) modifies a PostgreSQL result guard. Inspect active constraints and triggers for attempt completion, publication, ownership, counters and audits against a migrated database. Add explicit new-profile checks wherever the old path assumes one stage result per page. Keep legacy checks in force. Update the schema gate in the same release and verify API, workers and debugger together. Never assign an arbitrary first page to satisfy an old foreign key.
+**Database compatibility.** I.7C advances the canonical schema gate to `65_0024_attribute_batches`. Baseline [schema validation](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/packages/extraction/src/powerforge_extraction/stage_execution.py#L105-L110) accepted only `65_0021_direct_tag_observation`. The [existing migration](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/database/migrations/65_0021_direct_tag_observation.py) modifies a PostgreSQL result guard. Inspect active constraints and triggers for attempt completion, publication, ownership, counters and audits against a migrated database. Add explicit new-profile checks wherever the old path assumes one stage result per page. Keep legacy checks in force. Update the schema gate in the same release and verify API, workers and debugger together. Never assign an arbitrary first page to satisfy an old foreign key.
 
 ### Production resources
 

@@ -51,7 +51,7 @@ from test_unified_extraction import _assertion, _pdf, _provider, _row
 
 pytestmark = pytest.mark.integration
 PREVIOUS = "65_0021_direct_tag_observation"
-HEAD = "65_0023_unified_execution"
+HEAD = "65_0024_attribute_batches"
 
 
 def _source(session):

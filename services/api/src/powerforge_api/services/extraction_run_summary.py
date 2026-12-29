@@ -8,8 +8,8 @@ from powerforge_api.schemas.extraction import DocumentRunSummary
 from powerforge_extraction.enums import ExtractionRunStatus as RunStatus
 from powerforge_extraction.enums import WorkUnitStatus as UnitStatus
 from powerforge_extraction.models import ExtractionWorkUnit
-from powerforge_extraction.unified.execution import DISPATCH, HOLD_CODES
-from powerforge_extraction.unified.persistence import PLANS, RESULTS
+from powerforge_extraction.unified.execution import DISPATCH, HOLD_CODES, current_provider_jobs
+from powerforge_extraction.unified.persistence import BATCH_OWNERS, PLANS, RESULTS
 
 ENGINEERING_HOLDS = {
     "unresolved_supply",
@@ -29,18 +29,30 @@ def document_run_summaries(session, statuses):
         ).all()
     )
     work = ExtractionWorkUnit
+    batch_rejections = (
+        select(
+            BATCH_OWNERS.c.work_unit_id,
+            func.sum(func.jsonb_array_length(BATCH_OWNERS.c.diagnostics)).label("rejected"),
+        )
+        .where(BATCH_OWNERS.c.run_id.in_(list(statuses)))
+        .group_by(BATCH_OWNERS.c.work_unit_id)
+        .subquery()
+    )
     jobs = defaultdict(list)
     for job in session.execute(
         select(
             work.run_id,
+            work.unit_key,
             work.stage,
             work.status,
             work.error_code,
             RESULTS.c.status.label("admission"),
             func.jsonb_array_length(RESULTS.c.diagnostics).label("diagnostics"),
             func.jsonb_array_length(RESULTS.c.unresolved).label("unresolved"),
+            batch_rejections.c.rejected,
         )
         .outerjoin(RESULTS, RESULTS.c.work_unit_id == work.id)
+        .outerjoin(batch_rejections, batch_rejections.c.work_unit_id == work.id)
         .where(work.run_id.in_(list(statuses)))
     ):
         jobs[job.run_id].append(job)
@@ -51,6 +63,7 @@ def document_run_summaries(session, statuses):
 
 
 def _summarize(status, manifest, jobs):
+    jobs = current_provider_jobs(manifest, jobs)
     decisions = manifest.get("decisions", ())
     route_holds = [
         row
@@ -107,7 +120,9 @@ def _summarize(status, manifest, jobs):
         operational_holds=len(route_holds),
         partial_admission=partial,
         rejected_assertions=sum(
-            job.diagnostics or 0 for job in extraction if job.admission == "partial"
+            (job.rejected if job.rejected is not None else job.diagnostics or 0)
+            for job in extraction
+            if job.admission == "partial"
         ),
         issues=sorted(
             {job.error_code for job in jobs if job.error_code and job.status == UnitStatus.FAILED}

@@ -53,8 +53,17 @@ class FakeDocumentExtraction:
 
         require_dispatch_window(deadline)
         result = {"equipment": [], "unresolved": []}
-        if read_response_json(wire)["text"]["format"]["name"] == "multi_page_attribute_trial":
+        fmt = read_response_json(wire)["text"]["format"]
+        if fmt["name"] == "multi_page_attribute_trial":
             result = {"assertions": []}
+        elif fmt["name"] == "multi_page_equipment_batch":
+            owners = fmt["schema"]["properties"]["equipment"]["items"]["properties"]
+            result = {
+                "equipment": [
+                    {"equipment_id": owner, "assertions": []}
+                    for owner in owners["equipment_id"]["enum"]
+                ]
+            }
         return canonical_json(
             {
                 "model": PROFILE.model,

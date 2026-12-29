@@ -1,6 +1,6 @@
 """Transaction-scoped storage for document extraction on the existing attempt ledger."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from uuid import UUID
 
@@ -13,6 +13,7 @@ from powerforge_extraction.enums import ExtractionRunStatus, WorkUnitStatus
 from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.models import ExtractionAICall, ExtractionRun, ExtractionWorkUnit
 from powerforge_extraction.response_audit import ResponseAudit, RetainedOutput
+from powerforge_extraction.stage_contracts import MAX_ATTRIBUTE_ASSERTIONS
 from powerforge_extraction.stage_execution import require_extraction_schema
 
 from .admission import (
@@ -23,6 +24,7 @@ from .admission import (
     admit_attributes,
     admit_recognition,
 )
+from .batching import BatchRequest, admit_batch, plan_batches
 from .profile import PROFILE
 from .requests import (
     NO_TRANSPORT_LIMITS,
@@ -59,6 +61,12 @@ UNITS = _relation(
     "units",
     "run_id unit_key unit_id kind quantity equipment_type request_identity request_hash count_hash",
     "pages member_ids",
+)
+BATCHES = _relation(
+    "batches", "run_id batch_id unit_key equipment_type request_hash count_hash", "pages unit_ids"
+)
+BATCH_OWNERS = _relation(
+    "batch_owners", "work_unit_id run_id unit_id status response_ordinal", "ordinals diagnostics"
 )
 UNIT_PAGES = _relation("unit_pages", "run_id unit_id page_number")
 MEMBERS = _relation("members", "run_id unit_id occurrence_id")
@@ -229,8 +237,26 @@ class AttemptBinding:
         return {"document_request_identity": self.request_identity}
 
 
-def attempt_binding(session: Session, run_id: UUID, unit_id: str | None = None) -> AttemptBinding:
+def attempt_binding(
+    session: Session, run_id: UUID, unit_id: str | None = None, *, batch_id: str | None = None
+) -> AttemptBinding:
     """Read an immutable binding for the existing work-unit and delivery records."""
+    if batch_id is not None:
+        batch = (
+            session.execute(
+                select(BATCHES).where(BATCHES.c.run_id == run_id, BATCHES.c.batch_id == batch_id)
+            )
+            .mappings()
+            .one()
+        )
+        return AttemptBinding(
+            batch["unit_key"],
+            "ATTRIBUTE_EXTRACTION",
+            tuple(batch["pages"]),
+            batch["batch_id"],
+            batch["request_hash"],
+            batch["count_hash"],
+        )
     if unit_id is None:
         workflow = (
             session.execute(select(WORKFLOWS).where(WORKFLOWS.c.run_id == run_id)).mappings().one()
@@ -258,10 +284,49 @@ def attempt_binding(session: Session, run_id: UUID, unit_id: str | None = None) 
     )
 
 
+def _diagnostics(issues):
+    return [
+        asdict(issue) | {"issues": [item.model_dump(mode="json") for item in issue.issues]}
+        for issue in issues
+    ]
+
+
+def _batch_publication(request, response):
+    admission = admit_batch(request, response)
+    results = {row.equipment_id: row for row in admission.results}
+    owners, claims = [], []
+    diagnostics = [asdict(item) for item in admission.diagnostics]
+    for slot, member in enumerate(request.members):
+        result = results.get(member.equipment_id)
+        unit = member.control.unit
+        assertions = (
+            [
+                replace(item, ordinal=slot * MAX_ATTRIBUTE_ASSERTIONS + item.ordinal)
+                for item in result.admission.assertions
+            ]
+            if result
+            else []
+        )
+        issues = _diagnostics(result.admission.diagnostics) if result else []
+        diagnostics.extend({"equipment_id": member.equipment_id, **issue} for issue in issues)
+        owners.append(
+            {
+                "unit_id": unit.unit_id,
+                "status": result.admission.status if result else "invalid",
+                "response_ordinal": result.ordinal if result else None,
+                "ordinals": [item.ordinal for item in assertions],
+                "diagnostics": issues,
+            }
+        )
+        if assertions:
+            claims.append((result.ordinal, unit, assertions))
+    return admission, diagnostics, owners, sorted(claims, key=lambda row: row[0])
+
+
 def publish_result(
     session: Session,
     attempt: ExtractionWorkUnit,
-    request: UnifiedRequest,
+    request: UnifiedRequest | BatchRequest,
     response: bytes,
     retained: RetainedOutput,
     *,
@@ -273,15 +338,19 @@ def publish_result(
     The caller sets the current lease token. Raw bytes live in restricted object storage.
     """
     run = session.get(ExtractionRun, attempt.run_id, with_for_update=True)
-    unit_id = request.unit.unit_id if request.unit else None
-    binding = attempt_binding(session, run.id, unit_id)
+    batch = isinstance(request, BatchRequest)
+    payload = request.request if batch else request
+    unit_id = payload.unit.unit_id if payload.unit else None
+    binding = attempt_binding(
+        session, run.id, unit_id, batch_id=request.identity if batch else None
+    )
     if (
         attempt.stage != binding.stage
         or attempt.unit_key != binding.key
         or request.identity != binding.request_identity
-        or request.body_sha256 != binding.body_sha256
-        or request.count_sha256 != binding.count_sha256
-        or request.pages != binding.pages
+        or payload.body_sha256 != binding.body_sha256
+        or payload.count_sha256 != binding.count_sha256
+        or payload.pages != binding.pages
         or retained.digest != digest(response)
         or retained.size != len(response)
     ):
@@ -306,22 +375,24 @@ def publish_result(
     ):
         raise ValueError("Telemetry differs from its document attempt")
 
-    if request.stage == "recognition":
-        admission = admit_recognition(request, response, result_id=str(attempt.id))
+    result_identity = identity_hash(
+        [request.identity, str(attempt.id), retained.digest, PROFILE.admission_version]
+    )
+    owners, claims, unresolved = [], [], []
+    if batch:
+        admission, diagnostics, owners, claims = _batch_publication(request, response)
+        ordinals = [item.ordinal for _, _, assertions in claims for item in assertions]
+    elif payload.stage == "recognition":
+        admission = admit_recognition(payload, response, result_id=str(attempt.id))
         result_identity = admission.result_identity
         ordinals = [item.ordinal for item in admission.occurrences]
         unresolved = list(admission.unresolved)
+        diagnostics = _diagnostics(admission.diagnostics)
     else:
-        admission = admit_attributes(request, response)
-        result_identity = identity_hash(
-            [request.identity, str(attempt.id), retained.digest, PROFILE.admission_version]
-        )
+        admission = admit_attributes(payload, response)
         ordinals = [item.ordinal for item in admission.assertions]
-        unresolved = []
-    diagnostics = [asdict(item) for item in admission.diagnostics]
-    # Diagnostics are value-safe. ValidationIssue is a Pydantic model inside the dataclass.
-    for diagnostic, item in zip(diagnostics, admission.diagnostics, strict=True):
-        diagnostic["issues"] = [issue.model_dump(mode="json") for issue in item.issues]
+        claims = [(1, payload.unit, admission.assertions)]
+        diagnostics = _diagnostics(admission.diagnostics)
     invalid = admission.status == "invalid"
     session.add(
         ResponseAudit(
@@ -329,7 +400,7 @@ def publish_result(
             run_id=run.id,
             document_page_id=None,
             stage=attempt.stage,
-            request_hash=request.body_sha256,
+            request_hash=payload.body_sha256,
             object_key=retained.key,
             output_sha256=retained.digest,
             output_bytes=retained.size,
@@ -351,7 +422,7 @@ def publish_result(
             stage=attempt.stage,
             status=admission.status,
             request_identity=request.identity,
-            request_hash=request.body_sha256,
+            request_hash=payload.body_sha256,
             result_identity=result_identity,
             ordinals=ordinals,
             diagnostics=diagnostics,
@@ -374,7 +445,13 @@ def publish_result(
                 ],
             )
     else:
-        _store_claims(session, attempt, request, admission.assertions)
+        if owners:
+            session.execute(
+                insert(BATCH_OWNERS),
+                [dict(work_unit_id=attempt.id, run_id=run.id, **owner) for owner in owners],
+            )
+        for _, unit, assertions in claims:
+            _store_claims(session, attempt, unit, assertions)
 
     attempt.finished_at = finished_at
     attempt.status = WorkUnitStatus.FAILED if invalid else WorkUnitStatus.COMPLETED
@@ -384,8 +461,7 @@ def publish_result(
     return result_identity
 
 
-def _store_claims(session, attempt, request, assertions):
-    unit = request.unit
+def _store_claims(session, attempt, unit, assertions):
     scope = dict(work_unit_id=attempt.id, run_id=attempt.run_id, unit_id=unit.unit_id)
     claims, locators, applicability = [], [], []
     for assertion in assertions:
@@ -436,7 +512,7 @@ def read_recognition(session: Session, run_id: UUID) -> RecognitionAdmission | N
         session.execute(
             select(RESULTS).where(
                 RESULTS.c.run_id == run_id,
-                RESULTS.c.unit_id.is_(None),
+                RESULTS.c.stage == "EQUIPMENT_RECOGNITION",
                 RESULTS.c.status != "invalid",
             )
         )
@@ -498,6 +574,7 @@ def seal_plan(
     *,
     limits: TransportLimits = NO_TRANSPORT_LIMITS,
     verified_configurations: tuple[VerifiedConfiguration, ...] = (),
+    batching: bool = False,
 ) -> ExtractionPlan:
     """Rebuild the route transactionally from the committed inventory and seal it once."""
     session.get(ExtractionRun, run_id, with_for_update=True)
@@ -507,9 +584,30 @@ def seal_plan(
     plan = plan_extraction(
         source, recognition, limits=limits, verified_configurations=verified_configurations
     )
+    manifest = plan.manifest()
+    batches = (
+        [
+            {
+                "batch_id": item.identity,
+                "unit_key": f"ATTRIBUTE_EXTRACTION:batch:{item.identity}",
+                "equipment_type": item.members[0].control.unit.equipment_type,
+                "request_hash": item.request.body_sha256,
+                "count_hash": item.request.count_sha256,
+                "pages": item.request.pages,
+                "unit_ids": [member.control.unit.unit_id for member in item.members],
+            }
+            for item in plan_batches(source, recognition, plan).requests
+            if isinstance(item, BatchRequest)
+        ]
+        if batching
+        else []
+    )
+    if batches:
+        manifest["batches"] = batches
+    binding = identity_hash(manifest)
     prior = session.scalar(select(PLANS.c.plan_hash).where(PLANS.c.run_id == run_id))
     if prior is not None:
-        if prior != plan.identity:
+        if prior != binding:
             raise ValueError("The run already has a different sealed plan")
         return plan
     recognition_attempt_id = session.scalar(
@@ -523,8 +621,8 @@ def seal_plan(
             run_id=run_id,
             recognition_work_unit_id=recognition_attempt_id,
             recognition_result_identity=recognition.result_identity,
-            plan_hash=plan.identity,
-            manifest=plan.manifest(),
+            plan_hash=binding,
+            manifest=manifest,
         )
     )
     for request in plan.requests:
@@ -555,6 +653,8 @@ def seal_plan(
             insert(UNIT_PAGES),
             [dict(run_id=run_id, unit_id=unit.unit_id, page_number=page) for page in request.pages],
         )
+    if batches:
+        session.execute(insert(BATCHES), [dict(run_id=run_id, **item) for item in batches])
     return plan
 
 
@@ -568,7 +668,18 @@ def read_result_history(session: Session, run_id: UUID) -> list[dict]:
             RESULTS.c.work_unit_id,
         )
     )
-    return [dict(row) for row in session.execute(query).mappings()]
+    history = [dict(row) for row in session.execute(query).mappings()]
+    owner_rows = {}
+    for row in session.execute(
+        select(BATCH_OWNERS)
+        .where(BATCH_OWNERS.c.run_id == run_id)
+        .order_by(BATCH_OWNERS.c.response_ordinal, BATCH_OWNERS.c.unit_id)
+    ).mappings():
+        owner_rows.setdefault(row["work_unit_id"], []).append(dict(row))
+    for row in history:
+        if row["work_unit_id"] in owner_rows:
+            row["equipment_results"] = owner_rows[row["work_unit_id"]]
+    return history
 
 
 def read_plan(session: Session, run_id: UUID) -> dict | None:

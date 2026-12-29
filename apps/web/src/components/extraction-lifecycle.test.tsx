@@ -32,4 +32,11 @@ it("keeps recognition and extraction progress separate and offers no unified ret
   expect(screen.getByText("1 of 6 extraction requests completed · 1 failed · 1 stopped")).toBeVisible();
   expect(screen.getByText(/authorized spending ceiling/)).toBeVisible();
   expect(extracting.can_resume || extracting.extraction.can_retry).toBe(false);
+  const batched = operationDetail({ ...input, items: [{
+    ...input.items[0], selected_pages: [1, 3, 8], phase: "extracting", eligible_units: 6,
+    batched_extraction: true, extraction_settled: 4, extraction_completed: 3, extraction_failed: 1,
+  }] }).items[0];
+  view.rerender(<OperationProgress item={batched} />);
+  expect(screen.getByText("3 of 6 equipment extraction units completed · 1 failed")).toBeVisible();
+  expect(screen.getByRole("progressbar", { name: "Extraction equipment units finished" })).toBeVisible();
 });

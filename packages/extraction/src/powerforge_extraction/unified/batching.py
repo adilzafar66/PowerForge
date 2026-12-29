@@ -174,6 +174,25 @@ def _compatible(left, right):
     )
 
 
+def rebuild_batch(source, recognition, controls, limits):
+    """Rebuild a sealed production batch from its exact individual request bindings."""
+    if not 2 <= len(controls) <= MAX_MEMBERS or not _compatible(controls, controls):
+        raise ValueError("Invalid production batch membership or overlap")
+    identities = {control.unit.unit_id for control in controls}
+    if len(identities) != len(controls) or any(
+        control.unit.kind != "individual"
+        or control.unit.equipment_type != controls[0].unit.equipment_type
+        or control.source_identity != source.identity
+        or control.unit.recognition_result_identity != recognition.result_identity
+        for control in controls
+    ):
+        raise ValueError(
+            "Batch controls must be distinct, same-type individuals from this document"
+        )
+    rows = {row.occurrence_id: row for row in recognition.occurrences}
+    return _build_batch(source, recognition, rows, controls, limits, {})
+
+
 def plan_batches(
     source: PreparedSource,
     recognition: RecognitionAdmission,

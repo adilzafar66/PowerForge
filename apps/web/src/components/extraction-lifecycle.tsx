@@ -53,6 +53,7 @@ export function OperationProgress({ item, documentPages }: { item: OperationItem
   const unified = item.unified;
   if (unified) {
     const total = unified.phase === "extracting" ? unified.eligible_units : null;
+    const subject = unified.batched_extraction ? "equipment extraction unit" : "extraction request";
     const complete = unified.extraction_completed ?? 0;
     const failed = unified.extraction_failed ?? 0;
     const finished = unified.extraction_settled ?? 0;
@@ -62,9 +63,9 @@ export function OperationProgress({ item, documentPages }: { item: OperationItem
     return <div className="space-y-1 text-workspace-caption text-muted">
       <p className="m-0">{documentPages ? documentPageCoverage(item.pages.length, documentPages, true) : `Pages ${pageRanges(item.pages)}`}</p>
       {!!total && <>
-        <p className="m-0">{complete} of {total} extraction {total === 1 ? "request" : "requests"} completed
+        <p className="m-0">{complete} of {total} {subject}{total === 1 ? "" : "s"} completed
           {failed > 0 && ` · ${failed} failed`}{other > 0 && ` · ${other} ${item.extraction.unknown_provider_outcome ? "unconfirmed" : "stopped"}`}</p>
-        <ProgressBar label="Extraction requests finished" value={100 * finished / total} className="mt-0 h-1.5 max-w-none" />
+        <ProgressBar label={unified.batched_extraction ? "Extraction equipment units finished" : "Extraction requests finished"} value={100 * finished / total} className="mt-0 h-1.5 max-w-none" />
       </>}
       {warnings.map((warning) => <p key={warning} className="m-0 text-warning">{warning}</p>)}
     </div>;

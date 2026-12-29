@@ -65,6 +65,7 @@ class Settings(BaseSettings):
     enrichment_worker_only: bool = False
 
     extraction_unified_enabled: bool = False
+    extraction_unified_batching_enabled: bool = False
     extraction_unified_max_images: int = Field(default=500, gt=0)
     extraction_unified_requests_per_minute: int = Field(default=5_000, gt=0)
     extraction_unified_tokens_per_minute: int = Field(default=1_000_000, gt=0)

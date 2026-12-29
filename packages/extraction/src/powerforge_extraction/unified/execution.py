@@ -27,8 +27,11 @@ from powerforge_extraction.response_audit import RetainedOutput, audit_prefix
 from powerforge_extraction.stage_contracts import MAX_RESPONSE_BYTES
 
 from .admission import SourceDescription
+from .batching import BATCH_VERSION, BatchRequest, rebuild_batch
 from .launch import MODE, enqueue_attempt, load_source, still_in_scope, transport_policy
 from .persistence import (
+    BATCH_OWNERS,
+    BATCHES,
     UNITS,
     publish_result,
     read_plan,
@@ -124,6 +127,13 @@ def _fail(work, timestamp, reason, *, cancel=False):
     work.finished_at, work.error_code = timestamp, reason
 
 
+def _batch_authorized(settings, operation):
+    strategy = operation.policy.get("attribute_batching")
+    return strategy is None or (
+        strategy == BATCH_VERSION and settings.extraction_unified_batching_enabled
+    )
+
+
 def _allowed(session, settings, binding):
     work, run, item, operation, _ = binding
     return (
@@ -141,6 +151,7 @@ def _allowed(session, settings, binding):
         and operation.policy["profile_fingerprint"] == PROFILE.fingerprint
         and operation.policy["pricing"]["basis"] == PRICING_BASIS
         and operation.policy["transport"] == transport_policy(settings)
+        and _batch_authorized(settings, operation)
         and work.status in UNIT_ACTIVE
         and still_in_scope(session, operation, item)
     )
@@ -152,6 +163,30 @@ def _request(session, storage, binding):
     if work.stage == "EQUIPMENT_RECOGNITION":
         source = load_source(session, storage, run.id)
         return build_recognition_request(source, selection=tuple(work.page_numbers), limits=limits)
+    batch = (
+        session.execute(
+            select(BATCHES).where(BATCHES.c.run_id == run.id, BATCHES.c.unit_key == work.unit_key)
+        )
+        .mappings()
+        .one_or_none()
+    )
+    if batch is not None:
+        if batch["pages"] != work.page_numbers:
+            raise ValueError("Work pages differ from the sealed provider batch")
+        source = load_source(session, storage, run.id, pages=tuple(batch["pages"]))
+        recognition = read_recognition(session, run.id)
+        controls = tuple(
+            build_attribute_request(source, recognition, occurrence_ids=(unit_id,), limits=limits)
+            for unit_id in batch["unit_ids"]
+        )
+        request = rebuild_batch(source, recognition, controls, limits)
+        if (
+            request.identity != batch["batch_id"]
+            or request.request.body_sha256 != batch["request_hash"]
+            or request.request.count_sha256 != batch["count_hash"]
+        ):
+            raise ValueError("Batch body or membership differs from the sealed request")
+        return request
     selection, pages = session.execute(
         select(UNITS.c.member_ids, UNITS.c.pages).where(
             UNITS.c.run_id == run.id, UNITS.c.unit_key == work.unit_key
@@ -160,7 +195,6 @@ def _request(session, storage, binding):
     if list(pages) != work.page_numbers:
         raise ValueError("Work pages differ from the sealed extraction unit")
     source = load_source(session, storage, run.id, pages=tuple(pages))
-    # The automatic planner only creates individual units or source-bound quantity groups.
     recognition = read_recognition(session, run.id)
     members = [row for row in recognition.occurrences if row.occurrence_id in selection]
     proof = next(
@@ -252,7 +286,7 @@ def _count_finish(session, settings, unit_id, request, tokens):
     binding = _binding(session, unit_id, lock=True)
     if not binding or binding[0].status != US.PENDING:
         return
-    work, _, _, operation, _ = binding
+    work, run, _, operation, _ = binding
     record = _ledger(session, unit_id)
     timestamp = now(session)
     if not _allowed(session, settings, binding):
@@ -267,9 +301,22 @@ def _count_finish(session, settings, unit_id, request, tokens):
             request.check_exact_input(tokens, limits)
         except ValueError:
             _fail(work, timestamp, "INPUT_CAPACITY")
+            if type(tokens) is int and request.input_limit < tokens <= 2**31 - 1:
+                # A failed free count is the only runtime route back to the original controls.
+                batch_members = session.scalar(
+                    select(BATCHES.c.unit_ids).where(
+                        BATCHES.c.run_id == run.id, BATCHES.c.unit_key == work.unit_key
+                    )
+                )
+                if batch_members:
+                    session.flush()
+                    for member in batch_members:
+                        enqueue_attempt(session, run, member)
+                    run.units_total += len(batch_members) - 1
 
 
 def _reserve(session, settings, unit_id, request):
+    payload = request.request if isinstance(request, BatchRequest) else request
     _admission_lock(session)
     binding = _binding(session, unit_id, lock=True)
     if not binding or binding[0].status != US.PENDING:
@@ -283,14 +330,14 @@ def _reserve(session, settings, unit_id, request):
     if not record or not record["input_tokens"] or record["reserved_usd"] is not None:
         return None
     if (
-        record["count_hash"] != request.count_sha256
+        record["count_hash"] != payload.count_sha256
         or work.execution_metadata["document_request_identity"] != request.identity
     ):
         _fail(work, timestamp, "REQUEST_BINDING_CHANGED")
         return None
     tokens = record["input_tokens"]
     try:
-        request.check_exact_input(
+        payload.check_exact_input(
             tokens, TransportLimits(**operation.policy["transport"]["limits"])
         )
     except ValueError:
@@ -422,13 +469,14 @@ def _load_response(storage, key):
 
 
 def _settle(session, settings, unit_id, request, raw, token):
+    payload = request.request if isinstance(request, BatchRequest) else request
     _admission_lock(session)
     binding = _binding(session, unit_id, lock=True)
     work, run, _, operation, delivery = binding
     record = _ledger(session, unit_id)
     if record["settled_usd"] is not None or delivery.token != token:
         return
-    if delivery.provider_request_hash != request.body_sha256:
+    if delivery.provider_request_hash != payload.body_sha256:
         raise ValueError("Response cannot bind to the dispatched request")
     usage = generation_usage(raw, record["input_tokens"])
     timestamp = now(session)
@@ -467,11 +515,11 @@ def _settle(session, settings, unit_id, request, raw, token):
                 model=PROFILE.model,
                 prompt_version=(
                     PROFILE.recognition_prompt_version
-                    if request.stage == "recognition"
+                    if payload.stage == "recognition"
                     else PROFILE.attribute_prompt_version
                 ),
-                prompt_hash=request.body_sha256,
-                schema_version=PROFILE.key,
+                prompt_hash=payload.body_sha256,
+                schema_version=BATCH_VERSION if isinstance(request, BatchRequest) else PROFILE.key,
                 outcome=AICallOutcome.SUCCEEDED,
                 started_at=work.started_at,
                 finished_at=timestamp,
@@ -550,6 +598,7 @@ def execute_unit(unit_id, factory, storage, settings, provider_factory, audit_fa
                 )
         return
 
+    payload = request.request if isinstance(request, BatchRequest) else request
     # Verify audit storage and construct the transport before authorizing a generation.
     try:
         audit = audit_factory(stage, settings.extraction_response_audit_retention_days)
@@ -561,14 +610,14 @@ def execute_unit(unit_id, factory, storage, settings, provider_factory, audit_fa
                 _fail(binding[0], now(session), "PROVIDER_OR_AUDIT_UNAVAILABLE")
         return
     with factory.begin() as session:
-        count = _count_start(session, settings, unit_id, request)
+        count = _count_start(session, settings, unit_id, payload)
     if count:
         try:
-            exact = provider.count(request.count_wire)
+            exact = provider.count(payload.count_wire)
         except Exception:
             exact = None
         with factory.begin() as session:
-            _count_finish(session, settings, unit_id, request, exact)
+            _count_finish(session, settings, unit_id, payload, exact)
     with factory.begin() as session:
         token = _reserve(session, settings, unit_id, request)
     if token is None:
@@ -577,12 +626,12 @@ def execute_unit(unit_id, factory, storage, settings, provider_factory, audit_fa
     with factory.begin() as guard:
         _dispatch_lock(guard, unit_id, wait=True)
         with factory.begin() as session:
-            deadline = _begin_generation(session, settings, unit_id, request, token)
+            deadline = _begin_generation(session, settings, unit_id, payload, token)
         if deadline is None:
             return
         try:
             require_dispatch_window(deadline)
-            raw = provider.generate(request.wire, deadline=deadline)
+            raw = provider.generate(payload.wire, deadline=deadline)
         except DispatchLeaseExpired:
             with factory.begin() as session:
                 _admission_lock(session)
@@ -738,6 +787,54 @@ def _units(session, run_id):
     )
 
 
+def current_provider_jobs(manifest, jobs):
+    """Omit free count-only batch attempts replaced by the sealed individual requests."""
+    batches = manifest.get("batches", ())
+    if not batches:
+        return jobs
+    keys = {job.unit_key for job in jobs}
+    controls = {
+        row["unit"]["unit_id"]: "ATTRIBUTE_EXTRACTION:" + row["request_identity"]
+        for row in manifest.get("units", ())
+    }
+    replaced = {
+        batch["unit_key"]
+        for batch in batches
+        if all(controls[unit_id] in keys for unit_id in batch["unit_ids"])
+    }
+    return [job for job in jobs if job.unit_key not in replaced]
+
+
+def _equipment_outcomes(session, run_id, manifest, jobs):
+    batches = {row["unit_key"]: row for row in manifest.get("batches", ())}
+    admissions = (
+        dict(
+            session.execute(
+                select(BATCH_OWNERS.c.unit_id, BATCH_OWNERS.c.status).where(
+                    BATCH_OWNERS.c.run_id == run_id
+                )
+            ).all()
+        )
+        if batches
+        else {}
+    )
+    outcomes = []
+    for job in jobs:
+        batch = batches.get(job.unit_key)
+        if batch is None:
+            outcomes.append((job.status, job.error_code))
+        elif job.status == US.COMPLETED:
+            outcomes.extend(
+                (US.COMPLETED, None)
+                if admissions.get(member) in {"completed", "partial"}
+                else (US.FAILED, "INVALID_BATCH_OWNER")
+                for member in batch["unit_ids"]
+            )
+        else:
+            outcomes.extend((job.status, job.error_code) for _ in batch["unit_ids"])
+    return outcomes
+
+
 def _progress(session, storage, settings, operation, item):
     if item.extraction_run_id is None:
         return
@@ -749,6 +846,7 @@ def _progress(session, storage, settings, operation, item):
         not settings.extraction_unified_enabled
         or operation.policy["profile_fingerprint"] != PROFILE.fingerprint
         or not still_in_scope(session, operation, item)
+        or not _batch_authorized(settings, operation)
     ):
         item.cancel_requested_at = item.cancel_requested_at or now(session)
     cancelled = operation.cancel_requested_at or item.cancel_requested_at
@@ -765,13 +863,21 @@ def _progress(session, storage, settings, operation, item):
             run.id,
             source,
             limits=TransportLimits(**operation.policy["transport"]["limits"]),
+            batching=operation.policy.get("attribute_batching") == BATCH_VERSION,
         )
+        batches = read_plan(session, run.id)["manifest"].get("batches", ())
+        batched = {unit_id for batch in batches for unit_id in batch["unit_ids"]}
         units.extend(
-            enqueue_attempt(session, run, request.unit.unit_id) for request in plan.requests
+            enqueue_attempt(session, run, request.unit.unit_id)
+            for request in plan.requests
+            if request.unit.unit_id not in batched
         )
-        run.units_total = len(units)
-    manifest = read_plan(session, run.id)
+        units.extend(enqueue_attempt(session, run, batch_id=batch["batch_id"]) for batch in batches)
+    plan_record = read_plan(session, run.id)
+    manifest = plan_record["manifest"] if plan_record else {}
+    units = current_provider_jobs(manifest, units)
     completed = [work for work in units if work.status == US.COMPLETED]
+    run.units_total = len(units)
     run.units_completed = len(completed)
     run.pages_processed = len({page for work in completed for page in work.page_numbers})
     if any(work.status in UNIT_ACTIVE for work in units):
@@ -779,9 +885,21 @@ def _progress(session, storage, settings, operation, item):
     if cancelled:
         run.status, run.error_code = RS.CANCELLED, "EXTRACTION_CANCELLED"
     elif completed and len(completed) == len(units):
+        if any(
+            status == US.FAILED
+            for status, _ in _equipment_outcomes(
+                session,
+                run.id,
+                manifest,
+                [work for work in units if work.stage == "ATTRIBUTE_EXTRACTION"],
+            )
+        ):
+            run.status, run.error_code = RS.PARTIALLY_COMPLETED, "UNSUCCESSFUL_WORK_UNITS"
+            run.finished_at = now(session)
+            return
         run.status = RS.COMPLETED
         # A completed request stream may still contain held routes or partial admission.
-        if manifest and manifest["manifest"]["status"] in {"partial", "blocked"}:
+        if manifest.get("status") in {"partial", "blocked"}:
             run.error_code = "ROUTING_ISSUES"
     elif completed:
         run.status, run.error_code = RS.PARTIALLY_COMPLETED, "UNSUCCESSFUL_WORK_UNITS"
@@ -875,9 +993,11 @@ def detail(session, operation):
         plan = read_plan(session, run.id)
         inventory = read_recognition(session, run.id)
         occurrences = inventory.occurrences if inventory else ()
-        units = _units(session, run.id)
+        manifest = plan["manifest"] if plan else {}
+        units = current_provider_jobs(manifest, _units(session, run.id))
         recognition_job = next(work for work in units if work.stage == "EQUIPMENT_RECOGNITION")
         extraction_jobs = [work for work in units if work.stage == "ATTRIBUTE_EXTRACTION"]
+        outcomes = _equipment_outcomes(session, run.id, manifest, extraction_jobs)
         held = [work.error_code for work in units if work.error_code in HOLD_CODES]
         partial_admission = any(
             work.status == US.COMPLETED and work.output_counts.get("diagnostics", 0)
@@ -919,15 +1039,11 @@ def detail(session, operation):
                 else None,
                 "settled": sum(work.status not in UNIT_ACTIVE for work in units),
                 "recognition_status": recognition_job.status,
-                "extraction_settled": sum(
-                    work.status not in UNIT_ACTIVE for work in extraction_jobs
-                ),
-                "extraction_completed": sum(
-                    work.status == US.COMPLETED for work in extraction_jobs
-                ),
+                "batched_extraction": bool(manifest.get("batches")),
+                "extraction_settled": sum(status not in UNIT_ACTIVE for status, _ in outcomes),
+                "extraction_completed": sum(status == US.COMPLETED for status, _ in outcomes),
                 "extraction_failed": sum(
-                    work.status == US.FAILED and work.error_code not in HOLD_CODES
-                    for work in extraction_jobs
+                    status == US.FAILED and error not in HOLD_CODES for status, error in outcomes
                 ),
                 "failed_jobs": sum(
                     work.status == US.FAILED and work.error_code not in HOLD_CODES for work in units

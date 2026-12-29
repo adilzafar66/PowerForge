@@ -161,6 +161,7 @@ type UnifiedProgress = {
   individual_count?: number | null;
   group_quantities?: (number | null)[];
   eligible_units?: number | null;
+  batched_extraction?: boolean;
   extraction_settled?: number;
   extraction_completed?: number;
   extraction_failed?: number;

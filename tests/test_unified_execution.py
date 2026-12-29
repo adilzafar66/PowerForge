@@ -9,11 +9,13 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
+from unittest.mock import Mock
 from uuid import UUID, uuid4
 
 import pymupdf
 import pytest
-from sqlalchemy import select
+from sqlalchemy import insert, select
+from sqlalchemy.exc import DBAPIError
 
 from engineering_support import seed_revision
 from powerforge_api.services.extraction_run_summary import document_run_summaries
@@ -32,7 +34,12 @@ from powerforge_extraction.orchestration import ExtractionCoordinator
 from powerforge_extraction.response_audit import ResponseAudit
 from powerforge_extraction.unified import execution as execute
 from powerforge_extraction.unified import launch
-from powerforge_extraction.unified.persistence import read_claims, read_plan
+from powerforge_extraction.unified.persistence import (
+    CITATIONS,
+    read_claims,
+    read_plan,
+    read_result_history,
+)
 from powerforge_extraction.unified.source import digest
 from powerforge_shared.config import Settings
 from test_migration_0006 import scratch_url as scratch_url
@@ -52,6 +59,7 @@ class Provider:
         self.counted = []
         self.generated = []
         self.failure = False
+        self.batch_rows = None
         self.entered = None
         self.release = None
 
@@ -75,6 +83,16 @@ class Provider:
         assert count_body in [json.loads(item) for item in self.counted]
         if request["text"]["format"]["name"] == "refined_engineering_inventory":
             payload = {"equipment": self.rows, "unresolved": []}
+        elif request["text"]["format"]["name"] == "multi_page_equipment_batch":
+            schema = request["text"]["format"]["schema"]
+            owners = schema["properties"]["equipment"]["items"]["properties"]["equipment_id"][
+                "enum"
+            ]
+            payload = {
+                "equipment": self.batch_rows
+                if self.batch_rows is not None
+                else [{"equipment_id": owner, "assertions": self.assertions} for owner in owners]
+            }
         else:
             payload = {"assertions": self.assertions}
         raw = json.loads(_provider(payload))
@@ -913,3 +931,282 @@ def test_preview_launch_status_and_results_use_the_backend_routes(runtime, monke
     assert refreshed["members"][0]["effective_disposition"] == "supported"
     assert refreshed["proposal"] == assertion["proposal"]
     assert result.json()["claims"][0]["members"][0]["disposition"] == "proposed"
+
+
+@pytest.fixture
+def batched(runtime):
+    factory, storage, audit, settings = runtime
+    return (
+        factory,
+        storage,
+        audit,
+        settings.model_copy(update={"extraction_unified_batching_enabled": True}),
+    )
+
+
+def test_batch_dispatch_preserves_ownership_and_partial_progress(batched):
+    op = start(batched, pages=None)
+    provider = Provider(
+        rows=[
+            _row(pages=(1, 3), tag="MAIN"),
+            _row(pages=(1,), tag="BRANCH"),
+            _row(pages=(1,), tag="SPARE"),
+            _row(pages=(1,), scope="reference", tag="REFERENCE"),
+        ]
+    )
+    (recognition_job,) = jobs(batched, op)
+    worker(batched, recognition_job, provider)
+    control(batched, op)
+    (batch,) = jobs(batched, op, "ATTRIBUTE_EXTRACTION")
+    assert batch.unit_key.startswith("ATTRIBUTE_EXTRACTION:batch:")
+    assert batch.page_numbers == [1, 3]
+    enqueue = Mock()
+    with batched[0].begin() as session:
+        assert ExtractionCoordinator(session, batched[3]).dispatch(enqueue) == 1
+    enqueue.enqueue.assert_called_once_with(batch.id)
+    (info,) = status(batched, op)["items"]
+    assert info["batched_extraction"] and info["eligible_units"] == 3
+    assert info["extraction_settled"] == 0
+
+    calculation = _assertion(
+        "nominal_voltage",
+        600,
+        "V",
+        origin="CALCULATED",
+        relationship="Sum of applicable winding voltages",
+        inputs=[
+            {
+                "name": "Winding A",
+                "value": 600,
+                "unit": "V",
+                "evidence": [{"page": 3, "anchor": "Main winding data"}],
+            },
+        ],
+    )
+    provider.batch_rows = [
+        {
+            "equipment_id": "E2",
+            "assertions": [_assertion("nominal_voltage", 208, "V"), calculation],
+        },
+        {
+            "equipment_id": "E1",
+            "assertions": [
+                calculation,
+                _assertion(
+                    "nominal_voltage", 480, "V", conditions="Alternate operating configuration"
+                ),
+            ],
+        },
+    ]
+    worker(batched, batch, provider)
+    worker(batched, batch, provider)
+    control(batched, op)
+    (info,) = status(batched, op)["items"]
+    assert info["phase"] == "partially_completed"
+    assert [
+        info[key] for key in ("extraction_settled", "extraction_completed", "extraction_failed")
+    ] == [3, 2, 1]
+    assert len(provider.counted) == len(provider.generated) == 2
+    with batched[0].begin() as session:
+        run = session.get(ExtractionRun, batch.run_id)
+        assert run.status == "PARTIALLY_COMPLETED"
+        summary = document_run_summaries(session, {run.id: run.status})[run.id]
+        assert (
+            summary.extraction_requests,
+            summary.completed_requests,
+            summary.rejected_assertions,
+        ) == (1, 1, 1)
+        decisions = read_plan(session, run.id)["manifest"]["decisions"]
+        tags = {row["occurrence"]["occurrence_id"]: row["occurrence"]["tag"] for row in decisions}
+        claims = read_claims(session, run.id)
+        assert sorted(
+            (tags[row["members"][0]["occurrence_id"]], row["canonical_value"]) for row in claims
+        ) == [("BRANCH", "0.208"), ("MAIN", "0.48"), ("MAIN", "0.6")]
+        assert all(len(row["members"]) == 1 for row in claims)
+        results = read_result_history(session, run.id)[-1]
+        assert results["status"] == "partial"
+        assert sorted(row["status"] for row in results["equipment_results"]) == [
+            "completed",
+            "invalid",
+            "partial",
+        ]
+        branch = next(row for row in claims if row["canonical_value"] == "0.208")
+        with pytest.raises(DBAPIError), session.begin_nested():
+            session.execute(
+                insert(CITATIONS).values(
+                    work_unit_id=batch.id,
+                    run_id=run.id,
+                    unit_id=branch["unit_id"],
+                    assertion_ordinal=branch["ordinal"],
+                    input_ordinal=0,
+                    locator_ordinal=2,
+                    page_number=3,
+                    anchor="Other equipment data",
+                )
+            )
+        assert execute.exposure(session, op) == (Decimal("0.000662"), Decimal(0))
+
+
+@pytest.mark.parametrize("over_capacity", [False, True])
+def test_batch_success_and_free_count_only_fallback(batched, over_capacity):
+    op = start(batched)
+    provider = Provider()
+    worker(batched, jobs(batched, op)[0], provider)
+    control(batched, op)
+    (batch,) = jobs(batched, op, "ATTRIBUTE_EXTRACTION")
+    provider.exact = 60_001 if over_capacity else 500
+    worker(batched, batch, provider)
+    worker(batched, batch, provider)
+    control(batched, op)
+    subsequent = [job for job in jobs(batched, op, "ATTRIBUTE_EXTRACTION") if job.id != batch.id]
+    if over_capacity:
+        assert len(subsequent) == 2
+        assert len(provider.generated) == 1 and len(provider.counted) == 2
+        provider.exact = 500
+        for job in subsequent:
+            worker(batched, job, provider)
+        control(batched, op)
+    else:
+        assert not subsequent
+    (info,) = status(batched, op)["items"]
+    assert info["phase"] == "completed" and info["extraction_completed"] == 2
+    assert info["errors"] == []
+    assert len(provider.generated) == (3 if over_capacity else 2)
+    with batched[0]() as session:
+        run = session.get(ExtractionRun, batch.run_id)
+        summary = document_run_summaries(session, {run.id: run.status})[run.id]
+        assert summary.extraction_requests == (2 if over_capacity else 1)
+        assert summary.held_requests == 0
+        assert len(read_claims(session, run.id)) == 2
+        if over_capacity:
+            record = execute._ledger(session, batch.id)
+            assert record["reserved_usd"] is None and record["settled_usd"] is None
+
+
+def test_batch_budget_rejection_never_queues_individual_provider_attempts(batched):
+    op = start(batched, ceiling="0.16451")
+    provider = Provider()
+    worker(batched, jobs(batched, op)[0], provider)
+    control(batched, op)
+    (batch,) = jobs(batched, op, "ATTRIBUTE_EXTRACTION")
+    worker(batched, batch, provider)
+    control(batched, op)
+    (info,) = status(batched, op)["items"]
+    assert info["extraction_settled"] == 2 and info["extraction_completed"] == 0
+    assert info["errors"] == ["BUDGET_EXHAUSTED"]
+    assert len(provider.generated) == 1
+    assert len(jobs(batched, op, "ATTRIBUTE_EXTRACTION")) == 1
+
+
+@pytest.mark.parametrize("cancel", [False, True])
+def test_one_retained_batch_receipt_recovers_or_settles_without_publication(
+    batched, monkeypatch, cancel
+):
+    op = start(batched)
+    provider = Provider()
+    worker(batched, jobs(batched, op)[0], provider)
+    control(batched, op)
+    (batch,) = jobs(batched, op, "ATTRIBUTE_EXTRACTION")
+    with monkeypatch.context() as patch:
+
+        def interrupted(*args):
+            raise RuntimeError("Simulated interruption after audit storage")
+
+        patch.setattr(execute, "_settle", interrupted)
+        with pytest.raises(RuntimeError, match="interruption"):
+            worker(batched, batch, provider)
+    if cancel:
+        with batched[0].begin() as session:
+            session.get(ExtractionOperation, op).cancel_requested_at = datetime.now(UTC)
+    worker(batched, batch, provider)
+    control(batched, op)
+    control(batched, op)
+    (info,) = status(batched, op)["items"]
+    assert info["phase"] == ("cancelled" if cancel else "completed")
+    assert len(provider.generated) == len(provider.counted) == 2
+    with batched[0]() as session:
+        assert len(read_claims(session, batch.run_id)) == (0 if cancel else 2)
+        assert execute.exposure(session, op) == (Decimal("0.000662"), Decimal(0))
+
+
+def test_batch_opt_in_is_pinned_to_the_original_operation(batched, runtime):
+    op = start(runtime)
+    worker(batched, jobs(runtime, op)[0], Provider())
+    control(batched, op)
+    assert len(jobs(batched, op, "ATTRIBUTE_EXTRACTION")) == 2
+    assert not status(runtime, op)["items"][0]["batched_extraction"]
+    opted_in = start(batched)
+    provider = Provider()
+    worker(batched, jobs(batched, opted_in)[0], provider)
+    control(batched, opted_in)
+    (batch,) = jobs(batched, opted_in, "ATTRIBUTE_EXTRACTION")
+    # A worker with batching disabled may not reinterpret an authorized batch as individuals.
+    worker(runtime, batch, provider)
+    control(runtime, opted_in)
+    assert len(provider.counted) == len(provider.generated) == 1
+    assert status(runtime, opted_in)["items"][0]["phase"] == "cancelled"
+    assert len(jobs(runtime, opted_in, "ATTRIBUTE_EXTRACTION")) == 1
+
+
+def test_parallel_provider_batches_share_the_document_slot(batched):
+    factory, storage, audit, settings = batched
+    batched = (
+        factory,
+        storage,
+        audit,
+        settings.model_copy(update={"extraction_max_concurrent_per_run": 1}),
+    )
+    op = start(batched)
+    recognition = Provider(rows=[_row(tag=f"CB-{i}") for i in range(6)])
+    worker(batched, jobs(batched, op)[0], recognition)
+    control(batched, op)
+    first, second = jobs(batched, op, "ATTRIBUTE_EXTRACTION")
+    blocking, waiting = Provider(), Provider()
+    blocking.entered, blocking.release = threading.Event(), threading.Event()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(worker, batched, first, blocking)
+        try:
+            assert blocking.entered.wait(8)
+            worker(batched, second, waiting)
+            assert len(waiting.counted) == 1 and not waiting.generated
+            assert Decimal(status(batched, op)["reserved_usd"]) == execute.reserve_cost(500)
+        finally:
+            blocking.release.set()
+        future.result(timeout=10)
+    worker(batched, second, waiting)
+    control(batched, op)
+    assert len(waiting.counted) == len(waiting.generated) == 1
+    (info,) = status(batched, op)["items"]
+    assert info["phase"] == "completed" and info["extraction_completed"] == 6
+
+
+def test_batch_rebuild_does_not_reload_unrelated_cached_pages(batched):
+    factory, storage, _, _ = batched
+    op = start(batched)
+    provider = Provider(
+        rows=[
+            _row(pages=(1,), tag="A"),
+            _row(pages=(1,), tag="B"),
+            _row(pages=(3,), tag="C", kind="group", quantity=3),
+        ]
+    )
+    (recognition,) = jobs(batched, op)
+    worker(batched, recognition, provider)
+    control(batched, op)
+    (batch,) = [j for j in jobs(batched, op, "ATTRIBUTE_EXTRACTION") if j.page_numbers == [1]]
+    (group,) = [j for j in jobs(batched, op, "ATTRIBUTE_EXTRACTION") if j.page_numbers == [3]]
+    with factory() as session:
+        source = launch.load_source(session, storage, recognition.run_id)
+    page = next(block for block in source.pages if block.number == 3)
+    key = launch._cache_key(source.identity, page.image_sha256, "webp")
+    storage.delete(key)
+    storage.calls.clear()
+    worker(batched, batch, provider)
+    assert key not in storage.calls_for("get")
+    assert len(provider.counted) == len(provider.generated) == 2
+    worker(batched, group, provider)
+    control(batched, op)
+    (info,) = status(batched, op)["items"]
+    assert info["group_quantities"] == [3]
+    assert info["extraction_completed"] == 2 and info["extraction_failed"] == 1
+    assert len(provider.counted) == len(provider.generated) == 2

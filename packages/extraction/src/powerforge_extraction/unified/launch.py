@@ -35,6 +35,7 @@ from powerforge_extraction.operation_plan import scoped_sources
 from powerforge_extraction.operations import issue_preview, now, writable
 from powerforge_persistence import Project, ProjectRevision
 
+from .batching import BATCH_VERSION
 from .persistence import WORKFLOWS, attempt_binding, create_workflow
 from .profile import PROFILE
 from .provider import CACHED, CONTEXT_WINDOW, INPUT, OUTPUT, PRICING_BASIS, reserve_cost
@@ -301,6 +302,8 @@ def prepare_preview(session, settings, storage, project_id, revision_id, selecti
         },
         "transport": transport_policy(settings),
     }
+    if settings.extraction_unified_batching_enabled:
+        policy["attribute_batching"] = BATCH_VERSION
     review_hash = identity_hash(
         [str(project_id), str(revision_id), policy, [row[0] for row in documents]]
     )
@@ -312,8 +315,8 @@ def preview_operation(session, settings, storage, project_id, revision_id, selec
     return issue_preview(session, revision_id, prepared)
 
 
-def enqueue_attempt(session, run, unit_id=None):
-    binding = attempt_binding(session, run.id, unit_id)
+def enqueue_attempt(session, run, unit_id=None, *, batch_id=None):
+    binding = attempt_binding(session, run.id, unit_id, batch_id=batch_id)
     work = ExtractionWorkUnit(
         run_id=run.id,
         document_id=run.document_id,
