@@ -151,7 +151,7 @@ class UnifiedProfile:
     recognition_prompt_version: str = "i7g1a-inventory-v3"
     scoped_prompt_version: str = "original-page-selection-v1"
     recognition_schema_version: str = "refined-inventory-v1"
-    attribute_prompt_version: str = "i7g1c-attributes-v3"
+    attribute_prompt_version: str = "i7g1c-attributes-v4"
     attribute_schema_version: str = "multi-page-assertions-v3"
     registry_version: str = "appendix-b-h11d-i6a-v2"
     handoff_version: str = "role-labelled-context-v1"

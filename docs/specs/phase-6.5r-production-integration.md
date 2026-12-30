@@ -1318,7 +1318,7 @@ deploying the new profile.
 
 ### I.7G.1C Conditions and rationale
 
-Stage 2 uses `i7g1c-attributes-v3` and `multi-page-assertions-v3`.
+Stage 2 uses `i7g1c-attributes-v4` and `multi-page-assertions-v3`.
 All request scopes include the conditions and rationale paragraphs in Appendix B.
 EXTRACTED and CALCULATED assertions require a null reason. INFERRED and
 UNRESOLVED assertions require a meaningful reason. Every assertion retains
@@ -1430,11 +1430,10 @@ scope is established. Preserve associations between related
 quantities and distinguish equipment ratings from operating
 conditions and configured settings.
 
-Use conditions only for source-supported qualifications governing
-value applicability, such as voltage, duration, operating mode,
-configuration or reference base. Otherwise return null. Keep
-equipment identifiers, circuit positions, source references and
-general explanatory information out of conditions.
+Default condition to null. Populate it only when a specific
+source-supported restriction determines when the attribute
+value applies. Exclude attribute descriptions and document-wide assumptions. Preserve relevant context in
+the supporting evidence.
 
 Prefer explicitly established values. Use established engineering
 knowledge, including equipment-specific knowledge where justified,
