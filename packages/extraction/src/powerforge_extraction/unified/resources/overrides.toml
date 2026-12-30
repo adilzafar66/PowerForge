@@ -68,7 +68,7 @@ of the enclosing assembly's manufacturer or drawing supplier.'''
 model = '''
 Breaker model or series identifier, preserving meaningful variant
 designations. Distinguish from the trip-unit model.'''
-catalog_number = '''Extract the catalogue number or product identifier exactly as printed for the selected device, even if it is incomplete relative to the manufacturer's full ordering format. Do not invent missing suffixes or options. Preserve any uncertainty about completeness in the accompanying explanation. Identify whether the printed code represents the complete breaker or a separately specified frame. A generic product family or an unselected catalogue example does not establish the selected device identifier.'''
+catalog_number = '''Extract the catalogue number or product identifier exactly as printed for the selected device, even if it is incomplete relative to the manufacturer's full ordering format. Do not invent missing suffixes or options. Identify whether the printed code represents the complete breaker or a separately specified frame. A generic product family or an unselected catalogue example does not establish the selected device identifier.'''
 trip_rating = '''
 Rated trip current of the breaker (AT). Interpret scheduled
 breaker ampere ratings where the context establishes the trip

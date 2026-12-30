@@ -37,6 +37,10 @@ are documented, extract their established characteristics even
 if the selected operating configuration is unknown. Do not assume
 that an available catalogue option is supplied or installed.
 
+Preserve reported ranges, limits and tolerances. Do not represent
+them as exact scalar values unless the attribute and source support
+that interpretation.
+
 Distinguish specified equipment characteristics from preliminary
 information, review comments and requested modifications. Do not
 treat a requested change as an established equipment characteristic
@@ -50,10 +54,11 @@ conditions and configured settings.
 
 Default condition to null. Populate it only when a specific
 source-supported restriction determines when the attribute
-value applies. Exclude attribute descriptions and document-wide assumptions. Preserve relevant context in
-the supporting evidence.
+value applies. Exclude attribute descriptions and document-wide
+assumptions.
 
-Prefer explicitly established values. Use established engineering
+Infer or calculate an attribute value only when an applicable
+explicit value is unavailable. Use established engineering
 knowledge, including equipment-specific knowledge where justified,
 to infer or calculate missing information from applicable source
 evidence. Do not use external retrieval, typical values,
@@ -84,7 +89,11 @@ calculation input. Include the evidence establishing any shared
 conditions necessary to interpret the assertion. Verify that each
 citation corresponds to the stated source location.
 
-Preserve source values, units and applicable conditions. Use decimal
-strings for non-integer numbers and supported source units for
-unit-bearing attributes. Return only the structured assertions
+Combine equivalent assertions with supporting citations.
+Preserve distinct engineering roles, conditions and conflicting
+values separately.
+
+Use the specified registry types, allowed values and supported
+source units. Preserve reported values and units without conversion.
+Use decimal strings for non-integer numbers. Return only the structured assertions
 collection.

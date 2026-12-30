@@ -1318,7 +1318,10 @@ deploying the new profile.
 
 ### I.7G.1C Conditions and rationale
 
-Stage 2 uses `i7g1c-attributes-v4` and `multi-page-assertions-v3`.
+Stage 2 uses `i7g1c-attributes-v5`, `multi-page-assertions-v3` and registry
+guidance `appendix-b-h11d-i7g1c-v3`. Appendix B includes the range,
+explicit-value, source-unit and equivalent-assertion guidance and the
+revised LV_BREAKER catalogue-number note.
 All request scopes include the conditions and rationale paragraphs in Appendix B.
 EXTRACTED and CALCULATED assertions require a null reason. INFERRED and
 UNRESOLVED assertions require a meaningful reason. Every assertion retains
@@ -1419,6 +1422,10 @@ are documented, extract their established characteristics even
 if the selected operating configuration is unknown. Do not assume
 that an available catalogue option is supplied or installed.
 
+Preserve reported ranges, limits and tolerances. Do not represent
+them as exact scalar values unless the attribute and source support
+that interpretation.
+
 Distinguish specified equipment characteristics from preliminary
 information, review comments and requested modifications. Do not
 treat a requested change as an established equipment characteristic
@@ -1432,10 +1439,11 @@ conditions and configured settings.
 
 Default condition to null. Populate it only when a specific
 source-supported restriction determines when the attribute
-value applies. Exclude attribute descriptions and document-wide assumptions. Preserve relevant context in
-the supporting evidence.
+value applies. Exclude attribute descriptions and document-wide
+assumptions.
 
-Prefer explicitly established values. Use established engineering
+Infer or calculate an attribute value only when an applicable
+explicit value is unavailable. Use established engineering
 knowledge, including equipment-specific knowledge where justified,
 to infer or calculate missing information from applicable source
 evidence. Do not use external retrieval, typical values,
@@ -1466,9 +1474,13 @@ calculation input. Include the evidence establishing any shared
 conditions necessary to interpret the assertion. Verify that each
 citation corresponds to the stated source location.
 
-Preserve source values, units and applicable conditions. Use decimal
-strings for non-integer numbers and supported source units for
-unit-bearing attributes. Return only the structured assertions
+Combine equivalent assertions with supporting citations.
+Preserve distinct engineering roles, conditions and conflicting
+values separately.
+
+Use the specified registry types, allowed values and supported
+source units. Preserve reported values and units without conversion.
+Use decimal strings for non-integer numbers. Return only the structured assertions
 collection.
 ```
 
@@ -1547,7 +1559,7 @@ of the enclosing assembly's manufacturer or drawing supplier.'''
 model = '''
 Breaker model or series identifier, preserving meaningful variant
 designations. Distinguish from the trip-unit model.'''
-catalog_number = '''Extract the catalogue number or product identifier exactly as printed for the selected device, even if it is incomplete relative to the manufacturer's full ordering format. Do not invent missing suffixes or options. Preserve any uncertainty about completeness in the accompanying explanation. Identify whether the printed code represents the complete breaker or a separately specified frame. A generic product family or an unselected catalogue example does not establish the selected device identifier.'''
+catalog_number = '''Extract the catalogue number or product identifier exactly as printed for the selected device, even if it is incomplete relative to the manufacturer's full ordering format. Do not invent missing suffixes or options. Identify whether the printed code represents the complete breaker or a separately specified frame. A generic product family or an unselected catalogue example does not establish the selected device identifier.'''
 trip_rating = '''
 Rated trip current of the breaker (AT). Interpret scheduled
 breaker ampere ratings where the context establishes the trip

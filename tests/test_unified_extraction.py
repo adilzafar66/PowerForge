@@ -131,7 +131,7 @@ def _content(request):
 
 def test_normative_resources_and_catalogue_note():
     assert PROFILE.recognition_prompt_version == "i7g1a-inventory-v3"
-    assert PROFILE.attribute_prompt_version == "i7g1c-attributes-v4"
+    assert PROFILE.attribute_prompt_version == "i7g1c-attributes-v5"
     assert PROFILE.attribute_schema_version == "multi-page-assertions-v3"
     assert content_hash(RECOGNITION_PROMPT) == (
         "d6808ce2d0343c8c802f9f52df0482ac2e4c40d1e7ca85f4f459e815b20cf153"
@@ -140,7 +140,7 @@ def test_normative_resources_and_catalogue_note():
         "621757347f3e1eca75905dc87f69120af6383705974f7bbe5011ee31863653dc"
     )
     assert content_hash(ATTRIBUTE_PROMPT) == (
-        "2e23ee400997953389a6e3794383611cac40f5f594f534ce265e88fc877fcd60"
+        "022b1a21bb340fe54c1c513186a7c971e4e52106ef61ef9926a87c93a64eb330"
     )
     assert identity_hash(response_format("recognition")) == (
         "92e609bd1de4de97021743e1abb8a0f9afdd3b15600b12ea6054ae84124ef342"
@@ -150,17 +150,19 @@ def test_normative_resources_and_catalogue_note():
     )
     overrides = files("powerforge_extraction.unified").joinpath("resources/overrides.toml")
     assert identity_hash(tomllib.loads(overrides.read_text(encoding="utf-8"))) == (
-        "dfe902e29b2c047ddfe7aa5dc3a35ea042716e42c37809c97b174bcda752536d"
+        "1b06e879bee34b908651f06ea7ce1629d3760032d913d738b7c89fabf89ecf90"
     )
     body = attribute_instructions("LV_BREAKER")
     prefix, _, fields = body.partition(REGISTRY_HEADER)
     assert prefix.startswith(ATTRIBUTE_PROMPT) and "Interpret AMP/P, AF, AT and AS" in prefix
     catalog = next(f for f in json.loads(fields) if f["key"] == "catalog_number")
-    assert catalog["notes"].startswith(
+    assert catalog["notes"] == (
         "Extract the catalogue number or product identifier exactly as printed for the "
         "selected device, even if it is incomplete relative to the manufacturer's full "
-        "ordering format. Do not invent missing suffixes or options. Preserve any "
-        "uncertainty about completeness in the accompanying explanation."
+        "ordering format. Do not invent missing suffixes or options. Identify whether the "
+        "printed code represents the complete breaker or a separately specified frame. "
+        "A generic product family or an unselected catalogue example does not establish "
+        "the selected device identifier."
     )
 
 
