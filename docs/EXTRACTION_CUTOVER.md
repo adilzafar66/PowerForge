@@ -80,3 +80,33 @@ the migration. Use the Unified reconciliation workflow for Unified attempts.
 An installation already at `65_0026_document_only` skips the cleanup. The
 subsequent `65_0027_stage_models` upgrade preserves existing Unified results.
 Reapply the restricted debugger grants after upgrading if the debugger is installed.
+
+
+## Local development exception for terminal legacy attempts
+
+For a local development database with explicit approval to remove historical
+extractions, the operator may archive individually named terminal Standard or
+Direct OpenAI attempts whose charges remain unverified. The exception is off
+by default. It never applies to Unified reservations or active work.
+
+Place a restricted JSON manifest outside Git with `development_database` set
+to the exact target database and an `attempts` array. Each item contains only
+`work_unit_id`, `run_id`, `provider_started_at` and `request_sha256`, using the
+same attempt bindings as the settlement manifest. Take and restore-test the
+backup before running the cutover. Prefer migrating a restored copy and
+retaining the original local database until the replacement is verified.
+
+```sh
+POWERFORGE_DEV_CUTOVER_DATABASE="$VERIFIED_DATABASE" \
+  alembic -c database/alembic.ini \
+  -x extraction_cutover="$VERIFIED_DATABASE" \
+  -x extraction_dev_unverified_legacy="$RESTRICTED_UNKNOWN_MANIFEST" \
+  upgrade 65_0027_stage_models
+```
+
+Approved attempts are archived with status `UNKNOWN` and their available
+original metadata in `extraction_legacy_cutover_unknown`. The migration
+does not insert settlement rows for these attempts.
+The manifest must match the database and each attempt exactly. Unlisted
+attempts and active or unsettled current work still block the migration.
+The development setting belongs only to the one-time migration invocation.

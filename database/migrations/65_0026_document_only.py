@@ -1,6 +1,7 @@
 """Retire page extraction and keep document extraction and local source processing."""
 
 import json
+import os
 from pathlib import Path
 
 from alembic import context, op
@@ -13,7 +14,7 @@ branch_labels = None
 depends_on = None
 
 
-def _record_legacy_settlements(connection, manifest_path):
+def _record_legacy_settlements(connection, manifest_path, unverified_path, database):
     entries = json.loads(Path(manifest_path).read_text()) if manifest_path else []
     fields = {
         "work_unit_id",
@@ -109,8 +110,100 @@ def _record_legacy_settlements(connection, manifest_path):
         raise RuntimeError("Invalid or duplicate legacy cutover settlement manifest") from None
     if len(recorded) != len(entries):
         raise RuntimeError("Legacy cutover settlement does not match an unsettled legacy attempt")
-    if len(recorded) != connection.scalar(text("SELECT count(*) FROM legacy_cutover_required")):
+    op.execute("""
+        CREATE TEMP TABLE legacy_cutover_archived (
+            work_unit_id uuid PRIMARY KEY
+        ) ON COMMIT DROP;
+    """)
+    archived = _archive_unverified_legacy_attempts(connection, unverified_path, database)
+    if len(recorded) + archived != connection.scalar(
+        text("SELECT count(*) FROM legacy_cutover_required")
+    ):
         raise RuntimeError("Extraction cutover requires drained and settled legacy provider work")
+
+
+def _archive_unverified_legacy_attempts(connection, manifest_path, database):
+    if not manifest_path:
+        return 0
+    if os.environ.get("POWERFORGE_DEV_CUTOVER_DATABASE") != database:
+        raise RuntimeError("Explicit local development database authorization required")
+    manifest = json.loads(Path(manifest_path).read_text())
+    fields = {"work_unit_id", "run_id", "provider_started_at", "request_sha256"}
+    if (
+        not isinstance(manifest, dict)
+        or set(manifest) != {"development_database", "attempts"}
+        or manifest["development_database"] != database
+        or not isinstance(manifest["attempts"], list)
+        or not manifest["attempts"]
+        or any(
+            not isinstance(entry, dict)
+            or set(entry) != fields
+            or any(value is not None and not isinstance(value, str) for value in entry.values())
+            for entry in manifest["attempts"]
+        )
+    ):
+        raise RuntimeError("Invalid development legacy attempt manifest")
+
+    op.execute("""
+        CREATE TABLE extraction_legacy_cutover_unknown (
+            work_unit_id uuid PRIMARY KEY,
+            run_id uuid NOT NULL,
+            provider_started_at timestamptz,
+            request_sha256 text,
+            original_attempt jsonb NOT NULL,
+            billing_status text NOT NULL DEFAULT 'UNKNOWN' CHECK (billing_status='UNKNOWN'),
+            archived_by name NOT NULL DEFAULT session_user,
+            archived_at timestamptz NOT NULL DEFAULT statement_timestamp()
+        );
+        REVOKE ALL ON extraction_legacy_cutover_unknown FROM PUBLIC;
+        CREATE TRIGGER legacy_cutover_unknown_immutable
+            BEFORE UPDATE OR DELETE ON extraction_legacy_cutover_unknown
+            FOR EACH ROW EXECUTE FUNCTION extraction_response_audit_guard();
+        CREATE TRIGGER legacy_cutover_unknown_no_truncate
+            BEFORE TRUNCATE ON extraction_legacy_cutover_unknown
+            FOR EACH STATEMENT EXECUTE FUNCTION extraction_response_audit_guard();
+    """)
+    try:
+        archived = (
+            connection.execute(
+                text("""
+                WITH archived AS (
+                    INSERT INTO extraction_legacy_cutover_unknown
+                        (work_unit_id, run_id, provider_started_at, request_sha256,
+                         original_attempt)
+                    SELECT c.work_unit_id, c.run_id, c.provider_started_at,
+                           c.provider_request_hash, c.original_attempt
+                    FROM jsonb_to_recordset(CAST(:entries AS jsonb)) AS approved(
+                        work_unit_id uuid, run_id uuid, provider_started_at timestamptz,
+                        request_sha256 text
+                    )
+                    JOIN legacy_cutover_required c
+                        ON c.work_unit_id=approved.work_unit_id AND c.run_id=approved.run_id
+                        AND c.provider_started_at IS NOT DISTINCT FROM approved.provider_started_at
+                        AND c.provider_request_hash IS NOT DISTINCT FROM approved.request_sha256
+                    JOIN extraction_work_units w ON w.id=c.work_unit_id
+                    LEFT JOIN extraction_unit_execution d ON d.work_unit_id=c.work_unit_id
+                    WHERE (w.lease_expires_at IS NULL OR w.lease_expires_at <= now())
+                      AND (d.hard_deadline_at IS NULL OR d.hard_deadline_at <= now())
+                      AND NOT EXISTS (
+                        SELECT 1 FROM extraction_legacy_cutover_settlements s
+                        WHERE s.work_unit_id=c.work_unit_id
+                    )
+                    RETURNING work_unit_id
+                )
+                INSERT INTO legacy_cutover_archived SELECT work_unit_id FROM archived
+                RETURNING work_unit_id
+            """),
+                {"entries": json.dumps(manifest["attempts"])},
+            )
+            .scalars()
+            .all()
+        )
+    except DBAPIError:
+        raise RuntimeError("Invalid or duplicate development legacy attempt manifest") from None
+    if len(archived) != len(manifest["attempts"]):
+        raise RuntimeError("Development manifest does not match an unsettled legacy attempt")
+    return len(archived)
 
 
 def upgrade():
@@ -138,7 +231,12 @@ def upgrade():
             "Explicit cutover authorization required: -x extraction_cutover=<database>"
         )
 
-    _record_legacy_settlements(connection, arguments.get("extraction_legacy_settlements"))
+    _record_legacy_settlements(
+        connection,
+        arguments.get("extraction_legacy_settlements"),
+        arguments.get("extraction_dev_unverified_legacy"),
+        database,
+    )
 
     op.execute("""
       DO $$
@@ -156,6 +254,8 @@ def upgrade():
                      AND d.settled_usd IS NOT NULL
                  ) AND NOT EXISTS (SELECT 1 FROM extraction_legacy_cutover_settlements v
                                    WHERE v.work_unit_id=w.id)
+                 AND NOT EXISTS (SELECT 1 FROM legacy_cutover_archived a
+                                 WHERE a.work_unit_id=w.id)
           )
         ) OR EXISTS (
           SELECT 1 FROM extraction_document_dispatch d
@@ -173,6 +273,8 @@ def upgrade():
                             WHERE l.work_unit_id=w.id AND l.settled_usd IS NOT NULL)
             AND NOT EXISTS (SELECT 1 FROM extraction_legacy_cutover_settlements v
                             WHERE v.work_unit_id=w.id)
+                 AND NOT EXISTS (SELECT 1 FROM legacy_cutover_archived a
+                                 WHERE a.work_unit_id=w.id)
         ) OR EXISTS (
           SELECT 1 FROM extraction_operations o WHERE o.next_check_at IS NOT NULL
           AND NOT (

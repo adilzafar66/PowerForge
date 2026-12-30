@@ -262,6 +262,82 @@ def test_cutover_requires_and_retains_attempt_bound_legacy_settlements(scratch_u
         engine.dispose()
 
 
+def test_development_cutover_archives_exact_unknown_attempts(scratch_url, tmp_path, monkeypatch):
+    _alembic(scratch_url, "upgrade", PREVIOUS)
+    engine = create_engine(scratch_url)
+    database = scratch_url.database
+    path = tmp_path / "development-attempts.json"
+    args = (
+        "-x",
+        f"extraction_cutover={database}",
+        "-x",
+        f"extraction_dev_unverified_legacy={path}",
+        "upgrade",
+        "head",
+    )
+    try:
+        with Session(engine) as session:
+            source = _source(session)
+        with engine.begin() as connection:
+            entries = _legacy_attempts(connection, source.binding)
+            protected = _protected_document_rows(connection)
+        fields = {"work_unit_id", "run_id", "provider_started_at", "request_sha256"}
+        attempts = [{k: v for k, v in entry.items() if k in fields} for entry in entries]
+        manifest = {"development_database": database, "attempts": attempts}
+        path.write_text(json.dumps(manifest))
+        monkeypatch.delenv("POWERFORGE_DEV_CUTOVER_DATABASE", raising=False)
+        with pytest.raises(AssertionError, match="Explicit local development"):
+            _alembic(scratch_url, *args)
+        monkeypatch.setenv("POWERFORGE_DEV_CUTOVER_DATABASE", database)
+        path.write_text(json.dumps(manifest | {"attempts": attempts[:1]}))
+        with pytest.raises(AssertionError, match="settled legacy provider work"):
+            _alembic(scratch_url, *args)
+        path.write_text(
+            json.dumps(
+                manifest
+                | {
+                    "attempts": [attempts[0], attempts[1] | {"request_sha256": "d" * 64}],
+                }
+            )
+        )
+        with pytest.raises(AssertionError, match="does not match"):
+            _alembic(scratch_url, *args)
+        path.write_text(json.dumps(manifest))
+        with engine.begin() as connection:
+            connection.exec_driver_sql(
+                "CREATE TABLE hold_cutover (run_id uuid REFERENCES extraction_runs(id))"
+            )
+            connection.execute(
+                text("INSERT INTO hold_cutover VALUES (:id)"), {"id": entries[0]["run_id"]}
+            )
+        with pytest.raises(AssertionError, match="ForeignKeyViolation"):
+            _alembic(scratch_url, *args)
+        with engine.begin() as connection:
+            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == PREVIOUS
+            assert "extraction_legacy_cutover_unknown" not in inspect(connection).get_table_names()
+            assert connection.scalar(text("SELECT count(*) FROM extraction_work_units")) == 2
+            connection.exec_driver_sql("DROP TABLE hold_cutover")
+        _alembic(scratch_url, *args)
+        with engine.connect() as connection:
+            assert _protected_document_rows(connection) == protected
+            assert (
+                connection.scalar(
+                    text("SELECT count(*) FROM extraction_legacy_cutover_settlements")
+                )
+                == 0
+            )
+            rows = connection.execute(
+                text("""
+                SELECT work_unit_id::text, billing_status FROM extraction_legacy_cutover_unknown
+            """)
+            )
+            assert dict(rows.all()) == {entry["work_unit_id"]: "UNKNOWN" for entry in entries}
+        with engine.begin() as connection, pytest.raises(DBAPIError, match="immutable"):
+            connection.exec_driver_sql("TRUNCATE extraction_legacy_cutover_unknown")
+    finally:
+        engine.dispose()
+
+
 @pytest.mark.parametrize("provider", ["fake", "openai"])
 def test_interrupted_dispatch_without_call_telemetry(scratch_url, provider):
     _alembic(scratch_url, "upgrade", PREVIOUS)

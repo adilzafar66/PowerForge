@@ -1281,6 +1281,12 @@ looks up those settings or rates in the current registry. This preserves the
 qualified request bytes and identities, including sealed batches after a model
 registry update.
 
+The local development cutover may archive explicitly named terminal legacy
+attempts with billing marked `UNKNOWN`. The exception requires a target-bound
+manifest and separate one-time operator authorization. It preserves active
+work and Unified settlement protections. See the
+[database cutover procedure](../EXTRACTION_CUTOVER.md#local-development-exception-for-terminal-legacy-attempts).
+
 ## Appendix A. Recognition instructions
 
 The following blocks are normative. Use LF line endings and omit the final display newline from both blocks. Preserve the registry guide and its order.
