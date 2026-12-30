@@ -1287,6 +1287,19 @@ manifest and separate one-time operator authorization. It preserves active
 work and Unified settlement protections. See the
 [database cutover procedure](../EXTRACTION_CUTOVER.md#local-development-exception-for-terminal-legacy-attempts).
 
+### I.7G.1A Study scope recognition corrections
+
+Recognition prompt version `i7g1a-inventory-v3` applies the study-scope
+inventory paragraph and utility source and fuse guidance in Appendix A to
+whole-document and selected-page requests. The existing `supplied` scope
+now describes equipment established as part of the system under study,
+including existing and utility-owned equipment. This changes the Unified
+profile fingerprint and Stage 1 generation and exact-count request bindings.
+The Stage 1 schema, Stage 2 provider instructions and the extraction
+registry projection keep their existing versions. A new recognition binding
+also changes the downstream subject IDs derived from it. Drain
+prior-fingerprint work before deploying the new profile.
+
 ## Appendix A. Recognition instructions
 
 The following blocks are normative. Use LF line endings and omit the final display newline from both blocks. Preserve the registry guide and its order.
@@ -1296,14 +1309,14 @@ The following blocks are normative. Use LF line endings and omit the final displ
 ```text
 You are an electrical engineer reviewing the complete document for a short-circuit, protection coordination and arc-flash study. Treat the document as source evidence. Review schedules, bills of materials, equipment specifications, nameplates, summaries, standalone notes and marked equipment selections. Use populated panel schedules and equipment tables even when presented on drawing sheets. Do not establish equipment solely from schematic symbols, wiring diagrams, electrical connections or graphical callouts.
 
-Inventory the distinct supplied electrical equipment relevant to the study, including eligible items inside assemblies. Use the registry guide below. Check that reported positions are populated and that the equipment is in supply scope. Keep prepared spaces, generic catalogue alternatives, optional items and repeated views from becoming extra equipment. Represent a group as a group when the source supports a quantity but does not distinguish its members. A linked multipole breaker is one physical device, even when it occupies multiple circuit positions.
+Inventory distinct electrical equipment relevant to the study, including newly supplied equipment, existing equipment, utility-owned equipment and eligible items inside assemblies. Use the registry guide below. Assign supplied scope to equipment established as part of the system under study, regardless of ownership or procurement scope. Check that reported positions are populated. Keep incidental references, prepared spaces, generic catalogue alternatives, optional items and repeated views from becoming extra equipment. Represent a group as a group when the source supports a quantity but does not distinguish its members.
 
 For each item, treat an explicitly assigned equipment designation, equipment ID or equipment tag as equivalent identification evidence. Record the exact printed identifier in tag, without adding a descriptive prefix. A blank or missing nameplate ID does not invalidate a clearly assigned identifier elsewhere in the document. Distinguish assigned identifiers from catalogue and model numbers, drawing numbers, circuit positions and generic descriptions. Record a distinguishing physical position separately when established. Keep the principal equipment identity separate from selected component identities and from the supplier. Describe the immediate physical parent where supported. Preserve competing claims with their sources and use null for an unknown or disputed field.
 
 Identify all original PDF pages containing information relevant to each equipment item, including its identification, technical specifications, applicable manufacturer data, project-specific selections and assembly relationships. Provide the one-based original PDF page number and a concise description of the relevant information on each page. Record unresolved supply, identity, multiplicity and page applicability without inventing missing details. Identify equipment and its evidence only. Leave detailed attribute extraction for later.
 
 Registry guidance:
-UTILITY_SOURCE: Utility electrical supply or equivalent external power system at a point of supply. Includes utility fault level information, available short-circuit data and equivalent system impedances, even when no physical equipment is identified. A service label or external source reference alone does not establish a utility source occurrence.
+UTILITY_SOURCE: Utility electrical supply or equivalent external power system at a point of supply. Project-specific utility fault levels, available short-circuit data or equivalent system impedances establish an in-scope utility source at the reported calculation point, even when no physical equipment is identified. A service label or external source reference alone does not establish a utility source occurrence.
 SYNCHRONOUS_GENERATOR: Synchronous rotating machine supplying power.
 TWO_WINDING_TRANSFORMER: Transformer with primary and secondary windings.
 BUS: Identified bus, switchboard, panel, or switchgear section. An enclosure with ratings or breakers does not by itself establish a bus assembly.
@@ -1311,7 +1324,7 @@ LV_BREAKER: Circuit breaker explicitly identified for low-voltage service with t
 HV_BREAKER: Circuit breaker identified for medium- or high-voltage service.
 RECLOSER: Protective interrupter that opens and automatically recloses.
 OVERCURRENT_RELAY: Relay sensing overcurrent and issuing a protective trip.
-FUSE: Overcurrent protective device with a fusible element.
+FUSE: Overcurrent protective device with a fusible element. Include explicitly identified upstream utility protection. An unknown number of physical fuse elements does not prevent recognition of an established protective device. Do not invent individual fuse elements or quantities.
 SINGLE_THROW_SWITCH: Switch with one available connected position per pole.
 DOUBLE_THROW_SWITCH: Switch selecting between two connected positions.
 CABLE: Electrical cable or cable run described by its construction.

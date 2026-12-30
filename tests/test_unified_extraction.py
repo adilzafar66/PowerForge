@@ -130,8 +130,9 @@ def _content(request):
 
 
 def test_normative_resources_and_catalogue_note():
+    assert PROFILE.recognition_prompt_version == "i7g1a-inventory-v3"
     assert content_hash(RECOGNITION_PROMPT) == (
-        "48efb2c5b9d063e6d3e4142ea90723ae5467a4b99632807f89e73ce26074cade"
+        "d6808ce2d0343c8c802f9f52df0482ac2e4c40d1e7ca85f4f459e815b20cf153"
     )
     assert content_hash(RECOGNITION_USER) == (
         "621757347f3e1eca75905dc87f69120af6383705974f7bbe5011ee31863653dc"
@@ -165,6 +166,7 @@ def test_document_request_and_original_selected_pages(source):
     full = build_recognition_request(source)
     assert full == build_recognition_request(source)
     body = json.loads(full.wire)
+    assert body["instructions"] == RECOGNITION_PROMPT
     assert body["model"] == "gpt-6.1-terra"
     assert body["reasoning"] == {"effort": "low"}
     assert body["max_output_tokens"] == 32768
@@ -183,7 +185,12 @@ def test_document_request_and_original_selected_pages(source):
     subset = build_recognition_request(source, selection=(1, 3))
     assert subset.partial_coverage and not full.partial_coverage
     assert subset.scope_digest != full.scope_digest and subset.identity != full.identity
-    assert "Omitted pages are unavailable." in json.loads(subset.wire)["instructions"]
+    scoped = json.loads(subset.wire)["instructions"]
+    assert content_hash(scoped) == (
+        "150c16554d596b02b359ac6f968158a84ee6c586b5562ddac651dde9e32ba574"
+    )
+    assert json.loads(subset.count_wire)["instructions"] == scoped
+    assert "Omitted pages are unavailable." in scoped
     assert _content(subset)[0]["text"].startswith("Review only the supplied original pages")
     assert _content(subset)[1:] == _content(full)[1:3] + _content(full)[5:7]
     for bad in ((3, 1), (1, 1), (True,), (4,), ()):

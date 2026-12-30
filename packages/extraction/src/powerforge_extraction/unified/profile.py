@@ -148,7 +148,7 @@ class UnifiedProfile:
     recognition_input_limit: int = 200_000
     attribute_input_limit: int = 60_000
     max_output_tokens: int = 32_768
-    recognition_prompt_version: str = "i6a-inventory-v2"
+    recognition_prompt_version: str = "i7g1a-inventory-v3"
     scoped_prompt_version: str = "original-page-selection-v1"
     recognition_schema_version: str = "refined-inventory-v1"
     attribute_prompt_version: str = "h10d-combined-v1"
