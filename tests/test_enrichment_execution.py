@@ -504,16 +504,19 @@ def test_publication_rechecks_original_body_bytes_and_exact_source_set(enrichmen
 def test_sql_does_not_allow_local_jobs_to_publish_ai_telemetry(
     enrichment_ctx,
 ):
-    from powerforge_extraction.contracts import AICallInput
-    from powerforge_extraction.persistence import ExtractionPersistence
+    from powerforge_extraction.models import ExtractionAICall
 
     ctx = enrichment_ctx
     claim, _ = prepared_attempt(ctx)
     with ctx["factory"]() as session:
         coordinator = ExtractionCoordinator(session, ctx["settings"])
-        coordinator._authorized(claim.unit_id, claim.token)
+        run, unit, _ = coordinator._authorized(claim.unit_id, claim.token)
         now = coordinator.now()
-        call = AICallInput(
+        call = ExtractionAICall(
+            run_id=run.id,
+            document_id=run.document_id,
+            processing_run_id=run.processing_run_id,
+            work_unit_id=unit.id,
             provider="fake",
             model="fake",
             prompt_version="none",
@@ -525,7 +528,8 @@ def test_sql_does_not_allow_local_jobs_to_publish_ai_telemetry(
             duration_ms=0,
         )
         with pytest.raises(DBAPIError, match=r"Local jobs cannot\s+publish"):
-            ExtractionPersistence(session).record_ai_call(claim.unit_id, call)
+            session.add(call)
+            session.flush()
         session.rollback()
 
 

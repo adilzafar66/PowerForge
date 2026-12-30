@@ -16,6 +16,7 @@ import pymupdf
 import pytest
 from sqlalchemy import insert, select
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.orm import sessionmaker
 
 from engineering_support import seed_revision
 from powerforge_ai.extraction import ErrorCode, ProviderFailure
@@ -1291,3 +1292,19 @@ def test_audit_initialization_failure_does_not_stop_unrelated_reconciliation(bat
     control(batched, first)
     assert jobs(batched, first, "ATTRIBUTE_EXTRACTION")
     assert len(provider.generated) == 3
+
+
+def test_control_flushes_pending_cancellation_before_terminal_transition(runtime):
+    """Use the production control worker's disabled-autoflush session factory."""
+    factory, storage, audit, settings = runtime
+    op = start(runtime)
+    (attempt,) = jobs(runtime, op)
+    with factory.begin() as session:
+        session.get(ExtractionOperation, op).cancel_requested_at = datetime.now(UTC)
+    control_factory = sessionmaker(factory.kw["bind"], autoflush=False, expire_on_commit=False)
+    execute.reconcile(control_factory, storage, settings, lambda *_: audit)
+    with factory() as session:
+        assert session.get(ExtractionWorkUnit, attempt.id).status == "CANCELLED"
+        assert session.get(ExtractionRun, attempt.run_id).status == "CANCELLED"
+        assert execute._ledger(session, attempt.id) is None
+    assert status(runtime, op)["phase"] == "settled"

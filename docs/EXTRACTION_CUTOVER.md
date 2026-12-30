@@ -25,7 +25,12 @@ unrelated engineering records. It leaves object storage intact.
    Check that obsolete task payloads and launch contracts cannot dispatch work.
    Keep live routing gated pending qualification.
 
-The migration rejects an active or unsettled extraction attempt before cleanup.
+The migration rejects active extraction work for every provider and unsettled
+chargeable attempts before cleanup. Terminal fake-provider dispatches can be
+removed when their simulated telemetry or settlement is missing. A scheduled
+fake-only operation can be cleaned up after all of its work is terminal.
+Check the target inventory, authorization, backup and restore point before
+running the cutover. I.7F.3 qualification was performed on disposable services.
 An exception rolls back the transaction, including any temporary changes to
 immutability triggers. A completed cutover cannot recover deleted records by
 downgrading. Restore the pre-cutover snapshot with its matching release after

@@ -150,7 +150,7 @@ def upgrade():
           SELECT 1 FROM extraction_work_units w JOIN extraction_runs r ON r.id=w.run_id
           WHERE r.execution_purpose='EXTRACTION' AND (
                  w.status IN ('PENDING','RUNNING')
-                 OR w.error_code='EXTRACTION_PROVIDER_OUTCOME_UNKNOWN'
+                 OR r.provider<>'fake' AND w.error_code='EXTRACTION_PROVIDER_OUTCOME_UNKNOWN'
                  AND NOT EXISTS (
                    SELECT 1 FROM extraction_document_dispatch d WHERE d.work_unit_id=w.id
                      AND d.settled_usd IS NOT NULL
@@ -158,20 +158,37 @@ def upgrade():
                                    WHERE v.work_unit_id=w.id)
           )
         ) OR EXISTS (
-          SELECT 1 FROM extraction_document_dispatch
-          WHERE reserved_usd IS NOT NULL AND settled_usd IS NULL
+          SELECT 1 FROM extraction_document_dispatch d
+          JOIN extraction_work_units w ON w.id=d.work_unit_id
+          JOIN extraction_runs r ON r.id=w.run_id
+          WHERE r.provider<>'fake' AND d.reserved_usd IS NOT NULL AND d.settled_usd IS NULL
         ) OR EXISTS (
           SELECT 1 FROM extraction_unit_execution d
           JOIN extraction_work_units w ON w.id=d.work_unit_id
           JOIN extraction_runs r ON r.id=w.run_id
-          WHERE r.execution_purpose='EXTRACTION' AND d.provider_started_at IS NOT NULL
+          WHERE r.execution_purpose='EXTRACTION' AND r.provider<>'fake'
+            AND d.provider_started_at IS NOT NULL
             AND NOT EXISTS (SELECT 1 FROM extraction_ai_calls c WHERE c.work_unit_id=w.id)
             AND NOT EXISTS (SELECT 1 FROM extraction_document_dispatch l
                             WHERE l.work_unit_id=w.id AND l.settled_usd IS NOT NULL)
             AND NOT EXISTS (SELECT 1 FROM extraction_legacy_cutover_settlements v
                             WHERE v.work_unit_id=w.id)
         ) OR EXISTS (
-          SELECT 1 FROM extraction_operations WHERE next_check_at IS NOT NULL
+          SELECT 1 FROM extraction_operations o WHERE o.next_check_at IS NOT NULL
+          AND NOT (
+            -- A terminal fake-only operation may remain scheduled solely for its mock bill.
+            EXISTS (SELECT 1 FROM extraction_operation_items i
+                    JOIN extraction_runs r ON r.id=i.extraction_run_id
+                    WHERE i.operation_id=o.id AND r.provider='fake')
+            AND NOT EXISTS (
+              SELECT 1 FROM extraction_operation_items i
+              LEFT JOIN extraction_runs r ON r.id=i.extraction_run_id
+              WHERE i.operation_id=o.id AND (
+                r.provider<>'fake' OR r.status IN ('PENDING','RUNNING')
+                OR (r.id IS NULL AND i.blocked_reason IS NULL AND i.cancel_requested_at IS NULL)
+              )
+            )
+          )
         ) THEN RAISE EXCEPTION 'Extraction cutover requires drained and settled provider work';
         END IF;
       END $$;

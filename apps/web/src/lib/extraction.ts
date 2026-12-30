@@ -63,35 +63,10 @@ export type EvidenceGroup = {
   matching_identification_count: number;
   confirmed?: boolean;
 };
-export type ExtractionDiscrepancy = { kind: string; detail: string };
-export type Region = { x: string; y: string; width: string; height: string };
 export type ValueSourceSupport = "TEXT_MATCH" | "TEXT_MISMATCH" | "UNVERIFIED";
 export type ProposedValue = string | number | bigint | boolean | null;
 type Proposal = { value: Exclude<ProposedValue, null>; unit: string | null };
 type Origin = "EXTRACTED" | "CALCULATED" | "INFERRED";
-export const valueSourceSupportLabel: Record<ValueSourceSupport, string> = {
-  TEXT_MATCH: "Matches cited text",
-  TEXT_MISMATCH: "Cited value differs",
-  UNVERIFIED: "Not verified",
-};
-export type PinnedSourceImage = {
-  page_image: { id: string; sha256: string; url: string; expires_seconds: number };
-  page_image_width: number;
-  page_image_height: number;
-};
-export type EvidenceDetail = PinnedSourceImage & {
-  id: string;
-  candidate_id: string;
-  role: string;
-  page_id: string;
-  page_image_id: string;
-  candidate_source_support: ValueSourceSupport | null;
-  input_ordinal: number | null;
-} & (
-  | { localization: "VISUAL_REPORTED"; region: Region }
-  | { localization: "PAGE_REPORTED"; page_basis: string }
-  | { localization: "UNRESOLVED"; reason_code: string }
-);
 type CandidateBase = {
   id: string;
   page_id: string;
@@ -142,68 +117,27 @@ export type RunAttempt = {
   id: string; stage: string; status: RunStatus; page_numbers: number[]; attempt_number: number;
   retryable: boolean; error_code: string | null; provider_calls: number; latency_ms: number | null;
   output_counts?: Record<string, number>;
-  discrepancies?: ExtractionDiscrepancy[];
-  stage_outcome: "RESULT" | "NO_ELIGIBLE_ATTRIBUTES" | null;
-  result_sha256: string | null;
   usage: { input_tokens: number; output_tokens: number } | null;
   estimated_cost: { amount: string; currency: string; pricing_version: string } | null;
   validation_diagnostics: { category: string; error_type: string; path: (string | number)[] }[];
-  input_capacity?: { kind: "image" | "encoded_request"; actual_bytes: number; limit_bytes: number } | null;
   assertion_validation?: {
     state: "VALIDATED" | "PARTIALLY_VALIDATED" | "REJECTED";
     counts: AssertionCounts | null;
     rejections: { category: string; error_type: string; path: (string | number)[] }[];
   } | null;
-  stage_diagnostics: { code: string; ref?: string; citation?: number; omitted?: number }[];
 };
-export function currentRunAttempts(attempts: RunAttempt[]) {
-  const latest = new Map<string, RunAttempt>();
-  for (const attempt of attempts) {
-    const key = `${attempt.stage}:${attempt.page_numbers.join(",")}`;
-    if ((latest.get(key)?.attempt_number ?? 0) < attempt.attempt_number) latest.set(key, attempt);
-  }
-  return [...latest.values()];
-}
-
-export function failedRunPages(attempts: RunAttempt[]) {
-  return [...new Set(attempts.filter((attempt) => attempt.status === "FAILED")
-    .flatMap((attempt) => attempt.page_numbers))].sort((a, b) => a - b);
-}
-
 export type AssertionCounts = { received: number; accepted: number; quarantined: number };
 export type RunDetail = {
   run: HistoryRun;
   operation_id?: string | null;
   settled_document_cost_usd?: string | null;
   document_cost_pending?: boolean;
-  confirmed_equipment?: {
-    id: string;
-  } | null;
   attempts: RunAttempt[];
   coverage: { required_units: number; completed_required_units: number };
   execution: { calls_admitted: number; provider_calls_started: number; unreported_provider_calls: number; call_budget: number; estimated_cost_usd?: string | null } | null;
   can_retry: boolean;
   can_cancel: boolean;
   can_browse_candidates: boolean;
-};
-export type SourceBinding = {
-  page_id: string; page_number: number; page_image_id: string;
-  prepared_result_id: string; spatial_result_id: string;
-  prepared_manifest_hash: string; spatial_manifest_hash: string;
-  layout_producer_run_id: string;
-  page_context_hash: string | null;
-  force_ocr?: boolean;
-  assertion_counts?: AssertionCounts | null;
-  extraction_state?: "EXTRACTED" | "NO_EQUIPMENT" | "FAILED" | "CANCELLED" | "NOT_COMPLETED";
-};
-export type SourceLayout = {
-  manifest: {
-    tables: { ref: string; method: string; structure_basis: string; header_basis: string;
-      rows: number; columns: number;
-      cells: { ref: string; row: number; column: number; row_span: number;
-        column_span: number; readings: string[]; state: string }[] }[];
-    unresolved: { ref: string; reason: string }[];
-  };
 };
 export type EvidenceFilters = {
   search?: string; page_id?: string; equipment_type?: string;

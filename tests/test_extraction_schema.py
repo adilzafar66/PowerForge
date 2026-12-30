@@ -7,13 +7,17 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
+from powerforge_document_processing.storage import InMemoryObjectStorage
 from powerforge_extraction import schema
 from powerforge_extraction.unified.persistence import create_workflow
 from powerforge_extraction.unified.requests import build_recognition_request
+from powerforge_shared.config import Settings
 from test_migration_0006 import _alembic
 from test_migration_0006 import scratch_url as scratch_url
+from test_phase4_constraints import PREDICTION_SQL, make_classification_run, prediction_params
+from test_unified_execution import Provider, control, jobs, start, status, worker
 from test_unified_extraction_persistence import PREVIOUS, _source
 
 pytestmark = pytest.mark.integration
@@ -108,6 +112,26 @@ def test_cutover_requires_and_retains_attempt_bound_legacy_settlements(scratch_u
             source = _source(session)
         with engine.begin() as connection:
             entries = _legacy_attempts(connection, source.binding)
+            association = source.binding.revision_document_id
+            document = connection.scalar(
+                text("SELECT document_id FROM revision_documents WHERE id=:id"),
+                {"id": association},
+            )
+            classification = make_classification_run(
+                connection, document, source.binding.processing_run_id, status="COMPLETED"
+            )
+            prediction = connection.scalar(
+                text(PREDICTION_SQL), prediction_params(classification, document)
+            )
+            connection.execute(
+                text("""
+                    UPDATE revision_documents SET document_type='OTHER',
+                        accepted_classification_prediction_id=:prediction
+                    WHERE id=:association
+                """),
+                {"prediction": prediction, "association": association},
+            )
+            protected = _protected_document_rows(connection)
 
         with pytest.raises(AssertionError, match="Explicit cutover authorization"):
             _alembic(scratch_url, *upgrade)
@@ -167,13 +191,115 @@ def test_cutover_requires_and_retains_attempt_bound_legacy_settlements(scratch_u
             )
             assert all(row["evidence_sha256"] == "e" * 64 and row["recorded_by"] for row in rows)
             assert connection.scalar(text("SELECT count(*) FROM extraction_work_units")) == 0
+            assert _protected_document_rows(connection) == protected
             with pytest.raises(DBAPIError, match="immutable"):
                 connection.exec_driver_sql("DELETE FROM extraction_legacy_cutover_settlements")
     finally:
         engine.dispose()
 
 
-def _legacy_attempts(connection, binding):
+@pytest.mark.parametrize("provider", ["fake", "openai"])
+def test_interrupted_dispatch_without_call_telemetry(scratch_url, provider):
+    _alembic(scratch_url, "upgrade", PREVIOUS)
+    engine = create_engine(scratch_url)
+    try:
+        with Session(engine) as session:
+            source = _source(session)
+        with engine.begin() as connection:
+            legacy = _legacy_attempts(connection, source.binding, provider=provider)
+            assert connection.scalar(text("SELECT count(*) FROM extraction_unit_execution")) == 2
+            assert (
+                connection.scalar(
+                    text("SELECT count(*) FROM extraction_ai_calls WHERE work_unit_id=:id"),
+                    {"id": legacy[0]["work_unit_id"]},
+                )
+                == 0
+            )
+        command = ("-x", f"extraction_cutover={scratch_url.database}", "upgrade", "head")
+        if provider == "openai":
+            with pytest.raises(AssertionError, match="drained and settled legacy provider work"):
+                _alembic(scratch_url, *command)
+        else:
+            _alembic(scratch_url, *command)
+            with engine.connect() as connection:
+                assert connection.scalar(text("SELECT count(*) FROM documents")) == 1
+                assert connection.scalar(text("SELECT count(*) FROM extraction_work_units")) == 0
+                assert (
+                    connection.scalar(
+                        text("SELECT count(*) FROM extraction_legacy_cutover_settlements")
+                    )
+                    == 0
+                )
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize("provider", ["fake", "openai"])
+def test_terminal_unknown_reservation_only_requires_settlement_for_remote(
+    scratch_url, monkeypatch, provider
+):
+    _alembic(scratch_url, "upgrade", PREVIOUS)
+    engine = create_engine(scratch_url)
+    try:
+        settings = Settings(
+            _env_file=None,
+            extraction_use_fake_provider=provider == "fake",
+            extraction_external_enabled=provider == "openai",
+            openai_api_key="fixture-only",
+        )
+        runtime = (
+            sessionmaker(engine, expire_on_commit=False),
+            InMemoryObjectStorage(),
+            InMemoryObjectStorage("audit"),
+            settings,
+        )
+        monkeypatch.setattr(schema, "EXTRACTION_DATABASE_HEAD", PREVIOUS)
+        operation = start(runtime)
+        fixture = Provider()
+        fixture.failure = True
+        (attempt,) = jobs(runtime, operation)
+        worker(runtime, attempt, fixture)
+        control(runtime, operation)
+        assert status(runtime, operation)["phase"] == "awaiting_reconciliation"
+        with engine.connect() as connection:
+            assert connection.scalar(
+                text("""
+                SELECT reserved_usd IS NOT NULL AND settled_usd IS NULL
+                FROM extraction_document_dispatch
+            """)
+            )
+        command = ("-x", f"extraction_cutover={scratch_url.database}", "upgrade", "head")
+        if provider == "openai":
+            with pytest.raises(AssertionError, match="drained and settled provider work"):
+                _alembic(scratch_url, *command)
+        else:
+            _alembic(scratch_url, *command)
+            with engine.connect() as connection:
+                assert connection.scalar(text("SELECT count(*) FROM extraction_operations")) == 0
+                assert connection.scalar(text("SELECT count(*) FROM documents")) == 1
+    finally:
+        engine.dispose()
+
+
+def _protected_document_rows(connection):
+    # The disposable database has one seeded source. Compare the original rows verbatim.
+    return {
+        table: connection.scalars(text(f"SELECT to_jsonb(t) FROM {table} t ORDER BY id")).all()
+        for table in (
+            "projects",
+            "project_revisions",
+            "documents",
+            "revision_documents",
+            "document_pages",
+            "document_processing_runs",
+            "page_artifacts",
+            "document_classification_runs",
+            "classification_predictions",
+        )
+    }
+
+
+def _legacy_attempts(connection, binding, *, provider="openai"):
     # Seed historical billing boundary records while omitting retired planning payloads.
     connection.exec_driver_sql("""
         ALTER TABLE extraction_runs DISABLE TRIGGER extraction_direct_owner_required;
@@ -200,6 +326,7 @@ def _legacy_attempts(connection, binding):
             "run_id": uuid4(),
             "unit_id": uuid4(),
             "profile": profile,
+            "provider": provider,
             "stage": stage,
             "stages": json.dumps(stages),
             "error": error,
@@ -219,7 +346,7 @@ def _legacy_attempts(connection, binding):
                 status, started_at, finished_at
             )
             SELECT :run_id, document_id, :processing, id, :revision, :hash, 'fixture', :profile,
-                'fixture', :profile, :hash, :hash, 'openai', 'fixture', 'fixture', :hash,
+                'fixture', :profile, :hash, :hash, :provider, 'fixture', 'fixture', :hash,
                 '[1]', CAST(:stages AS jsonb), CAST(:artifacts AS jsonb), 'RUNNING', now(), NULL
             FROM revision_documents WHERE id=:association
         """),

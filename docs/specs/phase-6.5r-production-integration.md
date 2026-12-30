@@ -1176,9 +1176,57 @@ independently verified terminal Standard and Direct billing settlements
 from a restricted manifest. The normal Unified settlement and migration
 authorization gates still apply.
 
-Comprehensive end-to-end cutover verification remains I.7F.3. Deployment and
-live qualification require separate authorization.
+### I.7F.3 offline cutover qualification
 
+A terminal fake-provider attempt can have a recorded dispatch and no call
+telemetry if its worker was interrupted. The migration clears those mock
+outcomes, including terminal fake-only operations scheduled solely for
+reconciliation. Active runs and units still block cleanup for every provider.
+Chargeable outcomes still require settlement. During cancellation the control
+worker persists pending job cancellations before closing their run, so the
+database's terminal-state guard remains effective with autoflush disabled.
+
+An isolated PostgreSQL, Redis and MinIO stack ran the API, Celery document,
+classification, extraction and control workers, scheduler, production web
+build and restricted debugger. Synthetic multi-page and image-only uploads
+covered whole-document launch, page-subset re-extraction, processing, fake
+classification, designation and four-pole breaker handoff, batch ownership,
+calculation citations, review persistence, cancellation and navigation.
+The three-page fixture produced eight observations, six eligible units, five
+completed units and one missing batch result. An out-of-scope citation was
+rejected while its sibling value was retained. In the selected-page fallback
+case five effective Stage 2 units completed after the batch fell back to
+individual requests. The count-only batch remained in attempt history. PostgreSQL regressions separately covered
+verified common configurations, lease fencing, reservations, uncertain
+settlement, isolated audit failures and cached-page loss. Real Redis and MinIO
+tests covered standalone source preparation, worker interruption and spatial
+layout.
+
+Fresh and populated migration rehearsals preserved the protected project,
+revision, upload, processing, artifact, classification and engineering-state
+records. An induced FK interruption rolled back extraction cleanup and
+restored the original revision and guards. The 12-document Strategy D replay
+matched pre-cutover membership and request fingerprints. Six representative
+generation and count request shapes remained byte-identical to the approved
+pre-cutover controls. Obsolete extraction-only telemetry helpers and
+page-candidate types were removed, and visual fixtures now use the Unified
+contracts. Remaining legacy references are migration
+history, historical evaluations, old-state fixtures or independent
+classification/source-processing terminology.
+
+The Linux backend suite passed 1,511 tests. The Compose test skipped in that
+image passed on the host. The web and debugger UI suites passed 392 and 14
+tests respectively, and the debugger API suite passed 11, including a
+restricted MinIO read. The original Eaton and Teksan documents passed their
+local fake-response handoff regressions.
+
+Offline qualification supports a **GO for a separately authorized local
+development cutover** using the maintenance procedure. Four classification
+tests also fail on unchanged commit `268d261`: three assert the earlier
+classification enum contents, and one assumes the earlier classification
+provenance guard. Fake-provider qualification checks integration and control
+behaviour. Live provider compatibility and extraction quality remain separate
+from this gate.
 
 ## Appendix A. Recognition instructions
 

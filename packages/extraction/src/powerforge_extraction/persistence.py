@@ -1,13 +1,13 @@
-"""Append extraction attempts and telemetry inside the caller's transaction."""
+"""Append source-processing work units inside the caller's transaction."""
 
 from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from powerforge_extraction.contracts import AICallInput, WorkUnitInput
+from powerforge_extraction.contracts import WorkUnitInput
 from powerforge_extraction.enums import WorkUnitStatus
-from powerforge_extraction.models import ExtractionAICall, ExtractionRun, ExtractionWorkUnit
+from powerforge_extraction.models import ExtractionRun, ExtractionWorkUnit
 
 
 class ExtractionPersistence:
@@ -44,23 +44,3 @@ class ExtractionPersistence:
         )
         self.session.flush()
         return unit
-
-    def record_ai_call(self, work_unit_id: UUID, call: AICallInput) -> ExtractionAICall:
-        """Append technical telemetry even when the unit subsequently fails; no commit."""
-        call = AICallInput.model_validate(call.model_dump())
-        unit = self.session.get(ExtractionWorkUnit, work_unit_id)
-        if unit is None or unit.status != WorkUnitStatus.RUNNING:
-            raise ValueError("AI telemetry requires a running attempt")
-        row = ExtractionAICall(
-            **call.model_dump(exclude={"validation_diagnostics"}),
-            validation_diagnostics=[
-                issue.model_dump(mode="json") for issue in call.validation_diagnostics
-            ],
-            run_id=unit.run_id,
-            document_id=unit.document_id,
-            processing_run_id=unit.processing_run_id,
-            work_unit_id=unit.id,
-        )
-        self.session.add(row)
-        self.session.flush()
-        return row

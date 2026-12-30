@@ -343,7 +343,7 @@ def enqueue_attempt(session, run, unit_id=None, *, batch_id=None):
 def launch(
     session, settings, storage, project_id, revision_id, request_key, review_hash, selection
 ):
-    """Called inside the same revision-write lock as the legacy operation admission."""
+    """Called inside the revision-write lock for extraction admission."""
     check_enabled(settings)
     request_hash = identity_hash([MODE, review_hash, selection.model_dump(mode="json")])
     previous = session.get(OperationRequest, (revision_id, request_key))

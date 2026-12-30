@@ -851,6 +851,8 @@ def _progress(session, storage, settings, operation, item):
         for work in units:
             if work.status == US.PENDING:
                 _fail(work, now(session), "EXTRACTION_CANCELLED", cancel=True)
+        # Terminal runs cannot contain active jobs. The control worker disables autoflush.
+        session.flush()
     elif read_plan(session, run.id) is None and read_recognition(session, run.id) is not None:
         source = load_source(session, storage, run.id, allow_missing=True)
         plan = seal_plan(

@@ -228,16 +228,11 @@ class ExtractionReadService:
             "effective",
             "retryable",
             "stale",
-            "stage_outcome",
-            "result_sha256",
             "provider_calls",
             "usage",
             "latency_ms",
             "estimated_cost",
-            "stage_diagnostics",
-            "discrepancies",
             "validation_diagnostics",
-            "input_capacity",
             "assertion_validation",
         }
         audits = {
@@ -272,12 +267,7 @@ class ExtractionReadService:
                             k: getattr(r, k) for k in UnitResponse.model_fields if k not in computed
                         },
                         **_attempt_telemetry(calls.get(r.id), r.id in started_ids),
-                        "result_sha256": None,
                         "effective": r.id in effective_ids,
-                        "stage_outcome": None,
-                        "stage_diagnostics": [],
-                        "discrepancies": [],
-                        "input_capacity": (r.performance or {}).get("input_capacity"),
                         "assertion_validation": _assertion_validation(audits.get(r.id)),
                         "retryable": False,
                         "stale": r.status == WorkUnitStatus.RUNNING
