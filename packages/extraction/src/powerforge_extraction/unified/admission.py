@@ -246,8 +246,6 @@ class _Assertion(_Record):
     attribute: str = Field(min_length=1, max_length=128)
     conditions: _Note | None
     evidence: list[_Citation] = Field(min_length=1, max_length=MAX_CITATIONS)
-    reason: _Note
-    _reason = field_validator("reason")(meaningful)
 
     @field_validator("conditions")
     @classmethod
@@ -258,13 +256,23 @@ class _Assertion(_Record):
 
 
 class _Established(_Assertion):
-    origin: Literal["EXTRACTED", "INFERRED"]
+    origin: Literal["EXTRACTED"]
+    reason: None
     value: _Scalar
     unit: str | None
 
 
+class _Inferred(_Assertion):
+    origin: Literal["INFERRED"]
+    value: _Scalar
+    unit: str | None
+    reason: _Note
+    _reason = field_validator("reason")(meaningful)
+
+
 class _Calculated(_Assertion):
     origin: Literal["CALCULATED"]
+    reason: None
     value: _Numeric | _Int
     unit: str | None
     relationship: _Note
@@ -274,13 +282,15 @@ class _Calculated(_Assertion):
 
 class _Unresolved(_Assertion):
     origin: Literal["UNRESOLVED"]
+    reason: _Note
+    _reason = field_validator("reason")(meaningful)
     value: None
     unit: None
 
 
 _ASSERTIONS = {
     "EXTRACTED": _Established,
-    "INFERRED": _Established,
+    "INFERRED": _Inferred,
     "CALCULATED": _Calculated,
     "UNRESOLVED": _Unresolved,
 }

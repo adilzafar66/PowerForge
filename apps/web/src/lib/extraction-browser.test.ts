@@ -64,6 +64,17 @@ describe("unified data in the common equipment browser", () => {
     ]);
   });
 
+  it("reads null reasons and conditions while preserving historical rationales", () => {
+    const current = {
+      ...first, proposal: { ...first.proposal, reason: null, conditions: null },
+    };
+    const equipment = documentEquipment({ ...results, claims: [current, second] }, registry).get("tx")!;
+    expect(equipment.observations[0].rationale).toBeNull();
+    expect(equipment.observations[0].condition).toBeNull();
+    expect(equipment.observations[1].rationale).toBe(second.proposal.reason);
+    expect(equipment.observations[1].condition).toBe("Alternate duty");
+  });
+
   it("filters equipment by recognition pages and attributes by their own citations without clipping evidence", () => {
     const equipment = documentEquipment(results, registry);
     const pageOne = filterDocumentEquipment(equipment, {}, 1);

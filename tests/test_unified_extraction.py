@@ -131,8 +131,8 @@ def _content(request):
 
 def test_normative_resources_and_catalogue_note():
     assert PROFILE.recognition_prompt_version == "i7g1a-inventory-v3"
-    assert PROFILE.attribute_prompt_version == "i7g1b-attributes-v2"
-    assert PROFILE.attribute_schema_version == "multi-page-assertions-v2"
+    assert PROFILE.attribute_prompt_version == "i7g1c-attributes-v3"
+    assert PROFILE.attribute_schema_version == "multi-page-assertions-v3"
     assert content_hash(RECOGNITION_PROMPT) == (
         "d6808ce2d0343c8c802f9f52df0482ac2e4c40d1e7ca85f4f459e815b20cf153"
     )
@@ -140,13 +140,13 @@ def test_normative_resources_and_catalogue_note():
         "621757347f3e1eca75905dc87f69120af6383705974f7bbe5011ee31863653dc"
     )
     assert content_hash(ATTRIBUTE_PROMPT) == (
-        "6cae201134b6de055ab347f56716822a71e666b04133b52abfda7f033cebdfcc"
+        "46840a57ca8efefde2b60f27d930c99c8f2b50052da290391ff97dba172008f5"
     )
     assert identity_hash(response_format("recognition")) == (
         "92e609bd1de4de97021743e1abb8a0f9afdd3b15600b12ea6054ae84124ef342"
     )
     assert identity_hash(response_format("attributes")) == (
-        "09805e50bb8b60b52a02b586d06d4e793a86c2782887e143ed296ba42c1e5d56"
+        "07cbcb7ec0fd1eb060f599a48a0316f566bbe53eaa5e340a79bf18c6d26e72ca"
     )
     overrides = files("powerforge_extraction.unified").joinpath("resources/overrides.toml")
     assert identity_hash(tomllib.loads(overrides.read_text(encoding="utf-8"))) == (
@@ -379,14 +379,18 @@ def _assertion(attribute, value, unit, **changes):
         "unit": unit,
         "origin": "EXTRACTED",
         "conditions": None,
-        "reason": "Listed for selected equipment",
+        "reason": (
+            "Engineering basis for the reported evidence"
+            if changes.get("origin") in {"INFERRED", "UNRESOLVED"}
+            else None
+        ),
         "evidence": [{"page": 1, "anchor": "Selected device schedule rating row"}],
     } | changes
 
 
 def test_attributes_keep_qualifiers_and_reject_only_invalid_siblings(source):
     req = _attribute_request(source, _row(equipment_type="LV_BREAKER"))
-    printed = _assertion("catalog_number", "PDG23P0035", None, reason="Printed code lacks suffixes")
+    printed = _assertion("catalog_number", "PDG23P0035", None)
     scheduled = _assertion("interrupting_rating", 25, "kA", conditions="Project schedule")
     catalogued = _assertion("interrupting_rating", 35, "kA", conditions="Catalogue P, 600 Vac")
     null = _assertion(
@@ -982,3 +986,60 @@ def test_production_caps_batches_at_four_and_rebuilds_members_in_sealed_order(so
             [(member.equipment_id, member.control.identity) for member in current.members],
         ]
     )
+
+
+@pytest.mark.parametrize(
+    ("origin", "reason", "accepted"),
+    [
+        ("EXTRACTED", None, True),
+        ("EXTRACTED", "A narrative explanation", False),
+        ("INFERRED", "Voltage follows from the documented winding connection", True),
+        ("INFERRED", None, False),
+        ("INFERRED", "See page 1", False),
+        ("CALCULATED", None, True),
+        ("CALCULATED", "A narrative explanation", False),
+        ("UNRESOLVED", "Two source voltages conflict for the same configuration", True),
+        ("UNRESOLVED", None, False),
+        ("UNRESOLVED", "Not specified", False),
+    ],
+)
+def test_reason_requirements_follow_assertion_origin(source, origin, reason, accepted):
+    request = _attribute_request(source, _row(equipment_type="BUS"))
+    assertion = _assertion("nominal_voltage", 208, "V", origin=origin, reason=reason)
+    if origin == "UNRESOLVED":
+        assertion.update(value=None, unit=None)
+    if origin == "CALCULATED":
+        assertion.update(
+            relationship="Voltage equals the reported contribution",
+            inputs=[
+                {
+                    "name": "Reported voltage",
+                    "value": 208,
+                    "unit": "V",
+                    "evidence": [{"page": 1, "anchor": "Selected bus voltage 208 V"}],
+                }
+            ],
+        )
+    good = _assertion("nominal_voltage", 600, "V", conditions="Alternate operating voltage")
+    result = admit_attributes(request, _provider({"assertions": [assertion, good]}))
+    assert result.status == ("completed" if accepted else "partial")
+    assert [a.submitted for a in result.assertions] == ([assertion, good] if accepted else [good])
+    for item in (assertion, good):
+        item["evidence"] = []
+    assert (
+        admit_attributes(request, _provider({"assertions": [assertion, good]})).status == "invalid"
+    )
+
+
+@pytest.mark.parametrize("origin", ["EXTRACTED", "INFERRED"])
+@pytest.mark.parametrize(
+    "condition",
+    [None, "At 600 V", "Delta winding configuration", "1000 kVA, 600 V reference base"],
+)
+def test_optional_conditions_preserve_source_qualifications(source, origin, condition):
+    request = _attribute_request(source, _row(equipment_type="BUS"))
+    assertion = _assertion("nominal_voltage", 600, "V", origin=origin, conditions=condition)
+    result = admit_attributes(request, _provider({"assertions": [assertion]}))
+    assert result.status == "completed"
+    assert result.assertions[0].submitted == assertion
+    assert result.assertions[0].canonical_value == "0.6"

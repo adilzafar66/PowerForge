@@ -9,7 +9,12 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 
-from powerforge_extraction.unified.admission import _ASSERTIONS, _Unresolved
+from powerforge_extraction.unified.admission import (
+    _ASSERTIONS,
+    _Calculated,
+    _Established,
+    _Unresolved,
+)
 from powerforge_extraction.unified.persistence import CLAIMS, read_claims
 from test_migration_0006 import scratch_url as scratch_url
 from test_unified_execution import Provider, control, jobs, start, worker
@@ -20,7 +25,10 @@ from test_unified_extraction import _assertion
 pytestmark = pytest.mark.integration
 
 
-def test_document_and_batch_results_are_visible_with_only_debugger_grants(runtime, monkeypatch):
+@pytest.mark.parametrize("origin", ["EXTRACTED", "CALCULATED", "UNRESOLVED"])
+def test_document_and_batch_results_are_visible_with_only_debugger_grants(
+    runtime, monkeypatch, origin
+):
     debugger = Path(__file__).resolve().parents[1] / "tools" / "extraction-debugger"
     monkeypatch.syspath_prepend(str(debugger))
     from queries import attempt_detail, list_attempts
@@ -34,7 +42,25 @@ def test_document_and_batch_results_are_visible_with_only_debugger_grants(runtim
         reason="Two ratings conflict at the same operating point",
         conditions="At the scheduled operating point",
     )
-    historical = conflict | {"needed_evidence": "Original panel nameplate"}
+    if origin != "UNRESOLVED":
+        conflict.update(origin=origin, value=208, unit="V")
+    if origin == "CALCULATED":
+        conflict.update(
+            relationship="Voltage equals the documented contribution",
+            inputs=[
+                {
+                    "name": "Documented voltage",
+                    "value": 208,
+                    "unit": "V",
+                    "evidence": [{"page": 1, "anchor": "Bus rated voltage 208 V"}],
+                }
+            ],
+        )
+    historical = (
+        conflict | {"needed_evidence": "Original panel nameplate"}
+        if origin == "UNRESOLVED"
+        else conflict
+    )
     provider = Provider(assertions=[historical])
     recognition = jobs(runtime, operation)[0]
     worker(runtime, recognition, provider)
@@ -44,8 +70,22 @@ def test_document_and_batch_results_are_visible_with_only_debugger_grants(runtim
     class LegacyUnresolved(_Unresolved):
         needed_evidence: str
 
+    class LegacyEstablished(_Established):
+        reason: str
+
+    class LegacyCalculated(_Calculated):
+        reason: str
+
     with monkeypatch.context() as patch:
-        patch.setitem(_ASSERTIONS, "UNRESOLVED", LegacyUnresolved)
+        patch.setitem(
+            _ASSERTIONS,
+            origin,
+            {
+                "EXTRACTED": LegacyEstablished,
+                "CALCULATED": LegacyCalculated,
+                "UNRESOLVED": LegacyUnresolved,
+            }[origin],
+        )
         worker(runtime, batch, provider)
 
     with runtime[0]() as session:

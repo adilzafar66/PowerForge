@@ -48,6 +48,12 @@ scope is established. Preserve associations between related
 quantities and distinguish equipment ratings from operating
 conditions and configured settings.
 
+Use conditions only for source-supported qualifications governing
+value applicability, such as voltage, duration, operating mode,
+configuration or reference base. Otherwise return null. Keep
+equipment identifiers, circuit positions, source references and
+general explanatory information out of conditions.
+
 Prefer explicitly established values. Use established engineering
 knowledge, including equipment-specific knowledge where justified,
 to infer or calculate missing information from applicable source
@@ -68,6 +74,10 @@ Use UNRESOLVED only when the source directly reports conflicting
 or ambiguous attribute values or values that cannot be represented
 by the registry. Preserve the relevant source information and
 explain why a reliable value cannot be established.
+
+Provide a concise engineering rationale for INFERRED and UNRESOLVED
+assertions only. For EXTRACTED and CALCULATED assertions, return
+null for reason.
 
 Cite the original PDF page number and a precise textual or visual
 anchor for each supporting value, selection, qualification and

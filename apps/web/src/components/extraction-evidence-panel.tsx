@@ -517,7 +517,7 @@ function AttributeRow({ candidate, name, grouped, expanded, browser, onSelect, o
       <Disclosure label="Attribute details">
         <div className="mt-2 space-y-2.5">
           <KeyValueList items={details} />
-          {a.rationale && <p className="m-0 [overflow-wrap:anywhere]"><strong>Rationale</strong> {a.rationale}</p>}
+          {a.rationale?.trim() && <p className="m-0 [overflow-wrap:anywhere]"><strong>Rationale</strong> {a.rationale}</p>}
           {a.document?.claim.proposal.relationship && <p className="m-0 [overflow-wrap:anywhere]"><strong>Calculation</strong> {a.document.claim.proposal.relationship}</p>}
           {!!a.inputs.length && <ol className="m-0 list-decimal pl-4 [overflow-wrap:anywhere]" aria-label="Calculation inputs">
             {a.inputs.map((input, index) => <li key={index}>

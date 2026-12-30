@@ -234,9 +234,9 @@ Each assertion has one request-bound extraction unit with explicit applicability
 
 | Origin | Required meaning and content |
 |---|---|
-| EXTRACTED | Explicit source information, including semantic decomposition. Preserve source value, unit and qualifications. |
+| EXTRACTED | Explicit source information, including semantic decomposition. Preserve source value, unit and qualifications. Reason is null. |
 | INFERRED | A defensible engineering conclusion with a specific reason beyond restating a citation. Preserve input evidence and uncertainty. |
-| CALCULATED | Numerical result with relationship, distinct named inputs, values, units and evidence for each input. Verify arithmetic and applicability independently. |
+| CALCULATED | Numerical result with relationship, distinct named inputs, values, units and evidence for each input. Reason is null. Verify arithmetic and applicability independently. |
 | UNRESOLVED | The source directly reports conflicting or ambiguous attribute values, or a value the registry cannot represent. Both value and unit are null. Retain reason, citations and conditions. |
 | Omitted | The attribute is missing or inapplicable, or its value cannot be established by extraction, defensible engineering inference or calculation and does not meet the unresolved rule. |
 
@@ -1316,6 +1316,16 @@ No database migration is required. The new versions and request texts change
 the Unified profile fingerprint. Drain earlier-fingerprint work before
 deploying the new profile.
 
+### I.7G.1C Conditions and rationale
+
+Stage 2 uses `i7g1c-attributes-v3` and `multi-page-assertions-v3`.
+All request scopes include the conditions and rationale paragraphs in Appendix B.
+EXTRACTED and CALCULATED assertions require a null reason. INFERRED and
+UNRESOLVED assertions require a meaningful reason. Every assertion retains
+evidence. Calculations retain their relationship and inputs. Conditions
+remain source-reported applicability qualifications without local text heuristics.
+Historical proposals remain readable without rewriting data or requiring a migration.
+
 ## Appendix A. Recognition instructions
 
 The following blocks are normative. Use LF line endings and omit the final display newline from both blocks. Preserve the registry guide and its order.
@@ -1420,6 +1430,12 @@ scope is established. Preserve associations between related
 quantities and distinguish equipment ratings from operating
 conditions and configured settings.
 
+Use conditions only for source-supported qualifications governing
+value applicability, such as voltage, duration, operating mode,
+configuration or reference base. Otherwise return null. Keep
+equipment identifiers, circuit positions, source references and
+general explanatory information out of conditions.
+
 Prefer explicitly established values. Use established engineering
 knowledge, including equipment-specific knowledge where justified,
 to infer or calculate missing information from applicable source
@@ -1440,6 +1456,10 @@ Use UNRESOLVED only when the source directly reports conflicting
 or ambiguous attribute values or values that cannot be represented
 by the registry. Preserve the relevant source information and
 explain why a reliable value cannot be established.
+
+Provide a concise engineering rationale for INFERRED and UNRESOLVED
+assertions only. For EXTRACTED and CALCULATED assertions, return
+null for reason.
 
 Cite the original PDF page number and a precise textual or visual
 anchor for each supporting value, selection, qualification and
@@ -1808,10 +1828,8 @@ Each JSON block is the complete value of the request's `text` field. Retain sche
               "type": "string"
             },
             "reason": {
-              "maxLength": 600,
-              "minLength": 3,
               "title": "Reason",
-              "type": "string"
+              "type": "null"
             },
             "relationship": {
               "maxLength": 600,
@@ -2012,18 +2030,13 @@ Each JSON block is the complete value of the request's `text` field. Retain sche
               "type": "array"
             },
             "origin": {
-              "enum": [
-                "EXTRACTED",
-                "INFERRED"
-              ],
+              "const": "EXTRACTED",
               "title": "Origin",
               "type": "string"
             },
             "reason": {
-              "maxLength": 600,
-              "minLength": 3,
               "title": "Reason",
-              "type": "string"
+              "type": "null"
             },
             "unit": {
               "anyOf": [
@@ -2129,6 +2142,90 @@ Each JSON block is the complete value of the request's `text` field. Retain sche
           ],
           "title": "UnresolvedAssertion",
           "type": "object"
+        },
+        "InferredAssertion": {
+          "additionalProperties": false,
+          "properties": {
+            "attribute": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Attribute",
+              "type": "string"
+            },
+            "conditions": {
+              "anyOf": [
+                {
+                  "maxLength": 600,
+                  "minLength": 3,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Conditions"
+            },
+            "evidence": {
+              "items": {
+                "$ref": "#/$defs/Citation"
+              },
+              "maxItems": 12,
+              "minItems": 1,
+              "title": "Evidence",
+              "type": "array"
+            },
+            "origin": {
+              "const": "INFERRED",
+              "title": "Origin",
+              "type": "string"
+            },
+            "reason": {
+              "maxLength": 600,
+              "minLength": 3,
+              "title": "Reason",
+              "type": "string"
+            },
+            "unit": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unit"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "maxLength": 600,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": -9223372036854775808,
+                  "type": "integer"
+                }
+              ],
+              "title": "Value"
+            }
+          },
+          "required": [
+            "attribute",
+            "conditions",
+            "evidence",
+            "origin",
+            "value",
+            "unit",
+            "reason"
+          ],
+          "title": "InferredAssertion",
+          "type": "object"
         }
       },
       "additionalProperties": false,
@@ -2138,6 +2235,9 @@ Each JSON block is the complete value of the request's `text` field. Retain sche
             "anyOf": [
               {
                 "$ref": "#/$defs/EstablishedAssertion"
+              },
+              {
+                "$ref": "#/$defs/InferredAssertion"
               },
               {
                 "$ref": "#/$defs/CalculatedAssertion"
