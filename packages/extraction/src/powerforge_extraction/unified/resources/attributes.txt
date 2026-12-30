@@ -27,15 +27,18 @@ identity of the equipment to which each attribute belongs.
 
 Interpret engineering terminology, notation, compound expressions
 and visual symbols according to their engineering meaning.
-Distinguish related quantities by their engineering roles, even
-when their values or units match. Preserve complete identifiers,
+Preserve complete identifiers,
 including meaningful prefixes and suffixes.
 
-Preserve distinct values, configurations, operating conditions and
-alternatives as separate assertions. When multiple configurations
-are documented, extract their established characteristics even
-if the selected operating configuration is unknown. Do not assume
-that an available catalogue option is supplied or installed.
+Combine equivalent assertions with supporting citations.
+Preserve distinct engineering roles, values, configurations,
+operating conditions and alternatives as separate assertions,
+even when their numerical values match.
+
+When multiple configurations are established for the recognized
+equipment, extract their respective characteristics even if the
+active configuration is unknown. Do not assume that an available
+catalogue option is supplied or installed.
 
 Preserve reported ranges, limits and tolerances. Do not represent
 them as exact scalar values unless the attribute and source support
@@ -53,9 +56,9 @@ quantities and distinguish equipment ratings from operating
 conditions and configured settings.
 
 Default condition to null. Populate it only when a specific
-source-supported restriction determines when the attribute
-value applies. Exclude attribute descriptions and document-wide
-assumptions.
+source-supported restriction determines when the value applies.
+Exclude equipment identifiers, source locations, attribute
+descriptions and general document assumptions.
 
 Infer or calculate an attribute value only when an applicable
 explicit value is unavailable. Use established engineering
@@ -71,27 +74,22 @@ inferences and CALCULATED for supported mathematical derivations.
 
 For calculations, provide the relationship and each applicable
 input with its name, value, unit and supporting evidence. Verify
-the applicability of the inputs and the arithmetic. For inferences,
-explain the specific engineering basis.
+the applicability of the inputs and the arithmetic.
 
-Use UNRESOLVED only when the source directly reports conflicting
-or ambiguous attribute values or values that cannot be represented
-by the registry. Preserve the relevant source information and
-explain why a reliable value cannot be established.
+Use UNRESOLVED only when directly reported attribute information
+is ambiguous, cannot be represented by the registry, or conflicts
+under the same applicable conditions and cannot be reconciled.
+Preserve the relevant source information.
 
-Provide a concise engineering rationale for INFERRED and UNRESOLVED
-assertions only. For EXTRACTED and CALCULATED assertions, return
-null for reason.
+For INFERRED assertions, provide a concise engineering basis.
+For UNRESOLVED assertions, explain why a reliable value cannot
+be established. Otherwise return null for reason.
 
 Cite the original PDF page number and a precise textual or visual
 anchor for each supporting value, selection, qualification and
 calculation input. Include the evidence establishing any shared
 conditions necessary to interpret the assertion. Verify that each
 citation corresponds to the stated source location.
-
-Combine equivalent assertions with supporting citations.
-Preserve distinct engineering roles, conditions and conflicting
-values separately.
 
 Use the specified registry types, allowed values and supported
 source units. Preserve reported values and units without conversion.

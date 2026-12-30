@@ -131,7 +131,7 @@ def _content(request):
 
 def test_normative_resources_and_catalogue_note():
     assert PROFILE.recognition_prompt_version == "i7g1a-inventory-v3"
-    assert PROFILE.attribute_prompt_version == "i7g1c-attributes-v5"
+    assert PROFILE.attribute_prompt_version == "i7g1c-attributes-v6"
     assert PROFILE.attribute_schema_version == "multi-page-assertions-v3"
     assert content_hash(RECOGNITION_PROMPT) == (
         "d6808ce2d0343c8c802f9f52df0482ac2e4c40d1e7ca85f4f459e815b20cf153"
@@ -140,7 +140,7 @@ def test_normative_resources_and_catalogue_note():
         "621757347f3e1eca75905dc87f69120af6383705974f7bbe5011ee31863653dc"
     )
     assert content_hash(ATTRIBUTE_PROMPT) == (
-        "022b1a21bb340fe54c1c513186a7c971e4e52106ef61ef9926a87c93a64eb330"
+        "95baca3374684e30825b35515ba195527818a203eeb57633402eff2916c96714"
     )
     assert identity_hash(response_format("recognition")) == (
         "92e609bd1de4de97021743e1abb8a0f9afdd3b15600b12ea6054ae84124ef342"
