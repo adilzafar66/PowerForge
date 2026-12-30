@@ -100,6 +100,70 @@ def test_fresh_cutover_install_does_not_require_legacy_settlement_manifest(scrat
         engine.dispose()
 
 
+def test_stage_model_upgrade_preserves_and_resumes_an_authorized_run(scratch_url, monkeypatch):
+    from dataclasses import replace
+
+    from powerforge_extraction.unified import launch
+
+    predecessor = "65_0026_document_only"
+    _alembic(scratch_url, "upgrade", predecessor)
+    engine = create_engine(scratch_url)
+    try:
+        runtime = (
+            sessionmaker(engine, expire_on_commit=False),
+            InMemoryObjectStorage(),
+            InMemoryObjectStorage("audit"),
+            Settings(_env_file=None, extraction_use_fake_provider=True),
+        )
+        prepare = launch.prepare_preview
+
+        def old_preview(*args):
+            preview = prepare(*args)
+            return replace(
+                preview, policy={k: v for k, v in preview.policy.items() if k != "stages"}
+            )
+
+        with monkeypatch.context() as patch:
+            patch.setattr(schema, "EXTRACTION_DATABASE_HEAD", predecessor)
+            patch.setattr(launch, "prepare_preview", old_preview)
+            operation = start(runtime)
+            (attempt,) = jobs(runtime, operation)
+        _alembic(scratch_url, "upgrade", "head")
+        assert [job.id for job in jobs(runtime, operation)] == [attempt.id]
+        provider = Provider()
+        replacement = (
+            *runtime[:3],
+            runtime[3].model_copy(
+                update={
+                    "extraction_stage1_model": "gpt-6-luna",
+                    "extraction_stage2_model": "gpt-6-luna",
+                }
+            ),
+        )
+        worker(replacement, attempt, provider)
+        control(replacement, operation)
+        (batch,) = jobs(replacement, operation, "ATTRIBUTE_EXTRACTION")
+        worker(replacement, batch, provider)
+        control(replacement, operation)
+        assert status(runtime, operation)["phase"] == "settled"
+        assert {json.loads(wire)["model"] for wire in provider.generated} == {"gpt-6.1-terra"}
+
+        luna_operation = start(replacement)
+        (luna_attempt,) = jobs(replacement, luna_operation)
+        worker(replacement, luna_attempt, provider)
+        assert json.loads(provider.generated[-1])["model"] == "gpt-6-luna"
+        with engine.connect() as connection:
+            assert (
+                connection.scalar(
+                    text("SELECT model FROM extraction_runs WHERE id=:id"),
+                    {"id": luna_attempt.run_id},
+                )
+                == "gpt-6-luna"
+            )
+    finally:
+        engine.dispose()
+
+
 def test_cutover_requires_and_retains_attempt_bound_legacy_settlements(scratch_url, tmp_path):
     _alembic(scratch_url, "upgrade", PREVIOUS)
     engine = create_engine(scratch_url)

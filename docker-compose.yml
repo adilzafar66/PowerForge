@@ -20,6 +20,27 @@ x-extraction-settings: &extraction-settings
   EXTRACTION_REDISPATCH_SECONDS: ${EXTRACTION_REDISPATCH_SECONDS:-30}
   EXTRACTION_RECOVERY_INTERVAL_SECONDS: ${EXTRACTION_RECOVERY_INTERVAL_SECONDS:-15}
 
+x-extraction-stage-models: &extraction-stage-models
+  EXTRACTION_MODEL_REGISTRY: /etc/powerforge/extraction-models.toml
+  EXTRACTION_STAGE1_PROVIDER: ${EXTRACTION_STAGE1_PROVIDER:-openai}
+  EXTRACTION_STAGE1_MODEL: ${EXTRACTION_STAGE1_MODEL:-gpt-6.1-terra}
+  EXTRACTION_STAGE1_REASONING_EFFORT: ${EXTRACTION_STAGE1_REASONING_EFFORT:-low}
+  EXTRACTION_STAGE1_MAX_OUTPUT_TOKENS: ${EXTRACTION_STAGE1_MAX_OUTPUT_TOKENS:-32768}
+  EXTRACTION_STAGE1_TIMEOUT_SECONDS: ${EXTRACTION_STAGE1_TIMEOUT_SECONDS:-}
+  EXTRACTION_STAGE2_PROVIDER: ${EXTRACTION_STAGE2_PROVIDER:-openai}
+  EXTRACTION_STAGE2_MODEL: ${EXTRACTION_STAGE2_MODEL:-gpt-6.1-terra}
+  EXTRACTION_STAGE2_REASONING_EFFORT: ${EXTRACTION_STAGE2_REASONING_EFFORT:-low}
+  EXTRACTION_STAGE2_MAX_OUTPUT_TOKENS: ${EXTRACTION_STAGE2_MAX_OUTPUT_TOKENS:-32768}
+  EXTRACTION_STAGE2_TIMEOUT_SECONDS: ${EXTRACTION_STAGE2_TIMEOUT_SECONDS:-}
+
+x-extraction-model-registry: &extraction-model-registry
+  - type: bind
+    source: ${EXTRACTION_MODEL_REGISTRY_FILE:-./packages/extraction/src/powerforge_extraction/unified/resources/models.toml}
+    target: /etc/powerforge/extraction-models.toml
+    read_only: true
+    bind:
+      create_host_path: false
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -74,8 +95,9 @@ services:
     build:
       context: .
       dockerfile: services/api/Dockerfile
+    volumes: *extraction-model-registry
     environment:
-      <<: *extraction-settings
+      <<: [*extraction-stage-models, *extraction-settings]
       AI_PROVIDER: openai
       DATABASE_URL: postgresql+psycopg://powerforge:powerforge@postgres:5432/powerforge
       REDIS_URL: redis://redis:6379/0
@@ -160,8 +182,9 @@ services:
         esac
         exec celery -A "$${CELERY_APP}" worker --loglevel=INFO --pool=prefork \
           --concurrency="$${EXTRACTION_WORKER_CONCURRENCY}" -Q "$${CELERY_QUEUE}"
+    volumes: *extraction-model-registry
     environment:
-      <<: *extraction-settings
+      <<: [*extraction-stage-models, *extraction-settings]
       EXTRACTION_WORKER_CONCURRENCY: ${EXTRACTION_WORKER_CONCURRENCY:-1}
       AI_PROVIDER: openai
       REDIS_URL: redis://redis:6379/0
@@ -243,8 +266,9 @@ services:
         WORKER_PACKAGE: extraction-worker
         CELERY_APP: extraction_worker.control
     command: celery -A extraction_worker.control worker --loglevel=INFO --pool=prefork --concurrency=1 -Q extraction_control
+    volumes: *extraction-model-registry
     environment:
-      <<: *extraction-settings
+      <<: [*extraction-stage-models, *extraction-settings]
       AI_CLASSIFICATION_ENABLED: "false"
       DATABASE_URL: postgresql+psycopg://powerforge:powerforge@postgres:5432/powerforge
       REDIS_URL: redis://redis:6379/0

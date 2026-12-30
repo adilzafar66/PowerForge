@@ -76,6 +76,7 @@ class ResponseAudit(Base):
     run_id: Mapped[UUID]
     document_page_id: Mapped[UUID | None]
     stage: Mapped[str] = mapped_column(server_default="ATTRIBUTE_EXTRACTION")
+    execution_profile: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
     request_hash: Mapped[str]
     attribute_reasoning_effort: Mapped[str | None]
     output_version: Mapped[str | None]

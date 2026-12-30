@@ -93,6 +93,32 @@ function launch(onStarted = vi.fn()) {
   return within(screen.getByRole("dialog", { name: "Start extraction" }));
 }
 
+it("shows the two authorized stage models and rates", async () => {
+  vi.mocked(previewExtractionOperation).mockImplementation(async (_scope, selection) => {
+    const preview = makePreview(selection);
+    const terra = {
+      provider: "openai", model: "gpt-6.1-terra", reasoning_effort: "low",
+      max_output_tokens: 32768, timeout_seconds: 100, fingerprint: "terra-stage",
+      pricing: preview.pricing,
+    };
+    return {
+      ...preview,
+      stages: {
+        EQUIPMENT_RECOGNITION: terra,
+        ATTRIBUTE_EXTRACTION: {
+          ...terra, model: "gpt-6-luna", reasoning_effort: "high", fingerprint: "luna-stage",
+          pricing: { input_per_million: "0.10", cached_input_per_million: "0.01", output_per_million: "0.50" },
+        },
+      },
+    };
+  });
+  const modal = launch();
+  expect(await modal.findByText("gpt-6.1-terra · low")).toBeVisible();
+  expect(modal.getByText("gpt-6-luna · high")).toBeVisible();
+  expect(modal.getByText("0.10 input · 0.01 cached · 0.50 output")).toBeVisible();
+  expect(modal.getByRole("checkbox", { name: /sending selected page images and native text to OpenAI/ })).toBeEnabled();
+});
+
 it("reviews explicit page ranges and starts only after consent", async () => {
   const user = userEvent.setup();
   const started = vi.fn();

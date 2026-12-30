@@ -1,4 +1,5 @@
 import { request } from "@/lib/api";
+import type { StageModels } from "@/lib/extraction-operations";
 import type { CellState } from "@/lib/document-presentation";
 import { documentViewerHref } from "@/lib/workspace-navigation";
 
@@ -128,6 +129,7 @@ export type RunAttempt = {
 };
 export type AssertionCounts = { received: number; accepted: number; quarantined: number };
 export type RunDetail = {
+  stages?: StageModels | null;
   run: HistoryRun;
   operation_id?: string | null;
   settled_document_cost_usd?: string | null;

@@ -77,4 +77,6 @@ of old extraction results. Incomplete, duplicate or mismatched entries abort
 the transaction. Active work and unsettled Unified reservations still block
 the migration. Use the Unified reconciliation workflow for Unified attempts.
 
-An installation already at `65_0026_document_only` does not rerun the cleanup.
+An installation already at `65_0026_document_only` skips the cleanup. The
+subsequent `65_0027_stage_models` upgrade preserves existing Unified results.
+Reapply the restricted debugger grants after upgrading if the debugger is installed.

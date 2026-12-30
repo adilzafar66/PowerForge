@@ -174,6 +174,7 @@ def plan_extraction(
     *,
     limits: TransportLimits = NO_TRANSPORT_LIMITS,
     verified_configurations: tuple[VerifiedConfiguration, ...] = (),
+    configuration=None,
 ) -> ExtractionPlan:
     """Route all eligible subjects in original ordinal order from admitted source descriptions."""
     if source.identity != recognition.source_identity:
@@ -198,15 +199,11 @@ def plan_extraction(
     for key, row in eligible.items():
         if row.ordinal in decisions:
             continue
-        configuration = configurations.get(key)
-        member_ids = configuration.member_ids if configuration else (key,)
+        verified = configurations.get(key)
+        member_ids = verified.member_ids if verified else (key,)
         member_pages = {page for member in member_ids for page in associated[member]}
         # A group row's own sources are its reported common scope, without verification credit.
-        evidence = (
-            configuration.evidence
-            if configuration
-            else (row.sources if row.kind == "group" else ())
-        )
+        evidence = verified.evidence if verified else (row.sources if row.kind == "group" else ())
         unit_id = None
         if not member_pages <= available:
             status, reason = "held", "source_blocks_unavailable"
@@ -218,6 +215,7 @@ def plan_extraction(
                     occurrence_ids=member_ids,
                     common_selection=evidence,
                     limits=limits,
+                    configuration=configuration,
                 )
             except RequestCapacityError as exc:
                 status, reason = "held", exc.code

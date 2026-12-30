@@ -14,7 +14,7 @@ from uuid import UUID, uuid4
 
 import pymupdf
 import pytest
-from sqlalchemy import insert, select
+from sqlalchemy import insert, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import sessionmaker
 
@@ -36,6 +36,7 @@ from powerforge_extraction.orchestration import ExtractionCoordinator
 from powerforge_extraction.response_audit import ResponseAudit
 from powerforge_extraction.unified import execution as execute
 from powerforge_extraction.unified import launch
+from powerforge_extraction.unified.models import ATTRIBUTES, RECOGNITION, baseline_stage
 from powerforge_extraction.unified.persistence import (
     CITATIONS,
     read_claims,
@@ -97,7 +98,7 @@ class Provider:
             }
         else:
             payload = {"assertions": self.assertions}
-        raw = json.loads(_provider(payload))
+        raw = json.loads(_provider(payload, model=request["model"]))
         raw["usage"] = {
             "input_tokens": 100,
             "output_tokens": 50,
@@ -243,7 +244,7 @@ def jobs(runtime, operation_id, stage=None):
 
 def worker(runtime, item, provider):
     factory, storage, audit, settings = runtime
-    execute.execute_unit(item.id, factory, storage, settings, lambda: provider, lambda *_: audit)
+    execute.execute_unit(item.id, factory, storage, settings, lambda _: provider, lambda *_: audit)
 
 
 def control(runtime, operation_id):
@@ -294,6 +295,97 @@ def test_unified_recognizes_routes_extracts_and_persists(runtime):
     with runtime[0]() as session:
         assert len(read_claims(session, recognition[0].run_id)) == 2
         assert session.get(ResponseAudit, recognition[0].id).document_page_id is None
+
+
+def test_mixed_stages_bind_requests_and_settle_at_original_rates(runtime, tmp_path):
+    from powerforge_extraction.models import ExtractionAICall
+    from powerforge_extraction.unified.models import REGISTRY_PATH
+
+    registry = tmp_path / "models.toml"
+    registry.write_text(REGISTRY_PATH.read_text())
+    settings = runtime[3].model_copy(
+        update={
+            "extraction_model_registry": str(registry),
+            "extraction_stage2_model": "gpt-6-luna",
+            "extraction_stage2_reasoning_effort": "high",
+            "extraction_stage2_max_output_tokens": 20000,
+            "extraction_stage2_timeout_seconds": 130,
+        }
+    )
+    configured = (*runtime[:3], settings)
+    op = start(configured, ceiling="0.1646")
+    (recognition,) = jobs(configured, op)
+    provider = Provider()
+    seen = []
+
+    def dispatch(job):
+        def transport(config):
+            seen.append(config)
+            return provider
+
+        execute.execute_unit(
+            job.id, *configured[:2], configured[3], transport, lambda *_: configured[2]
+        )
+
+    # The deployment registry is intentionally unavailable by the time the work is delivered.
+    registry.unlink()
+    configured = (*configured[:3], settings.model_copy(update={"extraction_timeout_seconds": 110}))
+    dispatch(recognition)
+    control(configured, op)
+    (attributes,) = jobs(configured, op, ATTRIBUTES)
+    dispatch(attributes)
+    control(configured, op)
+    assert [job.model for job in seen] == ["gpt-6.1-terra", "gpt-6-luna"]
+    assert [job.timeout_seconds for job in seen] == [100, 130]
+    assert [json.loads(wire)["max_output_tokens"] for wire in provider.generated] == [32768, 20000]
+    assert [json.loads(wire)["reasoning"]["effort"] for wire in provider.generated] == [
+        "low",
+        "high",
+    ]
+    assert [json.loads(wire)["model"] for wire in provider.counted] == [job.model for job in seen]
+    assert Decimal(status(configured, op)["settled_usd"]) == Decimal("0.0003642")
+    with configured[0]() as session:
+        operation = session.get(ExtractionOperation, op)
+        assert operation.policy["stages"][ATTRIBUTES]["fingerprint"] == seen[1].fingerprint
+        for job, config in zip((recognition, attributes), seen, strict=True):
+            provenance = {
+                "provider": "fake",
+                "model": config.model,
+                "reasoning_effort": config.reasoning_effort,
+                "fingerprint": config.fingerprint,
+            }
+            attempt_profile = session.scalar(
+                text("SELECT profile FROM extraction_attempt_profiles WHERE work_unit_id=:id"),
+                {"id": job.id},
+            )
+            assert attempt_profile == provenance
+            assert execute._ledger(session, job.id)["reserved_usd"] == config.reserve(500)
+            assert session.get(ResponseAudit, job.id).execution_profile == provenance
+            call = session.scalar(
+                select(ExtractionAICall).where(ExtractionAICall.work_unit_id == job.id)
+            )
+            assert (call.provider, call.model, call.pricing_basis) == (
+                "fake",
+                config.model,
+                config.definition.pricing_basis,
+            )
+
+
+def test_preview_cannot_authorize_a_changed_attribute_model(runtime):
+    factory, storage, _, settings = runtime
+    project, revision, ids = sources(runtime, 1)
+    selection = launch.UnifiedSelection(
+        documents=[launch.Selection(revision_document_id=ids[0])], ceiling_usd=Decimal("1")
+    )
+    with factory.begin() as session:
+        review = launch.preview_operation(session, settings, storage, project, revision, selection)
+    assert review["stages"][RECOGNITION]["model"] == "gpt-6.1-terra"
+    assert review["stages"][ATTRIBUTES]["model"] == "gpt-6.1-terra"
+    changed = settings.model_copy(update={"extraction_stage2_model": "gpt-6-luna"})
+    with factory.begin() as session, pytest.raises(ExtractionConflict, match="changed"):
+        launch.launch(
+            session, changed, storage, project, revision, uuid4(), review["review_hash"], selection
+        )
 
 
 @pytest.mark.parametrize(
@@ -477,7 +569,7 @@ def test_expired_reservation_cannot_dispatch_after_budget_is_released(
     runtime, recover_before_resuming
 ):
     factory, storage, audit, settings = runtime
-    ceiling = execute.reserve_cost(500)
+    ceiling = baseline_stage(ATTRIBUTES).reserve(500)
     op = start(runtime, count=2, ceiling=str(ceiling))
     stale, replacement = jobs(runtime, op)
     reserved, resume = threading.Event(), threading.Event()
@@ -511,7 +603,7 @@ def test_expired_reservation_cannot_dispatch_after_budget_is_released(
             PauseAfterReserve(),
             storage,
             settings,
-            lambda: paused,
+            lambda _: paused,
             lambda *_: audit,
         )
         try:
@@ -562,7 +654,9 @@ def test_active_transport_keeps_its_slot_and_reservation_after_lease_expiry(runt
                 )
             worker(runtime, other, waiting)
             assert not waiting.generated
-            assert Decimal(status(runtime, op)["reserved_usd"]) == execute.reserve_cost(500)
+            assert Decimal(status(runtime, op)["reserved_usd"]) == baseline_stage(
+                ATTRIBUTES
+            ).reserve(500)
         finally:
             provider.release.set()
         future.result(timeout=10)
@@ -1134,7 +1228,9 @@ def test_parallel_provider_batches_share_the_document_slot(batched):
             assert blocking.entered.wait(8)
             worker(batched, second, waiting)
             assert len(waiting.counted) == 1 and not waiting.generated
-            assert Decimal(status(batched, op)["reserved_usd"]) == execute.reserve_cost(500)
+            assert Decimal(status(batched, op)["reserved_usd"]) == baseline_stage(
+                ATTRIBUTES
+            ).reserve(500)
         finally:
             blocking.release.set()
         future.result(timeout=10)

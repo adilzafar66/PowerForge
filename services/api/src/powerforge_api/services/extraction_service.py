@@ -40,6 +40,7 @@ from powerforge_extraction.models import (
 from powerforge_extraction.operation_models import ExtractionOperation, OperationItem
 from powerforge_extraction.response_audit import ResponseAudit
 from powerforge_extraction.unified.execution import current_provider_jobs
+from powerforge_extraction.unified.launch import stage_details
 from powerforge_extraction.unified.persistence import CLAIMS, OCCURRENCES, read_plan
 from powerforge_extraction.unified.profile import PROFILE as UNIFIED_PROFILE
 
@@ -225,6 +226,7 @@ class ExtractionReadService:
                 else None,
             )
         computed = {
+            "execution_profile",
             "effective",
             "retryable",
             "stale",
@@ -252,9 +254,15 @@ class ExtractionReadService:
             )
         )
         original = self.session.scalar(scoped_items.where(OperationItem.owns_extraction))
+        stages = (
+            stage_details(self.session.get(ExtractionOperation, original.operation_id).policy)
+            if original
+            else None
+        )
         return RunDetail(
             run=RunResponse.model_validate(run).model_copy(update=summary),
             operation_id=original.operation_id if original else None,
+            stages=stages,
             coverage=coverage,
             execution=execution,
             settled_document_cost_usd=cost,
@@ -267,6 +275,7 @@ class ExtractionReadService:
                             k: getattr(r, k) for k in UnitResponse.model_fields if k not in computed
                         },
                         **_attempt_telemetry(calls.get(r.id), r.id in started_ids),
+                        "execution_profile": stages.get(r.stage) if stages else None,
                         "effective": r.id in effective_ids,
                         "assertion_validation": _assertion_validation(audits.get(r.id)),
                         "retryable": False,

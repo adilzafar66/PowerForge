@@ -163,7 +163,7 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
         {canReextract && <button type="button" className={docButtonClass("tiny")}
           onClick={() => onReextract(run)}>Re-extract</button>}
         {canMutate && !active && !canReextract && <p className="text-muted">The original processing source is unavailable for a new review.</p>}
-        <RunTechnicalDetails operationId={data?.operation_id ?? operation?.operation.id} runId={run.id} model={run.model}
+        <RunTechnicalDetails operationId={data?.operation_id ?? operation?.operation.id} runId={run.id} model={run.model} stages={data?.stages}
           profile={run.profile_version} operation={operation?.operation} issues={summary?.issues} />
       </div>}
     </Disclosure>
@@ -210,14 +210,21 @@ function runMetrics(detail: RunDetail | undefined): [string, string][] {
   return items;
 }
 
-function RunTechnicalDetails({ runId, operationId, model, profile, operation, issues }: {
-  runId?: string; operationId?: string; model?: string; profile?: string;
+function RunTechnicalDetails({ runId, operationId, model, stages, profile, operation, issues }: {
+  runId?: string; operationId?: string; model?: string; stages?: RunDetail["stages"]; profile?: string;
   operation?: Parameters<typeof OperationAction>[0]["operation"]; issues?: string[];
 }) {
   const items: [string, string][] = [];
   if (runId) items.push(["Run identifier", runId]);
   if (operationId) items.push(["Operation identifier", operationId]);
-  if (model) items.push(["AI model", model]);
+  if (stages) {
+    for (const [key, stage] of Object.entries(stages)) {
+      items.push([
+        key === "EQUIPMENT_RECOGNITION" ? "Stage 1 model" : "Stage 2 model",
+        `${stage.provider} · ${stage.model} · ${stage.reasoning_effort}`,
+      ]);
+    }
+  } else if (model) items.push(["AI model", model]);
   if (profile) items.push(["Extraction profile version", profile]);
   if (issues?.length) items.push(["Diagnostic codes", issues.join(", ")]);
   return <Disclosure label="Technical details">

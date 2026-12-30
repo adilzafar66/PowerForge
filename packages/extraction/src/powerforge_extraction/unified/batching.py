@@ -13,21 +13,19 @@ from powerforge_extraction.identities import canonical_json, identity_hash
 
 from .admission import (
     AttributeAdmission,
-    EnvelopeError,
     RecognitionAdmission,
     Status,
     _admit_assertions,
-    _payload,
 )
+from .models import ATTRIBUTES, baseline_stage
 from .profile import INDIVIDUAL_SENTENCE, PROFILE, attribute_instructions, response_format
+from .provider import EnvelopeError, adapter
 from .requests import (
     RequestCapacityError,
     UnifiedRequest,
     _build,
     _context,
-    _count_body,
     _page_material,
-    _request_body,
 )
 from .routing import ExtractionPlan
 from .source import IMAGE_URL_PREFIX, PreparedSource, image_part
@@ -174,6 +172,7 @@ def _build_batch(
         BATCH_INTRO + canonical_json(subjects),
         limits,
         output_format=batch_response_format(len(owners)),
+        configuration=controls[0].configuration,
         page_material=page_material,
     )
     actual_digests = dict(zip(request.pages, request.page_digests, strict=True))
@@ -211,7 +210,7 @@ def _page_capacity(block):
     return framing + image_bytes, framing + IMAGE_TOKEN_ALLOWANCE
 
 
-def _capacity_preflight(source, rows, limits, *, has_exact_counts):
+def _capacity_preflight(source, rows, limits, *, has_exact_counts, config):
     """Screen by the existing capacity rules without encoding image URLs or hashing bodies."""
     blocks = {block.number: block for block in source.pages}
 
@@ -228,15 +227,18 @@ def _capacity_preflight(source, rows, limits, *, has_exact_counts):
     @cache
     def envelope_bytes(equipment_type, size):
         content = [{"type": "input_text", "text": BATCH_INTRO + "[]"}]
-        body = _request_body(
-            _batch_instructions(equipment_type), content, batch_response_format(size)
+        backend = adapter(config.provider)
+        body = backend.generation(
+            config, _batch_instructions(equipment_type), content, batch_response_format(size)
         )
         # The [] delimiters are already present in the skeleton. Add the member separators.
-        return _json_bytes(body) + size - 1, _json_bytes(_count_body(body)) + size - 1
+        return _json_bytes(body) + size - 1, _json_bytes(backend.count_body(body)) + size - 1
 
-    maximum_input = PROFILE.attribute_input_limit
-    if limits.max_context_tokens is not None:
-        maximum_input = min(maximum_input, limits.max_context_tokens - PROFILE.max_output_tokens)
+    context = min(
+        config.definition.context_window,
+        limits.max_context_tokens or config.definition.context_window,
+    )
+    maximum_input = min(config.input_limit, context - config.max_output_tokens)
 
     @cache
     def shared_capacity(pages, equipment_type, size):
@@ -294,6 +296,7 @@ def rebuild_batch(source, recognition, controls, limits):
     if len(identities) != len(controls) or any(
         control.unit.kind != "individual"
         or control.unit.equipment_type != controls[0].unit.equipment_type
+        or control.model_config != controls[0].model_config
         or control.source_identity != source.identity
         or control.unit.recognition_result_identity != recognition.result_identity
         for control in controls
@@ -309,7 +312,9 @@ def _pack(controls, rows, build, fallbacks):
     """Rank compatible merges globally. A rejected merge leaves both partitions available."""
     parents = [(rows[control.unit.unit_id].parent_assembly or "").strip() for control in controls]
     pages = [frozenset(control.pages) for control in controls]
-    limit = min(MAX_MEMBERS, PROFILE.max_output_tokens // OUTPUT_ALLOWANCE_PER_MEMBER)
+    limit = min(
+        MAX_MEMBERS, controls[0].model_config.max_output_tokens // OUTPUT_ALLOWANCE_PER_MEMBER
+    )
     active = {(index,): control for index, control in enumerate(controls)}
     candidates = []
 
@@ -371,9 +376,12 @@ def plan_batches(
         raise ValueError("Batching requires the bound production extraction plan")
     rows = {row.occurrence_id: row for row in recognition.occurrences}
     exact_counts = {} if exact_counts is None else exact_counts
+    config = plan.requests[0].model_config if plan.requests else baseline_stage(ATTRIBUTES)
     buckets = defaultdict(list)
     outputs, fallbacks = [], []
     for control in plan.requests:
+        if control.model_config != config:
+            raise ValueError("Batching requires one attribute stage configuration")
         if control.unit.kind != "individual":
             outputs.append(control)
             continue
@@ -394,7 +402,7 @@ def plan_batches(
         return min(rows[member].ordinal for member in control.unit.member_ids)
 
     check_capacity, page_material = _capacity_preflight(
-        source, rows, plan.limits, has_exact_counts=bool(exact_counts)
+        source, rows, plan.limits, has_exact_counts=bool(exact_counts), config=config
     )
 
     def build(members):
@@ -450,7 +458,9 @@ def admit_batch(batch: BatchRequest, raw: bytes) -> BatchAdmission:
         raise ValueError("Expected a bound batch request")
     binding = batch.identity
     try:
-        payload = _payload(raw, PROFILE.model, "equipment")
+        payload = adapter(batch.request.model_config.provider).payload(
+            raw, batch.request.model_config.model, "equipment"
+        )
     except EnvelopeError as exc:
         return BatchAdmission(binding, "invalid", (), (BatchDiagnostic(str(exc)),), raw)
 

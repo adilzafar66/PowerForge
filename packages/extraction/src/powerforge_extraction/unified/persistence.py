@@ -111,7 +111,9 @@ def create_workflow(
 ) -> ExtractionRun:
     """Register an immutable launch input and coalesce the same active workflow."""
     require_extraction_schema(session)
-    if request != build_recognition_request(source, selection=request.pages):
+    if request != build_recognition_request(
+        source, selection=request.pages, configuration=request.configuration
+    ):
         raise ValueError("Recognition request differs from the prepared workflow source")
     binding = source.binding
     document_id = session.execute(
@@ -185,7 +187,7 @@ def create_workflow(
         profile_hash=request.profile_fingerprint,
         input_identity_hash=input_hash,
         provider=provider,
-        model=PROFILE.model,
+        model=request.model_config.model,
         prompt_version=PROFILE.recognition_prompt_version,
         prompt_hash=identity_hash([PROFILE.recognition_prompt_version, request.body_sha256]),
         selected_pages=list(request.pages),
@@ -370,8 +372,9 @@ def publish_result(
         or telemetry.run_id != run.id
         or telemetry.document_id != run.document_id
         or telemetry.processing_run_id != run.processing_run_id
-        or telemetry.model != run.model
-        or telemetry.provider != run.provider
+        or telemetry.model != payload.model_config.model
+        or telemetry.provider
+        != ("fake" if run.provider == "fake" else payload.model_config.provider)
     ):
         raise ValueError("Telemetry differs from its document attempt")
 
@@ -400,6 +403,12 @@ def publish_result(
             run_id=run.id,
             document_page_id=None,
             stage=attempt.stage,
+            execution_profile={
+                "provider": "fake" if run.provider == "fake" else payload.model_config.provider,
+                "model": payload.model_config.model,
+                "reasoning_effort": payload.model_config.reasoning_effort,
+                "fingerprint": payload.model_config.fingerprint,
+            },
             request_hash=payload.body_sha256,
             object_key=retained.key,
             output_sha256=retained.digest,
@@ -574,6 +583,7 @@ def seal_plan(
     *,
     limits: TransportLimits = NO_TRANSPORT_LIMITS,
     verified_configurations: tuple[VerifiedConfiguration, ...] = (),
+    configuration=None,
 ) -> ExtractionPlan:
     """Rebuild the route transactionally from the committed inventory and seal it once."""
     session.get(ExtractionRun, run_id, with_for_update=True)
@@ -581,7 +591,11 @@ def seal_plan(
     if recognition is None:
         raise ValueError("A sealed plan requires committed recognition")
     plan = plan_extraction(
-        source, recognition, limits=limits, verified_configurations=verified_configurations
+        source,
+        recognition,
+        limits=limits,
+        verified_configurations=verified_configurations,
+        configuration=configuration,
     )
     manifest = plan.manifest()
     batches = [

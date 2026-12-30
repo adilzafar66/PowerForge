@@ -26,20 +26,18 @@ def execute_work_unit(unit_id: str) -> None:
     settings = get_settings()
     factory = sessionmaker(bind=_engine(), autoflush=False, expire_on_commit=False)
     key = UUID(unit_id)
-    from extraction_worker.openai_document_extraction import (
-        FakeDocumentExtraction,
-        OpenAIDocumentExtraction,
-    )
+    from extraction_worker.fake_document_extraction import FakeDocumentExtraction
+    from powerforge_extraction.unified.provider import adapter
 
     document_execution.execute_unit(
         key,
         factory,
         build_s3_storage(settings),
         settings,
-        lambda: (
-            FakeDocumentExtraction()
+        lambda config: (
+            FakeDocumentExtraction(config)
             if settings.extraction_use_fake_provider
-            else OpenAIDocumentExtraction(settings)
+            else adapter(config.provider).transport(settings, config)
         ),
         lambda stage, days: response_audit_writer(settings, days, stage),
     )

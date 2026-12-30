@@ -12,7 +12,8 @@ export type Attempt = {
 };
 export type Rejection = { collection: Collection; index: number; issues: Issue[] };
 export type Detail = {
-  requested_reasoning_effort?: "none" | "low" | "medium" | null;
+  requested_reasoning_effort?: string | null;
+  configuration_fingerprint?: string | null;
   attempt: Attempt; request_sha256: string | null; result_sha256: string | null;
   schema_version: string | null; prompt_version: string | null;
   rejections: Rejection[]; fatal: Issue[];

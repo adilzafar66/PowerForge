@@ -2,7 +2,7 @@
 
 A standalone operator tool for document recognition and attribute extraction.
 FastAPI serves a React and TypeScript build at `http://127.0.0.1:3100`. It uses
-the current document extraction schema at `65_0026_document_only` and the
+the current document extraction schema at `65_0027_stage_models` and the
 restricted retrieval journal. Admission records describe contract validity.
 
 ## Prerequisites and setup

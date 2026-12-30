@@ -109,11 +109,11 @@ Use the Responses API. Serialize JSON as UTF-8 with sorted keys, compact separat
 |---|---:|---:|
 | Logical generation scope | One document within selected scope | One individual, quantity group or verified common configuration |
 | Exact input token gate | 200,000 | 60,000 |
-| Maximum output tokens | 32,768 | 32,768 |
+| Default maximum output tokens | 32,768 | 32,768 |
 | Encoded body and images | Check applicable provider and transport ceilings | Check independently per request |
 | Page scope | Complete document or selected subset | Derived source blocks only |
 
-The token gates and output caps are the qualified profile bounds. Apply stricter model, context, byte, pixel, image-count, server and provider constraints dynamically. Remove inherited fixed page-count restrictions throughout the unified extraction path, including client validation, operation admission and worker checks. Retain genuine source-processing and resource limits. No implicit 50- or 100-page cap. Use data-dependent admission even for short documents. An over-limit document is held with a reason. An over-limit extraction unit does not block independent units. Never silently discard pages.
+The exact input gates are fixed. Model, effort, output caps and timeouts follow the [I.7G stage settings](#i7g-stage-specific-models-and-providers). Apply stricter model, context, byte, pixel, image-count, server and provider constraints dynamically. Remove inherited fixed page-count restrictions throughout the unified extraction path, including client validation, operation admission and worker checks. Retain genuine source-processing and resource limits. No implicit 50- or 100-page cap. Use data-dependent admission even for short documents. An over-limit document is held with a reason. An over-limit extraction unit does not block independent units. Never silently discard pages.
 
 ## 3. Recognition and automatic routing
 
@@ -1227,6 +1227,43 @@ classification enum contents, and one assumes the earlier classification
 provenance guard. Fake-provider qualification checks integration and control
 behaviour. Live provider compatibility and extraction quality remain separate
 from this gate.
+
+### I.7G Stage-specific models and providers
+
+The qualified engineering contract, source representation and Strategy D are
+independent of model selection. Both stages still default to Terra Low. The
+environment selects each stage's provider, model, effort, maximum output and
+timeout. The model registry records capabilities and Standard rate tiers.
+The OpenAI adapter owns Responses serialization, exact counts, dispatch,
+envelope validation and usage parsing. The fake transport remains available for
+offline execution. See [extraction operations](../EXTRACTION.md) for settings
+and supported model registration.
+
+Preview resolves both configurations. Authorization pins their complete
+credential-free snapshots and fingerprints. Request reconstruction, budgets,
+audit publication and recovery use the snapshots. Reservations include the
+maximum output at the uncached rate plus exact input at the uncached rate.
+Settlement applies the pinned rates to validated provider usage. The
+operation-level consent binding now includes both stage snapshots. Default
+request bytes and identities stay stable. Non-default generation settings
+include the model configuration fingerprint in request identities. A
+timeout-only change with the default model and pricing affects the consent
+and provenance fingerprints while preserving request identity.
+
+Migration `65_0027_stage_models` allows configured recognition models and
+records per-attempt provenance without rewriting earlier Unified results. The
+historical engineering contract ID remains `unified-terra-low-v1` for old
+bindings and database guards. The authoritative model for a new operation is
+its pinned stage config. Earlier operations keep their implicit Terra Low
+config and stored tariff. The engineering prompts and schemas retain their existing versions.
+
+Offline qualification compared generation bytes, exact-count bytes and request
+identities against `7264e16` for whole-document and selected-page recognition,
+individual extraction, quantity groups, verified common configurations and
+batches. The 12-document Strategy D replay matched the I.7F.3 results. The
+disposable database tests cover mixed-stage settlement, changed settings after
+consent, restricted debugger visibility, and fresh and populated upgrades.
+No provider requests were sent during I.7G.
 
 ## Appendix A. Recognition instructions
 

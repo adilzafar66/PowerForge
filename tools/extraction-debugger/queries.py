@@ -58,14 +58,17 @@ class AttemptDetail(BaseModel):
     rejections: list[dict]
     fatal: list[dict]
     validated: dict | None
-    requested_reasoning_effort: Literal["none", "low", "medium"] | None = None
+    requested_reasoning_effort: str | None = None
+    configuration_fingerprint: str | None = None
 
 
 _FIELDS = """
 u.id AS attempt_id, u.run_id, u.stage, d.original_filename AS document,
 NULL::integer AS page, u.page_numbers AS pages, u.attempt_number, u.finished_at,
 u.status::text AS status,
-r.provider, r.model, CASE
+coalesce(a.execution_profile->>'provider',p.profile->>'provider',
+         c.provider,r.provider) AS provider,
+coalesce(a.execution_profile->>'model',p.profile->>'model',c.model,r.model) AS model, CASE
     WHEN x.status='invalid' THEN 'fatal'
     WHEN x.status='partial' THEN 'partial'
     WHEN x.status IS NOT NULL THEN
@@ -92,6 +95,7 @@ JOIN extraction_runs r ON r.id=u.run_id
 JOIN documents d ON d.id=r.document_id
 LEFT JOIN extraction_document_results x ON x.work_unit_id=u.id
 LEFT JOIN extraction_response_audits a ON a.work_unit_id=u.id
+LEFT JOIN extraction_attempt_profiles p ON p.work_unit_id=u.id
 LEFT JOIN extraction_ai_calls c ON c.work_unit_id=u.id
 """
 
@@ -101,7 +105,7 @@ def list_attempts(engine, *, identity, validation, status, retention, cursor, li
     query = f"""
     SELECT * FROM (SELECT {_FIELDS} {_JOINS}
       WHERE u.stage IN ('ATTRIBUTE_EXTRACTION', 'EQUIPMENT_RECOGNITION')
-        AND r.profile_version='unified-terra-low-v1'
+        AND r.execution_purpose='EXTRACTION'
         AND (CAST(:stage AS text) IS NULL OR u.stage=:stage)
         AND (a.work_unit_id IS NOT NULL
              OR c.work_unit_id IS NOT NULL OR x.work_unit_id IS NOT NULL
@@ -157,13 +161,18 @@ def attempt_detail(engine, attempt_id):
         ) ORDER BY o.response_ordinal, o.unit_id) FROM extraction_document_batch_owners o
           WHERE o.work_unit_id=u.id), '[]'::jsonb)
     ) END AS validated,
-    a.attribute_reasoning_effort AS requested_reasoning_effort,
+    coalesce(a.execution_profile->>'reasoning_effort',p.profile->>'reasoning_effort',
+      a.attribute_reasoning_effort,
+      CASE WHEN r.profile_version='unified-terra-low-v1' AND a.execution_profile IS NULL
+           THEN 'low' END) AS requested_reasoning_effort,
+    coalesce(a.execution_profile->>'fingerprint',
+             p.profile->>'fingerprint') AS configuration_fingerprint,
     coalesce(a.rejections,'[]'::jsonb) AS rejections,
     coalesce(a.fatal_diagnostics,c.validation_diagnostics,'[]'::jsonb) AS fatal
     {_JOINS}
     LEFT JOIN extraction_unit_execution e ON e.work_unit_id=u.id
     WHERE u.id=:id AND u.stage IN ('ATTRIBUTE_EXTRACTION', 'EQUIPMENT_RECOGNITION')
-      AND r.profile_version='unified-terra-low-v1'
+      AND r.execution_purpose='EXTRACTION'
     LIMIT 1
     """
     with engine.connect() as conn:
@@ -173,6 +182,7 @@ def attempt_detail(engine, attempt_id):
     return AttemptDetail(
         attempt=Attempt.model_validate(row),
         requested_reasoning_effort=row["requested_reasoning_effort"],
+        configuration_fingerprint=row.get("configuration_fingerprint"),
         request_sha256=row["request_sha256"],
         result_sha256=row["result_sha256"],
         schema_version=row["schema_version"],

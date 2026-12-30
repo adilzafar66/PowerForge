@@ -78,6 +78,17 @@ class Settings(BaseSettings):
     extraction_max_concurrent_per_run: int = Field(default=2, ge=1, le=32)
     extraction_max_concurrent_global: int = Field(default=4, ge=1, le=64)
     extraction_timeout_seconds: int = Field(default=100, ge=1, le=300)
+    extraction_model_registry: str = ""
+    extraction_stage1_provider: str = "openai"
+    extraction_stage1_model: str = "gpt-6.1-terra"
+    extraction_stage1_reasoning_effort: str = "low"
+    extraction_stage1_max_output_tokens: int = Field(default=32_768, ge=16, le=128_000)
+    extraction_stage1_timeout_seconds: int | None = Field(default=None, ge=1, le=300)
+    extraction_stage2_provider: str = "openai"
+    extraction_stage2_model: str = "gpt-6.1-terra"
+    extraction_stage2_reasoning_effort: str = "low"
+    extraction_stage2_max_output_tokens: int = Field(default=32_768, ge=16, le=128_000)
+    extraction_stage2_timeout_seconds: int | None = Field(default=None, ge=1, le=300)
     extraction_response_audit_retention_days: int = Field(default=30, ge=1, le=365)
     extraction_response_audit_bucket: str = ""
     extraction_response_audit_endpoint_url: str | None = None
@@ -101,6 +112,8 @@ class Settings(BaseSettings):
     @field_validator(
         "s3_public_endpoint_url",
         "openai_api_key",
+        "extraction_stage1_timeout_seconds",
+        "extraction_stage2_timeout_seconds",
         mode="before",
     )
     @classmethod

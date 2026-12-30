@@ -182,15 +182,9 @@ class UnifiedProfile:
         )
 
     def generation_envelope(self) -> dict:
-        return {
-            "model": self.model,
-            "reasoning": {"effort": self.reasoning_effort},
-            "max_output_tokens": self.max_output_tokens,
-            "prompt_cache_options": {"mode": "explicit"},
-            "service_tier": "default",
-            "store": False,
-            "truncation": "disabled",
-        }
+        from .openai import generation_envelope
+
+        return generation_envelope(self.model, self.reasoning_effort, self.max_output_tokens)
 
 
 PROFILE = UnifiedProfile()

@@ -6,6 +6,7 @@ from typing import Literal
 from powerforge_extraction.identities import canonical_json, identity_hash
 
 from .admission import RecognitionAdmission, SourceDescription, meaningful
+from .models import StageModel, baseline_stage
 from .profile import (
     CONTEXT_HEADER,
     PROFILE,
@@ -15,9 +16,8 @@ from .profile import (
     recognition_instructions,
     response_format,
 )
+from .provider import adapter
 from .source import PreparedSource, digest, ordered_positions, renderer_versions
-
-_COUNT_KEYS = ("model", "input", "instructions", "reasoning", "text", "truncation")
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +66,7 @@ class UnifiedRequest:
     wire: bytes
     count_wire: bytes
     unit: ExtractionUnit | None = None
+    configuration: StageModel | None = None
 
     @property
     def body_sha256(self) -> str:
@@ -81,8 +82,16 @@ class UnifiedRequest:
 
     @property
     def identity(self) -> str:
+        config = self.model_config
+        baseline = baseline_stage(self.stage)
         return identity_hash(
             {
+                **(
+                    {"configuration": config.fingerprint}
+                    if config.model_copy(update={"timeout_seconds": baseline.timeout_seconds})
+                    != baseline
+                    else {}
+                ),
                 "stage": self.stage,
                 "profile": self.profile_fingerprint,
                 "scope": self.scope_digest,
@@ -98,32 +107,24 @@ class UnifiedRequest:
         return len(self.pages) != self.document_page_count
 
     @property
+    def model_config(self) -> StageModel:
+        return self.configuration or baseline_stage(self.stage)
+
+    @property
     def input_limit(self) -> int:
-        if self.stage == "recognition":
-            return PROFILE.recognition_input_limit
-        return PROFILE.attribute_input_limit
+        return self.model_config.input_limit
 
     def check_exact_input(self, tokens: int, limits: TransportLimits = NO_TRANSPORT_LIMITS) -> None:
         """Check a count supplied by a caller under its own authorization."""
-        if type(tokens) is not int or not 1 <= tokens <= self.input_limit:
+        config = self.model_config
+        if type(tokens) is not int or not 1 <= tokens <= config.input_limit:
             raise ValueError("Exact input exceeds the stage token limit or is invalid")
-        if (
-            limits.max_context_tokens is not None
-            and tokens + PROFILE.max_output_tokens > limits.max_context_tokens
-        ):
+        context = min(
+            config.definition.context_window,
+            limits.max_context_tokens or config.definition.context_window,
+        )
+        if tokens + config.max_output_tokens > context:
             raise ValueError("Input and reserved output exceed the context limit")
-
-
-def _request_body(instructions, content, output_format):
-    return PROFILE.generation_envelope() | {
-        "instructions": instructions,
-        "input": [{"role": "user", "content": content}],
-        "text": output_format,
-    }
-
-
-def _count_body(body):
-    return {key: body[key] for key in _COUNT_KEYS}
 
 
 def _page_material(block):
@@ -141,6 +142,7 @@ def _build(
     unit=None,
     *,
     output_format=None,
+    configuration: StageModel | None = None,
     page_material=_page_material,
 ):
     if dict(source.versions) != renderer_versions():
@@ -160,15 +162,19 @@ def _build(
         parts, page_digest = page_material(block)
         page_digests.append(page_digest)
         content.extend(parts)
-    body = _request_body(
-        instructions, content, response_format(stage) if output_format is None else output_format
+    config = configuration or baseline_stage(stage)
+    backend = adapter(config.provider)
+    body = backend.generation(
+        config,
+        instructions,
+        content,
+        response_format(stage) if output_format is None else output_format,
     )
-    wire = canonical_json(body).encode("utf-8")
+    wire, count = backend.serialize(body)
     if limits.max_body_bytes is not None and len(wire) > limits.max_body_bytes:
         raise RequestCapacityError(
             "encoded_body_capacity", "Complete request exceeds encoded body capacity"
         )
-    count = canonical_json(_count_body(body)).encode("utf-8")
     return UnifiedRequest(
         stage,
         source.identity,
@@ -179,6 +185,7 @@ def _build(
         wire,
         count,
         unit,
+        configuration,
     )
 
 
@@ -187,10 +194,13 @@ def build_recognition_request(
     *,
     selection: tuple[int, ...] | None = None,
     limits: TransportLimits = NO_TRANSPORT_LIMITS,
+    configuration: StageModel | None = None,
 ) -> UnifiedRequest:
     pages = ordered_positions(source.document_page_count, selection)
     instructions, intro = recognition_instructions(len(pages) != source.document_page_count)
-    return _build(source, pages, "recognition", instructions, intro, limits)
+    return _build(
+        source, pages, "recognition", instructions, intro, limits, configuration=configuration
+    )
 
 
 def _context(row):
@@ -213,6 +223,7 @@ def build_attribute_request(
     occurrence_ids: tuple[str, ...],
     common_selection: tuple[SourceDescription, ...] = (),
     limits: TransportLimits = NO_TRANSPORT_LIMITS,
+    configuration: StageModel | None = None,
 ) -> UnifiedRequest:
     """Package externally established membership and derive source scope from admitted rows."""
     if source.identity != recognition.source_identity or recognition.status not in {
@@ -308,6 +319,7 @@ def build_attribute_request(
         header + canonical_json(subject) + CONTEXT_HEADER + canonical_json(context),
         limits,
         unit,
+        configuration=configuration,
     )
     upstream = dict(zip(recognition.pages, recognition.page_digests, strict=True))
     if request.page_digests != tuple(upstream[page] for page in pages):

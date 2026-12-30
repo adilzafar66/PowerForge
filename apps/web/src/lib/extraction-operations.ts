@@ -32,8 +32,20 @@ export type UnifiedSelection = {
 };
 export type LaunchSelection = UnifiedSelection;
 
+export type StageModel = {
+  provider: string;
+  model: string;
+  reasoning_effort: string;
+  max_output_tokens: number;
+  timeout_seconds: number;
+  fingerprint: string;
+  pricing: { input_per_million: string; cached_input_per_million: string; output_per_million: string };
+};
+export type StageModels = Record<"EQUIPMENT_RECOGNITION" | "ATTRIBUTE_EXTRACTION", StageModel>;
+
 export type UnifiedPreview = {
   workflow: "unified-document-v1";
+  stages?: StageModels;
   review_hash: string;
   review_expires_at: string;
   profile: { key: string; provider: string; model: string };

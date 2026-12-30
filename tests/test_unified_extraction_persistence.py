@@ -51,7 +51,7 @@ from test_unified_extraction import _assertion, _pdf, _provider, _row
 
 pytestmark = pytest.mark.integration
 PREVIOUS = "65_0025_parent_batches"
-HEAD = "65_0026_document_only"
+HEAD = "65_0027_stage_models"
 
 
 def _source(session):

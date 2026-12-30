@@ -36,9 +36,10 @@ from powerforge_extraction.operations import issue_preview, now, writable
 from powerforge_persistence import Project, ProjectRevision
 
 from .batching import BATCH_VERSION
+from .models import ATTRIBUTES, RECOGNITION, effective_stages, execution_provider, pinned_stage
 from .persistence import WORKFLOWS, attempt_binding, create_workflow
 from .profile import PROFILE
-from .provider import CACHED, CONTEXT_WINDOW, INPUT, OUTPUT, PRICING_BASIS, reserve_cost
+from .provider import adapter
 from .requests import RequestCapacityError, TransportLimits, build_recognition_request
 from .source import (
     PreparedPage,
@@ -75,7 +76,8 @@ def limits(settings):
         max_body_bytes=settings.extraction_max_request_bytes,
         max_images=settings.extraction_unified_max_images,
         max_image_pixels=settings.extraction_max_image_pixels,
-        max_context_tokens=CONTEXT_WINDOW,
+        # Historic transport cap. Each selected model can impose a lower bound.
+        max_context_tokens=1_050_000,
     )
 
 
@@ -93,12 +95,26 @@ def transport_policy(settings):
     }
 
 
-def check_enabled(settings):
+def check_enabled(settings, stages=None):
     if not settings.extraction_enabled or (
         not settings.extraction_use_fake_provider
-        and not (settings.extraction_external_enabled and settings.openai_api_key)
+        and (
+            not settings.extraction_external_enabled
+            or (
+                stages is not None
+                and not all(adapter(config.provider).ready(settings) for config in stages.values())
+            )
+        )
     ):
         raise ExtractionDisabled("Unified document extraction is unavailable.")
+
+
+def stage_details(policy):
+    stages = {stage: pinned_stage(policy, stage) for stage in (RECOGNITION, ATTRIBUTES)}
+    return {
+        stage: config.public() | {"provider": execution_provider(policy, config)}
+        for stage, config in stages.items()
+    }
 
 
 def _read(storage, key, bound):
@@ -196,11 +212,13 @@ class Preview:
     review_hash: str
 
     def response(self):
+        stages = stage_details(self.policy)
         return {
             "workflow": MODE,
+            "stages": stages,
             "profile": {
                 "key": PROFILE.key,
-                "model": PROFILE.model,
+                "model": stages[RECOGNITION]["model"],
                 "provider": self.policy["provider"],
             },
             "documents": [row[0] for row in self.documents],
@@ -212,7 +230,9 @@ class Preview:
 
 
 def prepare_preview(session, settings, storage, project_id, revision_id, selection):
-    check_enabled(settings)
+    stages = effective_stages(settings)
+    check_enabled(settings, stages)
+    recognition = stages[RECOGNITION]
     if len(selection.documents) > settings.extraction_operation_max_documents:
         raise ExtractionError("Select fewer documents per operation.")
     if not writable(session.get(Project, project_id), session.get(ProjectRevision, revision_id)):
@@ -266,7 +286,9 @@ def prepare_preview(session, settings, storage, project_id, revision_id, selecti
                 extension=document.file_extension,
                 selection=pages,
             )
-            request = build_recognition_request(prepared, selection=pages, limits=limits(settings))
+            request = build_recognition_request(
+                prepared, selection=pages, limits=limits(settings), configuration=recognition
+            )
         except RequestCapacityError as exc:
             documents.append((description | {"hold_reason": exc.code}, None, None))
         except (ValueError, OSError, RuntimeError, StorageError, ExtractionError):
@@ -278,7 +300,7 @@ def prepare_preview(session, settings, storage, project_id, revision_id, selecti
                     | {
                         "request_identity": request.identity,
                         "source_identity": prepared.identity,
-                        "stage_1_maximum_usd": str(reserve_cost(request.input_limit)),
+                        "stage_1_maximum_usd": str(recognition.reserve(request.input_limit)),
                     },
                     prepared,
                     request,
@@ -287,13 +309,20 @@ def prepare_preview(session, settings, storage, project_id, revision_id, selecti
     policy = {
         "workflow": MODE,
         "ceiling_usd": format(selection.ceiling_usd.normalize(), "f"),
-        "provider": "fake" if settings.extraction_use_fake_provider else "openai",
+        "provider": "fake" if settings.extraction_use_fake_provider else recognition.provider,
+        "stages": {
+            stage: {
+                "configuration": config.model_dump(mode="json"),
+                "fingerprint": config.fingerprint,
+            }
+            for stage, config in stages.items()
+        },
         "profile_fingerprint": PROFILE.fingerprint,
         "pricing": {
-            "basis": PRICING_BASIS,
-            "input_per_million": str(INPUT),
-            "cached_input_per_million": str(CACHED),
-            "output_per_million": str(OUTPUT),
+            "basis": recognition.definition.pricing_basis,
+            "input_per_million": str(recognition.definition.input_per_million),
+            "cached_input_per_million": str(recognition.definition.cached_input_per_million),
+            "output_per_million": str(recognition.definition.output_per_million),
             "exact_count_usd": "0",
         },
         "transport": transport_policy(settings),
@@ -418,6 +447,7 @@ def launch(
                     owns_extraction=True,
                 )
             )
+            session.flush()
             enqueue_attempt(session, run)
     session.add(
         OperationRequest(
@@ -495,12 +525,9 @@ def source_options(session, settings, project_id, revision_id, ids):
             }
         )
     eligible = sum(item.get("error") is None for item in items)
+    stages = effective_stages(settings)
     suggested = (
-        eligible
-        * (
-            reserve_cost(PROFILE.recognition_input_limit)
-            + reserve_cost(PROFILE.attribute_input_limit)
-        )
+        eligible * sum(config.reserve(config.input_limit) for config in stages.values())
     ).quantize(Decimal(".01"), rounding=ROUND_UP)
     return {
         "workflow": MODE,

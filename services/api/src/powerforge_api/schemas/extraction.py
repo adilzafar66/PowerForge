@@ -84,6 +84,7 @@ class UnitResponse(ReadModel):
     output_counts: dict[str, int]
     validation_diagnostics: list[ValidationIssue] = Field(default_factory=list)
     assertion_validation: "AssertionValidation | None" = None
+    execution_profile: "AttemptProfile | None" = None
     provider_calls: int = 0
     usage: "AttemptUsage | None" = None
     latency_ms: int | None = None
@@ -93,6 +94,13 @@ class UnitResponse(ReadModel):
     retryable: bool = False
     stale: bool = False
     effective: bool
+
+
+class AttemptProfile(BaseModel):
+    provider: str
+    model: str
+    reasoning_effort: str
+    fingerprint: str
 
 
 class AttemptUsage(BaseModel):
@@ -132,6 +140,7 @@ class RunDetail(BaseModel):
     run: RunResponse
     operation_id: UUID | None = None
     coverage: Coverage
+    stages: dict[str, dict] | None = None
     attempts: list[UnitResponse]
     execution: "ExecutionSummary | None" = None
     settled_document_cost_usd: Decimal | None = None

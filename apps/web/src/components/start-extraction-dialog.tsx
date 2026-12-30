@@ -135,6 +135,9 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
     }
   }
 
+  const recipients = [...new Set(Object.values(documentPlan?.stages ?? {})
+    .map((stage) => stage.provider === "openai" ? "OpenAI" : stage.provider))].join(" and ") || "OpenAI";
+
   return (
     <DocumentsDialog title={mode === "reextract" ? "Re-extract document" : "Start extraction"}
       description={`${rows.length} eligible ${rows.length === 1 ? "document" : "documents"} · Equipment recognition and attribute extraction`}
@@ -190,9 +193,15 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
         {documentPlan && <div className={`${surface} space-y-2.5 bg-canvas ${note}`}>
           <strong>Extraction summary</strong>
           <KeyValueList items={[
-            ["Model", documentPlan.profile.model],
+            ...(documentPlan.stages ? Object.entries(documentPlan.stages).map(([key, stage]): [string, string] => [
+              key === "EQUIPMENT_RECOGNITION" ? "Stage 1 model" : "Stage 2 model",
+              `${stage.model} · ${stage.reasoning_effort}`,
+            ]) : [["Model", documentPlan.profile.model] as [string, string]]),
             ["Spending ceiling", `USD ${documentPlan.ceiling_usd}`],
-            ["Price per million tokens (USD)", `${documentPlan.pricing.input_per_million} input · ${documentPlan.pricing.cached_input_per_million} cached · ${documentPlan.pricing.output_per_million} output`],
+            ...(documentPlan.stages ? Object.entries(documentPlan.stages).map(([key, { pricing }]): [string, string] => [
+              key === "EQUIPMENT_RECOGNITION" ? "Stage 1 USD / million tokens" : "Stage 2 USD / million tokens",
+              `${pricing.input_per_million} input · ${pricing.cached_input_per_million} cached · ${pricing.output_per_million} output`,
+            ]) : [["Price per million tokens (USD)", `${documentPlan.pricing.input_per_million} input · ${documentPlan.pricing.cached_input_per_million} cached · ${documentPlan.pricing.output_per_million} output`] as [string, string]]),
           ]} />
           <ul className="m-0 pl-4">{documentPlan.documents.map((item) => <li key={item.revision_document_id}>
             {item.filename} · {item.partial_coverage ? `Recognition pages ${pageRanges(item.pages)} (partial document)` : `All ${item.original_page_count} pages`}
@@ -206,7 +215,7 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
             checked={consent || !!receipt} onChange={(event) => setConsentHash(event.target.checked ? hash! : null)} />
           <span>{plan?.profile.provider === "fake"
             ? "I authorize the reviewed local test extraction."
-            : "I authorize both stages, including exact input counts, and sending selected page images and native text to OpenAI under the ceiling shown."}
+            : `I authorize both stages, including exact input counts, and sending selected page images and native text to ${recipients} under the ceiling shown.`}
             {" "}Extracted observations require engineering verification.</span>
         </label>}
         {error && <p role="alert" className="text-workspace-caption text-danger">{error}</p>}

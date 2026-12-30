@@ -7,7 +7,7 @@ Re-extraction creates a new consent and run.
 
 ## Execution
 
-1. **Equipment recognition.** GPT-6.1 Terra with low reasoning receives the
+1. **Equipment recognition.** The configured recognition model receives the
    selected page images and available native PDF text. The result preserves
    distinct occurrences, reported parents, quantity groups and unresolved
    observations. Standalone source preparation and layout remain available.
@@ -26,6 +26,74 @@ The extraction worker enforces input capacity, concurrency and the authorized
 spending ceiling. Cancellation prevents new work from dispatching. Uncertain
 provider outcomes hold their reservation pending reconciliation. Provider
 generations have no automatic paid retries.
+
+## Stage models
+
+Both stages default to OpenAI `gpt-6.1-terra` with `low` reasoning,
+32,768 output tokens and a 100-second request timeout. The exact input gates
+remain 200,000 tokens for recognition and 60,000 for attribute extraction.
+Stage-specific timeout values can range from 1 to 300 seconds. A blank timeout
+inherits `EXTRACTION_TIMEOUT_SECONDS`. The output cap must fit the selected
+model along with the stage's input gate.
+
+To keep Terra Low for recognition and use Luna High for attribute extraction,
+set the following in the local `.env`.
+
+```dotenv
+EXTRACTION_STAGE1_PROVIDER=openai
+EXTRACTION_STAGE1_MODEL=gpt-6.1-terra
+EXTRACTION_STAGE1_REASONING_EFFORT=low
+EXTRACTION_STAGE2_PROVIDER=openai
+EXTRACTION_STAGE2_MODEL=gpt-6-luna
+EXTRACTION_STAGE2_REASONING_EFFORT=high
+```
+
+To switch a stage back to Terra Low, set its `_MODEL` to `gpt-6.1-terra` and its
+`_REASONING_EFFORT` to `low`. To use Luna High for both stages, set the
+corresponding Stage 1 variables to `gpt-6-luna` and `high` too. With the I.7G
+images installed and the database upgraded to `65_0027_stage_models`,
+apply environment changes by recreating the three services.
+
+```sh
+docker compose up -d --no-deps --force-recreate api extraction-worker extraction-control-worker
+```
+
+Authorized operations keep their frozen stage settings and rates. Preview shows
+the effective settings for new operations. Run Logs and the restricted debugger
+show stage and request provenance.
+
+### Register a compatible model
+
+Copy the [bundled registry](../packages/extraction/src/powerforge_extraction/unified/resources/models.toml)
+to a deployment-owned TOML file. For example, set
+`EXTRACTION_MODEL_REGISTRY_FILE=./extraction-models.local.toml` in Compose,
+or `EXTRACTION_MODEL_REGISTRY=/absolute/path/to/extraction-models.toml` when
+running the services directly. Keep credentials outside this file.
+
+As an example, duplicate the entry headed `[openai."gpt-6-luna"]` and replace
+the quoted key with the candidate's exact API model ID. Set
+`reasoning_efforts`, `context_window`, `output_limit`, `capabilities`,
+`pricing_basis`, `input_per_million`, `cached_input_per_million` and
+`output_per_million` to its documented values. Include the documented
+long-context threshold and multipliers where applicable. Then select that ID
+with the appropriate stage's `_MODEL` setting. A model must support the
+existing text and original-detail image input, exact counts, strict structured
+output, explicit cache mode, disabled storage and disabled truncation. A new
+provider requires a transport and response adapter.
+
+| OpenAI Standard, USD per 1M tokens | Input | Cached input | Output |
+| --- | ---: | ---: | ---: |
+| GPT-6.1 Terra | 1.00 | 0.05 | 5.00 |
+| GPT-6 Luna | 0.10 | 0.01 | 0.50 |
+
+For both models, requests above 272,000 input tokens use 2× input and cached
+input pricing and 1.5× output pricing. The current stage gates are below that
+threshold. The adapter uses Standard global processing, without explicit
+cache writes, regional processing, Fast, Flex or Batch API pricing. The
+listed rates apply to API projects billed at the documented Standard rates.
+[Terra model and pricing](https://developers.openai.com/api/docs/models/gpt-6.1-terra) ·
+[Luna model and pricing](https://developers.openai.com/api/docs/models/gpt-6-luna) ·
+[OpenAI token counting](https://developers.openai.com/api/docs/guides/token-counting)
 
 ## Review and operation
 

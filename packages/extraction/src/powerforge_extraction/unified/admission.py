@@ -16,7 +16,6 @@ from powerforge_extraction.unified.limits import (
     CANONICAL_NUMBER_PATTERN,
     MAX_ATTRIBUTE_ASSERTIONS,
     MAX_CITATIONS,
-    MAX_RESPONSE_BYTES,
 )
 from powerforge_extraction.value_proposal import (
     canonical_registry_scalar,
@@ -24,6 +23,7 @@ from powerforge_extraction.value_proposal import (
 )
 
 from .profile import PROFILE, is_equipment_type
+from .provider import EnvelopeError, adapter
 from .source import digest
 
 if TYPE_CHECKING:
@@ -65,64 +65,6 @@ class Diagnostic:
     ordinal: int | None = None
     source_ordinal: int | None = None
     issues: tuple = ()
-
-
-class EnvelopeError(ValueError):
-    pass
-
-
-def _payload(raw: bytes, model: str, collection: str, *, inventory=False):
-    # The cap bounds decoding only. The profile's output token gate is separate.
-    if len(raw) > MAX_RESPONSE_BYTES:
-        raise EnvelopeError("response_capacity")
-    try:
-        envelope = read_response_json(raw)
-        if not isinstance(envelope, dict):
-            raise EnvelopeError("invalid_provider_envelope")
-        if envelope.get("model") != model:
-            raise EnvelopeError("unexpected_model")
-        if (
-            envelope.get("status") != "completed"
-            or envelope.get("incomplete_details") is not None
-            or envelope.get("error") is not None
-        ):
-            raise EnvelopeError("provider_response_not_completed")
-        output = envelope["output"]
-        if not isinstance(output, list):
-            raise EnvelopeError("invalid_provider_output")
-        messages = []
-        for item in output:
-            if item["type"] == "reasoning":
-                continue
-            if (
-                item["type"] != "message"
-                or item.get("role") != "assistant"
-                or item.get("status") != "completed"
-            ):
-                raise EnvelopeError("invalid_provider_message")
-            messages.append(item)
-        if len(messages) != 1:
-            raise EnvelopeError("invalid_provider_output")
-        parts = messages[0]["content"]
-        if not isinstance(parts, list):
-            raise EnvelopeError("invalid_provider_output")
-        if any(part["type"] == "refusal" for part in parts):
-            raise EnvelopeError("provider_refusal")
-        if len(parts) != 1 or parts[0]["type"] != "output_text":
-            raise EnvelopeError("invalid_provider_output")
-        payload = read_response_json(parts[0]["text"].encode("utf-8"))
-    except EnvelopeError:
-        raise
-    except (AttributeError, KeyError, TypeError, ValueError, RecursionError):
-        raise EnvelopeError("invalid_provider_output") from None
-    keys = {collection, "unresolved"} if inventory else {collection}
-    if (
-        not isinstance(payload, dict)
-        or set(payload) != keys
-        or not all(isinstance(payload[key], list) for key in keys)
-    ):
-        raise EnvelopeError("invalid_output_envelope")
-    return payload
 
 
 class _Record(BaseModel):
@@ -211,7 +153,9 @@ def admit_recognition(
         binding,
     )
     try:
-        payload = _payload(raw, PROFILE.model, "equipment", inventory=True)
+        payload = adapter(request.model_config.provider).payload(
+            raw, request.model_config.model, "equipment", inventory=True
+        )
     except EnvelopeError as exc:
         return RecognitionAdmission(
             *common, "invalid", diagnostics=(Diagnostic(str(exc)),), raw_response=raw
@@ -408,7 +352,9 @@ def admit_attributes(request: "UnifiedRequest", raw: bytes) -> AttributeAdmissio
         raise ValueError("Expected an attribute request with bound occurrence membership")
     common = (request.identity, unit.unit_id, unit.member_ids)
     try:
-        payload = _payload(raw, PROFILE.model, "assertions")
+        payload = adapter(request.model_config.provider).payload(
+            raw, request.model_config.model, "assertions"
+        )
     except EnvelopeError as exc:
         return AttributeAdmission(
             *common, "invalid", diagnostics=(Diagnostic(str(exc)),), raw_response=raw

@@ -30,6 +30,7 @@ from powerforge_extraction.unified.limits import MAX_RESPONSE_BYTES
 from .admission import SourceDescription
 from .batching import BATCH_VERSION, BatchRequest, rebuild_batch
 from .launch import MODE, enqueue_attempt, load_source, still_in_scope, transport_policy
+from .models import ATTRIBUTES, execution_provider, pinned_stage
 from .persistence import (
     BATCH_OWNERS,
     BATCHES,
@@ -40,13 +41,7 @@ from .persistence import (
     seal_plan,
 )
 from .profile import PROFILE
-from .provider import (
-    PRICING_BASIS,
-    DispatchLeaseExpired,
-    generation_usage,
-    require_dispatch_window,
-    reserve_cost,
-)
+from .provider import DispatchLeaseExpired, adapter, require_dispatch_window
 from .requests import TransportLimits, build_attribute_request, build_recognition_request
 from .source import digest
 
@@ -130,20 +125,23 @@ def _fail(work, timestamp, reason, *, cancel=False):
 
 def _allowed(session, settings, binding):
     work, run, item, operation, _ = binding
+    config = pinned_stage(operation.policy, work.stage)
+    transport = transport_policy(settings)
+    # The legacy timeout is now a default for new authorizations only.
+    transport["timeout_seconds"] = operation.policy["transport"]["timeout_seconds"]
     return (
         settings.extraction_enabled
         and not settings.enrichment_worker_only
         and run.status in ACTIVE
         and not operation.cancel_requested_at
         and not item.cancel_requested_at
-        and (run.provider == ("fake" if settings.extraction_use_fake_provider else "openai"))
+        and ((run.provider == "fake") == settings.extraction_use_fake_provider)
         and (
             run.provider == "fake"
-            or (settings.extraction_external_enabled and bool(settings.openai_api_key))
+            or (settings.extraction_external_enabled and adapter(config.provider).ready(settings))
         )
         and operation.policy["profile_fingerprint"] == PROFILE.fingerprint
-        and operation.policy["pricing"]["basis"] == PRICING_BASIS
-        and operation.policy["transport"] == transport_policy(settings)
+        and operation.policy["transport"] == transport
         and operation.policy.get("attribute_batching") == BATCH_VERSION
         and work.status in UNIT_ACTIVE
         and still_in_scope(session, operation, item)
@@ -153,9 +151,12 @@ def _allowed(session, settings, binding):
 def _request(session, storage, binding):
     work, run, _, operation, _ = binding
     limits = TransportLimits(**operation.policy["transport"]["limits"])
+    config = pinned_stage(operation.policy, work.stage)
     if work.stage == "EQUIPMENT_RECOGNITION":
         source = load_source(session, storage, run.id)
-        return build_recognition_request(source, selection=tuple(work.page_numbers), limits=limits)
+        return build_recognition_request(
+            source, selection=tuple(work.page_numbers), limits=limits, configuration=config
+        )
     batch = (
         session.execute(
             select(BATCHES).where(BATCHES.c.run_id == run.id, BATCHES.c.unit_key == work.unit_key)
@@ -169,7 +170,9 @@ def _request(session, storage, binding):
         source = load_source(session, storage, run.id, pages=tuple(batch["pages"]))
         recognition = read_recognition(session, run.id)
         controls = tuple(
-            build_attribute_request(source, recognition, occurrence_ids=(unit_id,), limits=limits)
+            build_attribute_request(
+                source, recognition, occurrence_ids=(unit_id,), limits=limits, configuration=config
+            )
             for unit_id in batch["unit_ids"]
         )
         request = rebuild_batch(source, recognition, controls, limits)
@@ -211,6 +214,7 @@ def _request(session, storage, binding):
         occurrence_ids=tuple(selection),
         common_selection=evidence,
         limits=limits,
+        configuration=config,
     )
 
 
@@ -269,7 +273,7 @@ def _count_start(session, settings, unit_id, request):
             operation_id=operation.id,
             count_hash=request.count_sha256,
             count_started_at=timestamp,
-            count_deadline=timestamp + timedelta(seconds=settings.extraction_timeout_seconds + 10),
+            count_deadline=timestamp + timedelta(seconds=request.model_config.timeout_seconds + 10),
         )
     )
     return True
@@ -336,7 +340,8 @@ def _reserve(session, settings, unit_id, request):
     except ValueError:
         _fail(work, timestamp, "INPUT_CAPACITY")
         return None
-    amount = reserve_cost(tokens)
+    config = payload.model_config
+    amount = config.reserve(tokens)
     spent, outstanding = exposure(session, operation.id)
     ceiling = Decimal(operation.policy["ceiling_usd"])
     if spent + amount > ceiling:
@@ -344,7 +349,7 @@ def _reserve(session, settings, unit_id, request):
         return None
     if spent + outstanding + amount > ceiling:
         return None
-    if tokens + PROFILE.max_output_tokens > settings.extraction_unified_tokens_per_minute:
+    if tokens + config.max_output_tokens > settings.extraction_unified_tokens_per_minute:
         _fail(work, timestamp, "PROVIDER_RATE_CAPACITY")
         return None
     running = list(
@@ -365,9 +370,28 @@ def _reserve(session, settings, unit_id, request):
     rpm, tpm = session.execute(
         select(
             func.count(),
-            func.coalesce(func.sum(cast(DISPATCH.c.input_tokens, Numeric)), 0),
+            func.coalesce(
+                func.sum(
+                    cast(DISPATCH.c.input_tokens, Numeric)
+                    + func.coalesce(
+                        cast(
+                            func.jsonb_extract_path_text(
+                                ExtractionOperation.policy,
+                                "stages",
+                                ExtractionWorkUnit.stage,
+                                "configuration",
+                                "max_output_tokens",
+                            ),
+                            Numeric,
+                        ),
+                        PROFILE.max_output_tokens,
+                    )
+                ),
+                0,
+            ),
         )
         .select_from(DISPATCH)
+        .join(ExtractionOperation, ExtractionOperation.id == DISPATCH.c.operation_id)
         .join(UnitExecution, UnitExecution.work_unit_id == DISPATCH.c.work_unit_id)
         .join(ExtractionWorkUnit, ExtractionWorkUnit.id == DISPATCH.c.work_unit_id)
         .where(
@@ -381,8 +405,7 @@ def _reserve(session, settings, unit_id, request):
     ).one()
     if (
         rpm >= settings.extraction_unified_requests_per_minute
-        or tpm + tokens + (rpm + 1) * PROFILE.max_output_tokens
-        > settings.extraction_unified_tokens_per_minute
+        or tpm + tokens + config.max_output_tokens > settings.extraction_unified_tokens_per_minute
     ):
         return None
     control = session.get(RunExecution, run.id)
@@ -394,7 +417,7 @@ def _reserve(session, settings, unit_id, request):
     if run.status == RS.PENDING:
         run.status, run.started_at = RS.RUNNING, timestamp
     token = uuid4()
-    deadline = timestamp + timedelta(seconds=settings.extraction_timeout_seconds + 15)
+    deadline = timestamp + timedelta(seconds=config.timeout_seconds + 15)
     work.status, work.started_at, work.heartbeat_at = US.RUNNING, timestamp, timestamp
     work.lease_expires_at = deadline
     delivery.token, delivery.hard_deadline_at = token, deadline
@@ -461,6 +484,15 @@ def _load_response(storage, key):
     return raw
 
 
+def _settlement(raw, record, config):
+    exact_input = record["input_tokens"]
+    usage = adapter(config.provider).usage(raw, exact_input, config)
+    cost = usage.cost(config, exact_input)
+    if cost > record["reserved_usd"]:
+        raise ValueError("Response exceeds the pinned financial reservation")
+    return usage, cost
+
+
 def _settle(session, settings, unit_id, request, raw, token):
     payload = request.request if isinstance(request, BatchRequest) else request
     _admission_lock(session)
@@ -471,10 +503,9 @@ def _settle(session, settings, unit_id, request, raw, token):
         return
     if delivery.provider_request_hash != payload.body_sha256:
         raise ValueError("Response cannot bind to the dispatched request")
-    usage = generation_usage(raw, record["input_tokens"])
+    config = payload.model_config
+    usage, cost = _settlement(raw, record, config)
     timestamp = now(session)
-    if usage.cost > record["reserved_usd"]:
-        raise ValueError("Response exceeds the pinned financial reservation")
     usable = (
         work.status == US.RUNNING
         and work.lease_expires_at > timestamp
@@ -504,8 +535,8 @@ def _settle(session, settings, unit_id, request, raw, token):
                 document_id=run.document_id,
                 processing_run_id=run.processing_run_id,
                 work_unit_id=work.id,
-                provider=run.provider,
-                model=PROFILE.model,
+                provider=execution_provider(operation.policy, config),
+                model=config.model,
                 prompt_version=(
                     PROFILE.recognition_prompt_version
                     if payload.stage == "recognition"
@@ -522,8 +553,8 @@ def _settle(session, settings, unit_id, request, raw, token):
                 input_tokens=usage.input_tokens,
                 cached_input_tokens=usage.cached_tokens,
                 output_tokens=usage.output_tokens,
-                estimated_cost_usd=usage.cost,
-                pricing_basis=PRICING_BASIS,
+                estimated_cost_usd=cost,
+                pricing_basis=config.definition.pricing_basis,
             ),
         )
     elif work.status == US.RUNNING:
@@ -531,7 +562,7 @@ def _settle(session, settings, unit_id, request, raw, token):
     _update_ledger(
         session,
         unit_id,
-        settled_usd=usage.cost,
+        settled_usd=cost,
         response_sha256=digest(raw),
         reconciliation=None if usable else "Retained response settled without publication",
     )
@@ -543,21 +574,21 @@ def _record_transport_failure(factory, unit_id, token, raw=None):
         binding = _binding(session, unit_id, lock=True)
         if not binding:
             return
-        work, _, _, _, delivery = binding
+        work, _, _, operation, delivery = binding
         record = _ledger(session, unit_id)
         if delivery.token != token or record["settled_usd"] is not None:
             return
         reason = UNKNOWN
         if raw is not None:
             try:
-                usage = generation_usage(raw, record["input_tokens"])
+                _, cost = _settlement(raw, record, pinned_stage(operation.policy, work.stage))
             except (ValueError, RecursionError):
                 pass
             else:
                 _update_ledger(
                     session,
                     unit_id,
-                    settled_usd=usage.cost,
+                    settled_usd=cost,
                     reconciliation="Usage known, response audit unavailable",
                 )
                 reason = "RESPONSE_AUDIT_UNAVAILABLE"
@@ -597,7 +628,7 @@ def execute_unit(unit_id, factory, storage, settings, provider_factory, audit_fa
     # Verify audit storage and construct the transport before authorizing a generation.
     try:
         audit = audit_factory(stage, settings.extraction_response_audit_retention_days)
-        provider = provider_factory()
+        provider = provider_factory(payload.model_config)
     except Exception:
         with factory.begin() as session:
             binding = _binding(session, unit_id, lock=True)
@@ -701,7 +732,7 @@ def _recover_unit(factory, storage, settings, audit_factory, unit_id):
             return
         _admission_lock(session)
         binding = _binding(session, unit_id, lock=True)
-        work, _, _, _, delivery = binding
+        work, _, _, operation, delivery = binding
         record = _ledger(session, unit_id)
         timestamp = now(session)
         if expired_count:
@@ -712,7 +743,7 @@ def _recover_unit(factory, storage, settings, audit_factory, unit_id):
             return
         if raw is not None:
             try:
-                usage = generation_usage(raw, record["input_tokens"])
+                _, cost = _settlement(raw, record, pinned_stage(operation.policy, work.stage))
             except (ValueError, RecursionError):
                 if work.status == US.RUNNING:
                     _fail(work, timestamp, UNKNOWN)
@@ -723,7 +754,7 @@ def _recover_unit(factory, storage, settings, audit_factory, unit_id):
                 _update_ledger(
                     session,
                     unit_id,
-                    settled_usd=usage.cost,
+                    settled_usd=cost,
                     response_sha256=digest(raw),
                     reconciliation="Late retained response settled without publication",
                 )
@@ -860,6 +891,7 @@ def _progress(session, storage, settings, operation, item):
             run.id,
             source,
             limits=TransportLimits(**operation.policy["transport"]["limits"]),
+            configuration=pinned_stage(operation.policy, ATTRIBUTES),
         )
         batches = read_plan(session, run.id)["manifest"].get("batches", ())
         batched = {unit_id for batch in batches for unit_id in batch["unit_ids"]}
