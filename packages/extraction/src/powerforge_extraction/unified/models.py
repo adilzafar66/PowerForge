@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from powerforge_extraction.errors import ExtractionError
 from powerforge_extraction.identities import identity_hash
+from powerforge_shared.config import MAX_EXTRACTION_STAGE_TIMEOUT_SECONDS
 
 from .profile import PROFILE
 
@@ -79,7 +80,7 @@ class StageModel(BaseModel):
     reasoning_effort: str
     input_limit: int = Field(gt=0)
     max_output_tokens: int = Field(ge=16, le=128_000)
-    timeout_seconds: int = Field(ge=1, le=300)
+    timeout_seconds: int = Field(ge=1, le=MAX_EXTRACTION_STAGE_TIMEOUT_SECONDS)
     definition: ModelDefinition
 
     @model_validator(mode="after")
@@ -145,14 +146,37 @@ def _build_stage(registry, *, provider, model, reasoning, inputs, output, timeou
 
 @cache
 def _default(inputs):
-    return _build_stage(
-        _registry(REGISTRY_PATH),
+    # Freeze the I.7G baseline independently of the editable deployment registry.
+    # Tuple order and Decimal representation are part of the compatibility binding.
+    return StageModel(
         provider="openai",
         model=PROFILE.model,
-        reasoning=PROFILE.reasoning_effort,
-        inputs=inputs,
-        output=PROFILE.max_output_tokens,
-        timeout=100,
+        reasoning_effort=PROFILE.reasoning_effort,
+        input_limit=inputs,
+        max_output_tokens=PROFILE.max_output_tokens,
+        timeout_seconds=100,
+        definition=ModelDefinition(
+            reasoning_efforts=("none", "low", "medium", "high", "xhigh", "max"),
+            capabilities=(
+                "text",
+                "image",
+                "original_detail",
+                "exact_count",
+                "structured_outputs",
+                "explicit_cache",
+                "no_store",
+                "no_truncation",
+            ),
+            context_window=1_050_000,
+            output_limit=128_000,
+            pricing_basis="openai-terra-standard-2026-12",
+            input_per_million=Decimal("1"),
+            cached_input_per_million=Decimal("0.05"),
+            output_per_million=Decimal("5"),
+            long_context_after=272_000,
+            long_input_multiplier=Decimal("2"),
+            long_output_multiplier=Decimal("1.5"),
+        ),
     )
 
 

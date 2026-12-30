@@ -1265,6 +1265,22 @@ disposable database tests cover mixed-stage settlement, changed settings after
 consent, restricted debugger visibility, and fresh and populated upgrades.
 No provider requests were sent during I.7G.
 
+### I.7G.1 Worker time limits and stable request identity
+
+A document task can count input and call generation sequentially. Its Celery
+soft limit is 690 seconds, allowing two 300-second calls plus 90 seconds for
+local work, including source reconstruction, audit and settlement. The hard
+limit is 720 seconds. Per-attempt count deadlines and generation dispatch
+leases keep their existing bounds. Expired leases, uncertain outcomes and
+retained receipts follow the same recovery rules.
+
+The qualified Terra Low configuration used for request identity compatibility
+is frozen in code. The editable registry supplies new authorizations. A
+worker reconstructing a saved operation uses its authorized snapshot and never
+looks up those settings or rates in the current registry. This preserves the
+qualified request bytes and identities, including sealed batches after a model
+registry update.
+
 ## Appendix A. Recognition instructions
 
 The following blocks are normative. Use LF line endings and omit the final display newline from both blocks. Preserve the registry guide and its order.

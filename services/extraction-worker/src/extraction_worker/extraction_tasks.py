@@ -10,7 +10,12 @@ from powerforge_extraction.enqueue import UNIT_TASK, CeleryExtractionEnqueue
 from powerforge_extraction.orchestration import ExtractionCoordinator
 from powerforge_extraction.response_audit import response_audit_writer
 from powerforge_extraction.unified import execution as document_execution
-from powerforge_shared.config import get_settings
+from powerforge_shared.config import MAX_EXTRACTION_STAGE_TIMEOUT_SECONDS, get_settings
+
+# A delivery may count and generate sequentially under the same pinned timeout.
+# Leave time for source preparation, receipt persistence, settlement and cleanup.
+DOCUMENT_TASK_SOFT_LIMIT = 2 * MAX_EXTRACTION_STAGE_TIMEOUT_SECONDS + 90
+DOCUMENT_TASK_HARD_LIMIT = DOCUMENT_TASK_SOFT_LIMIT + 30
 
 
 @celery_app.task(
@@ -18,8 +23,8 @@ from powerforge_shared.config import get_settings
     name=UNIT_TASK,
     acks_late=True,
     reject_on_worker_lost=True,
-    soft_time_limit=330,
-    time_limit=345,
+    soft_time_limit=DOCUMENT_TASK_SOFT_LIMIT,
+    time_limit=DOCUMENT_TASK_HARD_LIMIT,
     ignore_result=True,
 )
 def execute_work_unit(unit_id: str) -> None:

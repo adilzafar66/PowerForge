@@ -371,6 +371,140 @@ def test_mixed_stages_bind_requests_and_settle_at_original_rates(runtime, tmp_pa
             )
 
 
+def test_worker_can_count_and_generate_at_maximum_stage_timeout(runtime, monkeypatch):
+    from celery.exceptions import SoftTimeLimitExceeded, TimeLimitExceeded
+
+    from extraction_worker import extraction_tasks, fake_document_extraction
+    from powerforge_extraction.unified import provider as transport
+
+    factory, storage, audit, settings = runtime
+    settings = settings.model_copy(update={"extraction_stage1_timeout_seconds": 300})
+    configured = (*runtime[:3], settings)
+    operation = start(configured)
+    (recognition,) = jobs(configured, operation)
+    task = extraction_tasks.execute_work_unit
+    elapsed = 0
+    clock = execute.now
+    ticks = execute.monotonic
+    monkeypatch.setattr(execute, "now", lambda session: clock(session) + timedelta(seconds=elapsed))
+    monkeypatch.setattr(execute, "monotonic", lambda: ticks() + elapsed)
+    monkeypatch.setattr(transport, "monotonic", lambda: ticks() + elapsed)
+
+    def advance(seconds):
+        nonlocal elapsed
+        elapsed += seconds
+        if elapsed >= task.time_limit:
+            raise TimeLimitExceeded
+        if elapsed >= task.soft_time_limit:
+            raise SoftTimeLimitExceeded
+
+    class SlowProvider(Provider):
+        def count(self, wire):
+            advance(299)
+            return super().count(wire)
+
+        def generate(self, wire, *, deadline):
+            advance(299)
+            return super().generate(wire, deadline=deadline)
+
+    provider = SlowProvider(rows=[])
+    save_response = execute._save_response
+
+    def slow_receipt(*args):
+        advance(10)
+        save_response(*args)
+
+    def make_provider(config):
+        assert config.timeout_seconds == 300
+        return provider
+
+    monkeypatch.setattr(execute, "_save_response", slow_receipt)
+    monkeypatch.setattr(fake_document_extraction, "FakeDocumentExtraction", make_provider)
+    monkeypatch.setattr(extraction_tasks, "get_settings", lambda: settings)
+    monkeypatch.setattr(extraction_tasks, "_engine", lambda: factory.kw["bind"])
+    monkeypatch.setattr(extraction_tasks, "build_s3_storage", lambda _: storage)
+    monkeypatch.setattr(extraction_tasks, "response_audit_writer", lambda *_: audit)
+    monkeypatch.setattr(ExtractionCoordinator, "dispatch", lambda *args, **kwargs: None)
+
+    task.run(str(recognition.id))
+    task.run(str(recognition.id))
+    assert elapsed == 608
+    assert len(provider.counted) == len(provider.generated) == 1
+    with factory() as session:
+        attempt = session.get(ExtractionWorkUnit, recognition.id)
+        assert attempt.status == "COMPLETED"
+        assert session.get(ResponseAudit, recognition.id) is not None
+        assert execute._ledger(session, recognition.id)["settled_usd"] == Decimal("0.000331")
+
+
+def test_authorized_requests_survive_a_changed_bundled_registry_and_cold_worker(
+    runtime, monkeypatch, tmp_path
+):
+    from powerforge_extraction.unified import models
+
+    operation = start(runtime, count=2, ceiling="0.70")
+    first, second = jobs(runtime, operation, RECOGNITION)
+    provider = Provider()
+    worker(runtime, first, provider)
+    control(runtime, operation)
+    (first_batch,) = jobs(runtime, operation, ATTRIBUTES)
+    factory, storage, audit, settings = runtime
+
+    def rebuild(job):
+        with factory() as session:
+            request = execute._request(session, storage, execute._binding(session, job.id))
+            return request.request if isinstance(request, execute.BatchRequest) else request
+
+    sealed = {job.id: rebuild(job) for job in (second, first_batch)}
+    previous_registry = models.REGISTRY_PATH.read_text()
+    registry = tmp_path / "models.toml"
+    registry.write_text(
+        previous_registry.replace('input_per_million = "1"', 'input_per_million = "1.6"').replace(
+            '"no_truncation"]', '"no_truncation", "new_feature"]'
+        )
+    )
+    with monkeypatch.context() as patch:
+        patch.setattr(models, "REGISTRY_PATH", registry)
+        models._default.cache_clear()
+        try:
+            changed = settings.model_copy(
+                update={
+                    "extraction_stage1_model": "gpt-6-luna",
+                    "extraction_stage1_reasoning_effort": "high",
+                    "extraction_timeout_seconds": 150,
+                }
+            )
+            restarted = (
+                sessionmaker(factory.kw["bind"], expire_on_commit=False),
+                storage,
+                audit,
+                changed,
+            )
+            assert models.effective_stages(changed)[
+                ATTRIBUTES
+            ].definition.input_per_million == Decimal("1.6")
+            for job in (second, first_batch):
+                rebuilt = rebuild(job)
+                original = sealed[job.id]
+                assert rebuilt.identity == original.identity
+                assert rebuilt.model_config == original.model_config
+                assert rebuilt.wire == original.wire
+                assert rebuilt.count_wire == original.count_wire
+                worker(restarted, job, provider)
+            control(restarted, operation)
+            (second_batch,) = [
+                job for job in jobs(restarted, operation, ATTRIBUTES) if job.id != first_batch.id
+            ]
+            worker(restarted, second_batch, provider)
+            control(restarted, operation)
+            result = status(restarted, operation)
+            assert result["phase"] == "settled"
+            assert len(provider.counted) == len(provider.generated) == 4
+            assert Decimal(result["settled_usd"]) == Decimal("0.001324")
+        finally:
+            models._default.cache_clear()
+
+
 def test_preview_cannot_authorize_a_changed_attribute_model(runtime):
     factory, storage, _, settings = runtime
     project, revision, ids = sources(runtime, 1)
