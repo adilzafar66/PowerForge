@@ -276,8 +276,6 @@ class _Unresolved(_Assertion):
     origin: Literal["UNRESOLVED"]
     value: None
     unit: None
-    needed_evidence: _Note
-    _needed = field_validator("needed_evidence")(meaningful)
 
 
 _ASSERTIONS = {

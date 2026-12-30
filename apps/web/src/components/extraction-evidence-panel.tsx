@@ -519,7 +519,6 @@ function AttributeRow({ candidate, name, grouped, expanded, browser, onSelect, o
           <KeyValueList items={details} />
           {a.rationale && <p className="m-0 [overflow-wrap:anywhere]"><strong>Rationale</strong> {a.rationale}</p>}
           {a.document?.claim.proposal.relationship && <p className="m-0 [overflow-wrap:anywhere]"><strong>Calculation</strong> {a.document.claim.proposal.relationship}</p>}
-          {a.document?.claim.proposal.needed_evidence && <p className={extractionWarning}>Needed evidence: {a.document.claim.proposal.needed_evidence}</p>}
           {!!a.inputs.length && <ol className="m-0 list-decimal pl-4 [overflow-wrap:anywhere]" aria-label="Calculation inputs">
             {a.inputs.map((input, index) => <li key={index}>
               {input.name}: {String(input.value)} {input.unit}{input.origin && ` · ${readableKey(input.origin)}`}{input.uncertain ? " · Uncertain" : ""}

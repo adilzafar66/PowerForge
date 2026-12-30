@@ -716,6 +716,11 @@ def read_claims(session: Session, run_id: UUID, *, unit_id: str | None = None) -
     }
     if not claims:
         return []
+    for claim in claims.values():
+        # Project the current contract while preserving the stored historical proposal.
+        claim["proposal"] = {
+            key: value for key, value in claim["proposal"].items() if key != "needed_evidence"
+        }
     locators = (
         select(CITATIONS, PAGES.c.document_page_id)
         .join(

@@ -291,7 +291,6 @@ def test_document_inventory_and_claims_with_bound_membership(database):
                     None,
                     None,
                     origin="UNRESOLVED",
-                    needed_evidence="Installed breaker nameplate",
                     reason="Nominal schedule and reference data disagree",
                 ),
                 _assertion(

@@ -131,6 +131,8 @@ def _content(request):
 
 def test_normative_resources_and_catalogue_note():
     assert PROFILE.recognition_prompt_version == "i7g1a-inventory-v3"
+    assert PROFILE.attribute_prompt_version == "i7g1b-attributes-v2"
+    assert PROFILE.attribute_schema_version == "multi-page-assertions-v2"
     assert content_hash(RECOGNITION_PROMPT) == (
         "d6808ce2d0343c8c802f9f52df0482ac2e4c40d1e7ca85f4f459e815b20cf153"
     )
@@ -138,13 +140,13 @@ def test_normative_resources_and_catalogue_note():
         "621757347f3e1eca75905dc87f69120af6383705974f7bbe5011ee31863653dc"
     )
     assert content_hash(ATTRIBUTE_PROMPT) == (
-        "a98add47b809adddaecc0f2b10a5c0d450d8ee7b36b62c3686afb2dd28da7c0e"
+        "6cae201134b6de055ab347f56716822a71e666b04133b52abfda7f033cebdfcc"
     )
     assert identity_hash(response_format("recognition")) == (
         "92e609bd1de4de97021743e1abb8a0f9afdd3b15600b12ea6054ae84124ef342"
     )
     assert identity_hash(response_format("attributes")) == (
-        "37640806c9389e1deb4a819ae92a39a068cc8d968982ad3b999272c80b3c1de5"
+        "09805e50bb8b60b52a02b586d06d4e793a86c2782887e143ed296ba42c1e5d56"
     )
     overrides = files("powerforge_extraction.unified").joinpath("resources/overrides.toml")
     assert identity_hash(tomllib.loads(overrides.read_text(encoding="utf-8"))) == (
@@ -392,8 +394,12 @@ def test_attributes_keep_qualifiers_and_reject_only_invalid_siblings(source):
         None,
         None,
         origin="UNRESOLVED",
-        reason="Two applicable ratings conflict",
-        needed_evidence="Installed breaker nameplate",
+        reason="The schedule reports 25 kA and the label reports 35 kA",
+        conditions="At 600 Vac",
+        evidence=[
+            {"page": 1, "anchor": "Selected breaker schedule 25 kA"},
+            {"page": 3, "anchor": "Selected breaker nameplate 35 kA"},
+        ],
     )
     rejected = [
         _assertion("interrupting_rating", "up to 10", "kA"),
@@ -432,6 +438,23 @@ def test_attributes_keep_qualifiers_and_reject_only_invalid_siblings(source):
     assert invalid.status == "invalid" and not invalid.assertions
     empty = admit_attributes(req, _provider({"assertions": []}))
     assert empty.status == "completed" and not empty.assertions
+
+
+def test_unresolved_rejects_removed_field_and_keeps_supported_sibling(source):
+    request = _attribute_request(source, _row(equipment_type="LV_BREAKER"))
+    conflict = _assertion(
+        "interrupting_rating",
+        None,
+        None,
+        origin="UNRESOLVED",
+        reason="Selected row describes a value representation unavailable in the registry",
+    )
+    removed = conflict | {"needed_evidence": "Independent confirmation"}
+    raw = _provider({"assertions": [removed, conflict]})
+    result = admit_attributes(request, raw)
+    assert result.status == "partial"
+    assert [assertion.submitted for assertion in result.assertions] == [conflict]
+    assert [diagnostic.code for diagnostic in result.diagnostics] == ["invalid_assertion_shape"]
 
 
 def test_unresolved_document_and_duplicate_source_descriptions(source):
@@ -672,6 +695,10 @@ def test_batch_prioritizes_identical_pages_and_prevents_transitive_growth(source
     assert [item["authorized_pages"] for item in subjects] == [[1], [1, 2], [1, 2]]
     assert "Separate reported parent" in content[0]["text"]
     assert BATCH_OUTPUT in body["instructions"]
+    assert (
+        "Return an empty assertions collection when there are no reportable assertions "
+        "for an occurrence."
+    ) in body["instructions"]
     assert "Review all authorized pages together" in body["instructions"]
     assert (
         body["instructions"].split(REGISTRY_HEADER)[1]
@@ -813,11 +840,19 @@ def test_batch_admission_preserves_siblings_and_enforces_owner_evidence(source):
         relationship="Sum of documented currents",
         inputs=[{"name": "Listed contribution", "value": 25, "unit": "kA", "evidence": wrong_page}],
     )
+    conflict = _assertion(
+        "interrupting_rating",
+        None,
+        None,
+        origin="UNRESOLVED",
+        conditions="At 600 Vac",
+        reason="The two ratings reported for this breaker disagree",
+    )
     rows = [
         {"equipment_id": "E2", "assertions": []},
         {
             "equipment_id": "E1",
-            "assertions": [good, good | {"evidence": wrong_page}, calculated, qualified],
+            "assertions": [good, good | {"evidence": wrong_page}, calculated, qualified, conflict],
         },
         {"equipment_id": "E3", "assertions": [good]},
         {"equipment_id": "E99", "assertions": [good]},
@@ -830,7 +865,7 @@ def test_batch_admission_preserves_siblings_and_enforces_owner_evidence(source):
     first, second = (owner.admission for owner in result.results)
     assert first.status == "completed" and not first.assertions
     assert second.member_ids == batch.members[0].control.unit.member_ids
-    assert [item.submitted for item in second.assertions] == [good, qualified]
+    assert [item.submitted for item in second.assertions] == [good, qualified, conflict]
     assert [issue.code for issue in second.diagnostics] == ["evidence_outside_request"] * 2
     assert [(issue.code, issue.equipment_id, issue.ordinal) for issue in result.diagnostics] == [
         ("duplicate_equipment_id", "E3", 3),

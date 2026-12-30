@@ -6,12 +6,16 @@ from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 
+from powerforge_extraction.unified.admission import _ASSERTIONS, _Unresolved
+from powerforge_extraction.unified.persistence import CLAIMS, read_claims
 from test_migration_0006 import scratch_url as scratch_url
 from test_unified_execution import Provider, control, jobs, start, worker
 from test_unified_execution import database as database
 from test_unified_execution import runtime as runtime
+from test_unified_extraction import _assertion
 
 pytestmark = pytest.mark.integration
 
@@ -22,12 +26,33 @@ def test_document_and_batch_results_are_visible_with_only_debugger_grants(runtim
     from queries import attempt_detail, list_attempts
 
     operation = start(runtime)
-    provider = Provider()
+    conflict = _assertion(
+        "nominal_voltage",
+        None,
+        None,
+        origin="UNRESOLVED",
+        reason="Two ratings conflict at the same operating point",
+        conditions="At the scheduled operating point",
+    )
+    historical = conflict | {"needed_evidence": "Original panel nameplate"}
+    provider = Provider(assertions=[historical])
     recognition = jobs(runtime, operation)[0]
     worker(runtime, recognition, provider)
     control(runtime, operation)
     batch = jobs(runtime, operation, "ATTRIBUTE_EXTRACTION")[0]
-    worker(runtime, batch, provider)
+
+    class LegacyUnresolved(_Unresolved):
+        needed_evidence: str
+
+    with monkeypatch.context() as patch:
+        patch.setitem(_ASSERTIONS, "UNRESOLVED", LegacyUnresolved)
+        worker(runtime, batch, provider)
+
+    with runtime[0]() as session:
+        raw = session.scalars(select(CLAIMS.c.proposal).where(CLAIMS.c.work_unit_id == batch.id))
+        assert list(raw) == [historical, historical]
+        claims = read_claims(session, recognition.run_id)
+        assert [row["proposal"] for row in claims] == [conflict, conflict]
 
     role = f"debugger_{uuid4().hex}"
     database_engine = runtime[0].kw["bind"]
@@ -54,5 +79,8 @@ def test_document_and_batch_results_are_visible_with_only_debugger_grants(runtim
         result = attempt_detail(engine, batch.id).validated
         assert len(result["owners"]) == 2
         assert len(result["assertions"]) == 2
+        for assertion in result["assertions"]:
+            assert "needed_evidence" not in assertion
+            assert {key: assertion[key] for key in conflict} == conflict
         with pytest.raises(DBAPIError, match="permission denied"):
             connection.exec_driver_sql("DELETE FROM extraction_document_results")

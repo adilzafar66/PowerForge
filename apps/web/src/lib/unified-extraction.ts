@@ -30,7 +30,7 @@ export type UnifiedClaim = {
   canonical_value: Scalar; canonical_unit: string | null;
   proposal: Correction & {
     attribute: string; origin: "EXTRACTED" | "CALCULATED" | "INFERRED" | "UNRESOLVED";
-    reason: string; needed_evidence?: string; relationship?: string;
+    reason: string; relationship?: string;
     inputs?: (Omit<Correction, "conditions"> & { name: string })[];
   };
   citations: { input_ordinal: number; locator_ordinal: number; page_number: number; anchor: string }[];

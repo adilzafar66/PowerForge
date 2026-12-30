@@ -150,7 +150,8 @@ def attempt_detail(engine, attempt_id):
         'unresolved', x.unresolved, 'request_identity', x.request_identity,
         'inventory', coalesce((SELECT jsonb_agg(o.observation ORDER BY o.ordinal)
           FROM extraction_document_occurrences o WHERE o.work_unit_id=u.id), '[]'::jsonb),
-        'assertions', coalesce((SELECT jsonb_agg(k.proposal || jsonb_build_object(
+        'assertions', coalesce((SELECT jsonb_agg(
+          (k.proposal - 'needed_evidence') || jsonb_build_object(
             'ordinal', k.ordinal, 'unit_id', k.unit_id, 'canonical_value', k.canonical_value,
             'canonical_unit', k.canonical_unit
           ) ORDER BY k.ordinal)

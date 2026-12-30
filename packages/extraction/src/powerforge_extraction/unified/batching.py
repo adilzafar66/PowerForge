@@ -42,9 +42,9 @@ BATCH_SUBJECT = (
 BATCH_INTRO = "Recognized occurrences\n"
 BATCH_OUTPUT = (
     "Return one result for every supplied equipment_id, in the supplied order, with its own "
-    "structured assertions collection. Return an empty assertions collection when no attribute "
-    "can be established and no applicable unresolved claim can be reported. Never copy a value "
-    "between occurrences without independently establishing applicability for each. Use only "
+    "structured assertions collection. Return an empty assertions collection when there are no "
+    "reportable assertions for an occurrence. Never copy a value between occurrences without "
+    "independently establishing applicability for each. Use only "
     "the occurrence's authorized_pages for every citation, including calculation inputs. "
     "Reported recognition context is unverified and does not replace the extraction subject."
 )
