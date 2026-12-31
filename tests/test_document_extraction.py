@@ -254,6 +254,22 @@ def test_guidance_rejects_unknown_equipment_and_attribute_keys():
         _load_guidance(json.dumps(GUIDANCE | {"LV_BREAKER": unknown_attribute}))
 
 
+@pytest.mark.parametrize(
+    ("key", "discarded"),
+    [
+        ("LV_BREAKER", {}),
+        ("catalog_number", "Earlier note"),
+        ("recognition", "Earlier guidance"),
+    ],
+)
+def test_guidance_rejects_duplicate_keys_even_when_the_valid_value_comes_last(key, discarded):
+    member = f"{json.dumps(key)}:"
+    raw = json.dumps(GUIDANCE).replace(member, f"{member} {json.dumps(discarded)}, {member}", 1)
+    assert json.loads(raw) == GUIDANCE
+    with pytest.raises(ValueError, match=f"Duplicate guidance key: {key}"):
+        _load_guidance(raw)
+
+
 def test_document_request_and_original_selected_pages(source):
     full = build_recognition_request(source)
     assert full == build_recognition_request(source)

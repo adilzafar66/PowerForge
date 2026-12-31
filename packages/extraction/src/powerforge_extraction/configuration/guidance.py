@@ -6,8 +6,17 @@ from importlib.resources import files
 from powerforge_engineering_model.registry import list_equipment_definitions
 
 
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    entry = {}
+    for key, value in pairs:
+        if key in entry:
+            raise ValueError(f"Duplicate guidance key: {key}")
+        entry[key] = value
+    return entry
+
+
 def _load_guidance(raw: str) -> dict:
-    guidance = json.loads(raw)
+    guidance = json.loads(raw, object_pairs_hook=_unique_object)
     definitions = list_equipment_definitions()
     if not isinstance(guidance, dict) or guidance.keys() != {item.key for item in definitions}:
         raise ValueError("Guidance equipment keys differ from the engineering registry")
