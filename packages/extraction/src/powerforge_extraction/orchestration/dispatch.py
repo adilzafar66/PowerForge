@@ -1,5 +1,6 @@
 """Document execution using the existing work-unit outbox, leases and usage records."""
 
+import logging
 from datetime import timedelta
 from decimal import Decimal
 from time import monotonic
@@ -88,6 +89,7 @@ UNIT_ACTIVE = (US.PENDING, US.RUNNING)
 UNKNOWN = UNKNOWN_PROVIDER_OUTCOME
 UNSENT_EXPIRED = "GENERATION_LEASE_EXPIRED_BEFORE_DISPATCH"
 HOLD_CODES = {"INPUT_CAPACITY", "BUDGET_EXHAUSTED", "PROVIDER_RATE_CAPACITY", "CALL_LIMIT"}
+logger = logging.getLogger(__name__)
 
 
 def _admission_lock(session):
@@ -259,7 +261,7 @@ def _count_start(session, settings, unit_id, request):
     binding = _binding(session, unit_id, lock=True)
     if not binding or binding[0].status != US.PENDING:
         return False
-    work, _, _, operation, _ = binding
+    work, _, _, operation, delivery = binding
     if not _allowed(session, settings, binding):
         _fail(work, now(session), "AUTHORIZATION_UNAVAILABLE", cancel=True)
         return False
@@ -280,6 +282,8 @@ def _count_start(session, settings, unit_id, request):
         )
     )
     if count_in_flight >= settings.extraction_max_concurrent_global:
+        # A completion can publish this work as soon as a slot frees.
+        delivery.dispatch_after = timestamp
         return False
     counts_this_minute = session.scalar(
         select(func.count())
@@ -369,6 +373,7 @@ def _reserve(session, settings, unit_id, request):
         _fail(work, timestamp, "BUDGET_EXHAUSTED")
         return None
     if spent + outstanding + amount > ceiling:
+        delivery.dispatch_after = timestamp
         return None
     if tokens + config.max_output_tokens > settings.extraction_tokens_per_minute:
         _fail(work, timestamp, "PROVIDER_RATE_CAPACITY")
@@ -387,6 +392,7 @@ def _reserve(session, settings, unit_id, request):
         len(running) >= settings.extraction_max_concurrent_global
         or running.count(run.document_id) >= settings.extraction_max_concurrent_per_run
     ):
+        delivery.dispatch_after = timestamp
         return None
     rpm, tpm = session.execute(
         select(
@@ -604,13 +610,22 @@ def execute_unit(unit_id, factory, storage, settings, provider_factory, audit_fa
         if not binding or binding[0].status != US.PENDING:
             return
         permitted = _allowed(session, settings, binding)
+        stage = binding[0].stage
+        key = _receipt_key(binding[0], binding[3])
         if permitted:
-            key = _receipt_key(binding[0], binding[3])
-            stage = binding[0].stage
+            loading = monotonic()
             try:
                 request = _request(session, storage, binding)
             except (ValueError, StorageError, OSError, RuntimeError):
                 request = None
+            logger.info(
+                "extraction request rebuilt",
+                extra={
+                    "work_unit_id": unit_id,
+                    "stage": stage,
+                    "request_preparation_ms": round((monotonic() - loading) * 1000),
+                },
+            )
         else:
             request = None
     if request is None:
@@ -639,10 +654,19 @@ def execute_unit(unit_id, factory, storage, settings, provider_factory, audit_fa
     with factory.begin() as session:
         count = _count_start(session, settings, unit_id, payload)
     if count:
+        counting = monotonic()
         try:
             exact = provider.count(payload.count_wire)
         except Exception:
             exact = None
+        logger.info(
+            "extraction exact count returned",
+            extra={
+                "work_unit_id": unit_id,
+                "stage": stage,
+                "provider_count_ms": round((monotonic() - counting) * 1000),
+            },
+        )
         with factory.begin() as session:
             _count_finish(session, settings, unit_id, payload, exact)
     with factory.begin() as session:
@@ -656,6 +680,7 @@ def execute_unit(unit_id, factory, storage, settings, provider_factory, audit_fa
             deadline = _begin_generation(session, settings, unit_id, payload, token)
         if deadline is None:
             return
+        generating = monotonic()
         try:
             require_dispatch_window(deadline)
             raw = provider.generate(payload.wire, deadline=deadline)
@@ -669,6 +694,15 @@ def execute_unit(unit_id, factory, storage, settings, provider_factory, audit_fa
         except Exception:
             _record_transport_failure(factory, unit_id, token)
             return
+        finally:
+            logger.info(
+                "extraction provider execution ended",
+                extra={
+                    "work_unit_id": unit_id,
+                    "stage": stage,
+                    "provider_generation_ms": round((monotonic() - generating) * 1000),
+                },
+            )
         try:
             _save_response(audit, key, raw)
         except (StorageError, ValueError):

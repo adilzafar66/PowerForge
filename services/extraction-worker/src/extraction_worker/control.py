@@ -3,6 +3,7 @@
 import logging
 from datetime import UTC, datetime
 from time import monotonic
+from uuid import UUID
 
 from sqlalchemy.orm import sessionmaker
 
@@ -12,15 +13,54 @@ from powerforge_extraction.audit.storage import response_audit_reader
 from powerforge_extraction.orchestration import recovery as document_execution
 from powerforge_extraction.orchestration.coordinator import ExtractionCoordinator
 from powerforge_extraction.orchestration.enqueue import (
+    ADVANCE_TASK,
     CONTROL_QUEUE,
     RECOVER_TASK,
     CeleryExtractionEnqueue,
+)
+from powerforge_extraction.orchestration.enqueue import (
+    queue_wait_ms as delivery_wait_ms,
 )
 from powerforge_shared.config import get_settings
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
 celery_app = create_app("extraction_control", settings)
+
+
+@celery_app.task(
+    name=ADVANCE_TASK,
+    bind=True,
+    ignore_result=True,
+    soft_time_limit=60,
+    time_limit=90,
+    shared=False,
+)
+def advance_extraction(task, operation_id: str):
+    settings = get_settings()
+    if settings.enrichment_worker_only:
+        return
+    key = UUID(operation_id)
+    factory = sessionmaker(bind=_engine(), autoflush=False, expire_on_commit=False)
+    wait_ms = delivery_wait_ms(task.request.headers)
+    started = monotonic()
+    document_execution.advance_operation(factory, build_s3_storage(settings), settings, key)
+    advanced = monotonic()
+    # The plan transaction has committed. Dispatch may also fill slots freed for other runs.
+    with factory.begin() as session:
+        sent = ExtractionCoordinator(session, settings).dispatch(
+            CeleryExtractionEnqueue(celery_app)
+        )
+    logger.info(
+        "extraction notification processed",
+        extra={
+            "operation_id": key,
+            "queue_wait_ms": wait_ms,
+            "operation_ms": round((advanced - started) * 1000),
+            "dispatch_ms": round((monotonic() - advanced) * 1000),
+            "dispatched": sent,
+        },
+    )
 
 
 def reconcile(app, *, queue_wait_ms=None):

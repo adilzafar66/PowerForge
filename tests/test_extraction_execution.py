@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
+from queue import Queue
 from unittest.mock import Mock
 from uuid import UUID, uuid4
 
@@ -271,6 +272,177 @@ def status(runtime, operation_id):
         return recovery.detail(session, session.get(ExtractionOperation, operation_id))
 
 
+@pytest.fixture
+def lifecycle(runtime, monkeypatch, request):
+    """Drive the production API and Celery handlers through a controlled delivery queue."""
+    from extraction_worker import control as control_worker
+    from extraction_worker import extraction_tasks, fake_document_extraction
+    from powerforge_api.routers import extraction_operations
+    from powerforge_extraction.orchestration.enqueue import (
+        ADVANCE_TASK,
+        UNIT_TASK,
+        CeleryExtractionEnqueue,
+    )
+
+    factory, storage, audit, settings = runtime
+    settings = settings.model_copy(update=getattr(request, "param", {}))
+    messages = Queue()
+    provider = Provider(
+        rows=[_row(position="First"), _row(position="Second"), _row(kind="group", quantity=2)]
+    )
+    broker = Mock()
+
+    def publish(task_name, args, **_):
+        model = ExtractionOperation if task_name == ADVANCE_TASK else ExtractionWorkUnit
+        with factory() as session:
+            assert session.get(model, UUID(args[0])) is not None
+        messages.put((task_name, args))
+
+    broker.send_task.side_effect = publish
+    for module in (control_worker, extraction_tasks):
+        monkeypatch.setattr(module, "get_settings", lambda: settings)
+        monkeypatch.setattr(module, "_engine", lambda: factory.kw["bind"])
+        monkeypatch.setattr(module, "build_s3_storage", lambda _: storage)
+        monkeypatch.setattr(
+            module, "CeleryExtractionEnqueue", lambda _: CeleryExtractionEnqueue(broker)
+        )
+    monkeypatch.setattr(control_worker, "response_audit_reader", lambda *_: audit)
+    monkeypatch.setattr(extraction_tasks, "response_audit_writer", lambda *_: audit)
+    monkeypatch.setattr(fake_document_extraction, "FakeDocumentExtraction", lambda _: provider)
+
+    def launch_documents(count):
+        project, revision, ids = sources(runtime, count)
+        selection = launch.ExtractionSelection(
+            documents=[launch.Selection(revision_document_id=i, pages=(1,)) for i in ids],
+            ceiling_usd=Decimal("1"),
+        )
+        with factory.begin() as session:
+            preview = launch.preview_operation(
+                session, settings, storage, project, revision, selection
+            )
+        body = extraction_operations.StartRequest(
+            selection=selection,
+            review_hash=preview["review_hash"],
+            request_key=uuid4(),
+            external_processing_consent=True,
+        )
+        with factory() as session:
+            operation = extraction_operations.start(
+                project, revision, body, session, settings, storage, CeleryExtractionEnqueue(broker)
+            )
+        return project, revision, operation["id"]
+
+    def deliver(message):
+        name, args = message
+        assert name in {ADVANCE_TASK, UNIT_TASK}
+        if name == ADVANCE_TASK:
+            control_worker.advance_extraction.run(*args)
+        else:
+            extraction_tasks.execute_work_unit.run(*args)
+
+    return messages, broker, provider, launch_documents, deliver, control_worker
+
+
+def test_notifications_complete_multiple_documents_without_periodic_recovery(runtime, lifecycle):
+    messages, _, provider, launch_documents, deliver, _ = lifecycle
+    _, _, operation = launch_documents(2)
+    deliver(messages.get_nowait())
+    recognition = [messages.get_nowait() for _ in range(2)]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(deliver, recognition))
+        completed = [messages.get_nowait() for _ in range(2)]
+        list(pool.map(deliver, [*completed, completed[0]]))
+    assert messages.qsize() == 4
+    for _ in range(4):
+        deliver(messages.get_nowait())
+    while not messages.empty():
+        deliver(messages.get_nowait())
+    assert status(runtime, operation)["phase"] == "settled"
+    assert len(provider.generated) == len(provider.counted) == 6
+    assert (
+        sum(
+            json.loads(body)["text"]["format"]["name"] == "multi_page_equipment_batch"
+            for body in provider.generated
+        )
+        == 2
+    )
+    for event in [*recognition, *completed]:
+        deliver(event)
+    while not messages.empty():
+        deliver(messages.get_nowait())
+    assert len(provider.generated) == len(provider.counted) == 6
+
+
+def test_notifications_honor_committed_cancellation(runtime, lifecycle):
+    from powerforge_api.routers import extraction_operations
+    from powerforge_extraction.orchestration.enqueue import CeleryExtractionEnqueue
+
+    messages, broker, provider, launch_documents, deliver, _ = lifecycle
+    project, revision, operation = launch_documents(1)
+    deliver(messages.get_nowait())
+    recognition = messages.get_nowait()
+    with runtime[0]() as session:
+        extraction_operations.cancel(
+            project, revision, operation, session, runtime[3], CeleryExtractionEnqueue(broker)
+        )
+    deliver(messages.get_nowait())
+    deliver(recognition)
+    while not messages.empty():
+        deliver(messages.get_nowait())
+    assert status(runtime, operation)["items"][0]["phase"] == "cancelled"
+    assert not provider.counted and not provider.generated
+
+
+@pytest.mark.parametrize("lifecycle", [{"extraction_max_concurrent_per_run": 1}], indirect=True)
+def test_completion_wakes_work_waiting_for_a_generation_slot(runtime, lifecycle):
+    messages, _, provider, launch_documents, deliver, _ = lifecycle
+    _, _, operation = launch_documents(1)
+    for _ in range(3):  # Authorization notification, recognition job, completion notification.
+        deliver(messages.get_nowait())
+    first, waiting = messages.get_nowait(), messages.get_nowait()
+    provider.entered, provider.release = threading.Event(), threading.Event()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        active = pool.submit(deliver, first)
+        try:
+            assert provider.entered.wait(8)
+            deliver(waiting)
+            assert len(provider.counted) == 3 and len(provider.generated) == 2
+            assert messages.empty()
+        finally:
+            provider.release.set()
+        active.result(timeout=10)
+    deliver(messages.get_nowait())
+    assert messages.get_nowait() == waiting
+    deliver(waiting)
+    deliver(messages.get_nowait())
+    assert status(runtime, operation)["phase"] == "settled"
+    assert len(provider.counted) == len(provider.generated) == 3
+
+
+def test_periodic_recovery_handles_a_lost_launch_and_completion(runtime, lifecycle):
+    messages, broker, provider, launch_documents, deliver, control_worker = lifecycle
+    publish = broker.send_task.side_effect
+    broker.send_task.side_effect = ConnectionError("broker offline")
+    _, _, operation = launch_documents(1)
+    assert messages.empty()
+    broker.send_task.side_effect = publish
+    control_worker.reconcile(control_worker.celery_app)
+    recognition = messages.get_nowait()
+
+    broker.send_task.side_effect = ConnectionError("broker offline")
+    deliver(recognition)
+    assert messages.empty()
+    assert status(runtime, operation)["items"][0]["phase"] == "routing"
+    with runtime[0].begin() as session:
+        session.get(ExtractionOperation, operation).next_check_at = datetime.now(UTC)
+    broker.send_task.side_effect = publish
+    control_worker.reconcile(control_worker.celery_app)
+    while not messages.empty():
+        deliver(messages.get_nowait())
+    assert status(runtime, operation)["phase"] == "settled"
+    assert len(provider.generated) == len(provider.counted) == 3
+
+
 def test_recognizes_routes_extracts_and_persists(runtime):
     op = start(runtime, count=2)
     provider = Provider()
@@ -435,7 +607,7 @@ def test_worker_can_count_and_generate_at_maximum_stage_timeout(runtime, monkeyp
     monkeypatch.setattr(extraction_tasks, "_engine", lambda: factory.kw["bind"])
     monkeypatch.setattr(extraction_tasks, "build_s3_storage", lambda _: storage)
     monkeypatch.setattr(extraction_tasks, "response_audit_writer", lambda *_: audit)
-    monkeypatch.setattr(ExtractionCoordinator, "dispatch", lambda *args, **kwargs: None)
+    monkeypatch.setattr(extraction_tasks.CeleryExtractionEnqueue, "notify_operation", Mock())
 
     task.run(str(recognition.id))
     task.run(str(recognition.id))

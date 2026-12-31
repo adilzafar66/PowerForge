@@ -27,6 +27,23 @@ spending ceiling. Cancellation prevents new work from dispatching. Uncertain
 provider outcomes hold their reservation pending reconciliation. Provider
 generations have no automatic paid retries.
 
+After a launch or cancellation commits, the API wakes the extraction control
+worker. The extraction worker sends the same operation-scoped notification
+after a terminal attempt commits. The control worker advances that operation
+using the normal routing and settlement records, then dispatches eligible
+work from the PostgreSQL delivery records. Keep the recovery scheduler
+running. Its default 15-second interval covers lost notifications,
+interrupted attempts and receipt reconciliation.
+
+To diagnose **Preparing extraction**, check `attribute extraction planned`
+on the control worker. Its `recognition_wait_ms`, `source_load_ms`,
+`planning_ms` and `enqueue_records_ms` distinguish the wait for control from
+local source loading and plan construction. `trigger` identifies notification
+and periodic progression. Control and extraction workers log `queue_wait_ms`
+for Celery delivery. The extraction worker logs request rebuild, provider
+input counting and generation times separately. These timings are operational
+logs. The workflow and billing ledger remain authoritative in PostgreSQL.
+
 Classification and extraction use independent domain prompts and schemas.
 `powerforge_ai` owns provider formatting, token counts, usage, pricing and
 transport. The extraction package owns authorization, the job lifecycle,

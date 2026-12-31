@@ -30,6 +30,7 @@ def create_app(name, settings, *, imports=()):
         task_track_started=True,
         imports=imports,
         worker_prefetch_multiplier=1,
+        worker_hijack_root_logger=False,
         broker_connection_timeout=2,
         broker_transport_options={"socket_connect_timeout": 2, "socket_timeout": 2},
     )

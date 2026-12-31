@@ -1329,6 +1329,31 @@ evidence. Calculations retain their relationship and inputs. Conditions
 remain source-reported applicability qualifications without local text heuristics.
 Historical proposals remain readable without rewriting data or requiring a migration.
 
+### I.7G.5B Extraction lifecycle progression
+
+The API notifies the control queue after committing launch or cancellation.
+After a terminal extraction attempt commits, the extraction worker notifies
+the same queue. The control worker locks the operation, advances it through
+the existing routing and run status logic, then dispatches eligible work from
+the committed delivery records. A completion can also wake work waiting for
+a generation slot or an outstanding reservation to settle. Rate-limit waits
+still use the existing redispatch policy.
+
+The periodic worker uses the same progression logic after receipt and lease
+recovery. Its 15-second default is unchanged. Event notifications are best
+effort and do not move the scheduled recovery check later. A delayed or
+duplicate notification can only act on committed eligible work. Existing
+count, reservation and transport fences govern every provider execution.
+
+In an isolated API, Celery, Redis and PostgreSQL run with a fake provider,
+three one-page documents with two recognized occurrences each reached their
+first attribute dispatch in 55–77 ms after recognition completed. The
+unchanged periodic baseline took 29.28–29.41 seconds on the same fixtures.
+The event run completed with the scheduler stopped. Loading took 4–5 ms per
+document and sealing the plan took 12–21 ms. These measurements exclude
+provider inference and browser polling and do not establish performance for
+dense schedules or a busy control queue.
+
 ## Appendix A. Recognition instructions
 
 The following blocks are normative. Use LF line endings and omit the final display newline from both blocks. Preserve the registry guide and its order.

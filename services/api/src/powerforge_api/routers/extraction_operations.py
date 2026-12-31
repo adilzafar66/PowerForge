@@ -10,6 +10,7 @@ from sqlalchemy import select
 
 from powerforge_api.routers.errors import model_api_errors
 from powerforge_api.routers.extraction import (
+    EnqueueDep,
     SessionDep,
     SettingsDep,
     action_errors,
@@ -120,6 +121,7 @@ def start(
     session: SessionDep,
     settings: SettingsDep,
     storage: StorageDep,
+    enqueue: EnqueueDep,
 ):
     with action_errors(session):
         lock_writable_revision(session, project_id, revision_id)
@@ -135,6 +137,7 @@ def start(
         )
         operation_id = operation.id
         session.commit()
+        enqueue.notify_operation(operation_id)
         return {"id": operation_id}
 
 
@@ -195,6 +198,7 @@ def cancel(
     operation_id: UUID,
     session: SessionDep,
     settings: SettingsDep,
+    enqueue: EnqueueDep,
 ):
     with action_errors(session):
         lock_writable_revision(session, project_id, revision_id)
@@ -203,6 +207,7 @@ def cancel(
             operation.cancel_requested_at = operation.cancel_requested_at or now(session)
             operation.next_check_at = now(session)
             session.commit()
+            enqueue.notify_operation(operation_id)
         return extraction_recovery.detail(session, operation)
 
 
@@ -214,6 +219,7 @@ def cancel_document(
     revision_document_id: UUID,
     session: SessionDep,
     settings: SettingsDep,
+    enqueue: EnqueueDep,
 ):
     with action_errors(session):
         lock_writable_revision(session, project_id, revision_id)
@@ -225,6 +231,7 @@ def cancel_document(
             item.cancel_requested_at = item.cancel_requested_at or now(session)
             operation.next_check_at = now(session)
             session.commit()
+            enqueue.notify_operation(operation_id)
         return extraction_recovery.detail(session, operation)
 
 

@@ -1,7 +1,9 @@
 """Recover interrupted document work, route admitted inventory and summarize progress."""
 
+import logging
 from datetime import timedelta
 from decimal import Decimal
+from time import monotonic
 
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
@@ -65,6 +67,8 @@ from powerforge_extraction.persistence.workflow import (
 )
 from powerforge_extraction.sources.cache import load_source
 from powerforge_extraction.sources.document import digest
+
+logger = logging.getLogger(__name__)
 
 
 def _recover_unit(factory, storage, settings, audit_factory, unit_id):
@@ -248,7 +252,7 @@ def _equipment_outcomes(session, run_id, manifest, jobs):
     return outcomes
 
 
-def _progress(session, storage, settings, operation, item):
+def _progress(session, storage, settings, operation, item, *, trigger):
     if item.extraction_run_id is None:
         return
     run = session.get(ExtractionRun, item.extraction_run_id, with_for_update=True)
@@ -271,7 +275,22 @@ def _progress(session, storage, settings, operation, item):
         # Terminal runs cannot contain active jobs. The control worker disables autoflush.
         session.flush()
     elif read_plan(session, run.id) is None and read_recognition(session, run.id) is not None:
+        recognized_at = next(
+            (
+                work.finished_at
+                for work in units
+                if work.stage == "EQUIPMENT_RECOGNITION" and work.status == US.COMPLETED
+            ),
+            None,
+        )
+        wait_ms = (
+            max(0, round((now(session) - recognized_at).total_seconds() * 1000))
+            if recognized_at is not None
+            else None
+        )
+        start = monotonic()
         source = load_source(session, storage, run.id, allow_missing=True)
+        loaded = monotonic()
         plan = seal_plan(
             session,
             run.id,
@@ -279,6 +298,7 @@ def _progress(session, storage, settings, operation, item):
             limits=TransportLimits(**operation.policy["transport"]["limits"]),
             configuration=pinned_stage(operation.policy, ATTRIBUTES),
         )
+        planned = monotonic()
         batches = read_plan(session, run.id)["manifest"].get("batches", ())
         batched = {unit_id for batch in batches for unit_id in batch["unit_ids"]}
         units.extend(
@@ -287,6 +307,18 @@ def _progress(session, storage, settings, operation, item):
             if request.unit.unit_id not in batched
         )
         units.extend(enqueue_attempt(session, run, batch_id=batch["batch_id"]) for batch in batches)
+        logger.info(
+            "attribute extraction planned",
+            extra={
+                "run_id": run.id,
+                "operation_id": operation.id,
+                "trigger": trigger,
+                "recognition_wait_ms": wait_ms,
+                "source_load_ms": round((loaded - start) * 1000),
+                "planning_ms": round((planned - loaded) * 1000),
+                "enqueue_records_ms": round((monotonic() - planned) * 1000),
+            },
+        )
     plan_record = read_plan(session, run.id)
     manifest = plan_record["manifest"] if plan_record else {}
     units = current_provider_jobs(manifest, units)
@@ -324,6 +356,39 @@ def _progress(session, storage, settings, operation, item):
     run.finished_at = finished_at
 
 
+def advance_operation(factory, storage, settings, operation_id, *, trigger="notification"):
+    """Advance committed work using the same operation lock for both wake-ups and recovery."""
+    with factory.begin() as session:
+        operation = session.get(ExtractionOperation, operation_id, with_for_update=True)
+        if (
+            operation is None
+            or operation.policy.get("workflow") != WORKFLOW_VERSION
+            or operation.next_check_at is None
+        ):
+            return
+        items = _items(session, operation_id)
+        for item in items:
+            try:
+                with session.begin_nested():
+                    _progress(session, storage, settings, operation, item, trigger=trigger)
+            except StorageError:
+                # A missing source is held visibly, with the admitted inventory retained.
+                item.blocked_reason = "ROUTING_SOURCE_UNAVAILABLE"
+        pending = any(
+            session.get(ExtractionRun, item.extraction_run_id).status in ACTIVE
+            for item in items
+            if item.extraction_run_id is not None
+        )
+        _, outstanding = exposure(session, operation_id)
+        if not pending and not outstanding:
+            operation.next_check_at = None
+        elif trigger == "periodic":
+            # A stream of duplicate notifications must not postpone receipt recovery.
+            operation.next_check_at = now(session) + timedelta(
+                seconds=settings.extraction_recovery_interval_seconds
+            )
+
+
 def reconcile(factory, storage, settings, audit_factory, limit=20):
     """Recover receipts, resume local routing, then close settled operations."""
     with factory() as session:
@@ -356,27 +421,7 @@ def reconcile(factory, storage, settings, audit_factory, limit=20):
             except (SQLAlchemyError, ValueError, RecursionError):
                 # Roll back a failed receipt settlement without skipping other attempts.
                 continue
-        with factory.begin() as session:
-            operation = session.get(ExtractionOperation, operation_id, with_for_update=True)
-            items = _items(session, operation_id)
-            for item in items:
-                try:
-                    with session.begin_nested():
-                        _progress(session, storage, settings, operation, item)
-                except StorageError:
-                    # A missing source is held visibly, with the admitted inventory retained.
-                    item.blocked_reason = "ROUTING_SOURCE_UNAVAILABLE"
-            pending = any(
-                session.get(ExtractionRun, item.extraction_run_id).status in ACTIVE
-                for item in items
-                if item.extraction_run_id is not None
-            )
-            _, outstanding = exposure(session, operation_id)
-            operation.next_check_at = (
-                now(session) + timedelta(seconds=settings.extraction_recovery_interval_seconds)
-                if pending or outstanding
-                else None
-            )
+        advance_operation(factory, storage, settings, operation_id, trigger="periodic")
 
 
 def detail(session, operation):
