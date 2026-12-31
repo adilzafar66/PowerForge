@@ -1,15 +1,12 @@
-"""Retain bounded provider output and persist its fenced audit metadata."""
+"""Configure restricted audit storage and record retained receipt metadata."""
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta
-from hashlib import sha256
-from io import BytesIO
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from powerforge_ai.transport.providers import MAX_RESPONSE_BYTES
 from powerforge_document_processing.storage.base import ObjectStorage, StorageError
 from powerforge_document_processing.storage.s3 import S3ObjectStorage
 from powerforge_extraction.errors import AuditUnavailable
@@ -97,22 +94,3 @@ class RetainedOutput:
     digest: str
     size: int
     expires_at: datetime
-
-
-def retain_output(
-    storage: ObjectStorage,
-    unit_id: UUID,
-    days: int,
-    raw: bytes,
-    now: datetime,
-    stage: str = "ATTRIBUTE_EXTRACTION",
-):
-    if len(raw) > MAX_RESPONSE_BYTES:
-        raise AuditUnavailable()
-    digest = sha256(raw).hexdigest()
-    key = f"{audit_prefix(days, stage)}{unit_id}/{digest}.json"
-    try:
-        storage.put(key, BytesIO(raw), len(raw), "application/json")
-    except StorageError:
-        raise AuditUnavailable() from None
-    return RetainedOutput(key, digest, len(raw), now + timedelta(days=days))

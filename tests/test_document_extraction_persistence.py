@@ -17,11 +17,11 @@ from powerforge_document_processing.models import (
     DocumentProcessingRun,
     RevisionDocument,
 )
-from powerforge_document_processing.storage import InMemoryObjectStorage
 from powerforge_extraction.attributes.routing import VerifiedConfiguration
 from powerforge_extraction.audit.storage import (
     ResponseAudit,
-    retain_output,
+    RetainedOutput,
+    audit_prefix,
 )
 from powerforge_extraction.orchestration.requests import build_recognition_request
 from powerforge_extraction.persistence.controls import (
@@ -202,9 +202,18 @@ def _lease(session, token):
     )
 
 
+def _retained_fixture(work, response, now):
+    return RetainedOutput(
+        f"{audit_prefix(30, work.stage)}{work.id}/response.json",
+        digest(response),
+        len(response),
+        now + timedelta(days=30),
+    )
+
+
 def _publish(session, work, request, response):
     now = datetime.now(UTC)
-    retained = retain_output(InMemoryObjectStorage(), work.id, 30, response, now, work.stage)
+    retained = _retained_fixture(work, response, now)
     telemetry = ExtractionAICall(
         work_unit_id=work.id,
         run_id=work.run_id,
@@ -556,9 +565,7 @@ def test_invalid_recognition_is_audited_and_can_retry_to_empty_plan(database):
         _publish(session, attempt, request, _provider({"equipment": [], "unresolved": []}))
         different = _provider({"equipment": [_row()], "unresolved": []})
         now = datetime.now(UTC)
-        retained = retain_output(
-            InMemoryObjectStorage(), attempt.id, 30, different, now, attempt.stage
-        )
+        retained = _retained_fixture(attempt, different, now)
         with pytest.raises(ValueError, match="Conflicting publication"):
             publish_result(session, attempt, request, different, retained, finished_at=now)
     with database.begin() as session:

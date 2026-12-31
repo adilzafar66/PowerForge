@@ -153,9 +153,7 @@ def _normalize(assertion, equipment_type, definition, pages):
         raise ValueError("registry_proposal_unit_required")
     if isinstance(assertion.value, str) and not _safe_text(assertion.value).strip():
         raise ValueError("registry_proposal_blank_value")
-    checked, problem = canonical_registry_scalar(
-        assertion, equipment_type, definition, allow_unit_alias=False
-    )
+    checked, problem = canonical_registry_scalar(assertion, equipment_type, definition)
     if problem:
         raise ValueError(problem)
     try:

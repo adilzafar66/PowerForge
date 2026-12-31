@@ -57,37 +57,3 @@ class SourceEnrichmentArtifact(Record, Base):
     sha256: Mapped[str] = mapped_column(Text, nullable=False)
     width_px: Mapped[int | None] = mapped_column(Integer)
     height_px: Mapped[int | None] = mapped_column(Integer)
-
-
-class RunSourceEnrichmentBinding(Record, Base):
-    __tablename__ = "run_source_enrichment_bindings"
-    __table_args__ = (
-        ForeignKeyConstraint(["spatial_result_id"], ["source_spatial_results.id"]),
-        ForeignKeyConstraint(
-            ["run_id", "document_id", "processing_run_id"],
-            [
-                "extraction_runs.id",
-                "extraction_runs.document_id",
-                "extraction_runs.processing_run_id",
-            ],
-        ),
-        ForeignKeyConstraint(
-            ["prepared_result_id", "document_id", "processing_run_id", "document_page_id"],
-            [
-                "source_enrichment_page_results.id",
-                "source_enrichment_page_results.document_id",
-                "source_enrichment_page_results.processing_run_id",
-                "source_enrichment_page_results.document_page_id",
-            ],
-        ),
-        UniqueConstraint("run_id", "document_page_id"),
-    )
-    run_id: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), nullable=False)
-    document_id: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), nullable=False)
-    processing_run_id: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), nullable=False)
-    document_page_id: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), nullable=False)
-    prepared_result_id: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), nullable=False)
-    manifest_hash: Mapped[str] = mapped_column(Text, nullable=False)
-    spatial_result_id: Mapped[PyUUID | None] = mapped_column(UUID(as_uuid=True))
-    spatial_manifest_hash: Mapped[str | None] = mapped_column(Text)
-    binding_hash: Mapped[str | None] = mapped_column(Text)

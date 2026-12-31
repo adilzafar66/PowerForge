@@ -509,6 +509,17 @@ def test_attributes_keep_qualifiers_and_reject_only_invalid_siblings(source):
     assert [diagnostic.code for diagnostic in malformed.diagnostics] == ["invalid_output_envelope"]
 
 
+def test_attribute_units_require_registry_spelling(source):
+    request = _attribute_request(source, _row(equipment_type="LV_BREAKER"))
+    accepted = _assertion("interrupting_rating", 25, "kA")
+    alias = accepted | {"unit": "KA"}
+    incompatible = accepted | {"unit": "kV"}
+    result = admit_attributes(request, _provider({"assertions": [alias, accepted, incompatible]}))
+    assert result.status == "partial"
+    assert [assertion.submitted for assertion in result.assertions] == [accepted]
+    assert [issue.code for issue in result.diagnostics] == ["registry_proposal_unit"] * 2
+
+
 def test_unresolved_rejects_removed_field_and_keeps_supported_sibling(source):
     request = _attribute_request(source, _row(equipment_type="LV_BREAKER"))
     conflict = _assertion(

@@ -1,4 +1,4 @@
-"""Validate typed proposals and their lexical source fidelity before normalization."""
+"""Validate typed proposals and registry units before normalization."""
 
 from decimal import Decimal
 from fractions import Fraction
@@ -9,13 +9,12 @@ from powerforge_engineering_model.registry import (
     supported_input_units,
 )
 from powerforge_extraction.validation.limits import CANONICAL_NUMBER_PATTERN
-from powerforge_extraction.validation.unit_notation import resolve_proposed_unit
 
 # The canonical wire format accepts decimal strings and lossless JSON integers.
 _CANONICAL_NUMBER_LENGTH = 128
 
 
-def canonical_registry_scalar(proposal, equipment_type, definition, *, allow_unit_alias):
+def canonical_registry_scalar(proposal, equipment_type, definition):
     """Return a typed scalar and effective unit, or a sanitized quarantine reason."""
     value = proposal.value
     kind = definition.value_type
@@ -43,12 +42,8 @@ def canonical_registry_scalar(proposal, equipment_type, definition, *, allow_uni
             return None, "registry_proposal_value"
         value = value.strip()
     unit = proposal.unit
-    if unit is not None:
-        supported = supported_input_units(equipment_type, definition.key)
-        if unit not in supported:
-            unit = resolve_proposed_unit(unit, supported) if allow_unit_alias else None
-        if unit is None:
-            return None, "registry_proposal_unit"
+    if unit is not None and unit not in supported_input_units(equipment_type, definition.key):
+        return None, "registry_proposal_unit"
     return (value, unit), None
 
 
