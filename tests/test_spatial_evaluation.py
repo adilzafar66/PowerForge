@@ -14,8 +14,8 @@ from evals.regression.source.spatial_evaluation import (
 from evals.regression.source.spatial_evaluation_gold import load_cases, read_source
 from evals.regression.source.spatial_evaluation_scoring import raw_readings, score_layout
 
-from powerforge_extraction.enrichment_prepare import sha
-from powerforge_extraction.enrichment_profiles import preparation_profile
+from powerforge_extraction.sources.preparation_profile import preparation_profile
+from powerforge_extraction.sources.prepare_page import sha
 from powerforge_provenance.spatial_sources import load_positioned_text
 from powerforge_shared.config import Settings, get_settings
 

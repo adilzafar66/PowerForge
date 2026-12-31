@@ -10,9 +10,9 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session, sessionmaker
 
 from powerforge_document_processing.storage import InMemoryObjectStorage
-from powerforge_extraction import schema
-from powerforge_extraction.unified.persistence import create_workflow
-from powerforge_extraction.unified.requests import build_recognition_request
+from powerforge_extraction.orchestration.requests import build_recognition_request
+from powerforge_extraction.persistence import schema
+from powerforge_extraction.persistence.workflow import create_workflow
 from powerforge_shared.config import Settings
 from test_migration_0006 import _alembic
 from test_migration_0006 import scratch_url as scratch_url
@@ -103,7 +103,7 @@ def test_fresh_cutover_install_does_not_require_legacy_settlement_manifest(scrat
 def test_stage_model_upgrade_preserves_and_resumes_an_authorized_run(scratch_url, monkeypatch):
     from dataclasses import replace
 
-    from powerforge_extraction.unified import launch
+    from powerforge_extraction.orchestration import launch
 
     predecessor = "65_0026_document_only"
     _alembic(scratch_url, "upgrade", predecessor)

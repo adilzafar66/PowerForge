@@ -9,7 +9,15 @@ from powerforge_ai.serialization import canonical_json, read_response_json
 from powerforge_ai.transport.errors import EnvelopeError, TransportFailure
 from powerforge_ai.transport.providers import MAX_RESPONSE_BYTES, require_dispatch_window
 
-from .content import image_capacity, image_part, text_part, user_message
+from .content import (
+    image_capacity,
+    image_part,
+    structured_image_request,
+    structured_image_request_bytes,
+    structured_output,
+    text_part,
+    user_message,
+)
 
 _COUNT_KEYS = ("model", "input", "instructions", "reasoning", "text", "truncation")
 
@@ -148,6 +156,9 @@ class OpenAIAdapter:
     text_part = staticmethod(text_part)
     image_part = staticmethod(image_part)
     image_capacity = staticmethod(image_capacity)
+    structured_output = staticmethod(structured_output)
+    structured_image_request = staticmethod(structured_image_request)
+    structured_image_request_bytes = staticmethod(structured_image_request_bytes)
 
     @staticmethod
     def non_image_bytes_and_count(wire: bytes) -> tuple[int, int]:
@@ -158,13 +169,13 @@ class OpenAIAdapter:
     generation_envelope = staticmethod(generation_envelope)
 
     @staticmethod
-    def generation(config, instructions, content, output_format):
+    def generation(config, instructions, content, schema_name, schema):
         return generation_envelope(
             config.model, config.reasoning_effort, config.max_output_tokens
         ) | {
             "instructions": instructions,
             "input": user_message(content),
-            "text": output_format,
+            "text": structured_output(schema_name, schema),
         }
 
     @staticmethod

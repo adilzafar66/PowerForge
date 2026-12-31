@@ -8,14 +8,14 @@ from pathlib import Path
 import pytest
 
 from powerforge_document_processing.layout_derive import layout_rules_identity
-from powerforge_extraction.enrichment_profiles import preparation_profile
-from powerforge_extraction.layout_profiles import (
+from powerforge_extraction.configuration.local_profiles import read_profile
+from powerforge_extraction.evidence.layout_profile import (
     SourceLayoutProfile,
     layout_execution_identity,
     layout_profile,
     require_layout,
 )
-from powerforge_extraction.profiles import read_profile
+from powerforge_extraction.sources.preparation_profile import preparation_profile
 from powerforge_provenance.layout_observations import layout_contract_identity
 from powerforge_provenance.spatial_base import identity_hash
 from powerforge_shared.config import Settings

@@ -22,9 +22,9 @@ from powerforge_document_model import (
     ClassificationScope,
     ClassificationStage,
     ConfidenceBand,
-    DocumentClassification,
 )
 from powerforge_shared.config import get_settings
+from test_document_domain import PHASE4_CLASSIFICATION_VALUES
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ALEMBIC_INI = "database/alembic.ini"
@@ -233,7 +233,7 @@ def test_fresh_upgrade_reaches_0006_with_expected_schema(scratch_url: URL) -> No
         inspector = inspect(engine)
         assert PHASE4_TABLES <= set(inspector.get_table_names())
         labels = _enum_labels(engine, "document_classification")
-        assert labels == [member.value for member in DocumentClassification]
+        assert labels == list(PHASE4_CLASSIFICATION_VALUES)
         assert labels[labels.index("OTHER") - 1] == "MIXED_DOCUMENT"
         assert labels[-1] == "UNKNOWN"
         assert _enum_labels(engine, "classification_run_status") == [

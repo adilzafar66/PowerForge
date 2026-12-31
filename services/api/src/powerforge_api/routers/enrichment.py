@@ -22,16 +22,19 @@ from powerforge_api.services.enrichment_service import EnrichmentReadService
 from powerforge_api.services.extraction_register import revision_read_only
 from powerforge_document_processing.storage.base import ObjectStorage
 from powerforge_document_processing.storage.factory import get_object_storage
-from powerforge_extraction.enrichment_profiles import (
+from powerforge_extraction.errors import ExtractionError
+from powerforge_extraction.evidence.layout_profile import (
+    LAYOUT_PROFILE,
+    layout_profile,
+)
+from powerforge_extraction.evidence.layout_service import start_layout
+from powerforge_extraction.orchestration.coordinator import ExtractionCoordinator
+from powerforge_extraction.sources.preparation_profile import (
     PREPARATION_PROFILE,
     PURPOSE,
     preparation_profile,
 )
-from powerforge_extraction.enrichment_service import start_preparation
-from powerforge_extraction.errors import ExtractionError
-from powerforge_extraction.layout_profiles import LAYOUT_PROFILE, layout_profile
-from powerforge_extraction.layout_service import start_layout
-from powerforge_extraction.orchestration import ExtractionCoordinator
+from powerforge_extraction.sources.preparation_service import start_preparation
 
 router = APIRouter(
     prefix="/api/projects/{project_id}/revisions/{revision_id}/documents/{revision_document_id}/source-enrichment",

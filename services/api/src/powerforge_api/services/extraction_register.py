@@ -18,13 +18,24 @@ from powerforge_document_processing.models import (
     DocumentProcessingRun,
     RevisionDocument,
 )
-from powerforge_extraction.controls import RunExecution
-from powerforge_extraction.enrichment_profiles import PURPOSE
-from powerforge_extraction.models import ExtractionRun, ExtractionWorkUnit
-from powerforge_extraction.operation_models import ExtractionOperation, OperationItem
-from powerforge_extraction.unified.execution import HOLD_CODES
-from powerforge_extraction.unified.persistence import CLAIMS, OCCURRENCES, PLANS, RESULTS
-from powerforge_extraction.unified.profile import PROFILE as UNIFIED_PROFILE
+from powerforge_extraction.configuration.profile import PROFILE as UNIFIED_PROFILE
+from powerforge_extraction.orchestration.dispatch import HOLD_CODES
+from powerforge_extraction.persistence.controls import RunExecution
+from powerforge_extraction.persistence.models import (
+    ExtractionRun,
+    ExtractionWorkUnit,
+)
+from powerforge_extraction.persistence.operations import (
+    ExtractionOperation,
+    OperationItem,
+)
+from powerforge_extraction.persistence.relations import (
+    CLAIMS,
+    OCCURRENCES,
+    PLANS,
+    RESULTS,
+)
+from powerforge_extraction.sources.preparation_profile import PURPOSE
 from powerforge_persistence import Project, ProjectRevision
 
 PROFILE_KEY = func.coalesce(

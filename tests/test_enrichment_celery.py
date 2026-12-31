@@ -12,7 +12,7 @@ from enrichment_support import build_source, detail, start
 from enrichment_support import enrichment_ctx as enrichment_ctx
 from powerforge_api.main import app
 from powerforge_document_processing.storage.factory import get_object_storage
-from powerforge_extraction.models import ExtractionWorkUnit
+from powerforge_extraction.persistence.models import ExtractionWorkUnit
 from test_enrichment_native import scan_png
 
 pytestmark = pytest.mark.integration
@@ -97,7 +97,7 @@ def test_killed_real_local_worker_recovers_its_persisted_lease_with_successor_at
     # Move only this abandoned test lease into the past, rather than waiting 30 seconds.
     from datetime import timedelta
 
-    from powerforge_extraction.orchestration import ExtractionCoordinator
+    from powerforge_extraction.orchestration.coordinator import ExtractionCoordinator
 
     with ctx["factory"].begin() as session:
         unit = session.get(ExtractionWorkUnit, uid)

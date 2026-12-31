@@ -7,11 +7,18 @@ from uuid import NAMESPACE_URL, uuid5
 
 import pymupdf
 
-from powerforge_extraction.unified.launch import limits
-from powerforge_extraction.unified.models import RECOGNITION, baseline_stage
-from powerforge_extraction.unified.profile import PROFILE
-from powerforge_extraction.unified.requests import build_recognition_request
-from powerforge_extraction.unified.source import SourceBinding, digest, prepare_source
+from powerforge_extraction.configuration.profile import PROFILE
+from powerforge_extraction.configuration.stage_models import (
+    RECOGNITION,
+    baseline_stage,
+)
+from powerforge_extraction.orchestration.launch import limits
+from powerforge_extraction.orchestration.requests import build_recognition_request
+from powerforge_extraction.sources.document import (
+    SourceBinding,
+    digest,
+    prepare_source,
+)
 from powerforge_shared.config import Settings
 
 

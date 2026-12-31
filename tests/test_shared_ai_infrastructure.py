@@ -36,6 +36,30 @@ def test_ai_is_independent_and_vendor_imports_are_confined_to_adapters():
                 assert path.is_relative_to(AI_ROOT / "adapters" / "openai"), (path, module)
 
 
+@pytest.mark.parametrize(
+    ("package", "module"),
+    [
+        ("extraction", "powerforge_extraction"),
+        ("document-classification", "powerforge_document_classification"),
+    ],
+)
+def test_domains_use_the_shared_provider_boundary(package, module):
+    package_root = Path(__file__).resolve().parents[1] / "packages" / package / "src" / module
+    for path in package_root.rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.Import):
+                imports = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and not node.level and node.module:
+                imports = [node.module]
+                if node.module == "powerforge_ai":
+                    assert all(alias.name != "adapters" for alias in node.names), path
+            else:
+                continue
+            for name in imports:
+                assert name.split(".")[0] not in {"httpx", "openai"}, (path, name)
+                assert not name.startswith("powerforge_ai.adapters"), (path, name)
+
+
 def test_registry_configuration_and_cost_are_reusable_without_extraction_features():
     definition = load_model_registry()["openai"]["gpt-6.1-terra"]
     config = ModelConfiguration(

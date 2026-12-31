@@ -12,13 +12,13 @@ from documents_support import client
 from enrichment_support import build_source, detail, execute, start
 from enrichment_support import enrichment_ctx as enrichment_ctx
 from powerforge_document_processing.storage.base import TransientStorageError
-from powerforge_extraction.controls import UnitExecution
-from powerforge_extraction.enrichment_models import SourceEnrichmentPageResult
-from powerforge_extraction.layout_execution import execute_enrichment
-from powerforge_extraction.layout_models import SourcePreparationReceipt
-from powerforge_extraction.models import ExtractionWorkUnit
-from powerforge_extraction.operations import now
-from powerforge_extraction.orchestration import ExtractionCoordinator
+from powerforge_extraction.evidence.layout_execution import execute_enrichment
+from powerforge_extraction.evidence.layout_models import SourcePreparationReceipt
+from powerforge_extraction.orchestration.authorization import now
+from powerforge_extraction.orchestration.coordinator import ExtractionCoordinator
+from powerforge_extraction.persistence.controls import UnitExecution
+from powerforge_extraction.persistence.models import ExtractionWorkUnit
+from powerforge_extraction.sources.preparation_models import SourceEnrichmentPageResult
 from test_enrichment_native import scan_png
 
 pytestmark = pytest.mark.integration
@@ -243,7 +243,7 @@ def test_actual_image_schedule_produces_ocr_based_table_structure(enrichment_ctx
 def test_cancelled_layout_cannot_publish_and_original_preparation_survives(
     enrichment_ctx, monkeypatch
 ):
-    from powerforge_extraction import layout_execution
+    from powerforge_extraction.evidence import layout_execution
 
     ctx = enrichment_ctx
     pending = start(ctx, profile_key="source-layout-v1")
@@ -348,7 +348,7 @@ def test_explicit_reuse_and_direct_reads_require_the_exact_bound_result(enrichme
 
 
 def test_corrupted_pinned_objects_do_not_fall_back_to_newer_preparation(enrichment_ctx):
-    from powerforge_extraction.enrichment_models import SourceEnrichmentArtifact
+    from powerforge_extraction.sources.preparation_models import SourceEnrichmentArtifact
 
     ctx = enrichment_ctx
     original = start(ctx)

@@ -18,13 +18,27 @@ from powerforge_document_processing.models import (
     RevisionDocument,
 )
 from powerforge_document_processing.storage import InMemoryObjectStorage
-from powerforge_extraction.controls import RunExecution, UnitExecution
-from powerforge_extraction.enums import AICallOutcome, ExtractionRunStatus, WorkUnitStatus
-from powerforge_extraction.models import ExtractionAICall, ExtractionRun, ExtractionWorkUnit
-from powerforge_extraction.response_audit import ResponseAudit, retain_output
-from powerforge_extraction.schema import require_extraction_schema
-from powerforge_extraction.unified.admission import SourceDescription
-from powerforge_extraction.unified.persistence import (
+from powerforge_extraction.attributes.routing import VerifiedConfiguration
+from powerforge_extraction.audit.storage import (
+    ResponseAudit,
+    retain_output,
+)
+from powerforge_extraction.orchestration.requests import build_recognition_request
+from powerforge_extraction.persistence.controls import (
+    RunExecution,
+    UnitExecution,
+)
+from powerforge_extraction.persistence.enums import (
+    AICallOutcome,
+    ExtractionRunStatus,
+    WorkUnitStatus,
+)
+from powerforge_extraction.persistence.models import (
+    ExtractionAICall,
+    ExtractionRun,
+    ExtractionWorkUnit,
+)
+from powerforge_extraction.persistence.relations import (
     APPLICABILITY,
     CITATIONS,
     MEMBERS,
@@ -32,19 +46,27 @@ from powerforge_extraction.unified.persistence import (
     PAGES,
     RESULTS,
     WORKFLOWS,
+)
+from powerforge_extraction.persistence.results import (
+    read_claims,
+    read_plan,
+    read_result_history,
+    record_review,
+)
+from powerforge_extraction.persistence.schema import require_extraction_schema
+from powerforge_extraction.persistence.workflow import (
     attempt_binding,
     create_workflow,
     publish_result,
-    read_claims,
-    read_plan,
     read_recognition,
-    read_result_history,
-    record_review,
     seal_plan,
 )
-from powerforge_extraction.unified.requests import build_recognition_request
-from powerforge_extraction.unified.routing import VerifiedConfiguration
-from powerforge_extraction.unified.source import SourceBinding, digest, prepare_source
+from powerforge_extraction.recognition.admission import SourceDescription
+from powerforge_extraction.sources.document import (
+    SourceBinding,
+    digest,
+    prepare_source,
+)
 from test_migration_0006 import _alembic
 from test_migration_0006 import scratch_url as scratch_url
 from test_unified_extraction import _assertion, _pdf, _provider, _row
@@ -550,7 +572,7 @@ def test_invalid_recognition_is_audited_and_can_retry_to_empty_plan(database):
 
 
 def test_database_rolls_back_missing_claims_and_the_response_audit(database, monkeypatch):
-    from powerforge_extraction.unified import persistence
+    from powerforge_extraction.persistence import workflow as persistence
 
     with database() as session:
         source = _source(session)

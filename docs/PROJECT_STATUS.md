@@ -2,15 +2,13 @@
 
 Living status of PowerForge phases. Update this file when a phase is specified, started, or completed. Do not treat chat history as the source of truth.
 
-**Current implemented scope:** Phase 6.5R I.7F.2 implements document recognition and attribute extraction as the sole extraction workflow, with Strategy D enabled by default. The forward migration and production code are ready for independent review. Coordinated deployment and comprehensive offline cutover qualification remain pending. [Integration specification](specs/phase-6.5r-production-integration.md) · [Migration procedure](EXTRACTION_CUTOVER.md)
+**Current implemented scope:** Phase 6.5R I.7G.3. Unified is the sole extraction workflow, with Strategy D enabled by default. Each document goes through recognition and automatic attribute extraction. Both stages default to Terra Low. The schema head is `65_0027_stage_models`. This milestone reorganizes the extraction and shared AI packages and verifies the existing workflow offline. [Integration specification](specs/phase-6.5r-production-integration.md) · [Operations](EXTRACTION.md)
 
 **UI redesign:** UI-A, UI-B and UI-C implemented — design system/app shell, reactive data/interaction states, and Projects/Revisions workspaces. Next UI milestone: UI-D. See [UI_A_HANDOFF.md](UI_A_HANDOFF.md), [UI_B_HANDOFF.md](UI_B_HANDOFF.md), and [UI_C_HANDOFF.md](UI_C_HANDOFF.md).
 
 UI-C visual fidelity rework follows the approved Projects/Revisions HTML layouts, including register toolbars, unified project details/revision activity, revision summary/workspaces/information, creation guidance rails, and edit sheets. Existing API/query/lifecycle safeguards remain. Validation: 291 frontend tests; desktop/mobile browser comparison; lint, TypeScript and production build. Necessary real-data and accessibility deviations are documented in the UI-C handoff.
 
-**Historical planning.** Phase 6.5 — [Document classification and extraction routing](specs/phase-6.5-extraction-routing.md). Milestone A is approved. Milestone B is independently approved at `dbc0c59`. Milestone C is independently approved at `2b4dd53`. Milestone D is independently approved at `9f785aa`. Milestone E backend implementation is pending independent review.
-
-Phase 6R ran the qualified runtime `b1d089cc89b11317278bf58c95a4a6225ba7ec76` at schema `6r_0014t_parent_evidence`. Independent review approved Milestone 4 at `f4a6f33` and retained all seven bounded engineering exceptions, operational limitations and deferred improvements. External extraction admission is disabled in the verified running services. [Qualification and acceptance](PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision) · [Milestone 4 approval](PHASE6R_TARGET_VERIFICATION.md#final-independent-approval)
+The earlier page-scoped extraction and classification-routing releases are historical. See [Phase 6R qualification](PHASE6R_ENGINEERING_QUALIFICATION.md) and [Phase 6.5 routing](specs/phase-6.5-extraction-routing.md).
 
 [ROADMAP.md](ROADMAP.md) is the canonical high-level plan for intended future scope; this file remains authoritative for implementation status.
 
@@ -324,19 +322,13 @@ The Equipment sheet now owns one draft across General, Attributes and Terminals,
 
 Validation: **1,064 backend tests passed with live integrations, no skips**; offline **505 passed, 559 skipped**, with six existing dependency warnings. **248 frontend tests passed across 16 files**; lint, typecheck and production build passed. Python lint/changed-file formatting, dependency and whitespace checks passed. Fresh migration to head and representative pre-refinement data upgrade/downgrade/re-upgrade passed on disposable infrastructure. No actual browser interaction test was performed. No dependency or Phase 6 feature was added.
 
-## AI engineering extraction
+## Phase 6.5R — Unified document extraction
 
-Phase 6R is the canonical release and acceptance record for the work originally organized as 6A–6G. It retains the evidence and candidate persistence and orchestration foundations, delivers image-based page-level recognition and prerequisite-bound attribute extraction, and integrates source preparation, Documents review and restricted Debugger audit access. The original table/OCR, UI, evaluation, and hardening status entries are historical. Their applicable release requirements were dispositioned through the unified redesign, scoped engineering evaluation, and operational verification. The published candidates remain subject to engineering review. [Architecture and operation](EXTRACTION.md) · [Closed Phase 6R plan](PHASE6R_COMPLETION_PLAN.md)
-
-## Phase 6.5 — Document classification and extraction routing
-
-**Milestone D independently approved at `9f785aa`.** Confirmed Single classifications can route to page-level attribute extraction against one immutable confirmed equipment owner. Standard retains page-level recognition followed by attribute extraction. Documents previews both routes and shows Direct results and discrepancies. The schema head is `65_0019_reviewed_extraction`. The Milestone D corrective pass pins valid inherited and reused decisions at submission and exposes the reviewed route and provenance in Documents and Run Logs. [Consolidated specification](specs/phase-6.5-extraction-routing.md) · [Qualification](PHASE65_QUALIFICATION.md)
-
-**Milestone E backend implemented, pending independent review.** Direct attributes can be grouped and expanded through read-time APIs. A consolidated issue feed distinguishes provider-reported discrepancies from potential attribute conflicts. Run details compare the pinned and current confirmed classification. UI integration and browser acceptance remain open, so the full Milestone E gate remains open.
+Recognition uses whole-document or selected-page input with original page numbering. Stage 2 uses admitted equipment associations and enforces ownership per occurrence, including within Strategy D batches. Documents and the restricted Extraction Debugger expose execution state, assertions and traceable evidence. Local source preparation and layout remain independent. Engineering reconciliation and wider entity resolution are later work. [Extraction](EXTRACTION.md) · [Production integration specification](specs/phase-6.5r-production-integration.md)
 
 ## Phase sequencing
 
-The [roadmap](ROADMAP.md#phase-65--document-classification-and-extraction-routing) moves spreadsheet support to Phase 6.6 alongside additional image formats. Phase 7 remains responsible for physical identity across sources.
+The [roadmap](ROADMAP.md#phase-65r--unified-document-extraction) moves spreadsheet support to Phase 6.6 alongside additional image formats. Phase 7 remains responsible for physical identity across sources.
 
 | Phase | Work | Status |
 | --- | --- | --- |
@@ -357,7 +349,7 @@ The [roadmap](ROADMAP.md#phase-65--document-classification-and-extraction-routin
 | 6C | Engineering equipment/attribute extraction | Historical implementation superseded by the accepted Phase 6R two-stage contracts |
 | 6D–6G | Source preparation, review UI, evaluation and hardening | Historical slices. Applicable scope accepted through Phase 6R, with deferred improvements recorded in qualification. |
 | 6R | Unified extraction redesign, evaluation and local target verification | Complete and independently accepted at Milestone 4 record `f4a6f33`, subject to the seven bounded exceptions |
-| 6.5 | Document classification and extraction routing | A and B approved. C implemented for review. D–F pending |
+| 6.5R | Unified document extraction and shared AI infrastructure | I.7G.3 implemented and submitted for closure review |
 | 6.6 | Additional image formats including HEIC/HEIF and native spreadsheet ingestion, extraction and evidence | Planned after 6.5. Not started |
 | 7 | Entity resolution | Not started |
 | 8 | SLD and topology extraction | Not started |

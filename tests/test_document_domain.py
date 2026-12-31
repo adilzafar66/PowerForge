@@ -32,7 +32,7 @@ FORBIDDEN_IMPORTS = frozenset(
     {"sqlalchemy", "fastapi", "boto3", "PIL", "pydantic", "starlette", "fitz", "cv2"}
 )
 
-CLASSIFICATION_VALUES = (
+PHASE4_CLASSIFICATION_VALUES = (
     "SINGLE_LINE_DIAGRAM",
     "ELECTRICAL_DRAWING",
     "PANEL_SCHEDULE",
@@ -64,12 +64,26 @@ ALLOWED_PAIRS = {
 
 def test_document_classification_values_and_order() -> None:
     values = [member.value for member in DocumentClassification]
-    assert values == list(CLASSIFICATION_VALUES)
+    phase65_additions = (
+        "SHOP_DRAWING",
+        "TECHNICAL_DATASHEET",
+        "PRODUCT_CATALOGUE",
+        "NAMEPLATE",
+        "EQUIPMENT_PHOTOGRAPH",
+        "TEST_REPORT",
+        "PROTECTION_SETTINGS",
+        "LOAD_SCHEDULE",
+        "BILL_OF_MATERIALS",
+        "ELECTRICAL_LAYOUT",
+        "UTILITY_FAULT_DATA",
+        "STUDY_REPORT",
+    )
+    assert values == list(PHASE4_CLASSIFICATION_VALUES + phase65_additions)
     assert DocumentClassification.OTHER in DocumentClassification
     assert DocumentClassification.UNKNOWN in DocumentClassification
     assert values[values.index("OTHER") - 1] == "MIXED_DOCUMENT"
     assert values.index("OTHER") < values.index("UNKNOWN")
-    assert values[-1] == "UNKNOWN"
+    assert values[len(PHASE4_CLASSIFICATION_VALUES) - 1] == "UNKNOWN"
     assert DocumentClassification.SINGLE_LINE_DIAGRAM == "SINGLE_LINE_DIAGRAM"
 
 

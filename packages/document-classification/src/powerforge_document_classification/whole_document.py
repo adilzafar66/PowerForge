@@ -7,8 +7,8 @@ from typing import Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from powerforge_ai.adapters.openai.content import image_part, structured_response_body
 from powerforge_ai.providers import ClassificationImageInput, ClassificationUsage
+from powerforge_ai.transport.providers import adapter
 from powerforge_document_classification.decision import (
     WRITABLE_DOCUMENT_TYPES,
     ClassificationDecision,
@@ -153,16 +153,18 @@ class WholeDocumentRequest(BaseModel):
         if not pages or pages != list(range(1, len(pages) + 1)):
             raise ClassificationProviderError(ClassificationErrorCode.CLASSIFICATION_INPUT_ERROR)
         validate_limits(len(pages), sum(4 * ((len(i.data) + 2) // 3) for i in self.images))
-        body = structured_response_body(
+        backend = adapter("openai")
+        body = backend.structured_image_request(
             model,
             effort,
             PROMPT,
-            [image_part(image.data, image.mime_type, "low") for image in self.images],
+            [(image.data, image.mime_type) for image in self.images],
+            "low",
             "document_classification",
             _SCHEMA,
             MAX_OUTPUT_TOKENS,
         )
-        validate_limits(len(pages), len(json.dumps(body, ensure_ascii=True).encode("ascii")))
+        validate_limits(len(pages), backend.structured_image_request_bytes(body))
         return body
 
 

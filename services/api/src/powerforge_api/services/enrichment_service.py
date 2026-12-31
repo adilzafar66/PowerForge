@@ -8,17 +8,23 @@ from powerforge_api.exceptions import RevisionDocumentNotFound, StorageDownloadF
 from powerforge_api.services.extraction_service import ExtractionReadService
 from powerforge_document_processing.models import DocumentPage, DocumentProcessingRun, PageArtifact
 from powerforge_document_processing.storage.base import StorageError
-from powerforge_extraction.controls import RunExecution
-from powerforge_extraction.dependencies import retryable_keys
-from powerforge_extraction.enrichment_execution import read_exact
-from powerforge_extraction.enrichment_models import (
+from powerforge_extraction.evidence.layout_models import (
+    SourcePreparationReceipt,
+    SourceSpatialResult,
+)
+from powerforge_extraction.evidence.layout_sources import successful_prepared
+from powerforge_extraction.orchestration.dependencies import retryable_keys
+from powerforge_extraction.persistence.controls import RunExecution
+from powerforge_extraction.persistence.models import (
+    ExtractionRun,
+    ExtractionWorkUnit,
+)
+from powerforge_extraction.sources.preparation_execution import read_exact
+from powerforge_extraction.sources.preparation_models import (
     SourceEnrichmentArtifact,
     SourceEnrichmentPageResult,
 )
-from powerforge_extraction.enrichment_profiles import PURPOSE
-from powerforge_extraction.layout_models import SourcePreparationReceipt, SourceSpatialResult
-from powerforge_extraction.layout_sources import successful_prepared
-from powerforge_extraction.models import ExtractionRun, ExtractionWorkUnit
+from powerforge_extraction.sources.preparation_profile import PURPOSE
 from powerforge_provenance.layout_observations import SpatialLayout
 
 

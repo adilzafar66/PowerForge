@@ -10,21 +10,23 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from powerforge_api.exceptions import RevisionDocumentNotFound
 from powerforge_api.services.extraction_register import revision_read_only
+from powerforge_extraction.configuration.profile import PROFILE
 from powerforge_extraction.errors import ExtractionConflict
-from powerforge_extraction.unified.admission import meaningful
-from powerforge_extraction.unified.persistence import (
+from powerforge_extraction.persistence.relations import (
     CLAIMS,
     CURRENT_REVIEWS,
     REVIEWS,
     UNIT_PAGES,
     WORKFLOWS,
+)
+from powerforge_extraction.persistence.results import (
     read_claims,
     read_plan,
-    read_recognition,
     read_result_history,
     record_review,
 )
-from powerforge_extraction.unified.profile import PROFILE
+from powerforge_extraction.persistence.workflow import read_recognition
+from powerforge_extraction.validation.admission import meaningful
 
 
 class ReviewEvidence(BaseModel):

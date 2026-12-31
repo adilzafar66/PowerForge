@@ -1,1 +1,1 @@
-"""Page-scoped AI extraction and source preparation."""
+"""Document extraction, source preparation, and engineering evidence."""

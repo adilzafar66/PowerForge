@@ -6,7 +6,10 @@ import pytest
 
 from powerforge_engineering_model.registry_v1 import REGISTRY
 from powerforge_engineering_model.units import UNITS
-from powerforge_extraction.unit_notation import matches_proposal, simple_unit_quantity
+from powerforge_extraction.validation.unit_notation import (
+    matches_proposal,
+    simple_unit_quantity,
+)
 
 CATALOG_UNITS = sorted(
     {unit for family in REGISTRY.unit_families for unit in family.supported_input_units}
@@ -67,6 +70,6 @@ def test_general_spelling_and_numeric_denominator(literal, canonical):
     ],
 )
 def test_registry_aware_proposal_aliases(proposal, allowed, expected):
-    from powerforge_extraction.unit_notation import resolve_proposed_unit
+    from powerforge_extraction.validation.unit_notation import resolve_proposed_unit
 
     assert resolve_proposed_unit(proposal, allowed) == expected

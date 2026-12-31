@@ -8,7 +8,7 @@ import pytest
 
 from powerforge_document_processing.layout_derive import admit_layout, derive_layout
 from powerforge_document_processing.native_spatial import extract_native
-from powerforge_extraction.enrichment_prepare import sha
+from powerforge_extraction.sources.prepare_page import sha
 from powerforge_provenance.spatial_base import POLICY
 from powerforge_provenance.spatial_sources import load_positioned_text
 from spatial_layout_support import derive, drawn_table, prepare_pdf, sources

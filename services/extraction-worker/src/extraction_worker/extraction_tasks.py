@@ -6,10 +6,13 @@ from sqlalchemy.orm import sessionmaker
 
 from extraction_worker.celery_app import _engine, celery_app
 from powerforge_document_processing.storage.factory import build_s3_storage
-from powerforge_extraction.enqueue import UNIT_TASK, CeleryExtractionEnqueue
-from powerforge_extraction.orchestration import ExtractionCoordinator
-from powerforge_extraction.response_audit import response_audit_writer
-from powerforge_extraction.unified import execution as document_execution
+from powerforge_extraction.audit.storage import response_audit_writer
+from powerforge_extraction.orchestration import dispatch as document_execution
+from powerforge_extraction.orchestration.coordinator import ExtractionCoordinator
+from powerforge_extraction.orchestration.enqueue import (
+    UNIT_TASK,
+    CeleryExtractionEnqueue,
+)
 from powerforge_shared.config import MAX_EXTRACTION_STAGE_TIMEOUT_SECONDS, get_settings
 
 # A delivery may count and generate sequentially under the same pinned timeout.
@@ -63,7 +66,7 @@ def execute_work_unit(unit_id: str) -> None:
 )
 def execute_source_unit(unit_id: str) -> None:
     from extraction_worker.tesseract import TesseractProvider
-    from powerforge_extraction.layout_execution import execute_enrichment
+    from powerforge_extraction.evidence.layout_execution import execute_enrichment
 
     settings = get_settings()
     factory = sessionmaker(bind=_engine(), autoflush=False, expire_on_commit=False)

@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from powerforge_extraction.enrichment_prepare import sha
+from powerforge_extraction.sources.prepare_page import sha
 
 VERSION = "spatial-extraction-evaluation-v1"
 MAX_SOURCE_BYTES = 25 * 1024 * 1024

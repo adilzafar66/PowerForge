@@ -8,12 +8,19 @@ from unittest.mock import patch
 import pymupdf
 
 from powerforge_ai.serialization import canonical_json
-from powerforge_extraction.unified import batching
-from powerforge_extraction.unified.admission import admit_recognition
-from powerforge_extraction.unified.profile import PROFILE
-from powerforge_extraction.unified.requests import TransportLimits, build_recognition_request
-from powerforge_extraction.unified.routing import plan_extraction
-from powerforge_extraction.unified.source import SourceBinding, digest, prepare_source
+from powerforge_extraction.attributes import batching
+from powerforge_extraction.attributes.routing import plan_extraction
+from powerforge_extraction.configuration.profile import PROFILE
+from powerforge_extraction.orchestration.requests import (
+    TransportLimits,
+    build_recognition_request,
+)
+from powerforge_extraction.recognition.admission import admit_recognition
+from powerforge_extraction.sources.document import (
+    SourceBinding,
+    digest,
+    prepare_source,
+)
 
 
 def scenario(count, mode):

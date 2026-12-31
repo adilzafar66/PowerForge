@@ -12,18 +12,18 @@ from documents_support import client
 from enrichment_support import build_source, detail, execute, snapshot_base, start
 from enrichment_support import enrichment_ctx as enrichment_ctx
 from powerforge_document_processing.storage.base import TransientStorageError
-from powerforge_extraction.controls import RunExecution
-from powerforge_extraction.enrichment_models import (
-    SourceEnrichmentArtifact,
-    SourceEnrichmentPageResult,
-)
-from powerforge_extraction.enrichment_profiles import PURPOSE
-from powerforge_extraction.enrichment_service import start_preparation
-from powerforge_extraction.models import (
+from powerforge_extraction.orchestration.coordinator import ExtractionCoordinator
+from powerforge_extraction.persistence.controls import RunExecution
+from powerforge_extraction.persistence.models import (
     ExtractionAICall,
     ExtractionWorkUnit,
 )
-from powerforge_extraction.orchestration import ExtractionCoordinator
+from powerforge_extraction.sources.preparation_models import (
+    SourceEnrichmentArtifact,
+    SourceEnrichmentPageResult,
+)
+from powerforge_extraction.sources.preparation_profile import PURPOSE
+from powerforge_extraction.sources.preparation_service import start_preparation
 from powerforge_provenance.spatial_sources import PreparedPage, load_positioned_text
 from test_enrichment_native import scan_png
 
@@ -423,9 +423,9 @@ def test_invalid_start_selections_fail_before_admission(enrichment_ctx, body):
 
 def prepared_attempt(ctx):
     from powerforge_document_processing.models import Document, DocumentPage, DocumentProcessingRun
-    from powerforge_extraction.enrichment_execution import read_exact
-    from powerforge_extraction.enrichment_prepare import prepare_page
-    from powerforge_extraction.enrichment_service import source_snapshot
+    from powerforge_extraction.sources.preparation_execution import read_exact
+    from powerforge_extraction.sources.preparation_service import source_snapshot
+    from powerforge_extraction.sources.prepare_page import prepare_page
 
     pending = start(ctx)
     uid = UUID(pending["attempts"][0]["id"])
@@ -467,7 +467,7 @@ def prepared_attempt(ctx):
 def test_publication_rechecks_original_body_bytes_and_exact_source_set(enrichment_ctx, mutation):
     from dataclasses import replace
 
-    from powerforge_extraction.enrichment_service import publish_preparation
+    from powerforge_extraction.sources.preparation_service import publish_preparation
 
     ctx = enrichment_ctx
     claim, output = prepared_attempt(ctx)
@@ -504,7 +504,7 @@ def test_publication_rechecks_original_body_bytes_and_exact_source_set(enrichmen
 def test_sql_does_not_allow_local_jobs_to_publish_ai_telemetry(
     enrichment_ctx,
 ):
-    from powerforge_extraction.models import ExtractionAICall
+    from powerforge_extraction.persistence.models import ExtractionAICall
 
     ctx = enrichment_ctx
     claim, _ = prepared_attempt(ctx)
@@ -580,7 +580,7 @@ def test_source_input_discovery_is_read_only_and_exposes_completed_processing_id
 @pytest.mark.parametrize("force_ocr", [False, True])
 def test_provider_initialization_is_deferred_until_ocr_is_selected(enrichment_ctx, force_ocr):
     from powerforge_ai.ocr import OCRFailure, OCRFailureCode
-    from powerforge_extraction.enrichment_execution import execute_preparation
+    from powerforge_extraction.sources.preparation_execution import execute_preparation
 
     ctx = enrichment_ctx
     pending = start(ctx, force_ocr_pages=[1] if force_ocr else [])

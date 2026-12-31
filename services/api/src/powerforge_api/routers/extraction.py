@@ -24,10 +24,13 @@ from powerforge_api.services.extraction_service import ExtractionReadService
 from powerforge_api.services.revision_writes import lock_writable_revision
 from powerforge_document_processing.storage.base import ObjectStorage, StorageError
 from powerforge_document_processing.storage.factory import get_object_storage
-from powerforge_extraction.enqueue import CeleryExtractionEnqueue, get_extraction_enqueue
 from powerforge_extraction.errors import ExtractionError
-from powerforge_extraction.orchestration import ExtractionCoordinator
-from powerforge_extraction.unified.launch import load_source
+from powerforge_extraction.orchestration.coordinator import ExtractionCoordinator
+from powerforge_extraction.orchestration.enqueue import (
+    CeleryExtractionEnqueue,
+    get_extraction_enqueue,
+)
+from powerforge_extraction.sources.cache import load_source
 from powerforge_shared.config import Settings, get_settings
 
 router = APIRouter(

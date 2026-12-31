@@ -1,6 +1,7 @@
 """Responses input parts and their encoded sizes."""
 
 import base64
+import json
 
 
 def text_part(text: str) -> dict[str, str]:
@@ -25,30 +26,34 @@ def user_message(content: list[dict]) -> list[dict]:
     return [{"role": "user", "content": content}]
 
 
-def structured_response_body(
+def structured_output(name: str, schema: dict) -> dict:
+    return {"format": {"type": "json_schema", "name": name, "strict": True, "schema": schema}}
+
+
+def structured_image_request(
     model: str,
     effort: str,
     instructions: str,
-    images: list[dict],
+    images: list[tuple[bytes, str]],
+    detail: str,
     schema_name: str,
     schema: dict,
     max_output_tokens: int,
 ) -> dict:
     # Preserve the established image member order used by the SDK.
-    content = [{key: part[key] for key in ("type", "detail", "image_url")} for part in images]
+    image_parts = [image_part(data, mime_type, detail) for data, mime_type in images]
+    content = [{key: part[key] for key in ("type", "detail", "image_url")} for part in image_parts]
     return {
         "model": model,
         "instructions": instructions,
         "input": user_message(content),
-        "text": {
-            "format": {
-                "type": "json_schema",
-                "name": schema_name,
-                "strict": True,
-                "schema": schema,
-            }
-        },
+        "text": structured_output(schema_name, schema),
         "reasoning": {"effort": effort},
         "max_output_tokens": max_output_tokens,
         "store": False,
     }
+
+
+def structured_image_request_bytes(body: dict) -> int:
+    # Preserve the classification SDK request size convention used for admission.
+    return len(json.dumps(body, ensure_ascii=True).encode("ascii"))

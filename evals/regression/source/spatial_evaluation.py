@@ -31,11 +31,17 @@ from powerforge_document_processing.layout_derive import (
 )
 from powerforge_document_processing.rendering import RenderingFailed, open_rendered_pages
 from powerforge_document_processing.storage import InMemoryObjectStorage
-from powerforge_extraction.enrichment_execution import read_exact
-from powerforge_extraction.enrichment_prepare import prepare_page, sha
-from powerforge_extraction.enrichment_profiles import preparation_profile
-from powerforge_extraction.layout_profiles import layout_execution_identity
-from powerforge_extraction.layout_sources import PreparedSnapshot, load_prepared
+from powerforge_extraction.evidence.layout_profile import layout_execution_identity
+from powerforge_extraction.evidence.layout_sources import (
+    PreparedSnapshot,
+    load_prepared,
+)
+from powerforge_extraction.sources.preparation_execution import read_exact
+from powerforge_extraction.sources.preparation_profile import preparation_profile
+from powerforge_extraction.sources.prepare_page import (
+    prepare_page,
+    sha,
+)
 from powerforge_provenance.spatial_sources import (
     OriginalDocument,
     PageArtifactRef,

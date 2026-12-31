@@ -19,18 +19,24 @@ from powerforge_api.services.revision_writes import lock_writable_revision
 from powerforge_document_processing.models import RevisionDocument
 from powerforge_document_processing.storage.base import ObjectStorage
 from powerforge_document_processing.storage.factory import get_object_storage
-from powerforge_extraction.contracts import Contract
 from powerforge_extraction.errors import ExtractionNotFound
-from powerforge_extraction.operation_models import ExtractionOperation, OperationItem
-from powerforge_extraction.operations import get_operation, now
-from powerforge_extraction.unified import execution as unified_execution
-from powerforge_extraction.unified import launch as unified_launch
-from powerforge_extraction.unified.persistence import (
+from powerforge_extraction.orchestration import launch as unified_launch
+from powerforge_extraction.orchestration import recovery as unified_execution
+from powerforge_extraction.orchestration.authorization import (
+    get_operation,
+    now,
+)
+from powerforge_extraction.persistence.inputs import Contract
+from powerforge_extraction.persistence.operations import (
+    ExtractionOperation,
+    OperationItem,
+)
+from powerforge_extraction.persistence.results import (
     read_claims,
     read_plan,
-    read_recognition,
     read_result_history,
 )
+from powerforge_extraction.persistence.workflow import read_recognition
 
 MAX_DOCUMENTS = 50
 

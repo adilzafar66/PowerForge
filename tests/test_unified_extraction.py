@@ -3,19 +3,17 @@ import tomllib
 from dataclasses import replace
 from importlib.resources import files
 from io import BytesIO
+from pathlib import Path
 
 import pymupdf
 import pytest
 from PIL import Image
 
 from powerforge_ai.serialization import canonical_json, content_hash, identity_hash
-from powerforge_extraction.unified import batching
-from powerforge_extraction.unified.admission import (
-    SourceDescription,
-    admit_attributes,
-    admit_recognition,
-)
-from powerforge_extraction.unified.batching import (
+from powerforge_ai.transport.providers import adapter
+from powerforge_extraction.attributes import batching
+from powerforge_extraction.attributes.admission import admit_attributes
+from powerforge_extraction.attributes.batching import (
     BATCH_OUTPUT,
     BATCH_VERSION,
     BatchRequest,
@@ -23,24 +21,36 @@ from powerforge_extraction.unified.batching import (
     plan_batches,
     rebuild_batch,
 )
-from powerforge_extraction.unified.profile import (
+from powerforge_extraction.attributes.routing import (
+    VerifiedConfiguration,
+    plan_extraction,
+)
+from powerforge_extraction.configuration.profile import (
     ATTRIBUTE_PROMPT,
     CONTEXT_HEADER,
     PROFILE,
     RECOGNITION_PROMPT,
     RECOGNITION_USER,
     REGISTRY_HEADER,
+    RESPONSE_NAMES,
     SHARED_SENTENCE,
     attribute_instructions,
-    response_format,
+    response_schema,
 )
-from powerforge_extraction.unified.requests import (
+from powerforge_extraction.orchestration.requests import (
     TransportLimits,
     build_attribute_request,
     build_recognition_request,
 )
-from powerforge_extraction.unified.routing import VerifiedConfiguration, plan_extraction
-from powerforge_extraction.unified.source import SourceBinding, digest, prepare_source
+from powerforge_extraction.recognition.admission import (
+    SourceDescription,
+    admit_recognition,
+)
+from powerforge_extraction.sources.document import (
+    SourceBinding,
+    digest,
+    prepare_source,
+)
 
 
 def _binding(wire, count):
@@ -142,16 +152,36 @@ def test_normative_resources_and_catalogue_note():
     assert content_hash(ATTRIBUTE_PROMPT) == (
         "95baca3374684e30825b35515ba195527818a203eeb57633402eff2916c96714"
     )
-    assert identity_hash(response_format("recognition")) == (
-        "92e609bd1de4de97021743e1abb8a0f9afdd3b15600b12ea6054ae84124ef342"
-    )
-    assert identity_hash(response_format("attributes")) == (
-        "07cbcb7ec0fd1eb060f599a48a0316f566bbe53eaa5e340a79bf18c6d26e72ca"
-    )
-    overrides = files("powerforge_extraction.unified").joinpath("resources/overrides.toml")
+    assert identity_hash(
+        adapter("openai").structured_output(
+            RESPONSE_NAMES["recognition"], response_schema("recognition")
+        )
+    ) == ("92e609bd1de4de97021743e1abb8a0f9afdd3b15600b12ea6054ae84124ef342")
+    assert identity_hash(
+        adapter("openai").structured_output(
+            RESPONSE_NAMES["attributes"], response_schema("attributes")
+        )
+    ) == ("07cbcb7ec0fd1eb060f599a48a0316f566bbe53eaa5e340a79bf18c6d26e72ca")
+    overrides = files("powerforge_extraction.configuration").joinpath("resources/overrides.toml")
     assert identity_hash(tomllib.loads(overrides.read_text(encoding="utf-8"))) == (
         "1b06e879bee34b908651f06ea7ce1629d3760032d913d738b7c89fabf89ecf90"
     )
+    spec = (
+        Path(__file__).resolve().parents[1] / "docs/specs/phase-6.5r-production-integration.md"
+    ).read_text(encoding="utf-8")
+    resource_checks = spec.partition("### C.3 Resource checks")[2].partition("### I.7G.2")[0]
+    expected = {
+        "Stage 1 instructions": content_hash(RECOGNITION_PROMPT),
+        "Stage 1 preamble": content_hash(RECOGNITION_USER),
+        "Stage 2 prefix": content_hash(ATTRIBUTE_PROMPT),
+        "Effective overrides": identity_hash(tomllib.loads(overrides.read_text(encoding="utf-8"))),
+    }
+    for number, (stage, name) in enumerate(RESPONSE_NAMES.items(), 1):
+        expected[f"Stage {number} text object"] = identity_hash(
+            adapter("openai").structured_output(name, response_schema(stage))
+        )
+    for label, sha in expected.items():
+        assert f"| {label} | `{sha}` |" in resource_checks
     body = attribute_instructions("LV_BREAKER")
     prefix, _, fields = body.partition(REGISTRY_HEADER)
     assert prefix.startswith(ATTRIBUTE_PROMPT) and "Interpret AMP/P, AF, AT and AS" in prefix
@@ -714,7 +744,7 @@ def test_batch_prioritizes_identical_pages_and_prevents_transitive_growth(source
         == attribute_instructions("BUS").split(REGISTRY_HEADER)[1]
     )
     definitions = body["text"]["format"]["schema"]["$defs"]
-    assert definitions == response_format("attributes")["format"]["schema"]["$defs"]
+    assert definitions == response_schema("attributes")["$defs"]
     assert body["model"] == PROFILE.model and body["max_output_tokens"] == PROFILE.max_output_tokens
     count = json.loads(batch.request.count_wire)
     assert all(body[key] == value for key, value in count.items())

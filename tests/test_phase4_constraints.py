@@ -1,7 +1,7 @@
 """Phase 4 schema constraints enforced by PostgreSQL. Requires RUN_INTEGRATION=1.
 
 Each test runs inside a transaction that is rolled back, so no rows persist.
-The configured database must already be migrated to 0006.
+The configured database must be migrated to the current head.
 """
 
 from __future__ import annotations
@@ -13,9 +13,12 @@ from typing import Any
 
 import pytest
 from sqlalchemy import Connection, create_engine, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.engine import URL
+from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from powerforge_shared.config import get_settings
+from test_migration_0006 import _alembic
+from test_migration_0006 import scratch_url as scratch_url
 
 pytestmark = pytest.mark.integration
 
@@ -355,20 +358,59 @@ def test_page_from_another_document_rejected(conn: Connection) -> None:
     )
 
 
-def test_accepted_prediction_from_another_document_rejected(conn: Connection) -> None:
+def test_phase4_foreign_prediction_violates_original_constraint(scratch_url: URL) -> None:
+    _alembic(scratch_url, "upgrade", "0006_document_classification")
+    engine = create_engine(scratch_url)
+    try:
+        with engine.begin() as connection:
+            project = make_project(connection)
+            revision = make_revision(connection, project)
+            owner = make_document(connection, project)
+            other = make_document(connection, project)
+            association = make_association(connection, project, revision, owner)
+            other_run = make_classification_run(
+                connection, other, make_processing_run(connection, other)
+            )
+            foreign_prediction = make_prediction(connection, other_run, other)
+            violates(
+                connection,
+                "fk_revision_documents_accepted_prediction",
+                "UPDATE revision_documents SET accepted_classification_prediction_id = :prediction "
+                "WHERE id = :id",
+                {"prediction": foreign_prediction, "id": association},
+            )
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize(("same_document", "status"), [(False, "COMPLETED"), (True, "PENDING")])
+def test_accepted_prediction_requires_same_document_and_completed_run(
+    conn: Connection, same_document: bool, status: str
+) -> None:
     project_id = make_project(conn)
     revision_id = make_revision(conn, project_id)
     owner = make_document(conn, project_id)
-    other = make_document(conn, project_id)
     association_id = make_association(conn, project_id, revision_id, owner)
-    other_run = make_classification_run(conn, other, make_processing_run(conn, other))
-    other_prediction = make_prediction(conn, other_run, other)
-    violates(
-        conn,
-        "fk_revision_documents_accepted_prediction",
+    owner_processing = make_processing_run(conn, owner)
+    document_id = owner if same_document else make_document(conn, project_id)
+    processing = owner_processing if same_document else make_processing_run(conn, document_id)
+    run = make_classification_run(conn, document_id, processing, status=status)
+    rejected = make_prediction(conn, run, document_id)
+    apply_prediction = text(
         "UPDATE revision_documents SET accepted_classification_prediction_id = :prediction_id "
-        "WHERE id = :id",
-        {"prediction_id": other_prediction, "id": association_id},
+        "WHERE id = :id RETURNING accepted_classification_prediction_id"
+    )
+    with pytest.raises(DBAPIError, match="Classification requires a completed document prediction"):
+        with conn.begin_nested():
+            conn.execute(apply_prediction, {"prediction_id": rejected, "id": association_id})
+
+    owner_run = make_classification_run(conn, owner, owner_processing, status="COMPLETED")
+    accepted = make_prediction(conn, owner_run, owner)
+    assert (
+        conn.execute(
+            apply_prediction, {"prediction_id": accepted, "id": association_id}
+        ).scalar_one()
+        == accepted
     )
 
 

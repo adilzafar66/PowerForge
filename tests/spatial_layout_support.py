@@ -7,8 +7,11 @@ from uuid import uuid4
 import pymupdf
 
 from powerforge_document_processing.layout_derive import derive_layout, table_context
-from powerforge_extraction.enrichment_prepare import prepare_page, sha
-from powerforge_extraction.enrichment_profiles import preparation_profile
+from powerforge_extraction.sources.preparation_profile import preparation_profile
+from powerforge_extraction.sources.prepare_page import (
+    prepare_page,
+    sha,
+)
 from powerforge_provenance.spatial_sources import OriginalDocument, PageArtifactRef, PageOwner
 from powerforge_shared.config import Settings
 

@@ -1,0 +1,169 @@
+{
+  "$defs": {
+    "RefinedItem": {
+      "additionalProperties": false,
+      "properties": {
+        "equipment_type": {
+          "enum": [
+            "UTILITY_SOURCE",
+            "SYNCHRONOUS_GENERATOR",
+            "TWO_WINDING_TRANSFORMER",
+            "BUS",
+            "LV_BREAKER",
+            "HV_BREAKER",
+            "RECLOSER",
+            "OVERCURRENT_RELAY",
+            "FUSE",
+            "SINGLE_THROW_SWITCH",
+            "DOUBLE_THROW_SWITCH",
+            "CABLE",
+            "CT",
+            "INDUCTION_MOTOR",
+            "STATIC_LOAD",
+            "LUMPED_LOAD",
+            "CAPACITOR",
+            "REACTOR",
+            "VFD",
+            "UPS",
+            "OTHER"
+          ],
+          "title": "Equipment Type",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "individual",
+            "group",
+            "context"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "parent_assembly": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Parent Assembly"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Position"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quantity"
+        },
+        "scope": {
+          "enum": [
+            "supplied",
+            "reference",
+            "auxiliary",
+            "unresolved"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/RefinedSource"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "tag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tag"
+        },
+        "uncertainties": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Uncertainties",
+          "type": "array"
+        }
+      },
+      "required": [
+        "equipment_type",
+        "kind",
+        "scope",
+        "tag",
+        "position",
+        "parent_assembly",
+        "quantity",
+        "sources",
+        "uncertainties"
+      ],
+      "title": "RefinedItem",
+      "type": "object"
+    },
+    "RefinedSource": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "page",
+        "description"
+      ],
+      "title": "RefinedSource",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "equipment": {
+      "items": {
+        "$ref": "#/$defs/RefinedItem"
+      },
+      "title": "Equipment",
+      "type": "array"
+    },
+    "unresolved": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unresolved",
+      "type": "array"
+    }
+  },
+  "required": [
+    "equipment",
+    "unresolved"
+  ],
+  "title": "RefinedInventory",
+  "type": "object"
+}

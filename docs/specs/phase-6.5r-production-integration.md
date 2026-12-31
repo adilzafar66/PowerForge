@@ -8,7 +8,7 @@
 
 ### How to read this specification
 
-- **Required** behavior includes both AI stages, automatic routing, ownership, evidence and cost controls. Appendices A–C preserve the tested provider baseline. The scoped and shared request rules in §§2–4 take precedence for new cases. Changes to request content must be versioned and qualified.
+- **Required** behavior includes both AI stages, automatic routing, ownership, evidence and cost controls. Appendices A–C describe the current tested provider contract. Historical qualification baselines remain in the investigation records and Git history. The scoped and shared request rules in §§2–4 take precedence for new cases. Changes to request content must be versioned and qualified.
 - **Reference design** identifies recommended internal mechanisms. Implementations may use equivalent storage, endpoint names and control structures if they preserve these requirements and pass the acceptance checks.
 - **Configurable defaults** are operational settings. The suggested mechanisms for confirming equivalence, bounding spend and handling exceptions are implementation choices subject to the requirements below.
 - The pinned engineering registry supplies unchanged field definitions and conversions. Appendix B overrides only the indicated instructions for this profile. H.11D takes precedence over the earlier catalogue note and concatenated identity. Any further change to model inputs, schemas, admission or ownership requires a new version, a documented difference and regression evidence. Preserve historical reads under the original version.
@@ -36,8 +36,8 @@ One launch authorizes a bounded operation. Every document submitted for extracti
 
 | Decision | Required behavior |
 |---|---|
-| 1 · Standard | Retain temporarily for development and regression. Retire page-based Standard execution after qualification. Preserve historical reads. |
-| 2 · Direct | Retire the recognition bypass. Classification, including a confirmed type or tag, never skips Stage 1. No permanent dual path or extraction mode selector. |
+| 1 · Workflow | Use Unified for every document submitted for extraction. See I.7F for the completed cutover. |
+| 2 · Classification | Keep classification independent of extraction. A confirmed equipment type or tag still uses Stage 1. |
 | 3 · Progression | Stage 1 → local admission and routing → Stage 2 → validation and results. No routine approval, manual triage or pause between stages. |
 | 4 · Editing | No intermediate inventory editor. Keep the machine inventory for traceability and expose issues in results. |
 | 5 · Quantity groups | Keep an evidenced quantity on a single group and extract its common attributes once. Never generate fictitious individuals. |
@@ -2279,12 +2279,12 @@ Full SHA-256 digests of UTF-8 text or canonical JSON. The override digest covers
 
 | Resource | SHA-256 |
 |---|---|
-| Stage 1 instructions | `cd15ef2a7cbb9301c0775c499b2aad20795c4d337a308344aab4c17ca238d96f` |
+| Stage 1 instructions | `d6808ce2d0343c8c802f9f52df0482ac2e4c40d1e7ca85f4f459e815b20cf153` |
 | Stage 1 preamble | `621757347f3e1eca75905dc87f69120af6383705974f7bbe5011ee31863653dc` |
-| Stage 2 prefix | `a98add47b809adddaecc0f2b10a5c0d450d8ee7b36b62c3686afb2dd28da7c0e` |
-| Effective overrides | `b8896110f68705ac0f969cd33075a26616362eeb32854b8ffc20651b6e6f7489` |
+| Stage 2 prefix | `95baca3374684e30825b35515ba195527818a203eeb57633402eff2916c96714` |
+| Effective overrides | `1b06e879bee34b908651f06ea7ce1629d3760032d913d738b7c89fabf89ecf90` |
 | Stage 1 text object | `92e609bd1de4de97021743e1abb8a0f9afdd3b15600b12ea6054ae84124ef342` |
-| Stage 2 text object | `37640806c9389e1deb4a819ae92a39a068cc8d968982ad3b999272c80b3c1de5` |
+| Stage 2 text object | `07cbcb7ec0fd1eb060f599a48a0316f566bbe53eaa5e340a79bf18c6d26e72ca` |
 
 ### I.7G.2 Shared AI infrastructure
 
@@ -2302,3 +2302,35 @@ Authorization pins the full configuration and rates. Reservations, settlement,
 audit and recovery remain extraction responsibilities. Existing snapshots and
 the immutable Terra Low baseline retain the same serialized fields and
 fingerprints. The refactor requires no database migration.
+
+### I.7G.3 Final cleanup and verification
+
+Classification and extraction own domain prompts, schemas and admission. Both
+use the shared AI adapter interface for provider envelope and structured-output
+formatting, including the Strategy D batch envelope. Extraction resources store
+bare JSON schemas, and the adapter builds the same wire text objects. Appendix
+C.3 records the current resource hashes.
+
+The production extraction package groups recognition, attributes and batching,
+source preparation, spatial evidence, configuration, validation, orchestration,
+persistence and audit by responsibility. Dispatch and recovery have separate
+entry points. Immutable receipt handling and result queries have their own
+owners. Standard, Direct and Strategy B remain relevant for historical
+migration and qualification records. Local source preparation and spatial layout
+retain their pinned resources. Database head and execution contracts are
+unchanged.
+
+Compared with `1e83a14`, representative extraction generation and count
+bodies, classification bodies, profile and request identities, and default
+and mixed-model snapshots and reservations matched exactly. The 12-document
+Strategy D replay reproduced batch membership and request hashes. The
+isolated backend run passed 1,562 tests, including PostgreSQL, MinIO and local
+OCR coverage. The Compose CLI test skipped in that container and passed on the
+host. The debugger passed 10 backend and 14 frontend tests. Its opt-in retained
+MinIO receipt test had no selected fixture. The web suite passed 394 tests.
+Lint, targeted Python type checks, TypeScript checks, wheel builds and isolated
+API and worker image checks passed.
+
+**Closure recommendation: GO for Phase 6.5R on the existing offline
+qualification and previously approved live results.** This milestone does not
+constitute a new live qualification or deployment.

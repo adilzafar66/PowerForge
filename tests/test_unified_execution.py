@@ -27,22 +27,33 @@ from powerforge_document_processing.models import (
     RevisionDocument,
 )
 from powerforge_document_processing.storage import InMemoryObjectStorage
+from powerforge_extraction.audit.storage import ResponseAudit
+from powerforge_extraction.configuration.stage_models import (
+    ATTRIBUTES,
+    RECOGNITION,
+    baseline_stage,
+)
 from powerforge_extraction.errors import AuditUnavailable, ExtractionConflict
-from powerforge_extraction.models import ExtractionRun, ExtractionWorkUnit
-from powerforge_extraction.operation_models import ExtractionOperation, OperationItem
-from powerforge_extraction.operation_plan import DEFAULT_PROFILE
-from powerforge_extraction.orchestration import ExtractionCoordinator
-from powerforge_extraction.response_audit import ResponseAudit
-from powerforge_extraction.unified import execution as execute
-from powerforge_extraction.unified import launch
-from powerforge_extraction.unified.models import ATTRIBUTES, RECOGNITION, baseline_stage
-from powerforge_extraction.unified.persistence import (
-    CITATIONS,
+from powerforge_extraction.orchestration import dispatch as execute
+from powerforge_extraction.orchestration import launch, recovery
+from powerforge_extraction.orchestration.coordinator import ExtractionCoordinator
+from powerforge_extraction.persistence.models import (
+    ExtractionRun,
+    ExtractionWorkUnit,
+)
+from powerforge_extraction.persistence.operations import (
+    ExtractionOperation,
+    OperationItem,
+)
+from powerforge_extraction.persistence.relations import CITATIONS
+from powerforge_extraction.persistence.results import (
     read_claims,
     read_plan,
     read_result_history,
 )
-from powerforge_extraction.unified.source import digest
+from powerforge_extraction.sources import cache
+from powerforge_extraction.sources.document import digest
+from powerforge_extraction.sources.scope import DEFAULT_PROFILE
 from powerforge_shared.config import Settings
 from test_migration_0006 import scratch_url as scratch_url
 from test_unified_extraction import _assertion, _pdf, _provider, _row
@@ -250,13 +261,13 @@ def control(runtime, operation_id):
     factory, storage, audit, settings = runtime
     with factory.begin() as session:
         session.get(ExtractionOperation, operation_id).next_check_at = datetime.now(UTC)
-    execute.reconcile(factory, storage, settings, lambda *_: audit)
+    recovery.reconcile(factory, storage, settings, lambda *_: audit)
 
 
 def status(runtime, operation_id):
     factory, *_ = runtime
     with factory() as session:
-        return execute.detail(session, session.get(ExtractionOperation, operation_id))
+        return recovery.detail(session, session.get(ExtractionOperation, operation_id))
 
 
 def test_unified_recognizes_routes_extracts_and_persists(runtime):
@@ -298,7 +309,7 @@ def test_unified_recognizes_routes_extracts_and_persists(runtime):
 
 def test_mixed_stages_bind_requests_and_settle_at_original_rates(runtime, tmp_path):
     from powerforge_ai.models.registry import REGISTRY_PATH
-    from powerforge_extraction.models import ExtractionAICall
+    from powerforge_extraction.persistence.models import ExtractionAICall
 
     registry = tmp_path / "models.toml"
     registry.write_text(REGISTRY_PATH.read_text())
@@ -440,7 +451,7 @@ def test_authorized_requests_survive_a_changed_bundled_registry_and_cold_worker(
     runtime, monkeypatch, tmp_path
 ):
     from powerforge_ai.models import registry as model_registry
-    from powerforge_extraction.unified import models
+    from powerforge_extraction.configuration import stage_models as models
 
     operation = start(runtime, count=2, ceiling="0.70")
     first, second = jobs(runtime, operation, RECOGNITION)
@@ -690,7 +701,7 @@ def test_unknown_outcome_keeps_exposure_and_duplicate_delivery_is_inert(runtime)
     assert result["phase"] == "awaiting_reconciliation"
     assert Decimal(result["reserved_usd"]) == Decimal("0.16434")
     with runtime[0].begin() as session:
-        execute.reconcile_charge(
+        recovery.reconcile_charge(
             session, op, job.id, verified_cost=Decimal("0.001"), reference="Test billing receipt"
         )
     control(runtime, op)
@@ -783,7 +794,7 @@ def test_active_transport_keeps_its_slot_and_reservation_after_lease_expiry(runt
                 work.lease_expires_at = datetime.now(UTC) - timedelta(seconds=1)
             control(runtime, op)
             with factory.begin() as session, pytest.raises(ValueError):
-                execute.reconcile_charge(
+                recovery.reconcile_charge(
                     session, op, inflight.id, verified_cost=Decimal(0), reference="Offline receipt"
                 )
             worker(runtime, other, waiting)
@@ -807,9 +818,9 @@ def test_stage_two_rebuild_uses_only_bound_pages(runtime):
     (recognition,) = jobs(runtime, op)
     worker(runtime, recognition, provider)
     with factory() as session:
-        source = launch.load_source(session, storage, recognition.run_id)
+        source = cache.load_source(session, storage, recognition.run_id)
     unbound = next(page for page in source.pages if page.number == 3)
-    key = launch._cache_key(source.identity, unbound.image_sha256, "webp")
+    key = cache._cache_key(source.identity, unbound.image_sha256, "webp")
     storage.delete(key)
     control(runtime, op)
     with factory() as session:
@@ -835,9 +846,9 @@ def test_stage_two_refuses_to_dispatch_when_a_bound_page_is_lost(runtime):
     (extraction,) = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
     assert extraction.page_numbers == [1, 3]
     with factory() as session:
-        source = launch.load_source(session, storage, recognition.run_id)
+        source = cache.load_source(session, storage, recognition.run_id)
     page = next(page for page in source.pages if page.number == 3)
-    storage.delete(launch._cache_key(source.identity, page.image_sha256, "webp"))
+    storage.delete(cache._cache_key(source.identity, page.image_sha256, "webp"))
     worker(runtime, extraction, provider)
     (result,) = jobs(runtime, op, "ATTRIBUTE_EXTRACTION")
     assert result.error_code == "SOURCE_UNAVAILABLE"
@@ -1391,9 +1402,9 @@ def test_batch_rebuild_does_not_reload_unrelated_cached_pages(batched):
     (batch,) = [j for j in jobs(batched, op, "ATTRIBUTE_EXTRACTION") if j.page_numbers == [1]]
     (group,) = [j for j in jobs(batched, op, "ATTRIBUTE_EXTRACTION") if j.page_numbers == [3]]
     with factory() as session:
-        source = launch.load_source(session, storage, recognition.run_id)
+        source = cache.load_source(session, storage, recognition.run_id)
     page = next(block for block in source.pages if block.number == 3)
-    key = launch._cache_key(source.identity, page.image_sha256, "webp")
+    key = cache._cache_key(source.identity, page.image_sha256, "webp")
     storage.delete(key)
     storage.calls.clear()
     worker(batched, batch, provider)
@@ -1511,7 +1522,7 @@ def test_audit_initialization_failure_does_not_stop_unrelated_reconciliation(bat
             raise AuditUnavailable()
         return audit
 
-    execute.reconcile(factory, storage, settings, recovery_storage)
+    recovery.reconcile(factory, storage, settings, recovery_storage)
     with factory() as session:
         assert execute._ledger(session, first_job.id)["settled_usd"] is None
         assert execute.exposure(session, first)[1] > 0
@@ -1532,7 +1543,7 @@ def test_control_flushes_pending_cancellation_before_terminal_transition(runtime
     with factory.begin() as session:
         session.get(ExtractionOperation, op).cancel_requested_at = datetime.now(UTC)
     control_factory = sessionmaker(factory.kw["bind"], autoflush=False, expire_on_commit=False)
-    execute.reconcile(control_factory, storage, settings, lambda *_: audit)
+    recovery.reconcile(control_factory, storage, settings, lambda *_: audit)
     with factory() as session:
         assert session.get(ExtractionWorkUnit, attempt.id).status == "CANCELLED"
         assert session.get(ExtractionRun, attempt.run_id).status == "CANCELLED"

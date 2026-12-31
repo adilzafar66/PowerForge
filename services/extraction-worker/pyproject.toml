@@ -12,7 +12,7 @@ dependencies = [
     "powerforge-document-model",
     "powerforge-document-processing",
     "powerforge-document-classification",
-    "powerforge-ai",
+    "powerforge-ai[openai-sdk]",
     "powerforge-extraction",
 ]
 

@@ -12,10 +12,10 @@ from powerforge_api.db import get_session_factory
 from powerforge_api.main import app
 from powerforge_document_processing.models import DocumentProcessingRun
 from powerforge_document_processing.processing import ProcessingService
-from powerforge_extraction.enqueue import get_extraction_enqueue
-from powerforge_extraction.enrichment_execution import execute_preparation
-from powerforge_extraction.models import ExtractionRun
-from powerforge_extraction.orchestration import ExtractionCoordinator
+from powerforge_extraction.orchestration.coordinator import ExtractionCoordinator
+from powerforge_extraction.orchestration.enqueue import get_extraction_enqueue
+from powerforge_extraction.persistence.models import ExtractionRun
+from powerforge_extraction.sources.preparation_execution import execute_preparation
 from powerforge_shared.config import Settings, get_settings
 from test_enrichment_native import native_pdf
 

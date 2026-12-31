@@ -12,6 +12,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tomllib
 import uuid
 from collections.abc import Iterator
 from io import BytesIO
@@ -158,7 +159,15 @@ def test_compose_binds_only_the_document_worker_to_its_queue() -> None:
     extraction_image = extraction_image.split("else", 1)[0]
     assert "openai" not in document_image
     assert "/app/packages/document-classification" in document_image
-    assert '"openai>=2"' in extraction_image
+    ai_project = tomllib.loads((REPO_ROOT / "packages/ai/pyproject.toml").read_text())["project"]
+    worker_project = tomllib.loads(
+        (REPO_ROOT / "services/extraction-worker/pyproject.toml").read_text()
+    )["project"]
+    assert "openai>=2" in ai_project["optional-dependencies"]["openai-sdk"]
+    assert all(not item.startswith("openai") for item in ai_project["dependencies"])
+    assert "powerforge-ai[openai-sdk]" in worker_project["dependencies"]
+    assert "-e /app/packages/ai" in extraction_image
+    assert '"openai>=2"' not in extraction_image
     assert "/app/packages/document-classification" in extraction_image
 
 

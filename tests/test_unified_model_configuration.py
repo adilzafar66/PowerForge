@@ -4,15 +4,15 @@ import pytest
 
 from powerforge_ai.models.registry import REGISTRY_PATH
 from powerforge_ai.models.usage import Usage
-from powerforge_extraction.errors import ExtractionError
-from powerforge_extraction.unified.launch import transport_policy
-from powerforge_extraction.unified.models import (
+from powerforge_extraction.configuration.stage_models import (
     ATTRIBUTES,
     RECOGNITION,
     baseline_stage,
     effective_stages,
     pinned_stage,
 )
+from powerforge_extraction.errors import ExtractionError
+from powerforge_extraction.orchestration.launch import transport_policy
 from powerforge_shared.config import Settings
 
 

@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from queries import Attempt
 
-from powerforge_extraction.audit_reader import AuditReadError
+from powerforge_extraction.audit.reader import AuditReadError
 
 SECRET = "local-operator-secret-for-tests"
 HEADERS = {"Origin": app.ORIGIN, "X-Debugger-Request": "1"}

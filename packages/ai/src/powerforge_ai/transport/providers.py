@@ -18,6 +18,19 @@ class Transport(Protocol):
 
 
 class ProviderAdapter(Protocol):
+    def structured_output(self, name: str, schema: dict) -> dict: ...
+    def structured_image_request(
+        self,
+        model: str,
+        effort: str,
+        instructions: str,
+        images: list[tuple[bytes, str]],
+        detail: str,
+        schema_name: str,
+        schema: dict,
+        max_output_tokens: int,
+    ) -> dict: ...
+    def structured_image_request_bytes(self, body: dict) -> int: ...
     def text_part(self, text: str) -> dict[str, str]: ...
     def image_part(self, data: bytes, mime_type: str, detail: str) -> dict[str, str]: ...
     def image_capacity(
@@ -32,7 +45,8 @@ class ProviderAdapter(Protocol):
         config: "ModelConfiguration",
         instructions: str,
         content: list[dict],
-        output_format: dict,
+        schema_name: str,
+        schema: dict,
     ) -> dict: ...
     def count_body(self, body: dict) -> dict: ...
     def serialize(self, body: dict) -> tuple[bytes, bytes]: ...

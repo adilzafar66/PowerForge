@@ -6,13 +6,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-from powerforge_extraction.enrichment_profiles import (
+from powerforge_extraction.configuration.local_profiles import read_profile
+from powerforge_extraction.sources.preparation_profile import (
     PreparationProfile,
     preparation_profile,
     preparation_rules,
     require_preparation,
 )
-from powerforge_extraction.profiles import read_profile
 from powerforge_provenance.spatial_base import identity_hash
 from powerforge_shared.config import Settings
 

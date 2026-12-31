@@ -27,6 +27,12 @@ spending ceiling. Cancellation prevents new work from dispatching. Uncertain
 provider outcomes hold their reservation pending reconciliation. Provider
 generations have no automatic paid retries.
 
+Classification and extraction use independent domain prompts and schemas.
+`powerforge_ai` owns provider formatting, token counts, usage, pricing and
+transport. The extraction package owns the authorization, job lifecycle and
+engineering admission. I.7G.3 requires no database migration beyond the current
+`65_0027_stage_models` head.
+
 ## Stage models
 
 Both stages default to OpenAI `gpt-6.1-terra` with `low` reasoning,

@@ -4,7 +4,7 @@ This is the authoritative high-level roadmap for intended future scope. [PROJECT
 
 PowerForge keeps **Phase 0–13: fourteen primary numbered phases**. Phase 4.5 is an intentional intermediate document-workspace UX phase. After Phase 6R, Phase 6.5 covers document classification and extraction routing. Phase 6.6 adds source formats before Phase 7. Phase 5 has slices 5A–5G. Completed phases keep their historical numbering; later phases may have internal slices and design gates without adding top-level numbers. Keep the existing Phase 0–13 numbering and use subphases/gates for newly understood work rather than adding or renumbering top-level phases.
 
-Phases 0–5 are implemented. Phase 6R is independently accepted and closed for review-assisted extraction on the local development target. Phase 6.5 Milestone A is approved. Milestone B is approved. Milestone C is independently approved at `2b4dd53`. Milestone D is independently approved at `9f785aa`. Milestone E backend review is pending independent approval, with UI and browser acceptance deferred. [Scope and qualification](PHASE6R_ENGINEERING_QUALIFICATION.md#independent-acceptance-decision) · [Local target approval](PHASE6R_TARGET_VERIFICATION.md#final-independent-approval)
+Phase 6R established reviewed extraction candidates and source-processing foundations. Phase 6.5R replaces the earlier extraction routes with Unified document extraction. I.7G.3 is the final offline cleanup milestone. [Project status](PROJECT_STATUS.md) · [Integration specification](specs/phase-6.5r-production-integration.md)
 
 ## Phase map
 
@@ -18,7 +18,7 @@ Phases 0–5 are implemented. Phase 6R is independently accepted and closed for 
 | 4.5 | Document workspace UX | Complete; unchanged |
 | 5 | Canonical engineering model | Complete / re-frozen; 5A–5G plus authoring refinement |
 | 6 | Evidence, candidates, and structured extraction | Complete through the accepted Phase 6R redesign and local target verification |
-| 6.5 | Document classification and extraction routing | Milestone C implemented for review |
+| 6.5R | Unified document extraction and independent classification | I.7G.3 submitted for closure review |
 | 6.6 | Additional image formats and native spreadsheet ingestion, extraction and evidence | Planned after 6.5 |
 | 7 | Entity resolution | Planned |
 | 8 | SLD and topology extraction | Planned |
@@ -81,7 +81,7 @@ The physical registry is not a complete coordination/arc-flash study-settings mo
 
 ## Phase 6 — AI engineering extraction
 
-The accepted Phase 6R architecture uses two AI stages on the same pinned source page and publishes immutable candidates for engineering review. The original 6A–6G plan is historical. Phase 6R is the release record for the delivered evidence and orchestration foundations, source preparation, Documents and Debugger review, scoped live evaluation and local target qualification. Phase 6R captures page-local assembly membership as recognition provenance. Cross-page and cross-document assembly context stays unresolved pending reconciliation. Phase 8 addresses electrical connectivity. [Extraction architecture](EXTRACTION.md) · [Phase 6R closure](PHASE6R_COMPLETION_PLAN.md)
+The historical Phase 6R release used two AI stages on the same pinned source page and publishes immutable candidates for engineering review. The original 6A–6G plan is historical. Phase 6R is the release record for the delivered evidence and orchestration foundations, source preparation, Documents and Debugger review, scoped live evaluation and local target qualification. Phase 6R captures page-local assembly membership as recognition provenance. Cross-page and cross-document assembly context stays unresolved pending reconciliation. Phase 8 addresses electrical connectivity. [Extraction architecture](EXTRACTION.md) · [Phase 6R closure](PHASE6R_COMPLETION_PLAN.md)
 
 The qualified runtime is `b1d089cc89b11317278bf58c95a4a6225ba7ec76` at schema `6r_0014t_parent_evidence`. Milestone 4 at `f4a6f33` received final approval under the review-assisted scope, all seven bounded exceptions and the documented operational limits. External extraction admission was disabled in the verified local services at closure. [Target verification](PHASE6R_TARGET_VERIFICATION.md#final-independent-approval)
 
@@ -92,13 +92,9 @@ Phase 6R retains evidence measurement and the frozen live acceptance thresholds.
 - Investigate minor improvements to evidence localization instructions and spatial representation.
 - Investigate reliable source-derived spatial grounding using native PDF text, OCR and source geometry to supplement AI-reported evidence. Preserve the original evidence and abstain when source associations are ambiguous.
 
-## Phase 6.5 — Document classification and extraction routing
+## Phase 6.5R — Unified document extraction
 
-Extend Phase 4 suggestions and revision-specific confirmation for PDF, PNG, JPEG and TIFF. Keep classification optional and extraction consent explicit. The server chooses one workflow per document. Standard preserves the qualified Phase 6R page workflow. Direct uses one confirmed, supported Single owner across independent page-level attribute requests. Group equivalent assertions for review while retaining original evidence and discrepancies. A suggestion alone cannot select Direct.
-
-[Specification, implementation audit and Milestones A–F](specs/phase-6.5-extraction-routing.md). Milestone D Standard and Direct routing is approved. Milestone E implements the Direct grouping, review-issues and historical comparison APIs. UI and browser acceptance remain open. Live engineering validation remains in Milestone F. The historical spreadsheet placement in the Phase 6R closure records is superseded by this sequence.
-
-Equipment tags are being moved out of AI classification. Manual tags stay on confirmed decisions. Standard keeps Stage 1 tags, and Direct Stage 2 publishes separately grouped source tags and a read-time display identity. Backend qualification awaits independent review. Milestone E frontend work remains deferred.
+Every submitted document passes through document-level equipment recognition. Automatic routing associates original pages with each eligible occurrence for Stage 2. Strategy D groups compatible page sets for up to four same-type occurrences and retains individual fallback. Classification remains a separate document feature. The earlier Standard, Direct and Strategy B designs are historical. [Production integration specification](specs/phase-6.5r-production-integration.md) · [Operations](EXTRACTION.md)
 
 ## Phase 6.6 — Additional image formats and spreadsheet ingestion
 

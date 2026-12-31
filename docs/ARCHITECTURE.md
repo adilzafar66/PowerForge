@@ -346,16 +346,26 @@ Backend or domain changes, a generic review queue, and the engineering model.
 
 ### Phase 5 authoring refinement
 
-The post-5G refinement retains the same revision aggregate and frozen registry-v1. Migration 0010 replaces legacy attribute states and adds profile-managed physical terminal roles, safely backfilled without changing connection endpoints. Equipment creation/type changes reconcile these roles atomically. The unified Equipment editor saves General, Attributes and custom terminals in one backend transaction; fine-grained endpoints remain available. Topology uses clickable tables and detail sheets. See [ENGINEERING_MODEL.md](ENGINEERING_MODEL.md), [TOPOLOGY.md](TOPOLOGY.md) and the [refinement handoff](PHASE5_AUTHORING_REFINEMENT_HANDOFF.md). Phase 6A is documented in [Extraction](EXTRACTION.md); 6B execution and 6C M1–M6 delivery are documented below and in the [Extraction](EXTRACTION.md). Live-model quality remains unverified; 6D–6G remain pending.
+The post-5G refinement retains the same revision aggregate and frozen registry-v1. Migration 0010 replaces legacy attribute states and adds profile-managed physical terminal roles, safely backfilled without changing connection endpoints. Equipment creation/type changes reconcile these roles atomically. The unified Equipment editor saves General, Attributes and custom terminals in one backend transaction; fine-grained endpoints remain available. Topology uses clickable tables and detail sheets. See [ENGINEERING_MODEL.md](ENGINEERING_MODEL.md), [TOPOLOGY.md](TOPOLOGY.md) and the [refinement handoff](PHASE5_AUTHORING_REFINEMENT_HANDOFF.md). Phase 6A is documented in [Extraction](EXTRACTION.md); 6B execution and 6C M1–M6 delivery are documented below and in the [Extraction](EXTRACTION.md). Later Phase 6R work is recorded in the release history.
 
 
-## AI engineering extraction
+## Unified document extraction
 
-Immutable source preparation, AI recognition and attribute extraction share page-scoped
-identities. Recognition receives the pinned page image and registry equipment
-catalog. The server assigns occurrence IDs and publishes reported locations.
-Attribute extraction uses that committed occurrence list and its own source
-representation. Published attributes retain raw assertions, evidence fragments and
-independent mapping and association states. Review runs are separate from the canonical
-engineering model. See [Extraction](EXTRACTION.md), the [recognition specification](specs/phase-6r-equipment-recognition.md)
-and the [approved decision](../decisions/ADR-009-phase-6r-unified-extraction.md).
+The API binds consent to the document, original page selection, model settings,
+pricing and spending ceiling. Stage 1 records the equipment inventory and
+source associations. Stage 2 uses those associations to build individual,
+shared-configuration or Strategy D requests. Engineering admission validates each
+assertion and citation against its authorized owner and source pages. Persisted
+candidates support engineering review separately from the canonical model.
+
+The extraction package separates recognition, attributes and batching,
+configuration, source preparation, spatial evidence, validation, orchestration,
+persistence and audit. Classification owns its decision schema separately.
+The shared AI package owns provider envelopes, structured-output formatting,
+token counting, pricing and transport. Vendor code lives under
+`powerforge_ai.adapters.openai`. The classification worker installs the SDK
+extra. The API uses the request builder without installing the SDK. The
+dispatch worker uses immutable requests
+and budget reservations. The control worker can recover existing receipts or
+hold uncertain exposure pending reconciliation. [Extraction](EXTRACTION.md) ·
+[Production integration specification](specs/phase-6.5r-production-integration.md)

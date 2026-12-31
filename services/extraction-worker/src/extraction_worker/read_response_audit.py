@@ -11,7 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from powerforge_document_processing.storage.base import ObjectStorage, StorageError
 from powerforge_document_processing.storage.s3 import S3ObjectStorage
-from powerforge_extraction.audit_reader import read_audit as read_verified_audit
+from powerforge_extraction.audit.reader import read_audit as read_verified_audit
 from powerforge_shared.config import get_settings
 
 

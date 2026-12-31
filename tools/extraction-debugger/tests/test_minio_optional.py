@@ -7,7 +7,7 @@ import pytest
 from sqlalchemy import create_engine
 
 from powerforge_document_processing.storage.s3 import S3ObjectStorage
-from powerforge_extraction.audit_reader import read_audit
+from powerforge_extraction.audit.reader import read_audit
 from powerforge_shared.config import get_settings
 
 

@@ -9,13 +9,14 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 
-from powerforge_extraction.unified.admission import (
+from powerforge_extraction.attributes.admission import (
     _ASSERTIONS,
     _Calculated,
     _Established,
     _Unresolved,
 )
-from powerforge_extraction.unified.persistence import CLAIMS, read_claims
+from powerforge_extraction.persistence.relations import CLAIMS
+from powerforge_extraction.persistence.results import read_claims
 from test_migration_0006 import scratch_url as scratch_url
 from test_unified_execution import Provider, control, jobs, start, worker
 from test_unified_execution import database as database
