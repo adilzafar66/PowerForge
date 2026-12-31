@@ -11,9 +11,6 @@ from uuid import UUID, uuid4
 from sqlalchemy import exists, func, or_, select, text
 from sqlalchemy.orm import Session, aliased
 
-from powerforge_ai.extraction import (
-    ErrorCode,
-)
 from powerforge_document_processing.models import (
     DocumentPage,
     PageArtifact,
@@ -24,6 +21,7 @@ from powerforge_extraction.dependencies import latest_units, retryable_keys
 from powerforge_extraction.enums import ExtractionRunStatus as RS
 from powerforge_extraction.enums import WorkUnitStatus as US
 from powerforge_extraction.errors import (
+    ErrorCode,
     ExtractionConflict,
     ExtractionError,
     ExtractionNotFound,

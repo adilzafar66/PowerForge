@@ -7,11 +7,13 @@ from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
+from powerforge_ai.serialization import canonical_json, identity_hash, read_response_json
+from powerforge_ai.transport.errors import EnvelopeError
+from powerforge_ai.transport.providers import adapter
 from powerforge_engineering_model.errors import EngineeringModelError
 from powerforge_engineering_model.registry import get_equipment_definition
 from powerforge_engineering_model.units import UNITS
-from powerforge_extraction.identities import canonical_json, identity_hash
-from powerforge_extraction.response_diagnostics import read_response_json, validation_issues
+from powerforge_extraction.response_diagnostics import validation_issues
 from powerforge_extraction.unified.limits import (
     CANONICAL_NUMBER_PATTERN,
     MAX_ATTRIBUTE_ASSERTIONS,
@@ -23,7 +25,6 @@ from powerforge_extraction.value_proposal import (
 )
 
 from .profile import PROFILE, is_equipment_type
-from .provider import EnvelopeError, adapter
 from .source import digest
 
 if TYPE_CHECKING:
@@ -138,6 +139,18 @@ class RecognitionAdmission:
     raw_response: bytes = field(default=b"", repr=False, compare=False)
 
 
+def _response_collections(request: "UnifiedRequest", raw: bytes, *names: str) -> dict:
+    config = request.model_config
+    payload = adapter(config.provider).payload(raw, config.model)
+    if (
+        not isinstance(payload, dict)
+        or set(payload) != set(names)
+        or not all(isinstance(payload[name], list) for name in names)
+    ):
+        raise EnvelopeError("invalid_output_envelope")
+    return payload
+
+
 def admit_recognition(
     request: "UnifiedRequest", raw: bytes, *, result_id: str
 ) -> RecognitionAdmission:
@@ -153,9 +166,7 @@ def admit_recognition(
         binding,
     )
     try:
-        payload = adapter(request.model_config.provider).payload(
-            raw, request.model_config.model, "equipment", inventory=True
-        )
+        payload = _response_collections(request, raw, "equipment", "unresolved")
     except EnvelopeError as exc:
         return RecognitionAdmission(
             *common, "invalid", diagnostics=(Diagnostic(str(exc)),), raw_response=raw
@@ -360,9 +371,7 @@ def admit_attributes(request: "UnifiedRequest", raw: bytes) -> AttributeAdmissio
         raise ValueError("Expected an attribute request with bound occurrence membership")
     common = (request.identity, unit.unit_id, unit.member_ids)
     try:
-        payload = adapter(request.model_config.provider).payload(
-            raw, request.model_config.model, "assertions"
-        )
+        payload = _response_collections(request, raw, "assertions")
     except EnvelopeError as exc:
         return AttributeAdmission(
             *common, "invalid", diagnostics=(Diagnostic(str(exc)),), raw_response=raw

@@ -6,6 +6,7 @@ from uuid import UUID
 from sqlalchemy import Select, func, select, tuple_
 from sqlalchemy.orm import Session
 
+from powerforge_ai.serialization import identity_hash
 from powerforge_api.exceptions import RevisionDocumentNotFound
 from powerforge_api.schemas.extraction import (
     AttemptCost,
@@ -31,7 +32,6 @@ from powerforge_extraction.enums import (
     ExtractionRunStatus,
     WorkUnitStatus,
 )
-from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.models import (
     ExtractionAICall,
     ExtractionRun,

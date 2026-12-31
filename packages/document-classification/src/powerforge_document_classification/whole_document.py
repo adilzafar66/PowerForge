@@ -1,6 +1,5 @@
 """Bounded, ordered thumbnail classification contract."""
 
-import base64
 import hashlib
 import json
 from importlib.resources import files
@@ -8,6 +7,7 @@ from typing import Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from powerforge_ai.adapters.openai.content import image_part, structured_response_body
 from powerforge_ai.providers import ClassificationImageInput, ClassificationUsage
 from powerforge_document_classification.decision import (
     WRITABLE_DOCUMENT_TYPES,
@@ -153,37 +153,15 @@ class WholeDocumentRequest(BaseModel):
         if not pages or pages != list(range(1, len(pages) + 1)):
             raise ClassificationProviderError(ClassificationErrorCode.CLASSIFICATION_INPUT_ERROR)
         validate_limits(len(pages), sum(4 * ((len(i.data) + 2) // 3) for i in self.images))
-        body = {
-            "model": model,
-            "instructions": PROMPT,
-            "input": [
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "input_image",
-                            "detail": "low",
-                            "image_url": (
-                                f"data:{i.mime_type};base64,"
-                                + base64.b64encode(i.data).decode("ascii")
-                            ),
-                        }
-                        for i in self.images
-                    ],
-                }
-            ],
-            "text": {
-                "format": {
-                    "type": "json_schema",
-                    "name": "document_classification",
-                    "strict": True,
-                    "schema": _SCHEMA,
-                }
-            },
-            "reasoning": {"effort": effort},
-            "max_output_tokens": MAX_OUTPUT_TOKENS,
-            "store": False,
-        }
+        body = structured_response_body(
+            model,
+            effort,
+            PROMPT,
+            [image_part(image.data, image.mime_type, "low") for image in self.images],
+            "document_classification",
+            _SCHEMA,
+            MAX_OUTPUT_TOKENS,
+        )
         validate_limits(len(pages), len(json.dumps(body, ensure_ascii=True).encode("ascii")))
         return body
 

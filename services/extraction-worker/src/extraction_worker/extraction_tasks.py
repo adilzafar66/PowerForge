@@ -32,7 +32,7 @@ def execute_work_unit(unit_id: str) -> None:
     factory = sessionmaker(bind=_engine(), autoflush=False, expire_on_commit=False)
     key = UUID(unit_id)
     from extraction_worker.fake_document_extraction import FakeDocumentExtraction
-    from powerforge_extraction.unified.provider import adapter
+    from powerforge_ai.transport.providers import adapter
 
     document_execution.execute_unit(
         key,

@@ -35,7 +35,7 @@ x-extraction-stage-models: &extraction-stage-models
 
 x-extraction-model-registry: &extraction-model-registry
   - type: bind
-    source: ${EXTRACTION_MODEL_REGISTRY_FILE:-./packages/extraction/src/powerforge_extraction/unified/resources/models.toml}
+    source: ${EXTRACTION_MODEL_REGISTRY_FILE:-./packages/ai/src/powerforge_ai/models/models.toml}
     target: /etc/powerforge/extraction-models.toml
     read_only: true
     bind:

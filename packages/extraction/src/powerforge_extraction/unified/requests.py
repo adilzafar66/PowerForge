@@ -3,10 +3,12 @@
 from dataclasses import asdict, dataclass
 from typing import Literal
 
-from powerforge_extraction.identities import canonical_json, identity_hash
+from powerforge_ai.models.configuration import ModelConfiguration
+from powerforge_ai.serialization import canonical_json, identity_hash
+from powerforge_ai.transport.providers import adapter
 
 from .admission import RecognitionAdmission, SourceDescription, meaningful
-from .models import StageModel, baseline_stage
+from .models import baseline_stage
 from .profile import (
     CONTEXT_HEADER,
     PROFILE,
@@ -16,7 +18,6 @@ from .profile import (
     recognition_instructions,
     response_format,
 )
-from .provider import adapter
 from .source import PreparedSource, digest, ordered_positions, renderer_versions
 
 
@@ -66,7 +67,7 @@ class UnifiedRequest:
     wire: bytes
     count_wire: bytes
     unit: ExtractionUnit | None = None
-    configuration: StageModel | None = None
+    configuration: ModelConfiguration | None = None
 
     @property
     def body_sha256(self) -> str:
@@ -107,7 +108,7 @@ class UnifiedRequest:
         return len(self.pages) != self.document_page_count
 
     @property
-    def model_config(self) -> StageModel:
+    def model_config(self) -> ModelConfiguration:
         return self.configuration or baseline_stage(self.stage)
 
     @property
@@ -127,8 +128,12 @@ class UnifiedRequest:
             raise ValueError("Input and reserved output exceed the context limit")
 
 
-def _page_material(block):
-    parts = block.parts()
+def _page_material(block, backend):
+    block.verify_digests()
+    parts = (
+        backend.text_part(block.page_text()),
+        backend.image_part(block.webp, "image/webp", "original"),
+    )
     return parts, identity_hash([block.page_id, block.width, block.height, block.rotation, parts])
 
 
@@ -142,7 +147,7 @@ def _build(
     unit=None,
     *,
     output_format=None,
-    configuration: StageModel | None = None,
+    configuration: ModelConfiguration | None = None,
     page_material=_page_material,
 ):
     if dict(source.versions) != renderer_versions():
@@ -156,14 +161,14 @@ def _build(
         block.width * block.height > limits.max_image_pixels for block in selected
     ):
         raise RequestCapacityError("image_pixel_capacity", "A source image exceeds pixel capacity")
-    content = [{"type": "input_text", "text": intro}]
-    page_digests = []
-    for block in selected:
-        parts, page_digest = page_material(block)
-        page_digests.append(page_digest)
-        content.extend(parts)
     config = configuration or baseline_stage(stage)
     backend = adapter(config.provider)
+    content = [backend.text_part(intro)]
+    page_digests = []
+    for block in selected:
+        parts, page_digest = page_material(block, backend)
+        page_digests.append(page_digest)
+        content.extend(parts)
     body = backend.generation(
         config,
         instructions,
@@ -194,7 +199,7 @@ def build_recognition_request(
     *,
     selection: tuple[int, ...] | None = None,
     limits: TransportLimits = NO_TRANSPORT_LIMITS,
-    configuration: StageModel | None = None,
+    configuration: ModelConfiguration | None = None,
 ) -> UnifiedRequest:
     pages = ordered_positions(source.document_page_count, selection)
     instructions, intro = recognition_instructions(len(pages) != source.document_page_count)
@@ -223,7 +228,7 @@ def build_attribute_request(
     occurrence_ids: tuple[str, ...],
     common_selection: tuple[SourceDescription, ...] = (),
     limits: TransportLimits = NO_TRANSPORT_LIMITS,
-    configuration: StageModel | None = None,
+    configuration: ModelConfiguration | None = None,
 ) -> UnifiedRequest:
     """Package externally established membership and derive source scope from admitted rows."""
     if source.identity != recognition.source_identity or recognition.status not in {

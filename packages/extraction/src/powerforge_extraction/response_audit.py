@@ -9,10 +9,10 @@ from uuid import UUID
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from powerforge_ai.extraction import ErrorCode, ProviderFailure
+from powerforge_ai.transport.providers import MAX_RESPONSE_BYTES
 from powerforge_document_processing.storage.base import ObjectStorage, StorageError
 from powerforge_document_processing.storage.s3 import S3ObjectStorage
-from powerforge_extraction.unified.limits import MAX_RESPONSE_BYTES
+from powerforge_extraction.errors import AuditUnavailable
 from powerforge_persistence.base import Base
 
 
@@ -50,7 +50,7 @@ def _response_audit_storage(settings, days, stage, access_key, secret_key):
     if not all((bucket, access_key, secret_key)) or (
         bucket == settings.s3_bucket or access_key == settings.s3_access_key
     ):
-        raise ProviderFailure(ErrorCode.AUDIT)
+        raise AuditUnavailable()
     storage = S3ObjectStorage(
         endpoint_url=settings.extraction_response_audit_endpoint_url or settings.s3_endpoint_url,
         public_endpoint_url=None,
@@ -65,7 +65,7 @@ def _response_audit_storage(settings, days, stage, access_key, secret_key):
     try:
         storage.require_expiry(audit_prefix(days, stage), days)
     except StorageError:
-        raise ProviderFailure(ErrorCode.AUDIT) from None
+        raise AuditUnavailable() from None
     return storage
 
 
@@ -108,11 +108,11 @@ def retain_output(
     stage: str = "ATTRIBUTE_EXTRACTION",
 ):
     if len(raw) > MAX_RESPONSE_BYTES:
-        raise ProviderFailure(ErrorCode.AUDIT)
+        raise AuditUnavailable()
     digest = sha256(raw).hexdigest()
     key = f"{audit_prefix(days, stage)}{unit_id}/{digest}.json"
     try:
         storage.put(key, BytesIO(raw), len(raw), "application/json")
     except StorageError:
-        raise ProviderFailure(ErrorCode.AUDIT) from None
+        raise AuditUnavailable() from None
     return RetainedOutput(key, digest, len(raw), now + timedelta(days=days))

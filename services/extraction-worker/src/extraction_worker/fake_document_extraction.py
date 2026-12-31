@@ -1,7 +1,7 @@
 """Offline provider for the qualified extraction envelope."""
 
-from powerforge_extraction.response_diagnostics import read_response_json
-from powerforge_extraction.unified.provider import require_dispatch_window
+from powerforge_ai.serialization import read_response_json
+from powerforge_ai.transport.providers import require_dispatch_window
 
 
 class FakeDocumentExtraction:
@@ -14,7 +14,7 @@ class FakeDocumentExtraction:
         return 128
 
     def generate(self, wire, *, deadline):
-        from powerforge_extraction.identities import canonical_json
+        from powerforge_ai.serialization import canonical_json
 
         require_dispatch_window(deadline)
         result = {"equipment": [], "unresolved": []}

@@ -19,7 +19,6 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import sessionmaker
 
 from engineering_support import seed_revision
-from powerforge_ai.extraction import ErrorCode, ProviderFailure
 from powerforge_api.services.extraction_run_summary import document_run_summaries
 from powerforge_document_processing.models import (
     Document,
@@ -28,7 +27,7 @@ from powerforge_document_processing.models import (
     RevisionDocument,
 )
 from powerforge_document_processing.storage import InMemoryObjectStorage
-from powerforge_extraction.errors import ExtractionConflict
+from powerforge_extraction.errors import AuditUnavailable, ExtractionConflict
 from powerforge_extraction.models import ExtractionRun, ExtractionWorkUnit
 from powerforge_extraction.operation_models import ExtractionOperation, OperationItem
 from powerforge_extraction.operation_plan import DEFAULT_PROFILE
@@ -298,8 +297,8 @@ def test_unified_recognizes_routes_extracts_and_persists(runtime):
 
 
 def test_mixed_stages_bind_requests_and_settle_at_original_rates(runtime, tmp_path):
+    from powerforge_ai.models.registry import REGISTRY_PATH
     from powerforge_extraction.models import ExtractionAICall
-    from powerforge_extraction.unified.models import REGISTRY_PATH
 
     registry = tmp_path / "models.toml"
     registry.write_text(REGISTRY_PATH.read_text())
@@ -375,7 +374,7 @@ def test_worker_can_count_and_generate_at_maximum_stage_timeout(runtime, monkeyp
     from celery.exceptions import SoftTimeLimitExceeded, TimeLimitExceeded
 
     from extraction_worker import extraction_tasks, fake_document_extraction
-    from powerforge_extraction.unified import provider as transport
+    from powerforge_ai.transport import providers as transport
 
     factory, storage, audit, settings = runtime
     settings = settings.model_copy(update={"extraction_stage1_timeout_seconds": 300})
@@ -440,6 +439,7 @@ def test_worker_can_count_and_generate_at_maximum_stage_timeout(runtime, monkeyp
 def test_authorized_requests_survive_a_changed_bundled_registry_and_cold_worker(
     runtime, monkeypatch, tmp_path
 ):
+    from powerforge_ai.models import registry as model_registry
     from powerforge_extraction.unified import models
 
     operation = start(runtime, count=2, ceiling="0.70")
@@ -456,7 +456,7 @@ def test_authorized_requests_survive_a_changed_bundled_registry_and_cold_worker(
             return request.request if isinstance(request, execute.BatchRequest) else request
 
     sealed = {job.id: rebuild(job) for job in (second, first_batch)}
-    previous_registry = models.REGISTRY_PATH.read_text()
+    previous_registry = model_registry.REGISTRY_PATH.read_text()
     registry = tmp_path / "models.toml"
     registry.write_text(
         previous_registry.replace('input_per_million = "1"', 'input_per_million = "1.6"').replace(
@@ -464,7 +464,7 @@ def test_authorized_requests_survive_a_changed_bundled_registry_and_cold_worker(
         )
     )
     with monkeypatch.context() as patch:
-        patch.setattr(models, "REGISTRY_PATH", registry)
+        patch.setattr(model_registry, "REGISTRY_PATH", registry)
         models._default.cache_clear()
         try:
             changed = settings.model_copy(
@@ -1508,7 +1508,7 @@ def test_audit_initialization_failure_does_not_stop_unrelated_reconciliation(bat
 
     def recovery_storage(stage, _days):
         if stage == "EQUIPMENT_RECOGNITION":
-            raise ProviderFailure(ErrorCode.AUDIT)
+            raise AuditUnavailable()
         return audit
 
     execute.reconcile(factory, storage, settings, recovery_storage)

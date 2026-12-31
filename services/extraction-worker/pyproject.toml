@@ -8,8 +8,6 @@ dependencies = [
     "redis>=5.1",
     "pydantic-settings>=2.4",
     "psycopg[binary]>=3.2",
-    "openai>=2",
-    "httpx>=0.28",
     "powerforge-shared",
     "powerforge-document-model",
     "powerforge-document-processing",

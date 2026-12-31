@@ -5,7 +5,6 @@ from io import BytesIO
 
 from sqlalchemy import select
 
-from powerforge_ai.extraction import ErrorCode
 from powerforge_ai.ocr import OCRFailure
 from powerforge_document_processing.models import Document, DocumentPage, DocumentProcessingRun
 from powerforge_document_processing.storage.base import StorageError, TransientStorageError
@@ -16,7 +15,7 @@ from powerforge_extraction.enrichment_service import (
     publish_preparation,
     source_snapshot,
 )
-from powerforge_extraction.errors import LeaseLost
+from powerforge_extraction.errors import ErrorCode, LeaseLost
 from powerforge_extraction.heartbeats import heartbeats
 from powerforge_extraction.models import ExtractionWorkUnit
 from powerforge_extraction.orchestration import ExtractionCoordinator

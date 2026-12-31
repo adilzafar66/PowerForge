@@ -7,11 +7,11 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from powerforge_ai.extraction import ValidationIssue
 from powerforge_extraction.enums import (
     ExtractionRunStatus,
     WorkUnitStatus,
 )
+from powerforge_extraction.response_diagnostics import ValidationIssue
 
 
 class ReadModel(BaseModel):

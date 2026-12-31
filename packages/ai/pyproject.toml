@@ -1,11 +1,12 @@
 [project]
 name = "powerforge-ai"
 version = "0.1.0"
-description = "AI provider interfaces. Domain packages must not import vendor SDKs."
+description = "Shared AI model configuration, provider interfaces, and adapters."
 requires-python = ">=3.12"
 dependencies = [
+    "httpx>=0.28",
+    "openai>=2",
     "pydantic==2.13.5",
-    "typing-extensions>=4.12",
 ]
 
 [build-system]
@@ -14,3 +15,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"powerforge_ai.models" = ["models.toml"]

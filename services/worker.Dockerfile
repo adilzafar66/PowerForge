@@ -59,7 +59,6 @@ RUN pip install --no-cache-dir --upgrade pip \
             -e /app/packages/provenance \
             -e /app/packages/ai \
             -e /app/services/worker \
-            "openai>=2" \
             "psycopg[binary]>=3.2"; \
     else \
         pip install --no-cache-dir -e /app/packages/shared -e /app/services/worker; \

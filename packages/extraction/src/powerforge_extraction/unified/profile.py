@@ -5,6 +5,7 @@ import tomllib
 from dataclasses import asdict, dataclass
 from importlib.resources import files
 
+from powerforge_ai.serialization import canonical_json, content_hash, identity_hash
 from powerforge_engineering_model.extraction_descriptions import (
     EQUIPMENT_DESCRIPTIONS,
     EQUIPMENT_EXTRACTION_GUIDANCE,
@@ -14,7 +15,6 @@ from powerforge_engineering_model.registry import (
     list_equipment_definitions,
     supported_input_units,
 )
-from powerforge_extraction.identities import canonical_json, content_hash, identity_hash
 
 from .source import LONG_EDGE, REPRESENTATION, renderer_versions
 
@@ -182,9 +182,11 @@ class UnifiedProfile:
         )
 
     def generation_envelope(self) -> dict:
-        from .openai import generation_envelope
+        from powerforge_ai.transport.providers import adapter
 
-        return generation_envelope(self.model, self.reasoning_effort, self.max_output_tokens)
+        return adapter("openai").generation_envelope(
+            self.model, self.reasoning_effort, self.max_output_tokens
+        )
 
 
 PROFILE = UnifiedProfile()

@@ -4,7 +4,7 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass
 from typing import Literal
 
-from powerforge_extraction.identities import identity_hash
+from powerforge_ai.serialization import identity_hash
 
 from .admission import Diagnostic, Occurrence, RecognitionAdmission, SourceDescription
 from .profile import PROFILE

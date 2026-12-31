@@ -7,11 +7,11 @@ from dataclasses import replace
 from math import ceil
 from pathlib import Path
 
+from powerforge_ai.models.configuration import MILLION
 from powerforge_extraction.unified.admission import admit_recognition
 from powerforge_extraction.unified.batching import BATCH_VERSION, BatchRequest, plan_batches
 from powerforge_extraction.unified.launch import limits
 from powerforge_extraction.unified.models import ATTRIBUTES, baseline_stage
-from powerforge_extraction.unified.provider import MILLION
 from powerforge_extraction.unified.requests import build_recognition_request
 from powerforge_extraction.unified.routing import plan_extraction
 from powerforge_extraction.unified.source import SourceBinding, digest, prepare_source

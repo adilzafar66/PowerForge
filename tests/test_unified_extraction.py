@@ -8,7 +8,7 @@ import pymupdf
 import pytest
 from PIL import Image
 
-from powerforge_extraction.identities import canonical_json, content_hash, identity_hash
+from powerforge_ai.serialization import canonical_json, content_hash, identity_hash
 from powerforge_extraction.unified import batching
 from powerforge_extraction.unified.admission import (
     SourceDescription,
@@ -444,6 +444,9 @@ def test_attributes_keep_qualifiers_and_reject_only_invalid_siblings(source):
     assert invalid.status == "invalid" and not invalid.assertions
     empty = admit_attributes(req, _provider({"assertions": []}))
     assert empty.status == "completed" and not empty.assertions
+    malformed = admit_attributes(req, _provider({"assertions": {}}))
+    assert malformed.status == "invalid"
+    assert [diagnostic.code for diagnostic in malformed.diagnostics] == ["invalid_output_envelope"]
 
 
 def test_unresolved_rejects_removed_field_and_keeps_supported_sibling(source):
@@ -820,9 +823,9 @@ def test_batch_preflight_reuses_prepared_page_material(source, monkeypatch):
     material = []
     original = batching._page_material
 
-    def counted(block):
+    def counted(block, backend):
         material.append(block.number)
-        return original(block)
+        return original(block, backend)
 
     monkeypatch.setattr(batching, "_page_material", counted)
     assert len(plan_batches(source, recognition, plan).requests) == 2

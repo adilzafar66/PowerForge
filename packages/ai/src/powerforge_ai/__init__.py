@@ -1,9 +1,4 @@
-"""AI provider interfaces.
-
-Implementations may live in workers later. The engineering model must not depend
-on this package's vendor adapters (none exist in Phase 0). Classification
-contracts added for Phase 4 are provider-neutral; predicted types are strings.
-"""
+"""Shared AI model, transport, and provider contracts."""
 
 from powerforge_ai.providers import (
     ALTERNATIVES_MAX_ITEMS,

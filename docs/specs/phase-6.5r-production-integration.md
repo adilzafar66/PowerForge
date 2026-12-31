@@ -2285,3 +2285,20 @@ Full SHA-256 digests of UTF-8 text or canonical JSON. The override digest covers
 | Effective overrides | `b8896110f68705ac0f969cd33075a26616362eeb32854b8ffc20651b6e6f7489` |
 | Stage 1 text object | `92e609bd1de4de97021743e1abb8a0f9afdd3b15600b12ea6054ae84124ef342` |
 | Stage 2 text object | `37640806c9389e1deb4a819ae92a39a068cc8d968982ad3b999272c80b3c1de5` |
+
+### I.7G.2 Shared AI infrastructure
+
+The `powerforge_ai` package owns the model registry, model configuration,
+provider interfaces, exact input counting, transport errors, JSON handling,
+normalized usage and cost arithmetic. OpenAI request formatting and response
+parsing live in `powerforge_ai.adapters.openai`. Classification keeps its
+existing contract, response admission and retry policy. Its provider integration
+uses the shared OpenAI SDK code. Extraction uses the bounded, zero-retry HTTP
+transport, which sends the original sealed bytes and checks the dispatch lease.
+
+Extraction owns stage defaults and capability requirements, prompts and
+schemas, Strategy D planning, equipment ownership and assertion admission.
+Authorization pins the full configuration and rates. Reservations, settlement,
+audit and recovery remain extraction responsibilities. Existing snapshots and
+the immutable Terra Low baseline retain the same serialized fields and
+fingerprints. The refactor requires no database migration.

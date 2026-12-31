@@ -9,6 +9,8 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
 from sqlalchemy import select
 
+from powerforge_ai.serialization import identity_hash
+from powerforge_ai.transport.providers import adapter
 from powerforge_document_processing.models import (
     Document,
     DocumentPage,
@@ -23,7 +25,6 @@ from powerforge_document_processing.storage.base import (
 from powerforge_extraction.controls import RunExecution, UnitExecution
 from powerforge_extraction.enums import WorkUnitStatus
 from powerforge_extraction.errors import ExtractionConflict, ExtractionDisabled, ExtractionError
-from powerforge_extraction.identities import identity_hash
 from powerforge_extraction.models import ExtractionWorkUnit
 from powerforge_extraction.operation_models import (
     ExtractionOperation,
@@ -39,7 +40,6 @@ from .batching import BATCH_VERSION
 from .models import ATTRIBUTES, RECOGNITION, effective_stages, execution_provider, pinned_stage
 from .persistence import WORKFLOWS, attempt_binding, create_workflow
 from .profile import PROFILE
-from .provider import adapter
 from .requests import RequestCapacityError, TransportLimits, build_recognition_request
 from .source import (
     PreparedPage,

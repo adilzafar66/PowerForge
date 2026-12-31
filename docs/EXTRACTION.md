@@ -64,8 +64,11 @@ show stage and request provenance.
 
 ### Register a compatible model
 
-Copy the [bundled registry](../packages/extraction/src/powerforge_extraction/unified/resources/models.toml)
-to a deployment-owned TOML file. For example, set
+Copy the [bundled registry](../packages/ai/src/powerforge_ai/models/models.toml)
+in `powerforge_ai` to a deployment-owned TOML file. The registry move keeps
+the existing environment variable names and container mount path. If your
+local configuration references the old bundled source path, remove that
+override or point it to your deployment-owned copy. For example, set
 `EXTRACTION_MODEL_REGISTRY_FILE=./extraction-models.local.toml` in Compose,
 or `EXTRACTION_MODEL_REGISTRY=/absolute/path/to/extraction-models.toml` when
 running the services directly. Keep credentials outside this file.

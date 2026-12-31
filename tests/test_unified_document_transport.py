@@ -3,8 +3,8 @@ from time import monotonic
 import httpx
 import pytest
 
-from powerforge_extraction.unified.openai import OpenAIDocumentExtraction
-from powerforge_extraction.unified.provider import DispatchLeaseExpired
+from powerforge_ai.adapters.openai.responses import OpenAIResponsesTransport
+from powerforge_ai.transport.errors import DispatchLeaseExpired
 
 
 def test_responses_transport_posts_exact_pinned_bytes_without_retries(monkeypatch):
@@ -26,7 +26,7 @@ def test_responses_transport_posts_exact_pinned_bytes_without_retries(monkeypatc
         return real_client(**options, transport=httpx.MockTransport(respond))
 
     monkeypatch.setattr(httpx, "Client", client)
-    provider = OpenAIDocumentExtraction("offline-fixture", 100)
+    provider = OpenAIResponsesTransport("offline-fixture", 100)
     count_wire = b'{ "model": "gpt-6.1-terra" }'
     generation_wire = b'{"model":"gpt-6.1-terra", "max_output_tokens":32768}'
     assert provider.count(count_wire) == 900

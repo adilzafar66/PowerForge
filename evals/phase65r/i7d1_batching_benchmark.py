@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pymupdf
 
-from powerforge_extraction.identities import canonical_json
+from powerforge_ai.serialization import canonical_json
 from powerforge_extraction.unified import batching
 from powerforge_extraction.unified.admission import admit_recognition
 from powerforge_extraction.unified.profile import PROFILE

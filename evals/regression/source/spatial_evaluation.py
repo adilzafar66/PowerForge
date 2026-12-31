@@ -22,6 +22,7 @@ from PIL import __version__ as pillow_version
 
 from extraction_worker.tesseract import TesseractProvider
 from powerforge_ai.ocr import OCRFailure
+from powerforge_ai.serialization import canonical_json, identity_hash
 from powerforge_document_model.profile import DEFAULT_PROFILE
 from powerforge_document_processing.layout_derive import (
     admit_layout,
@@ -33,7 +34,6 @@ from powerforge_document_processing.storage import InMemoryObjectStorage
 from powerforge_extraction.enrichment_execution import read_exact
 from powerforge_extraction.enrichment_prepare import prepare_page, sha
 from powerforge_extraction.enrichment_profiles import preparation_profile
-from powerforge_extraction.identities import canonical_json, identity_hash
 from powerforge_extraction.layout_profiles import layout_execution_identity
 from powerforge_extraction.layout_sources import PreparedSnapshot, load_prepared
 from powerforge_provenance.spatial_sources import (

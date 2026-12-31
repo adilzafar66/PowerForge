@@ -1,12 +1,15 @@
 """OpenAI synchronous Standard Responses serialization, parsing, and transport."""
 
+import json
+
 import httpx
 
-from powerforge_extraction.identities import canonical_json
-from powerforge_extraction.response_diagnostics import read_response_json
+from powerforge_ai.models.usage import Usage
+from powerforge_ai.serialization import canonical_json, read_response_json
+from powerforge_ai.transport.errors import EnvelopeError, TransportFailure
+from powerforge_ai.transport.providers import MAX_RESPONSE_BYTES, require_dispatch_window
 
-from .limits import MAX_RESPONSE_BYTES
-from .provider import EnvelopeError, TransportFailure, Usage, require_dispatch_window
+from .content import image_capacity, image_part, text_part, user_message
 
 _COUNT_KEYS = ("model", "input", "instructions", "reasoning", "text", "truncation")
 
@@ -23,7 +26,7 @@ def generation_envelope(model, reasoning_effort, max_output_tokens):
     }
 
 
-class OpenAIDocumentExtraction:
+class OpenAIResponsesTransport:
     def __init__(self, key, timeout):
         self.key = key
         self.timeout = timeout
@@ -69,7 +72,7 @@ class OpenAIDocumentExtraction:
         return self._post("responses", wire, deadline=deadline)
 
 
-def _payload(raw: bytes, model: str, collection: str, *, inventory=False):
+def _payload(raw: bytes, model: str) -> object:
     # The cap bounds decoding only. The profile's output token gate is separate.
     if len(raw) > MAX_RESPONSE_BYTES:
         raise EnvelopeError("response_capacity")
@@ -113,13 +116,6 @@ def _payload(raw: bytes, model: str, collection: str, *, inventory=False):
         raise
     except (AttributeError, KeyError, TypeError, ValueError, RecursionError):
         raise EnvelopeError("invalid_provider_output") from None
-    keys = {collection, "unresolved"} if inventory else {collection}
-    if (
-        not isinstance(payload, dict)
-        or set(payload) != keys
-        or not all(isinstance(payload[key], list) for key in keys)
-    ):
-        raise EnvelopeError("invalid_output_envelope")
     return payload
 
 
@@ -149,13 +145,25 @@ def _usage(raw: bytes, exact_input: int, config) -> Usage:
 
 
 class OpenAIAdapter:
+    text_part = staticmethod(text_part)
+    image_part = staticmethod(image_part)
+    image_capacity = staticmethod(image_capacity)
+
+    @staticmethod
+    def non_image_bytes_and_count(wire: bytes) -> tuple[int, int]:
+        content = json.loads(wire)["input"][0]["content"]
+        urls = [item["image_url"] for item in content if item["type"] == "input_image"]
+        return len(wire) - sum(map(len, urls)), len(urls)
+
+    generation_envelope = staticmethod(generation_envelope)
+
     @staticmethod
     def generation(config, instructions, content, output_format):
         return generation_envelope(
             config.model, config.reasoning_effort, config.max_output_tokens
         ) | {
             "instructions": instructions,
-            "input": [{"role": "user", "content": content}],
+            "input": user_message(content),
             "text": output_format,
         }
 
@@ -175,7 +183,7 @@ class OpenAIAdapter:
     def transport(settings, config):
         if not settings.openai_api_key:
             raise ValueError("OpenAI credentials unavailable")
-        return OpenAIDocumentExtraction(settings.openai_api_key, config.timeout_seconds)
+        return OpenAIResponsesTransport(settings.openai_api_key, config.timeout_seconds)
 
     payload = staticmethod(_payload)
     usage = staticmethod(_usage)

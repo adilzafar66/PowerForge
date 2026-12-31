@@ -1,6 +1,5 @@
 """Parent-aware Stage 2 planning and versioned batch admission."""
 
-import json
 from collections import Counter, defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -9,17 +8,19 @@ from functools import cache
 from heapq import heappop, heappush
 from itertools import combinations
 
-from powerforge_extraction.identities import canonical_json, identity_hash
+from powerforge_ai.serialization import canonical_json, identity_hash
+from powerforge_ai.transport.errors import EnvelopeError
+from powerforge_ai.transport.providers import adapter
 
 from .admission import (
     AttributeAdmission,
     RecognitionAdmission,
     Status,
     _admit_assertions,
+    _response_collections,
 )
 from .models import ATTRIBUTES, baseline_stage
 from .profile import INDIVIDUAL_SENTENCE, PROFILE, attribute_instructions, response_format
-from .provider import EnvelopeError, adapter
 from .requests import (
     RequestCapacityError,
     UnifiedRequest,
@@ -28,7 +29,7 @@ from .requests import (
     _page_material,
 )
 from .routing import ExtractionPlan
-from .source import IMAGE_URL_PREFIX, PreparedSource, image_part
+from .source import PreparedSource
 
 BATCH_VERSION = "stage2-parent-overlap-v2"
 MAX_MEMBERS = 4
@@ -114,12 +115,9 @@ class BatchPlan:
 
 def estimate_input(request: UnifiedRequest) -> int:
     """Upper planning sensitivity: one token per UTF-8 non-image byte plus image allowance."""
-    # Payload contains base64 imagery. Exclude only its URL bytes, retaining text and framing.
-    wire = json.loads(request.count_wire)
-    urls = [
-        item["image_url"] for item in wire["input"][0]["content"] if item["type"] == "input_image"
-    ]
-    return len(request.count_wire) - sum(map(len, urls)) + len(urls) * IMAGE_TOKEN_ALLOWANCE
+    backend = adapter(request.model_config.provider)
+    non_image_bytes, image_count = backend.non_image_bytes_and_count(request.count_wire)
+    return non_image_bytes + image_count * IMAGE_TOKEN_ALLOWANCE
 
 
 def _batch_subject(row, pages, equipment_id):
@@ -202,21 +200,21 @@ def _json_bytes(value):
     return len(canonical_json(value).encode("utf-8"))
 
 
-def _page_capacity(block):
-    # Base64 has no JSON escapes and uses exactly four characters per three raw bytes.
-    image_bytes = len(IMAGE_URL_PREFIX) + 4 * ((len(block.webp) + 2) // 3)
+def _page_capacity(block, backend):
+    image, image_bytes = backend.image_capacity(len(block.webp), "image/webp", "original")
     # Each page adds two objects and two commas to content, which starts with the intro.
-    framing = _json_bytes(block.text_part()) + _json_bytes(image_part("")) + 2
+    framing = _json_bytes(backend.text_part(block.page_text())) + _json_bytes(image) + 2
     return framing + image_bytes, framing + IMAGE_TOKEN_ALLOWANCE
 
 
 def _capacity_preflight(source, rows, limits, *, has_exact_counts, config):
     """Screen by the existing capacity rules without encoding image URLs or hashing bodies."""
+    backend = adapter(config.provider)
     blocks = {block.number: block for block in source.pages}
 
     @cache
     def page_capacity(page):
-        return _page_capacity(blocks[page])
+        return _page_capacity(blocks[page], backend)
 
     @cache
     def subject_bytes(unit_id, pages):
@@ -226,8 +224,7 @@ def _capacity_preflight(source, rows, limits, *, has_exact_counts, config):
 
     @cache
     def envelope_bytes(equipment_type, size):
-        content = [{"type": "input_text", "text": BATCH_INTRO + "[]"}]
-        backend = adapter(config.provider)
+        content = [backend.text_part(BATCH_INTRO + "[]")]
         body = backend.generation(
             config, _batch_instructions(equipment_type), content, batch_response_format(size)
         )
@@ -261,7 +258,7 @@ def _capacity_preflight(source, rows, limits, *, has_exact_counts, config):
 
     @cache
     def material(page):
-        return _page_material(blocks[page])
+        return _page_material(blocks[page], backend)
 
     def build_input(controls):
         pages = tuple(sorted({page for control in controls for page in control.pages}))
@@ -283,7 +280,7 @@ def _capacity_preflight(source, rows, limits, *, has_exact_counts, config):
             )
         return estimate
 
-    return build_input, lambda block: material(block.number)
+    return build_input, lambda block, _backend: material(block.number)
 
 
 def rebuild_batch(source, recognition, controls, limits):
@@ -458,9 +455,7 @@ def admit_batch(batch: BatchRequest, raw: bytes) -> BatchAdmission:
         raise ValueError("Expected a bound batch request")
     binding = batch.identity
     try:
-        payload = adapter(batch.request.model_config.provider).payload(
-            raw, batch.request.model_config.model, "equipment"
-        )
+        payload = _response_collections(batch.request, raw, "equipment")
     except EnvelopeError as exc:
         return BatchAdmission(binding, "invalid", (), (BatchDiagnostic(str(exc)),), raw)
 

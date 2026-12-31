@@ -8,9 +8,9 @@ from sqlalchemy import column, insert, select, table, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Session
 
-from powerforge_ai.extraction import ErrorCode
+from powerforge_ai.serialization import identity_hash
 from powerforge_extraction.enums import ExtractionRunStatus, WorkUnitStatus
-from powerforge_extraction.identities import identity_hash
+from powerforge_extraction.errors import ErrorCode
 from powerforge_extraction.models import ExtractionAICall, ExtractionRun, ExtractionWorkUnit
 from powerforge_extraction.response_audit import ResponseAudit, RetainedOutput
 from powerforge_extraction.schema import require_extraction_schema

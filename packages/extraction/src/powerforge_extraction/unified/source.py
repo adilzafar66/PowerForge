@@ -1,6 +1,5 @@
 """Original-page inputs for the unified workflow. No storage or OCR dependencies."""
 
-import base64
 from dataclasses import dataclass
 from hashlib import sha256
 from io import BytesIO
@@ -9,15 +8,10 @@ import PIL
 import pymupdf
 from PIL import Image, ImageOps, features
 
-from powerforge_extraction.identities import identity_hash
+from powerforge_ai.serialization import identity_hash
 
 LONG_EDGE = 1152
 REPRESENTATION = "numbered-native-text-lossless-webp-v1"
-IMAGE_URL_PREFIX = "data:image/webp;base64,"
-
-
-def image_part(url: str) -> dict[str, str]:
-    return {"type": "input_image", "detail": "original", "image_url": url}
 
 
 def digest(raw: bytes) -> str:
@@ -77,23 +71,18 @@ class PreparedPage:
     text_sha256: str
     image_sha256: str
 
-    def text_part(self) -> dict[str, str]:
-        return {
-            "type": "input_text",
-            "text": f"Original PDF page {self.number} of {self.document_page_count}.\n"
-            f"Native PDF text follows:\n{self.native_text}",
-        }
+    def page_text(self) -> str:
+        return (
+            f"Original PDF page {self.number} of {self.document_page_count}.\n"
+            f"Native PDF text follows:\n{self.native_text}"
+        )
 
-    def parts(self) -> tuple[dict[str, str], dict[str, str]]:
+    def verify_digests(self) -> None:
         if (
             digest(self.native_text.encode("utf-8")) != self.text_sha256
             or digest(self.webp) != self.image_sha256
         ):
             raise ValueError("Prepared source block digest differs")
-        return (
-            self.text_part(),
-            image_part(IMAGE_URL_PREFIX + base64.b64encode(self.webp).decode("ascii")),
-        )
 
 
 def ordered_positions(count: int, selection: tuple[int, ...] | None) -> tuple[int, ...]:

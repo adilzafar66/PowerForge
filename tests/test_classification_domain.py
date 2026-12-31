@@ -38,13 +38,12 @@ PROCESSING_BOUNDARIES = frozenset(
         "powerforge_document_processing.processing",
     }
 )
-PACKAGE_ROOTS = (
+CLASSIFICATION_ROOT = (
     REPO_ROOT
     / "packages"
     / "document-classification"
     / "src"
-    / "powerforge_document_classification",
-    REPO_ROOT / "packages" / "ai" / "src" / "powerforge_ai",
+    / "powerforge_document_classification"
 )
 
 
@@ -171,14 +170,13 @@ def _imported_modules(path: Path) -> set[str]:
 
 
 def test_classification_packages_do_not_import_frameworks_or_openai() -> None:
-    for root in PACKAGE_ROOTS:
-        for path in root.rglob("*.py"):
-            imported = _imported_modules(path)
-            roots = {module.split(".", 1)[0] for module in imported}
-            overlap = roots & FORBIDDEN_IMPORTS
-            assert overlap == set(), f"{path} imports {sorted(overlap)}"
-            if "celery" in roots:
-                assert path.name in CELERY_ALLOWED, f"{path} imports celery"
-            if "sqlalchemy" in roots:
-                assert path.name in SQLALCHEMY_ALLOWED, f"{path} imports sqlalchemy"
-            assert PROCESSING_BOUNDARIES.isdisjoint(imported), path
+    for path in CLASSIFICATION_ROOT.rglob("*.py"):
+        imported = _imported_modules(path)
+        roots = {module.split(".", 1)[0] for module in imported}
+        overlap = roots & FORBIDDEN_IMPORTS
+        assert overlap == set(), f"{path} imports {sorted(overlap)}"
+        if "celery" in roots:
+            assert path.name in CELERY_ALLOWED, f"{path} imports celery"
+        if "sqlalchemy" in roots:
+            assert path.name in SQLALCHEMY_ALLOWED, f"{path} imports sqlalchemy"
+        assert PROCESSING_BOUNDARIES.isdisjoint(imported), path
