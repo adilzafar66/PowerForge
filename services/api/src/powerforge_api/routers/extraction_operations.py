@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
-from pydantic import Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 
 from powerforge_api.routers.errors import model_api_errors
@@ -26,7 +26,6 @@ from powerforge_extraction.orchestration.authorization import (
     get_operation,
     now,
 )
-from powerforge_extraction.persistence.inputs import Contract
 from powerforge_extraction.persistence.operations import (
     ExtractionOperation,
     OperationItem,
@@ -48,7 +47,9 @@ router = APIRouter(
 )
 
 
-class SourcesRequest(Contract):
+class SourcesRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
     revision_document_ids: list[UUID] = Field(min_length=1, max_length=MAX_DOCUMENTS)
 
     @field_validator("revision_document_ids")
@@ -59,7 +60,9 @@ class SourcesRequest(Contract):
         return ids
 
 
-class StartRequest(Contract):
+class StartRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
     selection: unified_launch.UnifiedSelection
     review_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     request_key: UUID
