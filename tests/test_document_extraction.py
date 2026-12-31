@@ -1,8 +1,6 @@
 import json
 import re
-import tomllib
 from dataclasses import replace
-from importlib.resources import files
 from io import BytesIO
 from pathlib import Path
 
@@ -25,9 +23,11 @@ from powerforge_extraction.attributes.routing import (
     VerifiedConfiguration,
     plan_extraction,
 )
+from powerforge_extraction.configuration.guidance import GUIDANCE, _load_guidance
 from powerforge_extraction.configuration.profile import (
     ATTRIBUTE_PROMPT,
     CONTEXT_HEADER,
+    EQUIPMENT_HEADER,
     PROFILE,
     RECOGNITION_PROMPT,
     RECOGNITION_USER,
@@ -180,9 +180,18 @@ def test_normative_resources_and_catalogue_note():
             RESPONSE_NAMES["attributes"], response_schema("attributes")
         )
     ) == ("07cbcb7ec0fd1eb060f599a48a0316f566bbe53eaa5e340a79bf18c6d26e72ca")
-    overrides = files("powerforge_extraction.configuration").joinpath("resources/overrides.toml")
-    assert identity_hash(tomllib.loads(overrides.read_text(encoding="utf-8"))) == (
-        "1b06e879bee34b908651f06ea7ce1629d3760032d913d738b7c89fabf89ecf90"
+    assert identity_hash(GUIDANCE) == (
+        "7af3981b49cec5a4546f703d87fc72a8407cba8eaf3e20ce4f6f7921e53597b3"
+    )
+    projection = {
+        key: attribute_instructions(key)
+        .removeprefix(ATTRIBUTE_PROMPT + EQUIPMENT_HEADER)
+        .split(REGISTRY_HEADER, 1)
+        for key in GUIDANCE
+    }
+    assert len(projection) == 20
+    assert identity_hash(projection) == (
+        "7bf3ceeca416ae038fbb7c2412d2ae3b545d22f48c7c814cb0d480308ddee62f"
     )
     spec = (
         Path(__file__).resolve().parents[1] / "docs/specs/phase-6.5r-production-integration.md"
@@ -200,14 +209,13 @@ def test_normative_resources_and_catalogue_note():
     assert appendix_block("A.1", "text") == RECOGNITION_PROMPT
     assert appendix_block("A.2", "text") == RECOGNITION_USER
     assert appendix_block("B.1", "text") + "\n" == ATTRIBUTE_PROMPT
-    override_data = tomllib.loads(overrides.read_text(encoding="utf-8"))
-    assert tomllib.loads(appendix_block("B.2", "toml")) == override_data
     resource_checks = spec.partition("### C.3 Resource checks")[2].partition("### I.7G.2")[0]
     expected = {
         "Stage 1 instructions": content_hash(RECOGNITION_PROMPT),
         "Stage 1 preamble": content_hash(RECOGNITION_USER),
         "Stage 2 prefix": content_hash(ATTRIBUTE_PROMPT),
-        "Effective overrides": identity_hash(override_data),
+        "Consolidated equipment guidance": identity_hash(GUIDANCE),
+        "Stage 2 registry projection": identity_hash(projection),
     }
     for number, (stage, name) in enumerate(RESPONSE_NAMES.items(), 1):
         text_object = adapter("openai").structured_output(name, response_schema(stage))
@@ -235,6 +243,15 @@ def test_extraction_v1_keeps_the_qualified_fingerprint_namespace():
     assert replace(PROFILE, attribute_prompt_version="attributes-v2").fingerprint != (
         PROFILE.fingerprint
     )
+
+
+def test_guidance_rejects_unknown_equipment_and_attribute_keys():
+    with pytest.raises(ValueError, match="equipment keys"):
+        _load_guidance(json.dumps(GUIDANCE | {"UNKNOWN": GUIDANCE["LV_BREAKER"]}))
+    breaker = GUIDANCE["LV_BREAKER"]
+    unknown_attribute = breaker | {"notes": breaker["notes"] | {"unknown_attribute": "Extra note"}}
+    with pytest.raises(ValueError, match="attribute notes"):
+        _load_guidance(json.dumps(GUIDANCE | {"LV_BREAKER": unknown_attribute}))
 
 
 def test_document_request_and_original_selected_pages(source):

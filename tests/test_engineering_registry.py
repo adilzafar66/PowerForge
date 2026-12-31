@@ -31,19 +31,13 @@ from powerforge_engineering_model.errors import (
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "docs/specs/registry/PowerForge_registry-v1_reference.json"
-APPROVED_NOTES = ROOT / "docs/specs/registry/PowerForge_Stage2_Approved_Attribute_Notes.json"
 
 
 def test_registry_matches_independent_approved_snapshot() -> None:
     reference = json.loads(REFERENCE.read_text(encoding="utf-8"))
-    approved_notes = json.loads(APPROVED_NOTES.read_text(encoding="utf-8"))
-    assert {
-        definition.key: {attribute.key: attribute.notes for attribute in definition.attributes}
-        for definition in REGISTRY.equipment_types
-    } == approved_notes
     for definition in reference["equipment_types"]:
         for attribute in definition["attributes"]:
-            attribute["notes"] = approved_notes[definition["key"]][attribute["key"]]
+            attribute.pop("notes")
     bounded = set()
     equipment = []
     for definition in REGISTRY.equipment_types:
@@ -77,7 +71,7 @@ def test_registry_matches_independent_approved_snapshot() -> None:
         ("STATIC_LOAD", "power_factor"),
         ("LUMPED_LOAD", "power_factor"),
     }
-    # The approved notes are applied to the historical Phase 5 reference.
+    # Attribute guidance is independently owned by extraction.
     assert json.loads(json.dumps(snapshot)) == {key: reference[key] for key in snapshot}
     validate_registry()
     assert len(REGISTRY.equipment_types) == 20

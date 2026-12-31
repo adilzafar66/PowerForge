@@ -38,7 +38,6 @@ class AttributeDefinition:
     required: bool
     critical: bool
     allowed_values: tuple[str, ...]
-    notes: str | None
     display_order: int
     requirement_group: str | None = None
     requirement_condition: str | None = None

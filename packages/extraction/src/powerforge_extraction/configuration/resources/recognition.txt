@@ -7,24 +7,5 @@ For each item, treat an explicitly assigned equipment designation, equipment ID 
 Identify all original PDF pages containing information relevant to each equipment item, including its identification, technical specifications, applicable manufacturer data, project-specific selections and assembly relationships. Provide the one-based original PDF page number and a concise description of the relevant information on each page. Record unresolved supply, identity, multiplicity and page applicability without inventing missing details. Identify equipment and its evidence only. Leave detailed attribute extraction for later.
 
 Registry guidance:
-UTILITY_SOURCE: Utility electrical supply or equivalent external power system at a point of supply. Project-specific utility fault levels, available short-circuit data or equivalent system impedances establish an in-scope utility source at the reported calculation point, even when no physical equipment is identified. A service label or external source reference alone does not establish a utility source occurrence.
-SYNCHRONOUS_GENERATOR: Synchronous rotating machine supplying power.
-TWO_WINDING_TRANSFORMER: Transformer with primary and secondary windings.
-BUS: Identified bus, switchboard, panel, or switchgear section. An enclosure with ratings or breakers does not by itself establish a bus assembly.
-LV_BREAKER: Circuit breaker with three or more poles identified for low-voltage service. A linked multipole breaker is one physical equipment occurrence, even when it occupies multiple circuit positions. Ignore 1-pole and 2-pole breakers. An unresolved model selection does not prevent recognition when the supplied device and its eligibility are established; record that uncertainty separately.
-HV_BREAKER: Circuit breaker identified for medium- or high-voltage service.
-RECLOSER: Protective interrupter that opens and automatically recloses.
-OVERCURRENT_RELAY: Relay sensing overcurrent and issuing a protective trip.
-FUSE: Overcurrent protective device with a fusible element. Include explicitly identified upstream utility protection. An unknown number of physical fuse elements does not prevent recognition of an established protective device. Do not invent individual fuse elements or quantities.
-SINGLE_THROW_SWITCH: Switch with one available connected position per pole.
-DOUBLE_THROW_SWITCH: Switch selecting between two connected positions.
-CABLE: Electrical cable or cable run described by its construction.
-CT: Current transformer for measurement or protection.
-INDUCTION_MOTOR: AC induction motor delivering mechanical shaft power.
-STATIC_LOAD: Individual non-rotating electrical load or equivalent.
-LUMPED_LOAD: Aggregate representation of multiple loads at a common point.
-CAPACITOR: Capacitor or capacitor bank used as power-system equipment.
-REACTOR: Inductive reactor identified as power-system equipment.
-VFD: Drive that varies electrical frequency to control an AC motor.
-UPS: Uninterruptible power supply that maintains power during input loss.
+{equipment_recognition_guidance}
 OTHER: Unclassified or contextual equipment. Keep its eligibility unresolved.

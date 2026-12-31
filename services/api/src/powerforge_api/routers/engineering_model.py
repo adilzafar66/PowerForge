@@ -1,5 +1,7 @@
 """Static engineering registry. No database, worker, or provider dependency."""
 
+from dataclasses import asdict
+
 from fastapi import APIRouter
 
 from powerforge_api.schemas.engineering_model import (
@@ -8,6 +10,7 @@ from powerforge_api.schemas.engineering_model import (
     RegistryResponse,
 )
 from powerforge_engineering_model import REGISTRY, supported_input_units
+from powerforge_extraction.configuration.guidance import GUIDANCE
 
 router = APIRouter(prefix="/api/engineering-model", tags=["engineering-model"])
 
@@ -21,12 +24,10 @@ def get_registry() -> RegistryResponse:
                 key=equipment.key,
                 display_name=equipment.display_name,
                 attributes=tuple(
-                    AttributeDefinitionResponse.model_validate(attribute).model_copy(
-                        update={
-                            "supported_input_units": supported_input_units(
-                                equipment.key, attribute.key
-                            ),
-                        }
+                    AttributeDefinitionResponse(
+                        **asdict(attribute),
+                        supported_input_units=supported_input_units(equipment.key, attribute.key),
+                        notes=GUIDANCE[equipment.key]["notes"][attribute.key],
                     )
                     for attribute in equipment.attributes
                 ),

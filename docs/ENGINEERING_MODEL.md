@@ -8,7 +8,7 @@ The canonical engineering model belongs to a project revision. It is independent
 
 `powerforge_engineering_model.registry_v1` contains immutable typed Python definitions for `registry-v1`: 20 canonical equipment types, 296 attributes, 17 unit families, and 44 requirement reference rows. Three rows are `NONE` notices for Overcurrent Relay, Fuse, and CT; the other 41 rows form executable requirement groups (ANY_OF alternatives share a rule ID).
 
-The registry regression checks keys, labels, flags, units, enums, ordering, and requirement metadata against the [Phase 5 reference JSON](specs/registry/PowerForge_registry-v1_reference.json). It applies the [approved Stage 2 notes](specs/registry/PowerForge_Stage2_Approved_Attribute_Notes.json) to that reference by equipment type and attribute key and verifies exact wording for all 296 attributes. The typed registry definitions supply the notes to the registry API, the equipment panel, and Stage 2. The JSON and XLSX files serve as offline references.
+The registry regression checks keys, labels, flags, units, enums, ordering, and requirement metadata against the [Phase 5 reference JSON](specs/registry/PowerForge_registry-v1_reference.json). The canonical registry owns the typed definitions. Extraction owns the [qualified guidance and attribute notes](../packages/extraction/src/powerforge_extraction/configuration/resources/registry-guidance.json). The registry API supplies those notes to the equipment panel, and the extraction builders use the same resource in provider requests. The historical JSON and XLSX files serve as offline references.
 
 Use the public interfaces rather than inspecting registry internals:
 

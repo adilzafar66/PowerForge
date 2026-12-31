@@ -496,7 +496,6 @@ def test_registry_new_attribute_is_materialized_without_touching_source(
         required=False,
         critical=False,
         allowed_values=(),
-        notes=None,
         display_order=999,
     )
     evolved = replace(original, attributes=(*original.attributes, added))

@@ -29,8 +29,9 @@ generations have no automatic paid retries.
 
 Classification and extraction use independent domain prompts and schemas.
 `powerforge_ai` owns provider formatting, token counts, usage, pricing and
-transport. The extraction package owns the authorization, job lifecycle and
-engineering admission. The extraction v1 baseline requires
+transport. The extraction package owns authorization, the job lifecycle,
+engineering admission and the [qualified equipment guidance](../packages/extraction/src/powerforge_extraction/configuration/resources/registry-guidance.json).
+The engineering registry supplies canonical fields and units. The extraction v1 baseline requires
 `65_0028_extraction_versions`. See the [version cutover](EXTRACTION_CUTOVER.md#extraction-v1-version-cutover).
 
 The deployment settings `EXTRACTION_MAX_IMAGES`,

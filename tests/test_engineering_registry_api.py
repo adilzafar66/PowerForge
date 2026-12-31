@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from powerforge_api.main import app
 from powerforge_engineering_model import REGISTRY, supported_input_units
+from powerforge_extraction.configuration.guidance import GUIDANCE
 
 
 def test_registry_endpoint_is_deterministic_and_matches_domain() -> None:
@@ -30,6 +31,7 @@ def test_registry_endpoint_is_deterministic_and_matches_domain() -> None:
             json.dumps([asdict(r) for r in expected.requirements])
         )
         for attr, definition in zip(actual["attributes"], expected.attributes, strict=True):
+            assert attr.pop("notes") == GUIDANCE[expected.key]["notes"][definition.key]
             assert attr.pop("supported_input_units") == list(
                 supported_input_units(expected.key, definition.key)
             )

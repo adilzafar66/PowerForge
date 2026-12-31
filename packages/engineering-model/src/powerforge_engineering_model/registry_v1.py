@@ -859,11 +859,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Nominal voltage at the utility supply point, line-to-line for three-phase "
-                    "and split-phase supplies, or the applicable terminal voltage for other "
-                    "single-phase supplies."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -876,7 +871,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=("Number of electrical phases of the utility supply."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -889,10 +883,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=("FAULT_CURRENT", "SEQUENCE_IMPEDANCE", "BOTH"),
-                notes=(
-                    "Representation of the provided utility short-circuit data, regardless of "
-                    "whether the data is sufficient for a complete short-circuit model."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -905,10 +895,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Available three-phase bolted-fault current at the utility supply point; "
-                    "preserve the applicable operating condition and current basis."
-                ),
                 requirement_group="UTILITY_FAULT_DATA:A",
                 requirement_condition="Always for a study-ready utility short-circuit source.",
                 display_order=3,
@@ -921,10 +907,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Available single-line-to-ground (SLG/LG) bolted-fault current at the utility "
-                    "supply point; preserve the applicable operating condition and current basis."
-                ),
                 requirement_group="UTILITY_FAULT_DATA:A",
                 requirement_condition="Always for a study-ready utility short-circuit source.",
                 display_order=4,
@@ -937,10 +919,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Reactance-to-resistance ratio (X1/R1) associated with the three-phase bolted "
-                    "fault or positive-sequence utility source impedance."
-                ),
                 requirement_group="UTILITY_FAULT_DATA:A",
                 requirement_condition="Always for a study-ready utility short-circuit source.",
                 display_order=5,
@@ -953,10 +931,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Reactance-to-resistance (X/R) ratio associated with the "
-                    "single-line-to-ground bolted-fault equivalent."
-                ),
                 requirement_group="UTILITY_FAULT_DATA:A",
                 requirement_condition="Always for a study-ready utility short-circuit source.",
                 display_order=6,
@@ -969,10 +943,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Positive-sequence resistance (R1) of the utility Thevenin equivalent at the "
-                    "specified supply point."
-                ),
                 requirement_group="UTILITY_FAULT_DATA:B",
                 requirement_condition="Always for a study-ready utility short-circuit source.",
                 display_order=7,
@@ -985,10 +955,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Positive-sequence reactance (X1) of the utility Thevenin equivalent at the "
-                    "specified supply point."
-                ),
                 requirement_group="UTILITY_FAULT_DATA:B",
                 requirement_condition="Always for a study-ready utility short-circuit source.",
                 display_order=8,
@@ -1001,10 +967,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Zero-sequence resistance (R0) of the utility Thevenin equivalent at the "
-                    "specified supply point."
-                ),
                 requirement_group="UTILITY_FAULT_DATA:B",
                 requirement_condition="Always for a study-ready utility short-circuit source.",
                 display_order=9,
@@ -1017,10 +979,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Zero-sequence reactance (X0) of the utility Thevenin equivalent at the "
-                    "specified supply point."
-                ),
                 requirement_group="UTILITY_FAULT_DATA:B",
                 requirement_condition="Always for a study-ready utility short-circuit source.",
                 display_order=10,
@@ -1046,7 +1004,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of the equipment.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -1059,7 +1016,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=("Manufacturer model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -1072,7 +1028,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=("Number of electrical phases of this equipment."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -1085,10 +1040,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated electrical apparent power of the generator at the stated duty; "
-                    "distinguish from the alternator reactance base."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -1101,10 +1052,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated generator terminal voltage for the stated winding configuration, "
-                    "line-to-line for three-phase generators."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -1118,10 +1065,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated power factor of the generator; preserve the leading or lagging "
-                    "designation and any stated sign convention."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -1134,10 +1077,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated shaft speed of the synchronous machine; distinguish from overspeed "
-                    "limits."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -1150,7 +1089,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Number of magnetic poles of the machine, not the number of pole pairs.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -1163,11 +1101,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Apparent-power reference base for the reported per-unit alternator "
-                    "reactances, not necessarily rated generator output; preserve connection, "
-                    "rating column and base."
-                ),
                 requirement_group="GEN_REACTANCE_BASE_POWER",
                 requirement_condition=(
                     "Per-unit reactances are stated on a base power different from "
@@ -1183,10 +1116,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Voltage reference base for reported per-unit reactances, line-to-line for "
-                    "three-phase machines; distinguish from nominal terminal voltage."
-                ),
                 requirement_group="GEN_REACTANCE_BASE_VOLTAGE",
                 requirement_condition=(
                     "Per-unit reactances are stated on a base voltage different from rated_voltage."
@@ -1201,10 +1130,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Direct-axis synchronous reactance Xd on the stated machine base; preserve "
-                    "saturation condition."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=10,
@@ -1217,10 +1142,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Quadrature-axis synchronous reactance Xq on the stated machine base; "
-                    "preserve saturation condition."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=11,
@@ -1233,10 +1154,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Direct-axis transient reactance X'd on the stated machine base; preserve "
-                    "saturation condition."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=12,
@@ -1249,10 +1166,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Quadrature-axis transient reactance X'q on the stated machine base; preserve "
-                    "saturation condition."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=13,
@@ -1265,10 +1178,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Direct-axis subtransient reactance X''d on the stated machine base; preserve "
-                    "saturation condition."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=14,
@@ -1281,10 +1190,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Quadrature-axis subtransient reactance X''q on the machine stated base; "
-                    "preserve saturation condition."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=15,
@@ -1297,10 +1202,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Negative-sequence reactance X2 on the stated machine base; preserve "
-                    "saturation condition."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=16,
@@ -1313,10 +1214,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Zero-sequence reactance X0 on the stated machine base and connection; "
-                    "preserve saturation condition."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=17,
@@ -1329,7 +1226,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Direct-axis transient open-circuit field time constant T'do (T'd0).",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=18,
@@ -1342,7 +1238,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Direct-axis subtransient open-circuit time constant T''do (T''d0).",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=19,
@@ -1355,7 +1250,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Quadrature-axis transient open-circuit time constant T'qo (T'q0).",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=20,
@@ -1368,7 +1262,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Quadrature-axis subtransient open-circuit time constant T''qo (T''q0).",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=21,
@@ -1381,7 +1274,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Armature/stator DC decay time constant Ta.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=22,
@@ -1394,10 +1286,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Armature/stator winding resistance Ra per stated phase/connection and "
-                    "temperature."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=23,
@@ -1410,7 +1298,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Negative-sequence resistance R2 on the reported machine basis.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=24,
@@ -1423,7 +1310,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Zero-sequence resistance R0 on the reported machine and connection basis.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=25,
@@ -1436,10 +1322,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=("SOLID", "RESISTANCE", "REACTANCE", "UNGROUNDED", "UNKNOWN"),
-                notes=(
-                    "Neutral grounding method of the identified winding or machine. Distinguish "
-                    "actual grounding from winding connection and neutral availability."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=26,
@@ -1452,10 +1334,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Resistance of the specified neutral grounding path/device, not winding or "
-                    "sequence resistance; preserve grounding arrangement and current/time duty."
-                ),
                 requirement_group="GEN_GROUNDING_RESISTANCE",
                 requirement_condition="grounding_configuration = RESISTANCE",
                 display_order=27,
@@ -1468,11 +1346,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Reactance of the specified neutral grounding path/device, not winding or "
-                    "sequence reactance; preserve the applicable frequency and grounding "
-                    "arrangement."
-                ),
                 requirement_group="GEN_GROUNDING_REACTANCE",
                 requirement_condition="grounding_configuration = REACTANCE",
                 display_order=28,
@@ -1498,7 +1371,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of the transformer.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -1511,7 +1383,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=("Manufacturer model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -1524,9 +1395,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Base rated apparent power of the transformer; distinguish forced-air capacity."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -1539,10 +1407,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated apparent power with the specified forced-air cooling stage (e.g. "
-                    "ONAF/FA)."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -1555,10 +1419,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Nominal primary winding voltage, line-to-line for three-phase transformers; "
-                    "distinguish from tap voltages."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -1571,10 +1431,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Nominal secondary winding voltage, line-to-line for three-phase "
-                    "transformers; distinguish from tap voltages."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -1587,10 +1443,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Positive-sequence or conventional short-circuit impedance of the transformer "
-                    "on the stated reference base."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -1603,10 +1455,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Zero-sequence impedance of the transformer on the stated reference base and "
-                    "winding configuration; distinguish from conventional short-circuit impedance."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -1619,10 +1467,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Reactance-to-resistance (X/R) ratio associated with the positive-sequence or "
-                    "conventional short-circuit impedance of the transformer."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=8,
@@ -1635,10 +1479,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Reactance-to-resistance (X/R) ratio associated with the zero-sequence "
-                    "impedance of the transformer."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=9,
@@ -1651,7 +1491,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=("DELTA", "WYE", "ZIGZAG"),
-                notes="Electrical connection of the transformer's primary winding.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=10,
@@ -1664,7 +1503,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=("DELTA", "WYE", "ZIGZAG"),
-                notes="Electrical connection of the transformer's secondary winding.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=11,
@@ -1677,10 +1515,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Complete transformer vector group designation, preserving letter case. "
-                    "Winding connections alone do not establish clock number."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=12,
@@ -1693,10 +1527,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Cooling designation(s) of the transformer, including all specified cooling "
-                    "stages."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=13,
@@ -1709,7 +1539,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Rated average winding temperature rise above ambient.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=14,
@@ -1722,11 +1551,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Single-point transformer inrush current expressed as a multiple of the "
-                    "corresponding winding's rated current; preserve the RMS/peak basis and "
-                    "associated duration."
-                ),
                 requirement_group="XFMR_INRUSH_POINT",
                 requirement_condition="A single-point inrush representation is supplied.",
                 display_order=15,
@@ -1739,10 +1563,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Duration associated with the single-point transformer inrush current "
-                    "multiplier."
-                ),
                 requirement_group="XFMR_INRUSH_POINT",
                 requirement_condition="A single-point inrush representation is supplied.",
                 display_order=16,
@@ -1755,10 +1575,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=("SOLID", "RESISTANCE", "REACTANCE", "UNGROUNDED", "UNKNOWN"),
-                notes=(
-                    "Actual primary neutral grounding arrangement; distinguish from winding "
-                    "connection and neutral terminal availability."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=17,
@@ -1771,7 +1587,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Resistance of the primary neutral grounding path.",
                 requirement_group="XFMR_PRIMARY_GROUND_R",
                 requirement_condition="primary_grounding_configuration = RESISTANCE",
                 display_order=18,
@@ -1784,7 +1599,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Reactance of the primary neutral grounding path.",
                 requirement_group="XFMR_PRIMARY_GROUND_X",
                 requirement_condition="primary_grounding_configuration = REACTANCE",
                 display_order=19,
@@ -1797,10 +1611,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=("SOLID", "RESISTANCE", "REACTANCE", "UNGROUNDED", "UNKNOWN"),
-                notes=(
-                    "Actual secondary neutral grounding arrangement; distinguish from winding "
-                    "connection and neutral terminal availability."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=20,
@@ -1813,7 +1623,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Resistance of the secondary neutral grounding path.",
                 requirement_group="XFMR_SECONDARY_GROUND_R",
                 requirement_condition="secondary_grounding_configuration = RESISTANCE",
                 display_order=21,
@@ -1826,7 +1635,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Reactance of the secondary neutral grounding path.",
                 requirement_group="XFMR_SECONDARY_GROUND_X",
                 requirement_condition="secondary_grounding_configuration = REACTANCE",
                 display_order=22,
@@ -1852,7 +1660,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of the equipment.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -1865,7 +1672,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=("Manufacturer model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -1885,10 +1691,6 @@ EQUIPMENT_DEFINITIONS = (
                     "JUNCTION_BOX",
                     "OTHER",
                 ),
-                notes=(
-                    "Type of electrical assembly, based on its designation, construction and "
-                    "function."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -1901,7 +1703,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=("Nominal system voltage of the bus, line-to-line for three-phase systems."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -1914,10 +1715,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated continuous current of the bus or assembly, not necessarily the main "
-                    "breaker trip or frame rating."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -1930,7 +1727,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=("Number of electrical phases of the equipment."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -1943,11 +1739,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Equipment short-circuit current rating (SCCR), normally RMS symmetrical, not "
-                    "necessarily the interrupting rating of its protective devices. Preserve "
-                    "applicable voltage and protective-device conditions."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -1960,10 +1751,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated RMS short-time withstand current (Icw or equivalent); preserve the "
-                    "associated withstand duration."
-                ),
                 requirement_group="BUS_SHORT_TIME_PAIR",
                 requirement_condition="Either short-time withstand field is supplied.",
                 display_order=7,
@@ -1976,7 +1763,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Rated duration associated with the short-time withstand current.",
                 requirement_group="BUS_SHORT_TIME_PAIR",
                 requirement_condition="Either short-time withstand field is supplied.",
                 display_order=8,
@@ -1989,7 +1775,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Rated peak withstand current (Ipk or equivalent).",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=9,
@@ -2002,11 +1787,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Whether a series-rated combination applies to the assembly, rather than "
-                    "merely being available as an option; preserve upstream device/branch "
-                    "combination and conditions."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=10,
@@ -2019,11 +1799,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Whether the main protective device is adequately isolated from the assembly "
-                    "bus or compartment to prevent escalation of a load-side arcing fault to a "
-                    "line-side fault."
-                ),
                 requirement_group="BUS_SERIES_RATING_ISOLATION",
                 requirement_condition="series_rating_applicable = TRUE",
                 display_order=11,
@@ -2036,11 +1811,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=("VCB", "VCBB", "HCB", "VOA", "HOA"),
-                notes=(
-                    "Arc-flash electrode configuration at the prospective arcing location, based "
-                    "on electrode orientation, enclosure and insulating barrier arrangement; do "
-                    "not infer from equipment type alone."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=12,
@@ -2053,10 +1823,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Gap between electrodes at the prospective arcing location for the applicable "
-                    "arc-flash electrode configuration."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=13,
@@ -2069,10 +1835,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Enclosure type or designation of the assembly, including applicable NEMA or "
-                    "IP ratings."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=14,
@@ -2085,7 +1847,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Physical height of the applicable enclosure or assembly section.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=15,
@@ -2098,7 +1859,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Physical width of the applicable enclosure or assembly section.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=16,
@@ -2111,7 +1871,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Physical depth of the applicable enclosure or assembly section.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=17,
@@ -2124,7 +1883,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=("COPPER", "ALUMINUM", "OTHER"),
-                notes="Base conductor material of the busbars, irrespective of surface plating.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=18,
@@ -2137,9 +1895,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Arc-flash working distance between the prospective arc source and the worker."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=19,
@@ -2164,10 +1919,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=("ANSI", "IEC"),
-                notes=(
-                    "Applicable breaker design standard (ANSI or IEC). UL/CSA certification alone "
-                    "does not establish the design standard."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -2180,7 +1931,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Manufacturer of the breaker.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -2193,7 +1943,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=("Breaker model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -2206,7 +1955,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=("Breaker catalog number or ordering identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -2219,7 +1967,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=("MCB", "MCCB", "ICCB", "ACB", "LVPCB", "OTHER"),
-                notes="Breaker type based on its design and construction, not ampere rating alone.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -2232,7 +1979,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Number of poles of the breaker.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -2245,10 +1991,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated operating voltage of the breaker, not necessarily the connected system "
-                    "voltage; preserve the applicable AC/DC designation."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -2261,10 +2003,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Maximum rated current of the breaker frame (AF), not necessarily the sensor, "
-                    "rating plug or trip rating."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -2277,10 +2015,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated current of the breaker's trip unit sensor or sensor plug, not "
-                    "necessarily the frame, rating plug or long-time pickup rating."
-                ),
                 requirement_group="LV_BREAKER_ELECTRONIC_TRIP",
                 requirement_condition="trip_unit_type = ELECTRONIC",
                 display_order=8,
@@ -2293,10 +2027,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated current of the trip unit's rating plug. If expressed as a multiplier, "
-                    "use the established reference current to calculate its ampere rating."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=9,
@@ -2309,10 +2039,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated trip current of the breaker (AT), typically applicable to "
-                    "thermal-magnetic breakers; distinguish from adjustable long-time pickup."
-                ),
                 requirement_group="LV_BREAKER_THERMAL_TRIP",
                 requirement_condition="trip_unit_type = THERMAL_MAGNETIC",
                 display_order=10,
@@ -2325,11 +2051,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Configured long-time pickup current. If expressed as a multiplier, use the "
-                    "established reference current. An adjustment range alone does not establish "
-                    "the configured setting."
-                ),
                 requirement_group="LV_BREAKER_ELECTRONIC_TRIP",
                 requirement_condition="trip_unit_type = ELECTRONIC",
                 display_order=11,
@@ -2342,11 +2063,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated short-circuit interrupting capacity of the breaker (UL interrupting "
-                    "rating or IEC Icu); distinguish from IEC Ics. Preserve applicable voltage "
-                    "and AC/DC conditions."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=12,
@@ -2359,10 +2075,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=("THERMAL_MAGNETIC", "ELECTRONIC", "NONE"),
-                notes=(
-                    "Protection technology of the breaker's trip unit. Select NONE only when the "
-                    "absence of a trip unit is established."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=13,
@@ -2375,10 +2087,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Complete trip unit model or series identifier, including meaningful "
-                    "suffixes; distinguish from the breaker model."
-                ),
                 requirement_group="LV_BREAKER_ELECTRONIC_TRIP",
                 requirement_condition="trip_unit_type = ELECTRONIC",
                 display_order=14,
@@ -2391,10 +2099,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Whether the circuit breaker is normally closed, not necessarily its depicted "
-                    "contact state."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=15,
@@ -2419,10 +2123,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=("ANSI", "IEC"),
-                notes=(
-                    "Applicable breaker design standard (ANSI or IEC). UL/CSA certification alone "
-                    "does not establish the design standard."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -2435,7 +2135,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Manufacturer of the breaker.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -2448,7 +2147,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=("Breaker model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -2461,10 +2159,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Complete breaker catalog number or ordering identifier, including meaningful "
-                    "suffixes."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -2477,10 +2171,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=("VCB", "SF6", "ACB", "BOCB", "MOCB", "OTHER"),
-                notes=(
-                    "Breaker type based on its interrupting technology and construction, not "
-                    "voltage rating alone."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -2493,7 +2183,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Number of poles of the breaker.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -2506,10 +2195,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated maximum voltage of the breaker, not necessarily the nominal system "
-                    "voltage."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -2522,7 +2207,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Rated continuous current of the breaker.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -2535,10 +2219,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated short-circuit breaking current of the breaker, normally RMS "
-                    "symmetrical; preserve applicable voltage and current basis."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=8,
@@ -2551,10 +2231,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated short-circuit making current of the breaker (ANSI closing-and-latching "
-                    "current or IEC Icm); preserve the stated RMS or peak basis."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=9,
@@ -2567,10 +2243,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated RMS short-time withstand current (Icw or equivalent); preserve the "
-                    "associated withstand duration."
-                ),
                 requirement_group="HV_BREAKER_SHORT_TIME_PAIR",
                 requirement_condition="Either short-time withstand field is supplied.",
                 display_order=10,
@@ -2583,7 +2255,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=("Rated duration associated with the short-time withstand current."),
                 requirement_group="HV_BREAKER_SHORT_TIME_PAIR",
                 requirement_condition="Either short-time withstand field is supplied.",
                 display_order=11,
@@ -2596,10 +2267,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated breaker interrupting time (ANSI interrupting time or IEC break time), "
-                    "including opening and arcing time but excluding relay operating time."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=12,
@@ -2612,10 +2279,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Breaker opening time, measured from initiation of the opening operation to "
-                    "arcing contact separation."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=13,
@@ -2628,10 +2291,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Breaker closing time, measured from initiation of the closing operation to "
-                    "contact touch in all poles."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=14,
@@ -2644,10 +2303,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Whether the breaker is normally closed, not necessarily its depicted contact "
-                    "state."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=15,
@@ -2672,7 +2327,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Manufacturer of the recloser.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -2685,7 +2339,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=("Recloser model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -2698,10 +2351,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Complete recloser controller model or catalog identifier, including "
-                    "meaningful suffixes; distinguish from the recloser model."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -2714,7 +2363,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Number of poles of the recloser.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -2727,10 +2375,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated maximum voltage of the recloser, not necessarily the nominal system "
-                    "voltage."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -2743,7 +2387,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Rated continuous current of the recloser.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -2756,10 +2399,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated short-circuit breaking current of the recloser, normally RMS "
-                    "symmetrical; preserve applicable voltage and current basis."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -2772,11 +2411,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated short-circuit making current of the recloser (ANSI "
-                    "closing-and-latching current or IEC Icm); preserve the stated RMS or peak "
-                    "basis."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -2789,10 +2423,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated RMS short-time withstand current (Icw or equivalent); preserve the "
-                    "associated withstand duration."
-                ),
                 requirement_group="RECLOSER_SHORT_TIME_PAIR",
                 requirement_condition="Either short-time withstand field is supplied.",
                 display_order=8,
@@ -2805,7 +2435,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Rated duration associated with the short-time withstand current.",
                 requirement_group="RECLOSER_SHORT_TIME_PAIR",
                 requirement_condition="Either short-time withstand field is supplied.",
                 display_order=9,
@@ -2818,10 +2447,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated interrupting time of the recloser, including opening and arcing time "
-                    "but excluding controller operating time."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=10,
@@ -2834,10 +2459,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Recloser opening time, measured from initiation of the opening operation to "
-                    "arcing contact separation."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=11,
@@ -2850,10 +2471,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Recloser closing time, measured from initiation of the closing operation to "
-                    "contact touch in all poles."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=12,
@@ -2866,10 +2483,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Whether the recloser is normally closed, not necessarily its depicted "
-                    "contact state."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=13,
@@ -2894,7 +2507,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Manufacturer of the relay.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -2907,7 +2519,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=("Relay model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -2920,7 +2531,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Firmware version of the relay, including any revision or build identifiers.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -2933,7 +2543,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=("Nominal current rating of the relay's current-sensing input."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -2946,10 +2555,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Current-input burden of the relay in VA at the stated input current and "
-                    "frequency."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -2962,7 +2567,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Minimum operating time of the relay for the applicable protection element.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -2975,7 +2579,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Operating time of the relay's trip output contact or solid-state output.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -3001,7 +2604,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Manufacturer of the fuse.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -3014,7 +2616,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=("Fuse model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3027,10 +2628,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Complete fuse catalog number or ordering identifier, including meaningful "
-                    "suffixes."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -3043,10 +2640,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated voltage of the fuse, not necessarily the connected system voltage; "
-                    "preserve the applicable AC/DC designation."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -3059,9 +2652,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated continuous current of the fuse, not necessarily the fuse holder rating."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -3074,10 +2664,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated short-circuit interrupting capacity of the fuse, normally RMS "
-                    "symmetrical for AC; preserve applicable voltage and AC/DC conditions."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -3090,10 +2676,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Fuse class or utilization category according to the applicable standard (UL "
-                    "or IEC)."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -3114,7 +2696,6 @@ EQUIPMENT_DEFINITIONS = (
                     "LONG_TIME_DELAY",
                     "OTHER",
                 ),
-                notes="Time-current response category of the fuse.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -3127,7 +2708,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Whether the fuse is current-limiting.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=8,
@@ -3152,10 +2732,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated voltage of the switch, not necessarily the connected system voltage; "
-                    "preserve the applicable AC/DC designation."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -3168,7 +2744,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Rated continuous current of the switch.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3181,10 +2756,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated RMS short-time withstand current (Icw or equivalent); preserve the "
-                    "associated withstand duration."
-                ),
                 requirement_group="SWITCH_SHORT_TIME_PAIR",
                 requirement_condition="Either short-time withstand field is supplied.",
                 display_order=2,
@@ -3197,7 +2768,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Rated duration associated with the short-time withstand current.",
                 requirement_group="SWITCH_SHORT_TIME_PAIR",
                 requirement_condition="Either short-time withstand field is supplied.",
                 display_order=3,
@@ -3210,7 +2780,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=("Rated peak withstand current (Ipk or equivalent)."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -3223,11 +2792,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Short-circuit current rating (SCCR) of the switch, normally RMS symmetrical, "
-                    "not necessarily the interrupting rating of its associated protective "
-                    "devices. Preserve applicable voltage and protective-device conditions."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -3240,10 +2804,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Whether the switch is rated to interrupt load current under the applicable "
-                    "utilization conditions, rather than merely providing isolation."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -3256,10 +2816,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Whether the switch is normally closed, not necessarily its depicted contact "
-                    "state."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -3285,7 +2841,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of the switch.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -3298,7 +2853,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=("Switch model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3311,10 +2865,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated voltage of the switch, not necessarily the connected system voltage; "
-                    "preserve the applicable AC/DC designation."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -3327,7 +2877,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Rated continuous current of the switch.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -3340,7 +2889,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Number of poles of the switch, including the neutral only if switched.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -3353,7 +2901,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=("SOLID", "SWITCHED", "OVERLAPPING", "NONE"),
-                notes="Neutral arrangement of the switch.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -3366,7 +2913,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=("MANUAL", "AUTOMATIC"),
-                notes="Operating method of the transfer switch.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -3384,10 +2930,6 @@ EQUIPMENT_DEFINITIONS = (
                     "DELAYED_TRANSITION",
                     "SOFT_LOAD_TRANSITION",
                 ),
-                notes=(
-                    "Transfer transition type of the switch. A programmed transfer delay alone "
-                    "does not establish delayed transition."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -3400,10 +2942,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated RMS short-time withstand current (Icw or equivalent); preserve the "
-                    "associated withstand duration."
-                ),
                 requirement_group="DTS_SHORT_TIME_PAIR",
                 requirement_condition="Either short-time withstand field is supplied.",
                 display_order=8,
@@ -3416,7 +2954,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Rated duration associated with the short-time withstand current.",
                 requirement_group="DTS_SHORT_TIME_PAIR",
                 requirement_condition="Either short-time withstand field is supplied.",
                 display_order=9,
@@ -3429,7 +2966,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=("Rated peak withstand current (Ipk or equivalent)."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=10,
@@ -3442,11 +2978,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Short-circuit current rating (SCCR) of the switch, normally RMS symmetrical, "
-                    "not necessarily the interrupting rating of its associated protective "
-                    "devices. Preserve applicable voltage and protective-device conditions."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=11,
@@ -3459,10 +2990,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Withstand-and-closing rating (WCR) of the transfer switch; preserve "
-                    "applicable voltage, withstand duration and protective-device conditions."
-                ),
                 requirement_group="DTS_WITHSTAND_CLOSING_PAIR",
                 requirement_condition="Either withstand-closing field is supplied.",
                 display_order=12,
@@ -3475,10 +3002,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated duration associated with the withstand-and-closing rating (WCR). A "
-                    "device-specific WCR does not necessarily establish a withstand duration."
-                ),
                 requirement_group="DTS_WITHSTAND_CLOSING_PAIR",
                 requirement_condition="Either withstand-closing field is supplied.",
                 display_order=13,
@@ -3491,11 +3014,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated transfer time of the switch. Preserve the applicable transfer "
-                    "direction, transition type and timing definition. Distinguish from "
-                    "programmed transfer delays."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=14,
@@ -3508,10 +3026,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Whether the switch is rated to interrupt load current under the applicable "
-                    "utilization conditions, rather than merely providing isolation."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=15,
@@ -3537,7 +3051,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of the cable.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -3550,7 +3063,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=("Cable model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3563,10 +3075,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated voltage of the cable, not necessarily the connected system voltage. "
-                    "Select U from U0/U (Um) designations."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -3579,10 +3087,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Continuous current-carrying capacity of an individual cable under the stated "
-                    "installation conditions."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -3595,10 +3099,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "One-way installed route length of the cable run, not the cumulative length "
-                    "of parallel conductors."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -3611,7 +3111,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=("COPPER", "ALUMINUM"),
-                notes="Material of the current-carrying conductor.",
                 requirement_group="CABLE_ELECTRICAL_DEFINITION:A",
                 requirement_condition=(
                     "Always for a study-ready cable model, in addition to length."
@@ -3626,10 +3125,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Standardized size (AWG or kcmil) or cross-sectional area of an individual "
-                    "current-carrying conductor."
-                ),
                 requirement_group="CABLE_ELECTRICAL_DEFINITION:A",
                 requirement_condition=(
                     "Always for a study-ready cable model, in addition to length."
@@ -3644,10 +3139,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Number of cores per individual cable, preserving any separately specified "
-                    "neutral or grounding conductors."
-                ),
                 requirement_group="CABLE_ELECTRICAL_DEFINITION:A",
                 requirement_condition=(
                     "Always for a study-ready cable model, in addition to length."
@@ -3662,7 +3153,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Number of parallel cable runs or sets.",
                 requirement_group="CABLE_ELECTRICAL_DEFINITION:A",
                 requirement_condition=(
                     "Always for a study-ready cable model, in addition to length."
@@ -3677,7 +3167,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Electrical insulation material of the cable conductors.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=9,
@@ -3690,10 +3179,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Positive-sequence AC resistance (R1) per unit length of a single cable set "
-                    "at the stated conductor temperature and cable arrangement."
-                ),
                 requirement_group="CABLE_ELECTRICAL_DEFINITION:B",
                 requirement_condition=(
                     "Always for a study-ready cable model, in addition to length."
@@ -3708,10 +3193,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Positive-sequence series reactance (X1) per unit length of a single cable "
-                    "set at the stated frequency and cable arrangement."
-                ),
                 requirement_group="CABLE_ELECTRICAL_DEFINITION:B",
                 requirement_condition=(
                     "Always for a study-ready cable model, in addition to length."
@@ -3726,10 +3207,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Zero-sequence AC resistance (R0) per unit length of a single cable set at "
-                    "the stated conductor temperature and cable arrangement."
-                ),
                 requirement_group="CABLE_ELECTRICAL_DEFINITION:B",
                 requirement_condition=(
                     "Always for a study-ready cable model, in addition to length."
@@ -3744,10 +3221,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Zero-sequence series reactance (X0) per unit length of a single cable set at "
-                    "the stated frequency and cable arrangement."
-                ),
                 requirement_group="CABLE_ELECTRICAL_DEFINITION:B",
                 requirement_condition=(
                     "Always for a study-ready cable model, in addition to length."
@@ -3774,7 +3247,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of the CT.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -3787,7 +3259,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=("CT model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3800,7 +3271,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Rated primary current of the CT for the selected ratio or tap.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -3813,7 +3283,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Rated secondary current of the CT for the selected ratio or core.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -3826,10 +3295,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Complete metering or protection accuracy class of the CT for the applicable "
-                    "core and burden."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -3842,10 +3307,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated secondary burden of the CT in VA at the applicable secondary current "
-                    "and accuracy class."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -3870,7 +3331,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of the motor.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -3883,7 +3343,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=("Motor model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -3896,7 +3355,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Rated mechanical shaft output power of the motor at the stated duty.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -3909,10 +3367,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated motor terminal voltage for the stated winding configuration, "
-                    "line-to-line for three-phase motors."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -3925,10 +3379,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Motor full-load current (FLA) at the rated shaft output, voltage and "
-                    "frequency."
-                ),
                 requirement_group="MOTOR_APPARENT_POWER_BASIS:A",
                 requirement_condition=(
                     "Apparent-power base is needed and is not otherwise imported/derived."
@@ -3943,10 +3393,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated shaft speed of the motor at full load, not necessarily its synchronous "
-                    "speed."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -3959,7 +3405,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Slip of the motor at the rated operating point.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -3972,7 +3417,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=("Number of electrical phases of the equipment."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -3985,7 +3429,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Number of magnetic poles of the motor, not the number of pole pairs.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=8,
@@ -3998,10 +3441,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Motor efficiency at the rated operating point; preserve alternative load "
-                    "points when specified."
-                ),
                 requirement_group="MOTOR_APPARENT_POWER_BASIS:B",
                 requirement_condition=(
                     "Apparent-power base is needed and is not otherwise imported/derived."
@@ -4017,10 +3456,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated power factor of the motor; preserve the leading or lagging designation "
-                    "and any stated sign convention."
-                ),
                 requirement_group="MOTOR_APPARENT_POWER_BASIS:B",
                 requirement_condition=(
                     "Apparent-power base is needed and is not otherwise imported/derived."
@@ -4035,7 +3470,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Rated service factor of the motor.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=11,
@@ -4048,10 +3482,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Motor acceleration time for the stated supply conditions, starting method "
-                    "and driven load; distinguish from locked-rotor withstand time."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=12,
@@ -4064,7 +3494,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Motor locked-rotor current (LRA) at the stated voltage and frequency.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=13,
@@ -4078,10 +3507,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Motor power factor under locked-rotor conditions at the stated voltage and "
-                    "frequency."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=14,
@@ -4094,7 +3519,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Motor subtransient reactance (X″) on the stated reference/machine base.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=15,
@@ -4107,10 +3531,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Ratio of the motor's subtransient reactance to stator resistance (X″/R); "
-                    "distinguish from locked-rotor X/R."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=16,
@@ -4123,10 +3543,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Subtransient time constant (T″) governing the decay of the AC component of "
-                    "the motor's short-circuit current contribution."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=17,
@@ -4139,10 +3555,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Negative-sequence reactance (X2) of the motor on the stated "
-                    "reference/machine base."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=18,
@@ -4155,10 +3567,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Zero-sequence reactance (X0) of the motor on the stated reference/machine "
-                    "base and winding configuration."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=19,
@@ -4184,10 +3592,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated load terminal voltage for applicable connection; distinguish upstream "
-                    "supply rating and preserve line-to-line/line-to-neutral basis."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -4200,10 +3604,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated electrical real power P consumed by this load; distinguish "
-                    "apparent/reactive power, measured demand and mechanical output."
-                ),
                 requirement_group="STATIC_LOAD_POWER_DEFINITION:B",
                 requirement_condition="Always for a study-ready static load.",
                 display_order=1,
@@ -4216,10 +3616,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated reactive power Q at the same load operating point; retain "
-                    "inductive/capacitive and stated sign convention, not apparent power."
-                ),
                 requirement_group="STATIC_LOAD_POWER_DEFINITION:B",
                 requirement_condition="Always for a study-ready static load.",
                 display_order=2,
@@ -4232,10 +3628,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated apparent power S of this load, not real power; derive only from "
-                    "compatible electrical quantities and applicable power relationships."
-                ),
                 requirement_group="STATIC_LOAD_POWER_DEFINITION:A",
                 requirement_condition="Always for a study-ready static load.",
                 display_order=3,
@@ -4248,10 +3640,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated load line current at the stated voltage, phases and operating point; "
-                    "distinguish protective-device rating and starting/peak current."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -4265,11 +3653,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Power factor at the specified rated operating point; distinguish "
-                    "leading/lagging, true and displacement power factor when reported. Preserve "
-                    "stated sign convention."
-                ),
                 requirement_group="STATIC_LOAD_POWER_DEFINITION:A",
                 requirement_condition="Always for a study-ready static load.",
                 display_order=5,
@@ -4282,10 +3665,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Number of electrical phases of this equipment; 3PH or 3Φ establishes three. "
-                    "Do not equate phases with poles, cores or terminals."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -4310,10 +3689,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Manufacturer of the equipment, not the assembly brand or manufacturer of a "
-                    "different component."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -4326,10 +3701,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Equipment model or series identifier; distinguish ordering codes, tags and "
-                    "accessory identifiers."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -4342,11 +3713,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Nominal/rated terminal voltage of the represented aggregate load; "
-                    "distinguish upstream equipment voltage and constituent loads at other "
-                    "voltages."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -4359,11 +3725,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated current of the represented aggregate at its common connection point; "
-                    "distinguish constituent motor current, feeder ampacity and protective-device "
-                    "rating."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -4376,11 +3737,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Total rated electrical active power of the represented aggregate, on a "
-                    "consistent basis; do not substitute a constituent rating, mechanical power "
-                    "or unrelated demand."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -4393,11 +3749,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Total rated apparent power of the aggregate at the stated operating point; "
-                    "distinguish individual loads and arithmetic sums that ignore differing "
-                    "PF/phase relationships."
-                ),
                 requirement_group="LUMPED_LOAD_POWER_DEFINITION:A",
                 requirement_condition="Always, in addition to the required rated_active_power.",
                 display_order=5,
@@ -4411,10 +3762,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Aggregate power factor at the represented operating point, not an individual "
-                    "motor PF or arithmetic average. Preserve sign/convention."
-                ),
                 requirement_group="LUMPED_LOAD_POWER_DEFINITION:B",
                 requirement_condition="Always, in addition to the required rated_active_power.",
                 display_order=6,
@@ -4427,10 +3774,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Number of electrical phases of this equipment; 3PH or 3Φ establishes three. "
-                    "Do not equate phases with poles, cores or terminals."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -4443,11 +3786,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Percentage of the aggregate load attributable to motors on the stated "
-                    "load-power basis; distinguish motor efficiency, service factor, duty and "
-                    "demand factors. Do not mix kW and kVA bases."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=8,
@@ -4472,10 +3810,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Manufacturer of the equipment, not the assembly brand or manufacturer of a "
-                    "different component."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -4488,10 +3822,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Equipment model or series identifier; distinguish ordering codes, tags and "
-                    "accessory identifiers."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -4504,11 +3834,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Number of supplied capacitor banks represented by this occurrence; "
-                    "distinguish switched steps, phases and individual capacitor units. Do not "
-                    "count unpopulated provisions."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -4521,10 +3846,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Number of physical capacitor units per identified bank; distinguish internal "
-                    "elements, series/parallel groups, phases and number of banks."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -4537,10 +3858,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated terminal voltage of the identified capacitor unit or bank; distinguish "
-                    "unit voltage from bank/system line voltage and preserve configuration."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -4553,11 +3870,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated capacitive reactive power at stated voltage and frequency for the "
-                    "identified unit/bank; distinguish total bank kvar, per-phase/unit kvar and "
-                    "operating output."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -4570,11 +3882,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated current of the identified capacitor unit or bank at the stated "
-                    "voltage/frequency; distinguish overload allowance, inrush and protection "
-                    "ratings."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -4587,11 +3894,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated capacitance of the identified unit or equivalent bank as stated; "
-                    "distinguish per-phase/per-unit capacitance and series/parallel equivalent. "
-                    "Preserve frequency and connection where relevant."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -4604,10 +3906,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Number of electrical phases of this equipment; 3PH or 3Φ establishes three. "
-                    "Do not equate phases with poles, cores or terminals."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=8,
@@ -4620,11 +3918,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=("DELTA", "WYE"),
-                notes=(
-                    "Electrical connection of the identified capacitor bank/unit arrangement "
-                    "(e.g. wye or delta) as established by the source; distinguish connection "
-                    "from neutral grounding."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=9,
@@ -4637,10 +3930,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=("SOLID", "UNGROUNDED", "NONE"),
-                notes=(
-                    "Actual capacitor-bank neutral grounding arrangement; wye connection alone "
-                    "does not establish grounding or its method."
-                ),
                 requirement_group="CAPACITOR_WYE_GROUNDING",
                 requirement_condition="connection_type = WYE",
                 display_order=10,
@@ -4653,11 +3942,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Resistance of the specified capacitor discharge resistor/path; distinguish "
-                    "ESR, damping/series resistor and an inferred resistance based on discharge "
-                    "time."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=11,
@@ -4670,11 +3954,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Equipment short-circuit current rating (SCCR), normally RMS symmetrical; "
-                    "distinguish available fault current, interrupting and withstand ratings. "
-                    "Preserve voltage and required protective-device conditions."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=12,
@@ -4699,10 +3978,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Manufacturer of the equipment, not the assembly brand or manufacturer of a "
-                    "different component."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -4715,10 +3990,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Equipment model or series identifier; distinguish ordering codes, tags and "
-                    "accessory identifiers."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -4738,11 +4009,6 @@ EQUIPMENT_DEFINITIONS = (
                     "FILTER",
                     "OTHER",
                 ),
-                notes=(
-                    "Engineering function of the reactor (e.g. series, shunt or "
-                    "neutral-grounding) established by designation or circuit arrangement; "
-                    "distinguish construction technology from function."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -4755,10 +4021,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Number of electrical phases of this equipment; 3PH or 3Φ establishes three. "
-                    "Do not equate phases with poles, cores or terminals."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -4771,10 +4033,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated reactor terminal voltage on the stated connection/basis; distinguish "
-                    "system class, voltage drop across a series reactor and insulation test levels."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -4787,10 +4045,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated continuous current of the identified equipment, not a protective "
-                    "pickup, temporary overload or short-circuit rating."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -4803,10 +4057,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated inductive reactive power of the reactor at stated voltage/frequency "
-                    "and configuration; distinguish capacitor-bank kvar and short-circuit duty."
-                ),
                 requirement_group="REACTOR_SHUNT_RATING",
                 requirement_condition="reactor_type = SHUNT",
                 display_order=6,
@@ -4819,11 +4069,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Positive-sequence reactor impedance on its stated basis; distinguish "
-                    "impedance magnitude, resistance, reactance and percentage impedance. Retain "
-                    "a reactance literal if equivalence to the intended impedance is unresolved."
-                ),
                 requirement_group="REACTOR_SERIES_IMPEDANCE:A",
                 requirement_condition="reactor_type IN {SERIES, CURRENT_LIMITING, FILTER}",
                 display_order=7,
@@ -4836,11 +4081,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Zero-sequence impedance on the stated connection/return-path basis; "
-                    "distinguish positive-sequence impedance and separate neutral-grounding "
-                    "reactor impedance."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=8,
@@ -4853,11 +4093,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Impedance of the reactor in the neutral-to-ground path as reported; "
-                    "distinguish impedance magnitude, reactance, system zero-sequence equivalent "
-                    "and per-phase reactor impedance."
-                ),
                 requirement_group="REACTOR_NEUTRAL_GROUNDING",
                 requirement_condition="reactor_type = NEUTRAL_GROUNDING",
                 display_order=9,
@@ -4870,10 +4105,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "X/R ratio corresponding to the positive-sequence reactor impedance on a "
-                    "common basis; distinguish inverse R/X and other sequence ratios."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=10,
@@ -4886,10 +4117,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "X/R ratio corresponding to the reactor zero-sequence impedance; do not "
-                    "substitute positive-sequence ratio."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=11,
@@ -4902,10 +4129,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "X/R ratio of the specified neutral-grounding impedance, not the system "
-                    "zero-sequence X/R unless explicitly equivalent."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=12,
@@ -4918,11 +4141,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Specified permitted impedance deviation from the stated nominal value; "
-                    "preserve signs/asymmetric limits and do not turn ± tolerance into a measured "
-                    "impedance."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=13,
@@ -4935,11 +4153,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated inductance of the identified winding/phase or reactor at stated "
-                    "frequency/current; distinguish reactance in ohms. Derive L=X/(2πf) only with "
-                    "established compatible inductive reactance and frequency."
-                ),
                 requirement_group="REACTOR_SERIES_IMPEDANCE:B",
                 requirement_condition="reactor_type IN {SERIES, CURRENT_LIMITING, FILTER}",
                 display_order=14,
@@ -4952,11 +4165,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated RMS short-time withstand current (Icw or equivalent); preserve "
-                    "associated duration and conditions. Do not substitute peak, breaking or "
-                    "making current."
-                ),
                 requirement_group="REACTOR_SHORT_TIME_PAIR",
                 requirement_condition="Either short-time withstand field is supplied.",
                 display_order=15,
@@ -4969,10 +4177,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Duration associated with the reported short-time withstand current; "
-                    "distinguish from opening, clearing or transfer time."
-                ),
                 requirement_group="REACTOR_SHORT_TIME_PAIR",
                 requirement_condition="Either short-time withstand field is supplied.",
                 display_order=16,
@@ -4985,10 +4189,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated instantaneous peak withstand current; do not substitute an RMS "
-                    "withstand, making or interrupting rating without established equivalence."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=17,
@@ -5001,11 +4201,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=("DELTA", "WYE"),
-                notes=(
-                    "Electrical winding/phase connection of the reactor (as supported by "
-                    "registry), not physical mounting or function. Preserve applicable winding "
-                    "and grounding context."
-                ),
                 requirement_group="REACTOR_CONNECTION",
                 requirement_condition="reactor_type IN {SHUNT, FILTER}",
                 display_order=18,
@@ -5030,10 +4225,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Manufacturer of the equipment, not the assembly brand or manufacturer of a "
-                    "different component."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -5046,10 +4237,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Equipment model or series identifier; distinguish ordering codes, tags and "
-                    "accessory identifiers."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -5062,12 +4249,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated drive power capacity for the stated duty/operating condition; "
-                    "distinguish electrical input power and associated motor rating. Preserve "
-                    "normal/heavy-duty alternatives; do not treat motor rating alone as drive "
-                    "output."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -5080,10 +4261,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated supply-terminal voltage of the drive; distinguish allowed operating "
-                    "range, maximum voltage and output voltage. Preserve phase and L-L/L-N basis."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -5096,11 +4273,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated motor-side output voltage for the specified drive configuration; do "
-                    "not copy the input rating or select an arbitrary scalar from the variable "
-                    "output range."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -5113,10 +4285,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated supply-side current under the specified input voltage and duty; "
-                    "distinguish maximum, overload, harmonic or motor-side current."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -5129,11 +4297,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated motor-side continuous output current for the specified "
-                    "normal/heavy-duty condition; distinguish peak/overload limits and input "
-                    "current."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -5146,11 +4309,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Declared drive SCCR or established conditional short-circuit suitability "
-                    "rating; preserve voltage, RMS basis and specified protective devices. A "
-                    "prospective line fault-current limit alone is not the equipment rating."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -5163,11 +4321,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Whether a bypass function is included in the identified drive configuration; "
-                    "distinguish optional bypass, external unrelated bypass and ordinary "
-                    "disconnect/contactor."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=8,
@@ -5185,11 +4338,6 @@ EQUIPMENT_DEFINITIONS = (
                     "ACTIVE_FRONT_END",
                     "OTHER",
                 ),
-                notes=(
-                    "Topology of the input converter (diode rectifier, thyristor rectifier, "
-                    "active front end or other supported type); require specific configuration "
-                    "evidence or defensible model knowledge, not generic VFD identity."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=9,
@@ -5202,11 +4350,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Whether the selected drive can return energy to the electrical supply; "
-                    "dynamic braking resistor or DC-bus energy handling alone does not establish "
-                    "line regeneration."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=10,
@@ -5219,11 +4362,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Current delivered by the drive output into a short circuit under the stated "
-                    "mode and duration; distinguish normal overload/current limit and upstream "
-                    "available fault current."
-                ),
                 requirement_group="VFD_OUTPUT_FAULT_DEFINITION:A",
                 requirement_condition=(
                     "Output-side VFD short-circuit contribution is explicitly modeled."
@@ -5238,11 +4376,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Output fault-current multiple of the stated rated/reference current; "
-                    "distinguish normal overload multiplier and instantaneous protective pickup. "
-                    "Derive only with compatible reference and fault-current basis."
-                ),
                 requirement_group="VFD_OUTPUT_FAULT_DEFINITION:B",
                 requirement_condition=(
                     "Output-side VFD short-circuit contribution is explicitly modeled."
@@ -5257,10 +4390,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Duration for which the stated output fault current is delivered; distinguish "
-                    "normal overload duration, trip delay and upstream withstand time."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=13,
@@ -5273,11 +4402,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Time for drive protection to trip on an output short circuit under specified "
-                    "conditions; distinguish duration of fault contribution and upstream breaker "
-                    "clearing time."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=14,
@@ -5290,11 +4414,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Fault current supplied by the drive toward a fault on its upstream side "
-                    "under the stated mode; distinguish available supply fault current and input "
-                    "SCCR."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=15,
@@ -5319,7 +4438,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Manufacturer of the UPS.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=0,
@@ -5332,7 +4450,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=("UPS model or series identifier."),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=1,
@@ -5350,7 +4467,6 @@ EQUIPMENT_DEFINITIONS = (
                     "OFFLINE_STANDBY",
                     "OTHER",
                 ),
-                notes="Conversion topology of the UPS, distinct from its operating mode.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=2,
@@ -5363,9 +4479,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated normal AC input voltage of the UPS, line-to-line for three-phase inputs."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=3,
@@ -5378,7 +4491,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Rated AC output voltage of the UPS, line-to-line for three-phase outputs.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=4,
@@ -5391,7 +4503,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Number of electrical phases at the normal AC input.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=5,
@@ -5404,7 +4515,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Number of electrical phases at the AC output.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=6,
@@ -5417,7 +4527,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Rated AC output apparent power of the UPS for the specified configuration.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=7,
@@ -5430,10 +4539,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Rated current at the normal AC input under the stated voltage and loading "
-                    "conditions."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=8,
@@ -5446,10 +4551,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes=(
-                    "Maximum current at the normal AC input under the stated supply, loading and "
-                    "battery recharge conditions."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=9,
@@ -5462,7 +4563,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=False,
                 allowed_values=(),
-                notes="Rated continuous AC output current of the UPS.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=10,
@@ -5475,10 +4575,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Short-circuit current rating (SCCR or IEC Icc) of the normal AC input; "
-                    "preserve applicable voltage and protective-device conditions."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=11,
@@ -5491,11 +4587,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Fault-current contribution from the UPS at its AC output. Preserve the "
-                    "applicable operating mode, fault type, current basis and associated "
-                    "duration. Distinguish from bypass-fed fault current."
-                ),
                 requirement_group="UPS_INVERTER_FAULT_CURRENT",
                 requirement_condition=(
                     "UPS inverter-mode short-circuit contribution is explicitly modeled and "
@@ -5511,7 +4602,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Duration associated with the output fault-current contribution.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=13,
@@ -5524,10 +4614,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Operating time of the UPS output short-circuit protection under the stated "
-                    "fault conditions and operating mode."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=14,
@@ -5540,10 +4626,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Fault-current contribution from the UPS toward an upstream fault under the "
-                    "stated operating mode."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=15,
@@ -5556,7 +4638,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=True,
                 critical=True,
                 allowed_values=(),
-                notes="Whether the UPS includes an internal static bypass path.",
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=16,
@@ -5569,7 +4650,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Whether the UPS is configured with a separate AC bypass input.",
                 requirement_group="UPS_STATIC_BYPASS_INPUT",
                 requirement_condition="static_bypass_available = TRUE",
                 display_order=17,
@@ -5582,7 +4662,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Rated continuous current of the UPS bypass path.",
                 requirement_group="UPS_STATIC_BYPASS_RATING",
                 requirement_condition="static_bypass_available = TRUE",
                 display_order=18,
@@ -5595,10 +4674,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Short-circuit current rating of the UPS bypass input or path; preserve "
-                    "applicable voltage and protective-device conditions."
-                ),
                 requirement_group="UPS_STATIC_BYPASS_RATING",
                 requirement_condition="static_bypass_available = TRUE",
                 display_order=19,
@@ -5611,11 +4686,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Rated RMS short-time withstand current of the static bypass path (Icw or "
-                    "equivalent); preserve the associated withstand duration and "
-                    "protective-device conditions."
-                ),
                 requirement_group="UPS_BYPASS_SHORT_TIME_PAIR",
                 requirement_condition="Either bypass short-time withstand field is supplied.",
                 display_order=20,
@@ -5628,7 +4698,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes="Rated duration associated with the bypass short-time withstand current.",
                 requirement_group="UPS_BYPASS_SHORT_TIME_PAIR",
                 requirement_condition="Either bypass short-time withstand field is supplied.",
                 display_order=21,
@@ -5641,10 +4710,6 @@ EQUIPMENT_DEFINITIONS = (
                 required=False,
                 critical=True,
                 allowed_values=(),
-                notes=(
-                    "Transfer time from inverter to bypass in response to a fault under the "
-                    "stated conditions."
-                ),
                 requirement_group=None,
                 requirement_condition=None,
                 display_order=22,

@@ -11,7 +11,7 @@
 - **Required** behavior includes both AI stages, automatic routing, ownership, evidence and cost controls. Appendices A–C describe the current tested provider contract. Historical qualification baselines remain in the investigation records and Git history. The scoped and shared request rules in §§2–4 take precedence for new cases. Changes to request content must be versioned and qualified.
 - **Reference design** identifies recommended internal mechanisms. Implementations may use equivalent storage, endpoint names and control structures if they preserve these requirements and pass the acceptance checks.
 - **Configurable defaults** are operational settings. The suggested mechanisms for confirming equivalence, bounding spend and handling exceptions are implementation choices subject to the requirements below.
-- The pinned engineering registry supplies unchanged field definitions and conversions. Appendix B overrides only the indicated instructions for this profile. H.11D takes precedence over the earlier catalogue note and concatenated identity. Any further change to model inputs, schemas, admission or ownership requires a new version, a documented difference and regression evidence. Preserve historical reads under the original version.
+- The pinned engineering registry supplies field definitions and conversions. The extraction guidance resource in Appendix B supplies the qualified wording, including the H.11D catalogue note. Any further change to model inputs, schemas, admission or ownership requires a new version, a documented difference and regression evidence. Preserve historical reads under the original version.
 - [I.7F.1](#i7f1-cutover-audit-and-removal-plan) defines the proposed cutover from `78640e8`. For that release it supersedes the historical-read, legacy coexistence and batching opt-in requirements elsewhere in this specification. Earlier sections still describe the qualification baseline.
 
 ### Contents
@@ -27,7 +27,7 @@
 9. [Integration boundaries](#9-integration-boundaries)
 10. [Acceptance and release controls](#10-acceptance-and-release-controls)
 11. [Appendix A · Recognition instructions](#appendix-a-recognition-instructions)
-12. [Appendix B · Extraction instructions and overrides](#appendix-b-extraction-instructions-and-overrides)
+12. [Appendix B · Extraction instructions and guidance](#appendix-b-extraction-instructions-and-guidance)
 13. [Appendix C · Provider schemas](#appendix-c-provider-schemas)
 
 ## 1. Architecture and routing
@@ -226,7 +226,7 @@ Resolve the admitted type against the pinned engineering registry. Assemble the 
 prompt + "\nEquipment guidance\n" + effective_guidance + "\nRegistry fields\n" + canonical_json(fields)
 ```
 
-Use the registry extraction guidance for the selected type, falling back to its description. Apply Appendix B replacement guidance directly or append guidance with one LF as specified. In registry order project every attribute to `key`, `type`, `unit`, `supported_units`, `allowed_values` and `notes`. Resolve supported input units per type and field. Apply exact note replacements only to matching keys. Refuse an unknown override or duplicate key. Leave all other types, notes and existing profiles unchanged.
+Use the qualified extraction guidance for the selected type from Appendix B.2. In engineering registry order project every attribute to `key`, `type`, `unit`, `supported_units`, `allowed_values` and `notes`. Resolve supported input units per type and field and look up the note by equipment type and attribute key. Resource keys must cover the registry exactly.
 
 ### Assertion contract
 
@@ -977,7 +977,7 @@ Use the pinned implementation to verify request equivalence. Package the effecti
 3. **Extraction.** Package the [multi-page builder](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/evals/phase65r/attribute_trial_preview.py), [combined prompt](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/evals/phase65r/prompts/h10d_attribute_extraction.txt), [registry overrides](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/evals/phase65r/prompts/h10d_registry_overrides.toml) and [H.11D changes](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/evals/phase65r/h11d_corrections.py) as versioned production resources. Separate the occurrence from reported position, parent, uncertainties and source descriptions. Keep model null without typed support. Preserve the LV breaker note exactly. Apply changes to this profile only.
 4. **Parity.** Both stages use `gpt-6.1-terra`, low effort, strict schemas, storage off and truncation disabled. Pin remaining request fields from the frozen controls. Verify exact bodies and count projections against matching historical configurations. For newly combined inputs, compare allowed differences and require deterministic rerendering. Keep evaluation code, archived request templates, private pages, reviewer answers and scoring data out of runtime dependencies.
 
-The unchanged registry definitions and guidance are pinned in [registry.py](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/packages/engineering-model/src/powerforge_engineering_model/registry.py) and [extraction_descriptions.py](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/packages/engineering-model/src/powerforge_engineering_model/extraction_descriptions.py). Use historical eligibility rules only where consistent with §1 and §3. Supersede any bypass or per-page dispatch in [phase-6.5-extraction-routing.md](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/docs/specs/phase-6.5-extraction-routing.md).
+The investigation pinned the registry and guidance inputs in [registry.py](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/packages/engineering-model/src/powerforge_engineering_model/registry.py) and [extraction_descriptions.py](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/packages/engineering-model/src/powerforge_engineering_model/extraction_descriptions.py). Appendix B.2 describes current production ownership. Use historical eligibility rules only where consistent with §1 and §3. Supersede any bypass or per-page dispatch in [phase-6.5-extraction-routing.md](https://github.com/adilzafar66/PowerForge/blob/8e8d78d39294c8a11759c70fa672fa67e7cab837/docs/specs/phase-6.5-extraction-routing.md).
 
 ## 10. Acceptance and release controls
 
@@ -1376,7 +1376,7 @@ Review the complete document and return the engineering review proposal in the r
 Each numbered block gives native text followed by its lossless page image.
 ```
 
-## Appendix B. Extraction instructions and overrides
+## Appendix B. Extraction instructions and guidance
 
 ### B.1 Stage 2 instruction prefix
 
@@ -1482,120 +1482,22 @@ Use decimal strings for non-integer numbers. Return only the structured assertio
 collection.
 ```
 
-### B.2 Effective profile overrides
+### B.2 Consolidated equipment guidance
 
-Parse as TOML. This block incorporates the H.11D replacement for `LV_BREAKER.catalog_number`. It defines four changes to equipment guidance and seventeen attribute notes. Use the parsed strings verbatim. Retain the registry defaults for every unlisted field.
+[registry-guidance.json](../../packages/extraction/src/powerforge_extraction/configuration/resources/registry-guidance.json)
+is the authoritative resource. Each of the 20 equipment types has a recognition
+description, extraction guidance and notes keyed by canonical attribute.
+The recognition rows are inserted in resource order into Appendix A.1.
+Stage 2 projects the canonical field metadata in engineering registry order,
+using these notes and the equipment-specific guidance verbatim. Retain a
+line feed for each line break inside a guidance string. The registry API uses
+the same notes for the equipment editor.
 
-```toml
-[SYNCHRONOUS_GENERATOR]
-replace_guidance = '''
-Distinguish the generator set from its alternator, engine and
-accessories. Use applicable alternator data to establish generator
-electrical characteristics. Associate ratings, reactance and
-resistance reference bases, winding configurations and test
-conditions with their respective operating points. When rated
-speed is not stated, it may be calculated using n = 120f/P when
-rated electrical frequency and magnetic pole count are established.'''
-
-[SYNCHRONOUS_GENERATOR.notes]
-manufacturer = '''
-Manufacturer of the complete generator set, distinct from the
-alternator manufacturer, engine manufacturer and supplier.'''
-model = '''
-Complete generator-set model or series identifier, distinct from
-the alternator and engine model identifiers.'''
-rated_apparent_power = '''
-Rated electrical apparent power of the generator at the stated
-operating duty. Preserve distinct duty ratings and distinguish
-them from the alternator reactance reference base.'''
-
-[TWO_WINDING_TRANSFORMER]
-append_guidance = '''
-Preserve each documented winding configuration and its associated
-ratings, even when the selected configuration is unknown.
-Distinguish nominal winding voltages from tap voltages and
-associate each power rating with its applicable cooling stage
-and temperature rise.'''
-
-[TWO_WINDING_TRANSFORMER.notes]
-primary_voltage = '''
-Nominal primary winding voltage, line-to-line for three-phase
-transformers. Extract each documented nominal voltage configuration
-separately, distinguishing it from tap voltages.'''
-secondary_voltage = '''
-Nominal secondary winding voltage, line-to-line for three-phase
-transformers. Extract each documented nominal voltage configuration
-separately, distinguishing it from tap voltages.'''
-rated_apparent_power = '''
-Base rated apparent power of the transformer. Preserve applicable
-cooling class and temperature-rise conditions and distinguish
-forced-air capacity.'''
-positive_sequence_impedance = '''
-Positive-sequence or conventional short-circuit impedance.
-Preserve the applicable power base, reference temperature,
-tolerance and design or measured status where established.'''
-cooling_class = '''
-Transformer cooling designation for each specified cooling stage.
-Distinguish the cooling designation from the insulating fluid type.'''
-
-[LV_BREAKER]
-replace_guidance = '''
-Interpret breaker schedules, bills of materials, model-specific
-rating tables and trip-unit information together. Match each
-breaker to its designated circuit, position and associated
-component entries. Distinguish device-specific ratings from
-shared component ratings. Interpret AMP/P, AF, AT and AS
-according to the source context. Preserve the relationship
-between linked poles and their common breaker designation.
-Available catalogue configurations do not independently
-establish the supplied configuration.'''
-
-[LV_BREAKER.notes]
-manufacturer = '''
-Manufacturer of the breaker. Establish applicability independently
-of the enclosing assembly's manufacturer or drawing supplier.'''
-model = '''
-Breaker model or series identifier, preserving meaningful variant
-designations. Distinguish from the trip-unit model.'''
-catalog_number = '''Extract the catalogue number or product identifier exactly as printed for the selected device, even if it is incomplete relative to the manufacturer's full ordering format. Do not invent missing suffixes or options. Identify whether the printed code represents the complete breaker or a separately specified frame. A generic product family or an unselected catalogue example does not establish the selected device identifier.'''
-trip_rating = '''
-Rated trip current of the breaker (AT). Interpret scheduled
-breaker ampere ratings where the context establishes the trip
-rating. Distinguish from frame rating, sensor rating and
-adjustable long-time pickup.'''
-pole_count = '''
-Number of poles of the individual breaker. Interpret the pole designation and linked
-circuit positions together. Do not infer pole count from system
-phase count alone.'''
-trip_unit_model = '''
-Complete trip-unit model or series identifier, including applicable
-protection-function designations and meaningful suffixes.
-Distinguish from the breaker frame and separate accessory codes.'''
-trip_unit_type = '''
-Protection technology of the installed trip unit. Use applicable
-model designations, protection functions and release information
-where they establish the technology. Select NONE only when the
-absence of a trip unit is established.'''
-
-[BUS.notes]
-bus_type = '''
-Type of the recognized electrical assembly or section, based on
-its specific designation, construction and function. Distinguish
-individual distribution sections from their enclosing lineup.'''
-continuous_current_rating = '''
-Rated continuous current of the bus or assembly. Preserve
-separately stated physical bus ratings and assembly system
-ampacities with their respective conditions. Distinguish both
-from main-device frame and trip ratings.'''
-
-[DOUBLE_THROW_SWITCH]
-replace_guidance = '''
-Associate switch ratings and operating characteristics with the
-selected configuration. Distinguish transfer, bypass and isolation
-functions, switched and solid neutrals, and standard versus
-optional accessories. Preserve applicable conditions governing
-withstand-and-closing ratings.'''
-```
+I.7G.5A incorporated the qualified replacements and additions directly into
+the guidance resource. The projected Stage 2 registry digest below matches
+the pre-consolidation projection. Generation and exact-input count bytes,
+fingerprints, request identities, version identifiers and authorization
+bindings are preserved.
 
 ## Appendix C. Provider schemas
 
@@ -2274,14 +2176,15 @@ Each JSON block is the complete value of the request's `text` field. Retain sche
 
 ### C.3 Resource checks
 
-Full SHA-256 digests of UTF-8 text or canonical JSON. The override digest covers the parsed effective TOML object. These checks identify the static resources, independent of any project document.
+Full SHA-256 digests of UTF-8 text or canonical JSON. The guidance digest covers the parsed resource. The Stage 2 projection digest covers the mapping from equipment key to the pair of exact guidance text and serialized registry fields. These checks identify the static resources independently of any project document.
 
 | Resource | SHA-256 |
 |---|---|
 | Stage 1 instructions | `d6808ce2d0343c8c802f9f52df0482ac2e4c40d1e7ca85f4f459e815b20cf153` |
 | Stage 1 preamble | `621757347f3e1eca75905dc87f69120af6383705974f7bbe5011ee31863653dc` |
 | Stage 2 prefix | `95baca3374684e30825b35515ba195527818a203eeb57633402eff2916c96714` |
-| Effective overrides | `1b06e879bee34b908651f06ea7ce1629d3760032d913d738b7c89fabf89ecf90` |
+| Consolidated equipment guidance | `7af3981b49cec5a4546f703d87fc72a8407cba8eaf3e20ce4f6f7921e53597b3` |
+| Stage 2 registry projection | `7bf3ceeca416ae038fbb7c2412d2ae3b545d22f48c7c814cb0d480308ddee62f` |
 | Stage 1 text object | `92e609bd1de4de97021743e1abb8a0f9afdd3b15600b12ea6054ae84124ef342` |
 | Stage 2 text object | `07cbcb7ec0fd1eb060f599a48a0316f566bbe53eaa5e340a79bf18c6d26e72ca` |
 

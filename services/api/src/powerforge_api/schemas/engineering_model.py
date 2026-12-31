@@ -1,6 +1,6 @@
 """Read-only registry API contracts; forms consume the canonical domain metadata."""
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 from powerforge_engineering_model.definitions import (
     NumericConstraints,
@@ -12,8 +12,6 @@ from powerforge_engineering_model.enums import AttributeValueType, EquipmentType
 
 
 class AttributeDefinitionResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
     key: str
     display_name: str
     value_type: AttributeValueType

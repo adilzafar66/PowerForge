@@ -1,21 +1,16 @@
 """Versioned resources for Phase 6.5R Revision 2.0."""
 
 import json
-import tomllib
 from dataclasses import asdict, dataclass
 from importlib.resources import files
 
 from powerforge_ai.serialization import canonical_json, content_hash, identity_hash
 from powerforge_ai.transport.providers import adapter
-from powerforge_engineering_model.extraction_descriptions import (
-    EQUIPMENT_DESCRIPTIONS,
-    EQUIPMENT_EXTRACTION_GUIDANCE,
-)
 from powerforge_engineering_model.registry import (
-    get_equipment_definition,
     list_equipment_definitions,
     supported_input_units,
 )
+from powerforge_extraction.configuration.guidance import GUIDANCE
 from powerforge_extraction.configuration.versions import (
     ADMISSION_VERSION,
     ATTRIBUTES_SCHEMA_VERSION,
@@ -42,7 +37,10 @@ def _text(name: str) -> str:
     return _RESOURCE_FILES.joinpath(name).read_bytes().decode("utf-8")
 
 
-RECOGNITION_PROMPT = _text("recognition.txt")
+RECOGNITION_PROMPT = _text("recognition.txt").replace(
+    "{equipment_recognition_guidance}",
+    "\n".join(f"{key}: {entry['recognition']}" for key, entry in GUIDANCE.items()),
+)
 RECOGNITION_USER = _text("recognition_user.txt")
 ATTRIBUTE_PROMPT = _text("attributes.txt")
 EQUIPMENT_HEADER = "\nEquipment guidance\n"
@@ -98,55 +96,31 @@ def response_schema(stage: str) -> dict:
     return json.loads(_text(name))
 
 
-def _registry(equipment_type, overrides):
-    definition = get_equipment_definition(equipment_type)
-    override = overrides.get(definition.key, {})
-    guidance = override.get(
-        "replace_guidance",
-        EQUIPMENT_EXTRACTION_GUIDANCE.get(definition.key, EQUIPMENT_DESCRIPTIONS[definition.key]),
-    )
-    if "append_guidance" in override:
-        guidance += "\n" + override["append_guidance"]
-    notes = override.get("notes", {})
-    keys = [field.key for field in definition.attributes]
-    if len(set(keys)) != len(keys) or not notes.keys() <= set(keys):
-        raise ValueError("Unknown or duplicate registry attribute")
-    fields = [
-        {
-            "key": field.key,
-            "type": field.value_type,
-            "unit": field.canonical_unit,
-            "supported_units": supported_input_units(definition.key, field.key),
-            "allowed_values": field.allowed_values,
-            "notes": notes.get(field.key, field.notes),
-        }
-        for field in definition.attributes
-    ]
-    return guidance, fields
-
-
-def _effective_registry():
+def _effective_registry() -> dict[str, tuple[str, str]]:
     definitions = list_equipment_definitions()
     schema = response_schema("recognition")
     allowed = schema["$defs"]["RefinedItem"]["properties"]["equipment_type"]["enum"]
     if set(allowed) != {"OTHER", *(definition.key for definition in definitions)}:
         raise ValueError("The pinned recognition schema differs from the engineering registry")
-    overrides = tomllib.loads(_text("overrides.toml"))
-    if not overrides.keys() <= {definition.key for definition in definitions}:
-        raise ValueError("Unknown equipment override")
-    for override in overrides.values():
-        if (
-            not override.keys() <= {"replace_guidance", "append_guidance", "notes"}
-            or {"replace_guidance", "append_guidance"} <= override.keys()
-        ):
-            raise ValueError("Conflicting or unknown registry override")
-    return {definition.key: _registry(definition.key, overrides) for definition in definitions}
+    projected = {}
+    for definition in definitions:
+        entry = GUIDANCE[definition.key]
+        fields = [
+            {
+                "key": field.key,
+                "type": field.value_type,
+                "unit": field.canonical_unit,
+                "supported_units": supported_input_units(definition.key, field.key),
+                "allowed_values": field.allowed_values,
+                "notes": entry["notes"][field.key],
+            }
+            for field in definition.attributes
+        ]
+        projected[definition.key] = entry["extraction"], canonical_json(fields)
+    return projected
 
 
-# Freeze the registry projection on import. No overlay or user setting affects this profile.
-_EFFECTIVE: dict[str, tuple[str, str]] = {
-    key: (guide, canonical_json(fields)) for key, (guide, fields) in _effective_registry().items()
-}
+_EFFECTIVE = _effective_registry()
 
 
 def attribute_instructions(equipment_type: str, *, shared: bool = False) -> str:
