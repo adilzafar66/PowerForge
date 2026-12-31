@@ -310,11 +310,11 @@ def lifecycle(runtime, monkeypatch, request):
     monkeypatch.setattr(extraction_tasks, "response_audit_writer", lambda *_: audit)
     monkeypatch.setattr(fake_document_extraction, "FakeDocumentExtraction", lambda _: provider)
 
-    def launch_documents(count):
+    def launch_documents(count, *, ceiling="1"):
         project, revision, ids = sources(runtime, count)
         selection = launch.ExtractionSelection(
             documents=[launch.Selection(revision_document_id=i, pages=(1,)) for i in ids],
-            ceiling_usd=Decimal("1"),
+            ceiling_usd=Decimal(ceiling),
         )
         with factory.begin() as session:
             preview = launch.preview_operation(
@@ -395,9 +395,43 @@ def test_notifications_honor_committed_cancellation(runtime, lifecycle):
 
 @pytest.mark.parametrize("lifecycle", [{"extraction_max_concurrent_per_run": 1}], indirect=True)
 def test_completion_wakes_work_waiting_for_a_generation_slot(runtime, lifecycle):
-    messages, _, provider, launch_documents, deliver, _ = lifecycle
+    messages, _, provider, launch_documents, deliver, control_worker = lifecycle
     _, _, operation = launch_documents(1)
     for _ in range(3):  # Authorization notification, recognition job, completion notification.
+        deliver(messages.get_nowait())
+    first = messages.get_nowait()
+    assert messages.empty()
+    provider.entered, provider.release = threading.Event(), threading.Event()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        active = pool.submit(deliver, first)
+        try:
+            assert provider.entered.wait(8)
+            # A delayed notification from another operation cannot open this document's slot.
+            for _ in range(10):
+                control_worker.advance_extraction.run(str(uuid4()))
+            assert len(provider.counted) == len(provider.generated) == 2
+            assert messages.empty()
+        finally:
+            provider.release.set()
+        active.result(timeout=10)
+    deliver(messages.get_nowait())
+    deliver(messages.get_nowait())
+    deliver(messages.get_nowait())
+    assert status(runtime, operation)["phase"] == "settled"
+    assert len(provider.counted) == len(provider.generated) == 3
+
+
+def test_unrelated_notifications_leave_budget_waiter_asleep(runtime, lifecycle):
+    messages, _, provider, launch_documents, deliver, control_worker = lifecycle
+    _, _, unrelated = launch_documents(1)
+    while not messages.empty():
+        deliver(messages.get_nowait())
+    assert status(runtime, unrelated)["phase"] == "settled"
+    provider.counted.clear()
+    provider.generated.clear()
+
+    _, _, operation = launch_documents(1, ceiling="0.18")
+    for _ in range(3):
         deliver(messages.get_nowait())
     first, waiting = messages.get_nowait(), messages.get_nowait()
     provider.entered, provider.release = threading.Event(), threading.Event()
@@ -407,7 +441,11 @@ def test_completion_wakes_work_waiting_for_a_generation_slot(runtime, lifecycle)
             assert provider.entered.wait(8)
             deliver(waiting)
             assert len(provider.counted) == 3 and len(provider.generated) == 2
+            reads = len(runtime[1].calls_for("get"))
+            for _ in range(10):
+                control_worker.advance_extraction.run(str(unrelated))
             assert messages.empty()
+            assert len(runtime[1].calls_for("get")) == reads
         finally:
             provider.release.set()
         active.result(timeout=10)
@@ -417,6 +455,23 @@ def test_completion_wakes_work_waiting_for_a_generation_slot(runtime, lifecycle)
     deliver(messages.get_nowait())
     assert status(runtime, operation)["phase"] == "settled"
     assert len(provider.counted) == len(provider.generated) == 3
+
+
+@pytest.mark.parametrize("lifecycle", [{"extraction_max_concurrent_global": 1}], indirect=True)
+def test_queued_delivery_occupies_global_slot_until_completion(runtime, lifecycle):
+    messages, _, provider, launch_documents, deliver, control_worker = lifecycle
+    _, _, operation = launch_documents(2)
+    deliver(messages.get_nowait())
+    first = messages.get_nowait()
+    for _ in range(3):
+        control_worker.advance_extraction.run(str(operation))
+    assert messages.empty()
+    deliver(first)
+    for _ in range(11):
+        deliver(messages.get_nowait())
+    assert messages.empty()
+    assert status(runtime, operation)["phase"] == "settled"
+    assert len(provider.counted) == len(provider.generated) == 6
 
 
 def test_periodic_recovery_handles_a_lost_launch_and_completion(runtime, lifecycle):

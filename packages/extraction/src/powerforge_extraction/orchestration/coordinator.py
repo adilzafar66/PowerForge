@@ -30,6 +30,7 @@ from powerforge_extraction.orchestration.dependencies import (
     latest_units,
     retryable_keys,
 )
+from powerforge_extraction.orchestration.dispatch import ready_provider_delivery_ids
 from powerforge_extraction.persistence.controls import (
     RunExecution,
     UnitExecution,
@@ -535,24 +536,36 @@ class ExtractionCoordinator:
         self, enqueue: Enqueue, limit: int = 100, *, purpose: str | None = "EXTRACTION"
     ) -> int:
         now = self.now()
-        rows = list(
-            self.session.scalars(
-                select(UnitExecution)
-                .join(ExtractionWorkUnit, ExtractionWorkUnit.id == UnitExecution.work_unit_id)
-                .join(ExtractionRun, ExtractionRun.id == UnitExecution.run_id)
-                .where(
-                    ExtractionWorkUnit.status == US.PENDING,
-                    ExtractionRun.status.in_(ACTIVE),
-                    UnitExecution.available_at <= now,
-                    UnitExecution.dispatch_after <= now,
-                    dependency_ready(),
-                    True if purpose is None else ExtractionRun.execution_purpose == purpose,
-                )
-                .order_by(UnitExecution.dispatch_after, UnitExecution.work_unit_id)
-                .limit(limit)
-                .with_for_update(of=UnitExecution, skip_locked=True)
+        ready = (
+            select(UnitExecution)
+            .join(ExtractionWorkUnit, ExtractionWorkUnit.id == UnitExecution.work_unit_id)
+            .join(ExtractionRun, ExtractionRun.id == UnitExecution.run_id)
+            .where(
+                ExtractionWorkUnit.status == US.PENDING,
+                ExtractionRun.status.in_(ACTIVE),
+                UnitExecution.available_at <= now,
+                UnitExecution.dispatch_after <= now,
+                dependency_ready(),
+                True if purpose is None else ExtractionRun.execution_purpose == purpose,
             )
+            .order_by(UnitExecution.dispatch_after, UnitExecution.work_unit_id)
         )
+        locked = ready.with_for_update(of=UnitExecution, skip_locked=True)
+        rows = []
+        if purpose in (None, "EXTRACTION"):
+            selected = ready_provider_delivery_ids(self.session, self.settings, ready, now, limit)
+            if selected:
+                rows.extend(
+                    self.session.scalars(locked.where(UnitExecution.work_unit_id.in_(selected)))
+                )
+        if purpose != "EXTRACTION" and len(rows) < limit:
+            rows.extend(
+                self.session.scalars(
+                    locked.where(ExtractionRun.execution_purpose != "EXTRACTION").limit(
+                        limit - len(rows)
+                    )
+                )
+            )
         sent = 0
         for delivery in rows:
             delivery.dispatch_after = now + timedelta(

@@ -35,6 +35,12 @@ work from the PostgreSQL delivery records. Keep the recovery scheduler
 running. Its default 15-second interval covers lost notifications,
 interrupted attempts and receipt reconciliation.
 
+Dispatch accounts for work already queued or running before publishing new
+provider jobs. It honors global and per-document slots and checks the pinned
+budget and outstanding reservations for jobs with exact counts. A temporarily
+blocked job can remain ready in PostgreSQL without repeatedly rebuilding its
+request. Workers still make the final admission and spending decisions.
+
 To diagnose **Preparing extraction**, check `attribute extraction planned`
 on the control worker. Its `recognition_wait_ms`, `source_load_ms`,
 `planning_ms` and `enqueue_records_ms` distinguish the wait for control from

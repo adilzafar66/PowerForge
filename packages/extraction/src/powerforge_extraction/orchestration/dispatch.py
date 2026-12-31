@@ -1,6 +1,7 @@
 """Document execution using the existing work-unit outbox, leases and usage records."""
 
 import logging
+from collections import Counter, defaultdict
 from datetime import timedelta
 from decimal import Decimal
 from time import monotonic
@@ -254,6 +255,96 @@ def exposure(session, operation_id):
         elif reserved is not None:
             outstanding += reserved
     return spent, outstanding
+
+
+def ready_provider_delivery_ids(session, settings, ready, timestamp, limit):
+    """Screen queue wake-ups without changing the worker's authoritative admission checks."""
+    # Serialize queue selection across control consumers, without blocking provider settlement.
+    if not session.scalar(select(func.pg_try_advisory_xact_lock(6006003))):
+        return []
+
+    def with_operation(query):
+        return (
+            query.join(
+                OperationItem,
+                (OperationItem.extraction_run_id == ExtractionRun.id)
+                & OperationItem.owns_extraction,
+            )
+            .join(ExtractionOperation, ExtractionOperation.id == OperationItem.operation_id)
+            .outerjoin(DISPATCH, DISPATCH.c.work_unit_id == ExtractionWorkUnit.id)
+            .where(
+                ExtractionRun.execution_purpose == "EXTRACTION",
+                ExtractionOperation.policy["workflow"].astext == WORKFLOW_VERSION,
+            )
+        )
+
+    busy = session.execute(
+        with_operation(
+            select(
+                ExtractionRun.document_id,
+                ExtractionWorkUnit.stage,
+                ExtractionWorkUnit.status,
+                ExtractionOperation,
+                DISPATCH.c.input_tokens,
+            )
+            .select_from(UnitExecution)
+            .join(ExtractionWorkUnit, ExtractionWorkUnit.id == UnitExecution.work_unit_id)
+            .join(ExtractionRun, ExtractionRun.id == UnitExecution.run_id)
+        ).where(
+            ExtractionRun.status.in_(ACTIVE),
+            (ExtractionWorkUnit.status == US.RUNNING)
+            | (
+                (ExtractionWorkUnit.status == US.PENDING)
+                & (
+                    (
+                        UnitExecution.dispatched_at.is_not(None)
+                        & (UnitExecution.dispatch_after > timestamp)
+                    )
+                    | (DISPATCH.c.input_tokens.is_(None) & (DISPATCH.c.count_deadline > timestamp))
+                )
+            ),
+        )
+    ).all()
+    slots = min(limit, settings.extraction_max_concurrent_global - len(busy))
+    if slots <= 0:
+        return []
+    by_document = Counter(row.document_id for row in busy)
+    queued_reservations = defaultdict(Decimal)
+    for _, stage, status, operation, tokens in busy:
+        if status == US.PENDING and tokens is not None:
+            queued_reservations[operation.id] += pinned_stage(operation.policy, stage).reserve(
+                tokens
+            )
+
+    exposure_by_operation = {}
+    selected = []
+    candidates = with_operation(
+        ready.add_columns(
+            ExtractionRun.document_id,
+            ExtractionWorkUnit.stage,
+            ExtractionOperation,
+            DISPATCH.c.input_tokens,
+        )
+    ).where((DISPATCH.c.count_deadline.is_(None)) | DISPATCH.c.input_tokens.is_not(None))
+    for delivery, document_id, stage, operation, tokens in session.execute(candidates):
+        if by_document[document_id] >= settings.extraction_max_concurrent_per_run:
+            continue
+        if tokens is not None and not operation.cancel_requested_at:
+            if operation.id not in exposure_by_operation:
+                exposure_by_operation[operation.id] = exposure(session, operation.id)
+            spent, outstanding = exposure_by_operation[operation.id]
+            amount = pinned_stage(operation.policy, stage).reserve(tokens)
+            spendable = Decimal(operation.policy["ceiling_usd"]) - spent
+            if amount <= spendable:
+                if amount + outstanding + queued_reservations[operation.id] > spendable:
+                    continue
+                queued_reservations[operation.id] += amount
+            # Permanently unaffordable jobs still need the normal terminal budget hold.
+        selected.append(delivery.work_unit_id)
+        by_document[document_id] += 1
+        if len(selected) == slots:
+            break
+    return selected
 
 
 def _count_start(session, settings, unit_id, request):
