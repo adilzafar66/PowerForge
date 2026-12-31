@@ -235,7 +235,7 @@
     }
   },
   "CABLE": {
-    "recognition": "Electrical cable or cable run described by its construction.",
+    "recognition": "An electrical cable circuit. Recognize parallel cable runs or\nsets serving the same circuit as one individual occurrence.",
     "extraction": "Interpret cable construction, conductor count, phase arrangement and parallel sets together. Distinguish individual cable characteristics from those of the complete installed circuit. Associate ampacity and sequence impedance with the applicable cable arrangement and installation conditions. Do not substitute cumulative conductor length or combined parallel-circuit impedance for individual route length or single-set impedance.",
     "notes": {
       "manufacturer": "Manufacturer of the cable.",

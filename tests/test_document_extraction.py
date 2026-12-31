@@ -23,6 +23,7 @@ from powerforge_extraction.attributes.routing import (
     VerifiedConfiguration,
     plan_extraction,
 )
+from powerforge_extraction.configuration import profile as extraction_profile
 from powerforge_extraction.configuration.guidance import GUIDANCE, _load_guidance
 from powerforge_extraction.configuration.profile import (
     ATTRIBUTE_PROMPT,
@@ -35,6 +36,7 @@ from powerforge_extraction.configuration.profile import (
     RESPONSE_NAMES,
     SHARED_SENTENCE,
     attribute_instructions,
+    recognition_instructions,
     response_schema,
 )
 from powerforge_extraction.configuration.versions import BATCH_VERSION
@@ -158,11 +160,11 @@ def _content(request):
 
 
 def test_normative_resources_and_catalogue_note():
-    assert PROFILE.recognition_prompt_version == "recognition-v1"
+    assert PROFILE.recognition_prompt_version == "recognition-v2"
     assert PROFILE.attribute_prompt_version == "attributes-v1"
     assert PROFILE.attribute_schema_version == "attributes-schema-v1"
     assert content_hash(RECOGNITION_PROMPT) == (
-        "d6808ce2d0343c8c802f9f52df0482ac2e4c40d1e7ca85f4f459e815b20cf153"
+        "0a62fb9f56b982a63d68e6299f2234f5dfbd324ab7a63b2ae7f888d9b7463308"
     )
     assert content_hash(RECOGNITION_USER) == (
         "621757347f3e1eca75905dc87f69120af6383705974f7bbe5011ee31863653dc"
@@ -181,7 +183,7 @@ def test_normative_resources_and_catalogue_note():
         )
     ) == ("07cbcb7ec0fd1eb060f599a48a0316f566bbe53eaa5e340a79bf18c6d26e72ca")
     assert identity_hash(GUIDANCE) == (
-        "7af3981b49cec5a4546f703d87fc72a8407cba8eaf3e20ce4f6f7921e53597b3"
+        "63cfef3470e95b06a2df8b53fd0cf36d9fe9b7982fd7729097ce060663558940"
     )
     projection = {
         key: attribute_instructions(key)
@@ -237,9 +239,26 @@ def test_normative_resources_and_catalogue_note():
     )
 
 
-def test_extraction_v1_keeps_the_qualified_fingerprint_namespace():
+def test_extraction_v1_keeps_the_qualified_fingerprint_namespace(monkeypatch):
     assert PROFILE.key == "extraction-v1"
-    assert PROFILE.fingerprint == HISTORICAL_PROFILE.fingerprint
+    cable = (
+        "An electrical cable circuit. Recognize parallel cable runs or\n"
+        "sets serving the same circuit as one individual occurrence."
+    )
+    for partial in (False, True):
+        assert f"\nCABLE: {cable}\n" in recognition_instructions(partial)[0]
+    previous = replace(PROFILE, recognition_prompt_version="recognition-v1")
+    with monkeypatch.context() as patch:
+        prior_prompt = RECOGNITION_PROMPT.replace(
+            cable, "Electrical cable or cable run described by its construction."
+        )
+        assert content_hash(prior_prompt) == (
+            "d6808ce2d0343c8c802f9f52df0482ac2e4c40d1e7ca85f4f459e815b20cf153"
+        )
+        patch.setattr(extraction_profile, "RECOGNITION_PROMPT", prior_prompt)
+        assert previous.fingerprint == HISTORICAL_PROFILE.fingerprint
+        previous_fingerprint = previous.fingerprint
+    assert PROFILE.fingerprint != previous_fingerprint
     assert replace(PROFILE, attribute_prompt_version="attributes-v2").fingerprint != (
         PROFILE.fingerprint
     )
@@ -295,7 +314,7 @@ def test_document_request_and_original_selected_pages(source):
     assert subset.scope_digest != full.scope_digest and subset.identity != full.identity
     scoped = json.loads(subset.wire)["instructions"]
     assert content_hash(scoped) == (
-        "150c16554d596b02b359ac6f968158a84ee6c586b5562ddac651dde9e32ba574"
+        "7f079fb2829ee8092986d7556ad141f780f8eeca4dbbde651c76d2060c76e576"
     )
     assert json.loads(subset.count_wire)["instructions"] == scoped
     assert "Omitted pages are unavailable." in scoped

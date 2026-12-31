@@ -8,7 +8,7 @@ ADMISSION_VERSION = "admission-v1"
 BATCH_VERSION = "batching-v1"
 
 # Provider inputs and output contracts
-RECOGNITION_VERSION = "recognition-v1"
+RECOGNITION_VERSION = "recognition-v2"
 RECOGNITION_SCHEMA_VERSION = "recognition-schema-v1"
 SELECTED_PAGE_RECOGNITION_VERSION = "selected-page-recognition-v1"
 ATTRIBUTES_VERSION = "attributes-v1"

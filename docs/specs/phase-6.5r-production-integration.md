@@ -1354,6 +1354,14 @@ document and sealing the plan took 12–21 ms. These measurements exclude
 provider inference and browser polling and do not establish performance for
 dense schedules or a busy control queue.
 
+### I.7G.5C Cable circuit recognition
+
+Stage 1 treats parallel cable runs or sets serving the same electrical
+circuit as one individual occurrence. The recognition instructions advance
+to `recognition-v2` for both full-document and selected-page requests. This
+changes the profile fingerprint for new authorizations. Drain active
+extraction operations before deploying the revised recognition prompt.
+
 ## Appendix A. Recognition instructions
 
 The following blocks are normative. Use LF line endings and omit the final display newline from both blocks. Preserve the registry guide and its order.
@@ -1381,7 +1389,8 @@ OVERCURRENT_RELAY: Relay sensing overcurrent and issuing a protective trip.
 FUSE: Overcurrent protective device with a fusible element. Include explicitly identified upstream utility protection. An unknown number of physical fuse elements does not prevent recognition of an established protective device. Do not invent individual fuse elements or quantities.
 SINGLE_THROW_SWITCH: Switch with one available connected position per pole.
 DOUBLE_THROW_SWITCH: Switch selecting between two connected positions.
-CABLE: Electrical cable or cable run described by its construction.
+CABLE: An electrical cable circuit. Recognize parallel cable runs or
+sets serving the same circuit as one individual occurrence.
 CT: Current transformer for measurement or protection.
 INDUCTION_MOTOR: AC induction motor delivering mechanical shaft power.
 STATIC_LOAD: Individual non-rotating electrical load or equivalent.
@@ -2205,10 +2214,10 @@ Full SHA-256 digests of UTF-8 text or canonical JSON. The guidance digest covers
 
 | Resource | SHA-256 |
 |---|---|
-| Stage 1 instructions | `d6808ce2d0343c8c802f9f52df0482ac2e4c40d1e7ca85f4f459e815b20cf153` |
+| Stage 1 instructions | `0a62fb9f56b982a63d68e6299f2234f5dfbd324ab7a63b2ae7f888d9b7463308` |
 | Stage 1 preamble | `621757347f3e1eca75905dc87f69120af6383705974f7bbe5011ee31863653dc` |
 | Stage 2 prefix | `95baca3374684e30825b35515ba195527818a203eeb57633402eff2916c96714` |
-| Consolidated equipment guidance | `7af3981b49cec5a4546f703d87fc72a8407cba8eaf3e20ce4f6f7921e53597b3` |
+| Consolidated equipment guidance | `63cfef3470e95b06a2df8b53fd0cf36d9fe9b7982fd7729097ce060663558940` |
 | Stage 2 registry projection | `7bf3ceeca416ae038fbb7c2412d2ae3b545d22f48c7c814cb0d480308ddee62f` |
 | Stage 1 text object | `92e609bd1de4de97021743e1abb8a0f9afdd3b15600b12ea6054ae84124ef342` |
 | Stage 2 text object | `07cbcb7ec0fd1eb060f599a48a0316f566bbe53eaa5e340a79bf18c6d26e72ca` |
