@@ -2375,8 +2375,10 @@ The first isolated integration run exposed an existing settlement limitation:
 a 6 ms backward database clock step produced a negative duration that the
 usage constraint rejected. A controlled replay on `9a16d3d` reproduced the
 failure and verified that recovery settled the retained receipt without
-resending the request once the clock was back in order. Settlement behavior
-remains outside this naming milestone.
+resending the request once the clock was back in order. A follow-up fix
+bounds the recorded finish at the attempt start if the database clock
+moves behind it. This records zero elapsed time in that case and allows
+settlement to commit. Lease eligibility still uses the database clock.
 
 #### Extraction v1 version baseline
 

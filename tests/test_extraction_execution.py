@@ -38,6 +38,7 @@ from powerforge_extraction.orchestration import dispatch as execute
 from powerforge_extraction.orchestration import launch, recovery
 from powerforge_extraction.orchestration.coordinator import ExtractionCoordinator
 from powerforge_extraction.persistence.models import (
+    ExtractionAICall,
     ExtractionRun,
     ExtractionWorkUnit,
 )
@@ -879,6 +880,44 @@ def test_receipt_recovers_after_interrupted_publication(runtime, monkeypatch):
     control(runtime, op)
     assert len(provider.generated) == 1
     assert len(jobs(runtime, op, "ATTRIBUTE_EXTRACTION")) == 1
+
+
+@pytest.mark.parametrize("recover_receipt", [False, True])
+def test_settlement_survives_a_backward_clock_step(runtime, monkeypatch, recover_receipt):
+    op = start(runtime)
+    (job,) = jobs(runtime, op)
+    provider = Provider(rows=[])
+    settle = execute._settle
+
+    def settle_with_clock_step(session, settings, unit_id, *args):
+        work = session.get(ExtractionWorkUnit, unit_id)
+        shifted_time = work.started_at - timedelta(milliseconds=6)
+        with monkeypatch.context() as patch:
+            patch.setattr(execute, "now", lambda _: shifted_time)
+            return settle(session, settings, unit_id, *args)
+
+    if recover_receipt:
+        with monkeypatch.context() as patch:
+            patch.setattr(execute, "_settle", Mock(side_effect=RuntimeError("interrupted")))
+            with pytest.raises(RuntimeError, match="interrupted"):
+                worker(runtime, job, provider)
+        monkeypatch.setattr(recovery, "_settle", settle_with_clock_step)
+        control(runtime, op)
+    else:
+        monkeypatch.setattr(execute, "_settle", settle_with_clock_step)
+        worker(runtime, job, provider)
+        control(runtime, op)
+
+    with runtime[0]() as session:
+        work = session.get(ExtractionWorkUnit, job.id)
+        call = session.scalars(select(ExtractionAICall).filter_by(work_unit_id=job.id)).one()
+        assert work.status == "COMPLETED"
+        assert work.finished_at == call.finished_at == call.started_at
+        assert call.duration_ms == 0
+        assert execute._ledger(session, job.id)["settled_usd"] == call.estimated_cost_usd > 0
+    worker(runtime, job, provider)
+    assert status(runtime, op)["phase"] == "settled"
+    assert len(provider.generated) == len(provider.counted) == 1
 
 
 def test_capacity_empty_and_revoked_documents_do_not_dispatch_stage_two(runtime):

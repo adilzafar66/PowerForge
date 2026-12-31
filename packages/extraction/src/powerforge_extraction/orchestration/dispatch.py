@@ -510,6 +510,9 @@ def _settle(session, settings, unit_id, request, raw, token):
         and _allowed(session, settings, binding)
     )
     if usable:
+        # A backward wall-clock step can make elapsed time negative. Bound the
+        # recorded finish without changing the clock used for the lease check.
+        finished_at = max(timestamp, work.started_at)
         session.execute(
             text("SELECT set_config('powerforge.extraction_lease_token',:token,true)"),
             {"token": str(token)},
@@ -527,7 +530,7 @@ def _settle(session, settings, unit_id, request, raw, token):
             request,
             raw,
             audit,
-            finished_at=timestamp,
+            finished_at=finished_at,
             telemetry=ExtractionAICall(
                 run_id=run.id,
                 document_id=run.document_id,
@@ -546,8 +549,8 @@ def _settle(session, settings, unit_id, request, raw, token):
                 else PROFILE.key,
                 outcome=AICallOutcome.SUCCEEDED,
                 started_at=work.started_at,
-                finished_at=timestamp,
-                duration_ms=int((timestamp - work.started_at).total_seconds() * 1000),
+                finished_at=finished_at,
+                duration_ms=int((finished_at - work.started_at).total_seconds() * 1000),
                 input_tokens=usage.input_tokens,
                 cached_input_tokens=usage.cached_tokens,
                 output_tokens=usage.output_tokens,
