@@ -6,7 +6,7 @@ import { operationDetail } from "@/lib/extraction-operations";
 
 it("keeps recognition and extraction progress separate and offers no retry", () => {
   const input = {
-    id: "operation", workflow: "unified-document-v1", phase: "active", created_at: "",
+    id: "operation", workflow: "document-extraction-v1", phase: "active", created_at: "",
     ceiling_usd: "1", settled_usd: "0.12", reserved_usd: "0.22", remaining_usd: "0.66",
     cancel_requested: false,
     items: [{

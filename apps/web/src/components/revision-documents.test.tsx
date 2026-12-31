@@ -590,7 +590,7 @@ describe("RevisionDocuments rows", () => {
       processing_run_id: "processing-1", created_at: "2026-01-20T12:00:00Z", equipment_count: 15, attribute_count: 45,
     };
     const active: RegisterRun = { ...completed, id: "active-extraction", status: "RUNNING", document_phase: "extracting", requested_pages: 3 };
-    const operation = operationDetail({ id: "operation", created_at: "2026-01-21T12:00:00Z", workflow: "unified-document-v1",
+    const operation = operationDetail({ id: "operation", created_at: "2026-01-21T12:00:00Z", workflow: "document-extraction-v1",
       phase: "active", ceiling_usd: "1", settled_usd: "0.12", reserved_usd: "0.22", remaining_usd: "0.66", cancel_requested: false,
       items: [{ revision_document_id: row.id, filename: "active-extraction.pdf", processing_run_id: "processing-1",
         run_id: active.id, selected_pages: [1, 2, 3], blocked_reason: null, cancel_requested: false, phase: "extracting",

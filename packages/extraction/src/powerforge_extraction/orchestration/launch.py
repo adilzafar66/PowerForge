@@ -18,7 +18,6 @@ from powerforge_document_processing.models import (
 from powerforge_document_processing.storage.base import (
     StorageError,
 )
-from powerforge_extraction.attributes.batching import BATCH_VERSION
 from powerforge_extraction.configuration.profile import PROFILE
 from powerforge_extraction.configuration.stage_models import (
     ATTRIBUTES,
@@ -27,6 +26,7 @@ from powerforge_extraction.configuration.stage_models import (
     execution_provider,
     pinned_stage,
 )
+from powerforge_extraction.configuration.versions import BATCH_VERSION, WORKFLOW_VERSION
 from powerforge_extraction.errors import ExtractionConflict, ExtractionDisabled, ExtractionError
 from powerforge_extraction.orchestration.authorization import (
     issue_preview,
@@ -63,8 +63,6 @@ from powerforge_extraction.sources.document import (
 )
 from powerforge_extraction.sources.scope import scoped_sources
 from powerforge_persistence import Project, ProjectRevision
-
-MODE = "unified-document-v1"
 
 
 class Selection(BaseModel):
@@ -140,7 +138,7 @@ class Preview:
     def response(self):
         stages = stage_details(self.policy)
         return {
-            "workflow": MODE,
+            "workflow": WORKFLOW_VERSION,
             "stages": stages,
             "profile": {
                 "key": PROFILE.key,
@@ -233,7 +231,7 @@ def prepare_preview(session, settings, storage, project_id, revision_id, selecti
                 )
             )
     policy = {
-        "workflow": MODE,
+        "workflow": WORKFLOW_VERSION,
         "ceiling_usd": format(selection.ceiling_usd.normalize(), "f"),
         "provider": "fake" if settings.extraction_use_fake_provider else recognition.provider,
         "stages": {
@@ -300,12 +298,14 @@ def launch(
 ):
     """Called inside the revision-write lock for extraction admission."""
     check_enabled(settings)
-    request_hash = identity_hash([MODE, review_hash, selection.model_dump(mode="json")])
+    authorization = [review_hash, selection.model_dump(mode="json")]
     previous = session.get(OperationRequest, (revision_id, request_key))
     if previous is not None:
-        if previous.request_hash != request_hash:
+        existing = session.get(ExtractionOperation, previous.operation_id)
+        if previous.request_hash != identity_hash([existing.policy["workflow"], *authorization]):
             raise ExtractionConflict("This submission key binds a different authorization.")
-        return session.get(ExtractionOperation, previous.operation_id)
+        return existing
+    request_hash = identity_hash([WORKFLOW_VERSION, *authorization])
     review = session.get(OperationPreview, review_hash)
     if review is None or review.revision_id != revision_id or review.expires_at <= now(session):
         raise ExtractionConflict("The authorization preview is invalid or expired.")
@@ -456,7 +456,7 @@ def source_options(session, settings, project_id, revision_id, ids):
         eligible * sum(config.reserve(config.input_limit) for config in stages.values())
     ).quantize(Decimal(".01"), rounding=ROUND_UP)
     return {
-        "workflow": MODE,
+        "workflow": WORKFLOW_VERSION,
         "items": items,
         "max_documents": settings.extraction_operation_max_documents,
         "suggested_ceiling_usd": str(suggested) if eligible else None,

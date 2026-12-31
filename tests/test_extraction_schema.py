@@ -1,6 +1,8 @@
 """Cutover guards on a disposable database."""
 
 import json
+from contextlib import contextmanager
+from dataclasses import asdict, replace
 from decimal import Decimal
 from uuid import uuid4
 
@@ -10,8 +12,18 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session, sessionmaker
 
 from powerforge_document_processing.storage import InMemoryObjectStorage
+from powerforge_extraction.attributes import batching
+from powerforge_extraction.configuration.profile import PROFILE
+from powerforge_extraction.configuration.versions import (
+    HISTORICAL_EXTRACTION_VERSION,
+    HISTORICAL_WORKFLOW_VERSION,
+    WORKFLOW_VERSION,
+    identity_version,
+)
+from powerforge_extraction.orchestration import dispatch, launch, recovery
 from powerforge_extraction.orchestration.requests import build_recognition_request
-from powerforge_extraction.persistence import schema
+from powerforge_extraction.persistence import schema, workflow
+from powerforge_extraction.persistence.operations import ExtractionOperation
 from powerforge_extraction.persistence.workflow import create_workflow
 from powerforge_shared.config import Settings
 from test_document_extraction_persistence import PREVIOUS, _source
@@ -23,6 +35,29 @@ from test_phase4_constraints import PREDICTION_SQL, make_classification_run, pre
 pytestmark = pytest.mark.integration
 
 
+@contextmanager
+def prior_version(monkeypatch, revision):
+    """Use the prior database contract while creating and draining legacy fixture work."""
+    old_profile = replace(
+        PROFILE,
+        **{
+            name: identity_version(value)
+            for name, value in asdict(PROFILE).items()
+            if isinstance(value, str)
+        },
+    )
+    assert old_profile.key == HISTORICAL_EXTRACTION_VERSION
+    with monkeypatch.context() as patch:
+        patch.setattr(schema, "EXTRACTION_DATABASE_HEAD", revision)
+        for module in (launch, dispatch, recovery, workflow):
+            patch.setattr(module, "PROFILE", old_profile)
+        for module in (launch, dispatch, recovery):
+            patch.setattr(module, "WORKFLOW_VERSION", HISTORICAL_WORKFLOW_VERSION)
+        for module in (launch, dispatch, recovery, batching):
+            patch.setattr(module, "BATCH_VERSION", "stage2-parent-overlap-v2")
+        yield patch
+
+
 def test_document_cutover_drains_work_and_rolls_back_interrupted_cleanup(scratch_url, monkeypatch):
     _alembic(scratch_url, "upgrade", PREVIOUS)
     engine = create_engine(scratch_url)
@@ -30,8 +65,7 @@ def test_document_cutover_drains_work_and_rolls_back_interrupted_cleanup(scratch
     try:
         with Session(engine) as session:
             source = _source(session)
-            with monkeypatch.context() as patch:
-                patch.setattr(schema, "EXTRACTION_DATABASE_HEAD", PREVIOUS)
+            with prior_version(monkeypatch, PREVIOUS):
                 run = create_workflow(
                     session, source, build_recognition_request(source), provider="fake"
                 )
@@ -101,10 +135,6 @@ def test_fresh_cutover_install_does_not_require_legacy_settlement_manifest(scrat
 
 
 def test_stage_model_upgrade_preserves_and_resumes_an_authorized_run(scratch_url, monkeypatch):
-    from dataclasses import replace
-
-    from powerforge_extraction.orchestration import launch
-
     predecessor = "65_0026_document_only"
     _alembic(scratch_url, "upgrade", predecessor)
     engine = create_engine(scratch_url)
@@ -123,13 +153,29 @@ def test_stage_model_upgrade_preserves_and_resumes_an_authorized_run(scratch_url
                 preview, policy={k: v for k, v in preview.policy.items() if k != "stages"}
             )
 
-        with monkeypatch.context() as patch:
-            patch.setattr(schema, "EXTRACTION_DATABASE_HEAD", predecessor)
+        stage_models = "65_0027_stage_models"
+        authorize = launch.launch
+        submissions = []
+
+        def remember_submission(*args):
+            submissions.append(args[4:])
+            return authorize(*args)
+
+        with prior_version(monkeypatch, predecessor) as patch:
             patch.setattr(launch, "prepare_preview", old_preview)
+            patch.setattr(launch, "launch", remember_submission)
             operation = start(runtime)
             (attempt,) = jobs(runtime, operation)
-        _alembic(scratch_url, "upgrade", "head")
+
+        _alembic(scratch_url, "upgrade", stage_models)
         assert [job.id for job in jobs(runtime, operation)] == [attempt.id]
+        with pytest.raises(AssertionError, match="drained and settled"):
+            _alembic(scratch_url, "upgrade", "head")
+        with engine.connect() as connection:
+            assert (
+                connection.scalar(text("SELECT version_num FROM alembic_version")) == stage_models
+            )
+
         provider = Provider()
         replacement = (
             *runtime[:3],
@@ -140,17 +186,59 @@ def test_stage_model_upgrade_preserves_and_resumes_an_authorized_run(scratch_url
                 }
             ),
         )
-        worker(replacement, attempt, provider)
-        control(replacement, operation)
-        (batch,) = jobs(replacement, operation, "ATTRIBUTE_EXTRACTION")
-        worker(replacement, batch, provider)
-        control(replacement, operation)
+        with prior_version(monkeypatch, stage_models):
+            worker(replacement, attempt, provider)
+            control(replacement, operation)
+            (batch,) = jobs(replacement, operation, "ATTRIBUTE_EXTRACTION")
+            worker(replacement, batch, provider)
+            control(replacement, operation)
         assert status(runtime, operation)["phase"] == "settled"
         assert {json.loads(wire)["model"] for wire in provider.generated} == {"gpt-6.1-terra"}
+
+        def historical_records():
+            with engine.connect() as connection:
+                return tuple(
+                    connection.execute(
+                        text(f"SELECT to_jsonb(r) FROM {table} r ORDER BY to_jsonb(r)::text")
+                    )
+                    .scalars()
+                    .all()
+                    for table in (
+                        "extraction_operations",
+                        "extraction_runs",
+                        "extraction_document_plans",
+                        "extraction_document_dispatch",
+                        "extraction_response_audits",
+                    )
+                )
+
+        historical = historical_records()
+        _alembic(scratch_url, "upgrade", "head")
+        assert historical_records() == historical
+        past = status(runtime, operation)
+        assert past["phase"] == "settled" and past["workflow"] == HISTORICAL_WORKFLOW_VERSION
+
+        with runtime[0].begin() as session:
+            prior = session.get(ExtractionOperation, operation)
+            replay = launch.launch(
+                session,
+                runtime[3],
+                runtime[1],
+                prior.project_id,
+                *submissions[0],
+            )
+            assert replay.id == operation
 
         luna_operation = start(replacement)
         (luna_attempt,) = jobs(replacement, luna_operation)
         worker(replacement, luna_attempt, provider)
+        control(replacement, luna_operation)
+        (luna_batch,) = jobs(replacement, luna_operation, "ATTRIBUTE_EXTRACTION")
+        worker(replacement, luna_batch, provider)
+        control(replacement, luna_operation)
+        latest = status(replacement, luna_operation)
+        assert latest["phase"] == "settled"
+        assert latest["workflow"] == WORKFLOW_VERSION
         assert json.loads(provider.generated[-1])["model"] == "gpt-6-luna"
         with engine.connect() as connection:
             assert (
@@ -160,6 +248,52 @@ def test_stage_model_upgrade_preserves_and_resumes_an_authorized_run(scratch_url
                 )
                 == "gpt-6-luna"
             )
+    finally:
+        engine.dispose()
+
+
+def test_version_cutover_preserves_unsettled_provider_exposure(scratch_url, monkeypatch):
+    previous = "65_0027_stage_models"
+    _alembic(scratch_url, "upgrade", previous)
+    engine = create_engine(scratch_url)
+    try:
+        runtime = (
+            sessionmaker(engine, expire_on_commit=False),
+            InMemoryObjectStorage(),
+            InMemoryObjectStorage("audit"),
+            Settings(_env_file=None, extraction_use_fake_provider=True),
+        )
+        with prior_version(monkeypatch, previous):
+            operation = start(runtime)
+            (attempt,) = jobs(runtime, operation)
+            provider = Provider()
+            provider.failure = True
+            worker(runtime, attempt, provider)
+            control(runtime, operation)
+            before = status(runtime, operation)
+            assert before["phase"] == "awaiting_reconciliation"
+            assert Decimal(before["reserved_usd"]) > 0
+            # Even a lost recovery schedule must not hide the unsettled ledger entry.
+            with runtime[0].begin() as session:
+                session.get(ExtractionOperation, operation).next_check_at = None
+            with pytest.raises(AssertionError, match="drained and settled"):
+                _alembic(scratch_url, "upgrade", "head")
+            with engine.connect() as connection:
+                assert (
+                    connection.scalar(text("SELECT version_num FROM alembic_version")) == previous
+                )
+            assert status(runtime, operation)["reserved_usd"] == before["reserved_usd"]
+            with runtime[0].begin() as session:
+                recovery.reconcile_charge(
+                    session,
+                    operation,
+                    attempt.id,
+                    verified_cost=Decimal("0.001"),
+                    reference="Synthetic billing receipt",
+                )
+            control(runtime, operation)
+        _alembic(scratch_url, "upgrade", "head")
+        assert Decimal(status(runtime, operation)["settled_usd"]) == Decimal("0.001")
     finally:
         engine.dispose()
 
@@ -393,13 +527,13 @@ def test_terminal_unknown_reservation_only_requires_settlement_for_remote(
             InMemoryObjectStorage("audit"),
             settings,
         )
-        monkeypatch.setattr(schema, "EXTRACTION_DATABASE_HEAD", PREVIOUS)
-        operation = start(runtime)
         fixture = Provider()
         fixture.failure = True
-        (attempt,) = jobs(runtime, operation)
-        worker(runtime, attempt, fixture)
-        control(runtime, operation)
+        with prior_version(monkeypatch, PREVIOUS):
+            operation = start(runtime)
+            (attempt,) = jobs(runtime, operation)
+            worker(runtime, attempt, fixture)
+            control(runtime, operation)
         assert status(runtime, operation)["phase"] == "awaiting_reconciliation"
         with engine.connect() as connection:
             assert connection.scalar(

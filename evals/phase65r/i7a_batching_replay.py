@@ -9,7 +9,6 @@ from pathlib import Path
 
 from powerforge_ai.models.configuration import MILLION
 from powerforge_extraction.attributes.batching import (
-    BATCH_VERSION,
     BatchRequest,
     plan_batches,
 )
@@ -18,6 +17,7 @@ from powerforge_extraction.configuration.stage_models import (
     ATTRIBUTES,
     baseline_stage,
 )
+from powerforge_extraction.configuration.versions import BATCH_VERSION
 from powerforge_extraction.orchestration.launch import limits
 from powerforge_extraction.orchestration.requests import build_recognition_request
 from powerforge_extraction.recognition.admission import admit_recognition

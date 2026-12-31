@@ -110,3 +110,15 @@ does not insert settlement rows for these attempts.
 The manifest must match the database and each attempt exactly. Unlisted
 attempts and active or unsettled current work still block the migration.
 The development setting belongs only to the one-time migration invocation.
+
+## Extraction v1 version cutover
+
+For an existing database at `65_0027_stage_models`, finish or cancel active
+extraction runs and let recovery settle all outstanding provider exposure
+before stopping the existing API and extraction workers. Verify the backup
+and rehearse `alembic upgrade 65_0028_extraction_versions` on a restored copy.
+The migration refuses active or unsettled extraction work. It retains the
+existing runs, receipts, ledger and authorization history. Deploy the matching
+API, web and worker images together after the migration. Previously issued
+previews need a fresh review before a new launch. Rollback after a completed
+migration requires restoring the matching pre-version snapshot.

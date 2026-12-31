@@ -23,6 +23,10 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ENUM, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
+from powerforge_extraction.configuration.versions import (
+    EXTRACTION_VERSION,
+    HISTORICAL_EXTRACTION_VERSION,
+)
 from powerforge_extraction.persistence.enums import (
     AICallOutcome,
     ExtractionRunStatus,
@@ -113,7 +117,7 @@ class ExtractionRun(Record, Base):
             "jsonb_typeof(selected_pages) = 'array' AND jsonb_array_length(selected_pages) > 0 "
             "AND jsonb_typeof(stages) = 'array' AND jsonb_array_length(stages) > 0 AND "
             "jsonb_typeof(input_artifact_ids) = 'array' AND "
-            "(profile_version = 'unified-terra-low-v1' "
+            f"(profile_version IN ('{EXTRACTION_VERSION}', '{HISTORICAL_EXTRACTION_VERSION}') "
             "OR jsonb_array_length(input_artifact_ids) > 0)",
             name="ck_extraction_runs_inputs",
         ),

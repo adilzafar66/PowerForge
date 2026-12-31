@@ -16,9 +16,22 @@ from powerforge_engineering_model.registry import (
     list_equipment_definitions,
     supported_input_units,
 )
+from powerforge_extraction.configuration.versions import (
+    ADMISSION_VERSION,
+    ATTRIBUTES_SCHEMA_VERSION,
+    ATTRIBUTES_VERSION,
+    EXTRACTION_VERSION,
+    HANDOFF_VERSION,
+    RECOGNITION_SCHEMA_VERSION,
+    RECOGNITION_VERSION,
+    REGISTRY_GUIDANCE_VERSION,
+    SELECTED_PAGE_RECOGNITION_VERSION,
+    SHARED_EXTRACTION_VERSION,
+    SOURCE_REPRESENTATION_VERSION,
+    identity_version,
+)
 from powerforge_extraction.sources.document import (
     LONG_EDGE,
-    REPRESENTATION,
     renderer_versions,
 )
 
@@ -152,29 +165,33 @@ def is_equipment_type(value: str) -> bool:
 
 @dataclass(frozen=True, slots=True)
 class ExtractionProfile:
-    key: str = "unified-terra-low-v1"
+    key: str = EXTRACTION_VERSION
     model: str = "gpt-6.1-terra"
     reasoning_effort: str = "low"
     recognition_input_limit: int = 200_000
     attribute_input_limit: int = 60_000
     max_output_tokens: int = 32_768
-    recognition_prompt_version: str = "i7g1a-inventory-v3"
-    scoped_prompt_version: str = "original-page-selection-v1"
-    recognition_schema_version: str = "refined-inventory-v1"
-    attribute_prompt_version: str = "i7g1c-attributes-v6"
-    attribute_schema_version: str = "multi-page-assertions-v3"
-    registry_version: str = "appendix-b-h11d-i7g1c-v3"
-    handoff_version: str = "role-labelled-context-v1"
-    shared_request_version: str = "explicit-common-selection-v1"
-    admission_version: str = "unified-structural-admission-v1"
-    source_representation: str = REPRESENTATION
+    recognition_prompt_version: str = RECOGNITION_VERSION
+    scoped_prompt_version: str = SELECTED_PAGE_RECOGNITION_VERSION
+    recognition_schema_version: str = RECOGNITION_SCHEMA_VERSION
+    attribute_prompt_version: str = ATTRIBUTES_VERSION
+    attribute_schema_version: str = ATTRIBUTES_SCHEMA_VERSION
+    registry_version: str = REGISTRY_GUIDANCE_VERSION
+    handoff_version: str = HANDOFF_VERSION
+    shared_request_version: str = SHARED_EXTRACTION_VERSION
+    admission_version: str = ADMISSION_VERSION
+    source_representation: str = SOURCE_REPRESENTATION_VERSION
     long_edge: int = LONG_EDGE
 
     @property
     def fingerprint(self) -> str:
+        profile = asdict(self)
+        for name in profile:
+            if name == "key" or name.endswith("_version") or name == "source_representation":
+                profile[name] = identity_version(profile[name])
         return identity_hash(
             {
-                "profile": asdict(self),
+                "profile": profile,
                 "renderer": renderer_versions(),
                 "envelope": self.generation_envelope(),
                 "recognition": [recognition_instructions(False), recognition_instructions(True)],

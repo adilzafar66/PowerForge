@@ -6,6 +6,7 @@ from typing import Literal
 
 from powerforge_ai.serialization import identity_hash
 from powerforge_extraction.configuration.profile import PROFILE
+from powerforge_extraction.configuration.versions import ROUTING_VERSION
 from powerforge_extraction.orchestration.requests import (
     NO_TRANSPORT_LIMITS,
     ExtractionRequest,
@@ -21,7 +22,6 @@ from powerforge_extraction.recognition.admission import (
 from powerforge_extraction.sources.document import PreparedSource
 from powerforge_extraction.validation.admission import Diagnostic
 
-ROUTING_VERSION = "unified-admitted-inventory-v1"
 _REJECTED_ROW_CODES = frozenset(
     {"invalid_inventory_row", "unknown_equipment_type", "invalid_individual_quantity"}
 )

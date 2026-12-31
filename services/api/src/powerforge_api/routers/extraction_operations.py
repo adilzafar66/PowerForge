@@ -19,6 +19,7 @@ from powerforge_api.services.revision_writes import lock_writable_revision
 from powerforge_document_processing.models import RevisionDocument
 from powerforge_document_processing.storage.base import ObjectStorage
 from powerforge_document_processing.storage.factory import get_object_storage
+from powerforge_extraction.configuration.versions import READABLE_WORKFLOW_VERSIONS
 from powerforge_extraction.errors import ExtractionNotFound
 from powerforge_extraction.orchestration import launch as extraction_launch
 from powerforge_extraction.orchestration import recovery as extraction_recovery
@@ -241,7 +242,7 @@ def document_results(
         item = session.get(OperationItem, (operation_id, revision_document_id))
         source = session.get(RevisionDocument, revision_document_id)
         if (
-            operation.policy.get("workflow") != extraction_launch.MODE
+            operation.policy.get("workflow") not in READABLE_WORKFLOW_VERSIONS
             or item is None
             or source is None
             or source.status != "INCLUDED"

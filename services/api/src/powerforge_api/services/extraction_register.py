@@ -18,7 +18,7 @@ from powerforge_document_processing.models import (
     DocumentProcessingRun,
     RevisionDocument,
 )
-from powerforge_extraction.configuration.profile import PROFILE as EXTRACTION_PROFILE
+from powerforge_extraction.configuration.versions import READABLE_EXTRACTION_VERSIONS
 from powerforge_extraction.orchestration.dispatch import HOLD_CODES
 from powerforge_extraction.persistence.controls import RunExecution
 from powerforge_extraction.persistence.models import (
@@ -182,7 +182,7 @@ def register_status(
         return [status_by_id[id_] for id_ in dict.fromkeys(ids) if id_ in status_by_id]
 
     run = ExtractionRun
-    document_profile = run.profile_version == EXTRACTION_PROFILE.key
+    document_profile = run.profile_version.in_(READABLE_EXTRACTION_VERSIONS)
     order = (run.created_at.desc(), run.id.desc())
 
     def result_columns():
@@ -303,7 +303,8 @@ def register_status(
         .order_by(scoped.c.created_at.desc(), scoped.c.id.desc())
     ).all()
     summaries = document_run_summaries(
-        session, {row.id: row.status for row in rows if row.profile_key == EXTRACTION_PROFILE.key}
+        session,
+        {row.id: row.status for row in rows if row.profile_key in READABLE_EXTRACTION_VERSIONS},
     )
     for row in rows:
         status = status_by_id[included[row.document_id]]

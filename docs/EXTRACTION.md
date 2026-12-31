@@ -30,8 +30,8 @@ generations have no automatic paid retries.
 Classification and extraction use independent domain prompts and schemas.
 `powerforge_ai` owns provider formatting, token counts, usage, pricing and
 transport. The extraction package owns the authorization, job lifecycle and
-engineering admission. I.7G.3 requires no database migration beyond the current
-`65_0027_stage_models` head.
+engineering admission. The extraction v1 baseline requires
+`65_0028_extraction_versions`. See the [version cutover](EXTRACTION_CUTOVER.md#extraction-v1-version-cutover).
 
 The deployment settings `EXTRACTION_MAX_IMAGES`,
 `EXTRACTION_REQUESTS_PER_MINUTE` and `EXTRACTION_TOKENS_PER_MINUTE` default
@@ -64,7 +64,7 @@ EXTRACTION_STAGE2_REASONING_EFFORT=high
 To switch a stage back to Terra Low, set its `_MODEL` to `gpt-6.1-terra` and its
 `_REASONING_EFFORT` to `low`. To use Luna High for both stages, set the
 corresponding Stage 1 variables to `gpt-6-luna` and `high` too. With the I.7G
-images installed and the database upgraded to `65_0027_stage_models`,
+images installed and the database upgraded to `65_0028_extraction_versions`,
 apply environment changes by recreating the three services.
 
 ```sh

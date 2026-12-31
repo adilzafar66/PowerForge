@@ -1,6 +1,9 @@
 import { request } from "@/lib/api";
 import type { RunStatus } from "@/lib/extraction";
 
+const workflowVersion = "document-extraction-v1";
+type ReadableWorkflowVersion = typeof workflowVersion | "unified-document-v1";
+
 export type RevisionScope = { projectId: string; revisionId: string };
 export type ExtractionMode = "ensure" | "reextract";
 export type OperationStatus = "QUEUED" | "RUNNING" | "COMPLETED" | "PARTIAL" | "BLOCKED" | "FAILED" | "CANCELLED";
@@ -22,7 +25,7 @@ export type OperationSources = {
   max_documents: number;
   max_pages?: number;
   read_only: boolean;
-  workflow?: "unified-document-v1";
+  workflow?: typeof workflowVersion;
   suggested_ceiling_usd?: string | null;
 };
 
@@ -43,7 +46,7 @@ export type StageModel = {
 export type StageModels = Record<"EQUIPMENT_RECOGNITION" | "ATTRIBUTE_EXTRACTION", StageModel>;
 
 export type ExtractionPreview = {
-  workflow: "unified-document-v1";
+  workflow: typeof workflowVersion;
   stages?: StageModels;
   review_hash: string;
   review_expires_at: string;
@@ -80,7 +83,7 @@ type ExtractionProgress = {
   errors?: string[];
 };
 type ExtractionOperationResponse = {
-  id: string; created_at: string; workflow: "unified-document-v1";
+  id: string; created_at: string; workflow: ReadableWorkflowVersion;
   phase: "active" | "settled" | "awaiting_reconciliation";
   ceiling_usd: string; settled_usd: string; reserved_usd: string; remaining_usd: string; cancel_requested: boolean;
   read_only?: boolean;

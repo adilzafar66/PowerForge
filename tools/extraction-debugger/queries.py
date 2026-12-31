@@ -164,7 +164,7 @@ def attempt_detail(engine, attempt_id):
     ) END AS validated,
     coalesce(a.execution_profile->>'reasoning_effort',p.profile->>'reasoning_effort',
       a.attribute_reasoning_effort,
-      CASE WHEN r.profile_version='unified-terra-low-v1' AND a.execution_profile IS NULL
+      CASE WHEN r.execution_purpose='EXTRACTION' AND a.execution_profile IS NULL
            THEN 'low' END) AS requested_reasoning_effort,
     coalesce(a.execution_profile->>'fingerprint',
              p.profile->>'fingerprint') AS configuration_fingerprint,

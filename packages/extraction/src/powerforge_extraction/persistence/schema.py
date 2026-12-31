@@ -1,6 +1,6 @@
 from sqlalchemy import text
 
-EXTRACTION_DATABASE_HEAD = "65_0027_stage_models"
+EXTRACTION_DATABASE_HEAD = "65_0028_extraction_versions"
 
 
 def require_extraction_schema(session):

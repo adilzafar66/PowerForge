@@ -2344,8 +2344,9 @@ The transport snapshot field names and defaults stay the same. Appendix A.1
 and B.2 reproduce the production wording. Tests check the embedded text and
 parsed structured resources as well as the Appendix C.3 hashes.
 
-The following wire and persisted version values are retained for a separate
-decision. Their spellings are part of the data contract.
+The initial I.7G.4 naming pass deferred the following persisted values because
+their spellings were part of the data contract. The v1 baseline below records
+the final decision and migration.
 
 | Retained value | Dependencies | Proposed future value |
 | --- | --- | --- |
@@ -2354,15 +2355,15 @@ decision. Their spellings are part of the data contract.
 | `unified-structural-admission-v1` | Profile fingerprint, recognition result binding and persisted assertion admission identities | `document-extraction-admission-v1` |
 | `unified-admitted-inventory-v1` | Sealed routing manifests and their plan hashes, referenced by attribute execution and recovery | `document-extraction-routing-v1` |
 
-A separate cutover would version the identifiers for new operations and
+The initial cutover proposal would version the identifiers for new operations and
 coordinate a forward migration of the database constraints, trigger functions
 and readers. Drain active work and reconcile outstanding provider attempts
 first. Preserve immutable historical records, audit links and sealed hashes
 under their original values. Test the old read paths, new operations and
 interrupted migration on a restored database. Changing the hashed values
 would intentionally change request identities for new authorizations, even
-when the provider bytes stay the same. The migration and identity change
-require separate review.
+when the provider bytes stay the same. The v1 baseline below specifies which
+identities change and which retain their original hash material.
 
 Representative generation and exact-count requests matched `9a16d3d`
 byte-for-byte. The profile fingerprint, request identities, default and
@@ -2376,3 +2377,42 @@ usage constraint rejected. A controlled replay on `9a16d3d` reproduced the
 failure and verified that recovery settled the retained receipt without
 resending the request once the clock was back in order. Settlement behavior
 remains outside this naming milestone.
+
+#### Extraction v1 version baseline
+
+Version declarations in `powerforge_extraction.configuration.versions` use
+`<component>-v<number>`. Increment the affected component independently when
+its contract or behavior changes. Leave provider names, model names, milestone
+labels and experiment names out of extraction version labels. Model selection
+and pricing provenance remain in the authorized model snapshots. Existing
+provider schema names are wire fields and retain their exact spelling.
+
+| Responsibility | Versions for new extraction |
+| --- | --- |
+| Workflow and profile | `document-extraction-v1`, `extraction-v1` |
+| Recognition and selected pages | `recognition-v1`, `recognition-schema-v1`, `selected-page-recognition-v1` |
+| Attributes and registry guidance | `attributes-v1`, `attributes-schema-v1`, `registry-guidance-v1` |
+| Handoff and shared extraction | `handoff-v1`, `shared-extraction-v1` |
+| Admission, routing and batching | `admission-v1`, `routing-v1`, `batching-v1` |
+| Source representation | `source-representation-v1` |
+
+The v1 labels are recorded in new source manifests, authorization policies,
+plans and attempt provenance. Existing hash material is pinned for the v1
+profile, source and admission contracts. This preserves the profile fingerprint,
+source identity, recognition and individual request identities, and the
+equipment IDs embedded in attribute requests. New workflow authorization
+hashes, source manifest hashes, batch bindings and plan hashes change because
+they include the new labels. Generation and exact-count bytes stay identical.
+A future component version that affects the profile uses its own hash material.
+
+Migration `65_0028_extraction_versions` implements the identifier decision for
+new operations. It requires an idle, settled extraction workflow and enforces
+the current version at insert time. Existing results, sealed plans, billing
+records, audit receipts and grants keep their original values. Completed
+operations remain readable and an exact repeat of their original submission
+returns the existing operation. Unused pre-cutover previews require a fresh
+preview and authorization. No data reset or repository history rewrite is
+needed. A release must drain recovery and provider exposure before replacing
+the workers and applying the migration. Rehearse against a restored database
+copy. The migration was not applied to the development database in this
+milestone.

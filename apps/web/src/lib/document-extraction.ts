@@ -1,7 +1,7 @@
 import { request, resolveBase } from "@/lib/api";
 import { readExtractionValues, type DocumentScope } from "@/lib/extraction";
 
-export const extractionProfile = "unified-terra-low-v1";
+export const extractionProfile = "extraction-v1";
 export type SourceAnchor = { page: number; anchor: string };
 type Scalar = string | number | bigint | boolean | null;
 type Correction = { value: Scalar; unit: string | null; conditions: string | null };

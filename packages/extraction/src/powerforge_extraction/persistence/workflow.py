@@ -24,6 +24,7 @@ from powerforge_extraction.audit.storage import (
     RetainedOutput,
 )
 from powerforge_extraction.configuration.profile import PROFILE
+from powerforge_extraction.configuration.versions import identity_version
 from powerforge_extraction.errors import ErrorCode
 from powerforge_extraction.orchestration.requests import (
     NO_TRANSPORT_LIMITS,
@@ -350,7 +351,12 @@ def publish_result(
         raise ValueError("Telemetry differs from its document attempt")
 
     result_identity = identity_hash(
-        [request.identity, str(attempt.id), retained.digest, PROFILE.admission_version]
+        [
+            request.identity,
+            str(attempt.id),
+            retained.digest,
+            identity_version(PROFILE.admission_version),
+        ]
     )
     owners, claims, unresolved = [], [], []
     if batch:

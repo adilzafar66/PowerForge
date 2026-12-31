@@ -8,15 +8,13 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from powerforge_document_processing.models import Document, RevisionDocument
 from powerforge_document_processing.storage.base import StorageError
-from powerforge_extraction.attributes.batching import (
-    BATCH_VERSION,
-)
 from powerforge_extraction.audit.receipts import _load_response, _receipt_key
 from powerforge_extraction.configuration.profile import PROFILE
 from powerforge_extraction.configuration.stage_models import (
     ATTRIBUTES,
     pinned_stage,
 )
+from powerforge_extraction.configuration.versions import BATCH_VERSION, WORKFLOW_VERSION
 from powerforge_extraction.orchestration.authorization import now
 from powerforge_extraction.orchestration.dispatch import (
     ACTIVE,
@@ -38,7 +36,6 @@ from powerforge_extraction.orchestration.dispatch import (
     exposure,
 )
 from powerforge_extraction.orchestration.launch import (
-    MODE,
     enqueue_attempt,
     still_in_scope,
 )
@@ -334,7 +331,7 @@ def reconcile(factory, storage, settings, audit_factory, limit=20):
             session.scalars(
                 select(ExtractionOperation.id)
                 .where(
-                    ExtractionOperation.policy["workflow"].astext == MODE,
+                    ExtractionOperation.policy["workflow"].astext == WORKFLOW_VERSION,
                     ExtractionOperation.next_check_at <= now(session),
                 )
                 .order_by(ExtractionOperation.next_check_at, ExtractionOperation.id)
@@ -476,7 +473,7 @@ def detail(session, operation):
     return {
         "id": operation.id,
         "created_at": operation.created_at,
-        "workflow": MODE,
+        "workflow": operation.policy["workflow"],
         "items": items,
         "phase": "awaiting_reconciliation"
         if outstanding

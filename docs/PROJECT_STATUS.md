@@ -2,7 +2,7 @@
 
 Living status of PowerForge phases. Update this file when a phase is specified, started, or completed. Do not treat chat history as the source of truth.
 
-**Current implemented scope:** Phase 6.5R I.7G.4. Document extraction uses Strategy D batching by default. Each document goes through recognition and automatic attribute extraction. Both stages default to Terra Low. The schema head is `65_0027_stage_models`. I.7G.4 removes obsolete naming and verifies the existing workflow offline. [Integration specification](specs/phase-6.5r-production-integration.md) · [Operations](EXTRACTION.md)
+**Current implemented scope:** Phase 6.5R I.7G.4. Document extraction uses Strategy D batching by default. Each document goes through recognition and automatic attribute extraction. Both stages default to Terra Low. The schema head is `65_0028_extraction_versions`. I.7G.4 removes obsolete naming and verifies the existing workflow offline. [Integration specification](specs/phase-6.5r-production-integration.md) · [Operations](EXTRACTION.md)
 
 **UI redesign:** UI-A, UI-B and UI-C implemented — design system/app shell, reactive data/interaction states, and Projects/Revisions workspaces. Next UI milestone: UI-D. See [UI_A_HANDOFF.md](UI_A_HANDOFF.md), [UI_B_HANDOFF.md](UI_B_HANDOFF.md), and [UI_C_HANDOFF.md](UI_C_HANDOFF.md).
 

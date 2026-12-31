@@ -9,9 +9,12 @@ import pymupdf
 from PIL import Image, ImageOps, features
 
 from powerforge_ai.serialization import identity_hash
+from powerforge_extraction.configuration.versions import (
+    SOURCE_REPRESENTATION_VERSION,
+    identity_version,
+)
 
 LONG_EDGE = 1152
-REPRESENTATION = "numbered-native-text-lossless-webp-v1"
 
 
 def digest(raw: bytes) -> str:
@@ -119,7 +122,7 @@ class PreparedSource:
                 "original": binding.source_sha256,
                 "page_ids": binding.page_ids,
                 "format": self.format,
-                "representation": REPRESENTATION,
+                "representation": identity_version(SOURCE_REPRESENTATION_VERSION),
                 "renderer": dict(self.versions),
             }
         )

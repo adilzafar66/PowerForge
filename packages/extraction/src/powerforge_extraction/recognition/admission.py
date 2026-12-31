@@ -11,6 +11,7 @@ from powerforge_extraction.configuration.profile import (
     PROFILE,
     is_equipment_type,
 )
+from powerforge_extraction.configuration.versions import identity_version
 from powerforge_extraction.sources.document import digest
 
 if TYPE_CHECKING:
@@ -99,7 +100,9 @@ def admit_recognition(
     """Keep supplier observations and late-bound decisions distinct from provider structure."""
     if request.stage != "recognition" or not result_id:
         raise ValueError("Expected a bound recognition request and immutable result ID")
-    binding = identity_hash([request.identity, result_id, digest(raw), PROFILE.admission_version])
+    binding = identity_hash(
+        [request.identity, result_id, digest(raw), identity_version(PROFILE.admission_version)]
+    )
     common = (
         request.identity,
         request.source_identity,

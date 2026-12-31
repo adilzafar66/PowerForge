@@ -10,7 +10,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from powerforge_api.exceptions import RevisionDocumentNotFound
 from powerforge_api.services.extraction_register import revision_read_only
-from powerforge_extraction.configuration.profile import PROFILE
+from powerforge_extraction.configuration.versions import READABLE_EXTRACTION_VERSIONS
 from powerforge_extraction.errors import ExtractionConflict
 from powerforge_extraction.persistence.relations import (
     CLAIMS,
@@ -57,7 +57,7 @@ class ClaimReview(BaseModel):
 
 def workflow(reader, run_id):
     run = reader._run(run_id)
-    if run.profile_version != PROFILE.key or (
+    if run.profile_version not in READABLE_EXTRACTION_VERSIONS or (
         run.initiated_from_revision_document_id != reader.revision_document_id
     ):
         raise RevisionDocumentNotFound("Document extraction result not found")

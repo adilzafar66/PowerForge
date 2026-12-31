@@ -9,7 +9,7 @@ const summary = {
 };
 const run = {
   id: id(2), status: "COMPLETED", processing_run_id: id(1), created_at,
-  profile_key: "unified-terra-low-v1", profile_version: "unified-terra-low-v1",
+  profile_key: "extraction-v1", profile_version: "extraction-v1",
   profile_hash: "fixture", model: "gpt-6.1-terra",
   selected_pages: [1, 2], requested_pages: 2, pages_processed: 2, pages_succeeded: 2,
   equipment_count: 1, attribute_count: 1, document_summary: summary,
@@ -90,7 +90,7 @@ export function operationsFixture(url, body, documents, revision) {
   if (tail === "/preview") {
     previewed = body;
     return {
-      workflow: "unified-document-v1", ceiling_usd: body.ceiling_usd, review_hash: "a".repeat(64),
+      workflow: "document-extraction-v1", ceiling_usd: body.ceiling_usd, review_hash: "a".repeat(64),
       review_expires_at: "2026-01-20T13:00:00Z",
       profile: { key: run.profile_key, provider: "fake", model: run.model },
       pricing: { input_per_million: "5.00", cached_input_per_million: "0.50", output_per_million: "35.00" },
@@ -109,7 +109,7 @@ export function operationsFixture(url, body, documents, revision) {
   }
   if (!tail) return { items: submitted ? [{ id: operationId, created_at }] : [] };
   if (tail === `/${operationId}` && submitted) return {
-    id: operationId, created_at, workflow: "unified-document-v1", phase: "active",
+    id: operationId, created_at, workflow: "document-extraction-v1", phase: "active",
     ceiling_usd: submitted.ceiling_usd, settled_usd: "0", reserved_usd: "0.16", remaining_usd: "0.84",
     items: submitted.documents.map(({ revision_document_id, pages }) => {
       const doc = options(revision_document_id);

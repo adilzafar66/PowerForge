@@ -26,6 +26,7 @@ from powerforge_extraction.configuration.stage_models import (
     ATTRIBUTES,
     baseline_stage,
 )
+from powerforge_extraction.configuration.versions import BATCH_VERSION
 from powerforge_extraction.orchestration.requests import (
     ExtractionRequest,
     RequestCapacityError,
@@ -40,7 +41,6 @@ from powerforge_extraction.validation.admission import (
     _response_collections,
 )
 
-BATCH_VERSION = "stage2-parent-overlap-v2"
 MAX_MEMBERS = 4
 OUTPUT_ALLOWANCE_PER_MEMBER = 8192
 # Planning sensitivity only. Terra's exact vision token count is provider-side.

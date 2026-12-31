@@ -1,7 +1,7 @@
 import json
 import re
 import tomllib
-from dataclasses import replace
+from dataclasses import asdict, replace
 from importlib.resources import files
 from io import BytesIO
 from pathlib import Path
@@ -16,7 +16,6 @@ from powerforge_extraction.attributes import batching
 from powerforge_extraction.attributes.admission import admit_attributes
 from powerforge_extraction.attributes.batching import (
     BATCH_OUTPUT,
-    BATCH_VERSION,
     BatchRequest,
     admit_batch,
     plan_batches,
@@ -38,6 +37,7 @@ from powerforge_extraction.configuration.profile import (
     attribute_instructions,
     response_schema,
 )
+from powerforge_extraction.configuration.versions import BATCH_VERSION, identity_version
 from powerforge_extraction.orchestration.requests import (
     TransportLimits,
     build_attribute_request,
@@ -141,9 +141,9 @@ def _content(request):
 
 
 def test_normative_resources_and_catalogue_note():
-    assert PROFILE.recognition_prompt_version == "i7g1a-inventory-v3"
-    assert PROFILE.attribute_prompt_version == "i7g1c-attributes-v6"
-    assert PROFILE.attribute_schema_version == "multi-page-assertions-v3"
+    assert PROFILE.recognition_prompt_version == "recognition-v1"
+    assert PROFILE.attribute_prompt_version == "attributes-v1"
+    assert PROFILE.attribute_schema_version == "attributes-schema-v1"
     assert content_hash(RECOGNITION_PROMPT) == (
         "d6808ce2d0343c8c802f9f52df0482ac2e4c40d1e7ca85f4f459e815b20cf153"
     )
@@ -209,6 +209,20 @@ def test_normative_resources_and_catalogue_note():
         "printed code represents the complete breaker or a separately specified frame. "
         "A generic product family or an unselected catalogue example does not establish "
         "the selected device identifier."
+    )
+
+
+def test_extraction_v1_keeps_the_qualified_fingerprint_namespace():
+    identity_material = {
+        key: identity_version(value) if isinstance(value, str) else value
+        for key, value in asdict(PROFILE).items()
+    }
+    previous = replace(PROFILE, **identity_material)
+    assert PROFILE.key == "extraction-v1"
+    assert previous.key == "unified-terra-low-v1"
+    assert previous.fingerprint == PROFILE.fingerprint
+    assert replace(PROFILE, attribute_prompt_version="attributes-v2").fingerprint != (
+        PROFILE.fingerprint
     )
 
 
@@ -1030,13 +1044,12 @@ def test_production_caps_batches_at_four_and_rebuilds_members_in_sealed_order(so
     current = rebuild_batch(source, recognition, controls, plan.limits)
     assert [member.control for member in current.members] == list(controls)
     assert current.version == BATCH_VERSION
-    assert current.identity == identity_hash(
-        [
-            BATCH_VERSION,
-            current.request.identity,
-            [(member.equipment_id, member.control.identity) for member in current.members],
-        ]
-    )
+    binding = [
+        current.request.identity,
+        [(member.equipment_id, member.control.identity) for member in current.members],
+    ]
+    assert current.identity == identity_hash(["batching-v1", *binding])
+    assert current.identity != identity_hash(["stage2-parent-overlap-v2", *binding])
 
 
 @pytest.mark.parametrize(

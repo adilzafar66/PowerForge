@@ -23,8 +23,8 @@ const source = {
 };
 function makePreview(selection: ExtractionSelection, hold?: string): ExtractionPreview {
   return {
-    workflow: "unified-document-v1",
-    profile: { key: "unified-terra-low-v1", provider: "openai", model: "gpt-6.1-terra" },
+    workflow: "document-extraction-v1",
+    profile: { key: "extraction-v1", provider: "openai", model: "gpt-6.1-terra" },
     review_hash: "reviewed",
     review_expires_at: new Date(Date.now() + 15 * 60_000).toISOString(),
     ceiling_usd: selection.ceiling_usd,
@@ -51,14 +51,14 @@ it("starts extraction with whole-document recognition and a reviewed budget", as
   const started = vi.fn();
   const available = Array.from({ length: 65 }, (_, index) => index + 1);
   vi.mocked(getOperationSources).mockResolvedValue({
-    workflow: "unified-document-v1", suggested_ceiling_usd: "0.59", read_only: false,
+    workflow: "document-extraction-v1", suggested_ceiling_usd: "0.59", read_only: false,
     max_documents: 20, max_pages: 150, max_pages_per_document: 50,
     items: [{ ...source, available_pages: available, page_count: 65 }],
   });
   vi.mocked(previewExtractionOperation).mockImplementation(async (_scope, selection) => {
     if ("mode" in selection) throw new Error("Expected extraction selection.");
     return {
-      workflow: "unified-document-v1", profile: { key: "unified-terra-low-v1", model: "gpt-6.1-terra", provider: "fake" },
+      workflow: "document-extraction-v1", profile: { key: "extraction-v1", model: "gpt-6.1-terra", provider: "fake" },
       pricing: { input_per_million: "1", cached_input_per_million: "0.05", output_per_million: "5", exact_count_usd: "0" },
       ceiling_usd: selection.ceiling_usd, review_hash: `review-${selection.ceiling_usd}`,
       review_expires_at: new Date(Date.now() + 60_000).toISOString(),

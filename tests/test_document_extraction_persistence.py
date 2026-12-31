@@ -73,7 +73,7 @@ from test_migration_0006 import scratch_url as scratch_url
 
 pytestmark = pytest.mark.integration
 PREVIOUS = "65_0025_parent_batches"
-HEAD = "65_0027_stage_models"
+HEAD = "65_0028_extraction_versions"
 
 
 def _source(session):

@@ -11,7 +11,6 @@ from powerforge_ai.transport.errors import DispatchLeaseExpired
 from powerforge_ai.transport.providers import adapter, require_dispatch_window
 from powerforge_document_processing.storage.base import StorageError
 from powerforge_extraction.attributes.batching import (
-    BATCH_VERSION,
     BatchRequest,
     rebuild_batch,
 )
@@ -24,9 +23,9 @@ from powerforge_extraction.configuration.stage_models import (
     execution_provider,
     pinned_stage,
 )
+from powerforge_extraction.configuration.versions import BATCH_VERSION, WORKFLOW_VERSION
 from powerforge_extraction.orchestration.authorization import now
 from powerforge_extraction.orchestration.launch import (
-    MODE,
     enqueue_attempt,
     still_in_scope,
     transport_policy,
@@ -115,7 +114,8 @@ def _binding(session, unit_id, *, lock=False):
         .join(ExtractionOperation, ExtractionOperation.id == OperationItem.operation_id)
         .join(UnitExecution, UnitExecution.work_unit_id == ExtractionWorkUnit.id)
         .where(
-            ExtractionWorkUnit.id == unit_id, ExtractionOperation.policy["workflow"].astext == MODE
+            ExtractionWorkUnit.id == unit_id,
+            ExtractionOperation.policy["workflow"].astext == WORKFLOW_VERSION,
         )
     )
     if lock:
