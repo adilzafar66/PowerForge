@@ -28,7 +28,7 @@ from powerforge_document_processing.models import (
     RevisionDocument,
 )
 from powerforge_extraction.audit.storage import ResponseAudit
-from powerforge_extraction.configuration.profile import PROFILE as UNIFIED_PROFILE
+from powerforge_extraction.configuration.profile import PROFILE as EXTRACTION_PROFILE
 from powerforge_extraction.orchestration.launch import stage_details
 from powerforge_extraction.orchestration.recovery import current_provider_jobs
 from powerforge_extraction.persistence.controls import (
@@ -139,7 +139,7 @@ class ExtractionReadService:
         counts = {run.id: self._document_counts(run.id) for run in rows}
         summaries = document_run_summaries(
             self.session,
-            {run.id: run.status for run in rows if run.profile_version == UNIFIED_PROFILE.key},
+            {run.id: run.status for run in rows if run.profile_version == EXTRACTION_PROFILE.key},
         )
         return RunList(
             items=[
@@ -210,7 +210,7 @@ class ExtractionReadService:
             started = len(started_ids)
             all_reported = len(calls) == started
             execution = ExecutionSummary(
-                profile_key=UNIFIED_PROFILE.key,
+                profile_key=EXTRACTION_PROFILE.key,
                 execution_kind="EXTRACTION",
                 cancel_requested_at=control.cancel_requested_at,
                 calls_admitted=control.calls_admitted,

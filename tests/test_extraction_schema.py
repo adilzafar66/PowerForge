@@ -14,11 +14,11 @@ from powerforge_extraction.orchestration.requests import build_recognition_reque
 from powerforge_extraction.persistence import schema
 from powerforge_extraction.persistence.workflow import create_workflow
 from powerforge_shared.config import Settings
+from test_document_extraction_persistence import PREVIOUS, _source
+from test_extraction_execution import Provider, control, jobs, start, status, worker
 from test_migration_0006 import _alembic
 from test_migration_0006 import scratch_url as scratch_url
 from test_phase4_constraints import PREDICTION_SQL, make_classification_run, prediction_params
-from test_unified_execution import Provider, control, jobs, start, status, worker
-from test_unified_extraction_persistence import PREVIOUS, _source
 
 pytestmark = pytest.mark.integration
 

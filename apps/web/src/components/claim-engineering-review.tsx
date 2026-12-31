@@ -10,13 +10,13 @@ import { apiErrorOf } from "@/lib/api";
 import type { DocumentScope } from "@/lib/extraction";
 import { formatDateShort } from "@/lib/projects";
 import {
-  claimKey, getClaimReviews, saveClaimReview, type ClaimMember, type ClaimReview, type SourceAnchor, type UnifiedClaim,
-} from "@/lib/unified-extraction";
+  claimKey, getClaimReviews, saveClaimReview, type ClaimMember, type ClaimReview, type SourceAnchor, type ExtractionClaim,
+} from "@/lib/document-extraction";
 
 const field = "w-full rounded-md border border-border bg-panel px-2 py-1 text-workspace-caption";
 const muted = "text-workspace-caption text-muted [overflow-wrap:anywhere]";
 
-function display(value: UnifiedClaim["canonical_value"], unit: string | null) {
+function display(value: ExtractionClaim["canonical_value"], unit: string | null) {
   return value == null ? "Unresolved" : [String(value), unit].filter(Boolean).join(" ");
 }
 
@@ -26,8 +26,8 @@ function Citation({ page, anchor, active, onSelect }: { page: number; anchor: st
 }
 
 export function ClaimEngineeringReview({ scope, run, queryKey, claim, member, memberNames, peerClaims, currentPage, locator, locate, canReview, pages }: {
-  scope: DocumentScope; run: string; queryKey: readonly unknown[]; claim: UnifiedClaim; member: ClaimMember; memberNames: string[];
-  peerClaims: UnifiedClaim[]; currentPage: number; locator: string | null; locate: (page: number, locator: string) => void; canReview: boolean; pages: number[];
+  scope: DocumentScope; run: string; queryKey: readonly unknown[]; claim: ExtractionClaim; member: ClaimMember; memberNames: string[];
+  peerClaims: ExtractionClaim[]; currentPage: number; locator: string | null; locate: (page: number, locator: string) => void; canReview: boolean; pages: number[];
 }) {
   const [history, setHistory] = useState(false);
   const events = useQuery({
@@ -63,8 +63,8 @@ export function ClaimEngineeringReview({ scope, run, queryKey, claim, member, me
 }
 
 function ReviewForm({ scope, run, queryKey, claim, member, pages, peerClaims }: {
-  scope: DocumentScope; run: string; queryKey: readonly unknown[]; claim: UnifiedClaim; member: ClaimMember;
-  pages: number[]; peerClaims: UnifiedClaim[];
+  scope: DocumentScope; run: string; queryKey: readonly unknown[]; claim: ExtractionClaim; member: ClaimMember;
+  pages: number[]; peerClaims: ExtractionClaim[];
 }) {
   const client = useQueryClient();
   const [disposition, setDisposition] = useState<ClaimReview["disposition"]>("unresolved");

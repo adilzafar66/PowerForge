@@ -72,8 +72,8 @@ vi.mock("@/lib/engineering-model", async (importOriginal) => ({
   getEngineeringRegistry: vi.fn().mockResolvedValue({ equipment_types: [] }),
 }));
 
-vi.mock("@/lib/unified-extraction", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/unified-extraction")>()),
+vi.mock("@/lib/document-extraction", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/document-extraction")>()),
   getDocumentResults: vi.fn(),
 }));
 
@@ -95,7 +95,7 @@ import {
   type RevisionDocument,
 } from "@/lib/documents";
 import type { Project, Revision } from "@/lib/projects";
-import { getDocumentResults, unifiedProfile, type ClaimMember, type UnifiedClaim } from "@/lib/unified-extraction";
+import { getDocumentResults, extractionProfile, type ClaimMember, type ExtractionClaim } from "@/lib/document-extraction";
 
 const P = "p-1";
 const R = "r-2";
@@ -249,7 +249,7 @@ afterEach(() => {
 describe("DocumentViewer", () => {
   it("shows per-equipment batch outcomes and names the source of validation issues", async () => {
     const run = { id: "10000000-0000-4000-8000-000000000001", status: "PARTIALLY_COMPLETED" as const,
-      processing_run_id: "processing", profile_key: unifiedProfile, created_at: "2026-01-20T12:00:00Z" };
+      processing_run_id: "processing", profile_key: extractionProfile, created_at: "2026-01-20T12:00:00Z" };
     const subjects = ["Partly accepted", "Valid empty", "Missing member", "Duplicate member"].map((tag, index) => ({
       occurrence_id: "abcd"[index].repeat(64), ordinal: index + 1, equipment_type: "BUS",
       kind: "individual" as const, scope: "supplied", tag, position: null, parent_assembly: null,
@@ -337,14 +337,14 @@ describe("DocumentViewer", () => {
 
   it("uses the common browser for document equipment and keeps a scoped value selected across evidence pages", async () => {
     const run = { id: "10000000-0000-4000-8000-000000000001", status: "COMPLETED" as const,
-      processing_run_id: "processing", profile_key: unifiedProfile, created_at: "2026-01-20T12:00:00Z" };
+      processing_run_id: "processing", profile_key: extractionProfile, created_at: "2026-01-20T12:00:00Z" };
     const occurrence = "a".repeat(64);
     const member: ClaimMember = {
       occurrence_id: occurrence, disposition: "proposed", effective_disposition: null,
       review_id: null, reviewed_at: null, reviewed_by: null, reviewed_correction: null,
       review_rationale: null, review_evidence: null,
     };
-    const first: UnifiedClaim = {
+    const first: ExtractionClaim = {
       work_unit_id: "attempt", unit_id: "unit", ordinal: 0, canonical_value: "0.208", canonical_unit: "kV",
       proposal: { attribute: "nominal_voltage", value: "208", unit: "V", origin: "EXTRACTED",
         conditions: "Normal service", reason: "Nameplate rating" },
@@ -616,15 +616,15 @@ describe("DocumentViewer", () => {
     expect(nav.push).toHaveBeenLastCalledWith(`${BASE}?mode=evidence&evidenceTab=history`, { scroll: false });
   });
 
-  it("shows completed unified Run Logs without engineering review notices or counts", async () => {
+  it("shows completed Run Logs without engineering review notices or counts", async () => {
     const summary: DocumentRunSummary = {
       outcome: "COMPLETED", recognition_status: "COMPLETED", eligible_equipment: 6, review_equipment: 5,
       excluded_equipment: 0, unresolved_notes: 1, extraction_requests: 6, completed_requests: 6, failed_requests: 0,
       held_requests: 0, operational_holds: 0, partial_admission: false, rejected_assertions: 0, issues: [],
     };
     const id = "10000000-0000-4000-8000-000000000001";
-    const latest = { id, status: "COMPLETED" as const, processing_run_id: "processing", profile_key: unifiedProfile,
-      created_at: "2026-01-20T12:00:00Z", model: "terra", profile_version: unifiedProfile, profile_hash: "hash",
+    const latest = { id, status: "COMPLETED" as const, processing_run_id: "processing", profile_key: extractionProfile,
+      created_at: "2026-01-20T12:00:00Z", model: "terra", profile_version: extractionProfile, profile_hash: "hash",
       selected_pages: [1, 2], pages_processed: 1, error_code: "ROUTING_ISSUES", equipment_count: 11, attribute_count: 64,
       started_at: "2026-01-20T12:00:01Z", finished_at: "2026-01-20T12:01:10Z", document_summary: summary,
     };

@@ -55,9 +55,9 @@ from powerforge_extraction.sources import cache
 from powerforge_extraction.sources.document import digest
 from powerforge_extraction.sources.scope import DEFAULT_PROFILE
 from powerforge_shared.config import Settings
+from test_document_extraction import _assertion, _pdf, _provider, _row
+from test_document_extraction_persistence import database as database
 from test_migration_0006 import scratch_url as scratch_url
-from test_unified_extraction import _assertion, _pdf, _provider, _row
-from test_unified_extraction_persistence import database as database
 
 pytestmark = pytest.mark.integration
 
@@ -187,7 +187,7 @@ def sources(runtime, count, *, original=None):
 def start(runtime, *, count=1, ceiling="1.00", pages=(1, 3), original=None):
     factory, storage, _, settings = runtime
     project, revision, ids = sources(runtime, count, original=original)
-    selection = launch.UnifiedSelection(
+    selection = launch.ExtractionSelection(
         documents=[launch.Selection(revision_document_id=i, pages=pages) for i in ids],
         ceiling_usd=Decimal(ceiling),
     )
@@ -270,7 +270,7 @@ def status(runtime, operation_id):
         return recovery.detail(session, session.get(ExtractionOperation, operation_id))
 
 
-def test_unified_recognizes_routes_extracts_and_persists(runtime):
+def test_recognizes_routes_extracts_and_persists(runtime):
     op = start(runtime, count=2)
     provider = Provider()
     recognition = jobs(runtime, op)
@@ -519,7 +519,7 @@ def test_authorized_requests_survive_a_changed_bundled_registry_and_cold_worker(
 def test_preview_cannot_authorize_a_changed_attribute_model(runtime):
     factory, storage, _, settings = runtime
     project, revision, ids = sources(runtime, 1)
-    selection = launch.UnifiedSelection(
+    selection = launch.ExtractionSelection(
         documents=[launch.Selection(revision_document_id=ids[0])], ceiling_usd=Decimal("1")
     )
     with factory.begin() as session:
@@ -919,10 +919,10 @@ def test_capacity_empty_and_revoked_documents_do_not_dispatch_stage_two(runtime)
 
 def test_preflight_holds_an_oversized_document_without_blocking_other_documents(runtime):
     factory, storage, audit, settings = runtime
-    settings = settings.model_copy(update={"extraction_unified_max_images": 1})
+    settings = settings.model_copy(update={"extraction_max_images": 1})
     runtime = factory, storage, audit, settings
     project, revision, ids = sources(runtime, 2)
-    selection = launch.UnifiedSelection(
+    selection = launch.ExtractionSelection(
         documents=[
             launch.Selection(revision_document_id=ids[0]),
             launch.Selection(revision_document_id=ids[1], pages=(1,)),

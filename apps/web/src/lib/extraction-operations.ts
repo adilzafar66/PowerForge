@@ -26,11 +26,10 @@ export type OperationSources = {
   suggested_ceiling_usd?: string | null;
 };
 
-export type UnifiedSelection = {
+export type ExtractionSelection = {
   documents: { revision_document_id: string; pages: number[] | null }[];
   ceiling_usd: string;
 };
-export type LaunchSelection = UnifiedSelection;
 
 export type StageModel = {
   provider: string;
@@ -43,7 +42,7 @@ export type StageModel = {
 };
 export type StageModels = Record<"EQUIPMENT_RECOGNITION" | "ATTRIBUTE_EXTRACTION", StageModel>;
 
-export type UnifiedPreview = {
+export type ExtractionPreview = {
   workflow: "unified-document-v1";
   stages?: StageModels;
   review_hash: string;
@@ -61,10 +60,10 @@ export type OperationDetail = {
   status: OperationStatus;
   can_cancel: boolean;
   budget: { ceiling_usd: string; settled_usd: string; reserved_usd: string; remaining_usd: string; awaiting_reconciliation: boolean };
-  items: (UnifiedOperation["items"][number] & { status: OperationStatus; can_cancel: boolean })[];
+  items: (ExtractionOperationResponse["items"][number] & { status: OperationStatus; can_cancel: boolean })[];
 };
 
-type UnifiedProgress = {
+type ExtractionProgress = {
   phase: "recognizing" | "routing" | "extracting" | "empty" | "blocked" | "completed" | "partial" | "partially_completed" | "failed" | "cancelled";
   recognition_status?: RunStatus;
   inventory_count?: number | null;
@@ -80,17 +79,17 @@ type UnifiedProgress = {
   dispatch_holds?: string[];
   errors?: string[];
 };
-type UnifiedOperation = {
+type ExtractionOperationResponse = {
   id: string; created_at: string; workflow: "unified-document-v1";
   phase: "active" | "settled" | "awaiting_reconciliation";
   ceiling_usd: string; settled_usd: string; reserved_usd: string; remaining_usd: string; cancel_requested: boolean;
   read_only?: boolean;
-  items: (UnifiedProgress & { revision_document_id: string; filename: string; processing_run_id: string;
+  items: (ExtractionProgress & { revision_document_id: string; filename: string; processing_run_id: string;
     run_id: string | null; selected_pages: number[]; blocked_reason: string | null; cancel_requested: boolean })[];
 };
 
-export function operationDetail(data: UnifiedOperation): OperationDetail {
-  const states: Record<UnifiedProgress["phase"], OperationStatus> = {
+export function operationDetail(data: ExtractionOperationResponse): OperationDetail {
+  const states: Record<ExtractionProgress["phase"], OperationStatus> = {
     recognizing: "RUNNING", routing: "RUNNING", extracting: "RUNNING",
     empty: "COMPLETED", completed: "COMPLETED", partial: "PARTIAL", partially_completed: "PARTIAL",
     blocked: "BLOCKED", failed: "FAILED", cancelled: "CANCELLED",
@@ -125,11 +124,11 @@ export function getOperationSources(scope: RevisionScope, ids: string[], signal?
   return readPost<OperationSources>(`${path(scope)}/sources`, { revision_document_ids: ids }, signal);
 }
 
-export function previewExtractionOperation(scope: RevisionScope, selection: LaunchSelection, signal?: AbortSignal) {
-  return readPost<UnifiedPreview>(`${path(scope)}/preview`, selection, signal);
+export function previewExtractionOperation(scope: RevisionScope, selection: ExtractionSelection, signal?: AbortSignal) {
+  return readPost<ExtractionPreview>(`${path(scope)}/preview`, selection, signal);
 }
 
-export function startExtractionOperation(scope: RevisionScope, selection: LaunchSelection, reviewHash: string, requestKey: string) {
+export function startExtractionOperation(scope: RevisionScope, selection: ExtractionSelection, reviewHash: string, requestKey: string) {
   return request<{ id: string }>(path(scope), {
     method: "POST",
     body: JSON.stringify({
@@ -140,7 +139,7 @@ export function startExtractionOperation(scope: RevisionScope, selection: Launch
 }
 
 export function getExtractionOperation(scope: RevisionScope, id: string, signal?: AbortSignal) {
-  return request<UnifiedOperation>(`${path(scope)}/${encodeURIComponent(id)}`, { signal }).then(operationDetail);
+  return request<ExtractionOperationResponse>(`${path(scope)}/${encodeURIComponent(id)}`, { signal }).then(operationDetail);
 }
 
 export function recentExtractionOperations(scope: RevisionScope, documentId?: string, signal?: AbortSignal) {
@@ -151,7 +150,7 @@ export function recentExtractionOperations(scope: RevisionScope, documentId?: st
 
 export function cancelExtractionOperation(scope: RevisionScope, id: string, documentId?: string) {
   const item = documentId ? `/items/${encodeURIComponent(documentId)}` : "";
-  return request<UnifiedOperation>(`${path(scope)}/${encodeURIComponent(id)}${item}/cancel`, { method: "POST" });
+  return request<ExtractionOperationResponse>(`${path(scope)}/${encodeURIComponent(id)}${item}/cancel`, { method: "POST" });
 }
 
 export function parseExtractionPages(value: string, available: readonly number[], max: number) {

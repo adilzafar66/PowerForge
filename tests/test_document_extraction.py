@@ -1,4 +1,5 @@
 import json
+import re
 import tomllib
 from dataclasses import replace
 from importlib.resources import files
@@ -169,17 +170,32 @@ def test_normative_resources_and_catalogue_note():
     spec = (
         Path(__file__).resolve().parents[1] / "docs/specs/phase-6.5r-production-integration.md"
     ).read_text(encoding="utf-8")
+
+    def appendix_block(section: str, language: str) -> str:
+        heading = re.search(rf"(?m)^### {re.escape(section)} .+$", spec)
+        assert heading is not None, section
+        content = spec[heading.end() :].partition("\n### ")[0]
+        block = re.search(rf"(?ms)^```{language}\n(.*?)\n```$", content)
+        assert block is not None, section
+        return block[1]
+
+    # The fence consumes the display newline. Only the Stage 2 prefix uses it on the wire.
+    assert appendix_block("A.1", "text") == RECOGNITION_PROMPT
+    assert appendix_block("A.2", "text") == RECOGNITION_USER
+    assert appendix_block("B.1", "text") + "\n" == ATTRIBUTE_PROMPT
+    override_data = tomllib.loads(overrides.read_text(encoding="utf-8"))
+    assert tomllib.loads(appendix_block("B.2", "toml")) == override_data
     resource_checks = spec.partition("### C.3 Resource checks")[2].partition("### I.7G.2")[0]
     expected = {
         "Stage 1 instructions": content_hash(RECOGNITION_PROMPT),
         "Stage 1 preamble": content_hash(RECOGNITION_USER),
         "Stage 2 prefix": content_hash(ATTRIBUTE_PROMPT),
-        "Effective overrides": identity_hash(tomllib.loads(overrides.read_text(encoding="utf-8"))),
+        "Effective overrides": identity_hash(override_data),
     }
     for number, (stage, name) in enumerate(RESPONSE_NAMES.items(), 1):
-        expected[f"Stage {number} text object"] = identity_hash(
-            adapter("openai").structured_output(name, response_schema(stage))
-        )
+        text_object = adapter("openai").structured_output(name, response_schema(stage))
+        assert json.loads(appendix_block(f"C.{number}", "json")) == text_object
+        expected[f"Stage {number} text object"] = identity_hash(text_object)
     for label, sha in expected.items():
         assert f"| {label} | `{sha}` |" in resource_checks
     body = attribute_instructions("LV_BREAKER")

@@ -2,7 +2,7 @@
 
 Engineering data extraction platform. Electrical engineers upload project documents; PowerForge extracts structured electrical information, reconciles it across sources, and produces a centralized, traceable engineering model. The engineer remains the final authority.
 
-**Current implemented phase:** Phase 6.5R — Unified document extraction. I.7G.3 completes the offline cleanup and verification pass.
+**Current implemented phase:** Phase 6.5R — Document extraction. I.7G.4 completes the naming and documentation cleanup.
 
 Implementation status is authoritative in [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md). Intended future scope lives in [docs/ROADMAP.md](docs/ROADMAP.md), preserving Phase 0–13 numbering. Do not treat chat history as the source of truth.
 

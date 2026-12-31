@@ -1,4 +1,4 @@
-# Unified extraction cutover
+# Document extraction cutover
 
 Migration `65_0026_document_only` removes retired extraction schema and
 discards previous extraction results and plans. It preserves uploads,
@@ -38,7 +38,7 @@ stopping writes and reconciling any subsequent provider charges.
 
 ## Independently verified legacy settlements
 
-Standard and Direct attempts have no Unified dispatch record. Before
+Standard and Direct attempts have no document extraction dispatch record. Before
 upgrading, review terminal legacy OpenAI attempts marked outcome unknown,
 including dispatches with an ambiguous transport error or missing call
 telemetry. Match each outcome to provider billing evidence. Leave any
@@ -74,11 +74,11 @@ access and retention rules. The migration records the cost, evidence binding,
 database operator and original attempt, call and response-audit metadata in
 `extraction_legacy_cutover_settlements`. The records are retained independently
 of old extraction results. Incomplete, duplicate or mismatched entries abort
-the transaction. Active work and unsettled Unified reservations still block
-the migration. Use the Unified reconciliation workflow for Unified attempts.
+the transaction. Active work and unsettled document extraction reservations still block
+the migration. Use the extraction reconciliation workflow for document extraction attempts.
 
 An installation already at `65_0026_document_only` skips the cleanup. The
-subsequent `65_0027_stage_models` upgrade preserves existing Unified results.
+subsequent `65_0027_stage_models` upgrade preserves existing document extraction results.
 Reapply the restricted debugger grants after upgrading if the debugger is installed.
 
 
@@ -87,7 +87,7 @@ Reapply the restricted debugger grants after upgrading if the debugger is instal
 For a local development database with explicit approval to remove historical
 extractions, the operator may archive individually named terminal Standard or
 Direct OpenAI attempts whose charges remain unverified. The exception is off
-by default. It never applies to Unified reservations or active work.
+by default. It never applies to document extraction reservations or active work.
 
 Place a restricted JSON manifest outside Git with `development_database` set
 to the exact target database and an `attempts` array. Each item contains only

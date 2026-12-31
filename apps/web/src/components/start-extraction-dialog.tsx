@@ -9,7 +9,7 @@ import { KeyValueList } from "@/components/ui/key-value-list";
 import { apiErrorOf } from "@/lib/api";
 import {
   getOperationSources, pageRanges, parseExtractionPages, previewExtractionOperation,
-  startExtractionOperation, type ExtractionMode, type LaunchSelection,
+  startExtractionOperation, type ExtractionMode, type ExtractionSelection,
   type RevisionScope, type SkippedSource,
 } from "@/lib/extraction-operations";
 import { keys } from "@/lib/query-keys";
@@ -22,7 +22,7 @@ export type ExtractionLaunch = {
   initialPages?: string;
 };
 
-type Receipt = { selection: LaunchSelection; hash: string; key: string };
+type Receipt = { selection: ExtractionSelection; hash: string; key: string };
 const surface = "rounded-[var(--pf-radius-control)] border border-border p-3";
 const note = "text-workspace-caption text-muted";
 
@@ -65,7 +65,7 @@ export function StartExtractionDialog({ scope, launch, onClose, onStarted }: {
   });
   const limitError = options?.read_only ? "This revision is read-only."
     : options && rows.length > options.max_documents ? `Select at most ${options.max_documents} documents.` : null;
-  const selection: LaunchSelection | null = rows.length && !limitError && rows.every((row) => !row.parsed.error) && budgetValid
+  const selection: ExtractionSelection | null = rows.length && !limitError && rows.every((row) => !row.parsed.error) && budgetValid
     ? { ceiling_usd: budget, documents: rows.map(({ source, parsed }) => ({
       revision_document_id: source.revision_document_id,
       pages: parsed.pages!.length === source.available_pages.length ? null : parsed.pages!,

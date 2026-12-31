@@ -53,7 +53,7 @@ import {
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StartExtractionDialog, type ExtractionLaunch } from "@/components/start-extraction-dialog";
 import { pageRanges } from "@/lib/extraction-operations";
-import { documentEvidenceImage } from "@/lib/unified-extraction";
+import { documentEvidenceImage } from "@/lib/document-extraction";
 import { extractionEligibility } from "@/lib/extraction";
 import {
   getProject,

@@ -286,7 +286,7 @@ def _count_start(session, settings, unit_id, request):
         .select_from(DISPATCH)
         .where(DISPATCH.c.count_started_at > timestamp - timedelta(minutes=1))
     )
-    if counts_this_minute >= settings.extraction_unified_requests_per_minute:
+    if counts_this_minute >= settings.extraction_requests_per_minute:
         return False
     session.execute(
         insert(DISPATCH).values(
@@ -370,7 +370,7 @@ def _reserve(session, settings, unit_id, request):
         return None
     if spent + outstanding + amount > ceiling:
         return None
-    if tokens + config.max_output_tokens > settings.extraction_unified_tokens_per_minute:
+    if tokens + config.max_output_tokens > settings.extraction_tokens_per_minute:
         _fail(work, timestamp, "PROVIDER_RATE_CAPACITY")
         return None
     running = list(
@@ -425,8 +425,8 @@ def _reserve(session, settings, unit_id, request):
         )
     ).one()
     if (
-        rpm >= settings.extraction_unified_requests_per_minute
-        or tpm + tokens + config.max_output_tokens > settings.extraction_unified_tokens_per_minute
+        rpm >= settings.extraction_requests_per_minute
+        or tpm + tokens + config.max_output_tokens > settings.extraction_tokens_per_minute
     ):
         return None
     control = session.get(RunExecution, run.id)

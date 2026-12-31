@@ -73,7 +73,7 @@ class Selection(BaseModel):
     pages: tuple[PositiveInt, ...] | None = None
 
 
-class UnifiedSelection(BaseModel):
+class ExtractionSelection(BaseModel):
     model_config = ConfigDict(extra="forbid")
     documents: tuple[Selection, ...] = Field(min_length=1, max_length=50)
     ceiling_usd: Decimal = Field(gt=0, max_digits=14, decimal_places=8, allow_inf_nan=False)
@@ -88,7 +88,7 @@ class UnifiedSelection(BaseModel):
 def limits(settings):
     return TransportLimits(
         max_body_bytes=settings.extraction_max_request_bytes,
-        max_images=settings.extraction_unified_max_images,
+        max_images=settings.extraction_max_images,
         max_image_pixels=settings.extraction_max_image_pixels,
         # Historic transport cap. Each selected model can impose a lower bound.
         max_context_tokens=1_050_000,
@@ -101,8 +101,8 @@ def transport_policy(settings):
         "max_document_bytes": settings.extraction_max_document_bytes,
         "per_document": settings.extraction_max_concurrent_per_run,
         "global": settings.extraction_max_concurrent_global,
-        "requests_per_minute": settings.extraction_unified_requests_per_minute,
-        "tokens_per_minute": settings.extraction_unified_tokens_per_minute,
+        "requests_per_minute": settings.extraction_requests_per_minute,
+        "tokens_per_minute": settings.extraction_tokens_per_minute,
         "max_calls_per_run": settings.extraction_max_calls,
         "timeout_seconds": settings.extraction_timeout_seconds,
         "retention_days": settings.extraction_response_audit_retention_days,
@@ -120,7 +120,7 @@ def check_enabled(settings, stages=None):
             )
         )
     ):
-        raise ExtractionDisabled("Unified document extraction is unavailable.")
+        raise ExtractionDisabled("Document extraction is unavailable.")
 
 
 def stage_details(policy):

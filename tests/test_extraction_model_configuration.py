@@ -44,6 +44,17 @@ def test_default_and_mixed_stage_configuration():
     assert luna.definition.rates(272001) == tuple(map(Decimal, ("0.2", "0.02", "0.75")))
 
 
+def test_extraction_limit_environment_keeps_authorized_transport_shape(monkeypatch):
+    monkeypatch.setenv("EXTRACTION_MAX_IMAGES", "321")
+    monkeypatch.setenv("EXTRACTION_REQUESTS_PER_MINUTE", "2345")
+    monkeypatch.setenv("EXTRACTION_TOKENS_PER_MINUTE", "678901")
+
+    transport = transport_policy(Settings(_env_file=None))
+    assert transport["limits"]["max_images"] == 321
+    assert transport["requests_per_minute"] == 2345
+    assert transport["tokens_per_minute"] == 678901
+
+
 @pytest.mark.parametrize(
     "edit",
     [

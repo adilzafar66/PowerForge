@@ -17,11 +17,11 @@ from powerforge_extraction.attributes.admission import (
 )
 from powerforge_extraction.persistence.relations import CLAIMS
 from powerforge_extraction.persistence.results import read_claims
+from test_document_extraction import _assertion
+from test_extraction_execution import Provider, control, jobs, start, worker
+from test_extraction_execution import database as database
+from test_extraction_execution import runtime as runtime
 from test_migration_0006 import scratch_url as scratch_url
-from test_unified_execution import Provider, control, jobs, start, worker
-from test_unified_execution import database as database
-from test_unified_execution import runtime as runtime
-from test_unified_extraction import _assertion
 
 pytestmark = pytest.mark.integration
 

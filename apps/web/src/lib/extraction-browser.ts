@@ -1,9 +1,9 @@
 import type { EquipmentDefinition, Registry } from "@/lib/engineering-model";
 import type { Candidate, EvidenceFilters, EvidenceGroup } from "@/lib/extraction";
-import { claimKey, type ClaimMember, type DocumentAdmission, type DocumentResults, type UnifiedClaim, type UnifiedSubject } from "@/lib/unified-extraction";
+import { claimKey, type ClaimMember, type DocumentAdmission, type DocumentResults, type ExtractionClaim, type ExtractionSubject } from "@/lib/document-extraction";
 
 type PageCandidate = Extract<Candidate, { kind: "ATTRIBUTE" }>;
-type DisplayValue = { value: UnifiedClaim["canonical_value"]; unit: string | null; value_type?: string };
+type DisplayValue = { value: ExtractionClaim["canonical_value"]; unit: string | null; value_type?: string };
 export type TextLocation = { id: string; page: number; anchor: string; input?: string };
 
 export type BrowserAttribute = Pick<PageCandidate,
@@ -17,12 +17,12 @@ export type BrowserAttribute = Pick<PageCandidate,
   proposal: DisplayValue | null;
   canonical_value: DisplayValue | null;
   inputs: (DisplayValue & { name: string; origin?: PageCandidate["origin"]; uncertain?: boolean })[];
-  document?: { claim: UnifiedClaim; member: ClaimMember; locations: TextLocation[] };
+  document?: { claim: ExtractionClaim; member: ClaimMember; locations: TextLocation[] };
 };
 
 export type DocumentEquipment = {
   group: EvidenceGroup;
-  subject: UnifiedSubject;
+  subject: ExtractionSubject;
   equipmentName: string;
   observations: BrowserAttribute[];
   summary: string[];
@@ -195,7 +195,7 @@ function addCardSummaries(equipment: Map<string, DocumentEquipment>) {
 }
 
 function browserAttribute(
-  claim: UnifiedClaim, member: ClaimMember, subject: UnifiedSubject, definition?: EquipmentDefinition,
+  claim: ExtractionClaim, member: ClaimMember, subject: ExtractionSubject, definition?: EquipmentDefinition,
 ): BrowserAttribute {
   const { proposal } = claim;
   return {

@@ -1,4 +1,4 @@
-"""Original-page inputs for the unified workflow. No storage or OCR dependencies."""
+"""Original-page inputs for document extraction. No storage or OCR dependencies."""
 
 from dataclasses import dataclass
 from hashlib import sha256
@@ -211,7 +211,7 @@ def prepare_source(
     elif format_name in _IMAGE_FORMATS:
         material = _image_pages(raw, format_name, count, positions)
     else:
-        raise ValueError("Unsupported unified extraction source format")
+        raise ValueError("Unsupported document extraction source format")
     pages = []
     for number, (text, image, rotation) in zip(positions, material, strict=True):
         webp = _encode(image)

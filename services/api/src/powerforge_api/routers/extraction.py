@@ -18,7 +18,7 @@ from powerforge_api.schemas.extraction import (
     RunDetail,
     RunList,
 )
-from powerforge_api.services import unified_results
+from powerforge_api.services import extraction_results
 from powerforge_api.services.extraction_register import register_status
 from powerforge_api.services.extraction_service import ExtractionReadService
 from powerforge_api.services.revision_writes import lock_writable_revision
@@ -152,11 +152,11 @@ def document_results(
     occurrence_id: Annotated[str | None, Query(pattern=r"^[0-9a-f]{64}$")] = None,
 ):
     with model_api_errors():
-        run = unified_results.workflow(reader, run_id)
-        return unified_results.results(
+        run = extraction_results.workflow(reader, run_id)
+        return extraction_results.results(
             reader,
             run,
-            can_review=bool(unified_results.actor(request, settings, run)),
+            can_review=bool(extraction_results.actor(request, settings, run)),
             occurrence_id=occurrence_id,
         )
 
@@ -169,7 +169,7 @@ def document_image(
     storage: Annotated[ObjectStorage, Depends(get_object_storage)],
 ):
     with action_errors(reader.session):
-        run = unified_results.workflow(reader, run_id)
+        run = extraction_results.workflow(reader, run_id)
         if page_number not in run.selected_pages:
             raise HTTPException(404, "Page is outside the extraction source")
         try:
@@ -191,13 +191,13 @@ def review_claim(
     ordinal: int,
     request: Request,
     settings: SettingsDep,
-    body: unified_results.ClaimReview,
+    body: extraction_results.ClaimReview,
 ):
     with action_errors(reader.session):
         reader = lock_viewer_action(reader, reader.project_id)
-        run = unified_results.workflow(reader, run_id)
-        key = unified_results.submit_review(
-            reader, run, attempt, ordinal, body, unified_results.actor(request, settings, run)
+        run = extraction_results.workflow(reader, run_id)
+        key = extraction_results.submit_review(
+            reader, run, attempt, ordinal, body, extraction_results.actor(request, settings, run)
         )
         reader.session.commit()
         return {"id": key}
@@ -206,11 +206,11 @@ def review_claim(
 @router.get("/runs/{run_id}/claims/{attempt}/{ordinal}/reviews/{occurrence_id}")
 def claim_reviews(reader: Service, run_id: UUID, attempt: UUID, ordinal: int, occurrence_id: str):
     with model_api_errors():
-        run = unified_results.workflow(reader, run_id)
+        run = extraction_results.workflow(reader, run_id)
         return {
             "items": [
                 dict(row)
-                for row in unified_results.review_history(
+                for row in extraction_results.review_history(
                     reader, run, attempt, ordinal, occurrence_id
                 )
             ]

@@ -349,7 +349,7 @@ Backend or domain changes, a generic review queue, and the engineering model.
 The post-5G refinement retains the same revision aggregate and frozen registry-v1. Migration 0010 replaces legacy attribute states and adds profile-managed physical terminal roles, safely backfilled without changing connection endpoints. Equipment creation/type changes reconcile these roles atomically. The unified Equipment editor saves General, Attributes and custom terminals in one backend transaction; fine-grained endpoints remain available. Topology uses clickable tables and detail sheets. See [ENGINEERING_MODEL.md](ENGINEERING_MODEL.md), [TOPOLOGY.md](TOPOLOGY.md) and the [refinement handoff](PHASE5_AUTHORING_REFINEMENT_HANDOFF.md). Phase 6A is documented in [Extraction](EXTRACTION.md); 6B execution and 6C M1–M6 delivery are documented below and in the [Extraction](EXTRACTION.md). Later Phase 6R work is recorded in the release history.
 
 
-## Unified document extraction
+## Document extraction
 
 The API binds consent to the document, original page selection, model settings,
 pricing and spending ceiling. Stage 1 records the equipment inventory and

@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { itemLabel, OperationProgress } from "@/components/extraction-lifecycle";
 import { operationDetail } from "@/lib/extraction-operations";
 
-it("keeps recognition and extraction progress separate and offers no unified retry", () => {
+it("keeps recognition and extraction progress separate and offers no retry", () => {
   const input = {
     id: "operation", workflow: "unified-document-v1", phase: "active", created_at: "",
     ceiling_usd: "1", settled_usd: "0.12", reserved_usd: "0.22", remaining_usd: "0.66",

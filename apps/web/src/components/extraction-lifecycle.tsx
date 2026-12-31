@@ -47,21 +47,20 @@ export function useExtractionOperations(scope: RevisionScope, documentId?: strin
 }
 
 export function OperationProgress({ item, documentPages }: { item: OperationItem; documentPages?: number | null }) {
-  const unified = item;
-    const total = unified.phase === "extracting" ? unified.eligible_units : null;
-    const subject = unified.batched_extraction ? "equipment extraction unit" : "extraction request";
-    const complete = unified.extraction_completed ?? 0;
-    const failed = unified.extraction_failed ?? 0;
-    const finished = unified.extraction_settled ?? 0;
+    const total = item.phase === "extracting" ? item.eligible_units : null;
+    const subject = item.batched_extraction ? "equipment extraction unit" : "extraction request";
+    const complete = item.extraction_completed ?? 0;
+    const failed = item.extraction_failed ?? 0;
+    const finished = item.extraction_settled ?? 0;
     const other = Math.max(0, finished - complete - failed);
-    const warnings = [...new Set([...(unified.errors ?? []), item.blocked_reason].flatMap((code) =>
+    const warnings = [...new Set([...(item.errors ?? []), item.blocked_reason].flatMap((code) =>
       code && extractionIssueText[code] ? [extractionIssueText[code]] : []))];
     return <div className="space-y-1 text-workspace-caption text-muted">
       <p className="m-0">{documentPages ? documentPageCoverage(item.selected_pages.length, documentPages, true) : `Pages ${pageRanges(item.selected_pages)}`}</p>
       {!!total && <>
         <p className="m-0">{complete} of {total} {subject}{total === 1 ? "" : "s"} completed
-          {failed > 0 && ` · ${failed} failed`}{other > 0 && ` · ${other} ${unified.dispatch_holds?.includes("EXTRACTION_PROVIDER_OUTCOME_UNKNOWN") ? "unconfirmed" : "stopped"}`}</p>
-        <ProgressBar label={unified.batched_extraction ? "Extraction equipment units finished" : "Extraction requests finished"} value={100 * finished / total} className="mt-0 h-1.5 max-w-none" />
+          {failed > 0 && ` · ${failed} failed`}{other > 0 && ` · ${other} ${item.dispatch_holds?.includes("EXTRACTION_PROVIDER_OUTCOME_UNKNOWN") ? "unconfirmed" : "stopped"}`}</p>
+        <ProgressBar label={item.batched_extraction ? "Extraction equipment units finished" : "Extraction requests finished"} value={100 * finished / total} className="mt-0 h-1.5 max-w-none" />
       </>}
       {warnings.map((warning) => <p key={warning} className="m-0 text-warning">{warning}</p>)}
     </div>;

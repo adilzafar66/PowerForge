@@ -20,8 +20,8 @@ from powerforge_document_processing.models import RevisionDocument
 from powerforge_document_processing.storage.base import ObjectStorage
 from powerforge_document_processing.storage.factory import get_object_storage
 from powerforge_extraction.errors import ExtractionNotFound
-from powerforge_extraction.orchestration import launch as unified_launch
-from powerforge_extraction.orchestration import recovery as unified_execution
+from powerforge_extraction.orchestration import launch as extraction_launch
+from powerforge_extraction.orchestration import recovery as extraction_recovery
 from powerforge_extraction.orchestration.authorization import (
     get_operation,
     now,
@@ -63,7 +63,7 @@ class SourcesRequest(BaseModel):
 class StartRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    selection: unified_launch.UnifiedSelection
+    selection: extraction_launch.ExtractionSelection
     review_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     request_key: UUID
     external_processing_consent: Literal[True]
@@ -87,7 +87,7 @@ def sources(
     with model_api_errors():
         readonly = revision_read_only(session, project_id, revision_id)
         return {
-            **unified_launch.source_options(
+            **extraction_launch.source_options(
                 session, settings, project_id, revision_id, body.revision_document_ids
             ),
             "read_only": readonly,
@@ -98,13 +98,13 @@ def sources(
 def preview(
     project_id: UUID,
     revision_id: UUID,
-    body: unified_launch.UnifiedSelection,
+    body: extraction_launch.ExtractionSelection,
     session: SessionDep,
     settings: SettingsDep,
     storage: StorageDep,
 ):
     with action_errors(session):
-        response = unified_launch.preview_operation(
+        response = extraction_launch.preview_operation(
             session, settings, storage, project_id, revision_id, body
         )
         session.commit()
@@ -122,7 +122,7 @@ def start(
 ):
     with action_errors(session):
         lock_writable_revision(session, project_id, revision_id)
-        operation = unified_launch.launch(
+        operation = extraction_launch.launch(
             session,
             settings,
             storage,
@@ -184,7 +184,7 @@ def detail(
     with action_errors(session):
         operation = get_operation(session, project_id, revision_id, operation_id)
         readonly = revision_read_only(session, project_id, revision_id)
-        return unified_execution.detail(session, operation) | {"read_only": readonly}
+        return extraction_recovery.detail(session, operation) | {"read_only": readonly}
 
 
 @router.post("/{operation_id}/cancel")
@@ -202,7 +202,7 @@ def cancel(
             operation.cancel_requested_at = operation.cancel_requested_at or now(session)
             operation.next_check_at = now(session)
             session.commit()
-        return unified_execution.detail(session, operation)
+        return extraction_recovery.detail(session, operation)
 
 
 @router.post("/{operation_id}/items/{revision_document_id}/cancel")
@@ -224,7 +224,7 @@ def cancel_document(
             item.cancel_requested_at = item.cancel_requested_at or now(session)
             operation.next_check_at = now(session)
             session.commit()
-        return unified_execution.detail(session, operation)
+        return extraction_recovery.detail(session, operation)
 
 
 @router.get("/{operation_id}/items/{revision_document_id}/results")
@@ -241,7 +241,7 @@ def document_results(
         item = session.get(OperationItem, (operation_id, revision_document_id))
         source = session.get(RevisionDocument, revision_document_id)
         if (
-            operation.policy.get("workflow") != unified_launch.MODE
+            operation.policy.get("workflow") != extraction_launch.MODE
             or item is None
             or source is None
             or source.status != "INCLUDED"

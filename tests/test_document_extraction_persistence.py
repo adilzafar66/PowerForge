@@ -67,9 +67,9 @@ from powerforge_extraction.sources.document import (
     digest,
     prepare_source,
 )
+from test_document_extraction import _assertion, _pdf, _provider, _row
 from test_migration_0006 import _alembic
 from test_migration_0006 import scratch_url as scratch_url
-from test_unified_extraction import _assertion, _pdf, _provider, _row
 
 pytestmark = pytest.mark.integration
 PREVIOUS = "65_0025_parent_batches"

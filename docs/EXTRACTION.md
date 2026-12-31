@@ -33,6 +33,13 @@ transport. The extraction package owns the authorization, job lifecycle and
 engineering admission. I.7G.3 requires no database migration beyond the current
 `65_0027_stage_models` head.
 
+The deployment settings `EXTRACTION_MAX_IMAGES`,
+`EXTRACTION_REQUESTS_PER_MINUTE` and `EXTRACTION_TOKENS_PER_MINUTE` default
+to 500, 5,000 and 1,000,000. If you previously set a custom value under an
+`EXTRACTION_UNIFIED_*` name, transfer it to the corresponding new name before
+recreating the extraction services. The stored transport policy fields keep
+their existing names and values.
+
 ## Stage models
 
 Both stages default to OpenAI `gpt-6.1-terra` with `low` reasoning,

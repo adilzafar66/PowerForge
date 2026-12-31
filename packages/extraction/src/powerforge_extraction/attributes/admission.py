@@ -23,7 +23,7 @@ from powerforge_extraction.validation.values import (
 )
 
 if TYPE_CHECKING:
-    from powerforge_extraction.orchestration.requests import UnifiedRequest
+    from powerforge_extraction.orchestration.requests import ExtractionRequest
 
 from powerforge_extraction.validation.admission import (
     Diagnostic,
@@ -167,7 +167,7 @@ def _normalize(assertion, equipment_type, definition, pages):
     return normalized, definition.canonical_unit
 
 
-def admit_attributes(request: "UnifiedRequest", raw: bytes) -> AttributeAdmission:
+def admit_attributes(request: "ExtractionRequest", raw: bytes) -> AttributeAdmission:
     unit = request.unit
     if request.stage != "attributes" or unit is None:
         raise ValueError("Expected an attribute request with bound occurrence membership")

@@ -151,7 +151,7 @@ def is_equipment_type(value: str) -> bool:
 
 
 @dataclass(frozen=True, slots=True)
-class UnifiedProfile:
+class ExtractionProfile:
     key: str = "unified-terra-low-v1"
     model: str = "gpt-6.1-terra"
     reasoning_effort: str = "low"
@@ -200,4 +200,4 @@ class UnifiedProfile:
         )
 
 
-PROFILE = UnifiedProfile()
+PROFILE = ExtractionProfile()

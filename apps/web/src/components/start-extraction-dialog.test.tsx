@@ -13,7 +13,7 @@ vi.mock("@/lib/extraction-operations", async (importOriginal) => ({
 import { StartExtractionDialog } from "@/components/start-extraction-dialog";
 import {
   getOperationSources, previewExtractionOperation, startExtractionOperation,
-  type UnifiedPreview, type LaunchSelection,
+  type ExtractionPreview, type ExtractionSelection,
 } from "@/lib/extraction-operations";
 
 const scope = { projectId: "project", revisionId: "revision" };
@@ -21,7 +21,7 @@ const source = {
   revision_document_id: "source", filename: "schedule.pdf", processing_run_id: "processing-version",
   page_count: 3, available_pages: [1, 2, 3], error: null,
 };
-function makePreview(selection: LaunchSelection, hold?: string): UnifiedPreview {
+function makePreview(selection: ExtractionSelection, hold?: string): ExtractionPreview {
   return {
     workflow: "unified-document-v1",
     profile: { key: "unified-terra-low-v1", provider: "openai", model: "gpt-6.1-terra" },
@@ -46,7 +46,7 @@ beforeEach(() => {
   vi.mocked(startExtractionOperation).mockResolvedValue({ id: "operation" });
 });
 
-it("starts unified extraction with whole-document recognition and a reviewed budget", async () => {
+it("starts extraction with whole-document recognition and a reviewed budget", async () => {
   const user = userEvent.setup();
   const started = vi.fn();
   const available = Array.from({ length: 65 }, (_, index) => index + 1);
@@ -56,7 +56,7 @@ it("starts unified extraction with whole-document recognition and a reviewed bud
     items: [{ ...source, available_pages: available, page_count: 65 }],
   });
   vi.mocked(previewExtractionOperation).mockImplementation(async (_scope, selection) => {
-    if ("mode" in selection) throw new Error("Expected unified selection.");
+    if ("mode" in selection) throw new Error("Expected extraction selection.");
     return {
       workflow: "unified-document-v1", profile: { key: "unified-terra-low-v1", model: "gpt-6.1-terra", provider: "fake" },
       pricing: { input_per_million: "1", cached_input_per_million: "0.05", output_per_million: "5", exact_count_usd: "0" },

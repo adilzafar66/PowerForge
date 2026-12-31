@@ -1,7 +1,7 @@
 import { request, resolveBase } from "@/lib/api";
 import { readExtractionValues, type DocumentScope } from "@/lib/extraction";
 
-export const unifiedProfile = "unified-terra-low-v1";
+export const extractionProfile = "unified-terra-low-v1";
 export type SourceAnchor = { page: number; anchor: string };
 type Scalar = string | number | bigint | boolean | null;
 type Correction = { value: Scalar; unit: string | null; conditions: string | null };
@@ -14,7 +14,7 @@ export type ClaimReview = {
   prerequisites?: number[];
   correction?: Correction;
 };
-export type UnifiedSubject = {
+export type ExtractionSubject = {
   occurrence_id: string; ordinal: number; equipment_type: string;
   kind: "individual" | "group" | "context"; scope: string; tag: string | null;
   position: string | null; parent_assembly: string | null; quantity: number | null;
@@ -25,7 +25,7 @@ export type ClaimMember = {
   reviewed_correction: Correction | null; reviewed_by: string | null; review_rationale: string | null;
   review_evidence: SourceAnchor[] | null; reviewed_at: string | null;
 };
-export type UnifiedClaim = {
+export type ExtractionClaim = {
   unit_id: string; work_unit_id: string; ordinal: number;
   canonical_value: Scalar; canonical_unit: string | null;
   proposal: Correction & {
@@ -56,8 +56,8 @@ export type DocumentAdmission = {
   }[];
 };
 export type DocumentResults = {
-  inventory: UnifiedSubject[]; unresolved: string[]; selected_pages: number[];
-  can_review: boolean; claims: UnifiedClaim[];
+  inventory: ExtractionSubject[]; unresolved: string[]; selected_pages: number[];
+  can_review: boolean; claims: ExtractionClaim[];
   plan: { manifest: {
     status: string;
     decisions: { ordinal: number; disposition: string; reason: string; pages: number[]; unit_id: string | null }[];
@@ -84,18 +84,18 @@ export function documentEvidenceImage(scope: DocumentScope, run: string, page: n
   return `${resolveBase()}${endpoint(scope, run)}/document-sources/${page}/image`;
 }
 
-function reviews(scope: DocumentScope, run: string, claim: UnifiedClaim) {
+function reviews(scope: DocumentScope, run: string, claim: ExtractionClaim) {
   return `${endpoint(scope, run)}/claims/${encodeURIComponent(claim.work_unit_id)}/${claim.ordinal}/reviews`;
 }
 
-export function saveClaimReview(scope: DocumentScope, run: string, claim: UnifiedClaim, body: ClaimReview) {
+export function saveClaimReview(scope: DocumentScope, run: string, claim: ExtractionClaim, body: ClaimReview) {
   return request<{ id: number }>(reviews(scope, run, claim), { method: "POST", body: JSON.stringify(body) });
 }
 
-export function getClaimReviews(scope: DocumentScope, run: string, claim: UnifiedClaim, occurrence: string, signal?: AbortSignal) {
+export function getClaimReviews(scope: DocumentScope, run: string, claim: ExtractionClaim, occurrence: string, signal?: AbortSignal) {
   return request<{ items: ReviewEvent[] }>(`${reviews(scope, run, claim)}/${encodeURIComponent(occurrence)}`, { signal }, { read: readExtractionValues });
 }
 
-export function claimKey(claim: UnifiedClaim) {
+export function claimKey(claim: ExtractionClaim) {
   return `${claim.work_unit_id}:${claim.ordinal}`;
 }

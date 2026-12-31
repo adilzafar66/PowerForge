@@ -2,7 +2,7 @@
 
 Living status of PowerForge phases. Update this file when a phase is specified, started, or completed. Do not treat chat history as the source of truth.
 
-**Current implemented scope:** Phase 6.5R I.7G.3. Unified is the sole extraction workflow, with Strategy D enabled by default. Each document goes through recognition and automatic attribute extraction. Both stages default to Terra Low. The schema head is `65_0027_stage_models`. This milestone reorganizes the extraction and shared AI packages and verifies the existing workflow offline. [Integration specification](specs/phase-6.5r-production-integration.md) · [Operations](EXTRACTION.md)
+**Current implemented scope:** Phase 6.5R I.7G.4. Document extraction uses Strategy D batching by default. Each document goes through recognition and automatic attribute extraction. Both stages default to Terra Low. The schema head is `65_0027_stage_models`. I.7G.4 removes obsolete naming and verifies the existing workflow offline. [Integration specification](specs/phase-6.5r-production-integration.md) · [Operations](EXTRACTION.md)
 
 **UI redesign:** UI-A, UI-B and UI-C implemented — design system/app shell, reactive data/interaction states, and Projects/Revisions workspaces. Next UI milestone: UI-D. See [UI_A_HANDOFF.md](UI_A_HANDOFF.md), [UI_B_HANDOFF.md](UI_B_HANDOFF.md), and [UI_C_HANDOFF.md](UI_C_HANDOFF.md).
 
@@ -322,13 +322,13 @@ The Equipment sheet now owns one draft across General, Attributes and Terminals,
 
 Validation: **1,064 backend tests passed with live integrations, no skips**; offline **505 passed, 559 skipped**, with six existing dependency warnings. **248 frontend tests passed across 16 files**; lint, typecheck and production build passed. Python lint/changed-file formatting, dependency and whitespace checks passed. Fresh migration to head and representative pre-refinement data upgrade/downgrade/re-upgrade passed on disposable infrastructure. No actual browser interaction test was performed. No dependency or Phase 6 feature was added.
 
-## Phase 6.5R — Unified document extraction
+## Phase 6.5R — Document extraction
 
 Recognition uses whole-document or selected-page input with original page numbering. Stage 2 uses admitted equipment associations and enforces ownership per occurrence, including within Strategy D batches. Documents and the restricted Extraction Debugger expose execution state, assertions and traceable evidence. Local source preparation and layout remain independent. Engineering reconciliation and wider entity resolution are later work. [Extraction](EXTRACTION.md) · [Production integration specification](specs/phase-6.5r-production-integration.md)
 
 ## Phase sequencing
 
-The [roadmap](ROADMAP.md#phase-65r--unified-document-extraction) moves spreadsheet support to Phase 6.6 alongside additional image formats. Phase 7 remains responsible for physical identity across sources.
+The [roadmap](ROADMAP.md#phase-65r--document-extraction) moves spreadsheet support to Phase 6.6 alongside additional image formats. Phase 7 remains responsible for physical identity across sources.
 
 | Phase | Work | Status |
 | --- | --- | --- |
@@ -349,7 +349,7 @@ The [roadmap](ROADMAP.md#phase-65r--unified-document-extraction) moves spreadshe
 | 6C | Engineering equipment/attribute extraction | Historical implementation superseded by the accepted Phase 6R two-stage contracts |
 | 6D–6G | Source preparation, review UI, evaluation and hardening | Historical slices. Applicable scope accepted through Phase 6R, with deferred improvements recorded in qualification. |
 | 6R | Unified extraction redesign, evaluation and local target verification | Complete and independently accepted at Milestone 4 record `f4a6f33`, subject to the seven bounded exceptions |
-| 6.5R | Unified document extraction and shared AI infrastructure | I.7G.3 implemented and submitted for closure review |
+| 6.5R | Document extraction and shared AI infrastructure | I.7G.4 implemented and submitted for closure review |
 | 6.6 | Additional image formats including HEIC/HEIF and native spreadsheet ingestion, extraction and evidence | Planned after 6.5. Not started |
 | 7 | Entity resolution | Not started |
 | 8 | SLD and topology extraction | Not started |

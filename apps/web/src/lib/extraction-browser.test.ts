@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import type { Registry } from "@/lib/engineering-model";
 import { documentEquipment, filterDocumentEquipment } from "@/lib/extraction-browser";
-import type { ClaimMember, DocumentResults, UnifiedClaim, UnifiedSubject } from "@/lib/unified-extraction";
+import type { ClaimMember, DocumentResults, ExtractionClaim, ExtractionSubject } from "@/lib/document-extraction";
 
-const makeSubject = (id: string, tag: string, pageNumbers: number[]): UnifiedSubject => ({
+const makeSubject = (id: string, tag: string, pageNumbers: number[]): ExtractionSubject => ({
   occurrence_id: id, ordinal: 0, equipment_type: "BUS", tag,
   kind: "individual", scope: "supplied", quantity: null, position: null, parent_assembly: null, uncertainties: [],
   sources: pageNumbers.map((page) => ({ page, description: "Project drawing" })),
@@ -15,7 +15,7 @@ const member: ClaimMember = {
   occurrence_id: tx.occurrence_id, disposition: "proposed", effective_disposition: null, review_id: null,
   reviewed_by: null, reviewed_at: null, review_rationale: null, reviewed_correction: null, review_evidence: null,
 };
-const first: UnifiedClaim = {
+const first: ExtractionClaim = {
   work_unit_id: "attempt", unit_id: "unit", ordinal: 1, canonical_value: "0.208", canonical_unit: "kV", members: [member],
   proposal: {
     attribute: "nominal_voltage", origin: "EXTRACTED", value: "208", unit: "V",
@@ -24,7 +24,7 @@ const first: UnifiedClaim = {
   citations: [{ input_ordinal: 0, locator_ordinal: 1, page_number: 1, anchor: "Nameplate" },
     { input_ordinal: 0, locator_ordinal: 2, page_number: 2, anchor: "Drawing schedule" }],
 };
-const second: UnifiedClaim = {
+const second: ExtractionClaim = {
   ...first, ordinal: 2, canonical_value: "0.480",
   proposal: { ...first.proposal, value: "480", conditions: "Alternate duty", origin: "CALCULATED",
     inputs: [{ name: "Final line voltage", value: "480", unit: "V" }] },
@@ -51,7 +51,7 @@ const registry: Registry = {
   }],
 };
 
-describe("unified data in the common equipment browser", () => {
+describe("document data in the equipment browser", () => {
   it("keeps separate qualified values, registry labels, source units and all citation roles", () => {
     const equipment = documentEquipment(results, registry).get("tx")!;
     expect(equipment.equipmentName).toBe("Assembly bus");
@@ -118,11 +118,11 @@ describe("unified data in the common equipment browser", () => {
 });
 
 describe("equipment card summaries", () => {
-  const subject = (ordinal: number, equipment_type: string, fields: Partial<UnifiedSubject> = {}) => ({
+  const subject = (ordinal: number, equipment_type: string, fields: Partial<ExtractionSubject> = {}) => ({
     ...makeSubject(`equipment-${ordinal}`, "", [1, 2]), ordinal, equipment_type, tag: null, ...fields,
   });
-  const claim = (owner: UnifiedSubject, attribute: string, value: UnifiedClaim["canonical_value"], unit: string | null = null,
-    conditions: string | null = null, changes: Partial<UnifiedClaim> = {}): UnifiedClaim => ({
+  const claim = (owner: ExtractionSubject, attribute: string, value: ExtractionClaim["canonical_value"], unit: string | null = null,
+    conditions: string | null = null, changes: Partial<ExtractionClaim> = {}): ExtractionClaim => ({
     ...first, work_unit_id: `${owner.occurrence_id}:${attribute}`,
     canonical_value: value, canonical_unit: unit,
     members: [{ ...member, occurrence_id: owner.occurrence_id }],
@@ -215,7 +215,7 @@ describe("equipment card summaries", () => {
     const nonSeries = claim(bus, "series_rating_applicable", false, null, null, { ordinal: 1 });
     const withheld = { ...series, members: [{ ...series.members[0], effective_disposition: "withheld" }] };
     const conflictingRating = claim(bus, "short_circuit_current_rating", "65", "kA", null, { ordinal: 2 });
-    const summary = (claims: UnifiedClaim[]) =>
+    const summary = (claims: ExtractionClaim[]) =>
       documentEquipment({ ...results, inventory: [bus], claims }).get(bus.occurrence_id)?.summary;
 
     expect(summary([rating])).toEqual(["30 kA SCCR"]);

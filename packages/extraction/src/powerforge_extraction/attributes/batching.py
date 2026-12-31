@@ -27,8 +27,8 @@ from powerforge_extraction.configuration.stage_models import (
     baseline_stage,
 )
 from powerforge_extraction.orchestration.requests import (
+    ExtractionRequest,
     RequestCapacityError,
-    UnifiedRequest,
     _build,
     _context,
     _page_material,
@@ -92,12 +92,12 @@ def batch_response_schema(member_count: int) -> dict:
 @dataclass(frozen=True, slots=True)
 class BatchMember:
     equipment_id: str
-    control: UnifiedRequest
+    control: ExtractionRequest
 
 
 @dataclass(frozen=True, slots=True)
 class BatchRequest:
-    request: UnifiedRequest
+    request: ExtractionRequest
     members: tuple[BatchMember, ...]
     estimated_input: int
 
@@ -118,11 +118,11 @@ class BatchRequest:
 
 @dataclass(frozen=True, slots=True)
 class BatchPlan:
-    requests: tuple[UnifiedRequest | BatchRequest, ...]
+    requests: tuple[ExtractionRequest | BatchRequest, ...]
     capacity_fallbacks: tuple[tuple[tuple[str, ...], str], ...]
 
 
-def estimate_input(request: UnifiedRequest) -> int:
+def estimate_input(request: ExtractionRequest) -> int:
     """Upper planning sensitivity: one token per UTF-8 non-image byte plus image allowance."""
     backend = adapter(request.model_config.provider)
     non_image_bytes, image_count = backend.non_image_bytes_and_count(request.count_wire)

@@ -14,7 +14,7 @@ from powerforge_extraction.configuration.profile import (
 from powerforge_extraction.sources.document import digest
 
 if TYPE_CHECKING:
-    from powerforge_extraction.orchestration.requests import UnifiedRequest
+    from powerforge_extraction.orchestration.requests import ExtractionRequest
 
 from powerforge_extraction.validation.admission import (
     Diagnostic,
@@ -94,7 +94,7 @@ class RecognitionAdmission:
 
 
 def admit_recognition(
-    request: "UnifiedRequest", raw: bytes, *, result_id: str
+    request: "ExtractionRequest", raw: bytes, *, result_id: str
 ) -> RecognitionAdmission:
     """Keep supplier observations and late-bound decisions distinct from provider structure."""
     if request.stage != "recognition" or not result_id:

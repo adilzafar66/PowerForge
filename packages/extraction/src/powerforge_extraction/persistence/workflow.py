@@ -27,8 +27,8 @@ from powerforge_extraction.configuration.profile import PROFILE
 from powerforge_extraction.errors import ErrorCode
 from powerforge_extraction.orchestration.requests import (
     NO_TRANSPORT_LIMITS,
+    ExtractionRequest,
     TransportLimits,
-    UnifiedRequest,
     build_recognition_request,
 )
 from powerforge_extraction.persistence.enums import (
@@ -74,7 +74,7 @@ from powerforge_extraction.validation.limits import MAX_ATTRIBUTE_ASSERTIONS
 def create_workflow(
     session: Session,
     source: PreparedSource,
-    request: UnifiedRequest,
+    request: ExtractionRequest,
     *,
     provider: str = "openai",
     requested_by: UUID | None = None,
@@ -299,7 +299,7 @@ def _batch_publication(request, response):
 def publish_result(
     session: Session,
     attempt: ExtractionWorkUnit,
-    request: UnifiedRequest | BatchRequest,
+    request: ExtractionRequest | BatchRequest,
     response: bytes,
     retained: RetainedOutput,
     *,

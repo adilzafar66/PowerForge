@@ -66,7 +66,7 @@ class ExtractionUnit:
 
 
 @dataclass(frozen=True, slots=True)
-class UnifiedRequest:
+class ExtractionRequest:
     stage: Literal["recognition", "attributes", "attribute_batch"]
     source_identity: str
     pages: tuple[int, ...]
@@ -186,7 +186,7 @@ def _build(
         raise RequestCapacityError(
             "encoded_body_capacity", "Complete request exceeds encoded body capacity"
         )
-    return UnifiedRequest(
+    return ExtractionRequest(
         stage,
         source.identity,
         pages,
@@ -206,7 +206,7 @@ def build_recognition_request(
     selection: tuple[int, ...] | None = None,
     limits: TransportLimits = NO_TRANSPORT_LIMITS,
     configuration: ModelConfiguration | None = None,
-) -> UnifiedRequest:
+) -> ExtractionRequest:
     pages = ordered_positions(source.document_page_count, selection)
     instructions, intro = recognition_instructions(len(pages) != source.document_page_count)
     return _build(
@@ -235,7 +235,7 @@ def build_attribute_request(
     common_selection: tuple[SourceDescription, ...] = (),
     limits: TransportLimits = NO_TRANSPORT_LIMITS,
     configuration: ModelConfiguration | None = None,
-) -> UnifiedRequest:
+) -> ExtractionRequest:
     """Package externally established membership and derive source scope from admitted rows."""
     if source.identity != recognition.source_identity or recognition.status not in {
         "completed",

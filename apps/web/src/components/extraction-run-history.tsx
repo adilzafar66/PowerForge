@@ -156,7 +156,7 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
         {detail.isPending && <p role="status" className="text-muted">Loading run details…</p>}
         {detail.error && <PanelMessage error retry={() => void detail.refetch()}>Run details are unavailable.</PanelMessage>}
         <KeyValueList items={[
-          ...(summary ? unifiedRunDetails(run, summary) : []),
+          ...(summary ? documentRunDetails(run, summary) : []),
           ["Pinned source", `Pages ${pageRanges(run.selected_pages)}`],
           ...runMetrics(data),
         ]} />
@@ -170,7 +170,7 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
   </section>;
 }
 
-function unifiedRunDetails(run: HistoryRun, summary: NonNullable<HistoryRun["document_summary"]>): [string, string][] {
+function documentRunDetails(run: HistoryRun, summary: NonNullable<HistoryRun["document_summary"]>): [string, string][] {
   const { recognition_status: recognition, extraction_requests: total, completed_requests: completed, failed_requests: failed,
     held_requests: held, eligible_equipment: eligible, excluded_equipment: excluded,
     operational_holds: blocked, rejected_assertions: rejected } = summary;

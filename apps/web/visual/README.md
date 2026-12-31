@@ -44,4 +44,4 @@ Run comparisons serially for each application checkout: Next development and pro
 Set `VISUAL_EXTRACTION=1` for the evidence and history suite, or
 `VISUAL_EXTRACTION_OPERATIONS=1` for the consent wizard and operation suite. Use
 a separate `VISUAL_ARTIFACTS` directory for each mode. They exercise the current
-unified API shapes through synthetic fixtures at desktop and narrow widths.
+document extraction API shapes through synthetic fixtures at desktop and narrow widths.

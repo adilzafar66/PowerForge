@@ -1,4 +1,4 @@
-"""Read-side summaries of unified runs for the document register and Run Logs."""
+"""Read-side summaries of extraction runs for the document register and Run Logs."""
 
 from collections import defaultdict
 

@@ -4,7 +4,7 @@ This is the authoritative high-level roadmap for intended future scope. [PROJECT
 
 PowerForge keeps **Phase 0–13: fourteen primary numbered phases**. Phase 4.5 is an intentional intermediate document-workspace UX phase. After Phase 6R, Phase 6.5 covers document classification and extraction routing. Phase 6.6 adds source formats before Phase 7. Phase 5 has slices 5A–5G. Completed phases keep their historical numbering; later phases may have internal slices and design gates without adding top-level numbers. Keep the existing Phase 0–13 numbering and use subphases/gates for newly understood work rather than adding or renumbering top-level phases.
 
-Phase 6R established reviewed extraction candidates and source-processing foundations. Phase 6.5R replaces the earlier extraction routes with Unified document extraction. I.7G.3 is the final offline cleanup milestone. [Project status](PROJECT_STATUS.md) · [Integration specification](specs/phase-6.5r-production-integration.md)
+Phase 6R established reviewed extraction candidates and source-processing foundations. Phase 6.5R replaces the earlier extraction routes with Document extraction. I.7G.4 is the final cleanup milestone. [Project status](PROJECT_STATUS.md) · [Integration specification](specs/phase-6.5r-production-integration.md)
 
 ## Phase map
 
@@ -18,7 +18,7 @@ Phase 6R established reviewed extraction candidates and source-processing founda
 | 4.5 | Document workspace UX | Complete; unchanged |
 | 5 | Canonical engineering model | Complete / re-frozen; 5A–5G plus authoring refinement |
 | 6 | Evidence, candidates, and structured extraction | Complete through the accepted Phase 6R redesign and local target verification |
-| 6.5R | Unified document extraction and independent classification | I.7G.3 submitted for closure review |
+| 6.5R | Document extraction and independent classification | I.7G.4 submitted for closure review |
 | 6.6 | Additional image formats and native spreadsheet ingestion, extraction and evidence | Planned after 6.5 |
 | 7 | Entity resolution | Planned |
 | 8 | SLD and topology extraction | Planned |
@@ -92,7 +92,7 @@ Phase 6R retains evidence measurement and the frozen live acceptance thresholds.
 - Investigate minor improvements to evidence localization instructions and spatial representation.
 - Investigate reliable source-derived spatial grounding using native PDF text, OCR and source geometry to supplement AI-reported evidence. Preserve the original evidence and abstain when source associations are ambiguous.
 
-## Phase 6.5R — Unified document extraction
+## Phase 6.5R — Document extraction
 
 Every submitted document passes through document-level equipment recognition. Automatic routing associates original pages with each eligible occurrence for Stage 2. Strategy D groups compatible page sets for up to four same-type occurrences and retains individual fallback. Classification remains a separate document feature. The earlier Standard, Direct and Strategy B designs are historical. [Production integration specification](specs/phase-6.5r-production-integration.md) · [Operations](EXTRACTION.md)
 

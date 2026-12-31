@@ -8,9 +8,9 @@ from powerforge_ai.serialization import identity_hash
 from powerforge_extraction.configuration.profile import PROFILE
 from powerforge_extraction.orchestration.requests import (
     NO_TRANSPORT_LIMITS,
+    ExtractionRequest,
     RequestCapacityError,
     TransportLimits,
-    UnifiedRequest,
     build_attribute_request,
 )
 from powerforge_extraction.recognition.admission import (
@@ -66,7 +66,7 @@ class ExtractionPlan:
     limits: TransportLimits
     status: Literal["ready", "partial", "empty", "blocked"]
     decisions: tuple[RouteDecision, ...]
-    requests: tuple[UnifiedRequest, ...]
+    requests: tuple[ExtractionRequest, ...]
     diagnostics: tuple[Diagnostic, ...]
     unresolved: tuple[str, ...]
     shared_group_sources: tuple[SharedGroupSource, ...]

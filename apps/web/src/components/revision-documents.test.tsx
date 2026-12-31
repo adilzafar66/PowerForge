@@ -86,7 +86,7 @@ import {
   type OperationDetail,
 } from "@/lib/extraction-operations";
 import { getExtractionStatuses, type DocumentRunSummary, type ExtractionStatus, type RegisterRun } from "@/lib/extraction";
-import { unifiedProfile } from "@/lib/unified-extraction";
+import { extractionProfile } from "@/lib/document-extraction";
 import { RevisionDocuments } from "@/components/revision-documents";
 import { listRevisions } from "@/lib/projects";
 import {
@@ -413,7 +413,7 @@ describe("RevisionDocuments rows", () => {
     await waitFor(() => expect(checkbox).toBeEnabled());
   });
 
-  it("reports unified extraction status and selects every eligible document", async () => {
+  it("reports extraction status and selects every eligible document", async () => {
     const user = userEvent.setup();
     const confirmed = makeRow({ name: "confirmed.pdf", document_type: "SINGLE_LINE_DIAGRAM" });
     const suggested = makeRow({
@@ -549,9 +549,9 @@ describe("RevisionDocuments rows", () => {
     expect(nav.push.mock.lastCall?.[0]).toContain("extractionRun=completed-empty");
   });
 
-  it("shows completed unified extraction without engineering review notices in the register or inspector", async () => {
+  it("shows completed extraction without engineering review notices in the register or inspector", async () => {
     const user = userEvent.setup();
-    const row = makeRow({ name: "completed-unified.pdf", processing: {
+    const row = makeRow({ name: "completed-extraction.pdf", processing: {
       status: "COMPLETED", attempt_count: 1, pages_processed: 17, pages_total: 17, error_code: null, error_message: null,
     } });
     const summary: DocumentRunSummary = {
@@ -559,8 +559,8 @@ describe("RevisionDocuments rows", () => {
       excluded_equipment: 1, unresolved_notes: 2, extraction_requests: 8, completed_requests: 8, failed_requests: 0,
       held_requests: 0, operational_holds: 0, partial_admission: false, rejected_assertions: 0, issues: [],
     };
-    const completed: RegisterRun = { id: "unified-run", status: "COMPLETED", document_phase: "partial",
-      profile_key: unifiedProfile, created_at: "2026-01-20T12:00:00Z", processing_run_id: "processing-1",
+    const completed: RegisterRun = { id: "extraction-run", status: "COMPLETED", document_phase: "partial",
+      profile_key: extractionProfile, created_at: "2026-01-20T12:00:00Z", processing_run_id: "processing-1",
       requested_pages: 17, pages_succeeded: 9, equipment_count: 12, attribute_count: 86, document_summary: summary,
     };
     list.mockResolvedValue([row]);
@@ -568,11 +568,11 @@ describe("RevisionDocuments rows", () => {
       extraction: { latest_attempt: completed, effective_result: completed, active_runs: [], previous_populated_result: null },
     }) });
     renderWorkspace(true);
-    const register = within(await screen.findByRole("row", { name: /completed-unified\.pdf/ }));
+    const register = within(await screen.findByRole("row", { name: /completed-extraction\.pdf/ }));
     expect(await register.findByText("Completed", { exact: true })).toBeVisible();
     expect(register.queryByText(/requires? review|review required|unresolved/i)).toBeNull();
     expect(register.queryByText("Partially completed")).toBeNull();
-    const drawer = within(await openDrawer(user, "completed-unified.pdf"));
+    const drawer = within(await openDrawer(user, "completed-extraction.pdf"));
     expect(await drawer.findByText("12 equipment observations · 86 attributes")).toBeVisible();
     expect(drawer.getByText("17 of 17 document pages")).toBeVisible();
     const extraction = within(drawer.getByText("AI Extraction", { exact: true }).closest("section")!);
@@ -583,16 +583,16 @@ describe("RevisionDocuments rows", () => {
     expect(drawer.queryByText(/reserved|settled|authorized/i)).toBeNull();
   });
 
-  it("shows unified re-extraction progress without statistics or a timestamp from previous results", async () => {
+  it("shows re-extraction progress without statistics or a timestamp from previous results", async () => {
     const user = userEvent.setup();
-    const row = makeRow({ name: "active-unified.pdf" });
-    const completed: RegisterRun = { id: "completed-unified", status: "COMPLETED", profile_key: unifiedProfile,
+    const row = makeRow({ name: "active-extraction.pdf" });
+    const completed: RegisterRun = { id: "completed-extraction", status: "COMPLETED", profile_key: extractionProfile,
       processing_run_id: "processing-1", created_at: "2026-01-20T12:00:00Z", equipment_count: 15, attribute_count: 45,
     };
-    const active: RegisterRun = { ...completed, id: "active-unified", status: "RUNNING", document_phase: "extracting", requested_pages: 3 };
+    const active: RegisterRun = { ...completed, id: "active-extraction", status: "RUNNING", document_phase: "extracting", requested_pages: 3 };
     const operation = operationDetail({ id: "operation", created_at: "2026-01-21T12:00:00Z", workflow: "unified-document-v1",
       phase: "active", ceiling_usd: "1", settled_usd: "0.12", reserved_usd: "0.22", remaining_usd: "0.66", cancel_requested: false,
-      items: [{ revision_document_id: row.id, filename: "active-unified.pdf", processing_run_id: "processing-1",
+      items: [{ revision_document_id: row.id, filename: "active-extraction.pdf", processing_run_id: "processing-1",
         run_id: active.id, selected_pages: [1, 2, 3], blocked_reason: null, cancel_requested: false, phase: "extracting",
         eligible_units: 12, extraction_completed: 8, extraction_settled: 9, extraction_failed: 1 }],
     });
@@ -603,7 +603,7 @@ describe("RevisionDocuments rows", () => {
       extraction: { latest_attempt: active, effective_result: completed, active_runs: [active], previous_populated_result: null },
     }) });
     renderWorkspace(true);
-    const drawer = within(await openDrawer(user, "active-unified.pdf"));
+    const drawer = within(await openDrawer(user, "active-extraction.pdf"));
     expect(await drawer.findByText("8 of 12 extraction requests completed · 1 failed")).toBeVisible();
     expect(drawer.getByRole("button", { name: "View previous results" })).toBeVisible();
     expect(drawer.getByRole("button", { name: "Cancel extraction" })).toBeVisible();

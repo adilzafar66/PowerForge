@@ -10,7 +10,7 @@ from powerforge_ai.transport.errors import EnvelopeError
 from powerforge_ai.transport.providers import adapter
 
 if TYPE_CHECKING:
-    from powerforge_extraction.orchestration.requests import UnifiedRequest
+    from powerforge_extraction.orchestration.requests import ExtractionRequest
 
 Status = Literal["completed", "partial", "invalid"]
 _PAGE_ONLY = re.compile(
@@ -54,7 +54,7 @@ class _Record(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
 
 
-def _response_collections(request: "UnifiedRequest", raw: bytes, *names: str) -> dict:
+def _response_collections(request: "ExtractionRequest", raw: bytes, *names: str) -> dict:
     config = request.model_config
     payload = adapter(config.provider).payload(raw, config.model)
     if (

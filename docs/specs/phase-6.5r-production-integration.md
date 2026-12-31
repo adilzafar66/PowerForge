@@ -2,7 +2,7 @@
 
 **Engineering specification · PF-6.5R-PI · Revision 2.0**
 
-**Scope** — Unified, automatic extraction across all supported project documents. PDF rendering is specified in detail. Other supported inputs follow the same two stages through their format adapters.
+**Scope** — Automatic document extraction across all supported project documents. PDF rendering is specified in detail. Other supported inputs follow the same two stages through their format adapters.
 **Implementation baseline** — [PowerForge at 8e8d78d](https://github.com/adilzafar66/PowerForge/tree/8e8d78d39294c8a11759c70fa672fa67e7cab837) on `codex/phase-6.5r-extraction-architecture`.  
 **Authority** — This revision supersedes I.1 and specification 1.0. The decisions in §1 govern the integration. Historical tests establish the baseline only. This document describes required behavior, not a deployed release.
 
@@ -36,7 +36,7 @@ One launch authorizes a bounded operation. Every document submitted for extracti
 
 | Decision | Required behavior |
 |---|---|
-| 1 · Workflow | Use Unified for every document submitted for extraction. See I.7F for the completed cutover. |
+| 1 · Workflow | Use the document workflow for every extraction submission. See I.7F for the completed cutover. |
 | 2 · Classification | Keep classification independent of extraction. A confirmed equipment type or tag still uses Stage 1. |
 | 3 · Progression | Stage 1 → local admission and routing → Stage 2 → validation and results. No routine approval, manual triage or pause between stages. |
 | 4 · Editing | No intermediate inventory editor. Keep the machine inventory for traceability and expose issues in results. |
@@ -113,7 +113,7 @@ Use the Responses API. Serialize JSON as UTF-8 with sorted keys, compact separat
 | Encoded body and images | Check applicable provider and transport ceilings | Check independently per request |
 | Page scope | Complete document or selected subset | Derived source blocks only |
 
-The exact input gates are fixed. Model, effort, output caps and timeouts follow the [I.7G stage settings](#i7g-stage-specific-models-and-providers). Apply stricter model, context, byte, pixel, image-count, server and provider constraints dynamically. Remove inherited fixed page-count restrictions throughout the unified extraction path, including client validation, operation admission and worker checks. Retain genuine source-processing and resource limits. No implicit 50- or 100-page cap. Use data-dependent admission even for short documents. An over-limit document is held with a reason. An over-limit extraction unit does not block independent units. Never silently discard pages.
+The exact input gates are fixed. Model, effort, output caps and timeouts follow the [I.7G stage settings](#i7g-stage-specific-models-and-providers). Apply stricter model, context, byte, pixel, image-count, server and provider constraints dynamically. Remove inherited fixed page-count restrictions throughout the document extraction path, including client validation, operation admission and worker checks. Retain genuine source-processing and resource limits. No implicit 50- or 100-page cap. Use data-dependent admission even for short documents. An over-limit document is held with a reason. An over-limit extraction unit does not block independent units. Never silently discard pages.
 
 ## 3. Recognition and automatic routing
 
@@ -1340,7 +1340,7 @@ You are an electrical engineer reviewing the complete document for a short-circu
 
 Inventory distinct electrical equipment relevant to the study, including newly supplied equipment, existing equipment, utility-owned equipment and eligible items inside assemblies. Use the registry guide below. Assign supplied scope to equipment established as part of the system under study, regardless of ownership or procurement scope. Check that reported positions are populated. Keep incidental references, prepared spaces, generic catalogue alternatives, optional items and repeated views from becoming extra equipment. Represent a group as a group when the source supports a quantity but does not distinguish its members.
 
-For each item, treat an explicitly assigned equipment designation, equipment ID or equipment tag as equivalent identification evidence. Record the exact printed identifier in tag, without adding a descriptive prefix. A blank or missing nameplate ID does not invalidate a clearly assigned identifier elsewhere in the document. Distinguish assigned identifiers from catalogue and model numbers, drawing numbers, circuit positions and generic descriptions. Record a distinguishing physical position separately when established. Keep the principal equipment identity separate from selected component identities and from the supplier. Describe the immediate physical parent where supported. Preserve competing claims with their sources and use null for an unknown or disputed field.
+For each item, treat an explicitly assigned equipment designation, equipment ID or equipment tag as equivalent identification evidence. Record the exact printed identifier in tag, without adding a descriptive prefix. A blank or missing nameplate ID does not invalidate a clearly assigned identifier elsewhere in the document. Distinguish assigned identifiers from catalogue and model numbers, drawing numbers, circuit positions and generic descriptions. Record distinguishing physical or schedule positions separately when established. Keep the principal equipment identity separate from component identities and the supplier. Identify the immediate physical parent where supported. Preserve competing claims with their sources and use null for unknown or disputed fields.
 
 Identify all original PDF pages containing information relevant to each equipment item, including its identification, technical specifications, applicable manufacturer data, project-specific selections and assembly relationships. Provide the one-based original PDF page number and a concise description of the relevant information on each page. Record unresolved supply, identity, multiplicity and page applicability without inventing missing details. Identify equipment and its evidence only. Leave detailed attribute extraction for later.
 
@@ -1349,7 +1349,7 @@ UTILITY_SOURCE: Utility electrical supply or equivalent external power system at
 SYNCHRONOUS_GENERATOR: Synchronous rotating machine supplying power.
 TWO_WINDING_TRANSFORMER: Transformer with primary and secondary windings.
 BUS: Identified bus, switchboard, panel, or switchgear section. An enclosure with ratings or breakers does not by itself establish a bus assembly.
-LV_BREAKER: Circuit breaker explicitly identified for low-voltage service with three or more poles. Include 3-pole, 4-pole and higher-pole devices and exclude 1-pole and 2-pole devices. Use source evidence of pole count, not system phase count alone. A linked multipole breaker is one physical occurrence. An unresolved model selection does not prevent recognition when the supplied device and its eligibility are established; record that uncertainty separately.
+LV_BREAKER: Circuit breaker with three or more poles identified for low-voltage service. A linked multipole breaker is one physical equipment occurrence, even when it occupies multiple circuit positions. Ignore 1-pole and 2-pole breakers. An unresolved model selection does not prevent recognition when the supplied device and its eligibility are established; record that uncertainty separately.
 HV_BREAKER: Circuit breaker identified for medium- or high-voltage service.
 RECLOSER: Protective interrupter that opens and automatically recloses.
 OVERCURRENT_RELAY: Relay sensing overcurrent and issuing a protective trip.
@@ -1564,8 +1564,7 @@ breaker ampere ratings where the context establishes the trip
 rating. Distinguish from frame rating, sensor rating and
 adjustable long-time pickup.'''
 pole_count = '''
-Actual number of poles of the individual breaker, including four
-or more where supported. Interpret the pole designation and linked
+Number of poles of the individual breaker. Interpret the pole designation and linked
 circuit positions together. Do not infer pole count from system
 phase count alone.'''
 trip_unit_model = '''
@@ -2334,3 +2333,46 @@ API and worker image checks passed.
 **Closure recommendation: GO for Phase 6.5R on the existing offline
 qualification and previously approved live results.** This milestone does not
 constitute a new live qualification or deployment.
+
+### I.7G.4 Extraction naming and resource verification
+
+The document extraction workflow uses extraction-specific names in code,
+messages and documentation. Deployment variables for image count, requests
+per minute and tokens per minute use `EXTRACTION_MAX_IMAGES`,
+`EXTRACTION_REQUESTS_PER_MINUTE` and `EXTRACTION_TOKENS_PER_MINUTE`.
+The transport snapshot field names and defaults stay the same. Appendix A.1
+and B.2 reproduce the production wording. Tests check the embedded text and
+parsed structured resources as well as the Appendix C.3 hashes.
+
+The following wire and persisted version values are retained for a separate
+decision. Their spellings are part of the data contract.
+
+| Retained value | Dependencies | Proposed future value |
+| --- | --- | --- |
+| `unified-document-v1` | Operation policy JSON, preview/authorization identity, API/frontend contract, dispatch and recovery filters, and database checks and trigger functions | `document-extraction-v1` |
+| `unified-terra-low-v1` | Run profile fields, database guards, frontend and debugger queries, profile fingerprint and request bindings. This key identifies the contract family, regardless of model selection. | `document-extraction-profile-v1` |
+| `unified-structural-admission-v1` | Profile fingerprint, recognition result binding and persisted assertion admission identities | `document-extraction-admission-v1` |
+| `unified-admitted-inventory-v1` | Sealed routing manifests and their plan hashes, referenced by attribute execution and recovery | `document-extraction-routing-v1` |
+
+A separate cutover would version the identifiers for new operations and
+coordinate a forward migration of the database constraints, trigger functions
+and readers. Drain active work and reconcile outstanding provider attempts
+first. Preserve immutable historical records, audit links and sealed hashes
+under their original values. Test the old read paths, new operations and
+interrupted migration on a restored database. Changing the hashed values
+would intentionally change request identities for new authorizations, even
+when the provider bytes stay the same. The migration and identity change
+require separate review.
+
+Representative generation and exact-count requests matched `9a16d3d`
+byte-for-byte. The profile fingerprint, request identities, default and
+mixed-model pricing snapshots, and transport policies with default and custom
+limits also matched. The 12-document Strategy D replay kept the same batch
+membership and request hashes.
+
+The first isolated integration run exposed an existing settlement limitation:
+a 6 ms backward database clock step produced a negative duration that the
+usage constraint rejected. A controlled replay on `9a16d3d` reproduced the
+failure and verified that recovery settled the retained receipt without
+resending the request once the clock was back in order. Settlement behavior
+remains outside this naming milestone.

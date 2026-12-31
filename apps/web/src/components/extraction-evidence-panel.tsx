@@ -28,7 +28,7 @@ import { documentDiagnosticLocations, documentEquipment, filterDocumentEquipment
 import { pageRanges } from "@/lib/extraction-operations";
 import { keys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
-import { getDocumentResults } from "@/lib/unified-extraction";
+import { getDocumentResults } from "@/lib/document-extraction";
 
 type Params = Pick<URLSearchParams, "get">;
 type Patch = Record<string, string | number | null>;
@@ -57,9 +57,9 @@ export function useViewerEvidence(scope: DocumentScope, params: Params, active: 
   const latest = status?.extraction.effective_result?.id ?? null;
   const explicitRun = uuid(params.get("extractionRun"));
   const runId = explicitRun ?? latest;
-  const unifiedKey = [...key, "document-results", runId];
+  const resultsKey = [...key, "document-results", runId];
   const documentResults = useQuery({
-    queryKey: unifiedKey,
+    queryKey: resultsKey,
     queryFn: ({ signal }) => getDocumentResults(scope, runId!, signal),
     enabled: active && !!runId,
     refetchInterval: ({ state }) => jobInterval(activeExtractionRuns(status).some((run) => run.id === runId), state.fetchFailureCount),
@@ -70,7 +70,7 @@ export function useViewerEvidence(scope: DocumentScope, params: Params, active: 
   return {
     key, statuses, status, explicitRun, latest, runId, history, groupId,
     opened: !!(runId && groupId), candidateId: params.get("candidate"),
-    selectedFragment: params.get("fragment"), documentResults, unifiedKey,
+    selectedFragment: params.get("fragment"), documentResults, resultsKey,
     loading: documentResults.isFetching,
   };
 }
@@ -397,7 +397,7 @@ function CandidateBrowser({ scope, params, browser, update, page, canMutate }: {
                     const location = candidate.document?.locations.find((entry) => entry.id === id);
                     if (location) locateDocument(location);
                   }}>
-                  {candidate.document && documentMember && runId && <ClaimEngineeringReview scope={scope} run={runId} queryKey={browser.unifiedKey}
+                  {candidate.document && documentMember && runId && <ClaimEngineeringReview scope={scope} run={runId} queryKey={browser.resultsKey}
                     claim={candidate.document.claim} member={candidate.document.member}
                     memberNames={candidate.document.claim.members.map((member) => documentRows?.get(member.occurrence_id)?.group.label ?? "Equipment member")}
                     peerClaims={documentMember.observations.flatMap((observation) => observation.document ? [observation.document.claim] : [])}
