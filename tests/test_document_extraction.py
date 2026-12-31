@@ -1,7 +1,7 @@
 import json
 import re
 import tomllib
-from dataclasses import asdict, replace
+from dataclasses import replace
 from importlib.resources import files
 from io import BytesIO
 from pathlib import Path
@@ -37,7 +37,7 @@ from powerforge_extraction.configuration.profile import (
     attribute_instructions,
     response_schema,
 )
-from powerforge_extraction.configuration.versions import BATCH_VERSION, identity_version
+from powerforge_extraction.configuration.versions import BATCH_VERSION
 from powerforge_extraction.orchestration.requests import (
     TransportLimits,
     build_attribute_request,
@@ -51,6 +51,23 @@ from powerforge_extraction.sources.document import (
     SourceBinding,
     digest,
     prepare_source,
+)
+
+# Version labels from the qualified profile before the v1 naming cutover.
+# The fingerprint also includes renderer versions, so pin the labels independently.
+HISTORICAL_PROFILE = replace(
+    PROFILE,
+    key="unified-terra-low-v1",
+    recognition_prompt_version="i7g1a-inventory-v3",
+    scoped_prompt_version="original-page-selection-v1",
+    recognition_schema_version="refined-inventory-v1",
+    attribute_prompt_version="i7g1c-attributes-v6",
+    attribute_schema_version="multi-page-assertions-v3",
+    registry_version="appendix-b-h11d-i7g1c-v3",
+    handoff_version="role-labelled-context-v1",
+    shared_request_version="explicit-common-selection-v1",
+    admission_version="unified-structural-admission-v1",
+    source_representation="numbered-native-text-lossless-webp-v1",
 )
 
 
@@ -213,14 +230,8 @@ def test_normative_resources_and_catalogue_note():
 
 
 def test_extraction_v1_keeps_the_qualified_fingerprint_namespace():
-    identity_material = {
-        key: identity_version(value) if isinstance(value, str) else value
-        for key, value in asdict(PROFILE).items()
-    }
-    previous = replace(PROFILE, **identity_material)
     assert PROFILE.key == "extraction-v1"
-    assert previous.key == "unified-terra-low-v1"
-    assert previous.fingerprint == PROFILE.fingerprint
+    assert PROFILE.fingerprint == HISTORICAL_PROFILE.fingerprint
     assert replace(PROFILE, attribute_prompt_version="attributes-v2").fingerprint != (
         PROFILE.fingerprint
     )

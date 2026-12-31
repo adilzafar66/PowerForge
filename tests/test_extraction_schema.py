@@ -2,7 +2,7 @@
 
 import json
 from contextlib import contextmanager
-from dataclasses import asdict, replace
+from dataclasses import replace
 from decimal import Decimal
 from uuid import uuid4
 
@@ -12,20 +12,19 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session, sessionmaker
 
 from powerforge_document_processing.storage import InMemoryObjectStorage
-from powerforge_extraction.attributes import batching
-from powerforge_extraction.configuration.profile import PROFILE
+from powerforge_extraction.attributes import batching, routing
 from powerforge_extraction.configuration.versions import (
-    HISTORICAL_EXTRACTION_VERSION,
     HISTORICAL_WORKFLOW_VERSION,
     WORKFLOW_VERSION,
-    identity_version,
 )
 from powerforge_extraction.orchestration import dispatch, launch, recovery
 from powerforge_extraction.orchestration.requests import build_recognition_request
 from powerforge_extraction.persistence import schema, workflow
 from powerforge_extraction.persistence.operations import ExtractionOperation
+from powerforge_extraction.persistence.results import read_plan
 from powerforge_extraction.persistence.workflow import create_workflow
 from powerforge_shared.config import Settings
+from test_document_extraction import HISTORICAL_PROFILE
 from test_document_extraction_persistence import PREVIOUS, _source
 from test_extraction_execution import Provider, control, jobs, start, status, worker
 from test_migration_0006 import _alembic
@@ -38,23 +37,15 @@ pytestmark = pytest.mark.integration
 @contextmanager
 def prior_version(monkeypatch, revision):
     """Use the prior database contract while creating and draining legacy fixture work."""
-    old_profile = replace(
-        PROFILE,
-        **{
-            name: identity_version(value)
-            for name, value in asdict(PROFILE).items()
-            if isinstance(value, str)
-        },
-    )
-    assert old_profile.key == HISTORICAL_EXTRACTION_VERSION
     with monkeypatch.context() as patch:
         patch.setattr(schema, "EXTRACTION_DATABASE_HEAD", revision)
         for module in (launch, dispatch, recovery, workflow):
-            patch.setattr(module, "PROFILE", old_profile)
+            patch.setattr(module, "PROFILE", HISTORICAL_PROFILE)
         for module in (launch, dispatch, recovery):
             patch.setattr(module, "WORKFLOW_VERSION", HISTORICAL_WORKFLOW_VERSION)
         for module in (launch, dispatch, recovery, batching):
             patch.setattr(module, "BATCH_VERSION", "stage2-parent-overlap-v2")
+        patch.setattr(routing, "ROUTING_VERSION", "unified-admitted-inventory-v1")
         yield patch
 
 
@@ -194,6 +185,10 @@ def test_stage_model_upgrade_preserves_and_resumes_an_authorized_run(scratch_url
             control(replacement, operation)
         assert status(runtime, operation)["phase"] == "settled"
         assert {json.loads(wire)["model"] for wire in provider.generated} == {"gpt-6.1-terra"}
+        with runtime[0]() as session:
+            assert read_plan(session, batch.run_id)["manifest"]["version"] == (
+                "unified-admitted-inventory-v1"
+            )
 
         def historical_records():
             with engine.connect() as connection:
@@ -239,6 +234,8 @@ def test_stage_model_upgrade_preserves_and_resumes_an_authorized_run(scratch_url
         latest = status(replacement, luna_operation)
         assert latest["phase"] == "settled"
         assert latest["workflow"] == WORKFLOW_VERSION
+        with runtime[0]() as session:
+            assert read_plan(session, luna_batch.run_id)["manifest"]["version"] == "routing-v1"
         assert json.loads(provider.generated[-1])["model"] == "gpt-6-luna"
         with engine.connect() as connection:
             assert (
