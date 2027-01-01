@@ -8,7 +8,7 @@ import { EvidencePagination, extractionChipTone, extractionWarning, PanelMessage
 import { formatExtractionCost, itemActive, itemLabel, OperationAction, OperationBudget, OperationProgress, useExtractionOperations } from "@/components/extraction-lifecycle";
 import type { UpdateEvidenceRoute } from "@/components/extraction-evidence-panel";
 import { apiErrorOf } from "@/lib/api";
-import { activeExtractionRuns, extractionIssueText, extractionRunMessages, getHistory, getRunDetail, runState, type DocumentScope, type ExtractionStatus, type HistoryRun, type RunDetail } from "@/lib/extraction";
+import { activeExtractionRuns, extractionIssueText, extractionRunMessages, getHistory, getRunDetail, runState, type AssertionRejection, type DocumentScope, type ExtractionStatus, type HistoryRun, type RunDetail } from "@/lib/extraction";
 import { pageRanges } from "@/lib/extraction-operations";
 import { formatDateShort } from "@/lib/projects";
 import { isRunning, jobInterval } from "@/lib/query-hooks";
@@ -118,7 +118,7 @@ function RunHeading({ title, state, date }: { title: string; state: string; date
     <div className="flex items-center justify-between gap-2">
       <strong className="text-workspace-label">{title}</strong>
       <StatusChip tone={extractionChipTone(state === "Completed" ? "ready" :
-        state === "Failed" ? "failed" : state === "Partially completed" || state === "Blocked" ? "review" :
+        state === "Failed" ? "failed" : ["Completed with warnings", "Partially completed", "Blocked"].includes(state) ? "review" :
           ["Queued", "Running", "Preparing sources", "Recognizing equipment", "Preparing extraction", "Extracting attributes"].includes(state) ? "running" : "neutral")}>{state}</StatusChip>
     </div>
     <p className="m-0 text-workspace-caption text-muted"><time dateTime={date}>{formatDateShort(date, true)}</time></p>
@@ -160,6 +160,7 @@ function RunCard({ scope, run, title, canMutate, active = false, latestFinished 
           ["Pinned source", `Pages ${pageRanges(run.selected_pages)}`],
           ...runMetrics(data),
         ]} />
+        {!!data?.assertion_rejections?.length && <AssertionRejections rows={data.assertion_rejections} />}
         {canReextract && <button type="button" className={docButtonClass("tiny")}
           onClick={() => onReextract(run)}>Re-extract</button>}
         {canMutate && !active && !canReextract && <p className="text-muted">The original processing source is unavailable for a new review.</p>}
@@ -185,8 +186,32 @@ function documentRunDetails(run: HistoryRun, summary: NonNullable<HistoryRun["do
     ...(excluded ? [["Excluded equipment", String(excluded)] as [string, string]] : []),
     ...(blocked ? [["Equipment blocked before dispatch", String(blocked)] as [string, string]] : []),
     ["Attribute assertions accepted", String(run.attribute_count ?? 0)],
-    ...(rejected ? [["Attribute assertions rejected from usable responses", String(rejected)] as [string, string]] : []),
+    ...(rejected ? [["Attribute assertions rejected", String(rejected)] as [string, string]] : []),
   ];
+}
+
+const rejectionReasons: Record<string, string> = {
+  registry_proposal_value: "The value does not match the registry type or allowed values.",
+  registry_proposal_unit: "The unit is outside the allowed units for this attribute.",
+  evidence_outside_request: "A citation refers to a page outside the equipment’s source pages.",
+  attribute_outside_equipment_registry: "The attribute is outside this equipment’s registry fields.",
+  invalid_assertion_shape: "The assertion is missing required fields or has invalid field values.",
+};
+
+function AssertionRejections({ rows }: { rows: AssertionRejection[] }) {
+  return <Disclosure label="Rejected assertions">
+    <ul className="m-0 list-none divide-y divide-border p-0">
+      {rows.map((row, index) => <li key={`${row.attempt_id}-${row.ordinal}-${index}`} className="break-words py-2">
+        <KeyValueList items={[
+          ["Equipment", row.equipment ?? "Unavailable"],
+          ["Attribute", row.attribute ? readableKey(row.attribute) : `Assertion ${row.ordinal}`],
+          ["Rejected value", row.rejected_value == null ? "Unavailable" :
+            [row.rejected_value || "(empty)", row.rejected_unit].filter(Boolean).join(" ")],
+          ["Reason", rejectionReasons[row.reason] ?? readableKey(row.reason)],
+        ]} />
+      </li>)}
+    </ul>
+  </Disclosure>;
 }
 
 function runMetrics(detail: RunDetail | undefined): [string, string][] {

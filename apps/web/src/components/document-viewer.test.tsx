@@ -616,11 +616,12 @@ describe("DocumentViewer", () => {
     expect(nav.push).toHaveBeenLastCalledWith(`${BASE}?mode=evidence&evidenceTab=history`, { scroll: false });
   });
 
-  it("shows completed Run Logs without engineering review notices or counts", async () => {
+  it.each([false, true])("shows completed Run Logs with assertion warnings enabled %s", async (warnings) => {
     const summary: DocumentRunSummary = {
-      outcome: "COMPLETED", recognition_status: "COMPLETED", eligible_equipment: 6, review_equipment: 5,
+      outcome: warnings ? "COMPLETED_WITH_WARNINGS" : "COMPLETED",
+      recognition_status: "COMPLETED", eligible_equipment: 6, review_equipment: 5,
       excluded_equipment: 0, unresolved_notes: 1, extraction_requests: 6, completed_requests: 6, failed_requests: 0,
-      held_requests: 0, operational_holds: 0, partial_admission: false, rejected_assertions: 0, issues: [],
+      held_requests: 0, operational_holds: 0, partial_admission: warnings, rejected_assertions: warnings ? 1 : 0, issues: [],
     };
     const id = "10000000-0000-4000-8000-000000000001";
     const latest = { id, status: "COMPLETED" as const, processing_run_id: "processing", profile_key: extractionProfile,
@@ -629,7 +630,8 @@ describe("DocumentViewer", () => {
       started_at: "2026-01-20T12:00:01Z", finished_at: "2026-01-20T12:01:10Z", document_summary: summary,
     };
     const older = { ...latest, id: "20000000-0000-4000-8000-000000000002", created_at: "2026-01-19T05:00:00Z",
-      status: "CANCELLED" as const, document_summary: { ...summary, outcome: "CANCELLED" as const, review_equipment: 0, unresolved_notes: 0 },
+      status: "CANCELLED" as const, document_summary: { ...summary, outcome: "CANCELLED" as const, review_equipment: 0,
+        unresolved_notes: 0, rejected_assertions: 0, partial_admission: false },
     };
     vi.mocked(getExtractionStatuses).mockResolvedValue({ "rd-a": {
       revision_document_id: "rd-a", processing_run_id: "processing", ineligible_reason: null,
@@ -637,6 +639,8 @@ describe("DocumentViewer", () => {
     } });
     vi.mocked(getHistory).mockResolvedValue({ items: [older, latest], total: 2, next_cursor: null, previous_cursor: null });
     vi.mocked(getRunDetail).mockResolvedValue({ run: latest, attempts: [], settled_document_cost_usd: "0.0245000000",
+      assertion_rejections: warnings ? [{ attempt_id: "attempt", equipment: "H2", ordinal: 4,
+        attribute: "nominal_voltage", rejected_value: "208Y/120", rejected_unit: "V", reason: "registry_proposal_value" }] : [],
       coverage: { required_units: 7, completed_required_units: 7 }, execution: null,
       can_browse_candidates: true, can_retry: false, can_cancel: false,
     });
@@ -646,7 +650,7 @@ describe("DocumentViewer", () => {
     const card = (await history.findByText("Latest run")).closest("section")!;
     expect(card.nextElementSibling).toHaveTextContent("Previous run");
     expect(card.nextElementSibling).toHaveTextContent("Cancelled");
-    expect(card).toHaveTextContent("Completed");
+    expect(within(card).getByText(warnings ? "Completed with warnings" : "Completed", { exact: true })).toBeVisible();
     expect(card).toHaveTextContent("Pages 1–2");
     expect(card).toHaveTextContent("11 equipment · 64 attributes");
     expect(card).not.toHaveTextContent(/requires? review|review required|unresolved/i);
@@ -655,6 +659,16 @@ describe("DocumentViewer", () => {
     await userEvent.click(within(card).getByText("Run details"));
     expect(await within(card).findByText("US$0.0245")).toBeVisible();
     expect(within(card).getByText("1 min 9 s")).toBeVisible();
+    if (warnings) {
+      expect(within(card).getByText("1 attribute assertion was rejected.")).toBeVisible();
+      await userEvent.click(within(card).getByText("Rejected assertions", { exact: true }));
+      expect(within(card).getByText("H2")).toBeVisible();
+      expect(within(card).getByText("Nominal voltage")).toBeVisible();
+      expect(within(card).getByText("208Y/120 V")).toBeVisible();
+      expect(within(card).getByText("The value does not match the registry type or allowed values.")).toBeVisible();
+    } else {
+      expect(within(card).queryByText("Rejected assertions", { exact: true })).toBeNull();
+    }
     expect(card).not.toHaveTextContent(/equipment requiring review|unresolved recognition notes/i);
     await userEvent.click(within(card).getByText("Technical details"));
     expect(within(card).getByText("Run identifier")).toBeVisible();

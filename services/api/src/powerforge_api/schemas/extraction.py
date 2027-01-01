@@ -19,7 +19,17 @@ class ReadModel(BaseModel):
 
 
 class DocumentRunSummary(BaseModel):
-    outcome: Literal["COMPLETED", "PARTIALLY_COMPLETED", "BLOCKED", "FAILED", "CANCELLED"] | None
+    outcome: (
+        Literal[
+            "COMPLETED",
+            "COMPLETED_WITH_WARNINGS",
+            "PARTIALLY_COMPLETED",
+            "BLOCKED",
+            "FAILED",
+            "CANCELLED",
+        ]
+        | None
+    )
     recognition_status: WorkUnitStatus | None
     eligible_equipment: int
     review_equipment: int
@@ -136,12 +146,23 @@ class Coverage(BaseModel):
     complete: bool
 
 
+class AssertionRejection(BaseModel):
+    attempt_id: UUID
+    equipment: str | None
+    ordinal: int
+    attribute: str | None = None
+    rejected_value: str | None = None
+    rejected_unit: str | None = None
+    reason: str
+
+
 class RunDetail(BaseModel):
     run: RunResponse
     operation_id: UUID | None = None
     coverage: Coverage
     stages: dict[str, dict] | None = None
     attempts: list[UnitResponse]
+    assertion_rejections: list[AssertionRejection] = Field(default_factory=list)
     execution: "ExecutionSummary | None" = None
     settled_document_cost_usd: Decimal | None = None
     document_cost_pending: bool = False

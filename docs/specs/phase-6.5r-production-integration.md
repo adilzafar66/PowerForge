@@ -1376,6 +1376,24 @@ resource advances to `registry-guidance-v2`. The profile fingerprint and
 request bindings change for new authorizations. Drain active extraction work
 before deploying the updated profile.
 
+### I.7G.5E Extraction outcomes and validation warnings
+
+The API and UI report a document outcome separately from the persisted
+execution status. Valid results with rejected attribute assertions show
+**Completed with warnings** when every request completed. A mix of usable
+attribute results and failed or operationally blocked work shows **Partially
+completed**. An entirely failed extraction shows **Failed**. Blocked and
+Cancelled still represent operational restrictions and cancellation.
+Unresolved engineering judgments and engineering routing holds do not change
+the outcome.
+
+Run Logs show the rejected assertion count and the corresponding diagnostics.
+New results retain a bounded preview of the rejected value for known registry
+attributes. Historical results show the equipment, assertion number and
+reason when recorded, with unavailable values left unspecified. Full responses
+stay in restricted audit storage. Valid assertions remain available in the
+equipment browser.
+
 ## Appendix A. Recognition instructions
 
 The following blocks are normative. Use LF line endings and omit the final display newline from both blocks. Preserve the registry guide and its order.

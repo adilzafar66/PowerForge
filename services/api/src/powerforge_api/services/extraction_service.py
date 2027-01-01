@@ -1,6 +1,7 @@
 """Read-only, revision-membership-scoped extraction queries."""
 
 from datetime import datetime
+from itertools import chain
 from uuid import UUID
 
 from sqlalchemy import Select, func, select, tuple_
@@ -9,6 +10,7 @@ from sqlalchemy.orm import Session
 from powerforge_ai.serialization import identity_hash
 from powerforge_api.exceptions import RevisionDocumentNotFound
 from powerforge_api.schemas.extraction import (
+    AssertionRejection,
     AttemptCost,
     AttemptUsage,
     Coverage,
@@ -49,8 +51,10 @@ from powerforge_extraction.persistence.operations import (
     OperationItem,
 )
 from powerforge_extraction.persistence.relations import (
+    BATCH_OWNERS,
     CLAIMS,
     OCCURRENCES,
+    RESULTS,
 )
 from powerforge_extraction.persistence.results import read_plan
 
@@ -160,7 +164,7 @@ class ExtractionReadService:
             previous_cursor=previous_cursor,
         )
 
-    def coverage(self, run: ExtractionRun) -> tuple[Coverage, list[ExtractionWorkUnit]]:
+    def coverage(self, run: ExtractionRun, manifest: dict):
         rows = list(
             self.session.scalars(
                 select(ExtractionWorkUnit)
@@ -172,17 +176,20 @@ class ExtractionReadService:
                 )
             )
         )
-        plan = read_plan(self.session, run.id)
-        effective = current_provider_jobs(plan["manifest"], rows) if plan else rows
+        effective = current_provider_jobs(manifest, rows)
         required = {r.unit_key for r in effective if r.required}
         successful = [r for r in effective if r.status == WorkUnitStatus.COMPLETED]
         completed = {r.unit_key for r in successful if r.required}
-        return Coverage(
-            required_units=len(required),
-            completed_required_units=len(completed),
-            effective_work_unit_ids=[r.id for r in successful],
-            complete=run.status == ExtractionRunStatus.COMPLETED and required == completed,
-        ), rows
+        return (
+            Coverage(
+                required_units=len(required),
+                completed_required_units=len(completed),
+                effective_work_unit_ids=[r.id for r in successful],
+                complete=run.status == ExtractionRunStatus.COMPLETED and required == completed,
+            ),
+            rows,
+            effective,
+        )
 
     def detail(self, run_id: UUID) -> RunDetail:
         run = self._run(run_id)
@@ -191,7 +198,9 @@ class ExtractionReadService:
             run.id
         ]
         cost, pending = document_cost(self.session, run.id)
-        coverage, rows = self.coverage(run)
+        plan = read_plan(self.session, run.id)
+        manifest = plan["manifest"] if plan else {}
+        coverage, rows, effective = self.coverage(run, manifest)
         effective_ids = set(coverage.effective_work_unit_ids)
         control = self.session.get(RunExecution, run.id)
         configuration = control.configuration if control else {}
@@ -278,6 +287,9 @@ class ExtractionReadService:
             operation_id=original.operation_id if original else None,
             stages=stages,
             coverage=coverage,
+            assertion_rejections=self._assertion_rejections(manifest, effective)
+            if summary["document_summary"].rejected_assertions
+            else [],
             execution=execution,
             settled_document_cost_usd=cost,
             document_cost_pending=bool(pending),
@@ -301,6 +313,39 @@ class ExtractionReadService:
                 for r in rows
             ],
         )
+
+    def _assertion_rejections(self, manifest, effective):
+        """Read persisted assertion diagnostics without opening restricted provider receipts."""
+        equipment = {}
+        for decision in manifest.get("decisions", ()):
+            occurrence = decision.get("occurrence")
+            if decision["unit_id"] and occurrence:
+                name = occurrence["tag"] or occurrence["position"] or occurrence["equipment_type"]
+                equipment.setdefault(decision["unit_id"], []).append(name)
+
+        attempts = [row.id for row in effective if row.stage == "ATTRIBUTE_EXTRACTION"]
+        rows = chain.from_iterable(
+            self.session.execute(
+                select(table.c.work_unit_id, table.c.unit_id, table.c.diagnostics)
+                .where(table.c.work_unit_id.in_(attempts), table.c.unit_id.is_not(None))
+                .order_by(table.c.work_unit_id, table.c.unit_id)
+            ).all()
+            for table in (RESULTS, BATCH_OWNERS)
+        )
+        return [
+            AssertionRejection(
+                attempt_id=attempt,
+                equipment=", ".join(dict.fromkeys(equipment.get(unit, ()))) or None,
+                ordinal=issue["ordinal"],
+                attribute=issue.get("attribute"),
+                rejected_value=issue.get("rejected_value"),
+                rejected_unit=issue.get("rejected_unit"),
+                reason=issue["code"],
+            )
+            for attempt, unit, diagnostics in rows
+            for issue in diagnostics
+            if type(issue.get("ordinal")) is int
+        ]
 
     def _document_counts(self, run_id: UUID) -> dict:
         return {

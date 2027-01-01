@@ -216,7 +216,6 @@ def register_status(
     held = exists().where(
         ExtractionWorkUnit.run_id == run.id, ExtractionWorkUnit.error_code.in_(HOLD_CODES)
     )
-    partial_admission = exists().where(RESULTS.c.run_id == run.id, RESULTS.c.status == "partial")
     document_phase = case(
         (
             document_profile,
@@ -230,14 +229,7 @@ def register_status(
                     ),
                 ),
                 (and_(run.status == "FAILED", held), "blocked"),
-                (and_(run.status == "COMPLETED", plan_status == "blocked"), "blocked"),
                 (and_(run.status == "COMPLETED", plan_status == "empty"), "empty"),
-                (
-                    and_(
-                        run.status == "COMPLETED", or_(plan_status == "partial", partial_admission)
-                    ),
-                    "partial",
-                ),
             ),
         ),
     )

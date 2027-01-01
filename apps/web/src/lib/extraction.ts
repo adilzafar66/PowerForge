@@ -5,7 +5,7 @@ import { documentViewerHref } from "@/lib/workspace-navigation";
 
 export type RunStatus = "PENDING" | "RUNNING" | "COMPLETED" | "PARTIALLY_COMPLETED" | "FAILED" | "CANCELLED";
 export type DocumentRunSummary = {
-  outcome: Exclude<RunStatus, "PENDING" | "RUNNING"> | "BLOCKED" | null;
+  outcome: Exclude<RunStatus, "PENDING" | "RUNNING"> | "COMPLETED_WITH_WARNINGS" | "BLOCKED" | null;
   recognition_status: RunStatus | null;
   eligible_equipment: number;
   review_equipment: number;
@@ -128,6 +128,10 @@ export type RunAttempt = {
   } | null;
 };
 export type AssertionCounts = { received: number; accepted: number; quarantined: number };
+export type AssertionRejection = {
+  attempt_id: string; equipment: string | null; ordinal: number;
+  attribute: string | null; rejected_value: string | null; rejected_unit: string | null; reason: string;
+};
 export type RunDetail = {
   stages?: StageModels | null;
   run: HistoryRun;
@@ -135,6 +139,7 @@ export type RunDetail = {
   settled_document_cost_usd?: string | null;
   document_cost_pending?: boolean;
   attempts: RunAttempt[];
+  assertion_rejections?: AssertionRejection[];
   coverage: { required_units: number; completed_required_units: number };
   execution: { calls_admitted: number; provider_calls_started: number; unreported_provider_calls: number; call_budget: number; estimated_cost_usd?: string | null } | null;
   can_retry: boolean;
@@ -171,6 +176,7 @@ const blockedState: CellState = { label: "Blocked", tone: "review" };
 export function runState(run?: Pick<RegisterRun, "status" | "document_phase" | "document_summary" | "recognition_empty" | "attributes_empty"> | null): CellState {
   if (!run) return notExtracted;
   const outcome = run.document_summary?.outcome;
+  if (outcome === "COMPLETED_WITH_WARNINGS") return { label: "Completed with warnings", tone: "review" };
   if (outcome) return outcome === "BLOCKED" ? blockedState : runStates[outcome];
   switch (run.document_phase) {
     case "recognizing": return { label: "Recognizing equipment", tone: "running" };
@@ -196,6 +202,7 @@ export const extractionIssueText: Readonly<Record<string, string>> = {
   ROUTING_SOURCE_UNAVAILABLE: "The prepared source is unavailable for attribute extraction.",
   PROVIDER_RATE_CAPACITY: "The provider’s capacity limit prevented further extraction.",
   CALL_LIMIT: "The authorized request limit prevented further extraction.",
+  INVALID_BATCH_OWNER: "Some equipment results in a batch could not be accepted.",
   PROVIDER_TIMEOUT: "The extraction provider timed out.",
   EXTRACTION_PROVIDER_OUTCOME_UNKNOWN: "A provider response could not be confirmed. The cost may still be pending.",
 };
@@ -204,15 +211,16 @@ export function extractionRunMessages(run: Pick<RegisterRun, "document_summary" 
   const summary = run?.document_summary;
   if (!summary?.outcome) return [];
   const messages = summary.issues.flatMap((code) => extractionIssueText[code] ? [extractionIssueText[code]] : []);
-  if (summary.outcome === "FAILED" && !messages.length) messages.push("Equipment recognition failed.");
+  if (summary.outcome === "FAILED" && summary.recognition_status !== "COMPLETED" && !messages.length) messages.push("Equipment recognition failed.");
   if (summary.outcome === "BLOCKED" && !messages.length) messages.push("An operational restriction prevented extraction.");
   if (summary.outcome === "PARTIALLY_COMPLETED" && !messages.length && (summary.held_requests || summary.operational_holds)) {
     messages.push("An operational restriction prevented extraction for some equipment.");
   }
   if (summary.failed_requests) messages.push(`${summary.failed_requests} attribute extraction ${summary.failed_requests === 1 ? "request" : "requests"} failed.`);
-  if (summary.partial_admission) messages.push(summary.rejected_assertions
-    ? `Partial response accepted. ${summary.rejected_assertions} attribute ${summary.rejected_assertions === 1 ? "assertion was" : "assertions were"} rejected.`
-    : "Partial response accepted. Some evidence or equipment entries were rejected.");
+  if (summary.rejected_assertions) messages.push(
+    `${summary.rejected_assertions} attribute ${summary.rejected_assertions === 1 ? "assertion was" : "assertions were"} rejected.`
+  );
+  else if (summary.partial_admission && !messages.length) messages.push("Some evidence or equipment entries were rejected.");
   if (summary.recognition_status === "COMPLETED" && !summary.extraction_requests && summary.outcome !== "CANCELLED" && !messages.length) {
     messages.push(run?.equipment_count ? "No equipment qualified for attribute extraction." : "No equipment recognized.");
   }

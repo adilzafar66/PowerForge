@@ -24,6 +24,7 @@ from powerforge_extraction.attributes.routing import (
     plan_extraction,
 )
 from powerforge_extraction.configuration import profile as extraction_profile
+from powerforge_extraction.configuration import versions
 from powerforge_extraction.configuration.guidance import GUIDANCE, _load_guidance
 from powerforge_extraction.configuration.profile import (
     ATTRIBUTE_PROMPT,
@@ -226,6 +227,14 @@ def test_normative_resources_and_catalogue_note():
         expected[f"Stage {number} text object"] = identity_hash(text_object)
     for label, sha in expected.items():
         assert f"| {label} | `{sha}` |" in resource_checks
+    version_table = spec.partition("| Responsibility | Versions for new extraction |")[2].split(
+        "\n\n", 1
+    )[0]
+    assert set(re.findall(r"`([^`]+)`", version_table)) == {
+        value
+        for name, value in vars(versions).items()
+        if name.endswith("_VERSION") and not name.startswith("HISTORICAL_")
+    }
     body = attribute_instructions("LV_BREAKER")
     prefix, _, fields = body.partition(REGISTRY_HEADER)
     assert prefix.startswith(ATTRIBUTE_PROMPT) and "Interpret AMP/P, AF, AT and AS" in prefix

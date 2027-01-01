@@ -67,7 +67,8 @@ export type OperationDetail = {
 };
 
 type ExtractionProgress = {
-  phase: "recognizing" | "routing" | "extracting" | "empty" | "blocked" | "completed" | "partial" | "partially_completed" | "failed" | "cancelled";
+  phase: "recognizing" | "routing" | "extracting" | "empty" | "blocked" | "completed" | "completed_with_warnings" | "partial" | "partially_completed" | "failed" | "cancelled";
+  rejected_assertions?: number;
   recognition_status?: RunStatus;
   inventory_count?: number | null;
   individual_count?: number | null;
@@ -94,7 +95,7 @@ type ExtractionOperationResponse = {
 export function operationDetail(data: ExtractionOperationResponse): OperationDetail {
   const states: Record<ExtractionProgress["phase"], OperationStatus> = {
     recognizing: "RUNNING", routing: "RUNNING", extracting: "RUNNING",
-    empty: "COMPLETED", completed: "COMPLETED", partial: "PARTIAL", partially_completed: "PARTIAL",
+    empty: "COMPLETED", completed: "COMPLETED", completed_with_warnings: "COMPLETED", partial: "PARTIAL", partially_completed: "PARTIAL",
     blocked: "BLOCKED", failed: "FAILED", cancelled: "CANCELLED",
   };
   const active = data.items.some((item) => states[item.phase] === "RUNNING");

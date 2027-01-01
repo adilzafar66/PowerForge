@@ -21,6 +21,7 @@ from sqlalchemy.orm import sessionmaker
 
 from engineering_support import seed_revision
 from powerforge_api.services.extraction_run_summary import document_run_summaries
+from powerforge_api.services.extraction_service import ExtractionReadService
 from powerforge_document_processing.models import (
     Document,
     DocumentPage,
@@ -888,9 +889,12 @@ def test_budget_waits_for_settlement_then_preserves_partial_results(runtime):
     assert summary.failed_requests == 0
 
 
-def test_run_summary_keeps_partial_admission_and_failed_recognition_distinct(runtime):
+def test_run_summary_keeps_assertion_warnings_and_failed_recognition_distinct(runtime):
     admitted = _assertion("nominal_voltage", 208, "V")
-    provider = Provider(rows=[_row()], assertions=[admitted, {**admitted, "attribute": "invalid"}])
+    provider = Provider(
+        rows=[_row(tag="H2"), _row(scope="unresolved", kind="context")],
+        assertions=[admitted, admitted | {"value": "208Y/120"}],
+    )
     op = start(runtime)
     (recognition,) = jobs(runtime, op)
     worker(runtime, recognition, provider)
@@ -899,10 +903,26 @@ def test_run_summary_keeps_partial_admission_and_failed_recognition_distinct(run
     control(runtime, op)
     with runtime[0]() as session:
         run = session.get(ExtractionRun, recognition.run_id)
+        operation = session.get(ExtractionOperation, op)
         summary = document_run_summaries(session, {run.id: run.status})[run.id]
-    assert summary.outcome == "PARTIALLY_COMPLETED"
+        detail = ExtractionReadService(
+            session,
+            operation.project_id,
+            operation.revision_id,
+            run.initiated_from_revision_document_id,
+        ).detail(run.id)
+    assert summary.outcome == "COMPLETED_WITH_WARNINGS"
     assert summary.completed_requests == summary.rejected_assertions == 1
     assert summary.partial_admission
+    assert summary.review_equipment == 1 and summary.operational_holds == 0
+    assert detail.run.attribute_count == 1 and detail.run.document_summary == summary
+    (rejection,) = detail.assertion_rejections
+    assert (rejection.equipment, rejection.attribute, rejection.rejected_value) == (
+        "H2",
+        "nominal_voltage",
+        "208Y/120",
+    )
+    assert (rejection.rejected_unit, rejection.reason) == ("V", "registry_proposal_value")
 
     op = start(runtime)
     (recognition,) = jobs(runtime, op)
@@ -1500,11 +1520,26 @@ def test_batch_dispatch_preserves_ownership_and_partial_progress(batched):
         run = session.get(ExtractionRun, batch.run_id)
         assert run.status == "PARTIALLY_COMPLETED"
         summary = document_run_summaries(session, {run.id: run.status})[run.id]
+        assert summary.outcome == "PARTIALLY_COMPLETED"
         assert (
             summary.extraction_requests,
             summary.completed_requests,
             summary.rejected_assertions,
         ) == (1, 1, 1)
+        operation = session.get(ExtractionOperation, op)
+        detail = ExtractionReadService(
+            session,
+            operation.project_id,
+            operation.revision_id,
+            run.initiated_from_revision_document_id,
+        ).detail(run.id)
+        (rejection,) = detail.assertion_rejections
+        assert (rejection.equipment, rejection.attribute, rejection.rejected_value) == (
+            "BRANCH",
+            "nominal_voltage",
+            "600",
+        )
+        assert rejection.reason == "evidence_outside_request"
         decisions = read_plan(session, run.id)["manifest"]["decisions"]
         tags = {row["occurrence"]["occurrence_id"]: row["occurrence"]["tag"] for row in decisions}
         claims = read_claims(session, run.id)
@@ -1684,9 +1719,17 @@ def test_batch_rebuild_does_not_reload_unrelated_cached_pages(batched):
     assert len(provider.counted) == len(provider.generated) == 2
 
 
-@pytest.mark.parametrize(("completed", "transport_failure"), [(0, True), (1, False), (2, False)])
+@pytest.mark.parametrize(
+    ("completed", "transport_failure", "outcome"),
+    [
+        (0, True, "FAILED"),
+        (0, False, "BLOCKED"),
+        (1, False, "PARTIALLY_COMPLETED"),
+        (2, False, "COMPLETED"),
+    ],
+)
 def test_batch_fallback_coverage_and_audit_history_through_api(
-    batched, monkeypatch, completed, transport_failure
+    batched, monkeypatch, completed, transport_failure, outcome
 ):
     from fastapi.testclient import TestClient
 
@@ -1749,12 +1792,14 @@ def test_batch_fallback_coverage_and_audit_history_through_api(
         assert summary["completed_requests"] == completed
         assert summary["held_requests"] == (0 if transport_failure else 2 - completed)
         assert summary["failed_requests"] == (2 if transport_failure else 0)
+        assert summary["outcome"] == outcome
         history = client.get(run_path.rsplit("/", 1)[0])
         assert history.status_code == 200, history.text
         assert history.json()["items"][0]["document_summary"] == summary
         operation = client.get(f"{root}/extraction/operations/{op}")
         assert operation.status_code == 200, operation.text
         (progress,) = operation.json()["items"]
+        assert progress["phase"] == outcome.lower()
         assert progress["extraction_settled"] == 2
         assert progress["extraction_completed"] == completed
         assert progress["settled"] == 3

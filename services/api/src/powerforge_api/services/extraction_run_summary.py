@@ -2,7 +2,8 @@
 
 from collections import defaultdict
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, cast, func, select
+from sqlalchemy.dialects.postgresql import JSONPATH
 
 from powerforge_api.schemas.extraction import DocumentRunSummary
 from powerforge_extraction.orchestration.dispatch import (
@@ -28,6 +29,14 @@ ENGINEERING_HOLDS = {
 OPERATIONAL_HOLDS = HOLD_CODES | {"SOURCE_UNAVAILABLE"}
 
 
+def _assertion_rejection_count(diagnostics):
+    return func.jsonb_array_length(
+        func.jsonb_path_query_array(
+            diagnostics, cast('$[*] ? (@.ordinal.type() == "number")', JSONPATH)
+        )
+    )
+
+
 def document_run_summaries(session, statuses):
     if not statuses:
         return {}
@@ -40,7 +49,8 @@ def document_run_summaries(session, statuses):
     batch_rejections = (
         select(
             BATCH_OWNERS.c.work_unit_id,
-            func.sum(func.jsonb_array_length(BATCH_OWNERS.c.diagnostics)).label("rejected"),
+            func.sum(_assertion_rejection_count(BATCH_OWNERS.c.diagnostics)).label("rejected"),
+            func.bool_or(BATCH_OWNERS.c.status == "invalid").label("invalid_owner"),
         )
         .where(BATCH_OWNERS.c.run_id.in_(list(statuses)))
         .group_by(BATCH_OWNERS.c.work_unit_id)
@@ -55,9 +65,10 @@ def document_run_summaries(session, statuses):
             work.status,
             work.error_code,
             RESULTS.c.status.label("admission"),
-            func.jsonb_array_length(RESULTS.c.diagnostics).label("diagnostics"),
+            _assertion_rejection_count(RESULTS.c.diagnostics).label("assertion_diagnostics"),
             func.jsonb_array_length(RESULTS.c.unresolved).label("unresolved"),
             batch_rejections.c.rejected,
+            batch_rejections.c.invalid_owner,
         )
         .outerjoin(RESULTS, RESULTS.c.work_unit_id == work.id)
         .outerjoin(batch_rejections, batch_rejections.c.work_unit_id == work.id)
@@ -94,7 +105,14 @@ def _summarize(status, manifest, jobs):
         for job in extraction
     )
     failed = sum(job.status == UnitStatus.FAILED for job in extraction) - held
+    incomplete_batch = any(
+        job.status == UnitStatus.COMPLETED and job.invalid_owner for job in extraction
+    )
     partial = any(job.admission == "partial" for job in jobs)
+    rejected = sum(
+        job.rejected if job.rejected is not None else job.assertion_diagnostics or 0
+        for job in extraction
+    )
     outcome = None
     if status == RunStatus.CANCELLED:
         outcome = "CANCELLED"
@@ -105,12 +123,14 @@ def _summarize(status, manifest, jobs):
                 if recognition and recognition.error_code in OPERATIONAL_HOLDS
                 else "FAILED"
             )
-        elif failed or (completed and (held or route_holds)):
+        elif completed and (failed or incomplete_batch or held or route_holds):
             outcome = "PARTIALLY_COMPLETED"
+        elif failed:
+            outcome = "FAILED"
         elif held or route_holds:
             outcome = "BLOCKED"
-        elif partial:
-            outcome = "PARTIALLY_COMPLETED"
+        elif rejected:
+            outcome = "COMPLETED_WITH_WARNINGS"
         else:
             outcome = "COMPLETED" if status == RunStatus.COMPLETED else status.value
     return DocumentRunSummary(
@@ -127,14 +147,11 @@ def _summarize(status, manifest, jobs):
         held_requests=held,
         operational_holds=len(route_holds),
         partial_admission=partial,
-        rejected_assertions=sum(
-            (job.rejected if job.rejected is not None else job.diagnostics or 0)
-            for job in extraction
-            if job.admission == "partial"
-        ),
+        rejected_assertions=rejected,
         issues=sorted(
             {job.error_code for job in jobs if job.error_code and job.status == UnitStatus.FAILED}
             | {row["reason"] for row in route_holds}
+            | ({"INVALID_BATCH_OWNER"} if incomplete_batch else set())
         ),
     )
 

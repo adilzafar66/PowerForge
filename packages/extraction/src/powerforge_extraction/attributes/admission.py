@@ -182,6 +182,37 @@ def admit_attributes(request: "ExtractionRequest", raw: bytes) -> AttributeAdmis
     return AttributeAdmission(*common, status, accepted, diagnostics, raw)
 
 
+@dataclass(frozen=True, slots=True)
+class AttributeRejection(Diagnostic):
+    attribute: str | None = None
+    rejected_value: str | None = None
+    rejected_unit: str | None = None
+
+
+def _rejection_preview(value, limit):
+    if type(value) not in {str, int, float, bool}:
+        return None
+    text = str(value).strip()
+    preview = text if len(text) <= limit else text[: limit - 1] + "…"
+    return "".join(char if char.isprintable() else " " for char in preview)
+
+
+def _attribute_rejection(diagnostic, item, fields):
+    item = item if isinstance(item, dict) else {}
+    name = item.get("attribute")
+    if not isinstance(name, str) or name not in fields:
+        return diagnostic
+    return AttributeRejection(
+        diagnostic.code,
+        diagnostic.ordinal,
+        diagnostic.source_ordinal,
+        diagnostic.issues,
+        attribute=name,
+        rejected_value=_rejection_preview(item.get("value"), 160),
+        rejected_unit=_rejection_preview(item.get("unit"), 32),
+    )
+
+
 def _admit_assertions(items, equipment_type, pages):
     if len(items) > MAX_ATTRIBUTE_ASSERTIONS:
         return "invalid", (), (Diagnostic("assertion_capacity"),)
@@ -218,4 +249,13 @@ def _admit_assertions(items, equipment_type, pages):
             continue
         accepted.append(AdmittedAssertion(ordinal, canonical_json(item), value, unit_name))
     status = ("partial" if accepted else "invalid") if diagnostics else "completed"
-    return status, tuple(accepted), tuple(diagnostics)
+    return (
+        status,
+        tuple(accepted),
+        tuple(
+            _attribute_rejection(issue, items[issue.ordinal - 1], fields)
+            if issue.ordinal is not None
+            else issue
+            for issue in diagnostics
+        ),
+    )

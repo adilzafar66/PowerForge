@@ -477,7 +477,7 @@ export function RevisionDocuments({
   const extractionStatus = useExtractionStatuses(projectId, revisionId, extractionIds);
   const statuses = extractionStatus.data ?? {};
   const hasExtractionIssue = (row: RevisionDocument) => row.status === "INCLUDED" &&
-    ["FAILED", "PARTIALLY_COMPLETED", "BLOCKED"].includes(extractionFilter(statuses[row.id]));
+    ["FAILED", "PARTIALLY_COMPLETED", "BLOCKED", "COMPLETED_WITH_WARNINGS"].includes(extractionFilter(statuses[row.id]));
   const narrowed = all.filter((row) =>
     matchesAdvancedFilters(row, advancedFilters) &&
     (!advancedFilters.extraction || extractionFilter(statuses[row.id]) === advancedFilters.extraction),

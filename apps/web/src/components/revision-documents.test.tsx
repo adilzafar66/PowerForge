@@ -549,15 +549,16 @@ describe("RevisionDocuments rows", () => {
     expect(nav.push.mock.lastCall?.[0]).toContain("extractionRun=completed-empty");
   });
 
-  it("shows completed extraction without engineering review notices in the register or inspector", async () => {
+  it.each([false, true])("shows finished extraction with assertion warnings enabled %s", async (warnings) => {
     const user = userEvent.setup();
     const row = makeRow({ name: "completed-extraction.pdf", processing: {
       status: "COMPLETED", attempt_count: 1, pages_processed: 17, pages_total: 17, error_code: null, error_message: null,
     } });
     const summary: DocumentRunSummary = {
-      outcome: "COMPLETED", recognition_status: "COMPLETED", eligible_equipment: 8, review_equipment: 3,
+      outcome: warnings ? "COMPLETED_WITH_WARNINGS" : "COMPLETED",
+      recognition_status: "COMPLETED", eligible_equipment: 8, review_equipment: 3,
       excluded_equipment: 1, unresolved_notes: 2, extraction_requests: 8, completed_requests: 8, failed_requests: 0,
-      held_requests: 0, operational_holds: 0, partial_admission: false, rejected_assertions: 0, issues: [],
+      held_requests: 0, operational_holds: 0, partial_admission: warnings, rejected_assertions: warnings ? 1 : 0, issues: [],
     };
     const completed: RegisterRun = { id: "extraction-run", status: "COMPLETED", document_phase: "partial",
       profile_key: extractionProfile, created_at: "2026-01-20T12:00:00Z", processing_run_id: "processing-1",
@@ -569,14 +570,15 @@ describe("RevisionDocuments rows", () => {
     }) });
     renderWorkspace(true);
     const register = within(await screen.findByRole("row", { name: /completed-extraction\.pdf/ }));
-    expect(await register.findByText("Completed", { exact: true })).toBeVisible();
+    const label = warnings ? "Completed with warnings" : "Completed";
+    expect(await register.findByText(label, { exact: true })).toBeVisible();
     expect(register.queryByText(/requires? review|review required|unresolved/i)).toBeNull();
     expect(register.queryByText("Partially completed")).toBeNull();
     const drawer = within(await openDrawer(user, "completed-extraction.pdf"));
     expect(await drawer.findByText("12 equipment observations · 86 attributes")).toBeVisible();
     expect(drawer.getByText("17 of 17 document pages")).toBeVisible();
     const extraction = within(drawer.getByText("AI Extraction", { exact: true }).closest("section")!);
-    expect(extraction.getByText("Completed", { exact: true })).toBeVisible();
+    expect(extraction.getByText(label, { exact: true })).toBeVisible();
     expect(extraction.queryByText(/requires? review|review required|unresolved/i)).toBeNull();
     expect(drawer.getByText(/Latest results/)).toBeVisible();
     expect(drawer.getByRole("button", { name: "View results" })).toBeVisible();

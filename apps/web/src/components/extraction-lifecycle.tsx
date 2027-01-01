@@ -22,6 +22,7 @@ export const itemLabel = (item: OperationItem) =>
   ({
     recognizing: "Recognizing equipment", routing: "Preparing extraction", extracting: "Extracting attributes",
     empty: "Completed", blocked: "Blocked", completed: "Completed", partial: "Partially completed",
+    completed_with_warnings: "Completed with warnings",
     partially_completed: "Partially completed", failed: "Failed", cancelled: "Cancelled",
   })[item.phase];
 

@@ -16,6 +16,7 @@ from powerforge_api.routers.extraction import (
     action_errors,
 )
 from powerforge_api.services.extraction_register import revision_read_only
+from powerforge_api.services.extraction_run_summary import document_run_summaries
 from powerforge_api.services.revision_writes import lock_writable_revision
 from powerforge_document_processing.models import RevisionDocument
 from powerforge_document_processing.storage.base import ObjectStorage
@@ -28,6 +29,7 @@ from powerforge_extraction.orchestration.authorization import (
     get_operation,
     now,
 )
+from powerforge_extraction.persistence.models import ExtractionRun
 from powerforge_extraction.persistence.operations import (
     ExtractionOperation,
     OperationItem,
@@ -188,7 +190,32 @@ def detail(
     with action_errors(session):
         operation = get_operation(session, project_id, revision_id, operation_id)
         readonly = revision_read_only(session, project_id, revision_id)
-        return extraction_recovery.detail(session, operation) | {"read_only": readonly}
+        return _operation_detail(session, operation) | {"read_only": readonly}
+
+
+def _operation_detail(session, operation):
+    detail = extraction_recovery.detail(session, operation)
+    terminal = [
+        item
+        for item in detail["items"]
+        if item["run_id"] and item["phase"] not in {"recognizing", "routing", "extracting"}
+    ]
+    if terminal:
+        statuses = dict(
+            session.execute(
+                select(ExtractionRun.id, ExtractionRun.status).where(
+                    ExtractionRun.id.in_([item["run_id"] for item in terminal])
+                )
+            ).all()
+        )
+        summaries = document_run_summaries(session, statuses)
+        for item in terminal:
+            summary = summaries.get(item["run_id"])
+            if summary and summary.outcome:
+                if (summary.outcome, item["phase"]) != ("COMPLETED", "empty"):
+                    item["phase"] = summary.outcome.lower()
+                item["rejected_assertions"] = summary.rejected_assertions
+    return detail
 
 
 @router.post("/{operation_id}/cancel")
@@ -208,7 +235,7 @@ def cancel(
             operation.next_check_at = now(session)
             session.commit()
             enqueue.notify_operation(operation_id)
-        return extraction_recovery.detail(session, operation)
+        return _operation_detail(session, operation)
 
 
 @router.post("/{operation_id}/items/{revision_document_id}/cancel")
@@ -232,7 +259,7 @@ def cancel_document(
             operation.next_check_at = now(session)
             session.commit()
             enqueue.notify_operation(operation_id)
-        return extraction_recovery.detail(session, operation)
+        return _operation_detail(session, operation)
 
 
 @router.get("/{operation_id}/items/{revision_document_id}/results")

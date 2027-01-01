@@ -502,6 +502,7 @@ export function DocumentFiltersPopover({
               <option value="none">Not extracted</option>
               <option value="active">Active</option>
               <option value="COMPLETED">Completed</option>
+              <option value="COMPLETED_WITH_WARNINGS">Completed with warnings</option>
               <option value="PARTIALLY_COMPLETED">Partially completed</option>
               <option value="FAILED">Failed</option>
               <option value="BLOCKED">Blocked</option>
