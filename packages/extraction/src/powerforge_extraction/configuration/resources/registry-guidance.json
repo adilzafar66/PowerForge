@@ -87,7 +87,7 @@
       "manufacturer": "Manufacturer of the equipment.",
       "model": "Manufacturer model or series identifier.",
       "bus_type": "Type of the recognized electrical assembly or section, based on\nits specific designation, construction and function. Distinguish\nindividual distribution sections from their enclosing lineup.",
-      "nominal_voltage": "Nominal system voltage of the bus, line-to-line for three-phase systems.",
+      "nominal_voltage": "Nominal system voltage of the bus, line-to-line for three-phase\nand split-phase systems, or the applicable terminal voltage for\nother single-phase systems.",
       "continuous_current_rating": "Rated continuous current of the bus or assembly. Preserve\nseparately stated physical bus ratings and assembly system\nampacities with their respective conditions. Distinguish both\nfrom main-device frame and trip ratings.",
       "phase_count": "Number of electrical phases of the equipment.",
       "short_circuit_current_rating": "Equipment short-circuit current rating (SCCR), normally RMS symmetrical, not necessarily the interrupting rating of its protective devices. Preserve applicable voltage and protective-device conditions.",

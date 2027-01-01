@@ -91,6 +91,11 @@ calculation input. Include the evidence establishing any shared
 conditions necessary to interpret the assertion. Verify that each
 citation corresponds to the stated source location.
 
+For numeric attributes, return one numeric value per assertion.
+Interpret compound expressions according to their engineering
+meaning and extract the quantity specified by the attribute.
+Preserve the original expression in the source evidence.
+
 Use the specified registry types, allowed values and supported
 source units. Preserve reported values and units without conversion.
 Use decimal strings for non-integer numbers. Return only the structured assertions

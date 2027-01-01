@@ -161,7 +161,8 @@ def _content(request):
 
 def test_normative_resources_and_catalogue_note():
     assert PROFILE.recognition_prompt_version == "recognition-v2"
-    assert PROFILE.attribute_prompt_version == "attributes-v1"
+    assert PROFILE.attribute_prompt_version == "attributes-v2"
+    assert PROFILE.registry_version == "registry-guidance-v2"
     assert PROFILE.attribute_schema_version == "attributes-schema-v1"
     assert content_hash(RECOGNITION_PROMPT) == (
         "0a62fb9f56b982a63d68e6299f2234f5dfbd324ab7a63b2ae7f888d9b7463308"
@@ -170,7 +171,7 @@ def test_normative_resources_and_catalogue_note():
         "621757347f3e1eca75905dc87f69120af6383705974f7bbe5011ee31863653dc"
     )
     assert content_hash(ATTRIBUTE_PROMPT) == (
-        "95baca3374684e30825b35515ba195527818a203eeb57633402eff2916c96714"
+        "1c9d6e51cc9d793b61977d8ab854fed72043c67944fa4493bdd377c50222b94b"
     )
     assert identity_hash(
         adapter("openai").structured_output(
@@ -183,7 +184,7 @@ def test_normative_resources_and_catalogue_note():
         )
     ) == ("07cbcb7ec0fd1eb060f599a48a0316f566bbe53eaa5e340a79bf18c6d26e72ca")
     assert identity_hash(GUIDANCE) == (
-        "63cfef3470e95b06a2df8b53fd0cf36d9fe9b7982fd7729097ce060663558940"
+        "6fd163d2726bf6a571bf0b0ddfdc6e816afcdbcd199b801cade15af175f891a4"
     )
     projection = {
         key: attribute_instructions(key)
@@ -193,7 +194,7 @@ def test_normative_resources_and_catalogue_note():
     }
     assert len(projection) == 20
     assert identity_hash(projection) == (
-        "7bf3ceeca416ae038fbb7c2412d2ae3b545d22f48c7c814cb0d480308ddee62f"
+        "632f3d954af191e2f0e3ba5c80ebca56c4f4b92813a7029ee7c327b1d644d30c"
     )
     spec = (
         Path(__file__).resolve().parents[1] / "docs/specs/phase-6.5r-production-integration.md"
@@ -247,7 +248,12 @@ def test_extraction_v1_keeps_the_qualified_fingerprint_namespace(monkeypatch):
     )
     for partial in (False, True):
         assert f"\nCABLE: {cable}\n" in recognition_instructions(partial)[0]
-    previous = replace(PROFILE, recognition_prompt_version="recognition-v1")
+    previous = replace(
+        PROFILE,
+        recognition_prompt_version="recognition-v1",
+        attribute_prompt_version="attributes-v1",
+        registry_version="registry-guidance-v1",
+    )
     with monkeypatch.context() as patch:
         prior_prompt = RECOGNITION_PROMPT.replace(
             cable, "Electrical cable or cable run described by its construction."
@@ -259,7 +265,7 @@ def test_extraction_v1_keeps_the_qualified_fingerprint_namespace(monkeypatch):
         assert previous.fingerprint == HISTORICAL_PROFILE.fingerprint
         previous_fingerprint = previous.fingerprint
     assert PROFILE.fingerprint != previous_fingerprint
-    assert replace(PROFILE, attribute_prompt_version="attributes-v2").fingerprint != (
+    assert replace(PROFILE, attribute_prompt_version="attributes-v1").fingerprint != (
         PROFILE.fingerprint
     )
 
@@ -511,6 +517,51 @@ def _assertion(attribute, value, unit, **changes):
         ),
         "evidence": [{"page": 1, "anchor": "Selected device schedule rating row"}],
     } | changes
+
+
+def test_compound_numeric_guidance_reaches_all_attribute_request_paths(source):
+    recognition = _inventory(
+        source, [_row(position="First"), _row(position="Second"), _row(kind="group", quantity=2)]
+    )
+    first, second, group = (row.occurrence_id for row in recognition.occurrences)
+    controls = tuple(
+        build_attribute_request(source, recognition, occurrence_ids=(member,))
+        for member in (first, second)
+    )
+    shared = tuple(
+        build_attribute_request(
+            source,
+            recognition,
+            occurrence_ids=members,
+            common_selection=(SourceDescription(1, "Selected bus configuration"),),
+        )
+        for members in ((group,), (first, second))
+    )
+    batch = rebuild_batch(source, recognition, controls, TransportLimits())
+    guidance = (
+        "For numeric attributes, return one numeric value per assertion.\n"
+        "Interpret compound expressions according to their engineering\n"
+        "meaning and extract the quantity specified by the attribute.\n"
+        "Preserve the original expression in the source evidence.\n\n"
+    )
+    for request in (controls[0], *shared, batch.request):
+        instructions, _, fields = json.loads(request.wire)["instructions"].partition(
+            REGISTRY_HEADER
+        )
+        assert instructions.count(guidance + "Use the specified registry types") == 1
+        voltage = next(field for field in json.loads(fields) if field["key"] == "nominal_voltage")
+        assert voltage["notes"] == (
+            "Nominal system voltage of the bus, line-to-line for three-phase\n"
+            "and split-phase systems, or the applicable terminal voltage for\n"
+            "other single-phase systems."
+        )
+
+    scalar = _assertion("nominal_voltage", 208, "V", evidence=[{"page": 1, "anchor": "208Y/120 V"}])
+    compound = scalar | {"value": "208Y/120"}
+    result = admit_attributes(controls[0], _provider({"assertions": [scalar, compound]}))
+    assert result.status == "partial"
+    assert [assertion.submitted for assertion in result.assertions] == [scalar]
+    assert [diagnostic.code for diagnostic in result.diagnostics] == ["registry_proposal_value"]
 
 
 def test_attributes_keep_qualifiers_and_reject_only_invalid_siblings(source):
