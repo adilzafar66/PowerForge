@@ -1394,6 +1394,130 @@ reason when recorded, with unavailable values left unspecified. Full responses
 stay in restricted audit storage. Valid assertions remain available in the
 equipment browser.
 
+### I.7G.5F.1 AI classification retirement audit and removal plan
+
+#### Target architecture
+
+Document processing renders and indexes the source, then finishes. Source
+enrichment continues on its own path. Document extraction still requires its
+existing authorized source and processing run, and recognizes equipment using
+its own inventory. There is no automatic document or page classification,
+classification gate, or replacement AI step. Keep the existing extraction
+request and response contracts, audit, and engineering review.
+
+`RevisionDocument.document_type` remains revision-scoped metadata. Preserve all
+saved values, including types users previously accepted or edited, and
+`UNKNOWN` when no type was saved. Discard unaccepted suggestions. Put the
+`DocumentType` enum, manual write validation, and type labels in
+`document-model`, with frontend options derived from that authority through
+the API or a generated contract. Keep the current manual write choices.
+Existing historical labels remain readable and filterable by their stored
+values. Remove the parallel suggestion-derived and historical display-type
+fields. An omitted type leaves it unchanged on PATCH, inherits it on reuse,
+and defaults to `UNKNOWN` on upload. An explicit null is invalid. A manual
+type edit requires neither an AI result nor an equipment decision.
+
+Preserve origin, lineage, document number, description, notes, removal state,
+and existing revision-scoped equipment metadata (`equipment_type`,
+`equipment_choice`, `equipment_subtype`, `equipment_scope`, `equipment_tag`).
+Those five columns can contain manually entered data. Preserve their values
+and existing access as optional metadata, with the engineering registry
+remaining authoritative for equipment vocabulary. Keep type edits independent
+of that metadata and keep it out of extraction identity, routing, and
+eligibility. Broader equipment metadata cleanup is outside this cutover.
+
+#### Removal inventory and dependencies
+
+| Area | I.7G.5F.2 changes |
+| --- | --- |
+| Domain package and provider integration | Remove `packages/document-classification` entirely, including its prompts, taxonomy and provider schemas, page sampling and assembly, run identity, service and errors, fake provider, enqueue port, and backfill/evaluation entry points. Remove `services/extraction-worker/src/extraction_worker/openai_classification.py`. Delete classification DTOs and exports in `powerforge_ai/providers.py` and `__init__.py`. The remaining old provider stubs in `providers.py` are test-only or unused; remove them and that module after removing the obsolete smoke test. |
+| Shared AI | The classification worker is the only runtime consumer of `adapters/openai/sdk.py` and the `openai-sdk` extra. Remove them and the classification-only `structured_image_request` and `structured_image_request_bytes` helpers and protocol methods. Keep the OpenAI Responses transport and common image/text parts, structured output, count endpoint, registry, pricing, usage and error handling used by extraction. Keep `OPENAI_API_KEY`, per-stage model settings and extraction consent, spend and audit controls. |
+| Workers and deployment | Remove `maybe_enqueue_classification` and its post-processing hook in `document_worker/celery_app.py`. Remove `document_classification.classify_run`, its claim/timeout and provider setup, and the classification-only startup key check in `extraction_worker/celery_app.py`. Keep the app factory and database engine imported by extraction tasks and the control worker, and task registration and heartbeats. Retain processing retries, source-enrichment, control and scheduler tasks, and `ENRICHMENT_WORKER_ONLY` isolation. Change the extraction worker subscription to `document_extraction` only. Remove `AI_CLASSIFICATION_*` and the generic `AI_PROVIDER` setting, which only selects the classification provider. Update Compose, environment examples and local deployment docs. Remove package installs and discovery entries in the three consuming `pyproject.toml` files, root Python/test configuration, API and worker Dockerfiles, and CI. |
+| Document API | Remove the five routes under a revision document's `/classification` path (detail, runs, pages, reclassify, and run retry), enqueue dependencies and classification-specific error mappings. Remove classification joins and response assembly in `document_service.py`, plus suggestion/attempt/history/page response models, accepted-prediction provenance, `classification_decision` write payload and decision revision. Reuse existing upload, PATCH, reuse and list endpoints for direct `document_type` reads and writes. The current upload accepts only `UNKNOWN`, and PATCH/reuse reject direct changes, so remove those restrictions explicitly. Keep file validation, revision/project write guards, document access, processing and artifact endpoints, and type/origin/search filters. |
+| Inheritance and metadata | Update both `copy_included_associations` in `services/revision_documents.py` and the separate document reuse path. Their explicit copy lists currently carry prediction IDs, review cutoffs and edited fields. Preserve each copy's stored type, metadata and origin semantics without those fields. Keep revision mutation locking and do not create an AI acceptance compatibility path. |
+| Register and inspector | Remove `ClassificationReviewDialog`, `DocumentClassificationPanel`, classification-specific portions of `classification-fields`, and reclassify/retry/accept actions. Move the type selector to metadata editing and make the existing upload/reuse paths use manual type selection where applicable. Remove suggestion badges, the AI classification column/status filter and classification-only contributions to review/issue counts, dirty state and polling. Cover shared helpers in `documents.ts`, `document-presentation.ts`, `document-actions.ts`, and the register list and toolbar. Remove the unused `document-editor` if its remaining metadata functionality is already served by the inspector. Keep the document type and origin filters, extraction warnings, other processing and extraction polling, and genuine operational issues. |
+| Page viewer and Run Logs | Remove `mixed-document-page-types`, the page classification query and prediction labels in `document-viewer.tsx`, and the obsolete `CLASSIFICATION_CHANGED` branch in Run Logs. Keep `MIXED_DOCUMENT` as a manual type, regular page endpoints and thumbnails, evidence navigation, extraction equipment/attribute results, and engineering review. |
+| Tests, evaluation and documentation | Remove classifier-only API, domain, decision, service, provider/schema, worker and evaluation tests and the tracked classifier fixtures and scripts under `evals/classification`. Private fixtures stay outside Git. Update shared domain, worker, Celery integration, Compose/image, revision lineage, debugger and frontend tests where they embed classification fields or setup. Preserve historical migration fixtures still needed by migration tests. Mark ADR-006 and Phase 4/4.5 artifacts historical. Update current instructions in README, Architecture, Development, Document Pipeline, Provenance, Project Status and Roadmap, including obsolete CLI and queue examples. Keep completed extraction experiments and historical decisions as records. |
+
+#### Forward database migration
+
+Add one forward revision after `65_0028_extraction_versions`. Keep the
+historical migrations intact. `65_0018` and `65_0019` use classification
+fields while building the old Direct/Standard guards. A fresh install must
+still be able to traverse those migrations before `65_0026` replaces the
+guards with the document workflow. The surviving
+`extraction_reviewed_item_guard` name is historical; its current body checks
+authorized source and document workflow, without reading classification.
+Keep that guard and all extraction plans, rows and receipts.
+
+1. Schedule the cutover with the old publishers and classifier consumer stopped
+   and executing classification calls drained. Discard pending messages only
+   from the retired classification queue and address delayed/reserved messages
+   from retired workers. Never purge a shared queue or Redis database. A stale
+   historical `RUNNING` row is not by itself evidence of an executing worker.
+   Require operational confirmation before deleting those records, and back up
+   the database before closing the old workflow.
+2. In a single transactional revision, drop the
+   `classification_document_provenance_guard` trigger and function,
+   `fk_revision_documents_accepted_prediction`, and
+   `ix_revision_documents_accepted_prediction`. Remove
+   `accepted_classification_prediction_id`, `classification_edited_fields`,
+   `classification_review_cutoff` and `decision_revision` from
+   `revision_documents`. Remove the type/equipment coupling checks from
+   `65_0015` and `65_0016`. Keep or rename the existing equipment metadata
+   integrity checks independently of type.
+3. Drop `classification_ai_calls`, `classification_predictions` and
+   `document_classification_runs` in dependency order. Drop their private
+   enum types (`classification_run_status`, `classification_stage`,
+   `classification_scope`, `confidence_band`, `classification_call_kind`).
+   Use explicit dependency checks and restrict drops; do not use `CASCADE`.
+   Rename the shared PostgreSQL enum `document_classification` to
+   `document_type` in place, retaining labels, the column default and the
+   revision/type index. Remove the matching obsolete ORM enums and three
+   classifier mappings from `document_processing/models.py`.
+4. Keep `uq_document_pages_id_document_id`, which was introduced by
+   `0006_document_classification` and is now required by the extraction
+   evidence foreign key. Retain `uq_document_processing_runs_id_document_id`
+   unless the target catalog confirms no surviving foreign key uses it.
+   Do not replay the old classification downgrade. Compare retained row
+   values before and after, including included and removed associations and
+   processing/artifact and extraction evidence keys. A failed transaction
+   should restore the pre-migration schema and data. After a successful
+   destructive migration, restore the backup for rollback instead of
+   reconstructing deleted classifier history.
+
+#### Implementation and acceptance sequence
+
+1. Introduce the `document-model` type contract and switch document metadata
+   and inheritance tests to it. Change upload, editing, reuse, lookup and filter
+   handling together. Preserve superseded/read-only revisions, reprocessing,
+   remove/restore and project boundaries.
+2. Remove classification UI and reads, then publisher/consumer code, provider
+   helpers, dependencies and runtime wiring. Assemble the forward migration
+   with the ORM changes. Keep migration-only seed data for `0006`, `0007`
+   and pre-cutover extraction tests; move or adapt tests that currently assume
+   classification tables exist at head. In particular,
+   `test_extraction_schema.py` imports Phase 4 seed helpers and earlier
+   cutover tests assert that classification tables survive.
+3. Rehearse fresh head installation and a populated upgrade from
+   `65_0028` on disposable PostgreSQL. Seed manual types, accepted and
+   unaccepted predictions, mixed documents, archived and inherited revisions,
+   retained metadata, processing/artifacts and extraction runs with evidence.
+   Prove exact preservation of retained data, no orphaned references, removal
+   of classifier objects and transactional rollback after an injected failure.
+4. Run the actual API, web and remaining workers locally with isolated services
+   and fake providers. Confirm upload and reprocessing publish no classification
+   tasks, classification endpoints are absent from OpenAPI, and manual types
+   can be set, edited, inherited, reused and filtered. Verify existing plans
+   and evidence still render, and whole-document and selected-page extraction
+   work without a type assignment. Check request-byte and fingerprint parity,
+   Strategy D dispatch, spending and recovery, and extraction outcomes and
+   warnings. Cover processing and extraction polling, failed processing,
+   mixed-document page navigation and evidence in frontend regression tests.
+   Run clean packaging/import checks, backend/frontend suites, lint, typing
+   and the production build. Review remaining classifier names and imports
+   against the explicit historical migration, test and documentation exceptions.
+
 ## Appendix A. Recognition instructions
 
 The following blocks are normative. Use LF line endings and omit the final display newline from both blocks. Preserve the registry guide and its order.
