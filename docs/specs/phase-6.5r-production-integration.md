@@ -2336,7 +2336,7 @@ bounds the recorded finish at the attempt start if the database clock
 moves behind it. This records zero elapsed time in that case and allows
 settlement to commit. Lease eligibility still uses the database clock.
 
-#### Extraction v1 version baseline
+#### Extraction component versions
 
 Version declarations in `powerforge_extraction.configuration.versions` use
 `<component>-v<number>`. Increment the affected component independently when
@@ -2348,20 +2348,21 @@ provider schema names are wire fields and retain their exact spelling.
 | Responsibility | Versions for new extraction |
 | --- | --- |
 | Workflow and profile | `document-extraction-v1`, `extraction-v1` |
-| Recognition and selected pages | `recognition-v1`, `recognition-schema-v1`, `selected-page-recognition-v1` |
-| Attributes and registry guidance | `attributes-v1`, `attributes-schema-v1`, `registry-guidance-v1` |
+| Recognition and selected pages | `recognition-v2`, `recognition-schema-v1`, `selected-page-recognition-v1` |
+| Attributes and registry guidance | `attributes-v2`, `attributes-schema-v1`, `registry-guidance-v2` |
 | Handoff and shared extraction | `handoff-v1`, `shared-extraction-v1` |
 | Admission, routing and batching | `admission-v1`, `routing-v1`, `batching-v1` |
 | Source representation | `source-representation-v1` |
 
-The v1 labels are recorded in new source manifests, authorization policies,
-plans and attempt provenance. Existing hash material is pinned for the v1
-profile, source and admission contracts. This preserves the profile fingerprint,
-source identity, recognition and individual request identities, and the
-equipment IDs embedded in attribute requests. New workflow authorization
-hashes, source manifest hashes, batch bindings and plan hashes change because
-they include the new labels. Generation and exact-count bytes stay identical.
-A future component version that affects the profile uses its own hash material.
+At the original v1 cutover, new source manifests, authorization policies,
+plans and attempt provenance adopted the v1 labels. The cutover pinned the
+existing hash material for the v1 profile, source and admission contracts,
+preserving the profile fingerprint, source identity, recognition and
+individual request identities, and equipment IDs embedded in attribute
+requests. Workflow authorization hashes, source manifest hashes, batch
+bindings and plan hashes changed because they included the new labels.
+Generation and exact-count bytes stayed identical at that cutover. Later
+component versions that affect the profile use their own hash material.
 
 Migration `65_0028_extraction_versions` implements the identifier decision for
 new operations. It requires an idle, settled extraction workflow and enforces
