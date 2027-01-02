@@ -2,7 +2,9 @@
 
 Living status of PowerForge phases. Update this file when a phase is specified, started, or completed. Do not treat chat history as the source of truth.
 
-**Current implemented scope:** Phase 6.5R I.7G.4. Document extraction uses Strategy D batching by default. Each document goes through recognition and automatic attribute extraction. Both stages default to Terra Low. The schema head is `65_0028_extraction_versions`. I.7G.4 removes obsolete naming and verifies the existing workflow offline. [Integration specification](specs/phase-6.5r-production-integration.md) · [Operations](EXTRACTION.md)
+**Active design:** [Phase 7A — SLD and topology extraction](specs/phase-7-topology-extraction.md). The proposal and offline evaluation plan are drafted. Runtime extraction of connectivity remains planned.
+
+**Current implemented scope:** Phase 6.5R I.7G.5F.2. Document extraction uses Strategy D batching by default. Each document goes through recognition and automatic attribute extraction. Both stages default to Terra Low. The schema head is `65_0029_document_types`. I.7G.4 removes obsolete naming and verifies the existing workflow offline. [Integration specification](specs/phase-6.5r-production-integration.md) · [Operations](EXTRACTION.md)
 
 **UI redesign:** UI-A, UI-B and UI-C implemented — design system/app shell, reactive data/interaction states, and Projects/Revisions workspaces. Next UI milestone: UI-D. See [UI_A_HANDOFF.md](UI_A_HANDOFF.md), [UI_B_HANDOFF.md](UI_B_HANDOFF.md), and [UI_C_HANDOFF.md](UI_C_HANDOFF.md).
 
@@ -330,7 +332,7 @@ Recognition uses whole-document or selected-page input with original page number
 
 ## Phase sequencing
 
-The [roadmap](ROADMAP.md#phase-65r--document-extraction) moves spreadsheet support to Phase 6.6 alongside additional image formats. Phase 7 remains responsible for physical identity across sources.
+The [roadmap](ROADMAP.md#phase-65r--document-extraction) moves spreadsheet support to Phase 6.6 alongside additional image formats. Phase 7 proposes drawing connectivity. Phase 8 resolves physical identity across sources.
 
 | Phase | Work | Status |
 | --- | --- | --- |
