@@ -57,8 +57,6 @@ def live_worker(
         "REDIS_URL": ctx["settings"].redis_url,
         "S3_ENDPOINT_URL": ctx["settings"].s3_endpoint_url,
         "S3_BUCKET": storage.bucket,
-        "AI_CLASSIFICATION_ENABLED": "false",
-        "AI_PROVIDER": "fake",
         "EXTRACTION_EXTERNAL_ENABLED": "false",
         "EXTRACTION_RECOVERY_INTERVAL_SECONDS": "1",
         "EXTRACTION_REDISPATCH_SECONDS": "1",

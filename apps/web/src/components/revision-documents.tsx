@@ -11,7 +11,6 @@ import { BatchExtraction } from "@/components/extraction-lifecycle";
 import { StartExtractionDialog, type ExtractionLaunch } from "@/components/start-extraction-dialog";
 import { DocumentInspector } from "@/components/document-inspector";
 import { DocumentList, type DocumentEmptyState } from "@/components/document-list";
-import { ClassificationReviewDialog } from "@/components/classification-review-dialog";
 import { DocumentUploadDialog } from "@/components/document-upload";
 import {
   activeAdvancedFilterCount,
@@ -39,10 +38,8 @@ import {
   getDocument,
   isReadOnlyErrorCode,
   listDocuments,
-  reclassifyDocument,
   removeDocument,
   restoreDocument,
-  retryClassification,
   retryProcessing,
   updateDocument,
   type DocumentUpdateInput,
@@ -106,9 +103,6 @@ function emptyCopy({
   ) {
     return { text: "No documents in this revision", kind: "revision" };
   }
-  if (view === "needs_review" && narrowed.length > 0) {
-    return { text: "No documents need review", kind: "view" };
-  }
   if (view === "issues" && narrowed.length > 0) {
     return { text: "No document issues", kind: "view" };
   }
@@ -139,8 +133,6 @@ export function RevisionDocuments({
   const [extractionLaunch, setExtractionLaunch] = useState<ExtractionLaunch | null>(null);
   const [manualRefresh, setManualRefresh] = useState(false);
   const client = useQueryClient();
-  // Processing commits before classification is enqueued. Briefly bridge that real API gap.
-  const classificationGrace = useRef(new Map<string, number>());
   const documents = useQuery({
     queryKey: keys.documentList(projectId, revisionId, search),
     queryFn: async () => {
@@ -157,28 +149,7 @@ export function RevisionDocuments({
       }
     },
     refetchInterval: (query) => {
-      const now = Date.now();
-      const active = query.state.data
-        ?.map((row) => {
-          if (
-            isRunning(row.processing?.status) ||
-            isRunning(row.classification.attempt?.status)
-          ) {
-            classificationGrace.current.delete(row.id);
-            return true;
-          }
-          if (
-            row.processing?.status === "COMPLETED" &&
-            row.classification.enabled &&
-            !row.classification.attempt
-          ) {
-            const started = classificationGrace.current.get(row.id) ?? now;
-            classificationGrace.current.set(row.id, started);
-            return now - started < 15_000;
-          }
-          return false;
-        })
-        .some(Boolean);
+      const active = query.state.data?.some((row) => isRunning(row.processing?.status));
       return jobInterval(!!active, query.state.fetchFailureCount);
     },
   });
@@ -192,12 +163,9 @@ export function RevisionDocuments({
   const [scopeError, setScopeError] = useState<string | null>(null);
   const [scopePending, setScopePending] = useState(false);
   const scopeRequest = useRef(0);
-  const [reviewOpen, setReviewOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(documentParam);
   const [removing, setRemoving] = useState<RevisionDocument | null>(null);
   const [retryingId, setRetryingId] = useState<string | null>(null);
-  const [classifyingId, setClassifyingId] = useState<string | null>(null);
-  const [aiError, setAiError] = useState<string | null>(null);
   const [processingError, setProcessingError] = useState<string | null>(null);
   const [reuseOpen, setReuseOpen] = useState(false);
   const [inspectorDirty, setInspectorDirty] = useState(false);
@@ -208,7 +176,7 @@ export function RevisionDocuments({
   useEffect(() => {
     let eligibilityChanged = false;
     for (const row of items ?? []) {
-      const state = JSON.stringify([row.processing, row.classification]);
+      const state = JSON.stringify(row.processing);
       const previous = jobStates.current.get(row.id);
       if (previous && previous !== state)
         void client.invalidateQueries({
@@ -336,7 +304,6 @@ export function RevisionDocuments({
   }
 
   useEffect(() => {
-    setAiError(null);
     setProcessingError(null);
     if (selectedId) setMessage(null);
   }, [selectedId]);
@@ -368,64 +335,6 @@ export function RevisionDocuments({
     navigateTo(url);
   }
 
-  async function acceptRow(row: RevisionDocument) {
-    const suggestion = row.classification.suggestion;
-    if (!suggestion?.decision) return;
-    setClassifyingId(row.id);
-    setAiError(null);
-    try {
-      await updateDocument(projectId, revisionId, row.id, { classification_decision: {
-        expected_decision_revision: row.decision_revision ?? 0,
-        decision: suggestion.decision, source_prediction_id: suggestion.prediction_id,
-      } });
-      setMessage({
-        tone: "success",
-        text: `Accepted the suggestion for ${row.document.original_filename}.`,
-      });
-      reloadList();
-    } catch (err) {
-      if (!handleMutationError(err)) {
-        setAiError(apiErrorOf(err).detail);
-      }
-    } finally {
-      setClassifyingId(null);
-    }
-  }
-
-  async function reclassifyRow(row: RevisionDocument) {
-    setClassifyingId(row.id);
-    setAiError(null);
-    try {
-      await reclassifyDocument(projectId, revisionId, row.id);
-      reloadList();
-    } catch (err) {
-      if (!handleMutationError(err)) {
-        setAiError(apiErrorOf(err).detail);
-      }
-    } finally {
-      setClassifyingId(null);
-    }
-  }
-
-  async function retryClassificationRow(row: RevisionDocument) {
-    const runId = row.classification.attempt?.id;
-    if (!runId) {
-      return;
-    }
-    setClassifyingId(row.id);
-    setAiError(null);
-    try {
-      await retryClassification(projectId, revisionId, row.id, runId);
-      reloadList();
-    } catch (err) {
-      if (!handleMutationError(err)) {
-        setAiError(apiErrorOf(err).detail);
-      }
-    } finally {
-      setClassifyingId(null);
-    }
-  }
-
   async function retryRow(row: RevisionDocument) {
     setRetryingId(row.id);
     setProcessingError(null);
@@ -442,8 +351,9 @@ export function RevisionDocuments({
   }
 
   async function saveRow(row: RevisionDocument, input: DocumentUpdateInput) {
+    let updated: RevisionDocument;
     try {
-      await updateDocument(projectId, revisionId, row.id, input);
+      updated = await updateDocument(projectId, revisionId, row.id, input);
     } catch (err) {
       handleMutationError(err);
       throw err;
@@ -452,7 +362,9 @@ export function RevisionDocuments({
       tone: "success",
       text: `Saved changes to ${row.document.original_filename}.`,
     });
+    client.setQueryData(keys.document(projectId, revisionId, row.id), updated);
     reloadList();
+    return updated;
   }
 
   async function confirmRemove(row: RevisionDocument) {
@@ -602,8 +514,7 @@ export function RevisionDocuments({
     initialData: selectedRow,
     refetchInterval: (query) =>
       jobInterval(
-        isRunning(query.state.data?.processing?.status) ||
-          isRunning(query.state.data?.classification.attempt?.status),
+        isRunning(query.state.data?.processing?.status),
         query.state.fetchFailureCount,
       ),
   });
@@ -670,7 +581,6 @@ export function RevisionDocuments({
       <div className="mx-auto max-w-[var(--pf-documents-max)] min-w-0 px-[34px] pt-[29px] pb-[70px] max-[1250px]:px-6 max-[850px]:px-[18px] max-[850px]:py-[22px]">
         <AttentionBar
           attention={attentionCount(totals)}
-          issues={totals.issues}
           readOnlyReason={readOnlyReason}
           activeRevisionHref={
             activeRevisionId && activeRevisionId !== revisionId
@@ -712,7 +622,6 @@ export function RevisionDocuments({
             }}
             selection={canMutate && items !== null ? (
               <>
-              <button type="button" className={docButtonClass()} onClick={() => setReviewOpen(true)}>Review classifications</button>
               <button type="button" className={docButtonClass()} disabled={scopePending || search.trim() !== searchInput.trim()}
                 onClick={() => void selectAllEligible()}>{scopePending ? "Selecting…" : "Select all eligible"}</button>
               </>
@@ -786,9 +695,7 @@ export function RevisionDocuments({
         </div>
       </div>
 
-      {canMutate && reviewOpen && <ClassificationReviewDialog
-        projectId={projectId} revisionId={revisionId} visibleIds={new Set(visible.map((row) => row.id))}
-        onClose={() => setReviewOpen(false)} onSaved={reloadList} />}
+
       {canMutate && uploadOpen ? (
         <DocumentUploadDialog
           queue={uploads}
@@ -865,18 +772,13 @@ export function RevisionDocuments({
           projectId={projectId}
           revisionId={revisionId}
           canMutate={canMutate}
-          classifying={classifyingId === selected.id}
           retrying={retryingId === selected.id}
-          aiError={aiError}
           processingError={processingError}
           onRemove={() => setRemoving(selected)}
           onRestore={() => restoreRow(selected)}
           onStateChanged={refreshAfterChange}
           notice={<>{messageLine("border-b border-border px-[21px] py-3")}</>}
           onRequestClose={closeDocument}
-          onAccept={() => void acceptRow(selected)}
-          onReclassify={() => void reclassifyRow(selected)}
-          onRetryClassification={() => void retryClassificationRow(selected)}
           onRetryProcessing={() => void retryRow(selected)}
           onViewPages={(pageNumber) => openViewer(selected, pageNumber)}
           onNavigate={navigateTo}

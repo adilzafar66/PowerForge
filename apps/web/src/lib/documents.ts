@@ -2,44 +2,10 @@ import { parseError, request, resolveBase } from "@/lib/api";
 import { serverWriteConfirmed } from "./server-writes";
 import type { Project, Revision } from "@/lib/projects";
 
-export const DOCUMENT_TYPES = [
-  "SINGLE_LINE_DIAGRAM",
-  "ELECTRICAL_DRAWING",
-  "PANEL_SCHEDULE",
-  "EQUIPMENT_SCHEDULE",
-  "CABLE_SCHEDULE",
-  "TRANSFORMER_SHOP_DRAWING",
-  "SWITCHGEAR_SHOP_DRAWING",
-  "BREAKER_DOCUMENT",
-  "MOTOR_DATA",
-  "FAULT_DATA",
-  "SPECIFICATION",
-  "EQUIPMENT_PHOTO",
-  "NAMEPLATE_PHOTO",
-  "STUDY_DOCUMENT",
-  "MIXED_DOCUMENT",
-  "OTHER",
-  "UNKNOWN",
-] as const;
+import type { DocumentType } from "./document-types";
+export { DOCUMENT_TYPE_FILTER_OPTIONS, DOCUMENT_TYPE_OPTIONS, documentTypeLabel, type DocumentType } from "./document-types";
 
-const PHASE65_DOCUMENT_LABELS = {
-  SHOP_DRAWING: "Shop Drawing",
-  TECHNICAL_DATASHEET: "Technical Datasheet",
-  PRODUCT_CATALOGUE: "Product Catalogue",
-  NAMEPLATE: "Nameplate",
-  EQUIPMENT_PHOTOGRAPH: "Equipment Photograph",
-  TEST_REPORT: "Test Report",
-  PROTECTION_SETTINGS: "Protection Settings",
-  LOAD_SCHEDULE: "Load Schedule",
-  BILL_OF_MATERIALS: "Bill of Materials",
-  ELECTRICAL_LAYOUT: "Electrical Layout",
-  UTILITY_FAULT_DATA: "Utility Fault Data",
-  STUDY_REPORT: "Study Report",
-} as const;
-
-export type DocumentType = (typeof DOCUMENT_TYPES)[number] | keyof typeof PHASE65_DOCUMENT_LABELS;
-export type ClassificationDecision = {
-  document_type: DocumentType;
+export type EquipmentMetadata = {
   equipment: {
     registry_type?: string | null;
     general?: "MIXED_EQUIPMENT" | "OTHER_EQUIPMENT" | "UNKNOWN" | "NOT_APPLICABLE" | null;
@@ -73,12 +39,6 @@ export type RevisionDocument = {
   inherited_from_revision_identifier: string | null;
   status: RevisionDocumentStatus;
   document_type: DocumentType;
-  display_document_type?: DocumentType | null;
-  decision_revision?: number;
-  classification_decision?: ClassificationDecision | null;
-  classification_source_prediction_id?: string | null;
-  classification_edited_fields?: string[] | null;
-  classification_manually_confirmed?: boolean;
   document_number: string | null;
   description: string | null;
   notes: string | null;
@@ -86,8 +46,8 @@ export type RevisionDocument = {
   removed_at: string | null;
   /** Current processing run, or null when this document has never been processed. */
   processing: ProcessingSummary | null;
-  /** Suggestion and newest attempt. The list payload is enough to render the column. */
-  classification: ClassificationSummary;
+  metadata_revision: number;
+  equipment_metadata: EquipmentMetadata | null;
 };
 
 export type ProcessingRunStatus =
@@ -101,63 +61,6 @@ export type ProcessingSummary = {
   error_code: string | null;
   error_message: string | null;
 };
-
-export type ClassificationRunStatus =
-  "PENDING" | "RUNNING" | "COMPLETED" | "FAILED";
-export type ClassificationStage = "DOCUMENT" | "PAGES";
-export type ConfidenceBand = "HIGH" | "MEDIUM" | "LOW";
-
-export type ClassificationSuggestion = {
-  prediction_id: string;
-  predicted_type: DocumentType;
-  confidence_band: ConfidenceBand | null;
-  accepted: boolean;
-  overridden?: boolean;
-  requires_page_classification: boolean;
-  decision?: ClassificationDecision | null;
-  inspected_pages?: number;
-};
-
-export type ClassificationAttempt = {
-  id: string;
-  status: ClassificationRunStatus;
-  stage: ClassificationStage | null;
-  pages_total: number;
-  pages_classified: number;
-  error_code: string | null;
-};
-
-export type ClassificationSummary = {
-  enabled: boolean;
-  suggestion: ClassificationSuggestion | null;
-  attempt: ClassificationAttempt | null;
-};
-
-export type ClassificationAlternative = {
-  type: string;
-  score: number;
-};
-
-/** List summary plus the suggestion's score, alternatives, and rationale. */
-export type ClassificationDetail = ClassificationSummary & {
-  confidence_score: number | null;
-  alternatives: ClassificationAlternative[];
-  rationale: string | null;
-};
-
-export type ClassificationPagePrediction = {
-  page_number: number;
-  predicted_type: DocumentType;
-  confidence_band: ConfidenceBand;
-};
-
-export type ClassificationAttemptState =
-  | "disabled"
-  | "not_classified"
-  | "pending"
-  | "classifying"
-  | "ready"
-  | "failed";
 
 export type ProcessingStatusResponse = {
   processing: ProcessingSummary | null;
@@ -209,13 +112,8 @@ export type DocumentListFilters = {
  * Keys that are left out are not changed. A text field set to `null` is cleared.
  * `document_type` cannot be null.
  */
-export type DocumentUpdateInput = {
-  classification_decision?: {
-    expected_decision_revision: number;
-    decision: ClassificationDecision;
-    source_prediction_id?: string | null;
-    clear_equipment_tag?: boolean;
-  };
+type DocumentMetadataInput = {
+  equipment_metadata?: EquipmentMetadata | null;
   document_type?: DocumentType;
   document_number?: string | null;
   description?: string | null;
@@ -223,112 +121,11 @@ export type DocumentUpdateInput = {
 };
 
 /** The source association plus optional metadata overrides, with the same null rules. */
-export type ReuseInput = DocumentUpdateInput & {
+export type DocumentUpdateInput = DocumentMetadataInput & { metadata_revision: number };
+
+export type ReuseInput = DocumentMetadataInput & {
   source_revision_document_id: string;
 };
-
-export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
-  ...PHASE65_DOCUMENT_LABELS,
-  SINGLE_LINE_DIAGRAM: "Single Line Diagram",
-  ELECTRICAL_DRAWING: "Electrical Drawing",
-  PANEL_SCHEDULE: "Panel Schedule",
-  EQUIPMENT_SCHEDULE: "Equipment Schedule",
-  CABLE_SCHEDULE: "Cable Schedule",
-  TRANSFORMER_SHOP_DRAWING: "Transformer Shop Drawing",
-  SWITCHGEAR_SHOP_DRAWING: "Switchgear Shop Drawing",
-  BREAKER_DOCUMENT: "Breaker Document",
-  MOTOR_DATA: "Motor Data",
-  FAULT_DATA: "Fault Data",
-  SPECIFICATION: "Specification",
-  EQUIPMENT_PHOTO: "Equipment Photo",
-  NAMEPLATE_PHOTO: "Nameplate Photo",
-  STUDY_DOCUMENT: "Study Document",
-  MIXED_DOCUMENT: "Mixed Document",
-  OTHER: "Other",
-  UNKNOWN: "Unclassified",
-};
-
-export const DOCUMENT_TYPE_OPTIONS: { value: DocumentType; label: string }[] =
-  DOCUMENT_TYPES.map((value) => ({
-    value,
-    label: DOCUMENT_TYPE_LABELS[value],
-  }));
-
-export const DOCUMENT_TYPE_FILTER_OPTIONS = Object.entries(DOCUMENT_TYPE_LABELS)
-  .map(([value, label]) => ({ value: value as DocumentType, label }));
-
-export function documentTypeLabel(type: DocumentType): string {
-  return DOCUMENT_TYPE_LABELS[type] ?? type;
-}
-
-const ATTEMPT_STATE_LABELS: Record<ClassificationAttemptState, string> = {
-  disabled: "AI classification disabled",
-  not_classified: "Not classified",
-  pending: "Pending",
-  classifying: "Classifying",
-  ready: "Ready",
-  failed: "Failed",
-};
-
-/** Attempt label for the list column. A suggestion can still be shown beside it. */
-export function classificationAttemptState(
-  classification: ClassificationSummary | null | undefined,
-): ClassificationAttemptState {
-  if (classificationEnqueueFailed(classification?.attempt)) return "failed";
-  if (!classification?.enabled) {
-    return "disabled";
-  }
-  const status = classification.attempt?.status;
-  if (status === "PENDING") {
-    return "pending";
-  }
-  if (status === "RUNNING") {
-    return "classifying";
-  }
-  if (status === "FAILED") {
-    return "failed";
-  }
-  if (classification.suggestion) {
-    return "ready";
-  }
-  return "not_classified";
-}
-
-export function classificationAttemptLabel(
-  classification: ClassificationSummary | null | undefined,
-): string {
-  return ATTEMPT_STATE_LABELS[classificationAttemptState(classification)];
-}
-
-export function confidenceBandLabel(band: ConfidenceBand): string {
-  if (band === "HIGH") return "High";
-  if (band === "MEDIUM") return "Medium";
-  return "Low";
-}
-
-export function classificationEnqueueFailed(attempt: ClassificationAttempt | null | undefined): boolean {
-  return attempt?.status === "PENDING" && attempt.error_code === "CLASSIFICATION_ENQUEUE_FAILED";
-}
-
-/** Short text for a failed attempt. The two timeout codes stay distinct. */
-export function classificationErrorLabel(
-  code: string | null | undefined,
-): string {
-  if (code === "CLASSIFICATION_ENQUEUE_FAILED") return "Could not queue classification. Retry to send the same request."
-  if (code === "CLASSIFICATION_LIMIT_EXCEEDED") {
-    return "The full document exceeds automatic classification limits. You can classify it manually.";
-  }
-  if (code === "ARTIFACT_UNAVAILABLE") return "A page thumbnail is unavailable.";
-  if (code === "INVALID_PROVIDER_RESPONSE") return "The provider returned an invalid classification.";
-  if (code === "PROVIDER_UNAVAILABLE") return "The classification provider is unavailable.";
-  if (code === "PROVIDER_TIMEOUT") {
-    return "The classification provider timed out.";
-  }
-  if (code === "CLASSIFICATION_TASK_TIMEOUT") {
-    return "Classification timed out.";
-  }
-  return code || "Classification failed";
-}
 
 export function originLabel(origin: DocumentOrigin): string {
   return origin === "INHERITED" ? "Inherited" : "Uploaded";
@@ -505,39 +302,6 @@ export async function retryProcessing(
   );
 }
 
-export async function reclassifyDocument(
-  projectId: string,
-  revisionId: string,
-  revisionDocumentId: string,
-): Promise<ClassificationSummary> {
-  return request<ClassificationSummary>(
-    `${documentsPath(projectId, revisionId)}/${revisionDocumentId}/classification/reclassify`,
-    { method: "POST" },
-  );
-}
-
-export async function retryClassification(
-  projectId: string,
-  revisionId: string,
-  revisionDocumentId: string,
-  runId: string,
-): Promise<ClassificationSummary> {
-  return request<ClassificationSummary>(
-    `${documentsPath(projectId, revisionId)}/${revisionDocumentId}/classification/runs/${runId}/retry`,
-    { method: "POST" },
-  );
-}
-
-export async function getClassification(
-  projectId: string,
-  revisionId: string,
-  revisionDocumentId: string,
-): Promise<ClassificationDetail> {
-  return request<ClassificationDetail>(
-    `${documentsPath(projectId, revisionId)}/${revisionDocumentId}/classification`,
-  );
-}
-
 export async function getProcessing(
   projectId: string,
   revisionId: string,
@@ -546,17 +310,6 @@ export async function getProcessing(
   return request<ProcessingStatusResponse>(
     `${documentsPath(projectId, revisionId)}/${revisionDocumentId}/processing`,
   );
-}
-
-export async function listClassificationPages(
-  projectId: string,
-  revisionId: string,
-  revisionDocumentId: string,
-): Promise<ClassificationPagePrediction[]> {
-  const body = await request<{ items: ClassificationPagePrediction[] }>(
-    `${documentsPath(projectId, revisionId)}/${revisionDocumentId}/classification/pages`,
-  );
-  return body.items;
 }
 
 export async function listPages(
@@ -616,6 +369,7 @@ export function validateUploadFile(
 }
 
 export type UploadMetadata = {
+  document_type?: DocumentType;
   document_number?: string | null;
   description?: string | null;
   notes?: string | null;
@@ -647,6 +401,7 @@ export function uploadDocument(
     const form = new FormData();
     form.append("file", file, file.name);
     for (const key of [
+      "document_type",
       "document_number",
       "description",
       "notes",

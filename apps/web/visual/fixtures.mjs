@@ -62,6 +62,8 @@ export const document = {
   inherited_from_revision_id: null,
   inherited_from_revision_identifier: null,
   status: "INCLUDED",
+  metadata_revision: 0,
+  equipment_metadata: null,
   document_type: "SINGLE_LINE_DIAGRAM",
   document_number: "E-001",
   description: "Main single line diagram",
@@ -76,24 +78,6 @@ export const document = {
     error_code: null,
     error_message: null,
   },
-  classification: {
-    enabled: true,
-    suggestion: {
-      prediction_id: "pred-doc",
-      predicted_type: "SINGLE_LINE_DIAGRAM",
-      confidence_band: "HIGH",
-      accepted: true,
-      requires_page_classification: false,
-    },
-    attempt: {
-      id: "run-doc",
-      status: "COMPLETED",
-      stage: "DOCUMENT",
-      pages_total: 2,
-      pages_classified: 2,
-      error_code: null,
-    },
-  },
 };
 const fileOf = (id, name, size) => ({
   ...document.document,
@@ -102,7 +86,7 @@ const fileOf = (id, name, size) => ({
   size_bytes: size,
   sha256: id.padEnd(64, "0"),
 });
-/** One document per register state: review, running, failed, removed. */
+/** Register fixtures for ready, running, failed and removed documents. */
 export const documents = [
   document,
   {
@@ -121,17 +105,6 @@ export const documents = [
       pages_processed: 28,
       pages_total: 28,
     },
-    classification: {
-      enabled: true,
-      suggestion: {
-        ...document.classification.suggestion,
-        prediction_id: "pred-panels",
-        predicted_type: "PANEL_SCHEDULE",
-        confidence_band: "MEDIUM",
-        accepted: false,
-      },
-      attempt: { ...document.classification.attempt, id: "run-panels" },
-    },
   },
   {
     ...document,
@@ -147,7 +120,6 @@ export const documents = [
       pages_processed: 12,
       pages_total: 18,
     },
-    classification: { enabled: true, suggestion: null, attempt: null },
   },
   {
     ...document,
@@ -165,7 +137,6 @@ export const documents = [
       error_code: "render_failed",
       error_message: "The PDF could not be rendered.",
     },
-    classification: { enabled: true, suggestion: null, attempt: null },
   },
   {
     ...document,
@@ -178,7 +149,6 @@ export const documents = [
     description: null,
     added_at: "2026-01-09T12:00:00Z",
     processing: { ...document.processing, pages_processed: 1, pages_total: 1 },
-    classification: { enabled: true, suggestion: null, attempt: null },
   },
 ];
 const artifacts = [
@@ -230,32 +200,12 @@ export function fixtureAsset(url) {
   if (!match || !pageImages[match[1]]) return undefined;
   return { type: "image/svg+xml", body: pageImages[match[1]] };
 }
-function documentDetail(row) {
-  return {
-    ...row.classification,
-    confidence_score: row.classification.suggestion ? 0.91 : null,
-    alternatives: [],
-    rationale: row.classification.suggestion
-      ? "Title block and one-line symbols match a single line diagram."
-      : null,
-  };
-}
 function documentResponse(url, rest) {
   const [, id, tail = ""] = rest.match(/^\/([^/]+)(.*)$/) ?? [];
   const row = documents.find((d) => d.id === id);
   if (!row) return undefined;
   if (!tail) return row;
   if (tail.startsWith("/extraction/") || tail.startsWith("/source-enrichment/")) return extractionResponse(url, tail);
-  if (tail === "/classification") return documentDetail(row);
-  if (tail === "/classification/pages")
-    return {
-      items: pages.map((p) => ({
-        page_number: p.page_number,
-        predicted_type:
-          p.page_number === 1 ? "SINGLE_LINE_DIAGRAM" : "EQUIPMENT_SCHEDULE",
-        confidence_band: "HIGH",
-      })),
-    };
   if (tail === "/processing")
     return {
       processing: row.processing,

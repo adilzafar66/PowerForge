@@ -4,36 +4,10 @@ import { useState } from "react";
 
 import { apiErrorOf } from "@/lib/api";
 import {
-  classificationEnqueueFailed,
   getDownloadUrl,
   type DownloadDisposition,
-  type RevisionDocument,
 } from "@/lib/documents";
 
-function included(row: RevisionDocument): boolean {
-  return row.status === "INCLUDED";
-}
-
-function inFlight(row: RevisionDocument): boolean {
-  const status = row.classification.attempt?.status;
-  return status === "PENDING" || status === "RUNNING";
-}
-
-/** Reclassify and classification retry follow the document, not revision mutability. */
-export function canReclassifyDocument(row: RevisionDocument): boolean {
-  return (
-    included(row) &&
-    row.classification.enabled &&
-    row.processing?.status === "COMPLETED" &&
-    !inFlight(row)
-  );
-}
-
-export function canRetryClassification(row: RevisionDocument): boolean {
-  return included(row) && row.classification.enabled && (row.classification.attempt?.status === "FAILED" || classificationEnqueueFailed(row.classification.attempt));
-}
-
-/** Opens or downloads the original through a short-lived signed URL. */
 export function useOriginalFile(
   projectId: string,
   revisionId: string,

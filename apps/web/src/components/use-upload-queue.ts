@@ -8,6 +8,7 @@ import {
   uploadDocument,
   validateUploadFile,
   type UploadResult,
+  type DocumentType,
 } from "@/lib/documents";
 
 export const MAX_CONCURRENT_UPLOADS = 3;
@@ -17,6 +18,7 @@ export type UploadItemStatus = "queued" | "uploading" | "done" | "failed";
 export type UploadItem = {
   id: number;
   file: File;
+  documentType: DocumentType;
   status: UploadItemStatus;
   progress: number;
   error: string | null;
@@ -51,7 +53,7 @@ export function useUploadQueue({ projectId, revisionId, onUploaded, onReadOnly }
           projectId,
           revisionId,
           item.file,
-          {},
+          item.documentType === "UNKNOWN" ? {} : { document_type: item.documentType },
           {
             signal: controller.signal,
             onProgress: (progress) => patch(item.id, { progress }),
@@ -122,12 +124,13 @@ export function useUploadQueue({ projectId, revisionId, onUploaded, onReadOnly }
     };
   }, []);
 
-  const add = useCallback((files: File[]) => {
+  const add = useCallback((files: File[], documentType: DocumentType = "UNKNOWN") => {
     const added: UploadItem[] = files.map((file) => {
       const problem = validateUploadFile(file);
       return {
         id: nextId.current++,
         file,
+        documentType,
         status: problem ? "failed" : "queued",
         progress: 0,
         error: problem,

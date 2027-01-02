@@ -44,7 +44,9 @@ Op = Callable[[str, str, str, str], Any]
 
 
 def op_patch(pid: str, rid: str, rd: str, _src: str) -> Any:
-    return client.patch(f"{docs_url(pid, rid)}/{rd}", json={"notes": "edited"})
+    return client.patch(
+        f"{docs_url(pid, rid)}/{rd}", json={"metadata_revision": 0, "notes": "edited"}
+    )
 
 
 def op_remove(pid: str, rid: str, rd: str, _src: str) -> Any:
@@ -167,9 +169,7 @@ def test_each_editable_field_updates_and_nothing_else_changes(
     url = f"{docs_url(pid, ctx['revision_id'])}/{created['id']}"
     facts = document_facts(pid)
 
-    from test_classification_api import _write
-
-    response = client.patch(url, json=_write(value) if field == "document_type" else {field: value})
+    response = client.patch(url, json={"metadata_revision": 0, field: value})
 
     assert response.status_code == 200, response.text
     body = response.json()
@@ -196,9 +196,9 @@ def test_omitted_fields_stay_null_clears_and_blank_becomes_null(ctx: dict[str, A
     ).json()
     url = f"{docs_url(pid, ctx['revision_id'])}/{created['id']}"
 
-    cleared = client.patch(url, json={"notes": None}).json()
-    blank = client.patch(url, json={"document_number": "   "}).json()
-    untouched = client.patch(url, json={}).json()
+    cleared = client.patch(url, json={"metadata_revision": 0, "notes": None}).json()
+    blank = client.patch(url, json={"metadata_revision": 1, "document_number": "   "}).json()
+    untouched = client.patch(url, json={"metadata_revision": 2}).json()
 
     assert (cleared["notes"], cleared["description"], cleared["document_number"]) == (
         None,
@@ -207,6 +207,36 @@ def test_omitted_fields_stay_null_clears_and_blank_becomes_null(ctx: dict[str, A
     )
     assert (blank["document_number"], blank["description"]) == (None, "d")
     assert untouched == blank
+
+
+def test_type_edits_preserve_equipment_and_require_current_metadata_revision(ctx):
+    pid, rid = ctx["project_id"], ctx["revision_id"]
+    created = upload(pid, rid, document_type="SHOP_DRAWING").json()
+    url = f"{docs_url(pid, rid)}/{created['id']}"
+    equipment = {
+        "equipment": {"registry_type": "BUS", "subtype": "PANELBOARD", "general": None},
+        "equipment_scope": "SINGLE",
+        "equipment_tag": "MAIN",
+    }
+    first = client.patch(url, json={"metadata_revision": 0, "equipment_metadata": equipment})
+    assert first.status_code == 200, first.text
+    assert first.json()["metadata_revision"] == 1
+    edited = client.patch(
+        url, json={"metadata_revision": 1, "document_type": "SINGLE_LINE_DIAGRAM"}
+    )
+    assert edited.status_code == 200, edited.text
+    assert edited.json()["equipment_metadata"] == equipment
+    assert edited.json()["metadata_revision"] == 2
+
+    stale = client.patch(url, json={"metadata_revision": 1, "notes": "stale"})
+    assert stale.status_code == 409 and code(stale) == "metadata_revision_conflict"
+    assert client.patch(url, json={"notes": "unfenced"}).status_code == 422
+    invalid = equipment | {"equipment": {"general": "MIXED_EQUIPMENT"}}
+    assert (
+        client.patch(url, json={"metadata_revision": 2, "equipment_metadata": invalid}).status_code
+        == 422
+    )
+    assert client.get(url).json() == edited.json()
 
 
 @pytest.mark.parametrize(
@@ -223,7 +253,7 @@ def test_invalid_metadata_values_are_rejected(ctx: dict[str, Any], body: dict[st
     created = upload(ctx["project_id"], ctx["revision_id"], notes="keep").json()
     url = f"{docs_url(ctx['project_id'], ctx['revision_id'])}/{created['id']}"
 
-    assert client.patch(url, json=body).status_code == 422
+    assert client.patch(url, json={"metadata_revision": 0, **body}).status_code == 422
     assert client.get(url).json()["notes"] == "keep"
 
 
@@ -257,7 +287,9 @@ def test_immutable_and_unknown_fields_are_rejected_and_nothing_changes(
     url = f"{docs_url(pid, ctx['revision_id'])}/{created['id']}"
     before, facts, rows = client.get(url).json(), document_facts(pid), snapshot(pid)
 
-    response = client.patch(url, json={"notes": "changed", field: "tampered"})
+    response = client.patch(
+        url, json={"metadata_revision": 0, "notes": "changed", field: "tampered"}
+    )
 
     assert response.status_code == 422
     assert client.get(url).json() == before
@@ -271,12 +303,12 @@ def test_editing_a_removed_document_is_a_conflict(ctx: dict[str, Any]) -> None:
     url = f"{docs_url(pid, ctx['revision_id'])}/{created['id']}"
     client.post(f"{url}/remove")
 
-    response = client.patch(url, json={"notes": "changed"})
+    response = client.patch(url, json={"metadata_revision": 0, "notes": "changed"})
 
     assert (response.status_code, code(response)) == (409, "document_removed")
     assert db_association(created["id"]).notes == "keep"
     client.post(f"{url}/restore")
-    assert client.patch(url, json={"notes": "changed"}).status_code == 200
+    assert client.patch(url, json={"metadata_revision": 0, "notes": "changed"}).status_code == 200
 
 
 @pytest.mark.parametrize("name", ["patch", "remove", "restore"])
@@ -404,8 +436,6 @@ def test_reuse_creates_an_inherited_association_to_the_same_document(ctx: dict[s
 
 
 def test_reuse_overrides_replace_copied_metadata(ctx: dict[str, Any]) -> None:
-    from test_classification_api import _write
-
     s = seeded(
         ctx, document_type="SPECIFICATION", document_number="S-1", description="d", notes="n"
     )
@@ -414,7 +444,7 @@ def test_reuse_overrides_replace_copied_metadata(ctx: dict[str, Any]) -> None:
         f"{docs_url(s['project_id'], s['rev1'])}/reuse",
         json={
             "source_revision_document_id": s["a"]["id"],
-            **_write("OTHER"),
+            "document_type": "OTHER",
             "description": "new",
             "notes": None,
         },
@@ -775,7 +805,9 @@ def test_logs_report_events_without_values_filenames_or_notes(
     upload(pid, rid, png_bytes(), "TOP-SECRET-name.png")
     caplog.clear()
 
-    client.patch(url, json={"description": "SECRET-DESC", "notes": "SECRET-NOTE"})
+    client.patch(
+        url, json={"metadata_revision": 0, "description": "SECRET-DESC", "notes": "SECRET-NOTE"}
+    )
     client.post(f"{url}/remove")
     client.post(f"{url}/remove")
     client.post(f"{url}/restore")

@@ -16,13 +16,6 @@ import pytest
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import URL, Engine, make_url
 
-from powerforge_document_model import (
-    ClassificationCallKind,
-    ClassificationRunStatus,
-    ClassificationScope,
-    ClassificationStage,
-    ConfidenceBand,
-)
 from powerforge_shared.config import get_settings
 from test_document_domain import PHASE4_CLASSIFICATION_VALUES
 
@@ -237,20 +230,15 @@ def test_fresh_upgrade_reaches_0006_with_expected_schema(scratch_url: URL) -> No
         assert labels[labels.index("OTHER") - 1] == "MIXED_DOCUMENT"
         assert labels[-1] == "UNKNOWN"
         assert _enum_labels(engine, "classification_run_status") == [
-            member.value for member in ClassificationRunStatus
+            "PENDING",
+            "RUNNING",
+            "COMPLETED",
+            "FAILED",
         ]
-        assert _enum_labels(engine, "classification_stage") == [
-            member.value for member in ClassificationStage
-        ]
-        assert _enum_labels(engine, "classification_scope") == [
-            member.value for member in ClassificationScope
-        ]
-        assert _enum_labels(engine, "confidence_band") == [
-            member.value for member in ConfidenceBand
-        ]
-        assert _enum_labels(engine, "classification_call_kind") == [
-            member.value for member in ClassificationCallKind
-        ]
+        assert _enum_labels(engine, "classification_stage") == ["DOCUMENT", "PAGES"]
+        assert _enum_labels(engine, "classification_scope") == ["DOCUMENT", "PAGE"]
+        assert _enum_labels(engine, "confidence_band") == ["HIGH", "MEDIUM", "LOW"]
+        assert _enum_labels(engine, "classification_call_kind") == ["DOCUMENT", "PAGE_BATCH"]
         assert RUN_CONSTRAINTS <= _constraint_names(engine, "document_classification_runs")
         assert RUN_INDEXES <= _index_names(engine, "document_classification_runs")
         assert PREDICTION_CONSTRAINTS <= _constraint_names(engine, "classification_predictions")

@@ -134,18 +134,18 @@ def test_metadata_is_stored_and_blank_values_become_null(ctx: dict[str, Any]) ->
     assert blank["notes"] is None
 
 
-@pytest.mark.parametrize("key", ["SHOP_DRAWING", "TRANSFORMER_SHOP_DRAWING", "invented"])
-def test_upload_rejects_explicit_classification(ctx, key):
+@pytest.mark.parametrize("key", ["TRANSFORMER_SHOP_DRAWING", "invented"])
+def test_upload_rejects_nonwritable_document_type(ctx, key):
     result = upload(ctx["project_id"], ctx["revision_id"], document_type=key)
     assert result.status_code == 422, result.text
-    assert "Edit classification after upload" in result.json()["detail"]
     nothing_stored(ctx)
 
 
-def test_upload_accepts_explicit_unclassified(ctx):
-    result = upload(ctx["project_id"], ctx["revision_id"], document_type="UNKNOWN")
+@pytest.mark.parametrize("kind", ["UNKNOWN", "SHOP_DRAWING"])
+def test_upload_accepts_manual_document_type(ctx, kind):
+    result = upload(ctx["project_id"], ctx["revision_id"], document_type=kind)
     assert result.status_code == 201, result.text
-    assert result.json()["document_type"] == "UNKNOWN"
+    assert result.json()["document_type"] == kind
 
 
 def test_invalid_metadata_is_rejected_without_storing_anything(ctx: dict[str, Any]) -> None:

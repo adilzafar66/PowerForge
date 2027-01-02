@@ -210,12 +210,14 @@ describe("DocumentUpload queue", () => {
 });
 
 describe("DocumentUpload batch document type", () => {
-  it("uploads the batch without a classification control", async () => {
+  it("sends the selected document type for new uploads", async () => {
     renderUpload();
-    expect(screen.queryByLabelText("Document type for this batch")).toBeNull();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("combobox", { name: "Document type for new uploads" }));
+    await user.click(screen.getByRole("option", { name: "Shop Drawing" }));
     choose([pdf("a.pdf"), pdf("b.pdf")]);
     await waitFor(() => expect(calls).toHaveLength(2));
-    expect(calls.map((call) => call.metadata)).toEqual([{}, {}]);
+    expect(calls.map((call) => call.metadata)).toEqual([{ document_type: "SHOP_DRAWING" }, { document_type: "SHOP_DRAWING" }]);
   });
 
   it("sends no document type when the batch is Unclassified", async () => {

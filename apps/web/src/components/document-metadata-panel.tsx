@@ -4,7 +4,8 @@ import { KeyValueList } from "@/components/ui/key-value-list";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
-import { changedFields } from "@/components/document-editor";
+import { emptyEquipmentMetadata, equipmentMetadataFields } from "@/components/document-equipment-fields";
+import { Select } from "@/components/ui/select";
 import {
   docButtonClass,
   InspectorSection,
@@ -12,7 +13,11 @@ import {
 import { Mono } from "@/components/ui/mono";
 import { apiErrorOf } from "@/lib/api";
 import {
+  DOCUMENT_TYPE_OPTIONS,
+  documentTypeLabel,
   formatFileSize,
+  type DocumentType,
+  type EquipmentMetadata,
   originLabel,
   type DocumentUpdateInput,
   type RevisionDocument,
@@ -31,11 +36,13 @@ export function DocumentMetadataPanel({
 }: {
   row: RevisionDocument;
   canMutate: boolean;
-  onSave: (input: DocumentUpdateInput) => Promise<void>;
+  onSave: (input: DocumentUpdateInput) => Promise<RevisionDocument>;
   onDirtyChange?: (dirty: boolean) => void;
 }) {
   const editable = canMutate && row.status === "INCLUDED";
   const baseId = useId();
+  const [type, setType] = useState(row.document_type);
+  const [equipment, setEquipment] = useState(row.equipment_metadata);
   const [number, setNumber] = useState(row.document_number ?? "");
   const [description, setDescription] = useState(row.description ?? "");
   const [notes, setNotes] = useState(row.notes ?? "");
@@ -47,6 +54,8 @@ export function DocumentMetadataPanel({
   useEffect(() => {
     if (touched.current) return;
     baseline.current = row;
+    setType(row.document_type);
+    setEquipment(row.equipment_metadata);
     setNumber(row.document_number ?? "");
     setDescription(row.description ?? "");
     setNotes(row.notes ?? "");
@@ -55,13 +64,19 @@ export function DocumentMetadataPanel({
   }, [row]);
 
 
-  const changes = changedFields(baseline.current, {
-    type: baseline.current.document_type,
-    document_number: number,
-    description,
-    notes,
-  });
-  const dirty = editable && Object.keys(changes).length > 0;
+  const current = baseline.current;
+  const fields = {
+    document_number: number.trim() || null,
+    description: description.trim() || null,
+    notes: notes.trim() || null,
+  };
+  const changes: DocumentUpdateInput = { metadata_revision: current.metadata_revision };
+  for (const key of ["document_number", "description", "notes"] as const) {
+    if (fields[key] !== current[key]) changes[key] = fields[key];
+  }
+  if (type !== current.document_type) changes.document_type = type;
+  if (equipment !== current.equipment_metadata) changes.equipment_metadata = equipment;
+  const dirty = editable && Object.keys(changes).length > 1;
   const file = row.document;
 
   useEffect(() => {
@@ -75,14 +90,14 @@ export function DocumentMetadataPanel({
     setSaving(true);
     setError(null);
     try {
-      await onSave(changes);
+      const saved = await onSave(changes);
+      baseline.current = saved;
       touched.current = false;
-      baseline.current = {
-        ...baseline.current,
-        document_number: number.trim() || null,
-        description: description.trim() || null,
-        notes: notes.trim() || null,
-      };
+      setType(saved.document_type);
+      setEquipment(saved.equipment_metadata);
+      setNumber(saved.document_number ?? "");
+      setDescription(saved.description ?? "");
+      setNotes(saved.notes ?? "");
       setSaving(false);
     } catch (err) {
       setError(apiErrorOf(err).detail);
@@ -111,6 +126,39 @@ export function DocumentMetadataPanel({
         ]}
       />
       <div className="flex flex-col gap-3">
+        <Field label="Document type" htmlFor={`${baseId}-type`}>
+          <Select id={`${baseId}-type`} value={type} disabled={!editable || saving}
+            onValueChange={(value) => {
+              touched.current = true;
+              setType(value as DocumentType);
+            }}>
+            {!DOCUMENT_TYPE_OPTIONS.some((option) => option.value === current.document_type) && (
+              <option value={current.document_type}>{documentTypeLabel(current.document_type)}</option>
+            )}
+            {DOCUMENT_TYPE_OPTIONS.map(({ value, label }) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </Select>
+        </Field>
+        {equipment ? (
+          <div className="flex flex-col gap-2">
+            {equipmentMetadataFields(equipment, (value: EquipmentMetadata) => {
+              touched.current = true;
+              setEquipment(value);
+            }, !editable || saving)}
+            {editable && <button type="button" className={docButtonClass("tiny")} disabled={saving}
+              onClick={() => {
+                touched.current = true;
+                setEquipment(null);
+              }}>Clear equipment metadata</button>}
+          </div>
+        ) : editable ? (
+          <button type="button" className={docButtonClass("tiny")} disabled={saving}
+            onClick={() => {
+              touched.current = true;
+              setEquipment(emptyEquipmentMetadata);
+            }}>Add equipment metadata</button>
+        ) : null}
         <Field label="Document number" htmlFor={`${baseId}-number`}>
           <input
             id={`${baseId}-number`}

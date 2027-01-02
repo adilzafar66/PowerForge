@@ -79,7 +79,7 @@ These boundaries are mandatory. Do not place logic in an unrelated module.
 | Module | Owns | Must not contain |
 | --- | --- | --- |
 | Project | Projects, metadata, revisions, lifecycle | AI, OCR, calculations, document parsing |
-| Document | Upload, immutable `Document` artifacts, revision-scoped `RevisionDocument` associations and metadata, classification, storage refs; pages (Phase 3) | Engineering model, electrical calculations |
+| Document | Upload, immutable `Document` artifacts, revision-scoped `RevisionDocument` associations and metadata, manual document types, storage refs; pages (Phase 3) | Engineering model, electrical calculations |
 | Document processing | PDF parse, page render, native text, and derived artifacts in Phase 3; OCR and layout/table extraction later | Mutating the verified model; OCR in Phase 3 |
 | AI extraction | Equipment, attributes, SLD, topology candidates, relationships | Direct writes to the verified model |
 | Entity resolution | Duplicate detection, match probability, merge candidates | Silent merges of low-confidence matches |
@@ -100,7 +100,7 @@ Package and service mapping:
 - `services/validation-worker` — deterministic validation jobs
 - `packages/project` — project/revision enums and domain schemas
 - `packages/engineering-model` — pure registry-v1 definitions, units, value validation, and requirement evaluation (Phase 5A); no persistence or provider dependencies
-- `packages/document-model` — document vocabulary: classification, origin and status enums, pure file-validation rules, storage-key builder, processing enums, the profile, and artifact key construction (no SQLAlchemy, FastAPI, S3 SDK, Pillow, or PyMuPDF)
+- `packages/document-model` — document vocabulary: document type, origin and status enums, pure file-validation rules, storage-key builder, processing enums, the profile, and artifact key construction (no SQLAlchemy, FastAPI, S3 SDK, Pillow, or PyMuPDF)
 - `packages/persistence` — neutral SQLAlchemy Base, project/revision mappings, and Phase 5B equipment lineage/equipment/typed-attribute mappings; no document-processing or API dependency.
 - `packages/document-processing` — shared `ObjectStorage`, document-specific SQLAlchemy models (`Document`, `RevisionDocument`, `DocumentPage`, `DocumentProcessingRun`, `PageArtifact`), page rendering, and `ProcessingService`. Base/project/revision imports are compatibility re-exports from persistence. The API and `document-worker` both import it. The worker does not import FastAPI
 - `packages/extraction` — pure extraction contracts plus separate shared-Base ORM and internal persistence modules; Phase 6A read services live in the API
@@ -297,25 +297,17 @@ The revision documents workspace shows Not started, Pending, Processing, Ready, 
 
 OCR, automatic classification, layout or table extraction, evidence rows, equipment, and the engineering model.
 
-## Phase 4
+## Phase 4 (historical)
 
-Phase 4 is AI-assisted document classification. Specification: `cursor/phase4_specs.txt`. Decision record: [ADR-006](../decisions/ADR-006-ai-document-classification.md) (Accepted). Delivery: [PHASE4_PR_PLAN.md](PHASE4_PR_PLAN.md). Status: complete (2026-10-12). Handoff: [PHASE4_HANDOFF.md](PHASE4_HANDOFF.md).
-
-Classification belongs to the immutable `Document`, so a file inherited or reused across revisions is classified once for a given processing run and classifier identity. `RevisionDocument.document_type` stays the engineer-confirmed type. An AI result is a suggestion. Nothing in this phase writes that column unless the engineer accepts the suggestion.
-
-A run requires the current completed Phase 3 processing run. It classifies the document first. Page classification runs only when the document is mixed, unknown, or below the high confidence threshold. Page predictions are routing suggestions, not a reviewed page type. `MIXED_DOCUMENT` is a document class, not a page class.
-
-The provider contract is vendor-neutral. The first real adapter is OpenAI (`gpt-6-luna`, Responses API, `store=false`). Tests and local Compose use a fake provider. Work runs on `extraction-worker` and a dedicated `document_classification` queue, and only when classification is enabled. Usage telemetry stores token counts and latency. It does not store prompts, document text, or a dollar cost.
-
-### Not in Phase 4
-
-OCR, equipment or table extraction, single-line topology, embeddings, automatic acceptance, page-level approval, and the engineering model.
+AI document and page classification was retired in Phase 6.5R. See the
+[historical ADR](../decisions/ADR-006-ai-document-classification.md) and the
+[retirement plan](specs/phase-6.5r-production-integration.md#i7g5f1-ai-classification-retirement-audit-and-removal-plan).
 
 ## Phase 4.5
 
 Phase 4.5 is a frontend refactor of the revision documents workspace. Specification: `cursor/phase4.5_specs.txt`. Delivery: [PHASE4_5_PR_PLAN.md](PHASE4_5_PR_PLAN.md). UI note: `cursor/phase4_5_document_workspace_ui.txt`. Status: complete (2026-10-12). There is no ADR.
 
-The list is a master-detail workspace: Document, Type, and State, plus overflow. Presentation state is derived in the browser from the existing list payload. Classification review, processing, and metadata are in the detail drawer. Document, revision, processing, and classification semantics stay as Phases 2–4 defined them.
+The list is a master-detail workspace: Document, Type, and State, plus overflow. Presentation state is derived in the browser from the existing list payload. The detail drawer shows document metadata, processing and extraction results.
 
 ### Not in Phase 4.5
 
@@ -338,7 +330,7 @@ Backend or domain changes, a generic review queue, and the engineering model.
 - [ADR-003](../decisions/ADR-003-project-revision-model.md) — project/revision model (Phase 1, accepted)
 - [ADR-004](../decisions/ADR-004-document-storage-and-revision-inheritance.md) — document storage and revision inheritance (Phase 2, accepted)
 - [ADR-005](../decisions/ADR-005-document-processing-and-page-identity.md) — document processing and page identity (Phase 3, accepted)
-- [ADR-006](../decisions/ADR-006-ai-document-classification.md) — AI document classification (Phase 4, accepted)
+- [ADR-006](../decisions/ADR-006-ai-document-classification.md) — AI document classification (historical Phase 4)
 - [PHASE3_PLAN.md](PHASE3_PLAN.md) — Phase 3 conceptual plan
 - [PHASE3_PR_PLAN.md](PHASE3_PR_PLAN.md) — Phase 3 pull-request delivery plan
 - [PHASE4_PR_PLAN.md](PHASE4_PR_PLAN.md) — Phase 4 pull-request delivery plan
@@ -360,12 +352,10 @@ candidates support engineering review separately from the canonical model.
 
 The extraction package separates recognition, attributes and batching,
 configuration, source preparation, spatial evidence, validation, orchestration,
-persistence and audit. Classification owns its decision schema separately.
+persistence and audit. Manual document metadata is independent of these paths.
 The shared AI package owns provider envelopes, structured-output formatting,
 token counting, pricing and transport. Vendor code lives under
-`powerforge_ai.adapters.openai`. The classification worker installs the SDK
-extra. The API uses the request builder without installing the SDK. The
-dispatch worker uses immutable requests
+`powerforge_ai.adapters.openai`. The dispatch worker uses immutable requests
 and budget reservations. The control worker can recover existing receipts or
 hold uncertain exposure pending reconciliation. [Extraction](EXTRACTION.md) ·
 [Production integration specification](specs/phase-6.5r-production-integration.md)

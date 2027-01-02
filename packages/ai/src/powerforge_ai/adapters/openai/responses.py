@@ -12,8 +12,6 @@ from powerforge_ai.transport.providers import MAX_RESPONSE_BYTES, require_dispat
 from .content import (
     image_capacity,
     image_part,
-    structured_image_request,
-    structured_image_request_bytes,
     structured_output,
     text_part,
     user_message,
@@ -157,8 +155,6 @@ class OpenAIAdapter:
     image_part = staticmethod(image_part)
     image_capacity = staticmethod(image_capacity)
     structured_output = staticmethod(structured_output)
-    structured_image_request = staticmethod(structured_image_request)
-    structured_image_request_bytes = staticmethod(structured_image_request_bytes)
 
     @staticmethod
     def non_image_bytes_and_count(wire: bytes) -> tuple[int, int]:

@@ -1,7 +1,7 @@
 [project]
 name = "powerforge-extraction-worker"
 version = "0.1.0"
-description = "Classification and engineering extraction worker with opt-in OpenAI integration."
+description = "Engineering extraction worker with opt-in OpenAI integration."
 requires-python = ">=3.12"
 dependencies = [
     "celery[redis]>=5.4",
@@ -11,8 +11,7 @@ dependencies = [
     "powerforge-shared",
     "powerforge-document-model",
     "powerforge-document-processing",
-    "powerforge-document-classification",
-    "powerforge-ai[openai-sdk]",
+    "powerforge-ai",
     "powerforge-extraction",
 ]
 

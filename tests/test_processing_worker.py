@@ -91,7 +91,6 @@ print(json.dumps({
             str(REPO_ROOT / "services/extraction-worker/src"),
             str(REPO_ROOT / "services/validation-worker/src"),
             str(REPO_ROOT / "packages/shared/src"),
-            str(REPO_ROOT / "packages/document-classification/src"),
         ]
     )
     result = subprocess.run(
@@ -141,11 +140,9 @@ def test_compose_binds_only_the_document_worker_to_its_queue() -> None:
     assert "S3_BUCKET: powerforge" in block
     assert "S3_PUBLIC_ENDPOINT_URL: http://localhost:9000" in block
     assert "OPENAI_API_KEY" not in block
-    assert "CELERY_QUEUE: document_classification,document_extraction" in extract
+    assert "CELERY_QUEUE: document_extraction" in extract
     assert "DATABASE_URL:" in extract
     assert "S3_ENDPOINT_URL: http://minio:9000" in extract
-    assert "AI_CLASSIFICATION_ENABLED:" in extract
-    assert "AI_PROVIDER: openai" in extract
     assert "OPENAI_API_KEY: ${OPENAI_API_KEY:-}" in extract
     assert compose.count("OPENAI_API_KEY: ${OPENAI_API_KEY:-}") == 3
     assert "CELERY_QUEUE" not in compose[validation:]
@@ -158,17 +155,15 @@ def test_compose_binds_only_the_document_worker_to_its_queue() -> None:
     )
     extraction_image = extraction_image.split("else", 1)[0]
     assert "openai" not in document_image
-    assert "/app/packages/document-classification" in document_image
     ai_project = tomllib.loads((REPO_ROOT / "packages/ai/pyproject.toml").read_text())["project"]
     worker_project = tomllib.loads(
         (REPO_ROOT / "services/extraction-worker/pyproject.toml").read_text()
     )["project"]
-    assert "openai>=2" in ai_project["optional-dependencies"]["openai-sdk"]
+    assert "openai-sdk" not in ai_project.get("optional-dependencies", {})
     assert all(not item.startswith("openai") for item in ai_project["dependencies"])
-    assert "powerforge-ai[openai-sdk]" in worker_project["dependencies"]
+    assert "powerforge-ai" in worker_project["dependencies"]
     assert "-e /app/packages/ai" in extraction_image
     assert '"openai>=2"' not in extraction_image
-    assert "/app/packages/document-classification" in extraction_image
 
 
 def test_compose_injects_only_service_specific_extraction_credentials(tmp_path):

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import runpy
 import tomllib
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -12,8 +13,8 @@ import pytest
 from powerforge_document_model import (
     MIME_TYPES,
     SUPPORTED_FORMATS,
-    DocumentClassification,
     DocumentOrigin,
+    DocumentType,
     FileFormat,
     InvalidFilename,
     RevisionDocumentStatus,
@@ -31,6 +32,13 @@ SRC_ROOT = PACKAGE_ROOT / "src" / "powerforge_document_model"
 FORBIDDEN_IMPORTS = frozenset(
     {"sqlalchemy", "fastapi", "boto3", "PIL", "pydantic", "starlette", "fitz", "cv2"}
 )
+
+
+def test_browser_document_type_options_are_generated_from_document_model():
+    root = PACKAGE_ROOT.parents[1]
+    generator = runpy.run_path(str(root / "scripts/generate-document-types.py"))
+    assert generator["TARGET"].read_text() == generator["render"]()
+
 
 PHASE4_CLASSIFICATION_VALUES = (
     "SINGLE_LINE_DIAGRAM",
@@ -62,8 +70,8 @@ ALLOWED_PAIRS = {
 }
 
 
-def test_document_classification_values_and_order() -> None:
-    values = [member.value for member in DocumentClassification]
+def test_document_type_values_and_order() -> None:
+    values = [member.value for member in DocumentType]
     phase65_additions = (
         "SHOP_DRAWING",
         "TECHNICAL_DATASHEET",
@@ -79,12 +87,12 @@ def test_document_classification_values_and_order() -> None:
         "STUDY_REPORT",
     )
     assert values == list(PHASE4_CLASSIFICATION_VALUES + phase65_additions)
-    assert DocumentClassification.OTHER in DocumentClassification
-    assert DocumentClassification.UNKNOWN in DocumentClassification
+    assert DocumentType.OTHER in DocumentType
+    assert DocumentType.UNKNOWN in DocumentType
     assert values[values.index("OTHER") - 1] == "MIXED_DOCUMENT"
     assert values.index("OTHER") < values.index("UNKNOWN")
     assert values[len(PHASE4_CLASSIFICATION_VALUES) - 1] == "UNKNOWN"
-    assert DocumentClassification.SINGLE_LINE_DIAGRAM == "SINGLE_LINE_DIAGRAM"
+    assert DocumentType.SINGLE_LINE_DIAGRAM == "SINGLE_LINE_DIAGRAM"
 
 
 def test_origin_status_and_format_values() -> None:

@@ -37,7 +37,7 @@ One launch authorizes a bounded operation. Every document submitted for extracti
 | Decision | Required behavior |
 |---|---|
 | 1 · Workflow | Use the document workflow for every extraction submission. See I.7F for the completed cutover. |
-| 2 · Classification | Keep classification independent of extraction. A confirmed equipment type or tag still uses Stage 1. |
+| 2 · Document type | Manual revision metadata is independent of extraction. Every submitted document uses Stage 1. |
 | 3 · Progression | Stage 1 → local admission and routing → Stage 2 → validation and results. No routine approval, manual triage or pause between stages. |
 | 4 · Editing | No intermediate inventory editor. Keep the machine inventory for traceability and expose issues in results. |
 | 5 · Quantity groups | Keep an evidenced quantity on a single group and extract its common attributes once. Never generate fictitious individuals. |
@@ -947,7 +947,7 @@ Derive revision membership, user identity, hashes of stored evidence, authoritat
 
 - Use the existing launch page control only for Stage 1. Expose the derived Stage 2 page lists read-only. No intermediate editing, approval dialog or mandatory navigation.
 - Display quantity separately from distinct equipment and generation counts. Make blocked rows and unmatched references visible even when no assertions were generated.
-- Keep engineering uncertainty informational during extraction. Preserve equipment-level flags, hold and exclusion reasons, attribute qualifications and evidence in the results browser. Defer resolution to the future engineering review workflow. The document register, AI Extraction section and Run Logs, including expanded Run details, report execution without engineering review badges, notices or counts. Document classification review indicators remain available.
+- Keep engineering uncertainty informational during extraction. Preserve equipment-level flags, hold and exclusion reasons, attribute qualifications and evidence in the results browser. Defer resolution to the future engineering review workflow. The document register, AI Extraction section and Run Logs, including expanded Run details, report execution without engineering review badges, notices or counts.
 - Preserve user edits separately and show who made each change. A post-run correction cannot silently trigger spending.
 
 - Preserve read-only revision behavior, document membership rules, scoped access to original pages and restricted audit exports. Recheck access on source retrieval. Reject cross-project, cross-revision and removed-document writes.
@@ -1462,8 +1462,8 @@ Keep that guard and all extraction plans, rows and receipts.
    `fk_revision_documents_accepted_prediction`, and
    `ix_revision_documents_accepted_prediction`. Remove
    `accepted_classification_prediction_id`, `classification_edited_fields`,
-   `classification_review_cutoff` and `decision_revision` from
-   `revision_documents`. Remove the type/equipment coupling checks from
+   `classification_review_cutoff` from `revision_documents`. Rename
+   `decision_revision` to `metadata_revision`, preserving its value. Remove the type/equipment coupling checks from
    `65_0015` and `65_0016`. Keep or rename the existing equipment metadata
    integrity checks independently of type.
 3. Drop `classification_ai_calls`, `classification_predictions` and
@@ -1517,6 +1517,28 @@ Keep that guard and all extraction plans, rows and receipts.
    Run clean packaging/import checks, backend/frontend suites, lint, typing
    and the production build. Review remaining classifier names and imports
    against the explicit historical migration, test and documentation exceptions.
+
+### I.7G.5F.2 Implemented AI classification retirement
+
+Migration `65_0029_document_types` retires classification and preserves all
+stored document types and equipment metadata. The PostgreSQL type rename
+preserves the existing enum labels and index. The migration retains both
+document source composite unique constraints. Follow the
+[retirement cutover procedure](../EXTRACTION_CUTOVER.md#ai-classification-retirement)
+for backup, worker drain and queue handling.
+
+The metadata PATCH requires `metadata_revision`. Changes are applied under the
+existing revision lock, reject stale revisions with HTTP 409, and increment the
+revision only when metadata changes. Type changes preserve equipment metadata.
+Explicit equipment metadata edits retain registry, scope, subtype and tag
+validation. New inherited and reused associations start at metadata revision
+zero. The editable taxonomy is owned by `document-model` and generates the
+browser options. Earlier stored labels keep their exact values and remain
+filterable. The previous classifier routes and request fields are retired.
+
+Processing completes without a classifier handoff. Extraction continues on its
+own queue using the approved prompts, model settings, request identities and
+Strategy D behavior.
 
 ## Appendix A. Recognition instructions
 

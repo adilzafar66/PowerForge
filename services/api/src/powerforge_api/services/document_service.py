@@ -13,24 +13,17 @@ import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from decimal import Decimal
 from typing import Any, BinaryIO
 
-from sqlalchemy import Select, and_, func, or_, select
+from sqlalchemy import Select, and_, or_, select
 from sqlalchemy.orm import Session, aliased
 
 from powerforge_api.db_errors import integrity_guard
 from powerforge_api.exceptions import (
-    AIClassificationDisabled,
-    ClassificationInProgressError,
-    ClassificationNotAcceptable,
-    ClassificationNotComplete,
-    ClassificationNotRetryableError,
-    ClassificationPredictionNotFound,
-    ClassificationRunNotFound,
     CrossProjectDocumentAccess,
     DocumentAlreadyInRevision,
     DocumentRemoved,
+    MetadataRevisionConflict,
     PageNotFound,
     ProcessingNotComplete,
     ProcessingNotRetryableError,
@@ -43,19 +36,11 @@ from powerforge_api.exceptions import (
     StorageUploadFailed,
 )
 from powerforge_api.schemas.documents import (
-    ClassificationAlternativeResponse,
-    ClassificationAttemptSummary,
-    ClassificationDetailResponse,
-    ClassificationPageListResponse,
-    ClassificationPagePredictionResponse,
-    ClassificationRunListResponse,
-    ClassificationRunResponse,
-    ClassificationSuggestionSummary,
-    ClassificationSummaryResponse,
     DocumentPageResponse,
     DocumentStatusFilter,
     DocumentSummary,
     DownloadUrlResponse,
+    EquipmentMetadata,
     PageArtifactInfo,
     ProcessingStatusResponse,
     ProcessingSummary,
@@ -70,38 +55,16 @@ from powerforge_api.services.revision_documents import (
     assert_documents_mutable,
 )
 from powerforge_api.services.revision_writes import lock_writable_revision
-from powerforge_document_classification.decision import (
-    HISTORICAL_DISPLAY_TYPES,
-    ClassificationDecision,
-    ClassificationDecisionWrite,
-    EquipmentSelection,
-)
-from powerforge_document_classification.fake import FakeClassificationProvider
-from powerforge_document_classification.service import (
-    ClassificationDisabled,
-    ClassificationDocumentSummary,
-    ClassificationHistoryEntry,
-    ClassificationInProgress,
-    ClassificationNotRetryable,
-    ClassificationPageView,
-    ClassificationService,
-    DocumentClassificationEnqueue,
-)
-from powerforge_document_classification.service import (
-    ProcessingNotComplete as ClassificationProcessingNotComplete,
-)
 from powerforge_document_model import (
-    DocumentClassification,
     DocumentOrigin,
+    DocumentType,
     PageArtifactType,
     ProcessingRunStatus,
     RevisionDocumentStatus,
     build_storage_key,
 )
 from powerforge_document_processing.models import (
-    ClassificationPrediction,
     Document,
-    DocumentClassificationRun,
     DocumentPage,
     DocumentProcessingRun,
     PageArtifact,
@@ -134,17 +97,11 @@ class _ReadOnlyEnqueue:
         return None
 
 
-class _NoopClassificationEnqueue:
-    """Stand-in so a classification read never publishes a task."""
-
-    def enqueue_document_classification(self, run_id: uuid.UUID) -> None:
-        return None
-
-
 @dataclass(frozen=True)
 class UploadMetadata:
     """Revision-scoped metadata supplied by the uploader. Blank values are None."""
 
+    document_type: DocumentType = DocumentType.UNKNOWN
     document_number: str | None = None
     description: str | None = None
     notes: str | None = None
@@ -167,13 +124,11 @@ class DocumentService:
         storage: ObjectStorage,
         settings: Settings,
         enqueue: DocumentProcessingEnqueue | None = None,
-        classification_enqueue: DocumentClassificationEnqueue | None = None,
     ) -> None:
         self.session = session
         self.storage = storage
         self.settings = settings
         self._enqueue = enqueue
-        self._classification_enqueue = classification_enqueue
 
     def upload(
         self,
@@ -266,7 +221,7 @@ class DocumentService:
         revision_id: uuid.UUID,
         *,
         status: DocumentStatusFilter = DocumentStatusFilter.INCLUDED,
-        document_type: DocumentClassification | None = None,
+        document_type: DocumentType | None = None,
         origin: DocumentOrigin | None = None,
         search: str | None = None,
     ) -> list[RevisionDocumentResponse]:
@@ -275,12 +230,7 @@ class DocumentService:
         if status != DocumentStatusFilter.ALL:
             stmt = stmt.where(RevisionDocument.status == RevisionDocumentStatus(status.value))
         if document_type is not None:
-            matches = [document_type] + [
-                DocumentClassification(raw)
-                for raw, displayed in HISTORICAL_DISPLAY_TYPES.items()
-                if displayed == document_type
-            ]
-            stmt = stmt.where(RevisionDocument.document_type.in_(matches))
+            stmt = stmt.where(RevisionDocument.document_type == document_type)
         if origin is not None:
             stmt = stmt.where(RevisionDocument.origin == origin)
         if search and search.strip():
@@ -331,91 +281,6 @@ class DocumentService:
         except ProcessingNotRetryable as exc:
             raise ProcessingNotRetryableError("Processing cannot be retried") from exc
         return _status_response(run)
-
-    def get_classification(
-        self,
-        project_id: uuid.UUID,
-        revision_id: uuid.UUID,
-        revision_document_id: uuid.UUID,
-    ) -> ClassificationDetailResponse:
-        """Suggestion and attempt for this association. Does not create a run or publish a task."""
-        association, document = self._require_association(
-            project_id, revision_id, revision_document_id
-        )
-        summary = self._classification().summaries_for_documents([document.id])[document.id]
-        return _classification_detail(association, summary, self.settings.ai_classification_enabled)
-
-    def list_classification_runs(
-        self,
-        project_id: uuid.UUID,
-        revision_id: uuid.UUID,
-        revision_document_id: uuid.UUID,
-    ) -> ClassificationRunListResponse:
-        """Classification history. Does not create a run or publish a task."""
-        _, document = self._require_association(project_id, revision_id, revision_document_id)
-        entries = self._classification().history_for_document(document.id)
-        return ClassificationRunListResponse(
-            enabled=self.settings.ai_classification_enabled,
-            items=[_classification_run(entry) for entry in entries],
-        )
-
-    def list_classification_pages(
-        self,
-        project_id: uuid.UUID,
-        revision_id: uuid.UUID,
-        revision_document_id: uuid.UUID,
-    ) -> ClassificationPageListResponse:
-        """Page predictions from the completed suggestion. Does not create or publish a run."""
-        _, document = self._require_association(project_id, revision_id, revision_document_id)
-        pages = self._classification().page_predictions_for_document(document.id)
-        if pages is None:
-            raise ClassificationNotComplete("Classification is not complete")
-        return ClassificationPageListResponse(
-            enabled=self.settings.ai_classification_enabled,
-            items=[_classification_page(page) for page in pages],
-        )
-
-    def reclassify(
-        self,
-        project_id: uuid.UUID,
-        revision_id: uuid.UUID,
-        revision_document_id: uuid.UUID,
-    ) -> ClassificationDetailResponse:
-        """Start a new classification attempt. Not a revision mutation."""
-        _, document = self._require_association(project_id, revision_id, revision_document_id)
-        try:
-            self._classification(publish=True).reclassify_document(document.id)
-        except (
-            ClassificationDisabled,
-            ClassificationProcessingNotComplete,
-            ClassificationInProgress,
-            ClassificationNotRetryable,
-        ) as exc:
-            _map_classification(exc)
-        return self.get_classification(project_id, revision_id, revision_document_id)
-
-    def retry_classification(
-        self,
-        project_id: uuid.UUID,
-        revision_id: uuid.UUID,
-        revision_document_id: uuid.UUID,
-        run_id: uuid.UUID,
-    ) -> ClassificationDetailResponse:
-        """Retry classification or republish an unclaimed run after a queue failure."""
-        _, document = self._require_association(project_id, revision_id, revision_document_id)
-        run = self.session.get(DocumentClassificationRun, run_id)
-        if run is None or run.document_id != document.id:
-            raise ClassificationRunNotFound("Classification run not found")
-        try:
-            self._classification(publish=True).retry_failed_classification(run_id)
-        except (
-            ClassificationDisabled,
-            ClassificationProcessingNotComplete,
-            ClassificationInProgress,
-            ClassificationNotRetryable,
-        ) as exc:
-            _map_classification(exc)
-        return self.get_classification(project_id, revision_id, revision_document_id)
 
     def list_pages(
         self,
@@ -571,85 +436,31 @@ class DocumentService:
             association = self._load_association(project_id, revision_id, revision_document_id)
             if association.status == RevisionDocumentStatus.REMOVED:
                 raise DocumentRemoved("Restore the document before editing its metadata")
-            decision_write = data.classification_decision
-            if decision_write is not None:
-                self._apply_classification(association, decision_write)
-            if "document_type" in updates:
-                raise ClassificationNotAcceptable("Save a complete classification decision")
+            if association.metadata_revision != data.metadata_revision:
+                raise MetadataRevisionConflict("Document metadata changed. Reload before saving.")
             changed = sorted(
                 name for name, value in updates.items() if getattr(association, name) != value
             )
             for name in changed:
                 setattr(association, name, updates[name])
-            changed_fields = list(changed)
-            if decision_write is not None:
-                changed_fields.append("decision_revision")
+            if "equipment_metadata" in data.model_fields_set:
+                if _equipment_metadata(association) != data.equipment_metadata:
+                    for name, value in _equipment_columns(data.equipment_metadata).items():
+                        setattr(association, name, value)
+                    changed.append("equipment_metadata")
+            if changed:
+                association.metadata_revision += 1
             return _MutationResult(
                 association.id,
                 association.document_id,
-                changed=bool(changed_fields),
-                log_extra={"changed_fields": changed_fields},
+                changed=bool(changed),
+                log_extra={"changed_fields": changed},
             )
 
         result = self._mutate(project_id, revision_id, "update_document_metadata", apply)
         if result.changed:
             self._log("document metadata updated", project_id, revision_id, result)
         return self._load_response(project_id, revision_id, result.revision_document_id)
-
-    def _apply_classification(
-        self, association: RevisionDocument, write: ClassificationDecisionWrite
-    ) -> None:
-        if association.decision_revision != write.expected_decision_revision:
-            raise ClassificationNotAcceptable("Classification changed. Reload before saving.")
-        decision = write.decision
-        edited = None
-        if write.source_prediction_id is not None:
-            cited = self.session.get(ClassificationPrediction, write.source_prediction_id)
-            if cited is None or cited.document_id != association.document_id:
-                raise ClassificationPredictionNotFound("Classification prediction not found")
-            summary = self._classification().summaries_for_documents([association.document_id])[
-                association.document_id
-            ]
-            prediction = summary.suggestion
-            if prediction is None or prediction.id != write.source_prediction_id:
-                raise ClassificationNotAcceptable("The suggested classification changed")
-            if _suggestion_overridden(association, summary.suggestion_run):
-                raise ClassificationNotAcceptable(
-                    "This suggestion was overridden by a manual decision"
-                )
-            suggested = _decision_fields(prediction, prediction.predicted_type)
-            if suggested is None:
-                raise ClassificationNotAcceptable("This historical prediction cannot be accepted")
-            # A tagless suggestion has no authority to clear a compatible confirmed tag.
-            current = _decision_fields(association, association.document_type)
-            if (
-                not write.clear_equipment_tag
-                and current is not None
-                and current.equipment_tag is not None
-                and decision.equipment_tag is None
-                and suggested.equipment_tag is None
-                and decision.equipment == current.equipment
-            ):
-                decision = decision.model_copy(update={"equipment_tag": current.equipment_tag})
-            edited = [
-                field
-                for field in ClassificationDecision.model_fields
-                if getattr(decision, field) != getattr(suggested, field)
-            ] or None
-        association.document_type = decision.document_type
-        association.equipment_type = decision.equipment.registry_type
-        association.equipment_choice = decision.equipment.general
-        association.equipment_subtype = decision.equipment.subtype
-        association.equipment_scope = decision.equipment_scope
-        association.equipment_tag = decision.equipment_tag
-        association.accepted_classification_prediction_id = write.source_prediction_id
-        association.classification_edited_fields = edited
-        association.classification_review_cutoff = (
-            self.session.scalar(select(func.clock_timestamp()))
-            if write.source_prediction_id is None
-            else None
-        )
-        association.decision_revision += 1
 
     def remove(
         self,
@@ -733,8 +544,6 @@ class DocumentService:
                     "The source document was removed from its revision; restore it first"
                 )
 
-            if "document_type" in overrides:
-                raise ClassificationNotAcceptable("Use a complete classification decision")
             fields = {
                 "document_type": source.document_type,
                 "equipment_type": source.equipment_type,
@@ -742,19 +551,13 @@ class DocumentService:
                 "equipment_subtype": source.equipment_subtype,
                 "equipment_scope": source.equipment_scope,
                 "equipment_tag": source.equipment_tag,
-                "classification_edited_fields": source.classification_edited_fields,
-                "classification_review_cutoff": source.classification_review_cutoff,
-                "decision_revision": source.decision_revision,
                 "document_number": source.document_number,
                 "description": source.description,
                 "notes": source.notes,
                 **overrides,
             }
-            accepted_prediction_id = (
-                None
-                if "document_type" in overrides
-                else source.accepted_classification_prediction_id
-            )
+            if "equipment_metadata" in data.model_fields_set:
+                fields.update(_equipment_columns(data.equipment_metadata))
             association = RevisionDocument(
                 project_id=project_id,
                 revision_id=revision_id,
@@ -762,13 +565,8 @@ class DocumentService:
                 origin=DocumentOrigin.INHERITED,
                 inherited_from_revision_id=source.revision_id,
                 status=RevisionDocumentStatus.INCLUDED,
-                accepted_classification_prediction_id=accepted_prediction_id,
                 **fields,
             )
-            if data.classification_decision is not None:
-                self._apply_classification(association, data.classification_decision)
-            else:
-                association.decision_revision = 0
             self.session.add(association)
             self.session.flush()
             return _MutationResult(
@@ -945,7 +743,7 @@ class DocumentService:
                 document_id=document_id,
                 origin=DocumentOrigin.UPLOADED,
                 status=RevisionDocumentStatus.INCLUDED,
-                document_type=DocumentClassification.UNKNOWN,
+                document_type=metadata.document_type,
                 document_number=metadata.document_number,
                 description=metadata.description,
                 notes=metadata.notes,
@@ -1027,30 +825,14 @@ class DocumentService:
     def _with_processing(self, rows: list[Any]) -> list[RevisionDocumentResponse]:
         document_ids = [row[1].id for row in rows]
         runs = self._processing().current_runs(document_ids)
-        summaries = self._classification().summaries_for_documents(document_ids)
-        enabled = self.settings.ai_classification_enabled
         return [
-            _to_response(*row, runs.get(row[1].id), summaries[row[1].id], enabled) for row in rows
+            _to_response(association, document, inherited_identifier, runs.get(document.id))
+            for association, document, inherited_identifier in rows
         ]
 
     def _processing(self) -> ProcessingService:
         enqueue = self._enqueue if self._enqueue is not None else _ReadOnlyEnqueue()
         return ProcessingService(self.session, self.storage, enqueue)
-
-    def _classification(self, *, publish: bool = False) -> ClassificationService:
-        """Reads use a no-op enqueue. Only reclassify and retry publish a task."""
-        port: DocumentClassificationEnqueue
-        if publish and self._classification_enqueue is not None:
-            port = self._classification_enqueue
-        else:
-            port = _NoopClassificationEnqueue()
-        return ClassificationService(
-            self.session,
-            self.storage,
-            port,
-            FakeClassificationProvider(),
-            self.settings,
-        )
 
     def _require_association(
         self,
@@ -1122,18 +904,29 @@ def _like_pattern(term: str) -> str:
     return f"%{escaped}%"
 
 
-def _decision_fields(row, document_type: DocumentClassification) -> ClassificationDecision | None:
-    if row.equipment_scope is None:
+def _equipment_columns(metadata: EquipmentMetadata | None) -> dict[str, str | None]:
+    return {
+        "equipment_type": metadata.equipment.registry_type if metadata else None,
+        "equipment_choice": metadata.equipment.general if metadata else None,
+        "equipment_subtype": metadata.equipment.subtype if metadata else None,
+        "equipment_scope": metadata.equipment_scope if metadata else None,
+        "equipment_tag": metadata.equipment_tag if metadata else None,
+    }
+
+
+def _equipment_metadata(association: RevisionDocument) -> EquipmentMetadata | None:
+    if association.equipment_scope is None:
         return None
-    return ClassificationDecision(
-        document_type=document_type,
-        equipment=EquipmentSelection(
-            registry_type=row.equipment_type,
-            general=row.equipment_choice,
-            subtype=row.equipment_subtype,
-        ),
-        equipment_scope=row.equipment_scope,
-        equipment_tag=row.equipment_tag,
+    return EquipmentMetadata.model_validate(
+        {
+            "equipment": {
+                "registry_type": association.equipment_type,
+                "general": association.equipment_choice,
+                "subtype": association.equipment_subtype,
+            },
+            "equipment_scope": association.equipment_scope,
+            "equipment_tag": association.equipment_tag,
+        }
     )
 
 
@@ -1142,8 +935,6 @@ def _to_response(
     document: Document,
     inherited_identifier: str | None,
     run: DocumentProcessingRun | None = None,
-    summary: ClassificationDocumentSummary | None = None,
-    classification_enabled: bool = False,
 ) -> RevisionDocumentResponse:
     return RevisionDocumentResponse(
         id=association.id,
@@ -1154,21 +945,14 @@ def _to_response(
         inherited_from_revision_identifier=inherited_identifier,
         status=association.status,
         document_type=association.document_type,
-        display_document_type=HISTORICAL_DISPLAY_TYPES.get(
-            association.document_type, association.document_type
-        ),
-        decision_revision=association.decision_revision,
-        classification_decision=_decision_fields(association, association.document_type),
-        classification_source_prediction_id=association.accepted_classification_prediction_id,
-        classification_edited_fields=association.classification_edited_fields,
-        classification_manually_confirmed=association.classification_review_cutoff is not None,
         document_number=association.document_number,
         description=association.description,
         notes=association.notes,
         added_at=association.added_at,
         removed_at=association.removed_at,
         processing=_summary(run),
-        classification=_classification_summary(association, summary, classification_enabled),
+        metadata_revision=association.metadata_revision,
+        equipment_metadata=_equipment_metadata(association),
     )
 
 
@@ -1183,146 +967,6 @@ def _summary(run: DocumentProcessingRun | None) -> ProcessingSummary | None:
         error_code=run.error_code,
         error_message=run.error_message,
     )
-
-
-def _suggestion_overridden(
-    association: RevisionDocument, run: DocumentClassificationRun | None
-) -> bool:
-    cutoff = association.classification_review_cutoff
-    return cutoff is not None and run is not None and run.created_at <= cutoff
-
-
-def _classification_summary(
-    association: RevisionDocument,
-    summary: ClassificationDocumentSummary | None,
-    enabled: bool,
-) -> ClassificationSummaryResponse:
-    if summary is None:
-        return ClassificationSummaryResponse(enabled=enabled)
-    suggestion = None
-    prediction = summary.suggestion
-    suggestion_run = summary.suggestion_run
-    if prediction is not None and suggestion_run is not None:
-        suggestion = ClassificationSuggestionSummary(
-            prediction_id=prediction.id,
-            predicted_type=prediction.predicted_type,
-            confidence_band=None,
-            accepted=(
-                association.accepted_classification_prediction_id == prediction.id
-                and association.classification_edited_fields is None
-            ),
-            overridden=_suggestion_overridden(association, suggestion_run),
-            requires_page_classification=False,
-            decision=_decision_fields(prediction, prediction.predicted_type),
-            inspected_pages=suggestion_run.pages_classified,
-        )
-    attempt = None
-    if summary.attempt is not None:
-        attempt = _attempt(summary.attempt)
-    return ClassificationSummaryResponse(enabled=enabled, suggestion=suggestion, attempt=attempt)
-
-
-def _classification_detail(
-    association: RevisionDocument,
-    summary: ClassificationDocumentSummary,
-    enabled: bool,
-) -> ClassificationDetailResponse:
-    base = _classification_summary(association, summary, enabled)
-    prediction = summary.suggestion
-    return ClassificationDetailResponse(
-        enabled=base.enabled,
-        suggestion=base.suggestion,
-        attempt=base.attempt,
-        confidence_score=None,
-        alternatives=[] if prediction is None else _alternatives(prediction.alternatives),
-        rationale=None if prediction is None else prediction.rationale,
-    )
-
-
-def _classification_run(entry: ClassificationHistoryEntry) -> ClassificationRunResponse:
-    run = entry.run
-    prediction = entry.prediction
-    return ClassificationRunResponse(
-        id=run.id,
-        status=run.status,
-        stage=run.stage,
-        pages_total=run.pages_total,
-        pages_classified=run.pages_classified,
-        error_code=run.error_code,
-        created_at=run.created_at,
-        attempt_number=run.attempt_number,
-        provider=run.provider,
-        model=run.model,
-        classifier_version=run.classifier_version,
-        taxonomy_version=run.taxonomy_version,
-        prompt_version=run.prompt_version,
-        sampling_profile_version=run.sampling_profile_version,
-        processing_run_id=run.processing_run_id,
-        decision=None
-        if prediction is None
-        else _decision_fields(prediction, prediction.predicted_type),
-        inspection_manifest=run.inspection_manifest,
-        predicted_type=None if prediction is None else prediction.predicted_type,
-        confidence_band=None
-        if prediction is None or prediction.equipment_scope
-        else prediction.confidence_band,
-        confidence_score=None
-        if prediction is None or prediction.equipment_scope
-        else float(prediction.confidence_score),
-    )
-
-
-def _classification_page(page: ClassificationPageView) -> ClassificationPagePredictionResponse:
-    prediction = page.prediction
-    return ClassificationPagePredictionResponse(
-        page_number=page.page_number,
-        predicted_type=prediction.predicted_type,
-        confidence_band=prediction.confidence_band,
-        confidence_score=float(prediction.confidence_score),
-        alternatives=_alternatives(prediction.alternatives),
-        rationale=prediction.rationale,
-    )
-
-
-def _attempt(run: DocumentClassificationRun) -> ClassificationAttemptSummary:
-    return ClassificationAttemptSummary(
-        id=run.id,
-        status=run.status,
-        stage=run.stage,
-        pages_total=run.pages_total,
-        pages_classified=run.pages_classified,
-        error_code=run.error_code,
-    )
-
-
-def _alternatives(raw: object) -> list[ClassificationAlternativeResponse]:
-    if not isinstance(raw, list):
-        return []
-    items: list[ClassificationAlternativeResponse] = []
-    for entry in raw:
-        if not isinstance(entry, dict):
-            continue
-        type_name = entry.get("type")
-        score = entry.get("score")
-        if (
-            isinstance(type_name, str)
-            and isinstance(score, int | float | Decimal)
-            and not isinstance(score, bool)
-        ):
-            items.append(ClassificationAlternativeResponse(type=type_name, score=float(score)))
-    return items
-
-
-def _map_classification(exc: Exception) -> None:
-    if isinstance(exc, ClassificationDisabled):
-        raise AIClassificationDisabled("AI classification is disabled") from exc
-    if isinstance(exc, ClassificationProcessingNotComplete):
-        raise ProcessingNotComplete("Processing is not complete") from exc
-    if isinstance(exc, ClassificationInProgress):
-        raise ClassificationInProgressError("Classification is in progress", exc.run_id) from exc
-    if isinstance(exc, ClassificationNotRetryable):
-        raise ClassificationNotRetryableError("Classification cannot be retried") from exc
-    raise exc
 
 
 def _status_response(run: DocumentProcessingRun | None) -> ProcessingStatusResponse:

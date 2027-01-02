@@ -122,3 +122,27 @@ existing runs, receipts, ledger and authorization history. Deploy the matching
 API, web and worker images together after the migration. Previously issued
 previews need a fresh review before a new launch. Rollback after a completed
 migration requires restoring the matching pre-version snapshot.
+
+## AI classification retirement
+
+Before upgrading from `65_0028_extraction_versions` to `65_0029_document_types`,
+stop the old API and classification publishers, and confirm any executing
+classification calls have drained. A retired queue may contain scheduled or
+reserved classifier messages. Discard only the retired `document_classification`
+queue deliveries after stopping the old consumers. Preserve other queues and
+Redis data.
+
+Back up the database and rehearse the upgrade on a restored copy. This migration
+removes AI attempts, predictions and acceptance provenance. It retains the
+stored revision document type, equipment metadata, document and processing
+records, and extraction results. `decision_revision` is renamed to
+`metadata_revision` with its value intact. The migration is transactional.
+If the old classifier has pending or running records, verify that its workers
+and provider calls have drained, then run the upgrade with
+`alembic -x document_type_retirement=<database-name> upgrade 65_0029_document_types`
+using the configured database name. Fresh and drained databases need no
+argument.
+
+Restoring the pre-cutover database backup is the rollback after a successful
+upgrade. The new API requires the new schema. Start the API, web, document
+worker and extraction worker services from the same release.

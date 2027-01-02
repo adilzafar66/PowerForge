@@ -1,4 +1,4 @@
-"""Document-extraction queue tasks; classification retains its own queue and adapter."""
+"""Document extraction queue tasks."""
 
 import logging
 from time import monotonic

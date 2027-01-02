@@ -103,8 +103,7 @@ export function ExtractionRunHistory({ scope, runId, update, canMutate, currentP
       {preAdmission.map((entry) => <section key={entry.operation.id} className={runCard}>
         <RunHeading title={"Extraction could not start"} state={itemLabel(entry.item)} date={entry.operation.created_at} />
         <p className="m-0 text-muted">Pages {pageRanges(entry.item.selected_pages)}</p>
-        {entry.item.blocked_reason && <p className={extractionWarning}>{entry.item.blocked_reason === "CLASSIFICATION_CHANGED"
-          ? "Resume to use the original approved classification." : extractionIssueText[entry.item.blocked_reason] ?? readableKey(entry.item.blocked_reason)}</p>}
+        {entry.item.blocked_reason && <p className={extractionWarning}>{extractionIssueText[entry.item.blocked_reason] ?? readableKey(entry.item.blocked_reason)}</p>}
         <Disclosure label="Run details">
           <RunTechnicalDetails operationId={entry.operation.id} operation={entry.operation} />
         </Disclosure>

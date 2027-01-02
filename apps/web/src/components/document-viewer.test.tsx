@@ -87,7 +87,6 @@ import {
   getDocument,
   getPageArtifactUrl,
   getProcessing,
-  listClassificationPages,
   listPages,
   retryProcessing,
   type DocumentPage,
@@ -153,7 +152,8 @@ function makeRow(overrides: Partial<RevisionDocument> = {}): RevisionDocument {
     added_at: "2026-10-01T10:00:00Z",
     removed_at: null,
     processing: processing({ status: "COMPLETED" }),
-    classification: { enabled: true, suggestion: null, attempt: null },
+    metadata_revision: 0,
+    equipment_metadata: null,
     ...overrides,
   };
 }
@@ -734,15 +734,6 @@ describe("DocumentViewer", () => {
     expect(pages).toHaveBeenCalledTimes(1);
   });
 
-  it("labels mixed-document pages with their page classification", async () => {
-    vi.mocked(listClassificationPages).mockResolvedValue([
-      { page_number: 1, predicted_type: "PANEL_SCHEDULE", confidence_band: "HIGH" },
-    ]);
-    renderViewer(makeRow({ document_type: "MIXED_DOCUMENT" }));
-    expect(
-      await screen.findByText("Page 1 · Panel Schedule · Not extracted"),
-    ).toBeInTheDocument();
-  });
 
   it("keeps removed documents viewable", async () => {
     renderViewer(makeRow({ status: "REMOVED" }));

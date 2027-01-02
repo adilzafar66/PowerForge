@@ -7,31 +7,24 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Download, RotateCcw, Trash2, X } from "lucide-react";
 
 import { DocumentExtractionPanel } from "@/components/document-extraction-panel";
-import { DocumentClassificationPanel } from "@/components/document-classification-panel";
 import {
   DocumentMetadataPanel,
 } from "@/components/document-metadata-panel";
 import { useOriginalFile } from "@/components/document-actions";
 import { DocumentProcessingPanel } from "@/components/document-processing-panel";
 import { docButtonClass, StatusChip } from "@/components/documents-ui";
-import { MixedDocumentPageTypes } from "@/components/mixed-document-page-types";
-import { AsyncState } from "@/components/ui/async-state";
 import { Sheet } from "@/components/ui/sheet";
 import { documentStatusChip } from "@/lib/document-presentation";
 import {
   canOpenInline,
   formatFileSize,
-  getClassification,
   type DocumentUpdateInput,
   type RevisionDocument,
 } from "@/lib/documents";
 import { formatDateShort } from "@/lib/projects";
-import { isRunning, jobInterval } from "@/lib/query-hooks";
-import { keys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 
 export function DocumentInspector({
@@ -39,18 +32,13 @@ export function DocumentInspector({
   projectId,
   revisionId,
   canMutate,
-  classifying,
   retrying,
-  aiError,
   processingError,
   onRemove,
   onRestore,
   onStateChanged,
   notice,
   onRequestClose,
-  onAccept,
-  onReclassify,
-  onRetryClassification,
   onRetryProcessing,
   onViewPages,
   onNavigate,
@@ -62,9 +50,7 @@ export function DocumentInspector({
   projectId: string;
   revisionId: string;
   canMutate: boolean;
-  classifying: boolean;
   retrying: boolean;
-  aiError: string | null;
   processingError: string | null;
   onRemove: () => void;
   onRestore: () => Promise<void>;
@@ -73,20 +59,16 @@ export function DocumentInspector({
   notice?: ReactNode;
   /** The caller decides whether unsaved edits allow the close. */
   onRequestClose: () => void;
-  onAccept: () => void;
-  onReclassify: () => void;
-  onRetryClassification: () => void;
   onRetryProcessing: () => void;
   onViewPages: (pageNumber?: number) => void;
   onNavigate: (href: string) => void;
   onStartExtraction: () => void;
-  onSave: (input: DocumentUpdateInput) => Promise<void>;
+  onSave: (input: DocumentUpdateInput) => Promise<RevisionDocument>;
   onDirtyChange: (dirty: boolean) => void;
 }) {
   const titleId = useId();
-  const [typeDirty, setTypeDirty] = useState(false);
   const [metadataDirty, setMetadataDirty] = useState(false);
-  const dirty = typeDirty || metadataDirty;
+  const dirty = metadataDirty;
   const download = useOriginalFile(
     projectId,
     revisionId,
@@ -94,21 +76,6 @@ export function DocumentInspector({
     onStateChanged,
   );
   const [restoring, setRestoring] = useState(false);
-  const classification = useQuery({
-    queryKey: [
-      ...keys.document(projectId, revisionId, row.id),
-      "classification",
-      row.classification,
-    ],
-    queryFn: () => getClassification(projectId, revisionId, row.id),
-    refetchInterval: (query) =>
-      jobInterval(
-        isRunning(query.state.data?.attempt?.status),
-        query.state.fetchFailureCount,
-      ),
-  });
-  const detail = classification.data ?? null;
-
   useEffect(() => {
     onDirtyChange(dirty);
   }, [dirty, onDirtyChange]);
@@ -122,7 +89,6 @@ export function DocumentInspector({
   }
   facts.push(formatDateShort(row.added_at));
   const chip = documentStatusChip(row);
-  const mixed = row.document_type === "MIXED_DOCUMENT" && !row.classification_decision;
   const removed = row.status === "REMOVED";
 
   return (
@@ -155,11 +121,6 @@ export function DocumentInspector({
       </div>
       {notice}
       <div className="min-h-0 flex-1 overflow-y-auto px-[22px] pb-[26px]">
-        <AsyncState
-          pending={classification.isPending}
-          error={classification.error}
-          retry={classification.refetch}
-        />
         <div className="flex items-center justify-between gap-3">
           <StatusChip tone={chip.tone}>{chip.label}</StatusChip>
           <OriginLine row={row} projectId={projectId} />
@@ -171,27 +132,6 @@ export function DocumentInspector({
           onViewPages={() => onViewPages()}
           onRetry={onRetryProcessing}
         />
-        <DocumentClassificationPanel
-          row={row}
-          detail={detail}
-          canMutate={canMutate}
-          busy={classifying}
-          error={aiError}
-          onAccept={onAccept}
-          onSave={onSave}
-          onDirtyChange={setTypeDirty}
-          onReclassify={onReclassify}
-          onRetry={onRetryClassification}
-        >
-          {mixed ? (
-            <MixedDocumentPageTypes
-              projectId={projectId}
-              revisionId={revisionId}
-              revisionDocumentId={row.id}
-              onOpenPage={(pageNumber) => onViewPages(pageNumber)}
-            />
-          ) : null}
-        </DocumentClassificationPanel>
         <DocumentExtractionPanel
           documentPages={row.processing?.pages_total}
           scope={{ projectId, revisionId, documentId: row.id }}

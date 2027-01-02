@@ -39,10 +39,8 @@ import { AsyncState } from "@/components/ui/async-state";
 import { apiErrorOf } from "@/lib/api";
 import {
   canMutate as canMutateDocuments,
-  documentTypeLabel,
   getDocument,
   getPageArtifactUrl,
-  listClassificationPages,
   listPages,
   retryProcessing,
   type DocumentPage,
@@ -130,8 +128,7 @@ export function DocumentViewerPage({
     queryFn: () => getDocument(p, r, documentId),
     refetchInterval: (query) =>
       jobInterval(
-        isRunning(query.state.data?.processing?.status) ||
-          isRunning(query.state.data?.classification.attempt?.status),
+        isRunning(query.state.data?.processing?.status),
         query.state.fetchFailureCount,
       ),
   });
@@ -273,19 +270,6 @@ export function DocumentViewer({
     null;
   const pageIndex = page && pages ? pages.indexOf(page) : -1;
   const pageCount = pages?.length ?? processing?.pages_total ?? null;
-
-  const mixed =
-    row.document_type === "MIXED_DOCUMENT" ||
-    row.classification.suggestion?.predicted_type === "MIXED_DOCUMENT";
-  const pageTypes = useQuery({
-    queryKey: [...docKey, "classification-pages"],
-    queryFn: () => listClassificationPages(projectId, revisionId, row.id),
-    enabled: mixed && complete,
-  });
-  const pageType = page
-    ? pageTypes.data?.find((item) => item.page_number === page.page_number)
-        ?.predicted_type
-    : undefined;
 
   const [thumbsOpen, setThumbsOpen] = useState(true);
   const [panelOpen, setPanelOpen] = useState(true);
@@ -467,8 +451,8 @@ export function DocumentViewer({
     return data.selected_pages.includes(number) ? "Recognition source" : "Outside recognition scope";
   }
   const pageState = extractionLabelForPage(requestedPage);
-  const pageLabel = page && pageType ? `Page ${page.page_number} · ${documentTypeLabel(pageType)} · ${pageState}`
-    : page ? `Page ${page.page_number} · ${pageState}` : null;
+  const pageLabel = page ? `Page ${page.page_number} · ${pageState}` : null;
+
 
   return (
     <>
@@ -628,12 +612,6 @@ export function DocumentViewer({
                     page={item}
                     active={item.id === page?.id}
                     extractionState={extractionLabelForPage(item.page_number)}
-                    typeLabel={
-                      pageTypes.data?.find(
-                        (prediction) =>
-                          prediction.page_number === item.page_number,
-                      )?.predicted_type
-                    }
                     onSelect={() => go({ page: item.page_number })}
                   />
                 </li>
@@ -888,7 +866,6 @@ function Thumbnail({
   page,
   active,
   extractionState,
-  typeLabel,
   onSelect,
 }: {
   projectId: string;
@@ -897,7 +874,6 @@ function Thumbnail({
   page: DocumentPage;
   active: boolean;
   extractionState?: string;
-  typeLabel?: RevisionDocument["document_type"];
   onSelect: () => void;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -928,9 +904,7 @@ function Thumbnail({
     "THUMBNAIL",
     visible && available,
   );
-  const caption = typeLabel
-    ? `${page.page_number} · ${documentTypeLabel(typeLabel)}`
-    : String(page.page_number);
+  const caption = String(page.page_number);
   return (
     <button
       ref={ref}

@@ -61,7 +61,9 @@ Specified in `cursor/phase3_specs.txt` and [ADR-005](../decisions/ADR-005-docume
 - **`PageArtifact` is derived.** An analysis image, a thumbnail, or native PDF text helps a viewer and a later extractor. Provenance cites the `DocumentPage`. It must not treat one PNG as the source of truth. Native text is not OCR. A page with no text layer has a zero character count and no text artifact.
 - **Several processing attempts may exist.** The completed attempt is the one later phases may assume is complete. Failed attempts are not evidence and are not exposed as pages.
 
-## Classification provenance (Phase 4)
+## Classification provenance (historical Phase 4)
+
+Phase 6.5R retired this AI workflow. Current document type and equipment metadata are stored on `RevisionDocument`. Existing accepted values survive cutover; predictions and their acceptance links are removed.
 
 Specified in `cursor/phase4_specs.txt` and [ADR-006](../decisions/ADR-006-ai-document-classification.md) (Accepted). Complete (2026-10-12). No evidence rows are created in Phase 4.
 

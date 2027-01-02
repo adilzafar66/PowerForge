@@ -1,6 +1,6 @@
 """Document module vocabulary, pure file-validation rules, and storage keys.
 
-Owns classification, origin, and status enums, the processing profile and
+Owns document type, origin, and status enums, the processing profile and
 artifact-key builder, filename/extension/PDF-header rules, and the original
 storage-key builder. Has no third-party dependencies and must not import
 SQLAlchemy, FastAPI, storage SDKs, Pillow, or PyMuPDF. Must not contain
@@ -9,13 +9,8 @@ engineering-model logic or calculations.
 
 from powerforge_document_model.artifact_key import build_artifact_key
 from powerforge_document_model.coordinates import NormalizedBox
+from powerforge_document_model.document_types import DocumentType
 from powerforge_document_model.enums import (
-    ClassificationCallKind,
-    ClassificationRunStatus,
-    ClassificationScope,
-    ClassificationStage,
-    ConfidenceBand,
-    DocumentClassification,
     DocumentOrigin,
     FileFormat,
     PageArtifactType,
@@ -51,13 +46,8 @@ from powerforge_document_model.validation import (
 
 __all__ = [
     "DEFAULT_PROFILE",
-    "ClassificationCallKind",
-    "ClassificationRunStatus",
-    "ClassificationScope",
-    "ClassificationStage",
-    "ConfidenceBand",
-    "DocumentClassification",
     "DocumentOrigin",
+    "DocumentType",
     "DocumentValidationError",
     "FileFormat",
     "InvalidArtifactKey",

@@ -40,7 +40,6 @@ def test_ai_is_independent_and_vendor_imports_are_confined_to_adapters():
     ("package", "module"),
     [
         ("extraction", "powerforge_extraction"),
-        ("document-classification", "powerforge_document_classification"),
     ],
 )
 def test_domains_use_the_shared_provider_boundary(package, module):

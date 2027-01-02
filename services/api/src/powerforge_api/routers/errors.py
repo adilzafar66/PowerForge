@@ -8,15 +8,8 @@ from contextlib import contextmanager
 from fastapi import HTTPException, status
 
 from powerforge_api.exceptions import (
-    AIClassificationDisabled,
     ArchivedProject,
     CancelledProject,
-    ClassificationInProgressError,
-    ClassificationNotAcceptable,
-    ClassificationNotComplete,
-    ClassificationNotRetryableError,
-    ClassificationPredictionNotFound,
-    ClassificationRunNotFound,
     CrossProjectDocumentAccess,
     DocumentAlreadyInRevision,
     DocumentRemoved,
@@ -38,6 +31,7 @@ from powerforge_api.exceptions import (
     InvalidSystemFrequency,
     InvalidSystemPhaseCount,
     InvalidTopology,
+    MetadataRevisionConflict,
     ModelConnectionNotFound,
     ModelInheritanceConflict,
     ModelNodeNotFound,
@@ -80,8 +74,6 @@ def http_for(exc: ProjectError) -> HTTPException:
         | RevisionDocumentNotFound
         | CrossProjectDocumentAccess
         | PageNotFound
-        | ClassificationPredictionNotFound
-        | ClassificationRunNotFound
         | EquipmentNotFound
         | EquipmentAttributeNotFound
         | ModelNodeNotFound
@@ -101,12 +93,8 @@ def http_for(exc: ProjectError) -> HTTPException:
         | DocumentAlreadyInRevision
         | DocumentRemoved
         | ProcessingNotComplete
+        | MetadataRevisionConflict
         | ProcessingNotRetryableError
-        | AIClassificationDisabled
-        | ClassificationInProgressError
-        | ClassificationNotRetryableError
-        | ClassificationNotComplete
-        | ClassificationNotAcceptable
         | EquipmentRemoved
         | TopologyObjectRemoved
         | EquipmentTypeChangeConflict
@@ -142,8 +130,6 @@ def http_for(exc: ProjectError) -> HTTPException:
             detail["existing_revision_document_id"] = str(exc.existing_revision_document_id)
         if exc.existing_status is not None:
             detail["existing_status"] = exc.existing_status
-    if isinstance(exc, ClassificationInProgressError):
-        detail["run_id"] = str(exc.run_id)
     return HTTPException(status_code=status_code, detail=detail)
 
 

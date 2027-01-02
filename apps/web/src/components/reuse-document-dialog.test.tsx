@@ -61,7 +61,8 @@ function row(name: string, revisionId: string, status: "INCLUDED" | "REMOVED" = 
     added_at: "2026-10-01T10:00:00Z",
     removed_at: null,
     processing: null,
-    classification: { enabled: true, suggestion: null, attempt: null },
+    metadata_revision: 0,
+    equipment_metadata: null,
   } as RevisionDocument;
 }
 

@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { apiErrorOf } from "./api";
 import {
-  DOCUMENT_TYPES,
   canMutate,
   canOpenInline,
   readOnlyReason,
@@ -10,7 +9,6 @@ import {
   uploadDocument,
   validateUploadFile,
   MAX_UPLOAD_BYTES,
-  DOCUMENT_TYPE_LABELS,
   DOCUMENT_TYPE_OPTIONS,
   documentTypeLabel,
   formatFileSize,
@@ -22,12 +20,6 @@ import {
   restoreDocument,
   reuseDocument,
   updateDocument,
-  reclassifyDocument,
-  retryClassification,
-  getClassification,
-  listClassificationPages,
-  classificationAttemptState,
-  classificationErrorLabel,
 } from "./documents";
 
 const P = "11111111-1111-1111-1111-111111111111";
@@ -59,16 +51,10 @@ afterEach(() => {
 
 describe("document labels and formatting", () => {
   it("has a label for every backend document type, with UNKNOWN shown as Unclassified", () => {
-    expect(DOCUMENT_TYPES).toHaveLength(17);
-    expect(new Set(DOCUMENT_TYPES).size).toBe(17);
-    expect(DOCUMENT_TYPES[DOCUMENT_TYPES.indexOf("OTHER") - 1]).toBe("MIXED_DOCUMENT");
-    expect(DOCUMENT_TYPES[DOCUMENT_TYPES.length - 1]).toBe("UNKNOWN");
+    expect(DOCUMENT_TYPE_OPTIONS).toHaveLength(19);
+    expect(DOCUMENT_TYPE_OPTIONS.map(({ value }) => value)).toContain("SHOP_DRAWING");
+    expect(documentTypeLabel("TRANSFORMER_SHOP_DRAWING")).toBe("Transformer Shop Drawing");
     expect(documentTypeLabel("MIXED_DOCUMENT")).toBe("Mixed Document");
-    expect(Object.keys(DOCUMENT_TYPE_LABELS)).toHaveLength(29);
-    expect(Object.keys(DOCUMENT_TYPE_LABELS)).toEqual(expect.arrayContaining([...DOCUMENT_TYPES]));
-    expect(documentTypeLabel("SHOP_DRAWING")).toBe("Shop Drawing");
-    expect(documentTypeLabel("TECHNICAL_DATASHEET")).toBe("Technical Datasheet");
-    expect(DOCUMENT_TYPE_OPTIONS.map((option) => option.value)).toEqual([...DOCUMENT_TYPES]);
     expect(documentTypeLabel("UNKNOWN")).toBe("Unclassified");
     expect(documentTypeLabel("SINGLE_LINE_DIAGRAM")).toBe("Single Line Diagram");
   });
@@ -127,18 +113,18 @@ describe("document actions", () => {
   it("PATCHes only the provided keys and passes null through to clear a field", async () => {
     const fetchMock = respond({ id: D });
 
-    await updateDocument(P, R, D, { notes: null });
+    await updateDocument(P, R, D, { metadata_revision: 4, notes: null });
     expect(lastCall(fetchMock)).toEqual({
       path: `${BASE}/${D}`,
       method: "PATCH",
-      body: { notes: null },
+      body: { metadata_revision: 4, notes: null },
     });
 
-    await updateDocument(P, R, D, { document_type: "FAULT_DATA", document_number: "E-1" });
-    expect(lastCall(fetchMock).body).toEqual({ document_type: "FAULT_DATA", document_number: "E-1" });
+    await updateDocument(P, R, D, { metadata_revision: 5, document_type: "SHOP_DRAWING", document_number: "E-1" });
+    expect(lastCall(fetchMock).body).toEqual({ metadata_revision: 5, document_type: "SHOP_DRAWING", document_number: "E-1" });
 
-    await updateDocument(P, R, D, {});
-    expect(lastCall(fetchMock).body).toEqual({});
+    await updateDocument(P, R, D, { metadata_revision: 6 });
+    expect(lastCall(fetchMock).body).toEqual({ metadata_revision: 6 });
   });
 
   it("removes and restores with POST and no body", async () => {
@@ -210,7 +196,7 @@ describe("document errors", () => {
       json: async () => ({ detail }),
     } as Response);
 
-    const caught = await updateDocument(P, R, D, { notes: "x" }).catch((err: unknown) => err);
+    const caught = await updateDocument(P, R, D, { metadata_revision: 4, notes: "x" }).catch((err: unknown) => err);
 
     const info = apiErrorOf(caught);
     expect(info.status).toBe(409);
@@ -443,103 +429,4 @@ describe("isReadOnlyErrorCode", () => {
       expect(isReadOnlyErrorCode(code)).toBe(false);
     },
   );
-});
-
-describe("classification actions", () => {
-  const summary = { enabled: true, suggestion: null, attempt: null };
-
-
-
-  it("posts reclassify and retry, and reads page predictions only from the pages route", async () => {
-    const fetchMock = respond(summary);
-    await reclassifyDocument(P, R, D);
-    expect(lastCall(fetchMock)).toMatchObject({
-      path: `${BASE}/${D}/classification/reclassify`,
-      method: "POST",
-    });
-
-    await retryClassification(P, R, D, "run-9");
-    expect(lastCall(fetchMock)).toMatchObject({
-      path: `${BASE}/${D}/classification/runs/run-9/retry`,
-      method: "POST",
-    });
-
-    fetchMock.mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        items: [{ page_number: 2, predicted_type: "PANEL_SCHEDULE", confidence_band: "LOW" }],
-      }),
-    } as Response);
-    const pages = await listClassificationPages(P, R, D);
-    expect(pages).toEqual([
-      { page_number: 2, predicted_type: "PANEL_SCHEDULE", confidence_band: "LOW" },
-    ]);
-    expect(lastCall(fetchMock).path).toBe(`${BASE}/${D}/classification/pages`);
-    expect(lastCall(fetchMock).method).toBe("GET");
-
-    const detail = {
-      ...summary,
-      confidence_score: 0.91,
-      alternatives: [{ type: "PANEL_SCHEDULE", score: 0.2 }],
-      rationale: "Ratings and an outline.",
-    };
-    fetchMock.mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => detail,
-    } as Response);
-    expect(await getClassification(P, R, D)).toEqual(detail);
-    expect(lastCall(fetchMock)).toMatchObject({
-      path: `${BASE}/${D}/classification`,
-      method: "GET",
-    });
-  });
-
-  it("derives attempt state separately from a stored suggestion", () => {
-    expect(classificationAttemptState(null)).toBe("disabled");
-    expect(classificationAttemptState({ enabled: false, suggestion: null, attempt: null })).toBe(
-      "disabled",
-    );
-    expect(classificationAttemptState(summary)).toBe("not_classified");
-    expect(
-      classificationAttemptState({
-        ...summary,
-        attempt: {
-          id: "run",
-          status: "PENDING",
-          stage: null,
-          pages_total: 0,
-          pages_classified: 0,
-          error_code: null,
-        },
-      }),
-    ).toBe("pending");
-    expect(
-      classificationAttemptState({
-        ...summary,
-        attempt: {
-          id: "run",
-          status: "FAILED",
-          stage: null,
-          pages_total: 1,
-          pages_classified: 0,
-          error_code: "PROVIDER_TIMEOUT",
-        },
-        suggestion: {
-          prediction_id: "pred",
-          predicted_type: "SINGLE_LINE_DIAGRAM",
-          confidence_band: "HIGH",
-          accepted: false,
-          requires_page_classification: false,
-        },
-      }),
-    ).toBe("failed");
-    expect(classificationErrorLabel("PROVIDER_TIMEOUT")).toBe(
-      "The classification provider timed out.",
-    );
-    expect(classificationErrorLabel("CLASSIFICATION_TASK_TIMEOUT")).toBe("Classification timed out.");
-    expect(classificationErrorLabel("OTHER")).toBe("OTHER");
-    expect(classificationErrorLabel(null)).toBe("Classification failed");
-  });
 });

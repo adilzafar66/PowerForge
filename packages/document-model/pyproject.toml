@@ -1,7 +1,7 @@
 [project]
 name = "powerforge-document-model"
 version = "0.1.0"
-description = "Document classification and document-domain vocabulary."
+description = "Document metadata and source-processing vocabulary."
 requires-python = ">=3.12"
 dependencies = []
 

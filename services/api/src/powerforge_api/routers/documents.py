@@ -28,9 +28,6 @@ from powerforge_api.schemas.documents import (
     MAX_DESCRIPTION_LENGTH,
     MAX_DOCUMENT_NUMBER_LENGTH,
     MAX_NOTES_LENGTH,
-    ClassificationDetailResponse,
-    ClassificationPageListResponse,
-    ClassificationRunListResponse,
     DocumentPageListResponse,
     DocumentPageResponse,
     DocumentStatusFilter,
@@ -43,11 +40,8 @@ from powerforge_api.schemas.documents import (
     UploadResponse,
 )
 from powerforge_api.services.document_service import DocumentService, UploadMetadata
-from powerforge_document_classification.enqueue import (
-    CeleryClassificationEnqueue,
-    get_classification_enqueue,
-)
-from powerforge_document_model import DocumentClassification, DocumentOrigin
+from powerforge_document_model import DocumentOrigin, DocumentType
+from powerforge_document_model.document_types import validate_document_type
 from powerforge_document_processing.enqueue import (
     CeleryProcessingEnqueue,
     get_processing_enqueue,
@@ -63,9 +57,6 @@ SessionDep = Annotated[Session, Depends(get_session)]
 StorageDep = Annotated[ObjectStorage, Depends(get_object_storage)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 EnqueueDep = Annotated[CeleryProcessingEnqueue, Depends(get_processing_enqueue)]
-ClassificationEnqueueDep = Annotated[
-    CeleryClassificationEnqueue, Depends(get_classification_enqueue)
-]
 
 
 class UploadSizeGuardRoute(APIRoute):
@@ -118,17 +109,17 @@ def upload_document(
     storage: StorageDep,
     settings: SettingsDep,
     enqueue: EnqueueDep,
-    document_type: Annotated[str | None, Form()] = None,
+    document_type: Annotated[DocumentType, Form()] = DocumentType.UNKNOWN,
     document_number: Annotated[str | None, Form(max_length=MAX_DOCUMENT_NUMBER_LENGTH)] = None,
     description: Annotated[str | None, Form(max_length=MAX_DESCRIPTION_LENGTH)] = None,
     notes: Annotated[str | None, Form(max_length=MAX_NOTES_LENGTH)] = None,
 ) -> UploadResponse:
-    if document_type not in {None, DocumentClassification.UNKNOWN}:
-        raise HTTPException(
-            status_code=422,
-            detail="Upload documents as Unclassified. Edit classification after upload.",
-        )
+    try:
+        validate_document_type(document_type)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     metadata = UploadMetadata(
+        document_type=document_type,
         document_number=_blank_to_none(document_number),
         description=_blank_to_none(description),
         notes=_blank_to_none(notes),
@@ -167,7 +158,7 @@ def list_documents(
         DocumentStatusFilter,
         Query(alias="status", description="INCLUDED (default), REMOVED or ALL"),
     ] = DocumentStatusFilter.INCLUDED,
-    document_type: Annotated[DocumentClassification | None, Query()] = None,
+    document_type: Annotated[DocumentType | None, Query()] = None,
     origin: Annotated[DocumentOrigin | None, Query()] = None,
     search: Annotated[
         str | None,
@@ -432,106 +423,3 @@ def artifact_url(
         raise http_for(exc) from exc
     response.headers["Cache-Control"] = "no-store"
     return result
-
-
-@router.get(
-    "/{revision_document_id}/classification",
-    response_model=ClassificationDetailResponse,
-    summary="Get the classification suggestion and current attempt",
-)
-def get_classification(
-    project_id: UUID,
-    revision_id: UUID,
-    revision_document_id: UUID,
-    session: SessionDep,
-    storage: StorageDep,
-    settings: SettingsDep,
-) -> ClassificationDetailResponse:
-    service = DocumentService(session, storage, settings)
-    try:
-        return service.get_classification(project_id, revision_id, revision_document_id)
-    except ProjectError as exc:
-        raise http_for(exc) from exc
-
-
-@router.get(
-    "/{revision_document_id}/classification/runs",
-    response_model=ClassificationRunListResponse,
-    summary="List classification runs for a document",
-)
-def list_classification_runs(
-    project_id: UUID,
-    revision_id: UUID,
-    revision_document_id: UUID,
-    session: SessionDep,
-    storage: StorageDep,
-    settings: SettingsDep,
-) -> ClassificationRunListResponse:
-    service = DocumentService(session, storage, settings)
-    try:
-        return service.list_classification_runs(project_id, revision_id, revision_document_id)
-    except ProjectError as exc:
-        raise http_for(exc) from exc
-
-
-@router.get(
-    "/{revision_document_id}/classification/pages",
-    response_model=ClassificationPageListResponse,
-    summary="List page predictions from the completed suggestion",
-)
-def list_classification_pages(
-    project_id: UUID,
-    revision_id: UUID,
-    revision_document_id: UUID,
-    session: SessionDep,
-    storage: StorageDep,
-    settings: SettingsDep,
-) -> ClassificationPageListResponse:
-    service = DocumentService(session, storage, settings)
-    try:
-        return service.list_classification_pages(project_id, revision_id, revision_document_id)
-    except ProjectError as exc:
-        raise http_for(exc) from exc
-
-
-@router.post(
-    "/{revision_document_id}/classification/reclassify",
-    response_model=ClassificationDetailResponse,
-    summary="Start a new classification attempt",
-)
-def reclassify_document(
-    project_id: UUID,
-    revision_id: UUID,
-    revision_document_id: UUID,
-    session: SessionDep,
-    storage: StorageDep,
-    settings: SettingsDep,
-    enqueue: ClassificationEnqueueDep,
-) -> ClassificationDetailResponse:
-    service = DocumentService(session, storage, settings, classification_enqueue=enqueue)
-    try:
-        return service.reclassify(project_id, revision_id, revision_document_id)
-    except ProjectError as exc:
-        raise http_for(exc) from exc
-
-
-@router.post(
-    "/{revision_document_id}/classification/runs/{run_id}/retry",
-    response_model=ClassificationDetailResponse,
-    summary="Retry a failed classification run",
-)
-def retry_classification(
-    project_id: UUID,
-    revision_id: UUID,
-    revision_document_id: UUID,
-    run_id: UUID,
-    session: SessionDep,
-    storage: StorageDep,
-    settings: SettingsDep,
-    enqueue: ClassificationEnqueueDep,
-) -> ClassificationDetailResponse:
-    service = DocumentService(session, storage, settings, classification_enqueue=enqueue)
-    try:
-        return service.retry_classification(project_id, revision_id, revision_document_id, run_id)
-    except ProjectError as exc:
-        raise http_for(exc) from exc

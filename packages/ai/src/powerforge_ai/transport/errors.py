@@ -23,12 +23,3 @@ class ProviderErrorCode(StrEnum):
     REFUSAL = "PROVIDER_REFUSAL"
     INVALID = "INVALID_PROVIDER_RESPONSE"
     CAPACITY = "PROVIDER_CAPACITY"
-
-
-class ProviderError(RuntimeError):
-    """A classified SDK failure with no provider-supplied text."""
-
-    def __init__(self, code: ProviderErrorCode, *, detail: str | None = None):
-        self.code = code
-        self.detail = detail
-        super().__init__(code.value)

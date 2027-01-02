@@ -50,12 +50,12 @@ for Celery delivery. The extraction worker logs request rebuild, provider
 input counting and generation times separately. These timings are operational
 logs. The workflow and billing ledger remain authoritative in PostgreSQL.
 
-Classification and extraction use independent domain prompts and schemas.
+Manual document type is metadata. Extraction works independently of it.
 `powerforge_ai` owns provider formatting, token counts, usage, pricing and
 transport. The extraction package owns authorization, the job lifecycle,
 engineering admission and the [qualified equipment guidance](../packages/extraction/src/powerforge_extraction/configuration/resources/registry-guidance.json).
-The engineering registry supplies canonical fields and units. The extraction v1 baseline requires
-`65_0028_extraction_versions`. See the [version cutover](EXTRACTION_CUTOVER.md#extraction-v1-version-cutover).
+The engineering registry supplies canonical fields and units. Current extraction requires database revision `65_0029_document_types`.
+See [AI classification retirement](EXTRACTION_CUTOVER.md#ai-classification-retirement).
 
 The deployment settings `EXTRACTION_MAX_IMAGES`,
 `EXTRACTION_REQUESTS_PER_MINUTE` and `EXTRACTION_TOKENS_PER_MINUTE` default
@@ -88,7 +88,7 @@ EXTRACTION_STAGE2_REASONING_EFFORT=high
 To switch a stage back to Terra Low, set its `_MODEL` to `gpt-6.1-terra` and its
 `_REASONING_EFFORT` to `low`. To use Luna High for both stages, set the
 corresponding Stage 1 variables to `gpt-6-luna` and `high` too. With the I.7G
-images installed and the database upgraded to `65_0028_extraction_versions`,
+images installed and the database upgraded to `65_0029_document_types`,
 apply environment changes by recreating the three services.
 
 ```sh

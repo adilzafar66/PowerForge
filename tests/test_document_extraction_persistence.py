@@ -10,7 +10,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session, sessionmaker
 
 from engineering_support import seed_revision
-from powerforge_document_model import DocumentOrigin, ProcessingRunStatus, SourceUnit
+from powerforge_document_model import ProcessingRunStatus, SourceUnit
 from powerforge_document_processing.models import (
     Document,
     DocumentPage,
@@ -73,7 +73,7 @@ from test_migration_0006 import scratch_url as scratch_url
 
 pytestmark = pytest.mark.integration
 PREVIOUS = "65_0025_parent_batches"
-HEAD = "65_0028_extraction_versions"
+HEAD = "65_0029_document_types"
 
 
 def _source(session):
@@ -102,13 +102,13 @@ def _source(session):
         started_at=now,
         completed_at=now,
     )
-    revision_document = RevisionDocument(
-        project_id=project,
-        revision_id=revision,
-        document_id=document.id,
-        origin=DocumentOrigin.UPLOADED,
-        description="PRESERVE",
-    )
+    # Use the columns shared by both sides of the migration.
+    association_id = session.execute(
+        text("""INSERT INTO revision_documents
+            (project_id, revision_id, document_id, origin, description)
+            VALUES (:project, :revision, :document, 'UPLOADED', 'PRESERVE') RETURNING id"""),
+        {"project": project, "revision": revision, "document": document.id},
+    ).scalar_one()
     pages = [
         DocumentPage(
             document_id=document.id,
@@ -120,12 +120,12 @@ def _source(session):
         )
         for n in range(1, 4)
     ]
-    session.add_all([revision_document, processing, *pages])
+    session.add_all([processing, *pages])
     session.flush()
     binding = SourceBinding(
         project_id=str(project),
         revision_id=str(revision),
-        revision_document_id=str(revision_document.id),
+        revision_document_id=str(association_id),
         processing_run_id=str(processing.id),
         source_sha256=document.sha256,
         page_ids=tuple(str(page.id) for page in pages),

@@ -14,7 +14,6 @@ import {
 import { AddDocumentsMenu } from "@/components/document-workspace-toolbar";
 import { docButtonClass, ProgressBar } from "@/components/documents-ui";
 import {
-  classificationCell,
   processingCell,
   type CellState,
   type CellTone,
@@ -199,16 +198,13 @@ function DocumentRow({
         </div>
       </td>
       <td className={cn(TD, "font-semibold text-ink [overflow-wrap:anywhere]")}>
-        {documentTypeLabel(row.display_document_type ?? row.document_type)}
+        {documentTypeLabel(row.document_type)}
       </td>
       <td className={TD}>
         <CellStateView
           state={processingCell(row)}
           progressLabel={`Processing progress for ${name}`}
         />
-      </td>
-      <td className={TD}>
-        <CellStateView state={classificationCell(row)} />
       </td>
       <td className={TD}>
         {(() => {
@@ -313,12 +309,11 @@ export function DocumentList({
         >
           <colgroup>
             <col className="w-[4%]" />
-            <col className="w-[27%]" />
+            <col className="w-[35%]" />
             <col className="w-[15%]" />
-            <col className="w-[14%]" />
+            <col className="w-[18%]" />
             <col className="w-[15%]" />
-            <col className="w-[15%]" />
-            <col className="w-[10%]" />
+            <col className="w-[13%]" />
           </colgroup>
           <thead>
             <tr>
@@ -337,13 +332,10 @@ export function DocumentList({
                 Document
               </th>
               <th scope="col" className={TH}>
-                Confirmed type
+                Document type
               </th>
               <th scope="col" className={TH}>
                 Processing
-              </th>
-              <th scope="col" className={TH}>
-                AI classification
               </th>
               <th scope="col" className={TH}>
                 AI Extraction
@@ -357,7 +349,7 @@ export function DocumentList({
             {rows === null && loading ? (
               [0, 1, 2].map((row) => (
                 <tr key={row} data-testid="document-skeleton">
-                  <td colSpan={7} className={TD}>
+                  <td colSpan={6} className={TD}>
                     <div className="flex items-center gap-[11px]">
                       <span className="h-10 w-[35px] animate-pulse rounded-[var(--pf-radius-control)] bg-soft" />
                       <span className="h-3.5 w-1/3 animate-pulse rounded bg-soft" />
@@ -367,7 +359,7 @@ export function DocumentList({
               ))
             ) : error && rows === null ? (
               <tr>
-                <td colSpan={7}>
+                <td colSpan={6}>
                   <div className="flex flex-col items-center gap-2 px-5 py-[65px] text-center">
                     <p role="alert" className="m-0 text-workspace-body text-danger">
                       {error}
@@ -380,7 +372,7 @@ export function DocumentList({
               </tr>
             ) : empty ? (
               <tr>
-                <td colSpan={7}>
+                <td colSpan={6}>
                   <div className="flex flex-col items-center px-5 py-[65px] text-center">
                     <FileSearch
                       aria-hidden

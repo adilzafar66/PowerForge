@@ -21,8 +21,8 @@ from powerforge_api.db import get_engine, get_session_factory
 from powerforge_api.main import app
 from powerforge_api.services import revision_service
 from powerforge_document_model import (
-    DocumentClassification,
     DocumentOrigin,
+    DocumentType,
     RevisionDocumentStatus,
 )
 from powerforge_document_processing.models import Document, ProjectRevision, RevisionDocument
@@ -146,15 +146,13 @@ def project_with_base(require_db: None, storage: InMemoryObjectStorage) -> dict[
     project_id = make_project()
     base = make_revision(project_id, "0", activate=True).json()
     meta_a = {
-        "document_type": DocumentClassification.SINGLE_LINE_DIAGRAM,
+        "document_type": DocumentType.SINGLE_LINE_DIAGRAM,
         "document_number": "E-001",
         "description": "Main SLD",
         "notes": "Rev A drawing",
     }
     doc_a, _ = seed_document(project_id, base["id"], **meta_a)
-    doc_b, _ = seed_document(
-        project_id, base["id"], document_type=DocumentClassification.PANEL_SCHEDULE
-    )
+    doc_b, _ = seed_document(project_id, base["id"], document_type=DocumentType.PANEL_SCHEDULE)
     doc_c, _ = seed_document(project_id, base["id"], status=RevisionDocumentStatus.REMOVED)
     return {"project_id": project_id, "base": base, "docs": {"a": doc_a, "b": doc_b, "c": doc_c}}
 
@@ -181,7 +179,7 @@ def test_inheritance_matrix(project_with_base: dict[str, Any]) -> None:
     assert row_a.origin is DocumentOrigin.INHERITED
     assert row_a.status is RevisionDocumentStatus.INCLUDED
     assert str(row_a.inherited_from_revision_id) == base["id"]
-    assert row_a.document_type is DocumentClassification.SINGLE_LINE_DIAGRAM
+    assert row_a.document_type is DocumentType.SINGLE_LINE_DIAGRAM
     assert (row_a.document_number, row_a.description, row_a.notes) == (
         "E-001",
         "Main SLD",
@@ -190,7 +188,7 @@ def test_inheritance_matrix(project_with_base: dict[str, Any]) -> None:
     assert row_a.id != base_rows[docs["a"]].id
     assert row_a.added_at > OLD
     assert row_a.removed_at is None and row_a.removed_by is None
-    assert child[docs["b"]].document_type is DocumentClassification.PANEL_SCHEDULE
+    assert child[docs["b"]].document_type is DocumentType.PANEL_SCHEDULE
 
     assert all(row.origin is DocumentOrigin.UPLOADED for row in base_rows.values())
     assert base_rows[docs["c"]].status is RevisionDocumentStatus.REMOVED

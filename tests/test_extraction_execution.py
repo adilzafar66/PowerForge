@@ -344,6 +344,92 @@ def lifecycle(runtime, monkeypatch, request):
     return messages, broker, provider, launch_documents, deliver, control_worker
 
 
+def test_upload_processing_and_extraction_without_classification(runtime, lifecycle, monkeypatch):
+    from importlib import import_module
+
+    from fastapi.testclient import TestClient
+
+    from document_worker.celery_app import process_document_run
+    from powerforge_api.db import get_session
+    from powerforge_api.main import app
+    from powerforge_document_processing.enqueue import (
+        PROCESS_RUN_TASK,
+        CeleryProcessingEnqueue,
+        get_processing_enqueue,
+    )
+    from powerforge_document_processing.storage import factory as storage_factory
+    from powerforge_extraction.orchestration.enqueue import (
+        CeleryExtractionEnqueue,
+        get_extraction_enqueue,
+    )
+    from powerforge_shared.config import get_settings
+
+    factory, storage, _, settings = runtime
+    messages, broker, provider, _, deliver, _ = lifecycle
+    provider.rows = [_row(), _row(position="Second")]
+    processing_publish = Mock()
+    monkeypatch.setattr(CeleryProcessingEnqueue, "_client", lambda _: processing_publish)
+
+    def sessions():
+        with factory() as session:
+            yield session
+
+    with factory.begin() as session:
+        project, revision = seed_revision(session)
+    for dep, substitute in {
+        get_session: sessions,
+        storage_factory.get_object_storage: lambda: storage,
+        get_settings: lambda: settings,
+        get_processing_enqueue: CeleryProcessingEnqueue,
+        get_extraction_enqueue: lambda: CeleryExtractionEnqueue(broker),
+    }.items():
+        monkeypatch.setitem(app.dependency_overrides, dep, substitute)
+    worker_module = import_module("document_worker.celery_app")
+    monkeypatch.setattr(worker_module, "_open_session", factory)
+    monkeypatch.setattr(storage_factory, "build_s3_storage", lambda _: storage)
+
+    client = TestClient(app)
+    root = f"/api/projects/{project}/revisions/{revision}"
+    uploaded = client.post(
+        root + "/documents", files={"file": ("engineering.pdf", _pdf(3), "application/pdf")}
+    )
+    assert uploaded.status_code == 201, uploaded.text
+    doc = uploaded.json()["id"]
+    assert uploaded.json()["document_type"] == "UNKNOWN"
+    assert uploaded.json()["processing"]["status"] == "PENDING"
+    (published,) = processing_publish.send_task.call_args_list
+    assert published.args == (PROCESS_RUN_TASK,)
+    process_document_run.run(*published.kwargs["args"])
+    processing_publish.send_task.assert_called_once()
+    assert client.get(f"{root}/documents/{doc}").json()["processing"]["status"] == "COMPLETED"
+    assert not any(
+        "/classification" in path for path in client.get("/openapi.json").json()["paths"]
+    )
+
+    path = root + "/extraction/operations"
+    selection = {"documents": [{"revision_document_id": doc}], "ceiling_usd": "1"}
+    preview = client.post(path + "/preview", json=selection)
+    assert preview.status_code == 200, preview.text
+    launched = client.post(
+        path,
+        json={
+            "selection": selection,
+            "review_hash": preview.json()["review_hash"],
+            "request_key": str(uuid4()),
+            "external_processing_consent": True,
+        },
+    )
+    assert launched.status_code == 202, launched.text
+    while not messages.empty():
+        deliver(messages.get_nowait())
+    assert len(provider.generated) == len(provider.counted) == 2
+    operation = client.get(path + "/" + launched.json()["id"]).json()
+    assert operation["phase"] == "settled"
+    (item,) = operation["items"]
+    assert item["phase"] == "completed"
+    assert item["extraction_completed"] == 2
+
+
 def test_notifications_complete_multiple_documents_without_periodic_recovery(runtime, lifecycle):
     messages, _, provider, launch_documents, deliver, _ = lifecycle
     _, _, operation = launch_documents(2)

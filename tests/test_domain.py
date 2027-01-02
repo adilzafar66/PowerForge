@@ -1,5 +1,4 @@
-from powerforge_ai.providers import DocumentClassificationResult, StructuredExtractionResult
-from powerforge_document_model import DocumentClassification
+from powerforge_document_model import DocumentType
 from powerforge_engineering_model import EquipmentType, InformationState, VerificationState
 from powerforge_topology import ConnectionDirection, ConnectionKind, ModelNodeKind
 from powerforge_validation import RuleRegistry
@@ -33,9 +32,9 @@ def test_information_states_are_not_only_null() -> None:
     assert InformationState.NOT_POPULATED in InformationState
 
 
-def test_document_classifications_include_unknown() -> None:
-    assert DocumentClassification.SINGLE_LINE_DIAGRAM in DocumentClassification
-    assert DocumentClassification.UNKNOWN in DocumentClassification
+def test_document_types_include_unknown() -> None:
+    assert DocumentType.SINGLE_LINE_DIAGRAM in DocumentType
+    assert DocumentType.UNKNOWN in DocumentType
 
 
 def test_topology_vocabularies() -> None:
@@ -46,26 +45,3 @@ def test_topology_vocabularies() -> None:
 
 def test_validation_registry_starts_empty() -> None:
     assert RuleRegistry().names() == ()
-
-
-def test_document_classification_result_is_provider_neutral() -> None:
-    result = DocumentClassificationResult(
-        predicted_type="TRANSFORMER_SHOP_DRAWING",
-        confidence_score=0.91,
-        rationale="Pages show transformer outline drawings.",
-    )
-    assert result.predicted_type == "TRANSFORMER_SHOP_DRAWING"
-    assert result.confidence_score == 0.91
-    assert "confidence_band" not in DocumentClassificationResult.model_fields
-
-
-def test_structured_extraction_result_is_provider_agnostic() -> None:
-    result = StructuredExtractionResult(
-        data={"tag": "T1"},
-        provider="example",
-        model="example-model",
-        model_version="1",
-        prompt_version="equipment_extraction_v1",
-    )
-    assert "tag" in result.data
-    assert result.provider == "example"

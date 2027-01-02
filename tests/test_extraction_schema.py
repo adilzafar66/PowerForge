@@ -7,7 +7,7 @@ from decimal import Decimal
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import create_engine, inspect, text
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -35,7 +35,23 @@ pytestmark = pytest.mark.integration
 
 
 @contextmanager
-def prior_version(monkeypatch, revision):
+def old_document_metadata_columns(engine):
+    """Run today's worker in historical test fixtures before the metadata column rename."""
+
+    def bind_old_column(_connection, _cursor, statement, parameters, _context, _many):
+        return statement.replace(
+            "revision_documents.metadata_revision", "revision_documents.decision_revision"
+        ), parameters
+
+    event.listen(engine, "before_cursor_execute", bind_old_column, retval=True)
+    try:
+        yield
+    finally:
+        event.remove(engine, "before_cursor_execute", bind_old_column)
+
+
+@contextmanager
+def prior_version(monkeypatch, revision, engine=None):
     """Use the prior database contract while creating and draining legacy fixture work."""
     with monkeypatch.context() as patch:
         patch.setattr(schema, "EXTRACTION_DATABASE_HEAD", revision)
@@ -46,7 +62,11 @@ def prior_version(monkeypatch, revision):
         for module in (launch, dispatch, recovery, batching):
             patch.setattr(module, "BATCH_VERSION", "stage2-parent-overlap-v2")
         patch.setattr(routing, "ROUTING_VERSION", "unified-admitted-inventory-v1")
-        yield patch
+        if engine is None:
+            yield patch
+        else:
+            with old_document_metadata_columns(engine):
+                yield patch
 
 
 def test_document_cutover_drains_work_and_rolls_back_interrupted_cleanup(scratch_url, monkeypatch):
@@ -152,7 +172,7 @@ def test_stage_model_upgrade_preserves_and_resumes_an_authorized_run(scratch_url
             submissions.append(args[4:])
             return authorize(*args)
 
-        with prior_version(monkeypatch, predecessor) as patch:
+        with prior_version(monkeypatch, predecessor, engine) as patch:
             patch.setattr(launch, "prepare_preview", old_preview)
             patch.setattr(launch, "launch", remember_submission)
             operation = start(runtime)
@@ -177,13 +197,14 @@ def test_stage_model_upgrade_preserves_and_resumes_an_authorized_run(scratch_url
                 }
             ),
         )
-        with prior_version(monkeypatch, stage_models):
+        with prior_version(monkeypatch, stage_models, engine):
             worker(replacement, attempt, provider)
             control(replacement, operation)
             (batch,) = jobs(replacement, operation, "ATTRIBUTE_EXTRACTION")
             worker(replacement, batch, provider)
             control(replacement, operation)
-        assert status(runtime, operation)["phase"] == "settled"
+        with old_document_metadata_columns(engine):
+            assert status(runtime, operation)["phase"] == "settled"
         assert {json.loads(wire)["model"] for wire in provider.generated} == {"gpt-6.1-terra"}
         with runtime[0]() as session:
             assert read_plan(session, batch.run_id)["manifest"]["version"] == (
@@ -260,7 +281,7 @@ def test_version_cutover_preserves_unsettled_provider_exposure(scratch_url, monk
             InMemoryObjectStorage("audit"),
             Settings(_env_file=None, extraction_use_fake_provider=True),
         )
-        with prior_version(monkeypatch, previous):
+        with prior_version(monkeypatch, previous, engine):
             operation = start(runtime)
             (attempt,) = jobs(runtime, operation)
             provider = Provider()
@@ -299,7 +320,7 @@ def test_cutover_requires_and_retains_attempt_bound_legacy_settlements(scratch_u
     _alembic(scratch_url, "upgrade", PREVIOUS)
     engine = create_engine(scratch_url)
     authorize = ("-x", f"extraction_cutover={scratch_url.database}")
-    upgrade = ("upgrade", "head")
+    upgrade = ("upgrade", "65_0028_extraction_versions")
     manifest = tmp_path / "verified-settlements.json"
     with_settlements = (*authorize, "-x", f"extraction_legacy_settlements={manifest}", *upgrade)
     try:
@@ -404,7 +425,7 @@ def test_development_cutover_archives_exact_unknown_attempts(scratch_url, tmp_pa
         "-x",
         f"extraction_dev_unverified_legacy={path}",
         "upgrade",
-        "head",
+        "65_0028_extraction_versions",
     )
     try:
         with Session(engine) as session:
@@ -526,12 +547,12 @@ def test_terminal_unknown_reservation_only_requires_settlement_for_remote(
         )
         fixture = Provider()
         fixture.failure = True
-        with prior_version(monkeypatch, PREVIOUS):
+        with prior_version(monkeypatch, PREVIOUS, engine):
             operation = start(runtime)
             (attempt,) = jobs(runtime, operation)
             worker(runtime, attempt, fixture)
             control(runtime, operation)
-        assert status(runtime, operation)["phase"] == "awaiting_reconciliation"
+            assert status(runtime, operation)["phase"] == "awaiting_reconciliation"
         with engine.connect() as connection:
             assert connection.scalar(
                 text("""

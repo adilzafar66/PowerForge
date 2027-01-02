@@ -27,7 +27,6 @@ import { docButtonClass } from "@/components/documents-ui";
 import { Select } from "@/components/ui/select";
 import {
   DOCUMENT_TYPE_FILTER_OPTIONS,
-  type ClassificationAttemptState,
   type ProcessingRunStatus,
 } from "@/lib/documents";
 import {
@@ -50,18 +49,6 @@ const PROCESSING_OPTIONS: {
   { value: "NONE", label: "Not started" },
 ];
 
-const CLASSIFICATION_OPTIONS: {
-  value: ClassificationAttemptState | "";
-  label: string;
-}[] = [
-  { value: "", label: "Any" },
-  { value: "ready", label: "Ready" },
-  { value: "pending", label: "Pending" },
-  { value: "classifying", label: "Classifying" },
-  { value: "failed", label: "Failed" },
-  { value: "not_classified", label: "Not classified" },
-  { value: "disabled", label: "AI classification disabled" },
-];
 
 export function activeAdvancedFilterCount(
   filters: AdvancedDocumentFilters,
@@ -70,7 +57,6 @@ export function activeAdvancedFilterCount(
     filters.type,
     filters.origin,
     filters.processing,
-    filters.classification,
     filters.extraction,
   ].filter(Boolean).length;
 }
@@ -137,7 +123,7 @@ export function DocumentsHeader({
             Documents
           </h1>
           <p className="m-0 mt-[7px] text-workspace-caption text-muted">
-            Review, classify, and manage source documents for{" "}
+            Review and manage source documents for{" "}
             {revisionLabel ? (
               <strong className="font-bold text-ink">{revisionLabel}</strong>
             ) : (
@@ -162,13 +148,11 @@ export function DocumentsHeader({
 
 export function AttentionBar({
   attention,
-  issues,
   readOnlyReason,
   activeRevisionHref,
   onView,
 }: {
   attention: number;
-  issues: number;
   readOnlyReason: string | null;
   activeRevisionHref: string | null;
   onView: (view: DocumentQuickView) => void;
@@ -210,15 +194,15 @@ export function AttentionBar({
             {attention} {attention === 1 ? "document needs" : "documents need"}{" "}
             attention.
           </strong>{" "}
-          Review suggested types or investigate processing issues.
+          Investigate processing or extraction issues.
         </span>
       </p>
       <button
         type="button"
         className={action}
-        onClick={() => onView(issues > 0 ? "issues" : "needs_review")}
+        onClick={() => onView("issues")}
       >
-        {issues > 0 ? "View issues" : "Review documents"}
+        View issues
       </button>
     </div>
   );
@@ -292,7 +276,6 @@ export function DocumentQuickViews({
 }) {
   const views: { value: DocumentQuickView; label: string; count: number }[] = [
     { value: "all", label: "All", count: counts.all },
-    { value: "needs_review", label: "Needs review", count: counts.needsReview },
     { value: "issues", label: "Issues", count: counts.issues },
     { value: "removed", label: "Removed", count: counts.removed },
   ];
@@ -344,7 +327,7 @@ export function DocumentFiltersPopover({
   const typeId = useId();
   const originId = useId();
   const processingId = useId();
-  const classificationId = useId();
+  const extractionId = useId();
   const count = activeAdvancedFilterCount(filters);
   const close = useCallback(() => setOpen(false), []);
 
@@ -476,25 +459,7 @@ export function DocumentFiltersPopover({
               ))}
             </FilterSelect>
             <FilterSelect
-              id={classificationId}
-              label="AI classification"
-              value={filters.classification}
-              onChange={(classification) =>
-                onChange({
-                  ...filters,
-                  classification:
-                    classification as AdvancedDocumentFilters["classification"],
-                })
-              }
-            >
-              {CLASSIFICATION_OPTIONS.map((option) => (
-                <option key={option.value || "all"} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </FilterSelect>
-            <FilterSelect
-              id={`${classificationId}-extraction`} label="AI extraction"
+              id={extractionId} label="AI extraction"
               value={filters.extraction ?? ""}
               onChange={(extraction) => onChange({ ...filters, extraction })}
             >

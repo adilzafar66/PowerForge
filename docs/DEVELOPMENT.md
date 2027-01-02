@@ -18,39 +18,12 @@ Phase 2 (complete; see [PROJECT_STATUS.md](PROJECT_STATUS.md)) added document ma
 
 Phase 3 processing runs on `document-worker`. New uploads enqueue a run; documents already stored wait for `powerforge-backfill-processing --limit N`. The revision documents workspace shows processing status, retry, and the page viewer ([PHASE3_PR_PLAN.md](PHASE3_PR_PLAN.md)).
 
-Phase 4 classification runs on `extraction-worker` after Phase 3 commits a completed processing run, and only when classification is enabled. That worker listens on `document_classification`. The OpenAI adapter lives there; tests mock it and do not call OpenAI. Documents already processed wait for `powerforge-backfill-classification --limit N` ([PHASE4_PR_PLAN.md](PHASE4_PR_PLAN.md)).
-
-Phase 4.5 (complete; `cursor/phase4.5_specs.txt`, [PHASE4_5_PR_PLAN.md](PHASE4_5_PR_PLAN.md)) is that same revision route. The page is Add Documents, search, Filters, and All / Needs Review / Issues / Removed, over a Document / Type / State list. Opening a row opens a detail drawer for type, classification, processing, origin, and metadata.
-
-The API reads and accepts classification in process. It does not call OpenAI. List, detail, and upload responses include a `classification` object (`enabled`, `suggestion`, `attempt`). Routes under `.../documents/{revisionDocumentId}`:
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/classification` | Suggestion, attempt, score, alternatives, and rationale. Does not start a run |
-| `GET` | `/classification/runs` | History without prompts, text, images, storage keys, or provider payloads |
-| `GET` | `/classification/pages` | Page predictions from the completed suggestion. 409 `classification_not_complete` when there is none |
-| `POST` | `/classification/reclassify` | New pending attempt. 409 `ai_classification_disabled` while classification is off |
-| `POST` | `/classification/runs/{runId}/retry` | Retry the newest failed run for that identity |
-| `POST` | `/classification/predictions/{predictionId}/accept` | Set the confirmed type from a completed document prediction |
-
-Reads stay available while classification is off, including removed, superseded, and archived associations. Accept and a manual type edit stay available too. Reclassify and retry are the routes that return 409 `ai_classification_disabled`. Accept is the only writer of `accepted_classification_prediction_id`. Submitting `document_type` clears that id. Creating a revision copies it; reuse copies it unless the body includes `document_type`.
-
-## Phase 4 configuration
-
-These fields exist on `Settings`. The code default is off (`AI_CLASSIFICATION_ENABLED` defaults to false). Compose sets it true for the API, `document-worker`, and `extraction-worker`, with `AI_PROVIDER=fake`. They stay out of `.env.example`. `extraction-worker` substitutes `OPENAI_API_KEY` from the environment; do not commit a key. A blank key counts as unset. `Settings()` constructs when the key is absent. The API, `document-worker`, and `validation-worker` start without it and do not receive the key. `extraction-worker` refuses to start when classification is enabled, `AI_PROVIDER=openai`, and the key is missing. Fake mode and disabled mode start without a key.
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `AI_CLASSIFICATION_ENABLED` | `false` | When false, `ensure`, `retry`, and `reclassify` insert nothing. Uploads still only start Phase 3 processing |
-| `AI_PROVIDER` | `fake` | `fake` or `openai`. `fake` runs the workflow without a network call |
-| `AI_CLASSIFICATION_MODEL` | `gpt-6-luna` | Model stored on the run and included in the classifier identity |
-| `AI_CLASSIFICATION_REASONING_EFFORT` | `none` | Stored for the later adapter. Not part of the identity hash |
-| `AI_CLASSIFICATION_IMAGE_DETAIL` | `low` | Copied onto the sampling profile, so a change alters `profile_hash` |
-| `AI_CLASSIFICATION_TIMEOUT_SECONDS` | `60` | Bound for one provider call. Exceeding it is `PROVIDER_TIMEOUT` |
-| `AI_CLASSIFICATION_TASK_SOFT_TIME_LIMIT_SECONDS` | `600` | Bound for the whole Celery task. Exceeding it is `CLASSIFICATION_TASK_TIMEOUT` |
-| `AI_CLASSIFICATION_TASK_HARD_TIME_LIMIT_SECONDS` | `660` | Hard ceiling. The soft limit must be lower so the worker can mark the run failed |
-
-Reasoning effort is not hashed. Image detail is. The soft task limit must be strictly below the hard limit.
+The revision workspace provides manual document type selection and filtering along
+with processing and extraction state. Upload accepts an optional `document_type`;
+omission defaults to `UNKNOWN`. Edit via the document PATCH endpoint with the
+current `metadata_revision`. Reuse copies the source metadata unless a caller
+supplies an override. The browser type options are generated from document-model
+with `python scripts/generate-document-types.py`.
 
 ## Prerequisites
 
@@ -136,7 +109,7 @@ Create a virtualenv and install the workspace:
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
-pip install -e packages/shared -e packages/project -e packages/persistence -e packages/engineering-model -e packages/document-model -e packages/document-processing -e packages/document-classification -e packages/extraction -e packages/topology -e packages/validation -e packages/provenance -e packages/ai -e services/api
+pip install -e packages/shared -e packages/project -e packages/persistence -e packages/engineering-model -e packages/document-model -e packages/document-processing -e packages/extraction -e packages/topology -e packages/validation -e packages/provenance -e packages/ai -e services/api
 pip install -e ".[dev]"
 ```
 
@@ -169,36 +142,18 @@ celery -A document_worker.celery_app worker --loglevel=info -Q document_processi
 
 (from `services/document-worker` with `PYTHONPATH` including that service’s `src`).
 
-Extraction worker (needs Redis, Postgres, and the same `S3_*` values as the document worker). It listens only on `document_classification` and stays at one process. Put `OPENAI_API_KEY` in this process’s environment only, and only when classification is enabled with `AI_PROVIDER=openai`:
+Extraction worker (needs Redis, Postgres, and the same `S3_*` values as the document worker). It listens on `document_extraction`. Follow the [extraction configuration](EXTRACTION.md) for provider and audit credentials:
 
 ```bash
-celery -A extraction_worker.celery_app worker --loglevel=info -Q document_classification --concurrency=1
+celery -A extraction_worker.celery_app worker --loglevel=info -Q document_extraction --concurrency=1
 ```
 
-(from `services/extraction-worker` with `PYTHONPATH` including that service’s `src` and the classification package).
+(from `services/extraction-worker` with `PYTHONPATH` including that service’s `src`).
 
 Backfill does not run when the API starts. Processing backfill enqueues documents that have no compatible run, and documents whose current run is still unclaimed `PENDING`. It does not retry `FAILED`. `--limit` is required:
 
 ```bash
 powerforge-backfill-processing --limit 100
-```
-
-Classification backfill selects the oldest documents whose current processing run for the active profile is `COMPLETED`, then keeps only those `ensure` would enqueue: no compatible classification run yet, or an unclaimed compatible `PENDING` run. Compatible `COMPLETED`, `RUNNING`, and `FAILED` rows are left alone. `--limit` is required and must be at least 1. Classification must be enabled. The OpenAI key belongs only in the extraction-worker environment:
-
-```bash
-powerforge-backfill-classification --limit 100
-```
-
-Classification quality is measured offline with `powerforge-eval-classification`. It reads a labeled manifest, runs the fake provider unless you opt in, and writes a JSON report. It does not use Postgres or the API, and CI does not run it. The committed example uses tiny filename fixtures:
-
-```bash
-powerforge-eval-classification --manifest evals/classification/example-manifest.json
-```
-
-Point `--manifest` at your own labeled set under `evals/classification/private/` (that directory is gitignored). Paths in the manifest are relative to the manifest file. Each item has `expected_document_type` and optional `expected_page_types`. A live OpenAI smoke is explicit and stays out of CI. Run it from an environment that has the extraction-worker package installed, and set `OPENAI_API_KEY` only for that process:
-
-```bash
-powerforge-eval-classification --manifest evals/classification/private/manifest.json --provider openai
 ```
 
 ## AI engineering extraction

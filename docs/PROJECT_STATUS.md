@@ -147,7 +147,7 @@ Phase 2 tree at `2c75e44`, plus the untracked Phase 3 spec. Integration tests us
 
 `npm run build` was not run. Run it when the web UI changes.
 
-## Phase 4 — AI document classification
+## Phase 4 — AI document classification (historical)
 
 **Status:** Complete (2026-10-12).
 
@@ -324,6 +324,8 @@ Validation: **1,064 backend tests passed with live integrations, no skips**; off
 
 ## Phase 6.5R — Document extraction
 
+I.7G.5F.2 retires AI document and page classification. Document metadata is edited manually with a revision fence. Upload processing and document extraction remain independent of document type.
+
 Recognition uses whole-document or selected-page input with original page numbering. Stage 2 uses admitted equipment associations and enforces ownership per occurrence, including within Strategy D batches. Documents and the restricted Extraction Debugger expose execution state, assertions and traceable evidence. Local source preparation and layout remain independent. Engineering reconciliation and wider entity resolution are later work. [Extraction](EXTRACTION.md) · [Production integration specification](specs/phase-6.5r-production-integration.md)
 
 ## Phase sequencing
@@ -334,7 +336,7 @@ The [roadmap](ROADMAP.md#phase-65r--document-extraction) moves spreadsheet suppo
 | --- | --- | --- |
 | 2 | Document management | Complete (2026-10-06) |
 | 3 | Document processing | Complete (2026-10-10) |
-| 4 | Document classification | Complete (2026-10-12) |
+| 4 | AI document classification | Historical; retired in Phase 6.5R |
 | 4.5 | Document workspace UI | Complete (2026-10-12) |
 | 5A | Registry, units, requirement engine, registry API | Implemented |
 | 5B | Core engineering-model persistence | Implemented |
@@ -370,5 +372,4 @@ Record here so later phases do not inherit accidental behavior.
 - **Constraint-specific IntegrityError mapping.** *Resolved in PR-03.* Writes go through `integrity_guard` in `db_errors.py`, which maps `exc.orig.diag.constraint_name` to a domain error. Known names today: `uq_projects_project_number` → `DuplicateProjectNumber`; `uq_project_revisions_project_id_identifier` → `DuplicateRevisionIdentifier`; `uq_project_revisions_one_active` → `RevisionNotActivatable`. Anything else becomes `UnexpectedIntegrityError` (JSON 500, code `unexpected_integrity_error`) and is logged with the constraint name and SQLSTATE only. PR-07 and PR-09 extend the same mapping.
 - **Integration tests write to the configured database and never clean up.** The existing `integration` tests insert uniquely named projects into whatever `DATABASE_URL` points at. Running them against a dev database pollutes it. Use a throwaway database (see [DEVELOPMENT.md](DEVELOPMENT.md)); consider a dedicated test database fixture later.
 - **No recovery for a stale `RUNNING` processing run.** The Celery soft limit (600s) marks the run `FAILED` with `PROCESSING_TIMEOUT`. A worker crash, a dead host, or the hard kill (660s) does not. The row stays `RUNNING`. `ensure` and backfill leave a `RUNNING` run alone, retry rejects it, and the unique live-run index blocks another attempt, so the workspace shows Processing with no Retry until the row is edited. A live worker can still be inside the hard limit, so `ensure` should keep ignoring a fresh `RUNNING` run. Recovery belongs in a separate step: once `started_at` is older than the hard limit, mark that run `FAILED` with `PROCESSING_TIMEOUT` and leave its rows in place. The existing retry can start the next attempt.
-- **No recovery for a stale `RUNNING` classification run.** The same gap exists for classification. A worker killed without the soft time limit leaves the run `RUNNING`. `ensure` returns it. Backfill does not adopt it. Milestone C submits the whole document in one call. A hard worker termination can still leave an unknown outcome and requires operational review.
 - **Stale spec path references (fixed 2026-10-01).** Docs referred to `cursor/PHASE1_SPECS.txt`; the tracked file is `cursor/phase1_specs.txt`. The mismatched case works on macOS but breaks on case-sensitive filesystems.

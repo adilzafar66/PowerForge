@@ -20,7 +20,6 @@ dependencies = [
     "powerforge-engineering-model",
     "powerforge-document-model",
     "powerforge-document-processing",
-    "powerforge-document-classification",
     "powerforge-extraction",
 ]
 

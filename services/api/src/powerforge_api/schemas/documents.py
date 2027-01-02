@@ -5,26 +5,21 @@ from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
-from typing import Any, Self
+from typing import Annotated, Any, Literal, Self
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from powerforge_document_classification.decision import (
-    ClassificationDecision,
-    ClassificationDecisionWrite,
-)
 from powerforge_document_model import (
-    ClassificationRunStatus,
-    ClassificationStage,
-    ConfidenceBand,
-    DocumentClassification,
     DocumentOrigin,
+    DocumentType,
     PageArtifactType,
     ProcessingRunStatus,
     RevisionDocumentStatus,
     SourceUnit,
 )
+from powerforge_document_model.document_types import validate_document_type
+from powerforge_engineering_model.enums import EquipmentType
 
 MAX_DOCUMENT_NUMBER_LENGTH = 128
 MAX_DESCRIPTION_LENGTH = 2000
@@ -96,91 +91,46 @@ class DocumentPageListResponse(BaseModel):
     items: list[DocumentPageResponse]
 
 
-class ClassificationSuggestionSummary(BaseModel):
-    """Latest completed document prediction for the current processing run."""
+class EquipmentSelection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    registry_type: EquipmentType | None = None
+    general: Literal["MIXED_EQUIPMENT", "OTHER_EQUIPMENT", "UNKNOWN", "NOT_APPLICABLE"] | None = (
+        None
+    )
+    subtype: Literal["SWITCHGEAR", "SWITCHBOARD", "PANELBOARD", "MCC", "JUNCTION_BOX"] | None = None
 
-    prediction_id: UUID
-    predicted_type: DocumentClassification
-    confidence_band: ConfidenceBand | None = None
-    accepted: bool
-    overridden: bool = False
-    requires_page_classification: bool
-    decision: ClassificationDecision | None = None
-    inspected_pages: int = 0
-
-
-class ClassificationAttemptSummary(BaseModel):
-    """Newest classification run of any status. A failed attempt does not hide the suggestion."""
-
-    id: UUID
-    status: ClassificationRunStatus
-    stage: ClassificationStage | None = None
-    pages_total: int
-    pages_classified: int
-    error_code: str | None = None
+    @model_validator(mode="after")
+    def validate_selection(self) -> Self:
+        if (self.registry_type is None) == (self.general is None):
+            raise ValueError("Choose an exact registry type or a general equipment category")
+        if self.subtype is not None and self.registry_type != EquipmentType.BUS:
+            raise ValueError("Only BUS supports an assembly subtype hint")
+        return self
 
 
-class ClassificationSummaryResponse(BaseModel):
-    enabled: bool
-    suggestion: ClassificationSuggestionSummary | None = None
-    attempt: ClassificationAttemptSummary | None = None
+class EquipmentMetadata(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    equipment: EquipmentSelection
+    equipment_scope: Literal["SINGLE", "MULTIPLE", "UNKNOWN", "NOT_APPLICABLE"]
+    equipment_tag: Annotated[str, Field(min_length=1, max_length=200)] | None = None
 
-
-class ClassificationAlternativeResponse(BaseModel):
-    type: str
-    score: float
-
-
-class ClassificationDetailResponse(ClassificationSummaryResponse):
-    """Suggestion and attempt, plus the score, alternatives, and rationale of the suggestion."""
-
-    confidence_score: float | None = None
-    alternatives: list[ClassificationAlternativeResponse] = Field(default_factory=list)
-    rationale: str | None = None
-
-
-class ClassificationRunResponse(BaseModel):
-    """One historical run. No prompt, document text, image, storage key, or provider payload."""
-
-    id: UUID
-    status: ClassificationRunStatus
-    stage: ClassificationStage | None = None
-    pages_total: int
-    pages_classified: int
-    error_code: str | None = None
-    created_at: datetime
-    attempt_number: int
-    provider: str
-    model: str
-    classifier_version: str
-    taxonomy_version: str
-    prompt_version: str
-    sampling_profile_version: str
-    processing_run_id: UUID
-    decision: ClassificationDecision | None = None
-    inspection_manifest: dict | None = None
-    predicted_type: DocumentClassification | None = None
-    confidence_band: ConfidenceBand | None = None
-    confidence_score: float | None = None
-
-
-class ClassificationRunListResponse(BaseModel):
-    enabled: bool
-    items: list[ClassificationRunResponse]
-
-
-class ClassificationPagePredictionResponse(BaseModel):
-    page_number: int
-    predicted_type: DocumentClassification
-    confidence_band: ConfidenceBand
-    confidence_score: float
-    alternatives: list[ClassificationAlternativeResponse] = Field(default_factory=list)
-    rationale: str | None = None
-
-
-class ClassificationPageListResponse(BaseModel):
-    enabled: bool
-    items: list[ClassificationPagePredictionResponse]
+    @model_validator(mode="after")
+    def validate_decision(self) -> Self:
+        if self.equipment_tag is not None:
+            if not self.equipment_tag.strip() or "\x00" in self.equipment_tag:
+                raise ValueError("Equipment tag must contain a valid identifier")
+            if self.equipment.general in {"MIXED_EQUIPMENT", "NOT_APPLICABLE"}:
+                raise ValueError("Mixed Equipment and Not Applicable require a null equipment tag")
+        if (self.equipment_scope == "NOT_APPLICABLE") != (
+            self.equipment.general == "NOT_APPLICABLE"
+        ):
+            raise ValueError("Not Applicable requires both equipment fields to agree")
+        if self.equipment.general == "MIXED_EQUIPMENT" and self.equipment_scope not in {
+            "MULTIPLE",
+            "UNKNOWN",
+        }:
+            raise ValueError("Mixed equipment requires Multiple or Unknown scope")
+        return self
 
 
 class RevisionDocumentResponse(BaseModel):
@@ -193,20 +143,15 @@ class RevisionDocumentResponse(BaseModel):
     inherited_from_revision_id: UUID | None = None
     inherited_from_revision_identifier: str | None = None
     status: RevisionDocumentStatus
-    document_type: DocumentClassification
+    document_type: DocumentType
     document_number: str | None = None
     description: str | None = None
     notes: str | None = None
     added_at: datetime
     removed_at: datetime | None = None
     processing: ProcessingSummary | None = None
-    classification: ClassificationSummaryResponse
-    display_document_type: DocumentClassification | None = None
-    decision_revision: int = 0
-    classification_decision: ClassificationDecision | None = None
-    classification_source_prediction_id: UUID | None = None
-    classification_edited_fields: list[str] | None = None
-    classification_manually_confirmed: bool = False
+    metadata_revision: int
+    equipment_metadata: EquipmentMetadata | None = None
 
 
 class RevisionDocumentListResponse(BaseModel):
@@ -222,7 +167,7 @@ class _MetadataFields(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    document_type: DocumentClassification | None = None
+    document_type: DocumentType | None = None
     document_number: str | None = Field(default=None, max_length=MAX_DOCUMENT_NUMBER_LENGTH)
     description: str | None = Field(default=None, max_length=MAX_DESCRIPTION_LENGTH)
     notes: str | None = Field(default=None, max_length=MAX_NOTES_LENGTH)
@@ -235,18 +180,14 @@ class _MetadataFields(BaseModel):
         return value.strip() or None
 
     @model_validator(mode="after")
-    def document_type_is_not_null(self) -> Self:
-        if "document_type" in self.model_fields_set and self.document_type is None:
-            raise ValueError("document_type must not be null")
+    def validate_written_type(self) -> Self:
+        if "document_type" in self.model_fields_set:
+            if self.document_type is None:
+                raise ValueError("document_type must not be null")
+            validate_document_type(self.document_type)
         return self
 
-    @model_validator(mode="after")
-    def classification_write_is_atomic(self) -> Self:
-        if self.classification_decision is not None and self.document_type is not None:
-            raise ValueError("Supply classification through one field")
-        return self
-
-    classification_decision: ClassificationDecisionWrite | None = None
+    equipment_metadata: EquipmentMetadata | None = None
 
     def provided_metadata(self) -> dict[str, Any]:
         """The metadata fields the client actually sent, with their (possibly null) values."""
@@ -254,7 +195,9 @@ class _MetadataFields(BaseModel):
 
 
 class RevisionDocumentUpdate(_MetadataFields):
-    """PATCH body. Unknown or immutable fields are rejected (422)."""
+    """PATCH body with the current metadata revision required for edits."""
+
+    metadata_revision: int = Field(strict=True, ge=0)
 
 
 class ReuseDocumentRequest(_MetadataFields):

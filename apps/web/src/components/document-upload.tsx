@@ -1,11 +1,14 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useId, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { Select } from "@/components/ui/select";
 import { Upload } from "lucide-react";
 
 import { useUploadQueue, type UploadItem } from "@/components/use-upload-queue";
 import { docButtonClass, DocumentsDialog } from "@/components/documents-ui";
 import {
+  DOCUMENT_TYPE_OPTIONS,
+  type DocumentType,
   MAX_UPLOAD_BYTES,
   UPLOAD_ACCEPT,
   formatFileSize,
@@ -66,12 +69,14 @@ export function DocumentUploadDialog({
 
 export function DocumentUploadPanel({ queue }: { queue: UploadQueue }) {
   const { items, add, retry, remove, clearFinished } = queue;
+  const [documentType, setDocumentType] = useState<DocumentType>("UNKNOWN");
+  const documentTypeId = useId();
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   function addFiles(files: FileList | null) {
     if (files && files.length > 0) {
-      add(Array.from(files));
+      add(Array.from(files), documentType);
     }
   }
 
@@ -88,6 +93,15 @@ export function DocumentUploadPanel({ queue }: { queue: UploadQueue }) {
 
   return (
     <section aria-label="Upload documents">
+      <div className="mb-3 grid gap-1">
+        <label htmlFor={documentTypeId} className="text-workspace-caption font-semibold text-muted">
+          Document type for new uploads
+        </label>
+        <Select id={documentTypeId} value={documentType}
+          onValueChange={(value) => setDocumentType(value as DocumentType)}>
+          {DOCUMENT_TYPE_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        </Select>
+      </div>
       <div
         data-testid="drop-zone"
         onDragOver={(event) => {

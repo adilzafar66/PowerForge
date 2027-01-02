@@ -101,7 +101,6 @@ services:
     volumes: *extraction-model-registry
     environment:
       <<: [*extraction-stage-models, *extraction-settings]
-      AI_PROVIDER: openai
       DATABASE_URL: postgresql+psycopg://powerforge:powerforge@postgres:5432/powerforge
       REDIS_URL: redis://redis:6379/0
       S3_ENDPOINT_URL: http://minio:9000
@@ -114,7 +113,6 @@ services:
       MAX_IMAGE_PIXELS: "600000000"
       CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
       LOG_LEVEL: INFO
-      AI_CLASSIFICATION_ENABLED: "true"
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     ports:
       - "8000:8000"
@@ -147,7 +145,6 @@ services:
         CELERY_APP: document_worker.celery_app
         CELERY_QUEUE: document_processing
     environment:
-      AI_PROVIDER: openai
       REDIS_URL: redis://redis:6379/0
       DATABASE_URL: postgresql+psycopg://powerforge:powerforge@postgres:5432/powerforge
       S3_ENDPOINT_URL: http://minio:9000
@@ -158,7 +155,6 @@ services:
       S3_SIGNED_URL_EXPIRES_SECONDS: "900"
       MAX_IMAGE_PIXELS: "600000000"
       MAX_PROCESSING_PAGES: "1000"
-      AI_CLASSIFICATION_ENABLED: "true"
     depends_on:
       postgres:
         condition: service_healthy
@@ -174,7 +170,7 @@ services:
       args:
         WORKER_PACKAGE: extraction-worker
         CELERY_APP: extraction_worker.celery_app
-        CELERY_QUEUE: document_classification,document_extraction
+        CELERY_QUEUE: document_extraction
     command:
       - /bin/sh
       - -ec
@@ -189,7 +185,6 @@ services:
     environment:
       <<: [*extraction-stage-models, *extraction-settings]
       EXTRACTION_WORKER_CONCURRENCY: ${EXTRACTION_WORKER_CONCURRENCY:-1}
-      AI_PROVIDER: openai
       REDIS_URL: redis://redis:6379/0
       DATABASE_URL: postgresql+psycopg://powerforge:powerforge@postgres:5432/powerforge
       S3_ENDPOINT_URL: http://minio:9000
@@ -198,7 +193,6 @@ services:
       S3_BUCKET: powerforge
       S3_PUBLIC_ENDPOINT_URL: http://localhost:9000
       S3_SIGNED_URL_EXPIRES_SECONDS: "900"
-      AI_CLASSIFICATION_ENABLED: "true"
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       EXTRACTION_RESPONSE_AUDIT_BUCKET: ${EXTRACTION_RESPONSE_AUDIT_BUCKET:-}
       EXTRACTION_RESPONSE_AUDIT_ENDPOINT_URL: ${EXTRACTION_RESPONSE_AUDIT_ENDPOINT_URL:-}
@@ -224,7 +218,6 @@ services:
     environment:
       <<: *extraction-settings
       ENRICHMENT_WORKER_ONLY: "true"
-      AI_CLASSIFICATION_ENABLED: "false"
       EXTRACTION_EXTERNAL_ENABLED: "false"
       DATABASE_URL: postgresql+psycopg://powerforge:powerforge@postgres:5432/powerforge
       REDIS_URL: redis://redis:6379/0
@@ -272,7 +265,6 @@ services:
     volumes: *extraction-model-registry
     environment:
       <<: [*extraction-stage-models, *extraction-settings]
-      AI_CLASSIFICATION_ENABLED: "false"
       DATABASE_URL: postgresql+psycopg://powerforge:powerforge@postgres:5432/powerforge
       REDIS_URL: redis://redis:6379/0
       S3_ENDPOINT_URL: http://minio:9000

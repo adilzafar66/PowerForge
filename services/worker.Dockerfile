@@ -27,7 +27,6 @@ COPY packages/document-processing /app/packages/document-processing
 COPY packages/extraction /app/packages/extraction
 COPY packages/provenance /app/packages/provenance
 COPY packages/ai /app/packages/ai
-COPY packages/document-classification /app/packages/document-classification
 COPY services/${WORKER_PACKAGE} /app/services/worker
 
 RUN pip install --no-cache-dir --upgrade pip \
@@ -41,8 +40,6 @@ RUN pip install --no-cache-dir --upgrade pip \
             -e /app/packages/document-model \
             -e /app/packages/document-processing \
             -e /app/packages/provenance \
-            -e /app/packages/ai \
-            -e /app/packages/document-classification \
             -e /app/services/worker \
             "psycopg[binary]>=3.2"; \
     elif [ "$WORKER_PACKAGE" = "extraction-worker" ]; then \
@@ -54,7 +51,6 @@ RUN pip install --no-cache-dir --upgrade pip \
             -e /app/packages/topology \
             -e /app/packages/document-model \
             -e /app/packages/document-processing \
-            -e /app/packages/document-classification \
             -e /app/packages/extraction \
             -e /app/packages/provenance \
             -e /app/packages/ai \
