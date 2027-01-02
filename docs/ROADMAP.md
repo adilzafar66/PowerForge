@@ -2,9 +2,9 @@
 
 This is the authoritative high-level roadmap for intended future scope. [PROJECT_STATUS.md](PROJECT_STATUS.md) remains authoritative for implementation status. Approved implementation specifications and accepted ADRs override this roadmap when a phase is formally specified; this document does not authorize implementation or claim that planned work is complete.
 
-PowerForge keeps **Phase 0–13: fourteen primary numbered phases**. Phase 4.5 is an intentional intermediate document-workspace UX phase. After Phase 6R, Phase 6.5R delivers document extraction. Phase 6.6 adds source formats before Phase 7. Phase 5 has slices 5A–5G. Completed phases keep their historical numbering; later phases may have internal slices and design gates without adding top-level numbers. Keep the existing Phase 0–13 numbering and use subphases/gates for newly understood work rather than adding or renumbering top-level phases.
+PowerForge keeps **Phase 0–13: fourteen primary numbered phases**. Phase 4.5 is an intentional intermediate document-workspace UX phase. After Phase 6R, Phase 6.5R delivers document extraction. Phase 6.6 adds source formats independently of Phase 7. Phase 5 has slices 5A–5G. Completed phases keep their historical numbering; later phases may have internal slices and design gates without adding top-level numbers. Keep the existing Phase 0–13 numbering and use subphases/gates for newly understood work rather than adding or renumbering top-level phases.
 
-Phase 6R established reviewed extraction candidates and source-processing foundations. Phase 6.5R replaces the earlier extraction routes with Document extraction. I.7G.4 is the final cleanup milestone. [Project status](PROJECT_STATUS.md) · [Integration specification](specs/phase-6.5r-production-integration.md)
+Phase 6R established reviewed extraction candidates and source-processing foundations. Phase 6.5R replaces the earlier extraction routes with Document extraction. I.7G.5F.2 retires AI classification. [Project status](PROJECT_STATUS.md) · [Integration specification](specs/phase-6.5r-production-integration.md)
 
 ## Phase map
 
@@ -20,8 +20,8 @@ Phase 6R established reviewed extraction candidates and source-processing founda
 | 6 | Evidence, candidates, and structured extraction | Complete through the accepted Phase 6R redesign and local target verification |
 | 6.5R | Document extraction and AI classification retirement | I.7G.5F.2 implemented |
 | 6.6 | Additional image formats and native spreadsheet ingestion, extraction and evidence | Planned after 6.5 |
-| 7 | Entity resolution | Planned |
-| 8 | SLD and topology extraction | Planned |
+| 7 | SLD and topology extraction | 7A design started |
+| 8 | Entity resolution | Planned |
 | 9 | Reconciliation and conflict management | Planned |
 | 10 | Deterministic engineering validation | Planned |
 | 11 | Engineer review, verification, and audit | Planned |
@@ -81,7 +81,7 @@ The physical registry is not a complete coordination/arc-flash study-settings mo
 
 ## Phase 6 — AI engineering extraction
 
-The historical Phase 6R release used two AI stages on the same pinned source page and publishes immutable candidates for engineering review. The original 6A–6G plan is historical. Phase 6R is the release record for the delivered evidence and orchestration foundations, source preparation, Documents and Debugger review, scoped live evaluation and local target qualification. Phase 6R captures page-local assembly membership as recognition provenance. Cross-page and cross-document assembly context stays unresolved pending reconciliation. Phase 8 addresses electrical connectivity. [Extraction architecture](EXTRACTION.md) · [Phase 6R closure](PHASE6R_COMPLETION_PLAN.md)
+The historical Phase 6R release used two AI stages on the same pinned source page and publishes immutable candidates for engineering review. The original 6A–6G plan is historical. Phase 6R is the release record for the delivered evidence and orchestration foundations, source preparation, Documents and Debugger review, scoped live evaluation and local target qualification. Phase 6R captures page-local assembly membership as recognition provenance. Cross-page and cross-document assembly context stays unresolved pending reconciliation. Phase 7 addresses electrical connectivity. [Extraction architecture](EXTRACTION.md) · [Phase 6R closure](PHASE6R_COMPLETION_PLAN.md)
 
 The qualified runtime is `b1d089cc89b11317278bf58c95a4a6225ba7ec76` at schema `6r_0014t_parent_evidence`. Milestone 4 at `f4a6f33` received final approval under the review-assisted scope, all seven bounded exceptions and the documented operational limits. External extraction admission was disabled in the verified local services at closure. [Target verification](PHASE6R_TARGET_VERIFICATION.md#final-independent-approval)
 
@@ -98,17 +98,17 @@ Every submitted document passes through document-level equipment recognition. Au
 
 ## Phase 6.6 — Additional image formats and spreadsheet ingestion
 
-Extend image support, including HEIC/HEIF, and add native spreadsheet ingestion, extraction and source-linked evidence. Define format-specific validation, source addressing and review before implementation. This scope follows 6.5 and precedes entity resolution.
+Extend image support, including HEIC/HEIF, and add native spreadsheet ingestion, extraction and source-linked evidence. Define format-specific validation, source addressing and review before implementation. Phase 7 can begin with existing formats.
 
-## Phase 7 — Entity resolution
+## Phase 7 — SLD and topology extraction
+
+Produce equipment/component candidates from single-line drawings, text/component associations, terminal/connectivity candidates, topology candidates, and source-page/bounding-box evidence. Target the manually authored canonical topology established in Phase 5D. SLD interpretation is not generic OCR, and the SLD remains evidence rather than the database. See [TOPOLOGY.md](TOPOLOGY.md). Start with drawing-local proposals under the [Phase 7A design](specs/phase-7-topology-extraction.md).
+
+## Phase 8 — Entity resolution
 
 Determine whether extracted mentions/candidates refer to the same physical equipment lineage. Signals may include tag, equipment type, manufacturer/model, ratings, voltage, document context, location, connected equipment, spatial context, and topology context.
 
 The bridge is `ExtractionCandidate → candidate physical identity → EquipmentLineage / revision-scoped Equipment`. Outputs remain match candidates or decisions with evidence and confidence. Low-confidence matches must not silently merge equipment; AI is not the identity source of truth.
-
-## Phase 8 — SLD and topology extraction
-
-Produce equipment/component candidates from single-line drawings, text/component associations, terminal/connectivity candidates, topology candidates, and source-page/bounding-box evidence. Target the manually authored canonical topology established in Phase 5D. SLD interpretation is not generic OCR, and the SLD remains evidence rather than the database. See [TOPOLOGY.md](TOPOLOGY.md).
 
 ## Phase 9 — Reconciliation and conflict management
 
